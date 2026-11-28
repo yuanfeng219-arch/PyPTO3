@@ -753,6 +753,18 @@
     // 新增或更新 Design Demo 时，在此数组维护其 updatedAt（YYYY-MM-DD）。
     const sourceDemos = [
       {
+        title: "Pass Object Inspector · 编译对象观测台",
+        subtitle: "② 数据值 × ① 函数拓扑 × ⑤ 存储缓冲跨 Pass 追踪",
+        category: "开发工具",
+        status: "新增",
+        version: "01 / Inspector",
+        updatedAt: "2026-11-27",
+        description: "面向日常编译诊断的工作台：以数据值（Tensor→Tile）为主线，联动函数/异构核拓扑与片上 MemRef 地址排布，跨 60 个快照观测对象演化与 IR 证据。",
+        href: "Design/pass-object-inspector/index.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["Pass Matrix", "Tensor→Tile", "Kernel Split", "MemoryReuse", "IR Diff"]
+      },
+      {
         title: "昇腾算子开发可解释·可观测设计 · v3",
         subtitle: "Lab Tour · 开发、编译与性能",
         category: "开发工具",
@@ -1004,6 +1016,30 @@
         tags: ["CSA", "Pass", "IR", "PTO-ISA", "计算图"]
       },
       {
+        title: "Qwen3-14B · 推理实验工作台",
+        subtitle: "Serving #273 · Lib #1894 / #1895",
+        category: "内存与性能",
+        status: "可体验",
+        version: "P0",
+        updatedAt: "2026-11-26",
+        description: "查看真实的单卡流式卡顿调度 A/B，从 Token 分歧下钻 Split-K，并核对实验条件、数据缺口和 GitHub 证据。",
+        href: "inference/qwen-p0/index.html",
+        preview: "Design/assets/launch-previews/inference-v1.png",
+        tags: ["Qwen3-14B", "Ascend A3", "Serving", "A/B 回归"]
+      },
+      {
+        title: "PTO Lens · 推理分析工作台",
+        subtitle: "运行产物 · 分析取证 · 实验验证 · 结论交付",
+        category: "内存与性能",
+        status: "可体验",
+        version: "04 / Workbench",
+        updatedAt: "2026-11-27",
+        description: "在一个作业中导入数据、选定 Run 和字段，执行 A/B 对照、条件筛选、分组统计或分歧定位，并保留分析条件和来源。",
+        href: "inference/pto-lens-workbench/index.html",
+        preview: "Design/assets/launch-previews/tuning-console.svg",
+        tags: ["PTO Lens", "Trace", "A/B 对比", "离线诊断"]
+      },
+      {
         title: "Serving · Host · Device 观测",
         subtitle: "Inference · Request Path",
         category: "内存与性能",
@@ -1206,6 +1242,18 @@
         href: "Design/pass-lane-model/index.html",
         preview: "Design/assets/launch-previews/pass-lane-model.jpg",
         tags: ["Lane Model", "Pass Dump", "Tile Shape", "Schema"]
+      },
+      {
+        title: "对象演化 · QK PV / CSA Merge",
+        subtitle: "Cross-pass Object Evolution",
+        category: "内存与性能",
+        status: "可体验",
+        version: "原型",
+        updatedAt: "2026-11-25",
+        description: "默认追踪 qk_raw 从混合 Kernel 拆成 AIC / AIV 后的 push/pop 交接。可在横向画布查看对象演化和前后 IR，切换双 rank 实测泳道，以及回看 CSA Merge。",
+        href: "Design/object-evolution/index.html",
+        preview: "Design/assets/launch-previews/memory-object-replay.jpg",
+        tags: ["Tile", "MemRef", "Pass IR", "设备泳道"]
       },
       {
         title: "Memory Inspector",

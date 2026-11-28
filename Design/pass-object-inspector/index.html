@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pass Object Inspector · PyPTO 编译对象观测台</title>
+  <link rel="icon" href="data:,">
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get('theme');
+      let saved = 'dark';
+      try {
+        saved = localStorage.getItem('poi-theme') || 'dark';
+      } catch (_err) {
+        saved = 'dark';
+      }
+      document.documentElement.dataset.theme = requested === 'light' || requested === 'dark'
+        ? requested
+        : (saved === 'light' ? 'light' : 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="../../vendor/pto-design-system/tokens/foundation.css">
+  <link rel="stylesheet" href="../../vendor/pto-design-system/tokens/semantic.css">
+  <link rel="stylesheet" href="../../vendor/pto-design-system/tokens/components.css">
+  <link rel="stylesheet" href="../../vendor/pto-design-system/css/style.css">
+  <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/workbench-shell/pattern.css">
+  <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/ide-frame/pattern.css">
+  <link rel="stylesheet" href="./styles.css?v=14">
+</head>
+<body>
+  <section class="pto-ide-frame poi-ide-frame" data-ide-frame data-host="standalone" data-bottom-panel-mode="closed" data-cursor-dots="true" aria-label="Pass Object Inspector">
+    <header class="pto-ide-frame__topbar pto-ide-frame__standalone-chrome">
+      <div class="pto-ide-frame__topbar-left">
+        <div class="pto-ide-frame__host-chip" data-ide-slot="host-chip">
+          <svg class="pto-ide-frame__host-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <path d="m7 9 3 3-3 3"></path>
+            <path d="M12 15h5"></path>
+          </svg>
+          <span>Pass Object Inspector</span>
+        </div>
+        <div class="pto-ide-frame__workspace poi-target-bar" data-ide-slot="workspace-switcher">
+          <select id="targetSelect" class="poi-select" aria-label="切换编译目标"></select>
+        </div>
+      </div>
+
+      <div class="pto-ide-frame__topbar-center"></div>
+
+      <div class="pto-ide-frame__topbar-right">
+        <div class="pto-ide-frame__window-actions" data-ide-slot="window-controls" aria-label="窗口与面板控制">
+          <button id="themeToggle" class="pto-ide-frame__window-action" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+            <svg class="pto-ide-frame__window-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path><path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+          <span class="pto-ide-frame__window-separator" aria-hidden="true"></span>
+          <button id="explorerTopToggle" class="pto-ide-frame__window-action poi-window-btn is-selected" type="button" aria-pressed="true" aria-label="切换左侧对象栏" title="对象列表">
+            <svg class="pto-ide-frame__window-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M9 3v18"></path>
+            </svg>
+          </button>
+          <button class="pto-ide-frame__window-action poi-window-btn" type="button" data-ide-toggle="visualization" aria-label="切换底部存储与契约概览" aria-controls="poi-bottom-dock" aria-expanded="false" aria-pressed="false" title="存储水位与 IRProperty">
+            <svg class="pto-ide-frame__window-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M3 15h18"></path>
+            </svg>
+          </button>
+          <button class="pto-ide-frame__window-action poi-window-btn" type="button" data-ide-toggle="terminal" aria-label="切换编译器诊断日志" aria-controls="poi-terminal-pane" aria-expanded="false" aria-pressed="false" title="诊断日志">
+            <svg class="pto-ide-frame__window-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="m7 9 3 3-3 3"></path>
+              <path d="M12 15h5"></path>
+            </svg>
+          </button>
+          <button class="pto-ide-frame__window-action poi-window-btn is-selected" type="button" data-ide-toggle="inspector" aria-label="切换右侧详情栏" aria-controls="poi-inspector-pane" aria-expanded="true" aria-pressed="true" title="属性详情">
+            <svg class="pto-ide-frame__window-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M15 3v18"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="pto-ide-frame__body">
+      <nav class="pto-ide-frame__activity-rail pto-ide-frame__standalone-chrome" data-ide-slot="activity-rail" aria-label="Activity rail">
+        <button class="btn btn-icon btn-ghost pto-ide-frame__rail-button is-selected" type="button" data-ide-toggle="explorer" aria-label="Toggle object explorer" aria-controls="poi-explorer-pane" aria-expanded="true" aria-pressed="true" title="Explorer">
+          <svg class="pto-ide-frame__rail-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9l-.81-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+          </svg>
+        </button>
+        <button id="railSearchBtn" class="btn btn-icon btn-ghost pto-ide-frame__rail-button" type="button" aria-label="Search objects" title="Search (/)">
+          <svg class="pto-ide-frame__rail-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+        <button id="railDiffBtn" class="btn btn-icon btn-ghost pto-ide-frame__rail-button" type="button" aria-label="Source IR diff" title="IR 对照">
+          <svg class="pto-ide-frame__rail-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="18" cy="18" r="3"></circle>
+            <circle cx="6" cy="6" r="3"></circle>
+            <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+            <path d="M6 9v12"></path>
+          </svg>
+        </button>
+        <button id="railTerminalBtn" class="btn btn-icon btn-ghost pto-ide-frame__rail-button" type="button" aria-label="Diagnostics terminal" title="Terminal">
+          <svg class="pto-ide-frame__rail-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <path d="m7 9 3 3-3 3"></path>
+            <path d="M12 15h5"></path>
+          </svg>
+        </button>
+      </nav>
+
+      <div class="pto-ide-frame__workarea">
+        <div class="pto-ide-frame__split" data-ide-split="standalone-vertical" data-storage-key="poi-vsplit-v3" data-split-direction="vertical" data-sizes="74,26" data-min-size="300,130">
+          <section class="pto-ide-frame__pane pto-ide-frame__pane--stack" data-ide-pane="main-row">
+            <div class="pto-ide-frame__split" data-ide-split="standalone-main" data-storage-key="poi-hsplit-v3" data-split-direction="horizontal" data-sizes="18,59,23" data-pixel-sizes="236" data-min-size="190,420,230">
+
+              <!-- LEFT: SLIM OBJECT LIST -->
+              <aside class="pto-ide-frame__pane pto-ide-frame__explorer" data-ide-pane="explorer" id="poi-explorer-pane" aria-label="编译对象列表">
+                <header class="pto-ide-frame__pane-header poi-pane-header">
+                  <span class="pto-ide-frame__pane-title">对象列表</span>
+                  <span class="pto-ide-frame__pane-meta" id="explorerCount"></span>
+                </header>
+                <div class="pto-ide-frame__pane-body poi-explorer-body">
+                  <div class="poi-explorer-search">
+                    <input id="objectSearch" class="poi-search-input" type="search" autocomplete="off" placeholder="搜索对象 / MemRef (/)">
+                  </div>
+                  <div id="objectList" class="poi-object-list" role="tree" aria-label="按类别分组的对象"></div>
+                </div>
+              </aside>
+
+              <!-- CENTER: SINGLE-HEADER WORKBENCH -->
+              <section class="pto-ide-frame__pane" data-ide-pane="editor-preview" id="poi-center-pane" aria-label="主编译画布">
+                <div class="pto-ide-frame__tabstrip" data-ide-slot="preview-tabs">
+                  <div class="tab-control" role="tablist" aria-label="视图切换">
+                    <button class="tab-control-item is-selected" type="button" role="tab" data-view-tab="memory" aria-selected="true">片上分配画布</button>
+                    <button class="tab-control-item" type="button" role="tab" data-view-tab="matrix" aria-selected="false">Pass 矩阵</button>
+                    <button class="tab-control-item" type="button" role="tab" data-view-tab="topology" aria-selected="false">核函数拓扑</button>
+                    <button class="tab-control-item" type="button" role="tab" data-view-tab="ir" aria-selected="false">IR 对照</button>
+                  </div>
+                </div>
+
+                <header class="pto-ide-frame__pane-header poi-pane-header">
+                  <!-- Flow canvas stage pills (shown on memory tab) -->
+                  <div class="poi-pane-header-left" id="flowHeaderControls">
+                    <div class="poi-flow-stages" id="flowStagePills" role="tablist" aria-label="Pass 演化阶段"></div>
+                  </div>
+
+                  <!-- Standard pass stepper (shown on matrix / topology / ir tabs) -->
+                  <div class="poi-pane-header-left" id="stdHeaderControls" hidden>
+                    <button id="prevPassBtn" class="btn btn-sm btn-icon" type="button" aria-label="上一变化 Pass" title="上一变化 Pass (←)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg>
+                    </button>
+                    <select id="passSelect" class="poi-pass-select" aria-label="选择 Pass"></select>
+                    <button id="nextPassBtn" class="btn btn-sm btn-icon" type="button" aria-label="下一变化 Pass" title="下一变化 Pass (→)">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18-6-6 6-6" transform="rotate(180 12 12)"></path></svg>
+                    </button>
+                    <button id="toggleNoOpBtn" class="btn btn-sm is-selected" type="button" aria-pressed="true">仅看有变化 Pass</button>
+                  </div>
+
+                  <div class="poi-pane-header-right toolbar-control">
+                    <button id="clearSelBtn" class="btn btn-sm btn-ghost" type="button" hidden>取消选中</button>
+                    <div id="flowCamControls" class="toolbar-control">
+                      <button id="flowPlayBtn" class="btn btn-sm btn-solid" type="button" title="播放分配与复用过程 (Space)">▶ 演化</button>
+                      <span id="flowZoomReadout" class="toolbar-readout">100%</span>
+                      <button id="flowZoomFit" class="btn btn-sm btn-ghost" type="button" title="自适应视口">Fit</button>
+                    </div>
+                  </div>
+                </header>
+
+                <div class="pto-ide-frame__pane-body poi-center-body">
+                  <div id="stageViewport" class="poi-stage-viewport"></div>
+                </div>
+              </section>
+
+              <!-- RIGHT: CONCISE INSPECTOR -->
+              <aside class="pto-ide-frame__pane" data-ide-pane="inspector" id="poi-inspector-pane" aria-label="属性详情">
+                <header class="pto-ide-frame__pane-header poi-pane-header">
+                  <span class="pto-ide-frame__pane-title" id="inspectorHeaderTitle">详情</span>
+                  <span class="pto-ide-frame__pane-meta" id="inspectorHeaderMeta"></span>
+                </header>
+                <div class="pto-ide-frame__pane-body poi-inspector-body" id="inspectorBody"></div>
+              </aside>
+
+            </div>
+          </section>
+
+          <!-- BOTTOM DOCK (COLLAPSED BY DEFAULT, TOGGLEABLE VIA TOPBAR) -->
+          <section class="pto-ide-frame__pane pto-ide-frame__bottom-dock" data-ide-pane="bottom-panel" data-ide-bottom-dock id="poi-bottom-dock" hidden>
+            <div class="pto-ide-frame__bottom-view" data-ide-bottom-panel="visualization" hidden>
+              <header class="pto-ide-frame__pane-header poi-pane-header">
+                <span class="pto-ide-frame__pane-title">片上存储水位与 IRProperty 契约</span>
+                <span class="pto-ide-frame__pane-meta" id="bottomPassMeta"></span>
+              </header>
+              <div class="pto-ide-frame__pane-body poi-bottom-grid" id="bottomVizBody"></div>
+            </div>
+
+            <div class="pto-ide-frame__bottom-view pto-ide-frame__terminal" data-ide-bottom-panel="terminal" id="poi-terminal-pane" hidden>
+              <div class="pto-ide-frame__terminal-tabs" aria-label="诊断面板标签">
+                <div class="pto-ide-frame__terminal-tablist">
+                  <span class="pto-ide-frame__terminal-tab is-selected" id="diagCountTab">Diagnostics</span>
+                </div>
+                <div class="pto-ide-frame__terminal-actions">
+                  <button class="pto-ide-frame__terminal-action" type="button" data-ide-close="terminal" aria-label="关闭诊断面板">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pto-ide-frame__terminal-body" id="terminalBody"></div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="pto-ide-frame__status-strip pto-ide-frame__standalone-chrome" data-ide-slot="status">
+          <div class="poi-status-bar">
+            <span id="statusSummary"></span>
+            <span id="statusSelection">滚轮缩放（≥118% 自动原位展开 MemRef 明细）· 拖拽平移 · 点击计数角标可单独展开</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </section>
+
+  <script src="../../vendor/pto-design-system/patterns/workbench-shell/pattern.js"></script>
+  <script src="../../vendor/pto-design-system/patterns/ide-frame/pattern.js"></script>
+  <script src="./data.js?v=14"></script>
+  <script src="./flow-data.js?v=14"></script>
+  <script src="./slot-details.js?v=14"></script>
+  <script src="./app.js?v=14"></script>
+</body>
+</html>

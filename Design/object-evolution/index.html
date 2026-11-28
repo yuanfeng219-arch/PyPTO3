@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>对象演化 · QK PV · PyPTO</title>
+  <link rel="stylesheet" href="../../vendor/pto-design-system/tokens/foundation.css">
+  <link rel="stylesheet" href="../../vendor/pto-design-system/tokens/semantic.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="run-data.js"></script>
+  <script defer src="edge-routing.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="breadcrumb"><a href="../../launch.html">PyPTO</a><span>/</span><span>对象演化</span></div>
+    <div class="segmented" aria-label="工作台视图">
+      <button type="button" data-view="compile" aria-pressed="true">编译画布</button>
+      <button type="button" data-view="runtime" aria-pressed="false">实测泳道</button>
+    </div>
+    <div class="record"><i aria-hidden="true"></i> 真实上板记录</div>
+  </header>
+  <main id="workspace" hidden>
+    <div class="surface">
+      <div class="view-area">
+        <section id="compile" aria-labelledby="object-title">
+          <header class="heading">
+            <div>
+              <div class="context">DeepSeek V4 <span>/</span> Decode CSA <span>/</span> <span id="callable"></span></div>
+              <div class="title-line"><h1 id="object-title"></h1><span id="object-type" class="type-label"></span></div>
+              <p id="object-context"></p>
+            </div>
+            <button id="open-ir" class="outline ir-button" type="button" aria-expanded="false" aria-controls="evidence">前后 IR</button>
+          </header>
+          <div class="graph-area">
+            <section class="graph" aria-labelledby="event-title">
+              <header class="graph-heading">
+                <div><div id="event-pass" class="pass-name"></div><h2 id="event-title"></h2></div>
+                <div class="graph-actions"><button id="toggle-intermediates" class="outline intermediate-toggle" type="button" aria-pressed="true">显示中间 Tensor / Tile</button><span id="event-delta" class="delta"></span></div>
+              </header>
+              <div id="graph-body"></div>
+            </section>
+          </div>
+        </section>
+        <section id="runtime" aria-labelledby="device-title" hidden>
+          <header class="heading">
+            <div>
+              <div class="context">DeepSeek V4 <span>/</span> Decode CSA <span>/</span> Worker View</div>
+              <h1 id="device-title">实测设备泳道</h1>
+              <p><code id="trace-kernel"></code> <span id="trace-task"></span></p>
+            </div>
+            <div id="ranks" class="segmented" aria-label="选择运行 rank">
+              <button type="button" data-rank="0" aria-pressed="true">Rank 0</button>
+              <button type="button" data-rank="1" aria-pressed="false">Rank 1</button>
+            </div>
+          </header>
+          <section class="device" aria-label="每核设备事件时间线">
+            <div class="trace-summary"><span id="trace-count"></span><span id="trace-span"></span><a id="trace-source" target="_blank" rel="noopener">原始泳道 JSON</a></div>
+            <div id="trace" class="trace-charts"></div>
+            <div id="trace-detail" class="trace-detail" aria-live="polite"></div>
+            <p class="trace-note">两个 rank 共用时间刻度，时间戳取自各自 Trace。设备事件对应 Kernel。单次 Tile push/pop 的等待时长在这份 Trace 里不可见。</p>
+          </section>
+        </section>
+      </div>
+
+      <aside id="evidence" class="evidence" aria-labelledby="evidence-title" hidden>
+        <header class="evidence-heading">
+          <div><div id="evidence-pass" class="pass-name"></div><h2 id="evidence-title">前后 IR</h2></div>
+          <button id="close-ir" class="outline" type="button" aria-label="关闭前后 IR">关闭</button>
+        </header>
+        <div id="lowering-stages" class="lowering-stages segmented" role="group" aria-label="交接代码层级" hidden>
+          <button type="button" data-layer="compare" aria-pressed="true">P22 / P23</button>
+          <button type="button" data-layer="final" aria-pressed="false">P51 IR</button>
+          <button type="button" data-layer="pto" aria-pressed="false">PTO</button>
+          <button type="button" data-layer="cce" aria-pressed="false">CCE C++</button>
+        </div>
+        <div class="evidence-options">
+          <span id="ir-focus" aria-live="polite"></span>
+          <button id="wrap-code" class="outline wrap-code" type="button" aria-pressed="true">代码换行</button>
+        </div>
+        <div id="snapshots" class="snapshots wrap"></div>
+      </aside>
+    </div>
+
+    <footer class="control-dock" aria-label="案例、对象和关键变化">
+      <div class="select-pair">
+        <label><span>案例</span><select id="case-select"></select></label>
+        <label id="object-selector"><span>观测对象</span><select id="object-select"></select></label>
+      </div>
+      <div id="milestones" class="milestones" aria-label="选择关键变化"></div>
+      <a id="run-source" class="run-source" target="_blank" rel="noopener">原始前端 IR</a>
+    </footer>
+  </main>
+  <p id="load-error" class="load-error" role="alert" hidden>无法加载运行数据。请检查 run-data.js 是否与页面放在同一目录。</p>
+  <noscript><p class="load-error">请启用 JavaScript 查看对象轨迹和设备泳道。</p></noscript>
+</body>
+</html>

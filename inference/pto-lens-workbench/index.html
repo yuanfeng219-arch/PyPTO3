@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PTO Lens · 推理分析工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="analysis.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span><strong>PTO Lens</strong><span class="brand-section">推理分析工作台</span></div>
+    <div class="top-actions"><span class="offline"><i></i>离线工作区</span><button data-action="import">导入分析包</button><button class="primary" data-action="new">＋ 新建作业</button></div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" aria-label="分析作业">
+      <div class="side-head"><h2>分析作业</h2><span id="job-count"></span></div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索作业" aria-label="搜索作业"></label>
+      <nav id="jobs" aria-label="作业列表"></nav>
+      <div class="sidebar-foot"><a href="../../launch.html">返回 Demo 目录</a></div>
+    </aside>
+    <main id="workspace"></main>
+  </div>
+  <dialog id="dialog"></dialog>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
