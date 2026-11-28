@@ -483,6 +483,84 @@ body {
   cursor: pointer;
 }
 
+/* Object ①-A: Global DDR Tensor Cards (4x4 matrix icon with 1 highlighted Tile slice) */
+.poi-tensor-box {
+  fill: color-mix(in srgb, #4c6c90 10%, var(--surface-1));
+  stroke: color-mix(in srgb, #80b7f7 28%, var(--border-subtle));
+  stroke-width: 1.2;
+}
+
+.poi-tnode {
+  cursor: pointer;
+}
+
+.poi-tnode-bg {
+  fill: color-mix(in srgb, #4c6c90 16%, var(--surface-1));
+  stroke: color-mix(in srgb, #80b7f7 48%, var(--border-default));
+  stroke-width: 1.2;
+  transition: fill 140ms ease, stroke 140ms ease;
+}
+
+.poi-tnode:hover .poi-tnode-bg,
+.poi-tnode.is-hot .poi-tnode-bg {
+  fill: color-mix(in srgb, #4c6c90 28%, var(--surface-2));
+  stroke: #e8e8e8;
+  stroke-width: 1.8;
+}
+
+.poi-tnode-cell {
+  fill: color-mix(in srgb, #80b7f7 22%, transparent);
+  stroke: color-mix(in srgb, #80b7f7 40%, transparent);
+  stroke-width: 0.7;
+}
+
+.poi-tnode-cell.is-slice {
+  fill: #80b7f7;
+  stroke: #e8f2ff;
+  stroke-width: 0.9;
+}
+
+.poi-tnode-title {
+  fill: var(--foreground);
+  font: var(--type-mono);
+}
+
+.poi-tnode-shape {
+  fill: #80b7f7;
+  font: var(--type-micro);
+  font-family: var(--font-mono);
+}
+
+.poi-tnode-mem {
+  fill: var(--foreground-muted);
+  font: var(--type-micro);
+}
+
+.poi-slice-badge-bg {
+  fill: var(--surface-2);
+  stroke: color-mix(in srgb, #80b7f7 55%, var(--border-default));
+  stroke-width: 1;
+}
+
+.poi-slice-badge-txt {
+  fill: var(--foreground-secondary);
+  font: var(--type-micro);
+  font-family: var(--font-mono);
+}
+
+.poi-link-group.is-hot .poi-slice-badge-bg {
+  fill: var(--surface-3);
+  stroke: var(--foreground);
+}
+
+.poi-link-group.is-hot .poi-slice-badge-txt {
+  fill: var(--foreground);
+}
+
+:root[data-theme='light'] .poi-tnode-bg { fill: #eef4ff; stroke: #60a5fa; }
+:root[data-theme='light'] .poi-tnode-shape { fill: #2563eb; }
+:root[data-theme='light'] .poi-tnode-cell.is-slice { fill: #2563eb; stroke: #1d4ed8; }
+
 /* Object ①: Mapped Tensor / Tile Value Cards (ice-blue family aligned with Compute Graph) */
 .poi-valnode {
   cursor: pointer;
@@ -897,6 +975,40 @@ body {
 .poi-expand-sep {
   stroke: var(--border-subtle);
   stroke-width: 1;
+}
+
+/* Stage 3 Host-Slot Buckets (visually shows N -> M MemRef convergence) */
+.poi-merge-bucket-bg {
+  fill: color-mix(in srgb, var(--surface-1) 86%, transparent);
+  stroke: var(--border-default);
+  stroke-width: 1;
+}
+
+.poi-merge-bucket[data-space="Vec"] .poi-merge-bucket-bg { stroke: color-mix(in srgb, #38bdf8 48%, var(--border-default)); }
+.poi-merge-bucket[data-space="Mat"] .poi-merge-bucket-bg { stroke: color-mix(in srgb, #a78bfa 48%, var(--border-default)); }
+.poi-merge-bucket[data-space="Left"] .poi-merge-bucket-bg,
+.poi-merge-bucket[data-space="Right"] .poi-merge-bucket-bg { stroke: color-mix(in srgb, var(--warning) 48%, var(--border-default)); }
+.poi-merge-bucket[data-space="Acc"] .poi-merge-bucket-bg { stroke: color-mix(in srgb, var(--success) 48%, var(--border-default)); }
+
+.poi-merge-bucket-name {
+  fill: var(--foreground);
+  font: var(--type-micro);
+  font-family: var(--font-mono);
+}
+
+.poi-merge-bucket-ratio {
+  fill: #80b7f7;
+  font: var(--type-micro);
+  font-family: var(--font-mono);
+}
+
+:root[data-theme='light'] .poi-merge-bucket-ratio {
+  fill: #2563eb;
+}
+
+.poi-merge-bucket-more {
+  fill: var(--foreground-muted);
+  font: var(--type-micro);
 }
 
 /* Pure SVG Blue Tile Block Matrix (replaces text list & scrollbars) */

@@ -299,11 +299,77 @@
     return false;
   }
 
-  function calcExpandedExtraH(items, cardW) {
+  function groupItemsByTarget(items) {
+    const map = new Map();
+    items.forEach((it) => {
+      const target = it.to || it.mem;
+      if (!map.has(target)) map.set(target, []);
+      map.get(target).push(it);
+    });
+    return Array.from(map.entries())
+      .map(([target, list]) => ({ target, list }))
+      .sort((a, b) => b.list.length - a.list.length);
+  }
+
+  function calcExpandedExtraH(items, cardW, isMerge = false) {
     if (!items.length) return 0;
-    const cols = Math.max(6, Math.floor((cardW - 20) / 18));
-    const rows = Math.ceil(items.length / cols);
-    return rows * 18 + 16;
+    if (!isMerge) {
+      const cols = Math.max(6, Math.floor((cardW - 20) / 18));
+      const rows = Math.ceil(items.length / cols);
+      return rows * 18 + 16;
+    }
+    const groups = groupItemsByTarget(items);
+    const cols = Math.max(6, Math.floor((cardW - 34) / 15));
+    const shown = groups.slice(0, 4);
+    let h = 10;
+    shown.forEach((g) => {
+      const rows = Math.ceil(g.list.length / cols);
+      h += 22 + rows * 15 + 10;
+    });
+    if (groups.length > 4) h += 24;
+    return h + 4;
+  }
+
+  function renderMergeBucketsSvg(nodeId, items, cardW, startY, space) {
+    const groups = groupItemsByTarget(items);
+    const bucketW = cardW - 20;
+    const cols = Math.max(6, Math.floor((cardW - 34) / 15));
+    const shown = groups.slice(0, 4);
+    let cy = startY;
+    let svg = '';
+
+    shown.forEach((g) => {
+      const rows = Math.ceil(g.list.length / cols);
+      const bh = 20 + rows * 15 + 6;
+      const shortTarget = g.target.replace(/^mem_/, '');
+      const badge = `${g.list.length}→1`;
+      const blocks = g.list.map((it, idx) => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const bx = 17 + c * 15;
+        const by = cy + 20 + r * 15;
+        const target = it.to || it.mem;
+        const isHost = !it.to || it.to === it.mem || String(it.to).includes('pinned');
+        return `<rect class="poi-tile-blk ${isHost ? 'is-host' : 'is-merged'}" x="${bx}" y="${by}" width="12" height="12" rx="2.5" data-tile-node="${esc(nodeId)}" data-tile-mem="${esc(it.mem)}" data-tile-name="${esc(it.tile || '—')}" data-tile-bytes="${it.bytes || 0}" data-tile-to="${esc(target)}" data-tile-space="${esc(space || it.space || '')}"></rect>`;
+      }).join('');
+
+      svg += `
+        <g class="poi-merge-bucket" data-space="${esc(space || '')}">
+          <rect class="poi-merge-bucket-bg" x="10" y="${cy}" width="${bucketW}" height="${bh}" rx="6"></rect>
+          <text class="poi-merge-bucket-name" x="17" y="${cy + 14}">${esc(shortTarget)}</text>
+          <text class="poi-merge-bucket-ratio" x="${10 + bucketW - 7}" y="${cy + 14}" text-anchor="end">${esc(badge)}</text>
+          ${blocks}
+        </g>
+      `;
+      cy += bh + 6;
+    });
+
+    if (groups.length > 4) {
+      const restCount = groups.length - 4;
+      const restTiles = groups.slice(4).reduce((s, g) => s + g.list.length, 0);
+      svg += `<text class="poi-merge-bucket-more" x="14" y="${cy + 13}">+ 其余 ${restCount} 个独立槽 (${restTiles} Tiles)</text>`;
+    }
+    return svg;
   }
 
   function renderTileBlocksSvg(nodeId, items, cardW, startY, space) {
@@ -324,6 +390,9 @@
     const boxes = new Map();
     (scene.dagNodes || []).forEach((dn) => {
       boxes.set(dn.id, { x: dn.x, y: dn.y, w: dn.w, h: dn.h, baseH: dn.h, objId: dn.objId });
+    });
+    (scene.tensorNodes || []).forEach((tn) => {
+      boxes.set(tn.id, { x: tn.x, y: tn.y, w: tn.w, h: tn.h, baseH: tn.h, objId: tn.objId });
     });
     scene.computeNodes.forEach((cn) => {
       boxes.set(cn.id, { x: cn.x, y: cn.y, w: cn.w, h: cn.h, baseH: cn.h, objId: cn.objId });
@@ -348,7 +417,7 @@
     (scene.mergeNodes || []).forEach((mn) => {
       const items = getNodeSlotItems(dsId, mn.id);
       const expanded = isNodeExpanded(dsId, mn.id);
-      const extraH = expanded ? calcExpandedExtraH(items, mn.w) : 0;
+      const extraH = expanded ? calcExpandedExtraH(items, mn.w, true) : 0;
       boxes.set(mn.id, {
         x: mn.x, y: mn.y + mergeOffsetY, w: mn.w, h: mn.h + extraH,
         baseH: mn.h, expanded, items, objId: mn.objId
@@ -615,6 +684,70 @@
       `;
     }).join('');
 
+    // Global DDR Tensor Container & Cards (shows a 4x4 matrix with 1 highlighted Tile slice carved out)
+    let tensorBoxSvg = '';
+    if (scene.tensorBox) {
+      const tb = scene.tensorBox;
+      tensorBoxSvg = `
+        <g class="poi-tensor-group">
+          <rect class="poi-tensor-box" x="${tb.x}" y="${tb.y}" width="${tb.w}" height="${tb.baseH}" rx="12"></rect>
+          <line class="poi-memplan-header-sep" x1="${tb.x}" y1="${tb.y + 30}" x2="${tb.x + tb.w}" y2="${tb.y + 30}"></line>
+          <text class="poi-memplan-col-title" x="${tb.x + 14}" y="${tb.y + 20}">${esc(tb.title)}</text>
+        </g>
+      `;
+    }
+
+    const tensorNodesSvg = (scene.tensorNodes || []).map((tn) => {
+      const hot = isHot(tn.objId);
+      const [sr, sc] = tn.sliceCell || [0, 0];
+      const gx0 = 10;
+      const gy0 = Math.round((tn.h - 27) / 2);
+      let miniGrid = '';
+      for (let r = 0; r < 4; r += 1) {
+        for (let c = 0; c < 4; c += 1) {
+          const isSlice = r === sr && c === sc;
+          miniGrid += `<rect class="poi-tnode-cell ${isSlice ? 'is-slice' : ''}" x="${gx0 + c * 7}" y="${gy0 + r * 7}" width="5.5" height="5.5" rx="1"></rect>`;
+        }
+      }
+      return `
+        <g class="poi-tnode ${hot ? 'is-hot' : ''}" transform="translate(${tn.x}, ${tn.y})" data-flow-obj="${esc(tn.objId)}">
+          <rect class="poi-tnode-bg" width="${tn.w}" height="${tn.h}" rx="7"></rect>
+          ${miniGrid}
+          <text class="poi-tnode-title" x="44" y="21">${esc(tn.title)}</text>
+          <text class="poi-tnode-shape" x="44" y="37">${esc(tn.shape)}</text>
+          <text class="poi-tnode-mem" x="44" y="${tn.h - 7}">${esc(tn.mem)}</text>
+        </g>
+      `;
+    }).join('');
+
+    const tensorLinksList = scene.tensorToTileLinks || [];
+    const tensorPorts = buildPortMaps(tensorLinksList);
+    const tensorToTileSvg = tensorLinksList.map((lk, idx) => {
+      const a = boxes.get(lk.from);
+      const b = boxes.get(lk.to);
+      if (!a || !b) return '';
+      const x1 = a.x + a.w;
+      const y1 = portY(a, tensorPorts.outMap.get(lk.from), idx);
+      const x2 = b.x - 3;
+      const y2 = portY(b, tensorPorts.inMap.get(lk.to), idx);
+      const dx = (x2 - x1) * 0.48;
+      const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const hot = isHot(lk.objId);
+      const labelW = lk.sliceLabel ? Math.max(36, lk.sliceLabel.length * 6.5 + 10) : 0;
+      return `
+        <g class="poi-link-group ${hot ? 'is-hot' : ''}" data-link-obj="${esc(lk.objId)}" data-space="${esc(lk.space)}">
+          <path class="poi-link-line" d="${d}" marker-end="url(#poiFlowArrow)"></path>
+          <circle class="poi-link-port" cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.2"></circle>
+          ${lk.sliceLabel ? `
+            <rect class="poi-slice-badge-bg" x="${(mx - labelW / 2).toFixed(1)}" y="${(my - 8).toFixed(1)}" width="${labelW.toFixed(1)}" height="16" rx="8"></rect>
+            <text class="poi-slice-badge-txt" x="${mx.toFixed(1)}" y="${(my + 3.2).toFixed(1)}" text-anchor="middle">${esc(lk.sliceLabel)}</text>
+          ` : ''}
+        </g>
+      `;
+    }).join('');
+
     // Pipeline Double-Buffering Container (P32 / P30: 1 -> 2 Ping/Pong Fission)
     let pipeBoxSvg = '';
     if (scene.pipeBox) {
@@ -711,21 +844,24 @@
       `;
     }).join('');
 
-    // Stage 3: Reuse Merge Cards (Object ② right: solid card + top colored space bar + blue tile block matrix)
+    // Stage 3: Reuse Merge Cards (Object ② right: solid card + top colored space bar + grouped host-slot buckets)
     const mergeSvg = (scene.mergeNodes || []).map((mn) => {
       const box = boxes.get(mn.id) || { x: mn.x, y: mn.y, w: mn.w, h: mn.h, baseH: mn.h, expanded: false, items: [] };
       const future = step < 4;
       const hot = isHot(mn.objId);
       const count = box.items.length;
+      const targetCount = count > 0 ? groupItemsByTarget(box.items).length : 0;
+      const pillLabel = count > 0 ? `${count}→${targetCount} ${box.expanded ? '▴' : '▾'}` : '';
+      const pillW = Math.max(54, pillLabel.length * 6.5 + 12);
       const toggleSvg = count > 0 ? `
-        <g class="poi-expand-pill" data-toggle-expand="${esc(mn.id)}" transform="translate(${box.w - 58}, 8)">
-          <rect class="poi-expand-pill-bg" width="50" height="18" rx="9"></rect>
-          <text class="poi-expand-pill-txt" x="25" y="12.5" text-anchor="middle">${count} ${box.expanded ? '▴' : '▾'}</text>
+        <g class="poi-expand-pill" data-toggle-expand="${esc(mn.id)}" transform="translate(${box.w - pillW - 8}, 8)">
+          <rect class="poi-expand-pill-bg" width="${pillW}" height="18" rx="9"></rect>
+          <text class="poi-expand-pill-txt" x="${pillW / 2}" y="12.5" text-anchor="middle">${pillLabel}</text>
         </g>
       ` : '';
       const detailSvg = box.expanded ? `
         <line class="poi-expand-sep" x1="10" y1="${box.baseH}" x2="${box.w - 10}" y2="${box.baseH}"></line>
-        <g class="poi-tile-grid">${renderTileBlocksSvg(mn.id, box.items, box.w, box.baseH + 8, mn.space)}</g>
+        <g class="poi-tile-grid">${renderMergeBucketsSvg(mn.id, box.items, box.w, box.baseH + 8, mn.space)}</g>
       ` : '';
       return `
         <g class="poi-reuse-card ${future ? 'is-unbound' : ''} ${hot ? 'is-hot' : ''} ${box.expanded ? 'is-expanded' : ''}" data-space="${esc(mn.space)}" transform="translate(${box.x}, ${box.y})" data-flow-obj="${esc(mn.objId)}">
@@ -776,30 +912,32 @@
       `;
     }).join('');
 
-    // Stage 5: Runtime Hardware Buffer Memory Lifetime (Horizontal = Time, Vertical = Hardware Buffers)
+    // Stage 5: Execution-Time Hardware Buffer Memory Lifetime (Horizontal = Execution Time μs, Vertical = Hardware Buffers)
     let lifetimeSvg = '';
     if (scene.lifetime) {
       const lt = scene.lifetime;
       const ltUnbound = step < 4;
-      const headerH = 38;
+      const headerH = 42;
       const padB = 12;
       const plotX = lt.x + lt.labelW;
-      const plotW = lt.w - lt.labelW - 14;
+      const plotW = lt.w - lt.labelW - 16;
+      const totalUs = lt.totalUs || 48;
       const laneCount = lt.lanes.length;
       const laneH = (lt.h - headerH - padB) / Math.max(1, laneCount);
 
-      // Vertical time gridlines + ticks
+      // Vertical execution-time gridlines + μs ticks
       const tickCount = lt.ticks.length;
       const gridSvg = lt.ticks.map((tk, i) => {
-        const tx = plotX + (plotW / tickCount) * i;
-        const cx = tx + (plotW / tickCount) / 2;
+        const frac = tickCount > 1 ? i / (tickCount - 1) : 0;
+        const tx = plotX + plotW * frac;
+        const anchor = i === 0 ? 'start' : (i === tickCount - 1 ? 'end' : 'middle');
         return `
           <line class="poi-lt-grid" x1="${tx.toFixed(1)}" y1="${lt.y + headerH}" x2="${tx.toFixed(1)}" y2="${lt.y + lt.h - 6}"></line>
-          <text class="poi-lt-tick" x="${cx.toFixed(1)}" y="${lt.y + 24}" text-anchor="middle">${esc(tk)}</text>
+          <text class="poi-lt-tick" x="${tx.toFixed(1)}" y="${lt.y + 33}" text-anchor="${anchor}">${esc(tk)}</text>
         `;
       }).join('');
 
-      // Connector lines from each physical SRAM bank to its lifetime lane band
+      // Connector lines from each physical SRAM bank to its first lifetime lane
       const bankLinks = [];
       const seenBuf = new Set();
       lt.lanes.forEach((ln, idx) => {
@@ -819,28 +957,35 @@
         const ly = lt.y + headerH + idx * laneH;
         const prevGroup = idx > 0 ? lt.lanes[idx - 1].group : '';
         const newGroup = ln.group !== prevGroup;
-        const barH = Math.min(24, Math.max(18, laneH - 12));
+        const barH = Math.min(24, Math.max(16, laneH - 12));
         const barY = ly + (laneH - barH) / 2;
 
         const barsSvg = ln.bars.map((bar) => {
-          const bx = plotX + bar.start * plotW;
-          const bw = Math.max(24, (bar.end - bar.start) * plotW);
+          const sFrac = Number.isFinite(bar.startUs) ? (bar.startUs / totalUs) : (bar.start || 0);
+          const eFrac = Number.isFinite(bar.endUs) ? (bar.endUs / totalUs) : (bar.end || 0);
+          const bx = plotX + sFrac * plotW;
+          const bw = Math.max(16, (eFrac - sFrac) * plotW);
           const hot = isHot(bar.objId);
-          const tRange = `T${Math.round(bar.start * tickCount)} → T${Math.round(bar.end * tickCount)}`;
+          const durUs = Number.isFinite(bar.startUs) ? (bar.endUs - bar.startUs).toFixed(1) : '—';
+          const tRange = Number.isFinite(bar.startUs) ? `${bar.startUs.toFixed(1)} → ${bar.endUs.toFixed(1)} μs` : '';
+          const maxChars = Math.floor((bw - 10) / 6.5);
+          const txt = maxChars >= 4
+            ? (bar.label.length > maxChars ? `${bar.label.slice(0, maxChars - 1)}…` : bar.label)
+            : '';
           return `
-            <g class="poi-lt-bar ${hot ? 'is-hot' : ''}" data-space="${esc(ln.space)}" data-flow-obj="${esc(bar.objId)}" data-lt-label="${esc(bar.label)}" data-lt-slot="${esc(ln.group)} · ${esc(ln.slot)} (${esc(ln.addr)})" data-lt-range="${esc(tRange)}" data-lt-note="${esc(bar.note || '')}" transform="translate(${bx.toFixed(1)}, ${barY.toFixed(1)})">
+            <g class="poi-lt-bar ${hot ? 'is-hot' : ''}" data-space="${esc(ln.space)}" data-flow-obj="${esc(bar.objId)}" data-lt-label="${esc(bar.label)}" data-lt-dur="${esc(durUs)} μs" data-lt-slot="${esc(ln.group)} · ${esc(ln.slot)} (${esc(ln.addr)})" data-lt-range="${esc(tRange)}" data-lt-note="${esc(bar.note || '')}" transform="translate(${bx.toFixed(1)}, ${barY.toFixed(1)})">
               <rect class="poi-lt-bar-bg" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" rx="4"></rect>
-              <text class="poi-lt-bar-txt" x="7" y="${(barH / 2 + 3.5).toFixed(1)}">${esc(bar.label)}</text>
+              ${txt ? `<text class="poi-lt-bar-txt" x="6" y="${(barH / 2 + 3.5).toFixed(1)}">${esc(txt)}</text>` : ''}
             </g>
           `;
         }).join('');
 
         return `
           <g class="poi-lt-lane" data-space="${esc(ln.space)}">
-            ${newGroup && idx > 0 ? `<line class="poi-lt-group-sep" x1="${lt.x + 8}" y1="${ly.toFixed(1)}" x2="${lt.x + lt.w - 8}" y2="${ly.toFixed(1)}"></line>` : `<line class="poi-lt-row-sep" x1="${plotX}" y1="${ly.toFixed(1)}" x2="${lt.x + lt.w - 14}" y2="${ly.toFixed(1)}"></line>`}
-            <circle class="poi-lt-dot" cx="${lt.x + 16}" cy="${(ly + laneH / 2).toFixed(1)}" r="3.5"></circle>
-            <text class="poi-lt-slot" x="${lt.x + 26}" y="${(ly + laneH / 2 - 1).toFixed(1)}">${esc(ln.slot)}</text>
-            <text class="poi-lt-addr" x="${lt.x + 26}" y="${(ly + laneH / 2 + 11).toFixed(1)}">${esc(ln.addr)}</text>
+            ${newGroup && idx > 0 ? `<line class="poi-lt-group-sep" x1="${lt.x + 8}" y1="${ly.toFixed(1)}" x2="${lt.x + lt.w - 8}" y2="${ly.toFixed(1)}"></line>` : `<line class="poi-lt-row-sep" x1="${plotX}" y1="${ly.toFixed(1)}" x2="${lt.x + lt.w - 16}" y2="${ly.toFixed(1)}"></line>`}
+            <circle class="poi-lt-dot" cx="${lt.x + 14}" cy="${(ly + laneH / 2).toFixed(1)}" r="3.2"></circle>
+            <text class="poi-lt-slot" x="${lt.x + 24}" y="${(ly + laneH / 2 - 1).toFixed(1)}">${esc(ln.slot)}</text>
+            <text class="poi-lt-addr" x="${lt.x + 24}" y="${(ly + laneH / 2 + 11).toFixed(1)}">${esc(ln.addr)}</text>
             ${barsSvg}
           </g>
         `;
@@ -852,7 +997,9 @@
           <rect class="poi-lt-box" x="${lt.x}" y="${lt.y}" width="${lt.w}" height="${lt.h}" rx="10"></rect>
           <line class="poi-memplan-header-sep" x1="${lt.x}" y1="${lt.y + headerH}" x2="${lt.x + lt.w}" y2="${lt.y + headerH}"></line>
           <line class="poi-lt-axis-sep" x1="${plotX}" y1="${lt.y}" x2="${plotX}" y2="${lt.y + lt.h}"></line>
-          <text class="poi-memplan-col-title" x="${lt.x + 14}" y="${lt.y + 24}">硬件 Buffer / 偏移</text>
+          <text class="poi-memplan-col-title" x="${lt.x + 14}" y="${lt.y + 18}">硬件 Buffer / 偏移</text>
+          <text class="poi-lt-addr" x="${lt.x + 14}" y="${lt.y + 33}">执行时间轴 (μs)</text>
+          ${lt.summary ? `<text class="poi-lt-addr" x="${plotX}" y="${lt.y + 16}">${esc(lt.summary)}</text>` : ''}
           ${gridSvg}
           ${lanesSvg}
         </g>
@@ -892,7 +1039,7 @@
 
     const existingSvg = $('flowSvgRoot');
     if (existingSvg && existingSvg.dataset.ds === ds.id) {
-      $('flowWorldGroup').innerHTML = `${zonesSvg}${dagStagesSvg}${kernelsSvg}${pipeBoxSvg}${memPlanSvg}${dagEdgesSvg}${dagNodesSvg}${computeSvg}${pipeNodesSvg}${rawSvg}${mergeSvg}${buffersSvg}${lifetimeSvg}<g id="flowLinksLayer">${dagToValSvg}${linksSvg}</g><g id="flowTokensLayer">${tokensSvg}</g>`;
+      $('flowWorldGroup').innerHTML = `${zonesSvg}${dagStagesSvg}${tensorBoxSvg}${kernelsSvg}${pipeBoxSvg}${memPlanSvg}${dagEdgesSvg}${dagNodesSvg}${tensorNodesSvg}${computeSvg}${pipeNodesSvg}${rawSvg}${mergeSvg}${buffersSvg}${lifetimeSvg}<g id="flowLinksLayer">${dagToValSvg}${tensorToTileSvg}${linksSvg}</g><g id="flowTokensLayer">${tokensSvg}</g>`;
     } else {
       $('stageViewport').innerHTML = `
         <div class="poi-flow-canvas-wrap" id="flowCanvasWrap">
@@ -908,18 +1055,20 @@
             <g id="flowWorldGroup" transform="translate(${state.flowCam.x}, ${state.flowCam.y}) scale(${state.flowCam.scale})">
               ${zonesSvg}
               ${dagStagesSvg}
+              ${tensorBoxSvg}
               ${kernelsSvg}
               ${pipeBoxSvg}
               ${memPlanSvg}
               ${dagEdgesSvg}
               ${dagNodesSvg}
+              ${tensorNodesSvg}
               ${computeSvg}
               ${pipeNodesSvg}
               ${rawSvg}
               ${mergeSvg}
               ${buffersSvg}
               ${lifetimeSvg}
-              <g id="flowLinksLayer">${dagToValSvg}${linksSvg}</g>
+              <g id="flowLinksLayer">${dagToValSvg}${tensorToTileSvg}${linksSvg}</g>
               <g id="flowTokensLayer">${tokensSvg}</g>
             </g>
           </svg>
@@ -981,21 +1130,25 @@
     }
   }
 
-  function applyFlowHover(objId) {
-    if (state.hoverObjectId === objId) return;
-    state.hoverObjectId = objId;
-    const focus = state.hoverObjectId || state.selectedObjectId;
+  function applyFlowHover(objIds) {
+    const nextList = Array.isArray(objIds) ? objIds.filter(Boolean) : (objIds ? [objIds] : []);
+    const nextKey = nextList.join(',');
+    if (state.hoverKey === nextKey) return;
+    state.hoverKey = nextKey;
+    state.hoverObjectId = nextList[0] || null;
+    const focusSet = new Set(nextList.length ? nextList : (state.selectedObjectId ? [state.selectedObjectId] : []));
+    const hasFocus = focusSet.size > 0;
     const svg = $('flowSvgRoot');
     if (!svg) return;
     svg.querySelectorAll('[data-flow-obj]').forEach((el) => {
       const list = (el.dataset.dagObjs || '').split(',').filter(Boolean);
-      const match = !!(focus && (el.dataset.flowObj === focus || list.includes(focus)));
+      const match = hasFocus && (focusSet.has(el.dataset.flowObj) || list.some((id) => focusSet.has(id)));
       el.classList.toggle('is-hot', match);
     });
     svg.querySelectorAll('[data-link-obj]').forEach((el) => {
-      const match = !!(focus && el.dataset.linkObj === focus);
+      const match = hasFocus && focusSet.has(el.dataset.linkObj);
       el.classList.toggle('is-hot', match);
-      el.classList.toggle('is-dimmed', !!(focus && !match));
+      el.classList.toggle('is-dimmed', hasFocus && !match);
     });
   }
 
@@ -1074,8 +1227,9 @@
           <span class="poi-tt-mem">${esc(bar.dataset.ltLabel || '')}</span>
           <span class="poi-tt-sz">${esc(bar.dataset.ltRange || '')}</span>
         </div>
+        <div class="poi-tt-row"><span>驻留耗时</span><strong>${esc(bar.dataset.ltDur || '—')}</strong></div>
         <div class="poi-tt-row"><span>物理 Buffer</span><strong>${esc(bar.dataset.ltSlot || '')}</strong></div>
-        <div class="poi-tt-row"><span>复用说明</span><strong>${esc(bar.dataset.ltNote || '—')}</strong></div>
+        <div class="poi-tt-row"><span>复用/隔离</span><strong>${esc(bar.dataset.ltNote || '—')}</strong></div>
       `;
       tip.hidden = false;
       const rect = wrap.getBoundingClientRect();
@@ -1110,7 +1264,12 @@
         hideTileTooltip();
       }
       const hovered = e.target.closest('[data-flow-obj]');
-      applyFlowHover(hovered ? hovered.dataset.flowObj : null);
+      if (hovered) {
+        const multi = (hovered.dataset.dagObjs || '').split(',').filter(Boolean);
+        applyFlowHover(multi.length ? multi : [hovered.dataset.flowObj]);
+      } else {
+        applyFlowHover(null);
+      }
     });
 
     const stop = () => {
