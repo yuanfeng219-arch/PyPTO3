@@ -6,7 +6,7 @@
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=item8-version-links" />
+  <link rel="stylesheet" href="./styles.css?v=50" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -24,6 +24,7 @@
           <span class="ed-focal-clock mono" id="edFocalClock">device_wall_us · 契约 v3</span>
         </div>
       </div>
+      <button class="editorial-budget" id="editorialBudgetBtn" type="button" aria-label="调整实验预算"><span class="budget-track"><span id="budgetFill"></span><i class="budget-warning-tick" aria-label="70% 预警线"></i></span><span class="mono" id="budgetReadout">预算 40%</span><small>70%</small></button>
       <div class="ed-gate-strip" id="topGateDots" role="group" aria-label="六项算子契约状态"></div>
     </header>
 
@@ -60,6 +61,7 @@
 
     <!-- Top-Right Standalone Circular 38x38 SVG Icon Buttons (ui-delivery.md §20 order) -->
     <div class="top-actions" id="topActions" role="toolbar" aria-label="调查与全局操作">
+      <button class="text-action-btn" id="proposalQuickBtn" type="button">提案</button>
       <a class="version-switch-link" href="../index.html" aria-label="切换到 V1 对话工作台">V1 对话工作台 ↗</a>
       <button class="icon-btn" id="auditToggle" type="button" data-liquid-glass="icon" aria-expanded="false" aria-controls="auditPanel" aria-label="核查候选与待决策项" data-tip="核查候选与待决策项（停滞、尾块退化、待确认约束）">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 1.5 1.5L7 5M10 6h11M3 12l1.5 1.5L7 11M10 12h11M3 18l1.5 1.5L7 17M10 18h11"/></svg>
@@ -85,27 +87,16 @@
     <!-- 100dvh Open Spatial Canvas Stage -->
     <main class="canvas-main" id="canvasMain" aria-label="算子演进开放画布">
       <nav class="canvas-scheme-switcher" id="canvasSchemeSwitcher" data-liquid-glass="control" aria-label="画布视图">
-        <button class="cap-tab scheme-tab is-active" type="button" data-canvas-scheme="landscape" id="schemeBtnLandscape" aria-pressed="true" data-tip="演进地形：波次 × 定量物理指标，展示样本 min–max 波动包络与阶梯前沿">演进地形</button>
-      <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="bullseye" id="schemeBtnBullseye" aria-pressed="false" data-tip="靶心收敛：径向耗时比例 × 四大 PyPTO 调优象限与 6 段门禁弧">靶心收敛</button>
-      <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="swimlane" id="schemeBtnSwimlane" aria-pressed="false" data-tip="分支泳道：交替波次列 × PyPTO 方向轨道与共享 X 轴耗时/门禁证据带">分支泳道</button>
+        <button class="cap-tab scheme-tab is-active" type="button" data-canvas-scheme="landscape" id="schemeBtnLandscape" aria-label="演进地形" aria-pressed="true" data-tip="演进地形：波次 × 定量物理指标，展示样本 min–max 波动包络与阶梯前沿">演进地形</button>
+        <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="bullseye-spiral" id="schemeBtnSpiral" aria-label="时钟螺旋" aria-pressed="false" data-tip="时钟螺旋：顺时针轮次 × 径向收敛耗时">时钟螺旋</button>
+        <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="bullseye-sectors" id="schemeBtnSectors" aria-label="动态扇区" aria-pressed="false" data-tip="动态扇区：按方向轮数比例动态切分扇区">动态扇区</button>
+        <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="swimlane" id="schemeBtnSwimlane" aria-label="分支泳道" aria-pressed="false" data-tip="分支泳道：交替波次列 × PyPTO 方向轨道与共享 X 轴耗时/门禁证据带">分支泳道</button>
       </nav>
       <svg id="stageSvg" role="group" aria-label="Decode 稀疏注意力演进关系与定量指标画布">
         <defs id="stageDefs"></defs>
         <g id="scene"></g>
         <g id="screenOverlay"></g>
       </svg>
-
-      <!-- Non-intrusive Corner 6-Gate Profile Overlay for Bullseye (never squeezes radial center) -->
-      <aside class="bs-corner-hud" id="bullseyeCornerHud" hidden aria-label="六维门禁归一化轮廓对照">
-        <div class="bs-corner-head">
-          <span class="mono" id="bsCornerTitle">6 门禁轮廓 · #0 / #11</span>
-          <button class="text-action-btn mono" id="bsCornerToggleBtn" type="button" data-tip="折叠或展开六维门禁轮廓叠合图">收起</button>
-        </div>
-        <div id="bsCornerBody">
-          <svg class="bs-radar-svg" id="bsRadarSvg" viewBox="0 0 228 176" aria-label="六项契约门禁归一化六边形轮廓"></svg>
-          <div class="bs-radar-legend mono" id="bsRadarLegend"></div>
-        </div>
-      </aside>
     </main>
 
     <!-- Scrollable Structured Views (目标与约束 · 多轮对照 · 验收门禁) -->
@@ -135,11 +126,13 @@
       </button>
       <div id="composerHistory" class="agent-history" hidden>
         <div class="composer-thread" id="composerThreadBody" aria-live="polite"></div>
+
+      </div>
         <div class="composer-quick-row" id="composerQuickRow" aria-label="快捷调优假设">
           <button class="quick-chip" type="button" data-quick-cmd="从 #11 派生极稀疏 Ring 复用分支">派生 Ring 分支</button>
           <button class="quick-chip" type="button" data-quick-cmd="剪枝停滞的 InCore 路径">剪枝停滞路径</button>
+          <button class="quick-chip" type="button" data-action="open-perf-lane">发起反证</button>
         </div>
-      </div>
       <form class="agent-dock-form" id="composerForm">
         <div class="composer-chips" id="composerChips"></div>
         <div class="agent-dock-input-row">
@@ -174,17 +167,10 @@
       </div>
     </aside>
 
-    <!-- Bottom-Right Unified-Height (44px) Camera Zoom & Fit Bar -->
-    <div class="zoom-controls" id="zoomControls" data-liquid-glass="control" role="toolbar" aria-label="框选与画布视角">
-      <button class="bar-icon-btn" id="multiSelectToggleBtn" type="button" aria-pressed="false" aria-label="框选多轮对比模式" data-tip="框选实验进行对照（也可按住 Shift 拖拽）"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5V2.5H5M11 2.5h2.5V5M13.5 11v2.5H11M5 13.5H2.5V11"/><rect x="5.2" y="5.2" width="5.6" height="5.6" stroke-dasharray="2 1.5"/></svg></button>
-      <button class="bar-icon-btn" id="zoomOutBtn" type="button" aria-label="缩小画布" data-tip="缩小画布视角 (−)">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"/></svg>
-      </button>
-      <output class="zoom-readout mono" id="zoomReadout" data-liquid-readout data-tip="当前画布缩放倍率（滚轮以指针为中心缩放，拖拽空白平移）">100%</output>
-      <button class="bar-icon-btn" id="zoomInBtn" type="button" aria-label="放大画布" data-tip="放大画布视角 (＋)">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
-      </button>
-      <button class="fit-btn" id="zoomFitBtn" type="button" data-tip="适应全部对象并恢复默认居中视角（保持当前选择不变）">适应 Fit</button>
+    <div class="canvas-utilities" id="canvasUtilities" data-liquid-glass="control" role="toolbar" aria-label="画布调查工具">
+      <button class="cap-tab" id="multiSelectToggleBtn" type="button" aria-pressed="false">多选对比</button>
+      <button class="cap-tab" id="openPerfLaneBtn" type="button">Perf Lane ↗</button>
+      <button class="cap-tab" id="openComputeExplorerBtn" type="button">Compute Explorer ↗</button>
     </div>
 
     <!-- Floating Panel 1: Exception Audit & Decision Candidates (data-liquid-glass="panel") -->
@@ -253,7 +239,7 @@
       <p>在 Ascend NPU 算子自主调优中，单看主 Shape 端到端均值极易陷入两类误判：一是在样本噪声区间内反复微调分块参数（如 <code>#6–#9</code> 围绕 <code>395 μs</code> 停滞，下一步需核查 24 核组分核分布）；二是主 Shape 冲进门禁圈却引入尾块与小批量退化（如 <code>#10</code> 达 <code>206.1 μs</code>，但 <code>[1, 128]</code> 与 <code>[+64 尾块]</code> 退化 <code>+5.5%</code>）。本工作台将性能包络、片上 <code>Vec/Mat</code> 容量与 6 项契约门禁（<code>硬件 · 正确性 · 精度 · 泛化 · 性能 · 规范</code>）绑定到同一套 <code>{scope, id}</code> 证据对象上，支持从现象直达源码与 Trace 反证。</p>
 
       <h3>2 · 使用</h3>
-      <p>画布左上角切换 <code>演进地形</code>（对比波次演进与样本 <code>min–max</code> 包络）、<code>靶心收敛</code>（核查四象限调优方向与 6 段门禁违例隔离）和 <code>分支泳道</code>（追踪同轨推进、主干晋升与共享 X 轴门禁裕度）。点击任一实验查看右侧三级证据检查器，按住 <code>Shift</code> 拖拽空白处框选多轮进入 <code>多轮对照</code>，或通过底部指令栏派生 <code>#12</code> 分支。打开浮层与本教程均保持当前选择和缩放视角不变。</p>
+      <p>画布左上角切换 <code>演进地形</code>（对比波次演进与样本 <code>min–max</code> 包络）、<code>时钟螺旋</code>（顺时针轮次 × 径向收敛耗时）、<code>动态扇区</code>（按方向轮数比例动态切分扇区）和 <code>分支泳道</code>（追踪同轨推进、主干晋升与共享 X 轴门禁裕度）。点击任一实验查看右侧三级证据检查器，按住 <code>Shift</code> 拖拽空白处框选多轮进入 <code>多轮对照</code>，或通过底部指令栏派生 <code>#12</code> 分支。打开浮层与本教程均保持当前选择和缩放视角不变。</p>
 
       <h4>调用 AI_Infra 总 workflow</h4>
       <div class="prompt-block">
@@ -318,6 +304,12 @@
   </div>
 
   <!-- Modal: Source Anchor, Device Perf Lane & Compute Explorer Evidence Drill-Down -->
+  <div class="modal-backdrop" id="auditDrawerBackdrop" hidden>
+    <section class="modal-box audit-ledger" data-liquid-glass="panel" role="dialog" aria-modal="true" aria-labelledby="auditDrawerTitle">
+      <div class="fp-head"><h2 id="auditDrawerTitle">版本流水 <span class="pill" id="auditDrawerVerPill"></span></h2><button class="text-action-btn" id="closeAuditDrawerBtn" type="button">关闭</button></div>
+      <div id="auditDrawerBody"></div>
+    </section>
+  </div>
   <div class="modal-backdrop" id="toolModalBackdrop" hidden>
     <div class="modal-box is-fullscreen" role="dialog" aria-modal="true" aria-labelledby="toolModalTitle">
       <div class="modal-head">
@@ -397,7 +389,7 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script defer src="./liquid-glass-controls/liquid-glass.js"></script>
-  <script src="./data.js?v=item8-version-links"></script>
-  <script src="./app.js?v=item8-version-links"></script>
+  <script src="./data.js?v=50"></script>
+  <script src="./app.js?v=50"></script>
 </body>
 </html>
