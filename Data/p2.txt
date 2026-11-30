@@ -1,0 +1,1 @@
+https://ascend-cann.obs.cn-north-4.myhuaweicloud.com/devkit/test-data/three-view.zip 
