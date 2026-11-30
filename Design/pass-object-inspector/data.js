@@ -786,34 +786,144 @@
     ]
   };
 
-  global.PASS_OBJECT_DATASETS = [
+  // ==================== CSA QK_PV (AIC + AIV MIXED KERNEL) ====================
+  const QK_PV_OBJECTS = [
     {
-      id: 'paged_attention',
-      name: '_jit_paged_attention_pypto_dynamic',
-      shortName: 'paged_attention_pypto_dynamic',
-      target: 'Ascend 910B (a2a3)',
-      sourceDir: 'build_output/_jit_paged_attention_pypto_dynamic/passes_dump',
-      totalSnapshots: 60,
-      defaultPassIdx: 40,
-      passes: PAGED_ATTENTION_PASSES,
-      objects: PAGED_ATTENTION_OBJECTS,
-      memSpaces: PAGED_ATTENTION_MEM_SPACES,
-      diagnostics: PAGED_ATTENTION_DIAGNOSTICS,
-      topology: PAGED_ATTENTION_TOPOLOGY
+      id: 'qp.q_tile', cls: 'value', name: 'qk_q_tile', kind: 'Tile (Mat / Left)',
+      role: '稀疏注意力 Query 分块 [32, 512] BF16',
+      hint: 'L1 常驻 32K (mem_mat_25)，经 L0A 双缓冲 left_27/29 喂入 QK Matmul',
+      events: [
+        { pass: 0, kind: 'created', symbol: 'q_tile', fn: 'qk_pv', irType: 'Tensor[32, 512] BF16', summary: '从全局 Q 张量切出稀疏查询块', irBefore: '', irAfter: 'q_tile: pl.Tensor[[32, 512], pl.BF16]' },
+        { pass: 23, kind: 'mutated', symbol: 'qk_q_tile', fn: 'qk_pv_aic', irType: 'Tile[32, 512] BF16 (Mat)', summary: '拆入 qk_pv_aic，推导 Mat 空间', irBefore: 'Tensor[[32, 512], BF16]', irAfter: 'qk_q_tile: pl.Tile[[32, 512], BF16, pl.Mem.Mat]' },
+        { pass: 33, kind: 'mutated', symbol: 'mem_mat_25 + 8×Left', fn: 'qk_pv_aic', irType: '32K Mat + 40K Left', summary: 'InitMemRef 为 Mat 与 8 个 Left 分片分配独立 MemRef', irBefore: 'pl.tile.alloc (unbound)', irAfter: 'mem_mat_25 (32K) + mem_left_27.. (8×Left, 40K)' },
+        { pass: 35, kind: 'reused', symbol: 'mem_mat_25 + left_27/29', fn: 'qk_pv_aic', irType: '32K Mat + 2×8K Left', summary: 'Left 8→2 乒乓收敛至 left_27/29', irBefore: '8×Left (40K)', irAfter: 'mem_left_27 @0K (8K) | mem_left_29 @8K (8K)' },
+        { pass: 36, kind: 'mutated', symbol: 'Mat @160K · L0A @0..16K', fn: 'qk_pv_aic', irType: 'Phys Offset Locked', summary: '物理偏移定址完成', irBefore: 'MemRef(mem_mat_25, -1, 32768)', irAfter: 'MemRef(mem_mat_25, 163840, 32768)' }
+      ]
     },
     {
-      id: 'csa_merge_pack',
-      name: '_jit_l3_decode_csa :: csa_merge_pack_publish',
-      shortName: 'csa_merge_pack_publish',
-      target: 'Ascend 910B (a2a3 · 8-Rank)',
-      sourceDir: 'Data/DeepseekV4/_jit_l3_decode_csa/passes_dump',
+      id: 'qp.kv_tile', cls: 'value', name: 'qk_kv', kind: 'Tile (Mat / Right)',
+      role: '稀疏 KV 候选块 [128, 512] BF16',
+      hint: 'L1 128K (mem_mat_14) + L0B 8→2 满载乒乓 (256K 超限 4× → 64K)',
+      events: [
+        { pass: 0, kind: 'created', symbol: 'ori_kv_flat / cmp_kv_flat', fn: 'qk_pv', irType: 'Tensor[N, 512] BF16', summary: '由 cmp_sparse_indices 与 window_swa_indices 索引的稀疏 KV', irBefore: '', irAfter: 'ori_kv_flat / cmp_kv_flat: pl.Tensor[[*, 512], pl.BF16]' },
+        { pass: 23, kind: 'mutated', symbol: 'qk_kv', fn: 'qk_pv_aic', irType: 'Tile[128, 512] BF16 (Mat)', summary: '切分为 [128, 512] 块并推导 L0B 搬运', irBefore: 'Tensor', irAfter: 'qk_kv: pl.Tile[[128, 512], BF16, pl.Mem.Mat]' },
+        { pass: 33, kind: 'mutated', symbol: 'mem_mat_14 + 8×Right', fn: 'qk_pv_aic', irType: '128K Mat + 256K Right (超限!)', summary: '8 个 Right 分配合计 256K，超出 L0B 64K 4 倍', irBefore: 'pl.tile.alloc', irAfter: '8 × mem_right_* (256 KiB / 64 KiB OVERFLOW)' },
+        { pass: 35, kind: 'reused', symbol: 'right_28 (Ping) / right_30 (Pong)', fn: 'qk_pv_aic', irType: '2×32K Right (100%)', summary: 'MemoryReuse 收敛 8→2 满载乒乓，消除 4× 溢出', irBefore: '8×Right (256K)', irAfter: 'mem_right_28 @0K (32K) | mem_right_30 @32K (32K)' }
+      ]
+    },
+    {
+      id: 'qp.qk_raw', cls: 'value', name: 'qk_raw', kind: 'Tile (Acc · L0C)',
+      role: 'QK 与 PV 共享矩阵乘累加器 [32, 128] FP32',
+      hint: 'P33 4×Acc 160K (超限 1.25×) → P35 4→1 收敛至 mem_acc_39 (64K)',
+      events: [
+        { pass: 23, kind: 'created', symbol: 'qk_raw / pv_acc', fn: 'qk_pv_aic', irType: 'Tile[32, 128] FP32 (Acc)', summary: 'Cube matmul 输出累加器', irBefore: '', irAfter: 'qk_raw: pl.Tile[[32, 128], FP32, pl.Mem.Acc]' },
+        { pass: 33, kind: 'mutated', symbol: '4 × mem_acc_*', fn: 'qk_pv_aic', irType: '160 KiB (超限 1.25×)', summary: '4 个独立 L0C 槽超出 128 KiB 硬件上限', irBefore: '', irAfter: '4 × Acc = 160 KiB / 128 KiB' },
+        { pass: 35, kind: 'reused', symbol: 'mem_acc_39 (4→1)', fn: 'qk_pv_aic', irType: '64 KiB (50%)', summary: 'QK 与 PV 时间错峰，4→1 全共享 mem_acc_39', irBefore: '4×Acc (160K)', irAfter: 'mem_acc_39 @0K (64 KiB)' }
+      ]
+    },
+    {
+      id: 'qp.qk_scaled', cls: 'value', name: 'qk_scaled', kind: 'Tile (Vec · UB)',
+      role: '在线 Softmax 缩放、偏置与概率链 [32, 128] FP32',
+      hint: 'AIV 18→1 收敛至 mem_vec_27 (16K @48.8K)，tmp_tile 6→1 收敛至 mem_vec_17 (16K @32.5K)',
+      events: [
+        { pass: 23, kind: 'created', symbol: 'qk_scaled / tmp_tile', fn: 'qk_pv_aiv', irType: 'Tile[32, 128] FP32 (Vec)', summary: '拆入 qk_pv_aiv 向量核执行 Softmax 链', irBefore: '', irAfter: 'qk_scaled: pl.Tile[[32, 128], FP32, pl.Mem.Vec]' },
+        { pass: 33, kind: 'mutated', symbol: '30 × mem_vec_*', fn: 'qk_pv_aiv', irType: '274 KiB (超限 1.43×)', summary: 'InitMemRef 分配 30 个 Vec 槽，超出 UB 192K', irBefore: '', irAfter: '30 × Vec = 274 KiB / 192 KiB OVERFLOW' },
+        { pass: 35, kind: 'reused', symbol: 'vec_27 / vec_17 / vec_14..22', fn: 'qk_pv_aiv', irType: '5 × Vec (48.8 KiB · 25%)', summary: '30→5 剧烈收敛，UB 降至 48.8 KiB', irBefore: '30×Vec (274K)', irAfter: 'vec_17 @32.5K (16K) | vec_27 @48.8K (16K) | bias/mi/li' }
+      ]
+    },
+    {
+      id: 'qp.fn.aic', cls: 'func', name: 'qk_pv_aic / qk_pv_aiv', kind: 'AIC + AIV Pair',
+      role: '稀疏注意力 QK·PV 混合核 (SPMD 调度)',
+      hint: 'qk_pv_spmd 拆分为 Cube 核 qk_pv_aic 与 Vector 核 qk_pv_aiv',
+      events: [
+        { pass: 0, kind: 'created', symbol: 'qk_pv', fn: 'decode_csa', irType: 'InCore Mixed', summary: '融合稀疏 QK 矩阵乘、在线 Softmax 与 PV 累加', irBefore: '', irAfter: 'def qk_pv(...)' },
+        { pass: 23, kind: 'split', symbol: 'qk_pv_aic + qk_pv_aiv', fn: 'qk_pv_spmd', irType: 'AIC + AIV', summary: '异构拆核：Cube 负责 QK/PV，Vector 负责 Softmax/Bias', irBefore: 'qk_pv', irAfter: 'qk_pv_aic + qk_pv_aiv' },
+        { pass: 36, kind: 'mutated', symbol: '12 Phys MemRefs', fn: 'qk_pv_aic / aiv', irType: '7 AIC + 5 AIV', summary: '53 → 12 MemRef 全部完成物理地址绑定', irBefore: '53 MemRefs', irAfter: 'Mat 160K · L0B 64K · L0A 16K · L0C 64K · UB 48.8K' }
+      ]
+    },
+    {
+      id: 'qp.buf.sram', cls: 'buffer', name: 'AIC + AIV On-Chip SRAM', kind: 'MemSpace Pool',
+      role: 'L1 (31%) · L0B (100%) · L0A (25%) · L0C (50%) · UB (25%)',
+      hint: 'P33 三处溢出 (L0B 400% / L0C 125% / UB 143%) → P35 全部消除',
+      events: [
+        { pass: 33, kind: 'mutated', symbol: '53 MemRefs (Over Budget)', fn: 'qk_pv_aic / aiv', irType: 'L0B 256K · L0C 160K · UB 274K', summary: '初始分配三处片上空间超限', irBefore: '', irAfter: 'L0B 400% | L0C 125% | UB 143%' },
+        { pass: 35, kind: 'reused', symbol: '12 MemRefs (All Safe)', fn: 'qk_pv_aic / aiv', irType: 'L1 160K · L0B 64K · L0C 64K · UB 48.8K', summary: 'MemoryReuse 消除全部溢出', irBefore: '53 MemRefs', irAfter: '12 MemRefs (7 AIC + 5 AIV)' }
+      ]
+    }
+  ];
+
+  const QK_PV_MEM_SPACES = [
+    {
+      id: 'qp.ms.mat', name: 'Mat · L1', budgetBytes: 524288, peakBytes: 163840,
+      slots: [
+        { id: 'mem_mat_14', offset: 32768, size: 131072, label: 'mem_mat_14 · qk_kv (128K)', objId: 'qp.kv_tile' },
+        { id: 'mem_mat_25', offset: 163840, size: 32768, label: 'mem_mat_25 · qk_q_tile (32K)', objId: 'qp.q_tile' }
+      ]
+    },
+    {
+      id: 'qp.ms.right', name: 'Right · L0B', budgetBytes: 65536, peakBytes: 65536,
+      slots: [
+        { id: 'mem_right_28', offset: 0, size: 32768, label: 'mem_right_28 · Ping (32K)', objId: 'qp.kv_tile' },
+        { id: 'mem_right_30', offset: 32768, size: 32768, label: 'mem_right_30 · Pong (32K)', objId: 'qp.kv_tile' }
+      ]
+    },
+    {
+      id: 'qp.ms.left', name: 'Left · L0A', budgetBytes: 65536, peakBytes: 16384,
+      slots: [
+        { id: 'mem_left_27', offset: 0, size: 8192, label: 'mem_left_27 · Ping (8K)', objId: 'qp.q_tile' },
+        { id: 'mem_left_29', offset: 8192, size: 8192, label: 'mem_left_29 · Pong (8K)', objId: 'qp.q_tile' }
+      ]
+    },
+    {
+      id: 'qp.ms.acc', name: 'Acc · L0C', budgetBytes: 131072, peakBytes: 65536,
+      slots: [
+        { id: 'mem_acc_39', offset: 0, size: 65536, label: 'mem_acc_39 · qk_raw/pv (64K · 4→1)', objId: 'qp.qk_raw' }
+      ]
+    },
+    {
+      id: 'qp.ms.vec', name: 'Vec · UB', budgetBytes: 196608, peakBytes: 49920,
+      slots: [
+        { id: 'mem_vec_14', offset: 32768, size: 512, label: 'mem_vec_14 · qk_bias_row (512B)', objId: 'qp.qk_scaled' },
+        { id: 'mem_vec_17', offset: 33280, size: 16384, label: 'mem_vec_17 · tmp_tile (16K · 6→1)', objId: 'qp.qk_scaled' },
+        { id: 'mem_vec_18', offset: 49664, size: 256, label: 'mem_vec_18/22 · qk_mi/li (256B)', objId: 'qp.qk_scaled' },
+        { id: 'mem_vec_27', offset: 49920, size: 16384, label: 'mem_vec_27 · qk_scaled (16K · 18→1)', objId: 'qp.qk_scaled' }
+      ]
+    }
+  ];
+
+  const QK_PV_DIAGNOSTICS = [
+    { code: 'MEM-OVF-L0B', severity: 'warning', pass: 33, objId: 'qp.kv_tile', loc: '33_after_InitMemRef.py :: qk_pv_aic', msg: 'P33 初始分配 Right(L0B) 请求 256 KiB (400%)，经 P35 MemoryReuse 收敛 8→2 至 64 KiB 满载乒乓。' },
+    { code: 'MEM-OVF-UB', severity: 'info', pass: 35, objId: 'qp.qk_scaled', loc: '35_after_MemoryReuse.py :: qk_pv_aiv', msg: 'AIV UB 30 个初始 MemRef (274 KiB) 收敛为 5 个 (48.8 KiB)，复用压缩率达 82.2%。' }
+  ];
+
+  const QK_PV_TOPOLOGY = {
+    nodes: [
+      { id: 'qp.orch', objId: 'qp.fn.aic', title: 'decode_csa', kind: 'Orchestration', level: 'CHIP · Host/L2', minPass: 0, maxPass: 99, x: 80, y: 120, w: 210, h: 72, meta: '调度稀疏注意力计算图' },
+      { id: 'qp.spmd', objId: 'qp.fn.aic', title: 'qk_pv_spmd', kind: 'Spmd', level: 'SPMD Workers', minPass: 10, maxPass: 99, x: 350, y: 120, w: 210, h: 72, meta: '分发稀疏 QK/PV 块任务' },
+      { id: 'qp.aic', objId: 'qp.fn.aic', title: 'qk_pv_aic', kind: 'AIC', level: 'Cube Core', minPass: 23, maxPass: 99, x: 640, y: 50, w: 235, h: 76, meta: '7 MemRefs · L1 160K / L0B 64K / L0C 64K' },
+      { id: 'qp.aiv', objId: 'qp.qk_scaled', title: 'qk_pv_aiv', kind: 'AIV', level: 'Vector Core', minPass: 23, maxPass: 99, x: 640, y: 196, w: 235, h: 76, meta: '5 MemRefs · UB 48.8K / 192K (25%)' }
+    ],
+    edges: [
+      { from: 'qp.orch', to: 'qp.spmd', minPass: 10, maxPass: 99, label: 'pl.spmd' },
+      { from: 'qp.spmd', to: 'qp.aic', minPass: 23, maxPass: 99, label: 'Cube launch' },
+      { from: 'qp.spmd', to: 'qp.aiv', minPass: 23, maxPass: 99, label: 'Vector launch' }
+    ]
+  };
+
+  global.PASS_OBJECT_DATASETS = [
+    {
+      id: 'csa_qk_pv',
+      name: '_jit_l3_decode_csa :: qk_pv',
+      shortName: 'qk_pv (DeepSeekV4)',
+      target: 'Ascend 910B (a2a3 · AIC+AIV)',
+      sourceDir: 'Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump',
       totalSnapshots: 52,
       defaultPassIdx: 36,
       passes: CSA_PASSES,
-      objects: CSA_OBJECTS,
-      memSpaces: CSA_MEM_SPACES,
-      diagnostics: CSA_DIAGNOSTICS,
-      topology: CSA_TOPOLOGY
+      objects: QK_PV_OBJECTS,
+      memSpaces: QK_PV_MEM_SPACES,
+      diagnostics: QK_PV_DIAGNOSTICS,
+      topology: QK_PV_TOPOLOGY
     }
   ];
 })(window);

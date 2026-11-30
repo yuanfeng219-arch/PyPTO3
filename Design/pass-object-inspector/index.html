@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../../vendor/pto-design-system/css/style.css">
   <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/workbench-shell/pattern.css">
   <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/ide-frame/pattern.css">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=36">
 </head>
 <body>
   <section class="pto-ide-frame poi-ide-frame" data-ide-frame data-host="standalone" data-bottom-panel-mode="closed" data-cursor-dots="true" aria-label="Pass Object Inspector">
@@ -137,48 +137,68 @@
                 </div>
               </aside>
 
-              <!-- CENTER: SINGLE-HEADER WORKBENCH -->
-              <section class="pto-ide-frame__pane" data-ide-pane="editor-preview" id="poi-center-pane" aria-label="主编译画布">
-                <div class="pto-ide-frame__tabstrip" data-ide-slot="preview-tabs">
-                  <div class="tab-control" role="tablist" aria-label="视图切换">
-                    <button class="tab-control-item is-selected" type="button" role="tab" data-view-tab="memory" aria-selected="true">片上分配画布</button>
-                    <button class="tab-control-item" type="button" role="tab" data-view-tab="matrix" aria-selected="false">Pass 矩阵</button>
-                    <button class="tab-control-item" type="button" role="tab" data-view-tab="topology" aria-selected="false">核函数拓扑</button>
-                    <button class="tab-control-item" type="button" role="tab" data-view-tab="ir" aria-selected="false">IR 对照</button>
-                  </div>
+              <!-- CENTER: TOP SWIMLANE + COLLAPSIBLE BOTTOM PASS PANEL -->
+              <section class="pto-ide-frame__pane poi-split-stage" data-ide-pane="editor-preview" id="poi-center-pane" aria-label="设备泳道与底部 Pass 面板">
+                <div id="swimlaneHost" class="poi-swimlane-host">
+                  <iframe id="swimlaneFrame" class="poi-swimlane-frame" src="./swimlane.html" title="decode_csa_test 上板泳道分析"></iframe>
                 </div>
 
-                <header class="pto-ide-frame__pane-header poi-pane-header">
-                  <!-- Flow canvas stage pills (shown on memory tab) -->
-                  <div class="poi-pane-header-left" id="flowHeaderControls">
-                    <div class="poi-flow-stages" id="flowStagePills" role="tablist" aria-label="Pass 演化阶段"></div>
-                  </div>
+                <div id="passSplitHandle" class="poi-pass-splitter" role="separator" aria-orientation="horizontal" aria-label="拖拽调整底部 Pass 面板高度" hidden>
+                  <span class="poi-pass-splitter-grip" aria-hidden="true"></span>
+                </div>
 
-                  <!-- Standard pass stepper (shown on matrix / topology / ir tabs) -->
-                  <div class="poi-pane-header-left" id="stdHeaderControls" hidden>
-                    <button id="prevPassBtn" class="btn btn-sm btn-icon" type="button" aria-label="上一变化 Pass" title="上一变化 Pass (←)">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg>
-                    </button>
-                    <select id="passSelect" class="poi-pass-select" aria-label="选择 Pass"></select>
-                    <button id="nextPassBtn" class="btn btn-sm btn-icon" type="button" aria-label="下一变化 Pass" title="下一变化 Pass (→)">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18-6-6 6-6" transform="rotate(180 12 12)"></path></svg>
-                    </button>
-                    <button id="toggleNoOpBtn" class="btn btn-sm is-selected" type="button" aria-pressed="true">仅看有变化 Pass</button>
-                  </div>
+                <section id="bottomPassPanel" class="poi-bottom-pass-panel" aria-label="底部 Pass 编译期分析面板" hidden>
+                  <header class="poi-minimal-header" id="centerPaneHeader">
+                    <div class="poi-mh-top">
+                      <div class="poi-mh-hero">
+                        <h2 class="poi-mh-title" id="passHeroTitle">qk_pv</h2>
+                        <div class="poi-mh-meta">
+                          <div class="poi-mh-metric" id="passHeroMetric">53 → 12 MemRef · L0B 64/64K</div>
+                          <div class="poi-mh-sub" id="passHeroSub">_jit_l3_decode_csa · Ascend 910B</div>
+                        </div>
+                      </div>
+                      <div class="poi-mh-actions">
+                        <button id="clearSelBtn" class="btn btn-sm btn-ghost" type="button" hidden>取消选中</button>
+                        <div id="flowCamControls" class="poi-mh-cam">
+                          <span id="flowZoomReadout" class="poi-mh-readout">100%</span>
+                          <button id="flowZoomFit" class="poi-mh-pill-btn" type="button" title="自适应视口">Fit</button>
+                        </div>
+                        <button id="passPanelMaxBtn" class="poi-mh-pill-btn" type="button" title="最大化/还原底部 Pass 面板">⤢</button>
+                        <button id="passPanelCloseBtn" class="poi-mh-pill-btn" type="button" title="收起底部 Pass 面板">✕</button>
+                      </div>
+                    </div>
 
-                  <div class="poi-pane-header-right toolbar-control">
-                    <button id="clearSelBtn" class="btn btn-sm btn-ghost" type="button" hidden>取消选中</button>
-                    <div id="flowCamControls" class="toolbar-control">
-                      <button id="flowPlayBtn" class="btn btn-sm btn-solid" type="button" title="播放分配与复用过程 (Space)">▶ 演化</button>
-                      <span id="flowZoomReadout" class="toolbar-readout">100%</span>
-                      <button id="flowZoomFit" class="btn btn-sm btn-ghost" type="button" title="自适应视口">Fit</button>
+                    <div class="poi-mh-controls">
+                      <div class="poi-glass-seg" role="tablist" aria-label="Pass 维度切换">
+                        <button class="poi-glass-seg-item is-selected" type="button" role="tab" data-view-tab="memory" aria-selected="true">内存生命柱</button>
+                        <button class="poi-glass-seg-item" type="button" role="tab" data-view-tab="matrix" aria-selected="false">Pass 矩阵</button>
+                        <button class="poi-glass-seg-item" type="button" role="tab" data-view-tab="topology" aria-selected="false">核拓扑</button>
+                        <button class="poi-glass-seg-item" type="button" role="tab" data-view-tab="ir" aria-selected="false">IR</button>
+                      </div>
+
+                      <div class="poi-mh-std" id="stdHeaderControls" hidden>
+                        <button id="prevPassBtn" class="btn btn-sm btn-icon" type="button" aria-label="上一变化 Pass" title="上一变化 Pass (←)">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg>
+                        </button>
+                        <select id="passSelect" class="poi-pass-select" aria-label="选择 Pass"></select>
+                        <button id="nextPassBtn" class="btn btn-sm btn-icon" type="button" aria-label="下一变化 Pass" title="下一变化 Pass (→)">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18-6-6 6-6" transform="rotate(180 12 12)"></path></svg>
+                        </button>
+                        <button id="toggleNoOpBtn" class="btn btn-sm is-selected" type="button" aria-pressed="true">仅看有变化 Pass</button>
+                      </div>
+                    </div>
+                  </header>
+
+                  <div class="pto-ide-frame__pane-body poi-center-body">
+                    <div id="poiFindingBanner" class="poi-finding-banner" hidden></div>
+                    <div id="stageViewport" class="poi-stage-viewport"></div>
+                    <div id="flowHeaderControls" class="poi-pass-dock" role="region" aria-label="Pass 演化时间轴">
+                      <button id="flowPlayBtn" class="poi-dock-play" type="button" title="播放 / 暂停 Pass 演化 (Space)">▶</button>
+                      <div class="poi-dock-ticks" id="flowStagePills" role="tablist" aria-label="Pass 演化节点"></div>
+                      <span id="flowStepCaption" class="poi-dock-caption"></span>
                     </div>
                   </div>
-                </header>
-
-                <div class="pto-ide-frame__pane-body poi-center-body">
-                  <div id="stageViewport" class="poi-stage-viewport"></div>
-                </div>
+                </section>
               </section>
 
               <!-- RIGHT: CONCISE INSPECTOR -->
@@ -231,9 +251,9 @@
 
   <script src="../../vendor/pto-design-system/patterns/workbench-shell/pattern.js"></script>
   <script src="../../vendor/pto-design-system/patterns/ide-frame/pattern.js"></script>
-  <script src="./data.js?v=20"></script>
-  <script src="./flow-data.js?v=20"></script>
-  <script src="./slot-details.js?v=20"></script>
-  <script src="./app.js?v=20"></script>
+  <script src="./data.js?v=27"></script>
+  <script src="./flow-data.js?v=35"></script>
+  <script src="./slot-details.js?v=26"></script>
+  <script src="./app.js?v=55"></script>
 </body>
 </html>
