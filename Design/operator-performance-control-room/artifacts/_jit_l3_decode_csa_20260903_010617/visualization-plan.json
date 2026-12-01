@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "local-visualization-plan/1",
+  "question": "定位 L3 Decode CSA 的运行热点与可验证编译候选。",
+  "scope": {
+    "caseId": "_jit_l3_decode_csa_20260903_010617",
+    "program": "decode_csa_test",
+    "platform": "a2a3",
+    "ranks": [
+      0,
+      1
+    ],
+    "device": 0
+  },
+  "views": [
+    {
+      "id": "overview",
+      "purpose": "对照 Rank 本地 Worker 窗口、host 计时样本、累计 core time 和采集范围。"
+    },
+    {
+      "id": "hotspots",
+      "purpose": "按 kernel duration 的累计 core time 排序，读取 mean、p90、max 并检查依赖边。"
+    },
+    {
+      "id": "timeline",
+      "purpose": "按选择函数定位最长 24 个原始 Worker 区间；保留 Rank 本地 trace 时间。"
+    },
+    {
+      "id": "compiler",
+      "purpose": "按代码和来源聚合编译提示，保留原始消息、文件和行号。"
+    },
+    {
+      "id": "validation",
+      "purpose": "组织基于 Trace 与编译提示的待验证假设；页面不执行复测。"
+    }
+  ],
+  "bindings": {
+    "selectionKey": "{caseId, rank, functionId, taskId}",
+    "timeUnit": "microseconds in merged worker trace; milliseconds in host timing summary",
+    "coreTime": "sum of per-event kernel-duration-us; parallel intervals may overlap",
+    "missingData": "unindexed graph endpoints and absent tensor IDs stay explicitly unknown"
+  },
+  "nonClaims": [
+    "No cross-rank clock calibration",
+    "No end-to-end critical path calculation",
+    "No measured post-change speedup"
+  ]
+}

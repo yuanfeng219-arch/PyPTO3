@@ -48,6 +48,7 @@
     lvHover: null,
     lvLocked: null,
     semanticDetailActive: false,
+    sim: { unroll: 2, stages: 2, qHoist: false, ubReuse: '18->1' },
     expandedNodes: new Set(),
     collapsedNodes: new Set(),
     nodeFilters: {}
@@ -229,6 +230,12 @@
     $('flowHeaderControls').hidden = !isFlow;
     $('flowCamControls').hidden = !isFlow;
     $('stdHeaderControls').hidden = isFlow;
+    const paramsRail = $('kernelParamsRail');
+    if (paramsRail) paramsRail.hidden = !isFlow;
+    const causesRail = $('anomalyTraceGroup');
+    if (causesRail) causesRail.hidden = !isFlow;
+    const stageShell = document.querySelector('.poi-stage-shell');
+    if (stageShell) stageShell.classList.toggle('is-non-canvas', !isFlow);
     $('clearSelBtn').hidden = !state.selectedObjectId;
     $('toggleNoOpBtn').hidden = state.view !== 'matrix';
 
@@ -331,14 +338,18 @@
     const vp = $('stageViewport');
     if (!vp) return;
     const rect = vp.getBoundingClientRect();
-    const w = Math.max(400, rect.width - 32);
-    const h = Math.max(280, rect.height - 28);
+    const padL = 248;
+    const padR = 264;
+    const padT = 100;
+    const padB = 64;
+    const w = Math.max(400, rect.width - padL - padR);
+    const h = Math.max(220, rect.height - padT - padB);
     const activeModel = scene.liveness || scene.spacetime;
     const compactW = activeModel ? activeModel.worldW : 1710;
     const compactH = activeModel ? activeModel.worldH : scene.worldH;
     const scale = Math.min(1.16, Math.max(0.45, Math.min(w / compactW, h / compactH)));
-    const x = Math.round((rect.width - compactW * scale) / 2);
-    const y = Math.max(8, Math.round((rect.height - compactH * scale) / 2));
+    const x = Math.round(padL + (w - compactW * scale) / 2);
+    const y = Math.round(padT + (h - compactH * scale) / 2);
     state.flowCam = { x, y, scale, fittedFor: state.datasetId };
   }
 
@@ -1260,8 +1271,8 @@
       mem_left_27: 0, mem_left_29: 10,
       mem_right_28: 0, mem_right_30: 32,
       mem_acc_39: 0,
-      mem_vec_14: 0, mem_vec_18: 4, mem_vec_22: 8,
-      mem_vec_17: 16, mem_vec_27: 36
+      mem_vec_14: 0, mem_vec_18: 15, mem_vec_22: 30,
+      mem_vec_17: 46, mem_vec_27: 72
     };
 
     const result = [...ddr];
@@ -1284,8 +1295,8 @@
         let readRows = [];
 
         if (sp.col === 'Mat') {
-          startRow = idx === 2 ? 7.4 : 2.0;
-          endRow = idx === 2 ? 8.8 : 8.8;
+          startRow = idx === 2 ? 7.35 : 2.0;
+          endRow = idx === 0 ? 8.85 : (idx === 1 ? 7.1 : 8.95);
           minStep = idx === 2 ? 3 : 1;
           parentId = idx === 0 ? 'lv.d_kv' : 'lv.d_q';
           lineageLabel = idx === 0 ? '✂ 4×32行' : '✂ 2×32行';
@@ -1294,8 +1305,13 @@
         } else if (sp.col === 'Left') {
           const isPv = t.includes('oi');
           const isS1 = (idx >= 2 && !isPv) || idx >= 6;
-          startRow = isPv ? (5.0 + (idx % 4) * 0.55) : (idx === 0 ? 2.0 : (2.6 + (idx % 4) * 0.9));
-          endRow = Math.min(8.95, startRow + (idx === 0 ? 1.5 : 0.85));
+          const leftSlots = [
+            [2.0, 3.4], [2.7, 4.1],
+            [7.0, 7.75], [7.3, 8.05],
+            [5.1, 6.2], [5.7, 6.8],
+            [7.95, 8.7], [8.25, 9.0]
+          ];
+          [startRow, endRow] = leftSlots[idx % 8];
           minStep = (idx === 0 || it.mem === 'mem_left_40') ? 1 : (idx === 1 ? 2 : 3);
           parentId = isPv ? 'det.mem_vec_23' : (isS1 ? 'det.mem_mat_32' : 'det.mem_mat_25');
           lineageLabel = isPv ? '→ prob(2K)' : (isPong ? '→ Pong(8K)' : '→ 4×8K');
@@ -1304,8 +1320,13 @@
         } else if (sp.col === 'Right') {
           const isPv = t.includes('oi');
           const isS1 = (idx >= 2 && !isPv) || idx >= 6;
-          startRow = isPv ? (5.5 + (idx % 4) * 0.72) : (2.0 + (idx % 4) * 1.1);
-          endRow = Math.min(8.95, startRow + 0.95);
+          const rightSlots = [
+            [2.0, 3.4], [2.7, 4.1],
+            [7.0, 7.75], [7.3, 8.05],
+            [5.1, 6.2], [5.7, 6.8],
+            [7.95, 8.7], [8.25, 9.0]
+          ];
+          [startRow, endRow] = rightSlots[idx % 8];
           minStep = (idx === 0 || it.mem === 'mem_right_41') ? 1 : (idx === 1 ? 2 : 3);
           parentId = 'det.mem_mat_14';
           lineageLabel = isPong ? '→ Pong(32K)' : '→ 4×32K';
@@ -1313,7 +1334,7 @@
           readRows = isS1 ? [8] : (isPv ? [6] : [3]);
         } else if (sp.col === 'Acc') {
           // STRICT: Acc (L0C) derives ONLY from Left (L0A) + Right (L0B)
-          const slots = [[3.0, 4.1], [7.5, 8.2], [6.0, 7.1], [8.3, 8.95]];
+          const slots = [[3.0, 4.1], [7.35, 8.05], [5.9, 6.95], [8.25, 8.95]];
           [startRow, endRow] = slots[idx % 4];
           minStep = (idx === 0 || idx === 2) ? 1 : 3;
           if (idx === 0) {
@@ -1331,17 +1352,28 @@
           }
           lineageLabel = t.includes('oi') ? '⚡ P×V' : '⚡ Q×Kᵀ';
         } else if (sp.key === 'qr.v_st') {
-          startRow = idx < 3 ? 1.0 : 7.2;
-          endRow = idx < 3 ? 7.0 : 8.9;
+          if (idx < 3) {
+            startRow = 1.0;
+            endRow = 6.85;
+          } else if (idx === 3) {
+            startRow = 7.15;
+            endRow = 8.95;
+          } else if (idx === 4) {
+            startRow = 7.15;
+            endRow = 7.95;
+          } else {
+            startRow = 8.15;
+            endRow = 8.95;
+          }
           minStep = idx < 3 ? 1 : 3;
           parentId = 'lv.d_bias';
           lineageLabel = '✂ 常驻';
           writeRows = idx < 3 ? [1] : [8];
           readRows = idx < 3 ? [4, 5, 7] : [8];
         } else if (sp.key === 'qr.v_tmp') {
-          const base = idx < 4 ? 4.75 + idx * 0.36 : 7.5 + (idx - 4) * 0.55;
+          const base = idx < 4 ? (4.7 + idx * 0.38) : (7.35 + (idx - 4) * 0.85);
           startRow = base;
-          endRow = Math.min(8.95, base + 0.34);
+          endRow = Math.min(8.98, base + (idx < 4 ? 0.30 : 0.68));
           minStep = idx === 0 ? 1 : 3;
           derivedFrom = idx < 4 ? ['det.mem_vec_15'] : ['det.mem_vec_38'];
           lineageLabel = '⚡ 归约';
@@ -1349,9 +1381,9 @@
           readRows = idx < 4 ? [5] : [8];
         } else {
           // qr.v_sc (18 real sequential softmax/norm/scalar temp tiles)
-          const slotSpan = idx < 6 ? (4.0 + idx * 0.42) : (7.0 + (idx - 6) * 0.16);
-          startRow = Math.min(8.75, slotSpan);
-          endRow = Math.min(8.98, startRow + (idx < 6 ? 0.38 : 0.15));
+          const slotSpan = idx < 6 ? (4.0 + idx * 0.44) : (6.95 + (idx - 6) * 0.18);
+          startRow = Math.min(8.95, slotSpan);
+          endRow = Math.min(9.12, startRow + (idx < 6 ? 0.36 : 0.13));
           minStep = (it.mem === 'mem_vec_15' || it.mem === 'mem_vec_23' || it.mem === 'mem_vec_27') ? 1 : 3;
           if (it.mem === 'mem_vec_15') {
             derivedFrom = ['det.mem_acc_26', 'det.mem_vec_14'];
@@ -1474,12 +1506,13 @@
     }).join('');
 
     // 3. Left Column: Full Vertical Compute Graph (legend-skin)
+    const sim = state.sim || { unroll: 2, stages: 2, qHoist: false, ubReuse: '18->1' };
     const spmdFrameSvg = `
       <g>
         <text class="poi-lv-col-kicker" x="${lv.opX}" y="72">COMPUTE GRAPH</text>
         <text class="poi-lv-col-sub" x="${lv.opX}" y="90">decode_sparse_attn_csa.py</text>
-        <rect class="poi-dag-stage-frame" x="${lv.opX - 10}" y="246" width="${lv.opW + 20}" height="432" rx="12"></rect>
-        <text class="poi-dag-stage-title" x="${lv.opX}" y="261">pl.spmd("qk_pv")</text>
+        <rect class="poi-dag-stage-frame" x="${lv.opX - 10}" y="246" width="${lv.opW + 20}" height="508" rx="12"></rect>
+        <text class="poi-dag-stage-title" x="${lv.opX}" y="261">pl.spmd("qk_pv") · unroll=${sim.unroll} · stages=${sim.stages}</text>
       </g>
     `;
 
@@ -1492,27 +1525,43 @@
     const dagNodesSvg = lv.rows.map((r) => {
       const hot = !!(focusId && (r.objId === focusId || (r.objIds || []).includes(focusId)));
       const nt = r.nodeType || 'op';
+      const isExternal = r.idx === 1;
+      const isUnrollRow = r.idx === 8;
+      let displayTitle = r.title;
+      let displaySub = r.sub;
+      let displayCore = r.core;
+      if (isUnrollRow) {
+        if (sim.unroll === 1) {
+          displayTitle = 'unroll 1 · 单轮无展开';
+          displaySub = '无 S1 跨轮流水重叠';
+          displayCore = 'Iter 0';
+        } else if (sim.unroll === 4) {
+          displayTitle = 'unroll 4 · S1..S3 展开';
+          displaySub = '4 轮展开 · 初始 MemRef 激增';
+          displayCore = 'Iter 1..3';
+        }
+      }
       if (nt === 'op') {
         const iconPath = opIcons[r.icon] || opIcons.matmul || '';
         const cy = r.h / 2;
         const unit = r.unit || '';
         const unitKey = unit.toLowerCase();
         const unitW = unit === 'Vector' ? 46 : (unit === 'Cube' ? 38 : 30);
-        const unitX = lv.opW - unitW - 12;
+        const unitX = lv.opW - unitW - 14;
+        const extCls = (isExternal || (isUnrollRow && sim.unroll === 1)) ? 'is-external-op' : '';
         return `
-          <g class="poi-dag-node poi-dag-op poi-lv-op ${hot ? 'is-hot' : ''}" data-lv-op-row="${r.idx}" transform="translate(${lv.opX}, ${r.y})" data-flow-obj="${esc(r.objId)}">
+          <g class="poi-dag-node poi-dag-op poi-lv-op ${extCls} ${hot ? 'is-hot' : ''}" data-lv-op-row="${r.idx}" transform="translate(${lv.opX}, ${r.y})" data-flow-obj="${esc(r.objId)}">
+            <title>${esc(displayTitle)}${displaySub ? ` · ${esc(displaySub)}` : ''}${displayCore ? ` (${esc(displayCore)})` : ''}</title>
             <rect class="poi-dag-op-pill" width="${lv.opW}" height="${r.h}" rx="${cy}"></rect>
             <circle class="poi-dag-op-icon-bg" cx="22" cy="${cy}" r="13"></circle>
             <g transform="translate(13.5, ${cy - 8.5}) scale(0.72)">
               <path class="poi-dag-op-icon-svg" d="${iconPath}"></path>
             </g>
-            <text class="poi-dag-op-title" x="44" y="18">${esc(r.title)}</text>
-            <text class="poi-dag-op-sub" x="44" y="34">${esc(r.sub)}</text>
+            <text class="poi-dag-op-title" x="44" y="${(cy + 4).toFixed(1)}">${esc(displayTitle)}</text>
             ${unit ? `
-              <rect class="poi-unit-pill poi-unit-pill--${esc(unitKey)}" x="${unitX}" y="6" width="${unitW}" height="15" rx="7.5"></rect>
-              <text class="poi-unit-txt poi-unit-txt--${esc(unitKey)}" x="${unitX + unitW / 2}" y="16.5" text-anchor="middle">${esc(unit)}</text>
+              <rect class="poi-unit-pill poi-unit-pill--${esc(unitKey)}" x="${unitX}" y="${(cy - 8).toFixed(1)}" width="${unitW}" height="16" rx="8"></rect>
+              <text class="poi-unit-txt poi-unit-txt--${esc(unitKey)}" x="${unitX + unitW / 2}" y="${(cy + 3.2).toFixed(1)}" text-anchor="middle">${esc(unit)}</text>
             ` : ''}
-            <text class="poi-dag-core" x="${lv.opW - 14}" y="34" text-anchor="end">${esc(r.core)}</text>
           </g>
         `;
       }
@@ -1536,18 +1585,46 @@
       `;
     }).join('');
 
-    // 4. Right Columns: DDR + 5 Hardware SRAM Tracks with Vertical Red Capacity Lines
-    const colsSvg = lv.columns.map((c) => {
+    // 4. Right Columns: DDR + 5 Hardware SRAM Tracks with Vertical Red Capacity Lines (What-If Sim Aware)
+    const simCols = lv.columns.map((c) => {
+      const next = { ...c };
+      if (c.id === 'Left') {
+        next.finalKiB = sim.stages * 8;
+        next.finalCount = sim.stages;
+        next.rawCount = sim.unroll === 1 ? 4 : (sim.unroll === 4 ? 16 : 8);
+        next.rawKiB = sim.unroll === 1 ? 20 : (sim.unroll === 4 ? 80 : 40);
+      } else if (c.id === 'Right') {
+        next.finalKiB = sim.stages * 32;
+        next.finalCount = sim.stages;
+        next.rawCount = sim.unroll === 1 ? 4 : (sim.unroll === 4 ? 16 : 8);
+        next.rawKiB = sim.unroll === 1 ? 128 : (sim.unroll === 4 ? 512 : 256);
+      } else if (c.id === 'Acc') {
+        next.rawCount = sim.unroll === 1 ? 2 : (sim.unroll === 4 ? 8 : 4);
+        next.rawKiB = sim.unroll === 1 ? 80 : (sim.unroll === 4 ? 320 : 160);
+      } else if (c.id === 'Vec') {
+        next.finalKiB = sim.ubReuse === '18->2' ? 64.8 : 48.8;
+        next.finalCount = sim.ubReuse === '18->2' ? 6 : 5;
+        next.rawCount = sim.unroll === 1 ? 16 : (sim.unroll === 4 ? 52 : 30);
+        next.rawKiB = sim.unroll === 1 ? 148 : (sim.unroll === 4 ? 460 : 274);
+      } else if (c.id === 'Mat') {
+        next.rawCount = sim.unroll === 1 ? 2 : (sim.unroll === 4 ? 5 : 3);
+        next.rawKiB = sim.unroll === 1 ? 160 : (sim.unroll === 4 ? 256 : 192);
+      }
+      return next;
+    });
+
+    const colsSvg = simCols.map((c) => {
       const isSram = c.id !== 'DDR';
       const redX = c.x + c.budgetPx;
-      const isOver = isSram && step === 3 && c.rawKiB > c.budgetKiB;
+      const curKiB = step === 3 ? c.rawKiB : c.finalKiB;
+      const isOver = isSram && step >= 1 && curKiB > c.budgetKiB;
       const metaText = !isSram
         ? '4 Tensor'
         : (step === 0
           ? `${c.budgetKiB}K`
           : (step === 3
             ? `${c.rawKiB}/${c.budgetKiB}K${isOver ? ' !' : ''}`
-            : `${c.finalKiB}/${c.budgetKiB}K`));
+            : `${c.finalKiB}/${c.budgetKiB}K${isOver ? ' 溢出!' : ''}`));
       const cntText = !isSram
         ? 'GM'
         : (step === 3
@@ -1593,9 +1670,105 @@
 
     // 5. Vertical Lifeline Pillars & Horizontal Birth/Consume Ports
     // Semantic Zoom: >= 118% auto-expands from 33 aggregated pillars to ALL 53 real MemRef Tiles!
-    const activePillars = state.semanticDetailActive
+    const rawActivePillars = state.semanticDetailActive
       ? buildFullDetailLivenessPillars(lv, step)
       : lv.pillars;
+
+    // Apply What-If Kernel Parameter Simulation (unroll / stages / qHoist / ubReuse)
+    const activePillars = [];
+    let ubScToggle = 0;
+    rawActivePillars.forEach((origP) => {
+      const p = { ...origP };
+      if (sim.stages === 1 && p.kind === 'pong') return;
+      if (sim.unroll === 1 && p.col !== 'DDR' && p.startRow >= 7.0 && p.id !== 'lv.vs4' && p.id !== 'det.mem_vec_27') return;
+      if (sim.qHoist && (p.id === 'lv.m25_0' || p.id === 'det.mem_mat_25')) {
+        p.startRow = 0.25;
+        p.endRow = 8.95;
+        p.label = 'qk_q(常驻L1)';
+        p.origin = '✓ Q 外提常驻 L1 · 省31次 GM→L1 搬运';
+        p.simHoist = true;
+      }
+      if (sim.ubReuse === '18->2' && p.col === 'Vec' && p.reuseAddrKiB === 72) {
+        if (ubScToggle % 2 === 1) {
+          p.reuseAddrKiB = 96;
+          p.memReuse = 'vec_28 @64.8K (双槽并行)';
+        }
+        ubScToggle += 1;
+      }
+      activePillars.push(p);
+    });
+    if (sim.stages === 3 && step >= 2) {
+      activePillars.push(
+        {
+          id: 'sim.l_s2', col: 'Left', objId: 'qp.q_tile', label: 'l0_a(S2)',
+          parentId: state.semanticDetailActive ? 'det.mem_mat_25' : 'lv.m25_0',
+          lineageLabel: '→ Stage2', origin: '模拟 stages=3 第三缓冲槽 (8K)',
+          kind: 'pong', startRow: 3.9, endRow: 5.5, sizeKiB: 8,
+          rawAddrKiB: 48, reuseAddrKiB: 20, minStep: 2,
+          memRaw: 'sim_left_s2', memReuse: 'left_s2 @16K (Stage2)', writeRows: [], readRows: [3]
+        },
+        {
+          id: 'sim.r_s2', col: 'Right', objId: 'qp.kv_tile', label: 'l0_b(S2·溢出)',
+          parentId: state.semanticDetailActive ? 'det.mem_mat_14' : 'lv.m14_0',
+          lineageLabel: '→ Stage2 32K', origin: '⚠ 模拟 stages=3 导致 L0B 96/64K 溢出!',
+          kind: 'pong', startRow: 3.8, endRow: 6.2, sizeKiB: 32,
+          rawAddrKiB: 256, reuseAddrKiB: 64, minStep: 2,
+          memRaw: 'sim_right_s2', memReuse: 'right_s2 @64K (超限!)', writeRows: [], readRows: [3, 6]
+        }
+      );
+    }
+
+    // Update Left Precision Fader Readouts & Derived Locked Metrics
+    const simMetersEl = $('simMeters');
+    const simVerdictEl = $('simVerdict');
+    const unrollValEl = $('simUnrollVal');
+    const stagesValEl = $('simStagesVal');
+    if (unrollValEl) unrollValEl.textContent = String(sim.unroll);
+    if (stagesValEl) {
+      stagesValEl.textContent = String(sim.stages);
+      stagesValEl.classList.toggle('is-over', sim.stages === 3);
+    }
+    if (simMetersEl && simVerdictEl) {
+      const l0bCol = simCols.find((c) => c.id === 'Right');
+      const ubCol = simCols.find((c) => c.id === 'Vec');
+      const l1Col = simCols.find((c) => c.id === 'Mat');
+      const totalSlots = simCols.filter((c) => c.id !== 'DDR').reduce((acc, c) => acc + c.finalCount, 0);
+      const l0bOver = l0bCol.finalKiB > l0bCol.budgetKiB;
+      const isImproved = !l0bOver && (sim.qHoist || sim.ubReuse === '18->2');
+      const lockIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>';
+      const renderCell = (label, val, cls) => `
+        <div class="poi-derived-cell ${cls}">
+          <span class="poi-derived-label">${label}</span>
+          <span class="poi-derived-val">${lockIcon}<span>${val}</span></span>
+        </div>
+      `;
+      simMetersEl.innerHTML = [
+        renderCell('L0B / 64K', `${l0bCol.finalKiB}K`, l0bOver ? 'is-over' : (l0bCol.finalKiB < 64 ? 'is-ok' : '')),
+        renderCell('UB / 192K', `${ubCol.finalKiB}K`, sim.ubReuse === '18->2' ? 'is-ok' : ''),
+        renderCell('L1 / 512K', `${l1Col.finalKiB}K`, sim.qHoist ? 'is-ok' : ''),
+        renderCell('MemRef', `${totalSlots}`, isImproved ? 'is-ok' : '')
+      ].join('');
+      simVerdictEl.classList.toggle('is-over', l0bOver);
+      simVerdictEl.classList.toggle('is-ok', isImproved);
+      if (l0bOver) {
+        simVerdictEl.textContent = '⚠ L0B 150% 溢出，不支持三槽';
+      } else if (sim.qHoist && sim.ubReuse === '18->2') {
+        simVerdictEl.textContent = '✓ 最优：省31次搬运 + UB双槽零溢出';
+      } else if (sim.qHoist) {
+        simVerdictEl.textContent = '✓ Q 常驻 L1，省 31 次 MTE2 搬运';
+      } else if (sim.ubReuse === '18->2') {
+        simVerdictEl.textContent = '✓ UB 18→2 解除串行，缩短等 P 空泡';
+      } else if (sim.stages === 1) {
+        simVerdictEl.textContent = 'L0B 降至 50%，但失去乒乓掩盖';
+      } else if (sim.unroll === 1) {
+        simVerdictEl.textContent = '无展开：减少 MemRef，失去跨轮交叠';
+      } else if (sim.unroll === 4) {
+        simVerdictEl.textContent = '激进展开：初始 MemRef 暴涨，仍受限 L0B';
+      } else {
+        simVerdictEl.textContent = '基线：L0B 满载 · UB 串行';
+      }
+    }
+
     const nextCoords = new Map();
     const visiblePillars = activePillars.filter((p) => step >= p.minStep);
     const portsSvg = [];
@@ -1661,17 +1834,18 @@
       const drawWKiB = p.visKiB != null ? p.visKiB : p.sizeKiB;
       const px = addrToX(col, addrKiB);
       const pwRaw = addrToX(col, addrKiB + drawWKiB) - px - 2;
-      const pw = col.id === 'DDR' ? 30 : Math.max(state.semanticDetailActive ? 10 : 17, Math.min(col.w - 14, pwRaw));
-      const pyTop = rowCenterY(p.startRow) - 10;
-      const pyBot = rowCenterY(p.endRow) + 10;
-      const ph = Math.max(state.semanticDetailActive ? 14 : 22, pyBot - pyTop);
+      const pw = col.id === 'DDR' ? 30 : Math.max(state.semanticDetailActive ? (col.id === 'Vec' ? 8 : 10) : 17, Math.min(col.w - 14, pwRaw));
+      const padY = state.semanticDetailActive ? 0 : 10;
+      const pyTop = rowCenterY(p.startRow) - padY;
+      const pyBot = rowCenterY(p.endRow) + padY;
+      const ph = Math.max(state.semanticDetailActive ? 8 : 22, pyBot - pyTop);
       nextCoords.set(p.id, { x: px, y: pyTop, w: pw, h: ph });
 
       const startPos = animate && prevStCoords.has(p.id)
         ? prevStCoords.get(p.id)
         : { x: animate ? (px + 14) : px, y: pyTop };
 
-      const isOver = col.id !== 'DDR' && step === 3 && (addrKiB + p.sizeKiB) > col.budgetKiB;
+      const isOver = col.id !== 'DDR' && (step === 3 || (sim.stages === 3 && col.id === 'Right')) && (addrKiB + p.sizeKiB) > col.budgetKiB;
 
       // Subtle default horizontal port line from Compute Graph op at birth row -> pillar top
       const birthY = rowCenterY(Math.floor(p.startRow));
@@ -1704,7 +1878,7 @@
         : '';
 
       return `
-        <g class="poi-st-blk poi-lv-pillar poi-st-blk--${esc(p.kind)} ${isOver ? 'is-over' : ''}" id="stblk-${esc(p.id)}" data-lv-pillar-id="${esc(p.id)}" data-space="${esc(col.space)}" data-flow-obj="${esc(p.objId)}" data-start-row="${p.startRow}" data-end-row="${p.endRow}" data-lt-label="${esc(p.label)}" data-lt-badge="${esc(headBadge)}" data-lt-shape="${esc(shapeStr)}" data-lt-size="${esc(sizeDetail)}" data-lt-range="${esc(lifeRange)}" data-lt-slot="${esc(col.name)} · ${esc(slotInfo)}" data-lt-note="${esc(noteInfo)}" transform="translate(${startPos.x.toFixed(1)}, ${startPos.y.toFixed(1)})">
+        <g class="poi-st-blk poi-lv-pillar poi-st-blk--${esc(p.kind)} ${isOver ? 'is-over' : ''} ${p.simHoist ? 'is-sim-hoist' : ''}" id="stblk-${esc(p.id)}" data-lv-pillar-id="${esc(p.id)}" data-space="${esc(col.space)}" data-flow-obj="${esc(p.objId)}" data-start-row="${p.startRow}" data-end-row="${p.endRow}" data-lt-label="${esc(p.label)}" data-lt-badge="${esc(headBadge)}" data-lt-shape="${esc(shapeStr)}" data-lt-size="${esc(sizeDetail)}" data-lt-range="${esc(lifeRange)}" data-lt-slot="${esc(col.name)} · ${esc(slotInfo)}" data-lt-note="${esc(noteInfo)}" transform="translate(${startPos.x.toFixed(1)}, ${startPos.y.toFixed(1)})">
           <rect class="poi-st-blk-bg" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="4"></rect>
           ${ddrCountBadge}
           ${showVertTxt ? `<text class="poi-lv-pillar-txt" x="${(pw / 2 + 3.5).toFixed(1)}" y="${(ph / 2 + (ddrCountBadge ? 8 : 0)).toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${(pw / 2 + 3.5).toFixed(1)} ${(ph / 2 + (ddrCountBadge ? 8 : 0)).toFixed(1)})">${esc(lbl)}</text>` : ''}
@@ -2467,6 +2641,7 @@
           state.selectedObjectId = same ? null : (opEl.dataset.flowObj || null);
           applyLivenessHighlight();
           renderInspector(currentDataset());
+          if (!same) syncComputeRowToPipeline(rIdx);
           return;
         }
         if (pilEl) {
@@ -2670,7 +2845,8 @@
   // ==================== CONCISE INSPECTOR ====================
 
   function renderInspector(ds, passObj) {
-    const pIdx = passObj.idx;
+    passObj = passObj || ds.passes.find((p) => p.idx === state.passIdx) || ds.passes[0];
+    const pIdx = passObj ? passObj.idx : 0;
     const selObj = ds.objects.find((o) => o.id === state.selectedObjectId);
 
     if (!selObj) {
@@ -3044,16 +3220,229 @@
     enhanceSwimlaneIframe();
   }
 
+  const TUNING_ANOMALIES = {
+    l0b_full: {
+      id: 'l0b_full',
+      symptom: 'MTE1 等L0B → L0B 64/64K 满载',
+      rootCause: 'Core 22 · P33 超限 4× → P35 仅 2 槽，可试调 stages 验证上限',
+      step: 4,
+      aggPillar: 'lv.r0',
+      detPillar: 'det.mem_right_28',
+      objId: 'qp.kv_tile',
+      pipelineOp: 'l0_stall',
+      pipelineIter: 1
+    },
+    q_reload: {
+      id: 'q_reload',
+      symptom: 'MTE2 重复 Q → L1 仅占 31% 未外提',
+      rootCause: 'Core 22 · L1 余量 352K，开启 q_hoist 可省 31 次搬运',
+      step: 4,
+      aggPillar: 'lv.m25_0',
+      detPillar: 'det.mem_mat_25',
+      objId: 'qp.q_tile',
+      pipelineOp: 'q',
+      pipelineIter: 1
+    },
+    ub_serial: {
+      id: 'ub_serial',
+      symptom: 'SU 等 P 空泡 25% → UB 18→1 串行',
+      rootCause: 'Core 22 · 切换 ub_reuse=18→2 仅占 34%，解除 Softmax 串行',
+      step: 4,
+      aggPillar: 'lv.vs0',
+      detPillar: 'det.mem_vec_15',
+      objId: 'qp.qk_scaled',
+      pipelineOp: 'wait_p',
+      pipelineIter: 1
+    }
+  };
+
+  function syncAnomalyTracePills(activeId) {
+    document.querySelectorAll('#anomalyTraceGroup [data-anomaly]').forEach((btn) => {
+      const on = !!activeId && btn.dataset.anomaly === activeId;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function focusTuningAnomaly(anomalyId, opts = {}) {
+    const a = TUNING_ANOMALIES[anomalyId];
+    if (!a) return;
+    const { syncToPipeline = true, keepStepIfValid = true, allowToggleOff = false } = opts;
+    if (allowToggleOff && state.activeAnomalyId === a.id) {
+      state.activeAnomalyId = null;
+      state.lvLocked = null;
+      state.selectedObjectId = null;
+      syncAnomalyTracePills(null);
+      applyLivenessHighlight();
+      return;
+    }
+    state.activeAnomalyId = a.id;
+    if (state.view !== 'memory') state.view = 'memory';
+    const targetStep = (keepStepIfValid && state.flowStep >= 3) ? state.flowStep : a.step;
+    const pillarId = state.semanticDetailActive ? a.detPillar : a.aggPillar;
+    state.lvHover = null;
+    state.lvLocked = { type: 'pillar', pillarId };
+    state.selectedObjectId = a.objId;
+    if (state.flowStep !== targetStep) {
+      setFlowStep(targetStep);
+    } else {
+      applyLivenessHighlight();
+    }
+    syncAnomalyTracePills(a.id);
+    if (syncToPipeline) {
+      try {
+        $('swimlaneFrame')?.contentWindow?.postMessage({
+          type: 'poi-sync-from-pass',
+          op: a.pipelineOp,
+          iter: a.pipelineIter
+        }, '*');
+      } catch (_) {}
+    }
+  }
+
+  function syncComputeRowToPipeline(rowIdx) {
+    const map = {
+      2: { op: 'q', iter: 0 },
+      3: { op: 'mm', iter: 0 },
+      4: { op: 'scale', iter: 0 },
+      5: { op: 'exp', iter: 0 },
+      6: { op: 'pv', iter: 0 },
+      7: { op: 'write_o', iter: 0 },
+      8: { op: 'mm', iter: 1 }
+    };
+    const target = map[rowIdx];
+    if (!target) return;
+    try {
+      $('swimlaneFrame')?.contentWindow?.postMessage({
+        type: 'poi-sync-from-pass',
+        rowIdx,
+        op: target.op,
+        iter: target.iter
+      }, '*');
+    } catch (_) {}
+  }
+
   // Works identically on both file:/// and http://127.0.0.1:8765/ via postMessage!
   window.addEventListener('message', (ev) => {
     const msg = ev && ev.data;
-    if (msg && msg.type === 'poi-open-pass-panel') {
+    if (msg === 'poi-open-pass-panel' || (msg && msg.type === 'poi-open-pass-panel')) {
       openBottomPassPanel({
-        leafName: msg.leafName || '',
-        spanLabel: msg.spanLabel || '',
-        animateCollapse: true
+        leafName: (msg && msg.leafName) || '',
+        spanLabel: (msg && msg.spanLabel) || '',
+        lockRow: (msg && Number.isFinite(msg.lockRow)) ? msg.lockRow : undefined,
+        animateCollapse: !(msg && msg.anomalyId)
       });
+      if (msg && msg.anomalyId && TUNING_ANOMALIES[msg.anomalyId]) {
+        focusTuningAnomaly(msg.anomalyId, { syncToPipeline: false, keepStepIfValid: false });
+      }
+    } else if (msg && msg.type === 'poi-sync-from-pipeline' && Number.isFinite(msg.rowIdx)) {
+      if (state.passPanelOpen && state.view === 'memory') {
+        if (msg.anomalyId && TUNING_ANOMALIES[msg.anomalyId]) {
+          focusTuningAnomaly(msg.anomalyId, { syncToPipeline: false, keepStepIfValid: true });
+        } else {
+          state.activeAnomalyId = null;
+          syncAnomalyTracePills(null);
+          state.lvHover = null;
+          state.lvLocked = { type: 'op', rowIdx: msg.rowIdx };
+          applyLivenessHighlight();
+        }
+      }
     }
+  });
+
+  $('anomalyTraceGroup')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-anomaly]');
+    if (!btn) return;
+    focusTuningAnomaly(btn.dataset.anomaly, { syncToPipeline: true, keepStepIfValid: true, allowToggleOff: true });
+  });
+
+  const UNROLL_STEPS = [1, 2, 4];
+
+  function syncSimParamButtons() {
+    const uIdx = Math.max(0, UNROLL_STEPS.indexOf(state.sim.unroll));
+    const uRange = $('simUnrollRange');
+    if (uRange) uRange.value = String(uIdx);
+    const sRange = $('simStagesRange');
+    if (sRange) sRange.value = String(state.sim.stages);
+    const swQ = $('simQHoistSwitch');
+    if (swQ) swQ.setAttribute('aria-checked', String(!!state.sim.qHoist));
+    const swUb = $('simUbDualSwitch');
+    if (swUb) swUb.setAttribute('aria-checked', String(state.sim.ubReuse === '18->2'));
+  }
+
+  function commitSimChange() {
+    syncSimParamButtons();
+    if (state.view === 'memory') {
+      const ds = currentDataset();
+      renderLivenessCanvas(ds, currentFlowScene(ds), true);
+    }
+  }
+
+  $('simUnrollRange')?.addEventListener('input', (e) => {
+    const idx = Math.max(0, Math.min(UNROLL_STEPS.length - 1, Number(e.target.value)));
+    state.sim.unroll = UNROLL_STEPS[idx];
+    commitSimChange();
+  });
+
+  $('simStagesRange')?.addEventListener('input', (e) => {
+    state.sim.stages = Math.max(1, Math.min(3, Number(e.target.value)));
+    commitSimChange();
+  });
+
+  $('kernelParamsRail')?.addEventListener('click', (e) => {
+    const stepBtn = e.target.closest('.poi-fader-step');
+    if (!stepBtn) return;
+    const key = stepBtn.dataset.simStep;
+    const dir = Number(stepBtn.dataset.dir);
+    if (key === 'unroll') {
+      const curIdx = Math.max(0, UNROLL_STEPS.indexOf(state.sim.unroll));
+      const nextIdx = Math.max(0, Math.min(UNROLL_STEPS.length - 1, curIdx + dir));
+      state.sim.unroll = UNROLL_STEPS[nextIdx];
+      commitSimChange();
+    } else if (key === 'stages') {
+      state.sim.stages = Math.max(1, Math.min(3, state.sim.stages + dir));
+      commitSimChange();
+    }
+  });
+
+  $('simQHoistSwitch')?.addEventListener('click', () => {
+    state.sim.qHoist = !state.sim.qHoist;
+    commitSimChange();
+  });
+
+  $('simUbDualSwitch')?.addEventListener('click', () => {
+    state.sim.ubReuse = state.sim.ubReuse === '18->2' ? '18->1' : '18->2';
+    commitSimChange();
+  });
+
+  $('simApplyBestBtn')?.addEventListener('click', () => {
+    state.sim = { unroll: 2, stages: 2, qHoist: true, ubReuse: '18->2' };
+    commitSimChange();
+  });
+
+  $('simCopyPatchBtn')?.addEventListener('click', () => {
+    const btn = $('simCopyPatchBtn');
+    const s = state.sim;
+    const snippet = [
+      '# decode_sparse_attn_csa.py · qk_pv 推荐编译配置',
+      `with pl.spmd(..., name_hint="qk_pv", unroll=${s.unroll}, stages=${s.stages}):`,
+      `    # q_hoist=${s.qHoist ? 'True (qk_q_tile 外提常驻 L1)' : 'False'}, ub_reuse="${s.ubReuse}"`
+    ].join('\n');
+    try { navigator.clipboard?.writeText(snippet); } catch (_) {}
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = '✓ 已复制配置';
+      btn.classList.add('is-copied');
+      setTimeout(() => {
+        btn.textContent = prev;
+        btn.classList.remove('is-copied');
+      }, 1800);
+    }
+  });
+
+  $('simResetBtn')?.addEventListener('click', () => {
+    state.sim = { unroll: 2, stages: 2, qHoist: false, ubReuse: '18->1' };
+    commitSimChange();
   });
 
   $('passPanelToggleBtn')?.addEventListener('click', () => {

@@ -1,42 +1,280 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import caseData from "./l3-decode-csa-case.json";
 
-const run = { id: "_jit_l3_decode_csa_20260903_010617", program: "decode_csa_test", platform: "a2a3 · 2 ranks · device 0", tasks: 86, edges: 338, passSnapshots: 52, hints: 230 };
-const rankData = {
-  0: { span: "4.88 ms", trace: "merged_swimlane_20260903_010746.json", top: "qk_pv_aiv_spmd", slots: [["qk_pv_aiv_spmd", "AIV", "48 blocks", "658.88 µs", "881.22 µs", 92], ["csa_merge_pack_publish_spmd", "AIV", "48 blocks", "387.44 µs", "660.42 µs", 71], ["qk_pv_aic_spmd", "AIC", "24 blocks", "626.49 µs", "830.26 µs", 67], ["indexer_topk_group_wave_spmd", "AIV", "48 blocks", "112.91 µs", "132.74 µs", 33]] },
-  1: { span: "3.77 ms", trace: "merged_swimlane_20260903_010747.json", top: "qk_pv_aiv_spmd", slots: [["qk_pv_aiv_spmd", "AIV", "48 blocks", "668.31 µs", "948.46 µs", 96], ["csa_merge_pack_publish_spmd", "AIV", "48 blocks", "441.98 µs", "756.12 µs", 76], ["qk_pv_aic_spmd", "AIC", "24 blocks", "632.90 µs", "896.00 µs", 69], ["indexer_topk_group_wave_spmd", "AIV", "48 blocks", "112.60 µs", "130.58 µs", 31]] },
-};
-const candidates = [
-  { id: "pipeline", area: "decode_csa.py:397", title: "先释放 Vec 共存压力，再验证 stage=2", evidence: "PH-MR-001：每 stage 32 KB；当前仅 1/2 buffer 可用，软件流水被序列化。", impact: "核内流水 · 高置信证据" },
-  { id: "tile", area: "decode_csa.py:245–264", title: "收敛 CSA Vec 传输的末维粒度", evidence: "多处 64B / 256B load-store 低于 a2a3 的 512B cache-line 建议。", impact: "MTE 效率 · 需保留数值语义" },
-  { id: "rank", area: "rank0 ↔ rank1", title: "先验证 CSA merge 的 rank 尾部差异", evidence: "rank0 / rank1 的执行窗口分别为 4.88 / 3.77 ms；不能把跨 rank 尾部直接归因为单核。", impact: "L3 调度 · 需要 paired replay" },
+const navItems = [
+  ["overview", "运行概览", "Measured run"],
+  ["hotspots", "热点函数", "Core time ranking"],
+  ["timeline", "核内时间线", "Trace intervals"],
+  ["compiler", "编译信号", "Hints & evidence"],
+  ["validation", "验证假设", "Next measurements"],
 ];
-const sourceGroups = [["qkv_proj_rope.py", 62], ["hc_pre.py", 41], ["decode_indexer.py", 29], ["decode_compressor_ratio4.py", 23], ["decode_indexer_compressor.py", 22], ["decode_csa.py", 17], ["decode_o_proj.py", 13], ["decode_sparse_attn_csa.py", 10]];
-const navItems = [["overview", "运行概览", "Run summary"], ["critical", "关键路径", "Critical path"], ["kernels", "Kernel 分析", "Core & task evidence"], ["queue", "调优队列", "Evidence-backed changes"], ["compiler", "编译证据", "Passes & diagnostics"]];
 
-function Metric({ label, value, tone = "" }) { return <article className={`metric ${tone}`}><span>{label}</span><strong>{value}</strong></article>; }
-function HotspotTable({ rank, selected, onSelect, filter = "" }) { const query = filter.toLowerCase(); return <div className="hotspot-table"><div className="table-head"><span>Kernel / task</span><span>Core</span><span>Blocks</span><span>Avg</span><span>Max</span><span>占用</span></div>{rankData[rank].slots.filter(([name]) => !query || name.toLowerCase().includes(query)).map(([name, core, blocks, avg, max, load]) => <button key={name} className={`hotspot-row ${selected === name ? "selected" : ""}`} onClick={() => onSelect(name)}><span><b>{name}</b><small>{name === "qk_pv_aiv_spmd" ? "Task r2t53 · attention core" : "runtime callable"}</small></span><span className={`core ${core.toLowerCase()}`}>{core}</span><span>{blocks}</span><span>{avg}</span><span>{max}</span><span className="load"><i style={{ width: `${load}%` }} /></span></button>)}</div>; }
+const formatMs = (us, digits = 2) => `${(us / 1000).toFixed(digits)} ms`;
+const formatCount = (value) => new Intl.NumberFormat("zh-CN").format(value ?? 0);
+const filename = (file) => file?.split(/[\\/]/).at(-1) ?? "unknown";
+
+function Metric({ label, value, note, tone = "" }) {
+  return <article className={`metric ${tone}`}><span>{label}</span><strong>{value}</strong>{note && <small>{note}</small>}</article>;
+}
+
+function PanelTitle({ eyebrow, title, extra }) {
+  return <div className="panel-head"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>{extra}</div>;
+}
+
+function RankSwitch({ rank, onChange }) {
+  return <div className="rank-switch" aria-label="选择 Rank">
+    {[0, 1].map((id) => <button key={id} className={rank === id ? "active" : ""} aria-pressed={rank === id} onClick={() => onChange(id)}>rank {id}</button>)}
+  </div>;
+}
+
+function KernelBars({ functions, selectedId, onSelect, limit = 8 }) {
+  const list = functions.filter((item) => item.name !== "dummy").slice(0, limit);
+  const max = Math.max(1, ...list.map((item) => item.kernelTimeSumUs));
+  return <div className="kernel-bars">{list.map((item) => <button className={`kernel-bar-row ${selectedId === item.functionId ? "selected" : ""}`} key={item.functionId} onClick={() => onSelect(item.functionId)}>
+    <span className="kernel-bar-label"><b>{`${item.name}_spmd`}</b><small>{item.coreType} · {item.eventCount} trace intervals</small></span>
+    <span className="kernel-bar-track"><i style={{ width: `${Math.max(1, item.kernelTimeSumUs / max * 100)}%` }} /></span>
+    <strong>{formatMs(item.kernelTimeSumUs)}</strong>
+  </button>)}</div>;
+}
+
+function HotspotTable({ functions, selectedId, onSelect, filter }) {
+  const visible = functions.filter((item) => item.name !== "dummy" && item.name.toLowerCase().includes(filter.toLowerCase()));
+  return <div className="hotspot-table">
+    <div className="table-head"><span>Callable</span><span>Core</span><span>Intervals</span><span>Active cores</span><span>Mean</span><span>P90</span><span>Max</span><span>累计 core time</span></div>
+    {visible.map((item) => <button key={item.functionId} className={`hotspot-row ${selectedId === item.functionId ? "selected" : ""}`} onClick={() => onSelect(item.functionId)}>
+      <span><b>{`${item.name}_spmd`}</b><small>FuncId {item.functionId} · task {item.taskIds.map((id) => id.slice(-5)).join(", ")}</small></span>
+      <span className={`core ${item.coreType.toLowerCase()}`}>{item.coreType}</span>
+      <span>{formatCount(item.eventCount)}</span><span>{item.activeCoreCount}</span>
+      <span>{formatMs(item.meanKernelUs, 3)}</span><span>{formatMs(item.p90KernelUs, 3)}</span>
+      <span>{formatMs(item.maxKernelUs, 3)}</span><span className="core-sum">{formatMs(item.kernelTimeSumUs)}</span>
+    </button>)}
+    {!visible.length && <p className="empty-state">没有匹配的 callable。</p>}
+  </div>;
+}
+
+function TimingSamples({ ranks }) {
+  return <div className="sample-table-wrap"><table className="sample-table">
+    <thead><tr><th>Rank</th><th>run_id</th><th>chip.run wall</th><th>device wall</th><th>graph_build</th><th>sched</th></tr></thead>
+    <tbody>{[0, 1].flatMap((rankId) => ranks[String(rankId)].hostSamples.map((sample) => <tr key={`${rankId}-${sample.runId}`}>
+      <td><span className={`rank-pill rank-${rankId}`}>rank {rankId}</span></td><td>{sample.runId}</td>
+      <td>{sample.wallMs.toFixed(2)} ms</td><td className="measure-value">{sample.deviceWallMs.toFixed(3)} ms</td>
+      <td>{(sample.phasesMs.graph_build ?? 0).toFixed(3)} ms</td><td>{(sample.phasesMs.sched ?? 0).toFixed(3)} ms</td>
+    </tr>))}</tbody>
+  </table></div>;
+}
+
+function GraphEvidence({ rankData, selected }) {
+  const ids = new Set(selected?.taskIds ?? []);
+  const incoming = rankData.graph.edges.filter((edge) => ids.has(edge.succ));
+  const outgoing = rankData.graph.edges.filter((edge) => ids.has(edge.pred));
+  const relatedIds = new Set([...incoming.map((edge) => edge.pred), ...outgoing.map((edge) => edge.succ)]);
+  const indexedIds = new Set(rankData.graph.nodes.map((node) => node.taskId));
+  const unindexedIds = new Set([...incoming, ...outgoing].flatMap((edge) => [edge.pred, edge.succ]).filter((id) => !indexedIds.has(id)));
+  const selectedTask = rankData.graph.nodes.find((node) => node.taskId === selected?.taskIds?.[0]);
+  const taskNames = new Map(rankData.graph.nodes.map((node) => [node.taskId, node.kernelNames.filter((name) => !name.startsWith("kernel ")).join(" / ") || `task ${node.taskId.slice(-5)}`]));
+  const edges = [...incoming.slice(0, 4).map((edge) => ({ ...edge, direction: "in" })), ...outgoing.slice(0, 4).map((edge) => ({ ...edge, direction: "out" }))];
+  return <div className="graph-evidence">
+    <div className="graph-counts"><span><b>{incoming.length}</b> incoming</span><span><b>{outgoing.length}</b> outgoing</span><span><b>{relatedIds.size}</b> adjacent tasks</span></div>
+    {selectedTask && <div className="graph-task"><span>DEPENDENCY TASK</span><code>{selectedTask.taskId}</code><small>{selectedTask.kernelNames.join(" → ")} · scope {selectedTask.scope} · {selectedTask.args.length} tensor args</small></div>}
+    <div className="edge-list">{edges.map((edge, index) => {
+      const endpointId = edge.direction === "in" ? edge.pred : edge.succ;
+      const endpointName = taskNames.get(endpointId) ?? `unindexed task ${endpointId.slice(-6)}`;
+      const tensorLabel = edge.tensorId ? `tensor ${edge.tensorId.slice(0, 9)}…` : "tensor ID not present";
+      return <div className="edge-row" key={`${edge.direction}-${edge.pred}-${edge.succ}-${index}`}>
+        <span className={edge.direction === "in" ? "edge-in" : "edge-out"}>{edge.direction === "in" ? "← input" : "output →"}</span>
+        <b title={endpointId}>{endpointName}</b>
+        <small>{tensorLabel} · {edge.flags?.join(", ") || edge.source || "dependency"}</small>
+      </div>;
+    })}</div>
+    <p className="note">Relations are read from deps.json. Up to 4 incoming and 4 outgoing edges are shown; {unindexedIds.size} adjacent endpoint IDs have no task record. No critical path is calculated.</p>
+  </div>;
+}
+
+function Timeline({ rankData, selected, intervals }) {
+  const rows = useMemo(() => intervals
+    .filter((row) => row[0] === selected?.functionId && (row[3].startsWith("AIC_") || row[3].startsWith("AIV_")))
+    .sort((a, b) => b[5] - a[5]).slice(0, 24), [intervals, selected]);
+  const start = rankData.traceStartUs;
+  const span = rankData.traceWindowUs;
+  return <>
+    <div className="timeline-axis"><span>{formatMs(start, 2)} local</span><span>{formatMs(start + span * 0.25, 2)}</span><span>{formatMs(start + span * 0.5, 2)}</span><span>{formatMs(start + span * 0.75, 2)}</span><span>{formatMs(start + span, 2)}</span></div>
+    <div className="event-list">{rows.map((row, index) => {
+      const left = Math.max(0, Math.min(99.5, (row[4] - start) / span * 100));
+      const width = Math.max(0.4, Math.min(100 - left, row[5] / span * 100));
+      return <div className="event-row" key={`${row[1]}-${row[2]}-${row[4]}-${index}`}>
+        <span className="event-core">{row[3]}</span>
+        <div className="event-track"><i className={row[3].startsWith("AIC_") ? "cube-event" : "vec-event"} style={{ left: `${left}%`, width: `${width}%` }} title={`${row[3]} · ${formatMs(row[5])}`} /></div>
+        <b>{formatMs(row[5], 3)}</b>
+      </div>;
+    })}</div>
+    <div className="timeline-foot"><span>显示当前 callable 中最长的 24 个 Worker 区间</span><span>共 {formatCount(intervals.filter((row) => row[0] === selected?.functionId).length)} 条区间</span></div>
+  </>;
+}
+
+function HintDistribution({ hints, onSelect }) {
+  const categories = Object.entries(hints.byCategory);
+  const max = Math.max(1, ...categories.map(([, count]) => count));
+  const sources = Object.entries(hints.bySource).slice(0, 8);
+  return <>
+    <div className="hint-categories">{categories.map(([category, count]) => <button className="hint-category" key={category} onClick={() => onSelect(category)}>
+      <span><b>{category}</b><strong>{count}</strong></span><i><em style={{ width: `${count / max * 100}%` }} /></i>
+    </button>)}</div>
+    <div className="hint-sources">{sources.map(([source, count]) => <div className="source-row" key={source}><span title={source}>{filename(source)}</span><i><em style={{ width: `${count / Math.max(1, sources[0][1]) * 100}%` }} /></i><b>{count}</b></div>)}</div>
+  </>;
+}
+
+const validationIdeas = [
+  {
+    id: "merge-tail", title: "先复测 CSA merge/publish 的长尾区间", tag: "运行 Trace · 优先",
+    evidence: "csa_merge_pack_publish 的单区间最大值在 rank0 / rank1 为 1.074 / 1.144 ms；96 条区间累计 core time 57.38 / 60.57 ms。",
+    check: "用相同输入重复采样，比较 p90、max 和 device window；保持核心语义与 rank 配置一致。累计 core time 不作为端到端节省量。",
+  },
+  {
+    id: "buffer-pressure", title: "检查软件流水缓冲的共存压力", tag: "PH-MR-001 · 编译提示",
+    evidence: "33 条 MemoryReuse 提示指出 Vec / Right / Left 中请求深度 2 或 4，但仅 1 组 buffer 可用，阶段会共享存储并序列化。",
+    check: "从提示定位 pass 与源行，减少 co-live tile 或尝试较小 tile 后重新编译；先确认 pipeline depth 实际变化，再对照同一 trace。",
+  },
+  {
+    id: "tile-width", title: "核查低于建议粒度的 innermost tile", tag: "PH001 · 编译提示",
+    evidence: "197 条 TileInnermostDimGranularity 提示覆盖 32–256 B 的末维 load/store；编译器给出的 a2a3 建议阈值是 512 B。",
+    check: "逐个核对 dtype、末维形状和 load/store 语义；在保持数值结果正确后测量同一 Rank 的窗口和目标 kernel。",
+  },
+];
 
 export function App() {
   const [active, setActive] = useState("overview");
   const [rank, setRank] = useState(0);
-  const [selectedKernel, setSelectedKernel] = useState("qk_pv_aiv_spmd");
-  const [candidate, setCandidate] = useState("pipeline");
-  const [experiment, setExperiment] = useState(false);
+  const [selectedFunction, setSelectedFunction] = useState(49);
   const [filter, setFilter] = useState("");
-  const selected = useMemo(() => rankData[rank].slots.find(row => row[0] === selectedKernel) ?? rankData[rank].slots[0], [rank, selectedKernel]);
-  const currentCandidate = candidates.find(item => item.id === candidate);
-  const setRankAndKeepSelection = (nextRank) => { setRank(nextRank); if (!rankData[nextRank].slots.some(row => row[0] === selectedKernel)) setSelectedKernel(rankData[nextRank].top); };
+  const [selectedHintCategory, setSelectedHintCategory] = useState("MemoryReuse");
+  const [candidate, setCandidate] = useState("merge-tail");
+  const [intervalsByRank, setIntervalsByRank] = useState(null);
+  const [intervalsError, setIntervalsError] = useState("");
+  const [hintEntries, setHintEntries] = useState(null);
+  const [hintsError, setHintsError] = useState("");
+  useEffect(() => {
+    if (active !== "timeline" || intervalsByRank) return undefined;
+    let cancelled = false;
+    fetch(`${import.meta.env.BASE_URL}l3-decode-csa-intervals.json`)
+      .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .then((data) => { if (!cancelled) setIntervalsByRank(data); })
+      .catch((error) => { if (!cancelled) setIntervalsError(String(error)); });
+    return () => { cancelled = true; };
+  }, [active, intervalsByRank]);
+  useEffect(() => {
+    if (active !== "compiler" || hintEntries) return undefined;
+    let cancelled = false;
+    fetch(`${import.meta.env.BASE_URL}l3-decode-csa-hints.json`)
+      .then((response) => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+      .then((data) => { if (!cancelled) setHintEntries(data); })
+      .catch((error) => { if (!cancelled) setHintsError(String(error)); });
+    return () => { cancelled = true; };
+  }, [active, hintEntries]);
+  const rankData = caseData.ranks[String(rank)];
+  const functions = rankData.functions.filter((item) => item.name !== "dummy");
+  const selected = functions.find((item) => item.functionId === selectedFunction) ?? functions[0];
+  const sortedFunctions = [...functions].sort((a, b) => b.kernelTimeSumUs - a.kernelTimeSumUs);
+  const currentSample = rankData.hostSamples.find((sample) => sample.runId === 2) ?? rankData.hostSamples.at(-1);
+  const selectedHints = (hintEntries ?? []).filter((hint) => hint.category === selectedHintCategory).slice(0, 6);
+  const currentCandidate = validationIdeas.find((item) => item.id === candidate) ?? validationIdeas[0];
+  const exportCase = () => {
+    const blob = new Blob([JSON.stringify(caseData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${caseData.caseId}-analysis.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  const chooseFunction = (functionId) => { setSelectedFunction(functionId); setActive("timeline"); };
 
   return <div className="shell">
-    <header className="topbar"><div className="brand"><span className="brand-mark">P</span><span>PyPTO <b>Performance Control</b></span></div><div className="run-crumb"><span>Runs</span><i>/</i><strong>{run.id}</strong></div><div className="top-status"><span className="live-dot" />Artifacts indexed <button className="quiet">Export case</button></div></header>
-    <aside className="sidebar"><div className="run-card"><span className="eyebrow">ACTIVE RUN</span><strong>{run.program}</strong><small>{run.platform}</small><div><span>real device trace</span><b>complete</b></div></div><nav><span className="nav-label">WORKSPACE</span>{navItems.map(([id, title, sub]) => <button key={id} className={`nav-item ${active === id ? "active" : ""}`} onClick={() => setActive(id)}><span className="nav-index">0{navItems.findIndex(item => item[0] === id) + 1}</span><span><b>{title}</b><small>{sub}</small></span></button>)}</nav><div className="side-foot"><span>BASELINE LOCKED</span><b>trace + deps + passes</b></div></aside>
+    <header className="topbar">
+      <div className="brand"><span className="brand-mark">P</span><span>PyPTO <b>Performance Control</b></span></div>
+      <div className="run-crumb"><span>DeepSeek V4</span><i>/</i><strong>{caseData.caseId}</strong></div>
+      <div className="top-status"><span className="live-dot evidence-dot" />本地采集证据 <button className="quiet" onClick={exportCase}>导出分析 JSON</button></div>
+    </header>
+    <aside className="sidebar">
+      <div className="run-card"><span className="eyebrow">CAPTURED CASE</span><strong>{caseData.program}</strong><small>{caseData.platform} · {caseData.rankCount} ranks</small><div><span>offline trace</span><b>indexed</b></div></div>
+      <nav><span className="nav-label">ANALYSIS</span>{navItems.map(([id, title, sub], index) => <button key={id} className={`nav-item ${active === id ? "active" : ""}`} onClick={() => setActive(id)}><span className="nav-index">0{index + 1}</span><span><b>{title}</b><small>{sub}</small></span></button>)}</nav>
+      <div className="side-foot"><span>FIXED CAPTURE</span><b>DeepSeek V4 · 2026-09-03</b></div>
+    </aside>
     <main className="main">
-      <section className="page-head"><div><span className="eyebrow cyan">PERFORMANCE RUN</span><h1>{active === "overview" ? "从真实执行开始收敛调优面" : navItems.find(item => item[0] === active)?.[1]}</h1><p>所有结论都绑定当前 run 的 swimlane、依赖图、pass 快照和编译诊断；候选改动不会伪造性能收益。</p></div><div className="rank-switch"><button className={rank === 0 ? "active" : ""} onClick={() => setRankAndKeepSelection(0)}>rank 0</button><button className={rank === 1 ? "active" : ""} onClick={() => setRankAndKeepSelection(1)}>rank 1</button></div></section>
-      {active === "overview" && <><section className="metrics"><Metric label="rank 0 execution window" value="4.88 ms" tone="warn" /><Metric label="rank 1 execution window" value="3.77 ms" /><Metric label="cross-rank window skew" value="+29.3%" tone="warn" /><Metric label="runtime graph" value="86 tasks · 338 edges" /><Metric label="compiler diagnostics" value="230 hints" tone="warn" /></section><section className="layout two-one"><article className="panel path-panel"><div className="panel-head"><div><span className="eyebrow">CURRENT BOTTLENECK SURFACE</span><h2>CSA attention 的 AIV/AIC 配对任务</h2></div><button className="text-button" onClick={() => setActive("critical")}>查看关键路径 →</button></div><div className="path-stage"><span className="stage-tag">01</span><div><b>qk_pv_aiv_spmd</b><small>48 block events · rank {rank} avg {rankData[rank].slots[0][3]} · max {rankData[rank].slots[0][4]}</small></div><em>Vec / AIV</em></div><div className="path-link" /><div className="path-stage"><span className="stage-tag">02</span><div><b>csa_merge_pack_publish_spmd</b><small>48 block events · rank {rank} avg {rankData[rank].slots[1][3]} · merge / publish tail</small></div><em>Vec / AIV</em></div><div className="path-link" /><div className="path-stage muted-stage"><span className="stage-tag">03</span><div><b>qk_pv_aic_spmd</b><small>24 block events · rank {rank} avg {rankData[rank].slots[2][3]}</small></div><em>Cube / AIC</em></div><p className="note">这是按每 rank 的 worker trace 聚合出的热点面，不是跨 rank 对齐后的端到端 critical path。先固定 paired replay，再决定是否动核。</p></article><article className="panel evidence-panel"><span className="eyebrow">EVIDENCE HEALTH</span><h2>可复验，而非猜测</h2><dl><dt>Swimlane</dt><dd>{rankData[rank].trace}</dd><dt>Dependencies</dt><dd>deps.json · {run.edges} edges</dd><dt>Compiler</dt><dd>passes_dump · {run.passSnapshots} snapshots</dd><dt>Diagnostics</dt><dd>perf_hints.log · {run.hints} entries</dd></dl><button className="outline" onClick={() => setActive("compiler")}>打开证据索引</button></article></section><section className="panel hotspot-panel"><div className="panel-head"><div><span className="eyebrow">HOTSPOT INVENTORY · RANK {rank}</span><h2>按累积 core time 排序</h2></div><span className="badge cyan">4081 worker events / 129 callables</span></div><HotspotTable rank={rank} selected={selectedKernel} onSelect={setSelectedKernel} /></section></>}
-      {active === "critical" && <section className="layout critical-layout"><article className="panel trace-panel"><div className="panel-head"><div><span className="eyebrow">WORKER VIEW · RANK {rank}</span><h2>任务窗口与 core 分布</h2></div><span className="trace-window">0 — {rankData[rank].span}</span></div><div className="trace-scale"><span>0</span><span>1 ms</span><span>2 ms</span><span>3 ms</span><span>4 ms</span></div>{["AIV 00–23", "AIC 00–11", "AIV 24–47", "AICPU scheduler"].map((name, index) => <button key={name} className={`trace-lane ${index < 2 ? "focus" : ""}`} onClick={() => setSelectedKernel(index === 1 ? "qk_pv_aic_spmd" : "qk_pv_aiv_spmd")}><span>{name}</span><div className="track"><i className={index === 1 ? "cube" : index === 3 ? "cpu" : "vec"} style={{ left: `${[4, 20, 13, 9][index]}%`, width: `${[74, 63, 54, 78][index]}%` }} /><i className="dim" style={{ left: `${[80, 70, 70, 62][index]}%`, width: "12%" }} /></div></button>)}<div className="trace-callout"><b>当前选择：{selected[0]}</b><span>追踪后续 task、输入 tensor 与可调参数前，先判定它是否位于被测窗口的尾部。</span></div></article><aside className="panel inspector"><span className="eyebrow">SELECTED CALLABLE</span><h2>{selected[0]}</h2><div className="big-number">{selected[4]}<small>max block duration</small></div><dl><dt>Core</dt><dd>{selected[1]}</dd><dt>Active blocks</dt><dd>{selected[2]}</dd><dt>Mean per block</dt><dd>{selected[3]}</dd><dt>Source signal</dt><dd>merged swimlane</dd><dt>Next evidence</dt><dd>memory + pipeline group</dd></dl><button className="primary" onClick={() => { setCandidate(selected[0].includes("qk_pv") ? "pipeline" : "rank"); setActive("queue"); }}>形成可验证候选 →</button></aside></section>}
-      {active === "kernels" && <section className="layout kernel-layout"><article className="panel hotspot-panel"><div className="panel-head"><div><span className="eyebrow">KERNEL PROFILER</span><h2>调用级瓶颈，不把总时长误读为单 block</h2></div><input value={filter} onChange={event => setFilter(event.target.value)} placeholder="过滤 callable" /></div><HotspotTable rank={rank} selected={selectedKernel} onSelect={setSelectedKernel} filter={filter} /><div className="split-bar"><span>AIV aggregate</span><i><b style={{ width: "69%" }} /></i><em>qk_pv + merge publish</em></div><div className="split-bar"><span>AIC aggregate</span><i><b className="cube-fill" style={{ width: "47%" }} /></i><em>qk_pv accumulation</em></div></article><aside className="panel hint-summary"><span className="eyebrow">HINT COVERAGE</span><h2>源文件诊断分布</h2>{sourceGroups.filter(([file]) => file.toLowerCase().includes(filter.toLowerCase()) || !filter).map(([file, count]) => <button key={file} onClick={() => setCandidate(file === "decode_csa.py" ? "pipeline" : "tile")}><span>{file}</span><b>{count}</b><i style={{ width: `${count / 62 * 100}%` }} /></button>)}<p>230 条提示主要是 PH001；它们是候选入口，不等于每条都值得改。</p></aside></section>}
-      {active === "queue" && <section className="layout queue-layout"><article className="panel candidate-list"><div className="panel-head"><div><span className="eyebrow">TUNING QUEUE</span><h2>先选择要验证的因果假设</h2></div><span className="badge">{experiment ? "1 experiment staged" : "no experiment staged"}</span></div>{candidates.map(item => <button key={item.id} className={`candidate ${candidate === item.id ? "selected" : ""}`} onClick={() => setCandidate(item.id)}><span className="candidate-id">0{candidates.indexOf(item) + 1}</span><div><small>{item.area}</small><b>{item.title}</b><p>{item.evidence}</p></div><em>{item.impact}</em></button>)}</article><aside className="panel candidate-detail"><span className="eyebrow cyan">VALIDATION SPEC</span><h2>{currentCandidate.title}</h2><p className="detail-evidence">{currentCandidate.evidence}</p><div className="spec"><span>Baseline</span><b>{run.id}</b><span>Target rank</span><b>rank {rank}</b><span>Measurement</span><b>paired trace + same inputs</b><span>Correctness</span><b>required before timing</b><span>Decision rule</span><b>repeated gain above noise</b></div><button className={experiment ? "primary success" : "primary"} onClick={() => setExperiment(true)}>{experiment ? "Experiment staged · immutable baseline" : "创建验证实验"}</button><button className="outline" onClick={() => setExperiment(false)}>清除草稿</button><p className="footnote">Demo 只创建实验规格，不执行上板，也不会展示未经测量的 speedup。</p></aside></section>}
-      {active === "compiler" && <section className="layout compiler-layout"><article className="panel pass-panel"><div className="panel-head"><div><span className="eyebrow">COMPILER EVIDENCE</span><h2>从 source 意图到 runtime 可见信号</h2></div><span className="badge violet">52 pass snapshots</span></div><div className="pass-list">{[["17", "AutoTileMatmulL0", "L0 tile search"], ["24", "InjectGMPipeBuffer", "GM pipeline allocation"], ["30", "LowerPipelineLoops", "stage replication"], ["31", "CanonicalizeIOOrder", "pipeline IO ordering"], ["35", "MemoryReuse", "Vec buffer coalescing"], ["36", "AllocateMemoryAddr", "capacity report"]].map(([n, name, desc]) => <button key={n} className={n === "35" ? "pass active" : "pass"} onClick={() => setCandidate(n === "35" ? "pipeline" : "tile")}><span>{n}</span><b>{name}</b><small>{desc}</small><i>snapshot</i></button>)}</div><div className="diagnostic"><span>PH-MR-001</span><p>software pipeline requested depth 2 in Vec, but only 1 of 2 buffers fit; stages serialize.</p><button onClick={() => { setCandidate("pipeline"); setActive("queue"); }}>转为验证项 →</button></div></article><aside className="panel artifact-panel"><span className="eyebrow">ARTIFACT MAP</span><h2>当前数据集</h2><dl><dt>Runtime</dt><dd>rank0 / rank1 swimlane</dd><dt>Graph</dt><dd>two deps.json files</dd><dt>Source map</dt><dd>two name_map.json files</dd><dt>IR</dt><dd>00–51 passes_dump</dd><dt>Build</dt><dd>64 InCore cache contexts</dd><dt>Hints</dt><dd>perf_hints.log</dd></dl><button className="outline" onClick={() => setActive("overview")}>回到执行概览</button></aside></section>}
+      <section className="page-head">
+        <div><span className="eyebrow cyan">L3 DECODE · CSA</span><h1>{navItems.find(([id]) => id === active)?.[1]}</h1><p>用设备 Worker Trace、Rank 本地计时、依赖图与编译诊断定位观测信号。并行 core time 与设备窗口分别统计，不把累计时长误认为端到端延迟。</p></div>
+        <RankSwitch rank={rank} onChange={setRank} />
+      </section>
+
+      {active === "overview" && <>
+        <section className="metrics">
+          <Metric label={`rank ${rank} worker trace span`} value={formatMs(rankData.traceWindowUs)} note={`${formatCount(rankData.workerIntervalCount)} 个 AIC/AIV 区间`} tone={rank === 0 ? "warn" : ""} />
+          <Metric label="当 Rank 的设备窗口 · run 2" value={`${currentSample.deviceWallMs.toFixed(3)} ms`} note={`sched ${currentSample.phasesMs.sched.toFixed(3)} ms`} />
+          <Metric label="运行时依赖图" value={`${rankData.graph.taskCount} / ${rankData.graph.edgeCount}`} note="Tasks / edges" />
+          <Metric label="编译提示" value={formatCount(caseData.hints.count)} note="197 粒度 · 33 缓冲复用" tone="warn" />
+        </section>
+        <section className="layout two-one">
+          <article className="panel hotspot-panel overview-hotspots">
+          <PanelTitle eyebrow={`MEASURED CORE TIME · RANK ${rank}`} title="累计 core time 排名前列" extra={<button className="text-button" onClick={() => setActive("hotspots")}>查看 64 个函数 →</button>} />
+            <KernelBars functions={sortedFunctions} selectedId={selectedFunction} onSelect={chooseFunction} />
+            <p className="note">每条 bar 是所有 Worker 区间 kernel duration 的求和；并行任务会重叠，因此这些值不可直接相加，也不是端到端时长。</p>
+          </article>
+          <article className="panel evidence-panel">
+            <span className="eyebrow">TRACE CONTEXT</span><h2>两个 Rank 的 Worker 窗口对照</h2>
+            <div className="rank-compare">
+              {[0, 1].map((id) => { const item = caseData.ranks[String(id)]; const scale = Math.max(caseData.ranks["0"].traceWindowUs, caseData.ranks["1"].traceWindowUs); return <div className="rank-compare-row" key={id}><span>rank {id}</span><i><b className={`rank-fill rank-fill-${id}`} style={{ width: `${item.traceWindowUs / scale * 100}%` }} /></i><strong>{formatMs(item.traceWindowUs)}</strong></div>; })}
+            </div>
+            <dl><dt>Host sample</dt><dd>run_id 2 · device wall</dd><dt>Worker files</dt><dd>{caseData.ranks["0"].traceFile}<br />{caseData.ranks["1"].traceFile}</dd><dt>Pass snapshots</dt><dd>00–51 · {caseData.provenance.passDumpFiles.length} files</dd><dt>Compile hints</dt><dd>PH001 + PH-MR-001</dd></dl>
+            <p className="note">Trace 时间各自从 Rank 本地原点开始；没有跨 Rank 时钟校准，图中只比较窗口长度。Trace 与 host run_id 之间没有显式关联键。</p>
+          </article>
+        </section>
+        <section className="panel sample-panel">
+          <PanelTitle eyebrow="HOST TIMING · TWO SAMPLES PER RANK" title="run 1 与 run 2 的计时层次" />
+          <TimingSamples ranks={caseData.ranks} />
+          <p className="note">chip.run wall、device wall、graph_build 与 sched 是不同范围的计时项；graph_build 与 sched 区间重叠，不应相加。rank0 run 1 的 device window 明显高于 run 2，单组数据尚不能判断其原因。Worker trace 的窗口长度接近 run 2 sched，但采集里没有显式关联键，所以页面分开展示。</p>
+        </section>
+      </>}
+
+      {active === "hotspots" && <section className="layout kernel-layout">
+        <article className="panel hotspot-panel"><PanelTitle eyebrow={`HOTSPOT INVENTORY · RANK ${rank}`} title="按累计 kernel core time 排序" extra={<input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="过滤函数名" aria-label="过滤函数名" />} />
+          <HotspotTable functions={sortedFunctions} selectedId={selectedFunction} onSelect={setSelectedFunction} filter={filter} />
+        </article>
+        <aside className="panel kernel-inspector"><span className="eyebrow">SELECTED FUNCTION</span><h2>{selected?.name}_spmd</h2>
+          <div className="big-number">{formatMs(selected?.kernelTimeSumUs ?? 0)}<small>累积 kernel core time · rank {rank}</small></div>
+          <dl><dt>FuncId</dt><dd>{selected?.functionId}</dd><dt>Core type</dt><dd>{selected?.coreType}</dd><dt>Trace intervals</dt><dd>{selected?.eventCount}</dd><dt>Active cores</dt><dd>{selected?.activeCoreCount}</dd><dt>Mean / p90 / max</dt><dd>{formatMs(selected?.meanKernelUs ?? 0, 3)} / {formatMs(selected?.p90KernelUs ?? 0, 3)} / {formatMs(selected?.maxKernelUs ?? 0, 3)}</dd></dl>
+          <GraphEvidence rankData={rankData} selected={selected} />
+          <button className="primary" onClick={() => setActive("timeline")}>在 Worker Trace 中定位 →</button>
+        </aside>
+      </section>}
+
+      {active === "timeline" && <section className="layout critical-layout">
+        <article className="panel trace-panel"><PanelTitle eyebrow={`WORKER INTERVALS · RANK ${rank}`} title={`${selected?.name}_spmd 的实测事件区间`} extra={<button className="text-button" onClick={() => setActive("hotspots")}>更换函数 →</button>} />
+          <div className="timeline-legend"><span><i className="legend-aiv" />AIV</span><span><i className="legend-aic" />AIC</span><em>横轴为本 Rank 的 trace 时间，单位 ms</em></div>
+          {intervalsByRank ? <Timeline rankData={rankData} selected={selected} intervals={intervalsByRank[String(rank)] ?? []} /> : <div className="empty-state" role="status">{intervalsError ? `Trace 区间加载失败：${intervalsError}` : "正在载入完整 Trace 区间…"}</div>}
+          <div className="trace-callout"><b>选择：{selected?.name}_spmd</b><span>显示最长 24 条真实 Worker 区间；悬停可读 core 与 event duration。区间横向位置保持 Trace 原始时间比例。</span></div>
+        </article>
+        <aside className="panel inspector"><span className="eyebrow">DURATION DISTRIBUTION</span><h2>每区间 kernel duration</h2>
+          <div className="duration-stat"><strong>{formatMs(selected?.maxKernelUs ?? 0, 3)}</strong><span>max</span></div><div className="duration-stat"><strong>{formatMs(selected?.p90KernelUs ?? 0, 3)}</strong><span>p90</span></div><div className="duration-stat"><strong>{formatMs(selected?.medianKernelUs ?? 0, 3)}</strong><span>median</span></div>
+          <dl><dt>Event count</dt><dd>{selected?.eventCount}</dd><dt>Core type</dt><dd>{selected?.coreType}</dd><dt>Trace source</dt><dd>{rankData.traceFile}</dd><dt>Trace SHA256</dt><dd title={rankData.traceSha256}>{rankData.traceSha256.slice(0, 16)}…</dd></dl>
+          <p className="note">event duration 包含本地 setup；kernel duration 从 trace 参数读取。统计使用所有此函数区间，图中只抽出最长 24 条供定位。</p>
+        </aside>
+      </section>}
+
+      {active === "compiler" && <section className="layout compiler-layout">
+        <article className="panel pass-panel"><PanelTitle eyebrow="COMPILER DIAGNOSTICS · FIXED REPORT" title={`${caseData.hints.count} 条可定位的性能提示`} />
+          <HintDistribution hints={caseData.hints} onSelect={setSelectedHintCategory} />
+          <div className="hint-detail"><div className="hint-category-switch">{Object.keys(caseData.hints.byCategory).map((category) => <button className={selectedHintCategory === category ? "active" : ""} key={category} onClick={() => setSelectedHintCategory(category)}>{category}</button>)}</div>
+            {hintsError ? <p className="empty-state" role="alert">提示记录加载失败：{hintsError}</p> : !hintEntries ? <p className="empty-state" role="status">正在载入提示详情…</p> : selectedHints.map((hint) => <button className="hint-evidence" key={hint.id} onClick={() => { setCandidate(hint.category === "MemoryReuse" ? "buffer-pressure" : "tile-width"); setActive("validation"); }}><span>{hint.code}</span><b>{hint.message}</b><small>{filename(hint.source)}:{hint.line}{hint.column ? `:${hint.column}` : ""}</small></button>)}
+          </div>
+        </article>
+        <aside className="panel artifact-panel"><span className="eyebrow">EVIDENCE INDEX</span><h2>采集文件与范围</h2><dl><dt>Run</dt><dd>{caseData.caseId}</dd><dt>Platform</dt><dd>{caseData.platform} · rank0 / rank1 · d0</dd><dt>Runtime</dt><dd>2 × merged worker trace</dd><dt>Dependencies</dt><dd>{rankData.graph.taskCount} tasks · {rankData.graph.edgeCount} edges</dd><dt>Task records</dt><dd>{rankData.chipMetadata.aicoreTaskRecords.toLocaleString()} AICore / {rankData.chipMetadata.aicpuTaskRecords.toLocaleString()} AICPU</dd><dt>Pass dumps</dt><dd>52 snapshots · 00–51</dd><dt>Hints</dt><dd>report/perf_hints.log · {caseData.hints.count}</dd></dl><p className="note">性能提示引用采集环境中的 Linux 源路径；本工作台保留原始文件名、行号与消息，不把源码未随附的内容补写成事实。</p></aside>
+      </section>}
+
+      {active === "validation" && <section className="layout queue-layout">
+        <article className="panel candidate-list"><PanelTitle eyebrow="EVIDENCE-BASED NEXT CHECKS" title="选择下一条要验证的假设" extra={<span className="badge">候选 · 未验证</span>} />
+          {validationIdeas.map((item, index) => <button key={item.id} className={`candidate ${candidate === item.id ? "selected" : ""}`} onClick={() => setCandidate(item.id)}><span className="candidate-id">0{index + 1}</span><div><small>{item.tag}</small><b>{item.title}</b><p>{item.evidence}</p></div></button>)}
+        </article>
+        <aside className="panel candidate-detail"><span className="eyebrow cyan">VALIDATION PLAN</span><h2>{currentCandidate.title}</h2><p className="detail-evidence">{currentCandidate.evidence}</p><div className="spec"><span>基线</span><b>{caseData.caseId} · run 2</b><span>保持不变</span><b>输入、dtype、Rank 配置</b><span>先检查</span><b>正确性与编译结果</b><span>测量</span><b>同口径重复 device window + Trace</b><span>判断</span><b>检查 p90 / max 及重复性</b></div><div className="validation-step"><b>执行建议</b><p>{currentCandidate.check}</p></div><p className="footnote">当前候选来自实测 Trace 或编译提示。页面没有执行新编译、上板或复测，也不预报 speedup。</p></aside>
+      </section>}
     </main>
   </div>;
 }

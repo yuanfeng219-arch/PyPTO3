@@ -69,13 +69,13 @@ token t = floor(id / 5)
 | **#1 压缩块 SB1**。队列 1，Lane 1，轮次 0 | 本块覆盖压缩 Top-k 的前 128 个位置，逐行判断索引。示例有 2 条有效记录，其余 126 条走占位路径。源码使用有效索引及压缩页表计算压缩 KV 的源行，对无效索引从原始 KV 第 0 行取占位数据。后续矩阵乘、归约及写回与有效滑窗块一致。 | 显示两类 GM 来源汇入同一 L1 KV Tile。对有效索引，源行为 `cmp_block_table[请求, floor(slot / 32)] × 32 + slot mod 32`。模拟生成器只给出有效行数，具体源行和地址需要索引、页表及对应布局。 |
 | **#2 空块 SB2**。队列 992，Lane 8，轮次 41 | 掩码判定为空，处理逻辑进入初始化分支。依次写回 `mi = −3.0e38`、`li = 0`、`oi = 0`，跳过 KV 拼装、QK/PV 矩阵乘及 softmax 计算链。 | 定位初始化操作所需的本地缓冲与 GM 输出区域。仍须检查编译后空块分支包含的控制与同步操作。计算链对应的静态分配仍可在底图查看。 |
 
-数据与源码依据见 [Demo 数据生成器](../Design/csa-operator-lens/js/lens-data.js#L267) 和 [`qk_pv` 算子源码](../Data/DeepseekV4/deepseek_v4_flash_dspark/decode_sparse_attn_csa.py#L208)。
+数据与源码依据见 [Demo 数据生成器](PyPTO3/Design/csa-operator-lens/js/lens-data.js#L267) 和 [`qk_pv` 算子源码](decode_sparse_attn_csa.py#L208)。
 
 ### 4.2 从一条计算路径追到地址
 
-以滑窗搬运为例，选中计算图中的成段搬运节点后，可将源码的 `gather_row` 与编译产物中 `qk_pv_aic` 的对应操作关联。归档 Pass 36 中，KV Tile 对应 `mem_mat_14`，在 Mat（L1）空间内的分配起始偏移为 **32,768 B**，分配长度为 **131,072 B**。底图显示这一静态区间，路径结果分别标记本示例的 8 行有效数据和 120 行占位写入。在编译布局可以解析时，再显示各次写入对应的字节区间。同一缓冲在压缩块中仍可作为目标，反查结果会指向逐行搬运操作及其来源。关联位置可核对 [Pass 36 的 `qk_pv_aic`](../Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py#L2785)。
+以滑窗搬运为例，选中计算图中的成段搬运节点后，可将源码的 `gather_row` 与编译产物中 `qk_pv_aic` 的对应操作关联。归档 Pass 36 中，KV Tile 对应 `mem_mat_14`，在 Mat（L1）空间内的分配起始偏移为 **32,768 B**，分配长度为 **131,072 B**。底图显示这一静态区间，路径结果分别标记本示例的 8 行有效数据和 120 行占位写入。在编译布局可以解析时，再显示各次写入对应的字节区间。同一缓冲在压缩块中仍可作为目标，反查结果会指向逐行搬运操作及其来源。关联位置可核对 [Pass 36 的 `qk_pv_aic`](PyPTO3/Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py#L2785)。
 
-在向量侧，归档的 `qk_pv_aiv` 带有 `dual_aiv_dispatch`。第二个 AIV 子块在相应分支中出现 `valid_shape=[0, 0]` 的 Tile，并保有管道取槽和释放操作。这个样本可用于验证存储图能否同时表达「有静态分配」和「对应管道操作仅参与同步」两项事实。上述地址和子块行为来自归档样本。要形成可重复的逐实例结果，需要绑定同一构建的源码、编译产物和输入。[Pass 36 的 `qk_pv_aiv`](../Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py#L2951) · [存储视图数据说明](../Design/csa-operator-lens/js/lens-tile.js#L11)
+在向量侧，归档的 `qk_pv_aiv` 带有 `dual_aiv_dispatch`。第二个 AIV 子块在相应分支中出现 `valid_shape=[0, 0]` 的 Tile，并保有管道取槽和释放操作。这个样本可用于验证存储图能否同时表达「有静态分配」和「对应管道操作仅参与同步」两项事实。上述地址和子块行为来自归档样本。要形成可重复的逐实例结果，需要绑定同一构建的源码、编译产物和输入。[Pass 36 的 `qk_pv_aiv`](PyPTO3/Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/36_after_AllocateMemoryAddr.py#L2951) · [存储视图数据说明](PyPTO3/Design/csa-operator-lens/js/lens-tile.js#L11)
 
 ## 5. Demo 实现与验证计划
 
@@ -86,7 +86,7 @@ token t = floor(id / 5)
 | 存储落点与反查 | 固定布局取自归档编译产物。预设映射支持源码、逻辑节点和硬件区域互相点亮。Work Item 选择用于突出计算路径和对应源码，并在落点视图保持上下文。 | 将每个工作项的路径同实际绑定关联，按操作实例核对缓冲、空间和相对偏移。验证复用槽的反查是否只返回当前路径上的访问，并检查空块和零有效形状子块中的同步。 |
 | 三图交互 | Lab Tour 用同一画布组织计算图、任务分配和存储落点。Operator Lens 的底层工作区支持工作项选择和源码联动。 | 验证选中、切图、资源反查和切换工作项时的上下文一致性。补一个不同 Kernel，检验映射机制能否复用，同时记录建立映射所需的配置。 |
 
-实现依据见 [Operator Lens 联动说明](../Design/csa-operator-lens/README.md#联动)、[工作项上下文](../Design/csa-operator-lens/js/lens.js#L693)、[资源反查与点亮](../Design/csa-operator-lens/js/lens-tile.js#L732) 和 [Lab Tour 工作台说明](../Design/lab-tour-demo-v3/README.md#v3-相对-v2)。
+实现依据见 [Operator Lens 联动说明](PyPTO3/Design/csa-operator-lens/README.md#联动)、[工作项上下文](PyPTO3/Design/csa-operator-lens/js/lens.js#L693)、[资源反查与点亮](PyPTO3/Design/csa-operator-lens/js/lens-tile.js#L732) 和 [Lab Tour 工作台说明](PyPTO3/Design/lab-tour-demo-v3/README.md#v3-相对-v2)。
 
 ## 6. 拟保护要点与效果
 

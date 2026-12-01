@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "local-analysis-validation/1",
+  "status": "reviewed-with-data-gaps",
+  "checks": [
+    {
+      "id": "trace-parse",
+      "status": "passed",
+      "method": "JSON parse and rank-level interval aggregation",
+      "counts": {
+        "0": {
+          "intervals": 8119,
+          "workerIntervals": 8076,
+          "functions": 65
+        },
+        "1": {
+          "intervals": 8119,
+          "workerIntervals": 8076,
+          "functions": 65
+        }
+      }
+    },
+    {
+      "id": "dependency-index",
+      "status": "warning",
+      "method": "Compare dependency edge endpoints with deps.tasks task IDs",
+      "counts": {
+        "0": {
+          "nodes": 86,
+          "edges": 338,
+          "unindexedEndpointIds": 41
+        },
+        "1": {
+          "nodes": 86,
+          "edges": 338,
+          "unindexedEndpointIds": 41
+        }
+      }
+    },
+    {
+      "id": "compiler-hints",
+      "status": "passed",
+      "method": "Count report records and group by code, category and source",
+      "counts": {
+        "total": 230,
+        "byCode": {
+          "PH001": 197,
+          "PH-MR-001": 33
+        },
+        "byCategory": {
+          "TileInnermostDimGranularity": 197,
+          "MemoryReuse": 33
+        }
+      }
+    },
+    {
+      "id": "visual-preview",
+      "status": "passed",
+      "method": "Manual browser review of desktop/mobile layouts and representative interactions"
+    }
+  ],
+  "unverified": [
+    "Cross-rank wall-clock alignment",
+    "Source-code revision for archived paths",
+    "Repeated paired performance runs",
+    "Correctness after proposed kernel changes"
+  ]
+}

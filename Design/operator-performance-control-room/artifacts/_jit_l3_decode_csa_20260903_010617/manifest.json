@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "local-analysis-manifest/1",
+  "generatedAt": "2026-11-30T01:24:28.065Z",
+  "case": {
+    "id": "_jit_l3_decode_csa_20260903_010617",
+    "operator": "L3 Decode CSA",
+    "program": "decode_csa_test",
+    "platform": "a2a3",
+    "rankCount": 2
+  },
+  "source": {
+    "inputDirectory": "D:\\Project\\PyPTO3\\Data\\DeepseekV4\\_jit_l3_decode_csa_20260903_010617",
+    "repositoryRevision": "not captured in supplied run artifacts",
+    "traces": {
+      "0": {
+        "file": "merged_swimlane_20260903_010746.json",
+        "sha256": "8a6d279e55d139ba810ae3842f50ddf5d083eff4e0b3c7d95dac7eaa8cd0ecee"
+      },
+      "1": {
+        "file": "merged_swimlane_20260903_010747.json",
+        "sha256": "13c87f20b26b23f257f6f3e782059d305255148b43cbfc1f1c22c8591bf8f438"
+      }
+    },
+    "hints": {
+      "file": "report/perf_hints.log",
+      "sha256": "edca532aa73d688e44b0255b1de4a06fd5cd12c366a1a2f406f991e4f2139986"
+    },
+    "passDumpFiles": [
+      "00_frontend.py",
+      "01_after_InlineFunctions.py",
+      "02_after_UnrollLoops.py",
+      "03_after_CtrlFlowTransform.py",
+      "04_after_ConvertToSSA.py",
+      "05_after_Simplify.py",
+      "06_after_NormalizeStmtStructure.py",
+      "07_after_FlattenCallExpr.py",
+      "08_after_OutlineHierarchyScopes.py",
+      "09_after_OutlineIncoreScopes.py",
+      "10_after_OutlineClusterScopes.py",
+      "11_after_ConvertTensorToTileOps.py",
+      "12_after_OptimizeOrchTensors.py",
+      "13_after_LowerCompositeOps.py",
+      "14_after_FlattenTileNdTo2D.py",
+      "15_after_BlockNzTensorViews.py",
+      "16_after_LegalizeTileCast.py",
+      "17_after_AutoTileMatmulL0.py",
+      "18_after_CanonicalizeTileSlice.py",
+      "19_after_InferTileMemorySpace.py",
+      "20_after_InsertMxScaleAddr.py",
+      "21_after_ResolveBackendOpLayouts.py",
+      "22_after_LowerAutoVectorSplit.py",
+      "23_after_ExpandMixedKernel.py",
+      "24_after_InjectGMPipeBuffer.py",
+      "25_after_SplitVectorKernel.py",
+      "26_after_StampTfreeSplit.py",
+      "27_after_NormalizeReturnOrder.py",
+      "28_after_SkewCrossCorePipeline.py",
+      "29_after_LowerPipelineToSlots.py",
+      "30_after_LowerPipelineLoops.py",
+      "31_after_CanonicalizeIOOrder.py",
+      "32_after_MaterializeTensorStrides.py",
+      "33_after_InitMemRef.py",
+      "34_after_MaterializeSemanticAliases.py",
+      "35_after_MemoryReuse.py",
+      "36_after_AllocateMemoryAddr.py",
+      "37_after_FoldNoOpReshape.py",
+      "38_after_FuseCreateAssembleToSlice.py",
+      "39_after_DeriveCallDirections.py",
+      "40_after_AutoDeriveTaskDependencies.py",
+      "41_after_ExpandManualPhaseFence.py",
+      "42_after_SynthesizeAllReduceSignals.py",
+      "43_after_MaterializeCommDomainScopes.py",
+      "44_after_LowerHostTensorCollectives.py",
+      "45_after_MaterializeDistTensorCtx.py",
+      "46_after_Simplify.py",
+      "47_after_LegalizeGraphBoundary.py",
+      "48_after_MaterializeRuntimeScopes.py",
+      "49_after_ClassifyIterArgCarry.py",
+      "50_after_InsertCommFence.py",
+      "51_after_MaterializeValidShapeSymbols.py"
+    ]
+  },
+  "outputs": [
+    "../../index.html",
+    "evidence-graph.json",
+    "visualization-plan.json",
+    "validation.json"
+  ]
+}

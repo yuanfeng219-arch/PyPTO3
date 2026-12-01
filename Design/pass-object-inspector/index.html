@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="../../vendor/pto-design-system/css/style.css">
   <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/workbench-shell/pattern.css">
   <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/ide-frame/pattern.css">
-  <link rel="stylesheet" href="./styles.css?v=36">
+  <link rel="stylesheet" href="./styles.css?v=46">
 </head>
 <body>
   <section class="pto-ide-frame poi-ide-frame" data-ide-frame data-host="standalone" data-bottom-panel-mode="closed" data-cursor-dots="true" aria-label="Pass Object Inspector">
@@ -190,12 +190,76 @@
                   </header>
 
                   <div class="pto-ide-frame__pane-body poi-center-body">
-                    <div id="poiFindingBanner" class="poi-finding-banner" hidden></div>
-                    <div id="stageViewport" class="poi-stage-viewport"></div>
-                    <div id="flowHeaderControls" class="poi-pass-dock" role="region" aria-label="Pass 演化时间轴">
-                      <button id="flowPlayBtn" class="poi-dock-play" type="button" title="播放 / 暂停 Pass 演化 (Space)">▶</button>
-                      <div class="poi-dock-ticks" id="flowStagePills" role="tablist" aria-label="Pass 演化节点"></div>
-                      <span id="flowStepCaption" class="poi-dock-caption"></span>
+                    <aside id="kernelParamsRail" class="poi-params-rail" aria-label="qk_pv 调优参数沙盒">
+                      <div class="poi-params-head">
+                        <span class="poi-params-title">Parameters</span>
+                        <button id="simResetBtn" class="poi-params-reset" type="button" title="恢复默认基线">Reset</button>
+                      </div>
+
+                      <div class="poi-fader-block">
+                        <div class="poi-fader-label">Unroll</div>
+                        <div class="poi-fader-val" id="simUnrollVal">2</div>
+                        <div class="poi-fader-row">
+                          <button type="button" class="poi-fader-step" data-sim-step="unroll" data-dir="-1" aria-label="减小 Unroll">−</button>
+                          <input type="range" id="simUnrollRange" class="poi-fader-input" min="0" max="2" step="1" value="1" aria-label="Unroll 展开因子">
+                          <button type="button" class="poi-fader-step" data-sim-step="unroll" data-dir="1" aria-label="增大 Unroll">+</button>
+                        </div>
+                      </div>
+
+                      <div class="poi-fader-block">
+                        <div class="poi-fader-label">Stages</div>
+                        <div class="poi-fader-val" id="simStagesVal">2</div>
+                        <div class="poi-fader-row">
+                          <button type="button" class="poi-fader-step" data-sim-step="stages" data-dir="-1" aria-label="减小 Stages">−</button>
+                          <input type="range" id="simStagesRange" class="poi-fader-input" min="1" max="3" step="1" value="2" aria-label="Stages 缓冲深度">
+                          <button type="button" class="poi-fader-step" data-sim-step="stages" data-dir="1" aria-label="增大 Stages">+</button>
+                        </div>
+                      </div>
+
+                      <div class="poi-toggle-list">
+                        <div class="poi-param-switch-row">
+                          <span class="poi-fader-label">Q Hoist (L1)</span>
+                          <button type="button" id="simQHoistSwitch" class="poi-switch" role="switch" aria-checked="false" aria-label="切换 Q 驻留外提">
+                            <span class="poi-switch-thumb"></span>
+                          </button>
+                        </div>
+                        <div class="poi-param-switch-row">
+                          <span class="poi-fader-label">UB Dual Slot</span>
+                          <button type="button" id="simUbDualSwitch" class="poi-switch" role="switch" aria-checked="false" aria-label="切换 UB 18→2 双槽复用">
+                            <span class="poi-switch-thumb"></span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="poi-derived-grid" id="simMeters"></div>
+                      <p class="poi-sim-verdict" id="simVerdict">基线：L0B 满载 · UB 串行</p>
+                    </aside>
+
+                    <aside id="anomalyTraceGroup" class="poi-causes-rail" role="group" aria-label="L2→L3 可优化根因">
+                      <div class="poi-params-head">
+                        <span class="poi-params-title">Root Causes</span>
+                        <span class="poi-causes-ctx">2 项可优化</span>
+                      </div>
+
+                      <button type="button" class="poi-cause-item" data-anomaly="q_reload" aria-pressed="false">
+                        <span class="poi-cause-head"><span class="poi-trace-dot"></span><span class="poi-cause-name">Q 重复搬运</span><span class="poi-cause-tag">MTE2</span></span>
+                        <span class="poi-cause-desc">循环内重复 31 次，L1 仅占 31%，开启 Q Hoist 可消除</span>
+                      </button>
+
+                      <button type="button" class="poi-cause-item" data-anomaly="ub_serial" aria-pressed="false">
+                        <span class="poi-cause-head"><span class="poi-trace-dot"></span><span class="poi-cause-name">UB 串行空泡</span><span class="poi-cause-tag">SU 25%</span></span>
+                        <span class="poi-cause-desc">UB 18→1 拉长 AIV 返回 P，开启 UB Dual 仅占 34%</span>
+                      </button>
+                    </aside>
+
+                    <div class="poi-stage-shell">
+                      <div id="poiFindingBanner" class="poi-finding-banner" hidden></div>
+                      <div id="stageViewport" class="poi-stage-viewport"></div>
+                      <div id="flowHeaderControls" class="poi-pass-dock" role="region" aria-label="Pass 演化时间轴">
+                        <button id="flowPlayBtn" class="poi-dock-play" type="button" title="播放 / 暂停 Pass 演化 (Space)">▶</button>
+                        <div class="poi-dock-ticks" id="flowStagePills" role="tablist" aria-label="Pass 演化节点"></div>
+                        <span id="flowStepCaption" class="poi-dock-caption"></span>
+                      </div>
                     </div>
                   </div>
                 </section>
@@ -252,8 +316,8 @@
   <script src="../../vendor/pto-design-system/patterns/workbench-shell/pattern.js"></script>
   <script src="../../vendor/pto-design-system/patterns/ide-frame/pattern.js"></script>
   <script src="./data.js?v=27"></script>
-  <script src="./flow-data.js?v=35"></script>
+  <script src="./flow-data.js?v=36"></script>
   <script src="./slot-details.js?v=26"></script>
-  <script src="./app.js?v=55"></script>
+  <script src="./app.js?v=70"></script>
 </body>
 </html>
