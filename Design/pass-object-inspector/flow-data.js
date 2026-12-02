@@ -987,6 +987,8 @@
 
   global.PASS_OP_ICONS = OP_ICON_PATHS;
   global.PASS_FLOW_SCENES = {
-    csa_qk_pv: QK_PV_SCENE
+    csa_qk_pv: QK_PV_SCENE,
+    csa_merge_pack: CSA_SCENE,
+    paged_attention: PA_SCENE
   };
 })(window);

@@ -25,18 +25,28 @@
 
   const params = new URLSearchParams(window.location.search);
   const initialDs = datasets.find((d) => d.id === params.get('target')) || datasets[0];
+  const isStandalonePass = document.body?.dataset?.standalonePass === 'true';
+
+  const initialView = params.get('view') === 'contract'
+    ? 'matrix'
+    : (params.get('view') || (isStandalonePass ? 'matrix' : 'memory'));
 
   const state = {
     datasetId: initialDs.id,
     passIdx: initialDs.defaultPassIdx,
     selectedObjectId: null,
     hoverObjectId: null,
-    view: params.get('view') || 'memory',
-    passPanelOpen: params.get('panel') === 'open' || params.has('view'),
-    passPanelMax: false,
+    view: initialView,
+    passPanelOpen: isStandalonePass || params.get('panel') === 'open' || params.has('view'),
+    passPanelMax: isStandalonePass,
     passPanelPct: 56,
     activeFinding: null,
     hideNoOp: true,
+    matrixContractsCollapsed: true,
+    matrixDetailOpen: false,
+    matrixDetailMode: 'memory',
+    matrixTopPct: 47,
+    dpPipeFilter: 'all',
     search: '',
     collapsedGroups: { value: false, func: false, buffer: false },
     topoTransform: { x: 24, y: 24, scale: 1 },
@@ -49,12 +59,14 @@
     lvLocked: null,
     semanticDetailActive: false,
     sim: { unroll: 2, stages: 2, qHoist: false, ubReuse: '18->1' },
+    dpSim: { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null },
     expandedNodes: new Set(),
     collapsedNodes: new Set(),
     nodeFilters: {}
   };
 
   let flowPlayTimer = null;
+  let dpPlayTimer = null;
   let tokenAnimRaf = null;
   let prevTokenCoords = new Map();
   let stAnimRaf = null;
@@ -71,6 +83,10 @@
   function currentPassObj(ds) {
     const exact = ds.passes.find((p) => p.idx === state.passIdx);
     if (exact) return exact;
+    if (state.view === 'opmix' || state.view === 'dataflow') {
+      const snap = snapAt(ds, state.passIdx);
+      if (snap) return syntheticPassObj(ds, snap);
+    }
     let best = ds.passes[0];
     for (const p of ds.passes) {
       if (p.idx <= state.passIdx) best = p;
@@ -97,7 +113,54 @@
     renderAll({ animateTokens: true });
   }
 
+  const DP_MILESTONES = [
+    { idx: 0, tag: 'Tensor' },
+    { idx: 11, tag: 'Tile' },
+    { idx: 19, tag: '推导空间' },
+    { idx: 23, tag: '拆核建管' },
+    { idx: 25, tag: 'AIV×2', warn: true },
+    { idx: 28, tag: '跨核斜切' },
+    { idx: 30, tag: '流水展开' },
+    { idx: 36, tag: '定址完成' }
+  ];
+
+  function stopDpPlay() {
+    if (dpPlayTimer) {
+      clearInterval(dpPlayTimer);
+      dpPlayTimer = null;
+    }
+    state.dpPlaying = false;
+  }
+
+  function toggleDpPlay() {
+    if (state.dpPlaying) {
+      stopDpPlay();
+      renderAll();
+      return;
+    }
+    const idxs = DP_MILESTONES.map((m) => m.idx);
+    if (state.passIdx >= idxs[idxs.length - 1]) {
+      state.passIdx = idxs[0];
+      syncFlowStepFromPass(currentDataset());
+    }
+    state.dpPlaying = true;
+    renderAll();
+    dpPlayTimer = setInterval(() => {
+      const curPos = idxs.findIndex((x) => x >= state.passIdx);
+      const nextPos = curPos === -1 ? 0 : curPos + 1;
+      if (nextPos >= idxs.length) {
+        stopDpPlay();
+        renderAll();
+        return;
+      }
+      state.passIdx = idxs[nextPos];
+      syncFlowStepFromPass(currentDataset());
+      renderAll();
+    }, 1650);
+  }
+
   function stopFlowPlay() {
+    stopDpPlay();
     if (flowPlayTimer) {
       clearInterval(flowPlayTimer);
       flowPlayTimer = null;
@@ -167,10 +230,34 @@
     return Array.from(set);
   }
 
+  const objLabel = (obj) => obj?.label || obj?.name || obj?.id || '';
+
+  const IR_PROP_META = {
+    TypeChecked: { zh: '前端类型检查通过', desc: '张量 shape、dtype 与接口签名校验通过' },
+    InlineFunctionsEliminated: { zh: '内联函数已展开', desc: '辅助 inline 函数已全部展开为内联语句' },
+    StructuredCtrlFlow: { zh: '结构化控制流', desc: '无非结构化 break / continue 跳转' },
+    SSAForm: { zh: '静态单赋值 (SSA)', desc: '每个值仅定义一次，便于数据流分析；引入 MemRef 后退出' },
+    NormalizedStmtStructure: { zh: '规整语句结构', desc: '语句块处于平铺规整形态，部分 Pass 改写会暂时破坏并重建' },
+    NoNestedCalls: { zh: '无嵌套算子调用', desc: '嵌套表达式已拆平为三地址码临时变量' },
+    SplitIncoreOrch: { zh: '核函数 / 编排切分', desc: '已从主机编排中抽出设备端 InCore 核函数' },
+    ClusterOutlined: { zh: 'SPMD 多核启动层', desc: '已提取多核并发启动包装函数' },
+    IncoreTileOps: { zh: '核内 Tile 算子', desc: 'InCore 内的 Tensor 计算已降级为硬件分块 Tile 算子' },
+    TileOps2D: { zh: '2D Tile 规整', desc: 'Tile 视图已规整为后端要求的 2D 形状' },
+    TileMemoryInferred: { zh: '片上空间已推导', desc: '全部 Tile 已求解 Mat/Left/Right/Acc/Vec 归属' },
+    MixedKernelExpanded: { zh: 'AIC / AIV 已拆核', desc: '混合核已拆为独立 Cube (AIC) 与 Vector (AIV) 函数' },
+    HasMemRefs: { zh: '已建逻辑槽位', desc: 'Tile 已绑定 pl.tile.alloc 逻辑 MemRef，尚未分配物理偏移' },
+    AllocatedMemoryAddr: { zh: '物理地址已定址', desc: '全部片上槽位已确定物理字节偏移并通过容量校验' },
+    CallDirectionsResolved: { zh: '调用方向已推导', desc: '跨函数实参已标注 Input / InOut / OutputExisting / Scalar' },
+    CommDomainScopesMaterialized: { zh: '通信上下文已注入', desc: '跨卡 DistributedTensor 通信域上下文 (CommCtx) 就绪' },
+    RuntimeScopesMaterialized: { zh: '运行时作用域物化', desc: '编排侧已显式插入 RuntimeScopeStmt (PTO2_SCOPE)' },
+    IterArgCarryClassified: { zh: '循环携带别名分类', desc: '编排侧循环携带变量别名策略已分类完成' }
+  };
+
   function glyphForEvent(kind) {
     switch (kind) {
       case 'created': return { sym: '●', cls: 'poi-glyph--created' };
       case 'mutated': return { sym: '◆', cls: 'poi-glyph--mutated' };
+      case 'split':
       case 'cloned': return { sym: '❖', cls: 'poi-glyph--cloned' };
       case 'reused': return { sym: '◈', cls: 'poi-glyph--reused' };
       case 'eliminated': return { sym: '✕', cls: 'poi-glyph--eliminated' };
@@ -179,7 +266,7 @@
   }
 
   function classShortTitle(cls) {
-    if (cls === 'value') return '数据值 (Tensor → Tile)';
+    if (cls === 'memory' || cls === 'value') return '数据与内存 (Tensor → Tile → MemRef)';
     if (cls === 'func') return '核函数拓扑';
     return '片上存储池';
   }
@@ -203,7 +290,7 @@
     if (!q) return ds.objects;
     return ds.objects.filter((obj) => {
       const hay = [
-        obj.label,
+        objLabel(obj),
         obj.role,
         ...obj.events.map((e) => `${e.symbol} ${e.space} ${e.memref} ${e.ops}`)
       ].join(' ').toLowerCase();
@@ -229,34 +316,43 @@
 
     $('flowHeaderControls').hidden = !isFlow;
     $('flowCamControls').hidden = !isFlow;
-    $('stdHeaderControls').hidden = isFlow;
+    const stdCtrl = $('stdHeaderControls');
+    if (stdCtrl) stdCtrl.hidden = isFlow;
+    const isQkPv = ds.id === 'csa_qk_pv';
     const paramsRail = $('kernelParamsRail');
-    if (paramsRail) paramsRail.hidden = !isFlow;
+    if (paramsRail) paramsRail.hidden = !isFlow || !isQkPv;
     const causesRail = $('anomalyTraceGroup');
-    if (causesRail) causesRail.hidden = !isFlow;
+    if (causesRail) causesRail.hidden = !isFlow || !isQkPv;
     const stageShell = document.querySelector('.poi-stage-shell');
     if (stageShell) stageShell.classList.toggle('is-non-canvas', !isFlow);
+    const passPanel = $('bottomPassPanel');
+    if (passPanel) passPanel.classList.toggle('is-non-canvas', !isFlow);
     $('clearSelBtn').hidden = !state.selectedObjectId;
-    $('toggleNoOpBtn').hidden = state.view !== 'matrix';
+    const toggleNoOpBtn = $('toggleNoOpBtn');
+    if (toggleNoOpBtn) toggleNoOpBtn.hidden = !PASS_FILTER_VIEWS.has(state.view);
 
     const banner = $('poiFindingBanner');
     if (banner) banner.hidden = true;
 
     const heroTitle = $('passHeroTitle');
-    const heroMetric = $('passHeroMetric');
-    const heroSub = $('passHeroSub');
-    if (heroTitle && heroMetric && heroSub) {
-      if (state.activeFinding) {
-        heroTitle.textContent = state.activeFinding.tag || 'qk_pv';
-        heroMetric.textContent = state.activeFinding.symptom;
-        heroSub.textContent = state.activeFinding.rootCause;
-      } else {
-        const scene = currentFlowScene(ds);
-        const st = scene.stages[Math.min(state.flowStep, scene.stages.length - 1)];
-        heroTitle.textContent = 'qk_pv';
-        heroMetric.textContent = '53 → 12 MemRef · L0B 64/64K · UB 48.8/192K';
-        heroSub.textContent = `_jit_l3_decode_csa · ${isFlow && st ? st.short : `P${String(passObj.idx).padStart(2, '0')} ${passObj.name}`}`;
-      }
+    if (heroTitle) {
+      heroTitle.textContent = ds.kernelName || ds.shortName || 'qk_pv';
+    }
+    const kMenu = $('kernelPickerMenu');
+    if (kMenu) {
+      kMenu.innerHTML = datasets.map((d) => {
+        const active = d.id === ds.id;
+        return `
+          <button type="button" class="poi-kernel-opt ${active ? 'is-selected' : ''}" role="option" aria-selected="${active}" data-pick-kernel="${esc(d.id)}">
+            <span class="poi-kernel-opt-top">
+              <span class="poi-kernel-opt-name">${esc(d.kernelName || d.shortName)}</span>
+              ${d.kernelBadge ? `<span class="poi-kernel-opt-badge">${esc(d.kernelBadge)}</span>` : ''}
+              ${active ? '<span class="poi-kernel-opt-check" aria-hidden="true">✓</span>' : ''}
+            </span>
+            <span class="poi-kernel-opt-sub">${esc(d.kernelSub || d.target)}</span>
+          </button>
+        `;
+      }).join('');
     }
 
     if (isFlow) {
@@ -284,15 +380,21 @@
       }
     } else {
       const passSel = $('passSelect');
-      const visiblePasses = state.hideNoOp ? ds.passes.filter((p) => p.changed) : ds.passes;
-      passSel.innerHTML = visiblePasses.map((p) => (
-        `<option value="${p.idx}">P${String(p.idx).padStart(2, '0')} · ${esc(p.name)}</option>`
-      )).join('');
-      if (!visiblePasses.some((p) => p.idx === passObj.idx)) {
-        passSel.innerHTML = `<option value="${passObj.idx}">P${String(passObj.idx).padStart(2, '0')} · ${esc(passObj.name)}</option>` + passSel.innerHTML;
+      if (passSel) {
+        const allPasses = passListForView(ds);
+        const visiblePasses = state.hideNoOp ? allPasses.filter((p) => p.changed) : allPasses;
+        passSel.innerHTML = visiblePasses.map((p) => (
+          `<option value="${p.idx}">P${String(p.idx).padStart(2, '0')} · ${esc(p.name)}</option>`
+        )).join('');
+        if (!visiblePasses.some((p) => p.idx === passObj.idx)) {
+          passSel.innerHTML = `<option value="${passObj.idx}">P${String(passObj.idx).padStart(2, '0')} · ${esc(passObj.name)}</option>` + passSel.innerHTML;
+        }
+        passSel.value = String(passObj.idx);
       }
-      passSel.value = String(passObj.idx);
-      $('toggleNoOpBtn').classList.toggle('is-selected', state.hideNoOp);
+      if (toggleNoOpBtn) {
+        toggleNoOpBtn.classList.toggle('is-selected', state.hideNoOp);
+        toggleNoOpBtn.setAttribute('aria-pressed', String(state.hideNoOp));
+      }
     }
   }
 
@@ -300,28 +402,31 @@
     const list = filteredObjects(ds);
     $('explorerCount').textContent = `${list.length}`;
 
-    const groups = ['value', 'func', 'buffer'];
-    const html = groups.map((cls) => {
-      const items = list.filter((o) => o.cls === cls);
+    const groups = [
+      { key: 'memory', classes: ['value', 'buffer'] },
+      { key: 'func', classes: ['func'] }
+    ];
+    const html = groups.map(({ key, classes }) => {
+      const items = classes.flatMap((c) => list.filter((o) => o.cls === c));
       if (!items.length) return '';
-      const collapsed = !!state.collapsedGroups[cls];
+      const collapsed = !!state.collapsedGroups[key];
       const rows = collapsed ? '' : items.map((obj) => {
         const res = resolveObjectAtPass(obj, passObj.idx);
         const cur = res.state || obj.events[0];
         const selected = state.selectedObjectId === obj.id;
-        const spaceText = res.eliminated ? '已消除' : (res.born ? cur.space : '待生成');
+        const spaceText = res.eliminated ? '已消除' : (res.born ? (cur.space || obj.kind || '活跃') : '待生成');
         return `
-          <button type="button" class="poi-obj-row ${selected ? 'is-selected' : ''} ${!res.isAlive ? 'is-inactive' : ''}" data-select-obj="${esc(obj.id)}" title="${esc(obj.role)}">
-            <span class="poi-obj-name">${esc(obj.label)}</span>
-            <span class="poi-pill" data-space="${esc(cur.space)}">${esc(spaceText)}</span>
+          <button type="button" class="poi-obj-row ${selected ? 'is-selected' : ''} ${!res.isAlive ? 'is-inactive' : ''} ${obj.cls === 'buffer' ? 'is-summary' : ''}" data-select-obj="${esc(obj.id)}" title="${esc(obj.role)}">
+            <span class="poi-obj-name">${esc(objLabel(obj))}</span>
+            <span class="poi-pill" data-space="${esc(cur.space || obj.kind || '')}">${esc(spaceText)}</span>
           </button>
         `;
       }).join('');
 
       return `
         <section class="poi-group">
-          <button type="button" class="poi-group-head" data-toggle-group="${cls}" aria-expanded="${!collapsed}">
-            <span>${collapsed ? '▸' : '▾'} ${esc(classShortTitle(cls))}</span>
+          <button type="button" class="poi-group-head" data-toggle-group="${key}" aria-expanded="${!collapsed}">
+            <span>${collapsed ? '▸' : '▾'} ${esc(classShortTitle(key))}</span>
             <span>${items.length}</span>
           </button>
           <div>${rows}</div>
@@ -334,23 +439,67 @@
 
   // ==================== STREAMLINED 2-ZONE INFINITE CANVAS ====================
 
-  function fitFlowCamera(scene) {
-    const vp = $('stageViewport');
+  function fitFlowCamera(scene, container = null, compact = false) {
+    const vp = container || $('stageViewport');
     if (!vp) return;
     const rect = vp.getBoundingClientRect();
-    const padL = 248;
-    const padR = 264;
-    const padT = 100;
-    const padB = 64;
-    const w = Math.max(400, rect.width - padL - padR);
-    const h = Math.max(220, rect.height - padT - padB);
+    const padL = compact ? 16 : 248;
+    const padR = compact ? 16 : 264;
+    const padT = compact ? 12 : 100;
+    const padB = compact ? 14 : 64;
+    const w = Math.max(compact ? 260 : 400, rect.width - padL - padR);
+    const h = Math.max(compact ? 160 : 220, rect.height - padT - padB);
     const activeModel = scene.liveness || scene.spacetime;
     const compactW = activeModel ? activeModel.worldW : 1710;
     const compactH = activeModel ? activeModel.worldH : scene.worldH;
-    const scale = Math.min(1.16, Math.max(0.45, Math.min(w / compactW, h / compactH)));
+    const minScale = compact ? 0.28 : 0.45;
+    const scale = Math.min(1.16, Math.max(minScale, Math.min(w / compactW, h / compactH)));
     const x = Math.round(padL + (w - compactW * scale) / 2);
     const y = Math.round(padT + (h - compactH * scale) / 2);
-    state.flowCam = { x, y, scale, fittedFor: state.datasetId };
+    state.flowCam = { x, y, scale, fittedFor: `${state.datasetId}:${compact ? 'mx' : 'full'}` };
+  }
+
+  function defaultDetailModeForObj(obj) {
+    if (!obj) return state.matrixDetailMode || 'memory';
+    return obj.cls === 'func' ? 'topology' : 'memory';
+  }
+
+  function lockPillarForObject(ds, objId) {
+    const scene = currentFlowScene(ds);
+    const lv = scene && scene.liveness;
+    if (!objId || !lv) {
+      state.lvLocked = null;
+      return;
+    }
+    const obj = ds.objects.find((o) => o.id === objId);
+    if (obj && (obj.cls === 'buffer' || obj.cls === 'func')) {
+      state.lvLocked = null;
+      return;
+    }
+    const matches = (lv.pillars || []).filter((p) => p.objId === objId);
+    if (!matches.length) {
+      state.lvLocked = null;
+      return;
+    }
+    const prefer = state.flowStep === 0
+      ? matches.find((p) => p.col === 'DDR')
+      : matches.find((p) => p.col !== 'DDR');
+    const chosen = prefer || matches[0];
+    state.lvLocked = chosen ? { type: 'pillar', pillarId: chosen.id } : null;
+  }
+
+  function syncMatrixRowHighlight() {
+    if (state.view !== 'matrix') return;
+    document.querySelectorAll('.poi-mx-top .poi-matrix-row[data-row-obj]').forEach((tr) => {
+      tr.classList.toggle('is-selected', tr.dataset.rowObj === state.selectedObjectId);
+    });
+    const ctxEl = $('mxDetailCtx');
+    if (ctxEl) {
+      const ds = currentDataset();
+      const passObj = currentPassObj(ds);
+      const selObj = ds.objects.find((o) => o.id === state.selectedObjectId);
+      ctxEl.textContent = `${selObj ? objLabel(selObj) : '全局截面'} @ P${String(passObj.idx).padStart(2, '0')} ${shortPassName(passObj.name)}`;
+    }
   }
 
   function getNodeSlotItems(dsId, nodeId) {
@@ -550,27 +699,31 @@
     return { boxes, bufferSlotMap };
   }
 
-  function renderMemoryFlowCanvas(ds, { animateTokens = false } = {}) {
+  function renderMemoryFlowCanvas(ds, { animateTokens = false, container = null, compact = false } = {}) {
+    const target = container || $('stageViewport');
     const scene = currentFlowScene(ds);
     const step = state.flowStep;
     const prevStep = state.prevFlowStep ?? step;
     const stepChanged = animateTokens || prevStep !== step;
     const { boxes, bufferSlotMap } = computeSceneBoxes(scene, ds.id, step);
 
-    if (state.flowCam.fittedFor !== state.datasetId) {
+    const fitKey = `${state.datasetId}:${compact ? 'mx' : 'full'}`;
+    if (state.flowCam.fittedFor !== fitKey) {
       requestAnimationFrame(() => {
-        if (state.view !== 'memory') return;
-        fitFlowCamera(scene);
+        if (!target || !target.isConnected) return;
+        if (!compact && state.view !== 'memory') return;
+        if (compact && !(state.view === 'matrix' && state.matrixDetailOpen && state.matrixDetailMode === 'memory')) return;
+        fitFlowCamera(scene, target, compact);
         applyFlowCamTransform();
       });
     }
 
     if (scene.liveness) {
-      renderLivenessCanvas(ds, scene, animateTokens);
+      renderLivenessCanvas(ds, scene, animateTokens, target);
       return;
     }
     if (scene.spacetime) {
-      renderSpacetimeCanvas(ds, scene, animateTokens);
+      renderSpacetimeCanvas(ds, scene, animateTokens, target);
       return;
     }
 
@@ -1210,10 +1363,11 @@
     const worldInner = `${zonesSvg}${dagStagesSvg}${morphStageFrameSvg}${stageInnerBgSvg}${dagEdgesSvg}${dagNodesSvg}${stageCardsSvg}${rightPanelSvg}<g id="flowLinksLayer">${leftLinksSvg}${rightLinksSvg}</g><g id="flowTokensLayer">${tokensSvg}</g>`;
 
     const existingSvg = $('flowSvgRoot');
-    if (existingSvg && existingSvg.dataset.ds === ds.id) {
+    const directWrap = target.firstElementChild;
+    if (existingSvg && directWrap && directWrap.id === 'flowCanvasWrap' && directWrap.contains(existingSvg) && existingSvg.dataset.ds === ds.id) {
       $('flowWorldGroup').innerHTML = worldInner;
     } else {
-      $('stageViewport').innerHTML = `
+      target.innerHTML = `
         <div class="poi-flow-canvas-wrap" id="flowCanvasWrap">
           <svg class="poi-flow-svg" id="flowSvgRoot" data-ds="${esc(ds.id)}" aria-label="紧凑三区动态演化画布">
             <defs>
@@ -1447,7 +1601,8 @@
     return result;
   }
 
-  function renderLivenessCanvas(ds, scene, animate = false) {
+  function renderLivenessCanvas(ds, scene, animate = false, container = null) {
+    const target = container || $('stageViewport');
     const lv = scene.liveness;
     const step = state.flowStep;
     const focusId = state.hoverObjectId || state.selectedObjectId;
@@ -1888,10 +2043,11 @@
 
     const worldInner = `${bannerSvg}${rowGuidesSvg}${spmdFrameSvg}${colsSvg}${dagEdgesSvg}${dagNodesSvg}<g id="lvPortsLayer">${portsSvg.join('')}</g><g id="stBlocksLayer">${pillarsSvg}</g><g id="lvActivePortsLayer"></g>`;
     const existingSvg = $('flowSvgRoot');
-    if (existingSvg && existingSvg.dataset.ds === ds.id && existingSvg.dataset.mode === 'liveness') {
+    const directWrap = target.firstElementChild;
+    if (existingSvg && directWrap && directWrap.id === 'flowCanvasWrap' && directWrap.contains(existingSvg) && existingSvg.dataset.ds === ds.id && existingSvg.dataset.mode === 'liveness') {
       $('flowWorldGroup').innerHTML = worldInner;
     } else {
-      $('stageViewport').innerHTML = `
+      target.innerHTML = `
         <div class="poi-flow-canvas-wrap" id="flowCanvasWrap">
           <svg class="poi-flow-svg" id="flowSvgRoot" data-ds="${esc(ds.id)}" data-mode="liveness" aria-label="纵向计算图与竖向内存生命柱画布">
             <defs>
@@ -2167,7 +2323,8 @@
     if (activePorts) activePorts.innerHTML = linksHtml.join('');
   }
 
-  function renderSpacetimeCanvas(ds, scene, animate = false) {
+  function renderSpacetimeCanvas(ds, scene, animate = false, container = null) {
+    const target = container || $('stageViewport');
     const st = scene.spacetime;
     const step = state.flowStep;
     const focusId = state.hoverObjectId || state.selectedObjectId;
@@ -2343,10 +2500,11 @@
 
     const worldInner = `${bannerSvg}${ddrRibbonSvg}${phasesSvg}${gridSvg}${lanesSvg}${step0GuidesSvg}<g id="stBlocksLayer">${blocksSvg}</g>`;
     const existingSvg = $('flowSvgRoot');
-    if (existingSvg && existingSvg.dataset.ds === ds.id && existingSvg.dataset.mode === 'spacetime') {
+    const directWrap = target.firstElementChild;
+    if (existingSvg && directWrap && directWrap.id === 'flowCanvasWrap' && directWrap.contains(existingSvg) && existingSvg.dataset.ds === ds.id && existingSvg.dataset.mode === 'spacetime') {
       $('flowWorldGroup').innerHTML = worldInner;
     } else {
-      $('stageViewport').innerHTML = `
+      target.innerHTML = `
         <div class="poi-flow-canvas-wrap" id="flowCanvasWrap">
           <svg class="poi-flow-svg" id="flowSvgRoot" data-ds="${esc(ds.id)}" data-mode="spacetime" aria-label="2D 内存时空演化画布">
             <defs>
@@ -2438,8 +2596,13 @@
     }
     const ro = $('flowZoomReadout');
     if (ro) ro.textContent = `${Math.round(state.flowCam.scale * 100)}%${state.semanticDetailActive ? ' · 全部 53 Tile' : ''}`;
-    if (prevLod !== state.semanticDetailActive && state.view === 'memory') {
-      renderMemoryFlowCanvas(currentDataset());
+    if (prevLod !== state.semanticDetailActive) {
+      if (state.view === 'memory') {
+        renderMemoryFlowCanvas(currentDataset());
+      } else if (state.view === 'matrix' && state.matrixDetailOpen && state.matrixDetailMode === 'memory') {
+        const body = $('matrixDetailBody');
+        if (body) renderMemoryFlowCanvas(currentDataset(), { container: body, compact: true });
+      }
     }
   }
 
@@ -2640,6 +2803,7 @@
           state.lvLocked = same ? null : { type: 'op', rowIdx: rIdx };
           state.selectedObjectId = same ? null : (opEl.dataset.flowObj || null);
           applyLivenessHighlight();
+          syncMatrixRowHighlight();
           renderInspector(currentDataset());
           if (!same) syncComputeRowToPipeline(rIdx);
           return;
@@ -2650,6 +2814,7 @@
           state.lvLocked = same ? null : { type: 'pillar', pillarId: pid };
           state.selectedObjectId = same ? null : (pilEl.dataset.flowObj || null);
           applyLivenessHighlight();
+          syncMatrixRowHighlight();
           renderInspector(currentDataset());
           return;
         }
@@ -2657,6 +2822,7 @@
           state.lvLocked = null;
           state.selectedObjectId = null;
           applyLivenessHighlight();
+          syncMatrixRowHighlight();
           renderInspector(currentDataset());
         }
         return;
@@ -2703,10 +2869,28 @@
 
   // ==================== MATRIX / TOPOLOGY / IR VIEWS ====================
 
-  function renderMatrixView(ds, passObj) {
+  function renderMatrixView(ds, passObj, { animateTokens = false } = {}) {
+    const prevTop = $('matrixTopScroll');
+    const savedScrollTop = prevTop ? prevTop.scrollTop : 0;
+    const savedScrollLeft = prevTop ? prevTop.scrollLeft : 0;
+
     const cols = state.hideNoOp ? ds.passes.filter((p) => p.changed) : ds.passes;
     const objs = filteredObjects(ds);
-    const groups = ['value', 'func', 'buffer'];
+    const groups = [
+      { key: 'memory', classes: ['value', 'buffer'], drillHint: '点击单行追血缘 · 点击汇总行看全局水位 → 下方联动内存规划' },
+      { key: 'func', classes: ['func'], drillHint: '点击行/格 → 下方联动展开核函数拓扑' }
+    ];
+
+    const props = [];
+    ds.passes.forEach((p) => [...(p.produced || []), ...(p.invalidated || [])].forEach((pr) => {
+      if (!props.includes(pr)) props.push(pr);
+    }));
+    const activeAt = new Map(cols.map((p) => [p.idx, new Set(resolvePropertiesAtPass(ds, p.idx))]));
+    const curSet = new Set(resolvePropertiesAtPass(ds, passObj.idx));
+    const collapsed = !!state.matrixContractsCollapsed;
+    const detailOpen = !!state.matrixDetailOpen;
+    const mode = state.matrixDetailMode || 'memory';
+    const selObj = ds.objects.find((o) => o.id === state.selectedObjectId);
 
     const colHeaders = cols.map((p) => `
       <th class="poi-matrix-col-head ${p.idx === passObj.idx ? 'is-active' : ''}">
@@ -2717,28 +2901,91 @@
       </th>
     `).join('');
 
-    const bodyRows = groups.map((cls) => {
-      const items = objs.filter((o) => o.cls === cls);
+    const made = (passObj.produced || []).map((x) => `<span class="poi-pill poi-pill--ok" title="${esc(IR_PROP_META[x]?.desc || x)}">+ ${esc(x)}</span>`).join('');
+    const lost = (passObj.invalidated || []).map((x) => `<span class="poi-pill poi-pill--warn" title="${esc(IR_PROP_META[x]?.desc || x)}">− ${esc(x)}</span>`).join('');
+
+    const contractSec = `
+      <tr class="poi-matrix-section-row poi-matrix-section-row--ct" data-group="contract">
+        <td colspan="${cols.length + 1}">
+          <button type="button" class="poi-matrix-sec-btn" data-toggle-matrix-contracts aria-expanded="${!collapsed}">
+            <span class="poi-sec-title"><i class="poi-sec-dot"></i>${collapsed ? '▸' : '▾'} 全局 IR 契约 (IRProperty · 生效 ${curSet.size} / ${props.length})</span>
+            <span class="poi-matrix-sec-right">
+              <span class="poi-ct-pills">${made}${lost}</span>
+              <span class="poi-matrix-sec-hint">${collapsed ? '点击展开 13 项契约' : '● 产出 · ✕ 失效 · 绿线生效'}</span>
+            </span>
+          </button>
+        </td>
+      </tr>
+    `;
+
+    const contractRows = collapsed ? '' : props.map((pr) => {
+      const meta = IR_PROP_META[pr] || {};
+      const cells = cols.map((p) => {
+        const on = activeAt.get(p.idx)?.has(pr);
+        const madeHere = (p.produced || []).includes(pr);
+        const lostHere = (p.invalidated || []).includes(pr);
+        const glyph = lostHere
+          ? '<span class="poi-glyph poi-glyph--eliminated" title="invalidated">✕</span>'
+          : (madeHere ? '<span class="poi-glyph poi-glyph--created" title="produced">●</span>' : '');
+        const tip = `${pr}${meta.zh ? `（${meta.zh}）` : ''} @ P${String(p.idx).padStart(2, '0')}${madeHere ? ' · 产出' : ''}${lostHere ? ' · 失效' : ''}${meta.desc ? `\n${meta.desc}` : ''}`;
+        return `
+          <td class="poi-matrix-cell ${p.idx === passObj.idx ? 'is-active-col' : ''}">
+            <button type="button" class="poi-cell-btn" data-select-pass="${p.idx}" title="${esc(tip)}">
+              ${on ? '<span class="poi-lifeline poi-ct-line"></span>' : ''}${glyph}
+            </button>
+          </td>
+        `;
+      }).join('');
+      return `
+        <tr class="poi-matrix-row poi-matrix-row--ct ${curSet.has(pr) ? '' : 'is-off'}" data-group="contract">
+          <td class="poi-matrix-row-head">
+            <span class="poi-row-btn poi-row-btn--ct" title="${esc(meta.desc || pr)}">
+              <span class="poi-row-label">${esc(pr)}</span>
+              ${meta.zh ? `<span class="poi-row-zh">${esc(meta.zh)}</span>` : ''}
+            </span>
+          </td>
+          ${cells}
+        </tr>
+      `;
+    }).join('');
+
+    const objectRows = groups.map(({ key, classes, drillHint }) => {
+      const items = classes.flatMap((c) => objs.filter((o) => o.cls === c));
       if (!items.length) return '';
-      const sec = `<tr class="poi-matrix-section-row"><td colspan="${cols.length + 1}">${esc(classShortTitle(cls))}</td></tr>`;
+      const sec = `
+        <tr class="poi-matrix-section-row" data-group="${esc(key)}">
+          <td colspan="${cols.length + 1}">
+            <span class="poi-matrix-sec-flex">
+              <span class="poi-sec-title"><i class="poi-sec-dot"></i>${esc(classShortTitle(key))}</span>
+              <span class="poi-matrix-sec-hint">${esc(drillHint)}</span>
+            </span>
+          </td>
+        </tr>
+      `;
       const rows = items.map((obj) => {
         const isSel = state.selectedObjectId === obj.id;
+        const isSum = obj.cls === 'buffer';
+        const label = objLabel(obj);
         const cells = cols.map((p) => {
           const res = resolveObjectAtPass(obj, p.idx);
           const line = res.isAlive ? `<span class="poi-lifeline" data-space="${esc(res.state?.space || '')}"></span>` : '';
           const g = res.exactEvent ? glyphForEvent(res.exactEvent.kind) : null;
           const glyph = g ? `<span class="poi-glyph ${g.cls}">${g.sym}</span>` : '';
+          const tip = res.exactEvent?.note || res.exactEvent?.summary || label;
           return `
             <td class="poi-matrix-cell ${p.idx === passObj.idx ? 'is-active-col' : ''}">
-              <button type="button" class="poi-cell-btn" data-cell-obj="${esc(obj.id)}" data-cell-pass="${p.idx}" title="${esc(res.exactEvent?.note || obj.label)}">${line}${glyph}</button>
+              <button type="button" class="poi-cell-btn" data-cell-obj="${esc(obj.id)}" data-cell-pass="${p.idx}" title="${esc(tip)}">${line}${glyph}</button>
             </td>
           `;
         }).join('');
         return `
-          <tr class="poi-matrix-row ${isSel ? 'is-selected' : ''}">
+          <tr class="poi-matrix-row ${isSel ? 'is-selected' : ''} ${isSum ? 'poi-matrix-row--summary' : ''} ${obj.sub ? 'poi-matrix-row--sub' : ''}" data-row-obj="${esc(obj.id)}" data-group="${esc(key)}">
             <td class="poi-matrix-row-head">
-              <button type="button" class="poi-row-btn" data-select-obj="${esc(obj.id)}">
-                <span class="poi-row-label">${esc(obj.label)}</span>
+              <button type="button" class="poi-row-btn ${obj.sub ? 'poi-row-btn--obj' : ''}" data-select-obj="${esc(obj.id)}" title="${esc(obj.role || label)}">
+                <span class="poi-row-text">
+                  <span class="poi-row-label">${esc(label)}</span>
+                  ${obj.sub ? `<span class="poi-row-zh">${esc(obj.sub)}</span>` : ''}
+                </span>
               </button>
             </td>
             ${cells}
@@ -2748,17 +2995,136 @@
       return sec + rows;
     }).join('');
 
+    const detailModes = [
+      { id: 'memory', label: '内存规划' },
+      { id: 'topology', label: '核函数拓扑' },
+      { id: 'dataflow', label: '数据通路' },
+      { id: 'opmix', label: '算子降级' },
+      { id: 'ir', label: 'IR 对照' }
+    ];
+    const modePills = detailModes.map((dm) => `
+      <button type="button" class="poi-mx-mode-btn ${mode === dm.id ? 'is-active' : ''}" data-mx-mode="${dm.id}" aria-pressed="${mode === dm.id}">${esc(dm.label)}</button>
+    `).join('');
+
+    const topFlex = detailOpen ? `0 0 ${state.matrixTopPct}%` : '1 1 100%';
     $('stageViewport').innerHTML = `
-      <div class="poi-matrix-wrap">
-        <table class="poi-matrix-table">
-          <thead><tr><th class="poi-matrix-corner">对象 \\ Pass</th>${colHeaders}</tr></thead>
-          <tbody>${bodyRows}</tbody>
-        </table>
+      <div class="poi-mx-split ${detailOpen ? '' : 'is-detail-collapsed'}" id="matrixSplitRoot">
+        <div class="poi-mx-legend" role="note" aria-label="Pass 矩阵图例">
+          <span class="poi-mx-lg-item"><span class="poi-glyph poi-glyph--created">●</span>生成 / 契约产出</span>
+          <span class="poi-mx-lg-item"><span class="poi-glyph poi-glyph--mutated">◆</span>改写 / 分配 / 定址</span>
+          <span class="poi-mx-lg-item"><span class="poi-glyph poi-glyph--cloned">❖</span>拆分 / 复制</span>
+          <span class="poi-mx-lg-item"><span class="poi-glyph poi-glyph--reused">◈</span>内存复用</span>
+          <span class="poi-mx-lg-item"><span class="poi-glyph poi-glyph--eliminated">✕</span>消除 / 契约失效</span>
+          <span class="poi-mx-lg-sep" aria-hidden="true"></span>
+          <span class="poi-mx-lg-item"><i class="poi-mx-lg-line is-ct"></i>契约生效区间</span>
+          <span class="poi-mx-lg-item"><i class="poi-mx-lg-line is-obj"></i>对象存活区间</span>
+        </div>
+        <div class="poi-mx-top poi-ct" id="matrixTopScroll" style="flex:${topFlex}">
+          <div class="poi-matrix-wrap">
+            <table class="poi-matrix-table">
+              <thead><tr><th class="poi-matrix-corner">契约 / 对象 \\ Pass</th>${colHeaders}</tr></thead>
+              <tbody>${contractSec}${contractRows}${objectRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="poi-mx-splitter" id="matrixDetailSplitter" role="separator" aria-orientation="horizontal" aria-label="拖拽调整矩阵与展开视图高度" ${detailOpen ? '' : 'hidden'}>
+          <span class="poi-mx-splitter-grip" aria-hidden="true"></span>
+        </div>
+        <section class="poi-mx-detail" aria-label="矩阵联动展开视图" ${detailOpen ? '' : 'hidden'}>
+          <header class="poi-mx-detail-head">
+            <div class="poi-mx-detail-ctx">
+              <span class="poi-mx-detail-badge">联动展开</span>
+              <span class="poi-mx-detail-title" id="mxDetailCtx">${esc(selObj ? objLabel(selObj) : '全局截面')} @ P${String(passObj.idx).padStart(2, '0')} ${esc(shortPassName(passObj.name))}</span>
+            </div>
+            <div class="poi-mx-modes" role="group" aria-label="展开视图切换">${modePills}</div>
+            <div class="poi-mx-detail-actions">
+              ${detailOpen && mode === 'memory' ? '<button type="button" class="poi-mx-act-btn" data-mx-fit title="自适应生命柱视口">Fit</button>' : ''}
+              <button type="button" class="poi-mx-act-btn" data-mx-popout title="切换到独立全屏页签">独立页签 ↗</button>
+              <button type="button" class="poi-mx-act-btn" data-mx-toggle-detail aria-label="关闭联动展开" title="关闭联动展开">关闭 ✕</button>
+            </div>
+          </header>
+          <div class="poi-mx-detail-body ${mode === 'memory' ? 'is-canvas' : ''}" id="matrixDetailBody"></div>
+        </section>
       </div>
     `;
+
+    const newTop = $('matrixTopScroll');
+    if (newTop) {
+      newTop.scrollTop = savedScrollTop;
+      newTop.scrollLeft = savedScrollLeft;
+    }
+
+    bindMatrixDetailSplitter();
+
+    if (detailOpen) {
+      const body = $('matrixDetailBody');
+      if (body) {
+        if (mode === 'memory') {
+          syncFlowStepFromPass(ds);
+          renderMemoryFlowCanvas(ds, { animateTokens, container: body, compact: true });
+        } else if (mode === 'topology') {
+          renderTopologyView(ds, passObj, body);
+        } else if (mode === 'dataflow') {
+          renderDataPathView(ds, passObj, body);
+        } else if (mode === 'opmix') {
+          renderOpMixView(ds, passObj, body);
+        } else {
+          renderIrDiffView(ds, passObj, body);
+        }
+      }
+    }
   }
 
-  function renderTopologyView(ds, passObj) {
+  function bindMatrixDetailSplitter() {
+    const handle = $('matrixDetailSplitter');
+    const root = $('matrixSplitRoot');
+    const topEl = $('matrixTopScroll');
+    if (!handle || !root || !topEl || handle.dataset.bound) return;
+    handle.dataset.bound = '1';
+    handle.addEventListener('dblclick', () => {
+      state.matrixTopPct = 44;
+      topEl.style.flex = '0 0 44%';
+      if (state.matrixDetailMode === 'memory') {
+        const body = $('matrixDetailBody');
+        if (body) {
+          fitFlowCamera(currentFlowScene(currentDataset()), body, true);
+          applyFlowCamTransform();
+        }
+      }
+    });
+    handle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      const startY = e.clientY;
+      const rootH = Math.max(240, root.getBoundingClientRect().height);
+      const startPct = state.matrixTopPct;
+      handle.classList.add('is-dragging');
+      const onMove = (ev) => {
+        const nextPct = Math.max(22, Math.min(76, startPct + ((ev.clientY - startY) / rootH) * 100));
+        state.matrixTopPct = Math.round(nextPct * 10) / 10;
+        topEl.style.flex = `0 0 ${state.matrixTopPct}%`;
+      };
+      const onUp = () => {
+        handle.classList.remove('is-dragging');
+        handle.removeEventListener('pointermove', onMove);
+        handle.removeEventListener('pointerup', onUp);
+        handle.removeEventListener('pointercancel', onUp);
+        if (state.matrixDetailMode === 'memory') {
+          const body = $('matrixDetailBody');
+          if (body) {
+            fitFlowCamera(currentFlowScene(currentDataset()), body, true);
+            applyFlowCamTransform();
+          }
+        }
+      };
+      handle.addEventListener('pointermove', onMove);
+      handle.addEventListener('pointerup', onUp);
+      handle.addEventListener('pointercancel', onUp);
+    });
+  }
+
+  function renderTopologyView(ds, passObj, container = null) {
+    const target = container || $('stageViewport');
     const topo = ds.topology;
     const pIdx = passObj.idx;
     const nodeMap = new Map(topo.nodes.map((n) => [n.id, n]));
@@ -2793,7 +3159,7 @@
     }).join('');
 
     const { x, y, scale } = state.topoTransform;
-    $('stageViewport').innerHTML = `
+    target.innerHTML = `
       <div class="poi-topo-stage" id="topoStage">
         <svg class="poi-topo-svg" viewBox="0 0 1220 360">
           <g id="topoTransformGroup" transform="translate(${x}, ${y}) scale(${scale})">${edgesSvg}${nodesSvg}</g>
@@ -2802,7 +3168,8 @@
     `;
   }
 
-  function renderIrDiffView(ds, passObj) {
+  function renderIrDiffView(ds, passObj, container = null) {
+    const target = container || $('stageViewport');
     const pIdx = passObj.idx;
     const selObj = ds.objects.find((o) => o.id === state.selectedObjectId);
     const beforeLines = [];
@@ -2811,16 +3178,16 @@
     if (selObj) {
       const res = resolveObjectAtPass(selObj, pIdx);
       const ev = res.exactEvent || res.state || selObj.events[0];
-      beforeLines.push(`# ${selObj.label} (改写前)\n${ev.irBefore}`);
-      afterLines.push(`# ${selObj.label} @ P${String(ev.pass).padStart(2, '0')}\n${ev.irAfter}`);
+      beforeLines.push(`# ${objLabel(selObj)} (改写前)\n${ev.irBefore}`);
+      afterLines.push(`# ${objLabel(selObj)} @ P${String(ev.pass).padStart(2, '0')}\n${ev.irAfter}`);
     } else {
       const touched = ds.objects
         .map((o) => ({ obj: o, ev: o.events.find((e) => e.pass === pIdx) }))
         .filter((x) => x.ev);
       if (touched.length) {
         touched.forEach(({ obj, ev }) => {
-          beforeLines.push(`# ${obj.label}\n${ev.irBefore}\n`);
-          afterLines.push(`# ${obj.label}\n${ev.irAfter}\n`);
+          beforeLines.push(`# ${objLabel(obj)}\n${ev.irBefore}\n`);
+          afterLines.push(`# ${objLabel(obj)}\n${ev.irAfter}\n`);
         });
       } else {
         beforeLines.push(`# P${String(pIdx).padStart(2, '0')} ${passObj.name} 无结构改写`);
@@ -2828,7 +3195,7 @@
       }
     }
 
-    $('stageViewport').innerHTML = `
+    target.innerHTML = `
       <div class="poi-ir-view">
         <section class="poi-ir-col">
           <header class="poi-ir-col-head"><span>Before</span><span>P${String(Math.max(0, pIdx - 1)).padStart(2, '0')}</span></header>
@@ -2840,6 +3207,1074 @@
         </section>
       </div>
     `;
+  }
+
+  // ==================== OP MIX / DATA PATH / CONTRACT VIEWS ====================
+  // 数据来源：pass-metrics.js（由真实 passes_dump 统计）与 data.js 中的 Pass 契约标注。
+
+  const OP_CATS = [
+    { id: 'load', label: '搬入 GM→片上', color: '#60a5fa', ops: ['load', 'gather_row'] },
+    { id: 'move', label: '片上搬移/视图', color: '#a78bfa', ops: ['move', 'extract', 'slice', 'reshape', 'transpose_view'] },
+    { id: 'cube', label: 'Cube 矩阵', color: '#f59e0b', ops: ['matmul', 'matmul_acc'] },
+    { id: 'vector', label: 'Vector 计算', color: '#34d399', ops: ['exp', 'muls', 'cast', 'row_max', 'row_sum', 'row_expand_sub', 'col_expand_add', 'full'] },
+    { id: 'pipe', label: '跨核管道/同步', color: '#fd5644', ops: ['tpush_to_aiv', 'tpush_to_aic', 'tpop_from_aic', 'tpop_from_aiv', 'tfree_to_aic', 'tfree_to_aiv', 'aic_initialize_pipe', 'aiv_initialize_pipe', 'reserve_buffer', 'import_peer_buffer'] },
+    { id: 'store', label: '搬出 →GM', color: '#22d3ee', ops: ['store', 'assemble', 'write'] },
+    { id: 'alloc', label: '存储分配', color: '#d4d4d8', ops: ['alloc', 'create', 'create_l1'] },
+    { id: 'scalar', label: '标量/索引', color: '#71717a', ops: ['read', 'get_block_idx', 'get_subblock_idx'] }
+  ];
+  const OP_CAT_OF = (() => {
+    const m = new Map();
+    OP_CATS.forEach((c) => c.ops.forEach((o) => m.set(o, c.id)));
+    return (op) => m.get(String(op).split('.').pop()) || 'scalar';
+  })();
+  const FUNC_LABEL = { mixed: 'qk_pv (Mixed)', aic: 'qk_pv_aic', aiv: 'qk_pv_aiv' };
+  const METRIC_VIEWS = new Set(['opmix', 'dataflow']);
+  const PASS_FILTER_VIEWS = new Set(['matrix', 'opmix', 'dataflow']);
+
+  function currentMetrics(ds) {
+    const all = window.PASS_OP_METRICS || {};
+    return all[ds.id] || null;
+  }
+
+  function snapAt(ds, idx) {
+    const m = currentMetrics(ds);
+    return m ? m.snapshots.find((s) => s.idx === idx) || null : null;
+  }
+
+  function prevSnap(ds, idx) {
+    const m = currentMetrics(ds);
+    if (!m) return null;
+    let best = null;
+    for (const s of m.snapshots) if (s.idx < idx) best = s;
+    return best;
+  }
+
+  function snapSignature(s) {
+    return s ? JSON.stringify(s.funcs) : '';
+  }
+
+  function sumOps(fn, pred) {
+    if (!fn) return 0;
+    let n = 0;
+    for (const [op, c] of Object.entries(fn.ops)) if (!pred || pred(op)) n += c;
+    return n;
+  }
+
+  function opCount(fn, ...names) {
+    if (!fn) return 0;
+    let n = 0;
+    for (const [op, c] of Object.entries(fn.ops)) if (names.includes(op.split('.').pop())) n += c;
+    return n;
+  }
+
+  function catTotals(snap) {
+    const t = Object.fromEntries(OP_CATS.map((c) => [c.id, 0]));
+    if (!snap) return t;
+    Object.values(snap.funcs).forEach((fn) => {
+      for (const [op, c] of Object.entries(fn.ops)) t[OP_CAT_OF(op)] += c;
+    });
+    return t;
+  }
+
+  function snapLines(snap) {
+    return snap ? Object.values(snap.funcs).reduce((a, f) => a + f.lines, 0) : 0;
+  }
+
+  function snapOpsDelta(cur, prev) {
+    const rows = [];
+    const keys = new Set();
+    const funcs = new Set([...Object.keys(cur?.funcs || {}), ...Object.keys(prev?.funcs || {})]);
+    funcs.forEach((fk) => {
+      Object.keys(cur?.funcs?.[fk]?.ops || {}).forEach((op) => keys.add(`${fk}|${op}`));
+      Object.keys(prev?.funcs?.[fk]?.ops || {}).forEach((op) => keys.add(`${fk}|${op}`));
+    });
+    keys.forEach((k) => {
+      const [fk, op] = k.split('|');
+      const a = prev?.funcs?.[fk]?.ops?.[op] || 0;
+      const b = cur?.funcs?.[fk]?.ops?.[op] || 0;
+      if (a !== b) rows.push({ fk, op, a, b, d: b - a });
+    });
+    return rows.sort((x, y) => Math.abs(y.d) - Math.abs(x.d) || x.op.localeCompare(y.op));
+  }
+
+  function metricPassList(ds) {
+    const m = currentMetrics(ds);
+    if (!m) return ds.passes;
+    let prevSig = '';
+    return m.snapshots.map((s) => {
+      const sig = snapSignature(s);
+      const curated = ds.passes.find((p) => p.idx === s.idx);
+      const changed = sig !== prevSig || !!curated?.changed;
+      prevSig = sig;
+      return { idx: s.idx, name: curated?.name || s.name, changed, statChanged: changed && sig !== '' };
+    });
+  }
+
+  function passListForView(ds) {
+    return METRIC_VIEWS.has(state.view) ? metricPassList(ds) : ds.passes;
+  }
+
+  function syntheticPassObj(ds, snap) {
+    const prev = prevSnap(ds, snap.idx);
+    const delta = snapOpsDelta(snap, prev);
+    const l0 = snapLines(prev);
+    const l1 = snapLines(snap);
+    const top = delta.slice(0, 3).map((r) => `${FUNC_LABEL[r.fk] || r.fk} ${r.op} ${r.d > 0 ? '+' : ''}${r.d}`).join('，');
+    const summary = delta.length || l0 !== l1
+      ? `未在精选 Pass 列表中；dump 统计显示 qk_pv 族函数 IR ${l0} → ${l1} 行${top ? `，主要变化：${top}` : ''}。`
+      : '未在精选 Pass 列表中；qk_pv 族函数的行数与算子统计与上一快照一致。';
+    return { idx: snap.idx, name: snap.name, phase: '', changed: delta.length > 0 || l0 !== l1, cat: 'stat', produced: [], invalidated: [], summary };
+  }
+
+  function legendHtml() {
+    return OP_CATS.map((c) => `<span class="poi-om-legend-item"><i style="background:${c.color}"></i>${esc(c.label)}</span>`).join('');
+  }
+
+  function renderOpMixView(ds, passObj, container = null) {
+    const target = container || $('stageViewport');
+    const m = currentMetrics(ds);
+    if (!m) {
+      target.innerHTML = '<div class="poi-om-empty">当前目标没有逐 Pass 的算子统计数据。</div>';
+      return;
+    }
+    const list = metricPassList(ds).filter((p) => !state.hideNoOp || p.changed);
+    const snaps = list.map((p) => ({ p, s: snapAt(ds, p.idx) }));
+    const maxOps = Math.max(1, ...snaps.map(({ s }) => Object.values(catTotals(s)).reduce((a, b) => a + b, 0)));
+    const maxLines = Math.max(1, ...snaps.map(({ s }) => snapLines(s)));
+    const cur = snapAt(ds, passObj.idx);
+    const prev = prevSnap(ds, passObj.idx);
+
+    const cols = snaps.map(({ p, s }) => {
+      const t = catTotals(s);
+      const total = Object.values(t).reduce((a, b) => a + b, 0);
+      const segs = OP_CATS.map((c) => t[c.id]
+        ? `<span class="poi-om-seg" style="flex:${t[c.id]} 1 0;background:${c.color}" title="${esc(c.label)} ${t[c.id]}"></span>`
+        : '').join('');
+      const split = s?.funcs?.aic ? 'is-split' : '';
+      return `
+        <button type="button" class="poi-om-col ${p.idx === passObj.idx ? 'is-active' : ''} ${split}" data-select-pass="${p.idx}"
+          title="P${String(p.idx).padStart(2, '0')} ${esc(p.name)} · ${total} 个算子调用 · IR ${snapLines(s)} 行">
+          <span class="poi-om-total">${total}</span>
+          <span class="poi-om-stack" style="height:${((total / maxOps) * 100).toFixed(1)}%">${segs}</span>
+          <span class="poi-om-x">${String(p.idx).padStart(2, '0')}</span>
+        </button>`;
+    }).join('');
+
+    const n = Math.max(1, snaps.length);
+    const pts = snaps.map(({ s }, i) => `${(((i + 0.5) / n) * 100).toFixed(2)},${(100 - (snapLines(s) / maxLines) * 92).toFixed(2)}`).join(' ');
+
+    const delta = snapOpsDelta(cur, prev);
+    const deltaRows = delta.slice(0, 12).map((r) => {
+      const cat = OP_CATS.find((c) => c.id === OP_CAT_OF(r.op));
+      return `
+        <tr>
+          <td><i class="poi-om-dot" style="background:${cat.color}"></i>${esc(r.op)}</td>
+          <td class="poi-om-fn">${esc(FUNC_LABEL[r.fk] || r.fk)}</td>
+          <td class="poi-om-num">${r.a} → ${r.b}</td>
+          <td class="poi-om-num ${r.d > 0 ? 'is-up' : 'is-down'}">${r.d > 0 ? '+' : ''}${r.d}</td>
+        </tr>`;
+    }).join('');
+    const prevFns = Object.keys(prev?.funcs || {}).join('+');
+    const curFns = Object.keys(cur?.funcs || {}).join('+');
+    const structNote = prev && prevFns !== curFns
+      ? `<p class="poi-om-note">函数结构变化：${esc(prevFns.split('+').map((k) => FUNC_LABEL[k] || k).join(' + '))} → ${esc(curFns.split('+').map((k) => FUNC_LABEL[k] || k).join(' + '))}</p>`
+      : '';
+
+    const coreRows = Object.entries(cur?.funcs || {}).map(([fk, fn]) => {
+      const total = sumOps(fn);
+      const segs = OP_CATS.map((c) => {
+        const v = sumOps(fn, (op) => OP_CAT_OF(op) === c.id);
+        return v ? `<span class="poi-om-seg" style="flex:${v} 1 0;background:${c.color}" title="${esc(c.label)} ${v}"></span>` : '';
+      }).join('');
+      return `
+        <div class="poi-om-core">
+          <div class="poi-om-core-head"><span>${esc(FUNC_LABEL[fk] || fk)}</span><span>${fn.lines} 行 · ${fn.tiles} Tile · ${total} 调用</span></div>
+          <div class="poi-om-core-bar">${segs}</div>
+        </div>`;
+    }).join('');
+
+    target.innerHTML = `
+      <div class="poi-om">
+        <div class="poi-om-head">
+          <div class="poi-om-legend">${legendHtml()}<span class="poi-om-legend-item"><i class="is-line"></i>IR 行数</span></div>
+          <span class="poi-om-src" title="${esc(m.source)}">qk_pv 族函数 · ${m.snapshots.length} 个 dump 快照统计</span>
+        </div>
+        <div class="poi-om-chart">
+          <div class="poi-om-cols" style="--om-cols:${n}">
+            ${cols}
+            <svg class="poi-om-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"></polyline></svg>
+          </div>
+        </div>
+        <div class="poi-om-bottom">
+          <section class="poi-om-card">
+            <header class="poi-om-card-head"><span>本 Pass 算子增量</span><span>P${String(prev?.idx ?? 0).padStart(2, '0')} → P${String(passObj.idx).padStart(2, '0')}</span></header>
+            ${structNote}
+            ${delta.length ? `<table class="poi-om-table"><tbody>${deltaRows}</tbody></table>${delta.length > 12 ? `<p class="poi-om-note">另有 ${delta.length - 12} 项变化</p>` : ''}` : `<p class="poi-om-note">算子调用统计无变化（IR 行数 ${snapLines(prev)} → ${snapLines(cur)}）。</p>`}
+          </section>
+          <section class="poi-om-card">
+            <header class="poi-om-card-head"><span>按核分布</span><span>IR ${snapLines(cur)} 行</span></header>
+            ${coreRows || '<p class="poi-om-note">无 qk_pv 函数体。</p>'}
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
+  function dataPathModel(snap) {
+    const f = snap?.funcs || {};
+    if (f.aic || f.aiv) {
+      const aic = f.aic;
+      const aiv = f.aiv;
+      return {
+        stage: 'split',
+        edges: {
+          gm_mat: { n: opCount(aic, 'load', 'gather_row'), label: `load ×${opCount(aic, 'load')} · gather ×${opCount(aic, 'gather_row')}`, note: 'Q 32K · KV 128K' },
+          mat_l0: { n: opCount(aic, 'extract', 'move'), label: `extract ×${opCount(aic, 'extract', 'move')}` },
+          l0_acc: { n: opCount(aic, 'matmul', 'matmul_acc'), label: `matmul_acc ×${opCount(aic, 'matmul', 'matmul_acc')}` },
+          acc_vec: { n: opCount(aic, 'tpush_to_aiv'), label: `tpush ×${opCount(aic, 'tpush_to_aiv')} / tpop ×${opCount(aiv, 'tpop_from_aic')}`, note: 'C2V · qk_raw FP32 16K', pipe: true },
+          vec_mat: { n: opCount(aiv, 'tpush_to_aic'), label: `tpush ×${opCount(aiv, 'tpush_to_aic')} / tpop ×${opCount(aic, 'tpop_from_aiv')}`, note: 'V2C · exp_bf16 8K', pipe: true },
+          gm_vec: { n: opCount(aiv, 'load'), label: `load ×${opCount(aiv, 'load')}`, note: 'qk_bias_row 512B' },
+          vec_gm: { n: opCount(aiv, 'store'), label: `store ×${opCount(aiv, 'store')}`, note: 'sparse_blk_mi / li' },
+          acc_gm: { n: opCount(aic, 'store'), label: `store ×${opCount(aic, 'store')}`, note: 'sparse_blk_oi' }
+        }
+      };
+    }
+    const mx = f.mixed;
+    if (!mx) return { stage: 'none', edges: {} };
+    if (snap.idx < 19 || !mx.tiles) {
+      return { stage: mx.tiles ? 'tile' : 'tensor', edges: {} };
+    }
+    const loads = opCount(mx, 'load');
+    const moves = opCount(mx, 'move');
+    return {
+      stage: 'space',
+      edges: {
+        gm_mat: { n: opCount(mx, 'gather_row') + Math.max(0, loads - 1), label: `load ×${Math.max(0, loads - 1)} · gather ×${opCount(mx, 'gather_row')}` },
+        mat_l0: { n: opCount(mx, 'extract'), label: `extract ×${opCount(mx, 'extract')}` },
+        l0_acc: { n: opCount(mx, 'matmul', 'matmul_acc'), label: `matmul_acc ×${opCount(mx, 'matmul', 'matmul_acc')}` },
+        acc_vec: { n: moves >= 1 ? 1 : 0, label: 'tile.move ×1', note: 'qk_raw → Vec（同函数内）', pending: true },
+        vec_mat: { n: moves >= 2 ? 1 : 0, label: 'tile.move ×1', note: 'qk_exp_bf16 → Mat（同函数内）', pending: true },
+        gm_vec: { n: Math.min(loads, 1), label: `load ×${Math.min(loads, 1)}` },
+        vec_gm: { n: opCount(mx, 'store'), label: `store ×${opCount(mx, 'store')}`, note: '未拆核：AIC/AIV 合计' },
+        acc_gm: { n: 0, label: '' }
+      }
+    };
+  }
+
+  const DP_ACTOR_IDS = ['qk0', 'smx0', 'pv0', 'qk1', 'smx1', 'pv1'];
+  const DP_SLOT_IDS = ['c2v0', 'v2c0', 'c2v1', 'v2c1'];
+  const DP_STALL_IDS = ['st_aiv0', 'st_aic0', 'st_aiv1', 'st_aic1', 'st_aiv2'];
+
+  function computeDpStageModel(snap, pipe, filter) {
+    const idx = snap.idx;
+    const f = snap.funcs || {};
+    const split = !!(f.aic || f.aiv);
+    let stage = 'tensor';
+    if (!split) {
+      stage = idx >= 19 ? 'space' : (idx >= 11 ? 'tile' : 'tensor');
+    } else if (idx < 25) {
+      stage = 'serial';
+    } else if (idx < 28) {
+      stage = 'split_aiv';
+    } else if (idx < 30) {
+      stage = 'skew';
+    } else if (idx < 36) {
+      stage = 'unroll';
+    } else {
+      stage = 'addr';
+    }
+
+    const meta = {
+      tensor: {
+        badge: 'Tensor 级 · 单核串行',
+        badgeCls: '',
+        delta: '基准态：qk_hb ∈ range(2)（64H / 32 = 2 拍）驱动同一组 #0 (H0–31) / #1 (H32–63) 顺序执行',
+        foot: 'Tensor IR 阶段：外层 24 核分片，内层 qk_hb ∈ range(2) 对应 64 个 Head 按 32 分块形成的 2 次迭代，尚未切分片上 Tile。'
+      },
+      tile: {
+        badge: 'Tile 切分 · Q[32,512] / KV[128,512]',
+        badgeCls: '',
+        delta: 'Δ P11 块化：同一组 #0 / #1 保持串行，算子下沉为 Q [32,512]、qk_raw [32,128] 等片上 Tile',
+        foot: 'P11 ConvertTensorToTileOps：#0 / #1 排程顺序不变，计算对象由 Tensor 切分为固定尺寸 Tile（网格纹标识）。'
+      },
+      space: {
+        badge: '存储空间推导 · tile.move',
+        badgeCls: '',
+        delta: 'Δ P19 定空间：Cube 块上浮至 L0C/L1、Vector 块下沉至 UB，跨空间出现 tile.move (16K / 8K)',
+        foot: 'P19 InferTileMemorySpace：仍为单函数串行，但 QK/PV 归属 Cube 空间、Softmax 归属 UB 空间，中间产物显式变为 tile.move。'
+      },
+      serial: {
+        badge: '拆核建管 · 串行互等空泡',
+        badgeCls: 'poi-pill--warn',
+        delta: 'Δ P23 拆核：#0 / #1 纵移分离至 AIC / AIV 双轨，按 slot_num=2 × 16K 建槽并暴露等待空泡',
+        foot: 'P23 ExpandMixedKernel：Cube 与 Vector 拆为独立核函数，tile.move 下沉为 C2V (16K) / V2C (8K) 管道；此时尚未斜切，仅用 Slot 0 存在大量 WAIT 空泡。'
+      },
+      split_aiv: {
+        badge: 'AIV×2 双子块 · dual_aiv_dispatch',
+        badgeCls: 'poi-pill--warn',
+        delta: 'Δ P25 裂变：时间位置不变，dual_aiv_dispatch=True 将 Smx #0 / #1 拆为 sub0 / sub1 两路',
+        foot: 'P25 SplitVectorKernel：#0 / #1 排程位置不变，仅 AIV 按 subblock_idx∈{0,1} 拆出双路（sub1 置 valid_shape=[0,0]），AIV 静态同步点变为 ×2。'
+      },
+      skew: {
+        badge: '跨核斜切 · skew=1 重叠',
+        badgeCls: 'poi-pill--ok',
+        delta: 'Δ P28 斜切：qk_hb=0 的 QK 提至 Prologue，range(1,2) 将 #1 左移填平空泡并启用 S1 (Pong)',
+        foot: 'P28 SkewCrossCorePipeline：对 qk_hb∈range(2) 执行 skew=1 软件流水，QK #1 与 Smx #0 并行、Smx #1 与 PV #0 并行，总跨度由 6 拍缩至 4 拍 (-33%)。'
+      },
+      unroll: {
+        badge: '内层 K 维展开 · stage=1 (2×)',
+        badgeCls: 'poi-pill--ok',
+        delta: 'Δ P30 展开：#0 / #1 跨核拓扑不变，AIC 内部 K 维 pl.pipeline 2× 展开（matmul_acc 4→8）',
+        foot: 'P30 LowerPipelineLoops：外层 qk_hb 仍为 #0/#1 两拍，但 QK (0..512 step 256) 与 PV (0..128 step 64) 内部 L0 流水展开 2×（块内 K0|K1 切片标识）。'
+      },
+      addr: {
+        badge: '定址完成 · 物理槽位落盘',
+        badgeCls: 'poi-pill--ok',
+        delta: 'Δ P36 定址：跨核流水与内层展开不变，C2V / V2C 双槽绑定片上偏移（+0K / +16K）',
+        foot: 'P36 AllocateMemoryAddr：跨核流水形态完全固定，C2V / V2C 各自 32 KiB 槽位缓冲（S0 +0K / S1 +16K）完成静态地址分配。'
+      }
+    }[stage];
+
+    const dpSim = state.dpSim || { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null };
+    const headTileM = dpSim.headTileM || 32;
+    const headsTotal = (pipe && pipe.headsTotal) || 64;
+    const loopIters = Math.max(1, Math.round(headsTotal / headTileM));
+    const slotNum = dpSim.slotNum || 2;
+    const c2vKiB = Math.round(16 * (headTileM / 32));
+    const v2cKiB = Math.round(8 * (headTileM / 32));
+    const pipeBufKiB = Math.round(c2vKiB * slotNum);
+
+    const c2vDim = split && filter === 'v2c';
+    const v2cDim = split && filter === 'c2v';
+    const baseSkew = stage === 'skew' || stage === 'unroll' || stage === 'addr';
+    const baseUnroll = stage === 'unroll' || stage === 'addr';
+    const baseSubAiv = stage === 'split_aiv' || baseSkew;
+
+    const wantSkew = dpSim.skew === null ? baseSkew : !!dpSim.skew;
+    const wantUnroll = dpSim.kUnroll === null ? baseUnroll : !!dpSim.kUnroll;
+    const wantSubAiv = dpSim.dualAiv === null ? baseSubAiv : !!dpSim.dualAiv;
+
+    const slotBlocked = split && wantSkew && slotNum < 2 && loopIters >= 2;
+    const isSkewed = split && wantSkew && slotNum >= 2 && loopIters >= 2;
+    const isUnrolled = split && wantUnroll;
+    const isAddr = stage === 'addr';
+    const isTiled = stage !== 'tensor';
+    const isSubAiv = split && wantSubAiv;
+    const hasIter1 = loopIters >= 2;
+
+    // Beat X positions: Beat 0..5 (stride 144, block width 132)
+    const B = [162, 306, 450, 594, 738, 882];
+    const W = 132;
+    const yCube = !split ? (stage === 'space' ? 80 : 112) : 49;
+    const yVec = !split ? (stage === 'space' ? 148 : 112) : 179;
+
+    const xQk0 = B[0];
+    const xSmx0 = B[1];
+    const xPv0 = B[2];
+    const xQk1 = isSkewed ? B[1] : B[3];
+    const xSmx1 = isSkewed ? B[2] : B[4];
+    const xPv1 = isSkewed ? B[3] : B[5];
+
+    const h0End = headTileM - 1;
+    const h1End = Math.min(headsTotal - 1, headTileM * 2 - 1);
+    const tag0 = isSkewed ? `#0 · H0–${h0End}` : '#0';
+    const tag1 = isSkewed ? `#1 · H${headTileM}–${h1End}` : '#1';
+    const subQk = stage === 'tensor' ? 'Tensor' : (stage === 'tile' ? `Q[${headTileM},512]` : (stage === 'space' ? 'L0C / L1' : (isUnrolled ? 'K×2 (512)' : 'AIC Cube')));
+    const subPv = stage === 'tensor' ? 'Tensor' : (stage === 'tile' ? `O[${headTileM},512]` : (stage === 'space' ? 'L0C / L1' : (isUnrolled ? 'K×2 (128)' : 'AIC Cube')));
+    const subVec = stage === 'tensor' ? 'Tensor' : (stage === 'tile' ? `S[${headTileM},128]` : (stage === 'space' ? 'UB · Vec' : (isSubAiv ? 'sub0 + sub1' : 'AIV Vec')));
+
+    const blocks = {
+      qk0:  { x: xQk0,  y: yCube, w: W, h: 38, role: 'aic', iter: 0, title: 'QK Matmul', sub: subQk,  tag: tag0, tiled: isTiled, splitSub: false, kUnroll: isUnrolled, warn: false, opacity: 1, tip: `qk_hb=0 (Heads 0..${h0End}) · QK Matmul（Q[${headTileM},512] × KVᵀ → qk_raw[${headTileM},128]）` },
+      smx0: { x: xSmx0, y: yVec,  w: W, h: 38, role: 'aiv', iter: 0, title: 'Softmax',   sub: subVec, tag: tag0, tiled: isTiled, splitSub: isSubAiv, kUnroll: false, warn: stage === 'split_aiv', opacity: 1, tip: `qk_hb=0 (Heads 0..${h0End}) · Bias + Online Softmax` },
+      pv0:  { x: xPv0,  y: yCube, w: W, h: 38, role: 'aic', iter: 0, title: 'PV Matmul', sub: subPv,  tag: tag0, tiled: isTiled, splitSub: false, kUnroll: isUnrolled, warn: false, opacity: 1, tip: `qk_hb=0 (Heads 0..${h0End}) · PV Matmul（exp[${headTileM},128] × KV → oi[${headTileM},512]）` },
+      qk1:  { x: xQk1,  y: yCube, w: W, h: 38, role: 'aic', iter: 1, title: 'QK Matmul', sub: subQk,  tag: tag1, tiled: isTiled, splitSub: false, kUnroll: isUnrolled, warn: slotBlocked, opacity: hasIter1 ? 1 : 0, tip: `qk_hb=1 (Heads ${headTileM}..${h1End}) · QK Matmul` },
+      smx1: { x: xSmx1, y: yVec,  w: W, h: 38, role: 'aiv', iter: 1, title: 'Softmax',   sub: subVec, tag: tag1, tiled: isTiled, splitSub: isSubAiv, kUnroll: false, warn: stage === 'split_aiv' || slotBlocked, opacity: hasIter1 ? 1 : 0, tip: `qk_hb=1 (Heads ${headTileM}..${h1End}) · Bias + Online Softmax` },
+      pv1:  { x: xPv1,  y: yCube, w: W, h: 38, role: 'aic', iter: 1, title: 'PV Matmul', sub: subPv,  tag: tag1, tiled: isTiled, splitSub: false, kUnroll: isUnrolled, warn: slotBlocked, opacity: hasIter1 ? 1 : 0, tip: `qk_hb=1 (Heads ${headTileM}..${h1End}) · PV Matmul` }
+    };
+
+    // 4 persistent data handoff tokens (same intermediate tensors qk_raw & exp across passes)
+    const slotW = isSkewed ? 110 : 114;
+    const c2v0Lbl = !split ? 'move · qk_raw #0' : (isAddr ? `S0 +0K · #0 (${c2vKiB}K)` : `S0 · #0 (${c2vKiB}K)`);
+    const v2c0Lbl = !split ? 'move · exp #0'    : (isAddr ? `S0 +0K · #0 (${v2cKiB}K)` : `S0 · #0 (${v2cKiB}K)`);
+    const c2v1Lbl = !split ? 'move · qk_raw #1' : (isAddr && isSkewed ? `S1 +${c2vKiB}K · #1 (${c2vKiB}K)` : (isSkewed ? 'S1 Pong · #1' : (slotBlocked ? 'S0 阻塞 · #1' : 'S0 复用 · #1')));
+    const v2c1Lbl = !split ? 'move · exp #1'    : (isAddr && isSkewed ? `S1 +${v2cKiB}K · #1 (${v2cKiB}K)` : (isSkewed ? 'S1 Pong · #1' : (slotBlocked ? 'S0 阻塞 · #1' : 'S0 复用 · #1')));
+
+    const slotMode = !split ? (stage === 'space' ? 'move' : 'hidden') : 'slot';
+    const slots = {
+      c2v0: { x: xQk0 + 96,  y: split ? 106 : 122, w: slotW, ch: 'c2v', mode: slotMode, label: c2v0Lbl, dim: c2vDim, opacity: slotMode === 'hidden' ? 0 : 1, tip: `qk_hb=0 中间结果 qk_raw [${headTileM},128] FP32 (${c2vKiB} KiB)` },
+      v2c0: { x: xSmx0 + 96, y: split ? 140 : 122, w: slotW, ch: 'v2c', mode: slotMode, label: v2c0Lbl, dim: v2cDim, opacity: slotMode === 'hidden' ? 0 : 1, tip: `qk_hb=0 中间结果 exp [${headTileM},128] BF16 (${v2cKiB} KiB)` },
+      c2v1: { x: xQk1 + 96,  y: split ? 106 : 122, w: slotW, ch: 'c2v', mode: slotMode, label: c2v1Lbl, dim: c2vDim, opacity: (slotMode === 'hidden' || !hasIter1) ? 0 : 1, tip: `qk_hb=1 中间结果 qk_raw [${headTileM},128] FP32 (${c2vKiB} KiB)` },
+      v2c1: { x: xSmx1 + 96, y: split ? 140 : 122, w: slotW, ch: 'v2c', mode: slotMode, label: v2c1Lbl, dim: v2cDim, opacity: (slotMode === 'hidden' || !hasIter1) ? 0 : 1, tip: `qk_hb=1 中间结果 exp [${headTileM},128] BF16 (${v2cKiB} KiB)` }
+    };
+
+    // 5 persistent stall bubbles (appear in P23/P25 or when slot_num=1 blocks skew)
+    const showAllStalls = split && !isSkewed;
+    const stalls = {
+      st_aiv0: { x: B[0], y: 179, w: W,           label: isSkewed ? '预热等待' : 'WAIT C2V', opacity: split ? 1 : 0 },
+      st_aic0: { x: B[1], y: 49,  w: W,           label: slotBlocked ? 'WAIT S0' : 'WAIT V2C', opacity: showAllStalls ? 1 : 0 },
+      st_aiv1: { x: B[2], y: 179, w: hasIter1 ? W * 2 + 12 : W, label: hasIter1 ? 'WAIT C2V（空泡）' : 'WAIT C2V', opacity: showAllStalls ? 1 : 0 },
+      st_aic1: { x: B[4], y: 49,  w: W,           label: slotBlocked ? 'WAIT S0' : 'WAIT V2C', opacity: (showAllStalls && hasIter1) ? 1 : 0 },
+      st_aiv2: { x: B[5], y: 179, w: W,           label: 'WAIT C2V', opacity: (showAllStalls && hasIter1) ? 1 : 0 }
+    };
+
+    // Span ruler comparing total beats
+    const totalBeats = !hasIter1 ? 3 : (isSkewed ? loopIters + 2 : loopIters * 3);
+    const spanX2 = !hasIter1 ? (xPv0 + W) : (xPv1 + W);
+    const spanLabel = !hasIter1
+      ? `qk_hb ∈ range(1)（64H / 64 = 1 拍）：仅 1 拍无法跨迭代重叠`
+      : (isSkewed
+        ? `qk_hb ∈ range(${loopIters}) 展示前 2 拍：4 拍（较串行 6 拍压缩 -33%${loopIters > 2 ? ` · 全程 ${totalBeats} 拍` : ''}）`
+        : (slotBlocked
+          ? `slot_num=1 单槽阻塞斜切：退回 6 拍串行（需 slot_num ≥ 2）`
+          : `qk_hb ∈ range(${loopIters}) 展示前 2 拍：6 拍（串行无重叠${loopIters > 2 ? ` · 全程 ${totalBeats} 拍` : ''}）`));
+    const span = {
+      x1: B[0],
+      x2: spanX2,
+      label: spanLabel,
+      compressed: isSkewed
+    };
+
+    // Phase backdrops
+    const phases = !hasIter1
+      ? [{ x: 152, w: 438, label: `qk_hb = 0 (Heads 0..63) · 单拍执行`, steady: false }]
+      : (!split
+        ? [
+            { x: 152, w: 438, label: `qk_hb = 0 (Heads 0..${h0End}) · 单函数串行`, steady: false },
+            { x: 598, w: 426, label: `qk_hb = 1 (Heads ${headTileM}..${h1End}) · 单函数串行`, steady: false }
+          ]
+        : (isSkewed
+          ? [
+              { x: 152, w: 150, label: 'Prologue (hb=0)', steady: false },
+              { x: 306, w: 284, label: `Steady · pl.range(1, ${loopIters}) 跨核重叠`, steady: true },
+              { x: 594, w: 148, label: `Epilogue (hb=${loopIters - 1})`, steady: false }
+            ]
+          : [
+              { x: 152, w: 438, label: `qk_hb = 0 (Heads 0..${h0End}) · 串行锁步`, steady: false },
+              { x: 598, w: 426, label: `qk_hb = 1 (Heads ${headTileM}..${h1End}) · ${slotBlocked ? '单槽反压阻塞' : '单槽复用'}`, steady: false }
+            ]));
+
+    // Handshake / dependency links (rebuilt cleanly per stage to match exact anchor points)
+    const linkSvg = (x1, y1, x2, y2, ch, lbl, dim) => {
+      const isLong = Math.abs(y2 - y1) > 30;
+      const anchor = isLong ? 'start' : 'end';
+      const lx = isLong ? x2 + 5 : Math.min(x1, x2) - 4;
+      const ly = isLong ? (y2 > y1 ? y2 - 6 : y2 + 10) : (y1 + y2) / 2 + 3;
+      const cls = `poi-ld-link is-${ch} ${dim ? 'is-dim' : ''}`;
+      const marker = ch === 'c2v' ? 'ldArrowC2v' : (ch === 'v2c' ? 'ldArrowV2c' : 'ldArrowMuted');
+      return `
+        <g class="${cls}">
+          <path class="poi-ld-arrow is-${ch}" d="M ${x1} ${y1} L ${x2} ${y2}" marker-end="url(#${marker})"></path>
+          ${lbl ? `<text class="poi-ld-ltag" x="${lx}" y="${ly}" text-anchor="${anchor}">${esc(lbl)}</text>` : ''}
+        </g>`;
+    };
+
+    let linksHtml = '';
+    if (!split) {
+      const tag = stage === 'space' ? '' : 'SSA';
+      const arrowH = (ax1, ay, ax2) => `
+        <g class="poi-ld-link is-muted">
+          <path class="poi-ld-arrow is-muted" d="M ${ax1} ${ay} L ${ax2} ${ay}" marker-end="url(#ldArrowMuted)"></path>
+          ${tag ? `<text class="poi-ld-note" x="${(ax1 + ax2) / 2}" y="${ay - 6}" text-anchor="middle">${tag}</text>` : ''}
+        </g>`;
+      if (stage === 'space') {
+        linksHtml = [
+          linkSvg(xQk0 + 114, yCube + 38, xQk0 + 114, 122, 'muted', '', false),
+          linkSvg(xSmx0 + 18, 142, xSmx0 + 18, yVec, 'muted', '', false),
+          linkSvg(xSmx0 + 114, yVec, xSmx0 + 114, 142, 'muted', '', false),
+          linkSvg(xPv0 + 18, 122, xPv0 + 18, yCube + 38, 'muted', '', false),
+          ...(hasIter1 ? [
+            linkSvg(xQk1 + 114, yCube + 38, xQk1 + 114, 122, 'muted', '', false),
+            linkSvg(xSmx1 + 18, 142, xSmx1 + 18, yVec, 'muted', '', false),
+            linkSvg(xSmx1 + 114, yVec, xSmx1 + 114, 142, 'muted', '', false),
+            linkSvg(xPv1 + 18, 122, xPv1 + 18, yCube + 38, 'muted', '', false)
+          ] : [])
+        ].join('');
+      } else {
+        const cy = 131;
+        linksHtml = [
+          arrowH(xQk0 + W, cy, xSmx0 - 2),
+          arrowH(xSmx0 + W, cy, xPv0 - 2),
+          ...(hasIter1 ? [
+            arrowH(xPv0 + W, cy, xQk1 - 2),
+            arrowH(xQk1 + W, cy, xSmx1 - 2),
+            arrowH(xSmx1 + W, cy, xPv1 - 2)
+          ] : [])
+        ].join('');
+      }
+    } else {
+      const c2v1PopX = isSkewed ? xSmx1 + 10 : xSmx1 + 22;
+      const v2c0PopX = isSkewed ? xPv0 + 44 : xPv0 + 22;
+      linksHtml = [
+        linkSvg(xQk0 + 114, 87, xQk0 + 114, 106, 'c2v', 'push', c2vDim),
+        linkSvg(xSmx0 + 18, 126, xSmx0 + 18, 179, 'c2v', 'pop', c2vDim),
+        linkSvg(xSmx0 + 114, 179, xSmx0 + 114, 160, 'v2c', 'push', v2cDim),
+        linkSvg(v2c0PopX, 140, v2c0PopX, 87, 'v2c', 'pop', v2cDim),
+        ...(hasIter1 ? [
+          linkSvg(xQk1 + 114, 87, xQk1 + 114, 106, 'c2v', 'push', c2vDim),
+          linkSvg(c2v1PopX, 126, c2v1PopX, 179, 'c2v', 'pop', c2vDim),
+          linkSvg(xSmx1 + 114, 179, xSmx1 + 114, 160, 'v2c', 'push', v2cDim),
+          linkSvg(xPv1 + 22, 140, xPv1 + 22, 87, 'v2c', 'pop', v2cDim)
+        ] : [])
+      ].join('');
+    }
+
+    const derived = {
+      headTileM, headsTotal, loopIters, slotNum, c2vKiB, v2cKiB, pipeBufKiB,
+      wantSkew, wantSubAiv, wantUnroll, isSkewed, slotBlocked, totalBeats
+    };
+
+    return { stage, split, meta, c2vDim, v2cDim, blocks, slots, stalls, span, phases, linksHtml, derived };
+  }
+
+  function buildPersistentLadderSvg() {
+    const actorsHtml = DP_ACTOR_IDS.map((id) => `
+      <g class="poi-ld-actor" data-dp-actor="${id}">
+        <title></title>
+        <rect class="poi-ld-blk" width="132" height="38" rx="6"></rect>
+        <g class="poi-ld-tilegrid" aria-hidden="true">
+          <line x1="33" y1="3" x2="33" y2="35"></line>
+          <line x1="66" y1="3" x2="66" y2="35"></line>
+          <line x1="99" y1="3" x2="99" y2="35"></line>
+          <line x1="3" y1="19" x2="129" y2="19"></line>
+        </g>
+        <g class="poi-ld-kunroll" aria-hidden="true">
+          <line class="poi-ld-kdiv" x1="66" y1="19" x2="66" y2="36"></line>
+          <text class="poi-ld-klbl" x="34" y="34" text-anchor="middle">K0</text>
+          <text class="poi-ld-klbl" x="98" y="34" text-anchor="middle">K1</text>
+        </g>
+        <g class="poi-ld-subsplit" aria-hidden="true">
+          <rect class="poi-ld-subbar" x="2" y="2" width="128" height="16" rx="4"></rect>
+          <rect class="poi-ld-subbar" x="2" y="20" width="128" height="16" rx="4"></rect>
+          <text class="poi-ld-sublbl" x="124" y="13" text-anchor="end">sub0</text>
+          <text class="poi-ld-sublbl" x="124" y="31" text-anchor="end">sub1</text>
+        </g>
+        <rect class="poi-ld-iter-pill" x="6" y="5" width="44" height="13" rx="6.5"></rect>
+        <text class="poi-ld-iter-txt" x="28" y="14" text-anchor="middle">#0</text>
+        <text class="poi-ld-btitle" x="66" y="29" text-anchor="middle"></text>
+        <text class="poi-ld-bsub" x="124" y="14" text-anchor="end"></text>
+      </g>`).join('');
+
+    const slotsHtml = DP_SLOT_IDS.map((id) => `
+      <g class="poi-ld-actor poi-ld-slot-actor" data-dp-slot="${id}">
+        <title></title>
+        <rect class="poi-ld-slot" width="114" height="20" rx="4"></rect>
+        <text class="poi-ld-stxt" x="57" y="13.5" text-anchor="middle"></text>
+      </g>`).join('');
+
+    const stallsHtml = DP_STALL_IDS.map((id) => `
+      <g class="poi-ld-actor poi-ld-stall-actor" data-dp-stall="${id}">
+        <rect class="poi-ld-blk is-stall" width="132" height="38" rx="5"></rect>
+        <text class="poi-ld-btxt is-muted" x="66" y="23" text-anchor="middle"></text>
+      </g>`).join('');
+
+    return `
+      <svg class="poi-dp-lsvg" viewBox="0 0 1120 264" preserveAspectRatio="xMidYMid meet" role="img" aria-label="AIC 与 AIV 跨核流水对象演化图">
+        <defs>
+          <marker id="ldArrowC2v" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#fd5644"></path></marker>
+          <marker id="ldArrowV2c" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#38bdf8"></path></marker>
+          <marker id="ldArrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#71717a"></path></marker>
+        </defs>
+        <g data-dp-phases></g>
+        <g data-dp-tracks>
+          <rect class="poi-ld-track poi-ld-mixed-band" data-dp-track="mixed" x="150" y="72" width="952" height="122" rx="10"></rect>
+          <rect class="poi-ld-track" data-dp-track="aic" x="150" y="44" width="952" height="48" rx="6"></rect>
+          <rect class="poi-ld-track is-slot" data-dp-track="c2v" x="150" y="102" width="952" height="28" rx="5"></rect>
+          <rect class="poi-ld-track is-slot" data-dp-track="v2c" x="150" y="136" width="952" height="28" rx="5"></rect>
+          <rect class="poi-ld-track" data-dp-track="aiv" x="150" y="174" width="952" height="48" rx="6"></rect>
+        </g>
+        <g data-dp-rail-labels>
+          <g class="poi-ld-rail-grp" data-dp-rail="mixed">
+            <text class="poi-ld-tname" x="16" y="128">qk_pv (Mixed)</text>
+            <text class="poi-ld-tsub" x="16" y="144">单一函数内顺序执行</text>
+          </g>
+          <g class="poi-ld-rail-grp" data-dp-rail="split">
+            <text class="poi-ld-tname" x="16" y="65">AIC · Cube</text>
+            <text class="poi-ld-tsub" x="16" y="80">qk_pv_aic</text>
+            <text class="poi-ld-tname is-c2v" data-dp-rail-c2v x="16" y="120">C2V 槽位 · 2×16K</text>
+            <text class="poi-ld-tname is-v2c" data-dp-rail-v2c x="16" y="154">V2C 槽位 · 2×16K</text>
+            <text class="poi-ld-tname" x="16" y="195">AIV · Vector</text>
+            <text class="poi-ld-tsub" data-dp-rail-aivsub x="16" y="210">qk_pv_aiv</text>
+          </g>
+        </g>
+        <g data-dp-stalls>${stallsHtml}</g>
+        <g data-dp-links></g>
+        <g data-dp-slots>${slotsHtml}</g>
+        <g data-dp-actors>${actorsHtml}</g>
+        <g data-dp-span class="poi-ld-span">
+          <line class="poi-ld-span-line" data-dp-span-line x1="162" y1="242" x2="1014" y2="242"></line>
+          <line class="poi-ld-span-tick" data-dp-span-l x1="162" y1="237" x2="162" y2="247"></line>
+          <line class="poi-ld-span-tick" data-dp-span-r x1="1014" y1="237" x2="1014" y2="247"></line>
+          <text class="poi-ld-span-txt" data-dp-span-txt x="588" y="257" text-anchor="middle"></text>
+        </g>
+      </svg>
+    `;
+  }
+
+  function patchPersistentLadder(shell, snap, pipe, filter) {
+    const sm = computeDpStageModel(snap, pipe, filter);
+    const badgeEl = shell.querySelector('[data-dp-badge]');
+    if (badgeEl) {
+      badgeEl.textContent = sm.meta.badge;
+      badgeEl.className = `poi-pill ${sm.meta.badgeCls}`.trim();
+    }
+    const deltaEl = shell.querySelector('[data-dp-delta]');
+    if (deltaEl) {
+      deltaEl.textContent = sm.meta.delta;
+      deltaEl.classList.toggle('is-ok', sm.meta.badgeCls === 'poi-pill--ok');
+      deltaEl.classList.toggle('is-warn', sm.meta.badgeCls === 'poi-pill--warn');
+    }
+    const footEl = shell.querySelector('[data-dp-foot-note]');
+    if (footEl) footEl.textContent = sm.meta.foot;
+
+    // Patch left editorial Parameters rail (same UI pattern as 内存规划 #kernelParamsRail)
+    const railEl = shell.querySelector('[data-dp-params-rail]');
+    if (railEl && sm.derived) {
+      const d = sm.derived;
+      const mIdx = [16, 32, 64].indexOf(d.headTileM);
+      const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+      const verdictCls = d.slotBlocked ? 'is-over' : (d.isSkewed ? 'is-ok' : '');
+      const verdictTxt = d.slotBlocked
+        ? '单槽反压：slot_num=1 阻塞斜切，需 ≥ 2'
+        : (d.loopIters === 1
+          ? '单拍模式：64H/64=1 拍，无跨迭代重叠'
+          : (d.isSkewed
+            ? `基线稳态：${d.headsTotal}H/${d.headTileM} → ${d.loopIters} 拍 · 斜切 -33%`
+            : `串行态：${d.headsTotal}H/${d.headTileM} → ${d.loopIters} 拍 · 含等待空泡`));
+
+      railEl.innerHTML = `
+        <div class="poi-params-head">
+          <span class="poi-params-title">Parameters</span>
+          <button type="button" class="poi-params-reset" data-dp-sim-reset title="恢复 IR 默认基线">Reset</button>
+        </div>
+
+        <div class="poi-fader-block">
+          <div class="poi-fader-label">Head Tile (M)</div>
+          <div class="poi-fader-val">${d.headTileM}</div>
+          <div class="poi-fader-row">
+            <button type="button" class="poi-fader-step" data-dp-sim-step="headTileM" data-dir="-1" aria-label="减小 Head Tile M">−</button>
+            <input type="range" class="poi-fader-input" data-dp-sim-range="headTileM" min="0" max="2" step="1" value="${mIdx === -1 ? 1 : mIdx}" aria-label="Head Tile M (16/32/64)">
+            <button type="button" class="poi-fader-step" data-dp-sim-step="headTileM" data-dir="1" aria-label="增大 Head Tile M">+</button>
+          </div>
+        </div>
+
+        <div class="poi-fader-block">
+          <div class="poi-fader-label">Pipe Slots</div>
+          <div class="poi-fader-val ${d.slotBlocked ? 'is-over' : ''}">${d.slotNum}</div>
+          <div class="poi-fader-row">
+            <button type="button" class="poi-fader-step" data-dp-sim-step="slotNum" data-dir="-1" aria-label="减小 Pipe Slots">−</button>
+            <input type="range" class="poi-fader-input" data-dp-sim-range="slotNum" min="1" max="3" step="1" value="${d.slotNum}" aria-label="Pipe Slots 槽位数">
+            <button type="button" class="poi-fader-step" data-dp-sim-step="slotNum" data-dir="1" aria-label="增大 Pipe Slots">+</button>
+          </div>
+        </div>
+
+        <div class="poi-toggle-list">
+          <div class="poi-param-switch-row">
+            <span class="poi-fader-label">Skew (P28)</span>
+            <button type="button" class="poi-switch" role="switch" data-dp-sim-toggle="skew" aria-checked="${d.wantSkew}" aria-label="切换跨核斜切">
+              <span class="poi-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="poi-param-switch-row">
+            <span class="poi-fader-label">Dual AIV (P25)</span>
+            <button type="button" class="poi-switch" role="switch" data-dp-sim-toggle="dualAiv" aria-checked="${d.wantSubAiv}" aria-label="切换双路 AIV 分发">
+              <span class="poi-switch-thumb"></span>
+            </button>
+          </div>
+          <div class="poi-param-switch-row">
+            <span class="poi-fader-label">K-Unroll 2×</span>
+            <button type="button" class="poi-switch" role="switch" data-dp-sim-toggle="kUnroll" aria-checked="${d.wantUnroll}" aria-label="切换内层 K 维 2× 展开">
+              <span class="poi-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="poi-derived-grid">
+          <div class="poi-derived-cell" title="qk_hb ∈ pl.range(${d.loopIters}) = ${d.headsTotal} Heads / ${d.headTileM}">
+            <span class="poi-derived-label">qk_hb Iters</span>
+            <span class="poi-derived-val">${lockSvg}${d.loopIters}</span>
+          </div>
+          <div class="poi-derived-cell ${d.slotBlocked ? 'is-over' : ''}" title="每向槽位缓冲 = ${d.c2vKiB} KiB × ${d.slotNum}">
+            <span class="poi-derived-label">Pipe Buf</span>
+            <span class="poi-derived-val">${lockSvg}${d.pipeBufKiB}K</span>
+          </div>
+          <div class="poi-derived-cell" title="C2V [${d.headTileM},128] FP32 / V2C [${d.headTileM},128] BF16">
+            <span class="poi-derived-label">C2V / V2C</span>
+            <span class="poi-derived-val">${lockSvg}${d.c2vKiB}/${d.v2cKiB}K</span>
+          </div>
+          <div class="poi-derived-cell ${d.isSkewed ? 'is-ok' : (d.slotBlocked ? 'is-over' : '')}" title="总执行跨度（拍）">
+            <span class="poi-derived-label">Span</span>
+            <span class="poi-derived-val">${lockSvg}${d.totalBeats} 拍</span>
+          </div>
+        </div>
+
+        <p class="poi-sim-verdict ${verdictCls}">${esc(verdictTxt)}</p>
+      `;
+    }
+
+    const fgroup = shell.querySelector('[data-dp-fgroup]');
+    if (fgroup) {
+      fgroup.hidden = !sm.split;
+      fgroup.querySelectorAll('[data-dp-pipe]').forEach((btn) => {
+        const active = btn.dataset.dpPipe === filter;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+    const jumpBtn = shell.querySelector('[data-dp-jump-split]');
+    if (jumpBtn) jumpBtn.hidden = sm.split;
+
+    // Tracks & Rail labels
+    const tMixed = shell.querySelector('[data-dp-track="mixed"]');
+    const tAic = shell.querySelector('[data-dp-track="aic"]');
+    const tC2v = shell.querySelector('[data-dp-track="c2v"]');
+    const tV2c = shell.querySelector('[data-dp-track="v2c"]');
+    const tAiv = shell.querySelector('[data-dp-track="aiv"]');
+    if (tMixed) tMixed.style.opacity = sm.split ? '0' : '1';
+    [tAic, tAiv].forEach((el) => { if (el) el.style.opacity = sm.split ? '1' : '0'; });
+    if (tC2v) {
+      tC2v.style.opacity = sm.split ? (sm.c2vDim ? '0.2' : '1') : '0';
+    }
+    if (tV2c) {
+      tV2c.style.opacity = sm.split ? (sm.v2cDim ? '0.2' : '1') : '0';
+    }
+    const rMixed = shell.querySelector('[data-dp-rail="mixed"]');
+    const rSplit = shell.querySelector('[data-dp-rail="split"]');
+    if (rMixed) rMixed.style.opacity = sm.split ? '0' : '1';
+    if (rSplit) rSplit.style.opacity = sm.split ? '1' : '0';
+    const rC2v = shell.querySelector('[data-dp-rail-c2v]');
+    const rV2c = shell.querySelector('[data-dp-rail-v2c]');
+    const rAivSub = shell.querySelector('[data-dp-rail-aivsub]');
+    if (rC2v) rC2v.classList.toggle('is-dim', sm.c2vDim);
+    if (rV2c) rV2c.classList.toggle('is-dim', sm.v2cDim);
+    if (rAivSub) rAivSub.textContent = (sm.stage === 'split_aiv' || sm.stage === 'skew' || sm.stage === 'unroll' || sm.stage === 'addr') ? 'qk_pv_aiv (×2 sub)' : 'qk_pv_aiv';
+
+    // Phase backdrops
+    const phasesG = shell.querySelector('[data-dp-phases]');
+    if (phasesG) {
+      phasesG.innerHTML = sm.phases.map((p) => `
+        <rect class="poi-ld-phase ${p.steady ? 'is-steady' : ''}" x="${p.x}" y="14" width="${p.w}" height="214" rx="8"></rect>
+        <text class="poi-ld-phlbl" x="${p.x + 10}" y="30">${esc(p.label)}</text>
+      `).join('');
+    }
+
+    // Persistent 6 compute blocks (smoothly glide via CSS transform!)
+    DP_ACTOR_IDS.forEach((id) => {
+      const b = sm.blocks[id];
+      const g = shell.querySelector(`[data-dp-actor="${id}"]`);
+      if (!g || !b) return;
+      g.style.transform = `translate(${b.x}px, ${b.y}px)`;
+      g.style.opacity = b.opacity == null ? '1' : String(b.opacity);
+      g.classList.toggle('is-tiled', b.tiled);
+      g.classList.toggle('is-subsplit', b.splitSub);
+      g.classList.toggle('is-kunroll', !!b.kUnroll);
+      const rect = g.querySelector('.poi-ld-blk');
+      if (rect) {
+        rect.setAttribute('class', `poi-ld-blk is-${b.role} ${b.warn ? 'is-warn-ring' : ''}`);
+      }
+      const pill = g.querySelector('.poi-ld-iter-pill');
+      const pillTxt = g.querySelector('.poi-ld-iter-txt');
+      if (pill && pillTxt) {
+        const pw = b.tag.length > 4 ? 60 : 28;
+        pill.setAttribute('width', String(pw));
+        pill.setAttribute('class', `poi-ld-iter-pill is-iter-${b.iter}`);
+        pillTxt.setAttribute('x', String(6 + pw / 2));
+        pillTxt.textContent = b.tag;
+      }
+      const titleEl = g.querySelector('.poi-ld-btitle');
+      if (titleEl) {
+        titleEl.textContent = b.title;
+        titleEl.setAttribute('x', b.splitSub ? '56' : '66');
+        titleEl.setAttribute('y', b.kUnroll ? '26' : '29');
+      }
+      const subEl = g.querySelector('.poi-ld-bsub');
+      if (subEl) subEl.textContent = b.sub;
+      const tipEl = g.querySelector('title');
+      if (tipEl) tipEl.textContent = b.tip;
+    });
+
+    // Persistent 4 data handoff slot tokens
+    DP_SLOT_IDS.forEach((id) => {
+      const s = sm.slots[id];
+      const g = shell.querySelector(`[data-dp-slot="${id}"]`);
+      if (!g || !s) return;
+      g.style.transform = `translate(${s.x}px, ${s.y}px)`;
+      g.style.opacity = s.opacity === 0 ? '0' : (s.dim ? '0.18' : '1');
+      const rect = g.querySelector('.poi-ld-slot');
+      const txt = g.querySelector('.poi-ld-stxt');
+      if (rect) {
+        rect.setAttribute('width', String(s.w));
+        rect.setAttribute('class', `poi-ld-slot ${s.mode === 'move' ? 'is-move' : `is-${s.ch}`}`);
+      }
+      if (txt) {
+        txt.setAttribute('x', String(s.w / 2));
+        txt.textContent = s.label;
+      }
+      const tipEl = g.querySelector('title');
+      if (tipEl) tipEl.textContent = s.tip;
+    });
+
+    // Persistent 5 stall bubbles
+    DP_STALL_IDS.forEach((id) => {
+      const st = sm.stalls[id];
+      const g = shell.querySelector(`[data-dp-stall="${id}"]`);
+      if (!g || !st) return;
+      g.style.transform = `translate(${st.x}px, ${st.y}px)`;
+      g.style.opacity = String(st.opacity);
+      const rect = g.querySelector('.poi-ld-blk');
+      const txt = g.querySelector('.poi-ld-btxt');
+      if (rect) rect.setAttribute('width', String(st.w));
+      if (txt) {
+        txt.setAttribute('x', String(st.w / 2));
+        txt.textContent = st.label;
+      }
+    });
+
+    // Links layer
+    const linksG = shell.querySelector('[data-dp-links]');
+    if (linksG) linksG.innerHTML = sm.linksHtml;
+
+    // Live total execution span ruler
+    const spanLine = shell.querySelector('[data-dp-span-line]');
+    const spanL = shell.querySelector('[data-dp-span-l]');
+    const spanR = shell.querySelector('[data-dp-span-r]');
+    const spanTxt = shell.querySelector('[data-dp-span-txt]');
+    const spanG = shell.querySelector('[data-dp-span]');
+    if (spanLine && spanL && spanR && spanTxt && spanG) {
+      spanG.classList.toggle('is-compressed', sm.span.compressed);
+      spanLine.setAttribute('x1', String(sm.span.x1));
+      spanLine.setAttribute('x2', String(sm.span.x2));
+      spanL.setAttribute('x1', String(sm.span.x1));
+      spanL.setAttribute('x2', String(sm.span.x1));
+      spanR.setAttribute('x1', String(sm.span.x2));
+      spanR.setAttribute('x2', String(sm.span.x2));
+      spanTxt.setAttribute('x', String((sm.span.x1 + sm.span.x2) / 2));
+      spanTxt.textContent = sm.span.label;
+    }
+  }
+
+  function renderDataPathView(ds, passObj, container = null) {
+    const target = container || $('stageViewport');
+    const m = currentMetrics(ds);
+    const snap = snapAt(ds, passObj.idx) || prevSnap(ds, passObj.idx + 1);
+    if (!m || !snap) {
+      target.innerHTML = '<div class="poi-om-empty">当前目标没有数据通路统计。</div>';
+      return;
+    }
+    const model = dataPathModel(snap);
+    const split = model.stage === 'split';
+    const known = split || model.stage === 'space';
+    const E = model.edges;
+    const pipeFilter = state.dpPipeFilter || 'all';
+
+    // Mount persistent shell once per container so SVG actors animate smoothly across passes
+    let shell = target.firstElementChild?.classList.contains('poi-dp-shell') ? target.firstElementChild : null;
+    if (!shell) {
+      const filterPills = [
+        { id: 'all', label: '全部通道' },
+        { id: 'c2v', label: 'C2V (Acc→Vec)' },
+        { id: 'v2c', label: 'V2C (Vec→Mat)' }
+      ].map((p) => `
+        <button type="button" class="poi-dp-fbtn" data-dp-pipe="${p.id}" aria-pressed="false">${esc(p.label)}</button>
+      `).join('');
+
+      target.innerHTML = `
+        <div class="poi-dp-shell">
+          <div class="poi-dp-workspace">
+            <aside class="poi-dp-params-rail" data-dp-params-rail aria-label="数据通路关键参数"></aside>
+            <div class="poi-dp-main-col">
+              <section class="poi-dp-ladder poi-dp-primary">
+                <header class="poi-dp-ladder-head">
+                  <div class="poi-dp-ladder-title">
+                    <span>AIC ↔ AIV 跨核流水对象演化（追踪同一组迭代 #0 / #1）</span>
+                    <span class="poi-pill" data-dp-badge></span>
+                  </div>
+                  <div class="poi-dp-head-ctrl">
+                    <button type="button" class="poi-dp-ms" data-dp-jump-split data-select-pass="23" hidden>跳至 P23 拆核建管 →</button>
+                    <div class="poi-dp-fgroup" data-dp-fgroup role="group" aria-label="高亮跨核通道">${filterPills}</div>
+                  </div>
+                </header>
+                <div class="poi-dp-delta-bar" data-dp-delta></div>
+                <div class="poi-dp-lsvg-wrap">${buildPersistentLadderSvg()}</div>
+                <footer class="poi-dp-ladder-foot">
+                  <div class="poi-dp-llegend">
+                    <span class="poi-dp-ll-item"><i class="is-iter0"></i>#0 (qk_hb=0)</span>
+                    <span class="poi-dp-ll-item"><i class="is-iter1"></i>#1 (qk_hb=1)</span>
+                    <span class="poi-dp-ll-item"><i class="is-aic"></i>AIC Cube</span>
+                    <span class="poi-dp-ll-item"><i class="is-aiv"></i>AIV Vector</span>
+                    <span class="poi-dp-ll-item"><i class="is-c2v"></i>C2V 槽位</span>
+                    <span class="poi-dp-ll-item"><i class="is-v2c"></i>V2C 槽位</span>
+                    <span class="poi-dp-ll-item"><i class="is-stall"></i>同步空泡</span>
+                  </div>
+                  <p class="poi-dp-lfoot-note" data-dp-foot-note></p>
+                </footer>
+              </section>
+            </div>
+            <aside class="poi-dp-aux-col" data-dp-aux aria-label="物理通路与管道辅助观测"></aside>
+          </div>
+          <div class="poi-dp-timeline-host is-bottom" data-dp-timeline></div>
+        </div>
+      `;
+      shell = target.firstElementChild;
+    }
+
+    // 1. Patch persistent animated SVG stage in-place
+    const stageText = {
+      tensor: '尚无片上 Tile 与存储空间语义，迭代 #0 / #1 在单一函数内顺序执行。',
+      tile: 'Tile 已切分（Q[32,512] / KV[128,512]），保持串行顺序，待 P19 推导片上空间。',
+      space: '存储空间已推导：Cube 归属 L0C/L1、Vector 归属 UB，跨空间以 tile.move 衔接，待 P23 拆核。',
+      split: 'AIC / AIV 已拆分：跨核 move 下沉为双向 C2V / V2C 槽位管道，观察同一组 #0 / #1 流水重叠演化。',
+      none: '该快照不包含 qk_pv 函数。'
+    }[model.stage];
+    patchPersistentLadder(shell, snap, m.pipe, pipeFilter);
+
+    // 2. Patch right auxiliary column (compact physical topology + sync pairs + pipe params)
+    const miniN = {
+      gm: { x: 10, y: 34, w: 50, h: 162, title: 'GM', sub: 'DDR' },
+      mat: { x: 96, y: 54, w: 66, h: 42, title: 'L1 · Mat', sub: '160K' },
+      left: { x: 196, y: 30, w: 56, h: 32, title: 'L0A', sub: '16K' },
+      right: { x: 196, y: 78, w: 56, h: 32, title: 'L0B', sub: '64K' },
+      acc: { x: 288, y: 54, w: 78, h: 42, title: 'L0C · Acc', sub: '64K' },
+      vec: { x: 190, y: 160, w: 106, h: 38, title: 'UB · Vec', sub: '48.8K' }
+    };
+    const miniEdges = [
+      { key: 'gm_mat', d: 'M 60 75 L 94 75' },
+      { key: 'mat_l0', d: 'M 162 67 C 178 67, 178 46, 194 46' },
+      { key: 'mat_l0', d: 'M 162 83 C 178 83, 178 94, 194 94' },
+      { key: 'l0_acc', d: 'M 252 46 C 268 46, 268 67, 286 67' },
+      { key: 'l0_acc', d: 'M 252 94 C 268 94, 268 83, 286 83' },
+      { key: 'acc_vec', d: 'M 327 96 C 327 140, 316 179, 298 179', lx: 334, ly: 146, anchor: 'start', short: `C2V ×${E.acc_vec?.n || 0}` },
+      { key: 'vec_mat', d: 'M 188 175 C 142 175, 129 138, 129 98', lx: 138, ly: 126, anchor: 'start', short: `V2C ×${E.vec_mat?.n || 0}` },
+      { key: 'gm_vec', d: 'M 60 170 C 110 170, 140 184, 188 184' },
+      { key: 'vec_gm', d: 'M 188 192 C 135 206, 90 194, 62 182' },
+      { key: 'acc_gm', d: 'M 327 54 C 327 8, 52 8, 35 32' }
+    ];
+    const miniPathsSvg = miniEdges.map(({ key, d }) => {
+      const e = E[key];
+      const on = known && e && e.n > 0;
+      const pipeCh = key === 'acc_vec' ? 'c2v' : (key === 'vec_mat' ? 'v2c' : '');
+      const chCls = pipeCh && split
+        ? (pipeFilter === pipeCh ? 'is-pipe-focus' : (pipeFilter !== 'all' ? 'is-pipe-dim' : ''))
+        : '';
+      const cls = ['poi-dp-edge', on ? '' : 'is-ghost', e?.pipe ? 'is-pipe' : '', e?.pending ? 'is-pending' : '', pipeCh === 'v2c' && e?.pipe ? 'is-v2c' : '', chCls].join(' ');
+      const marker = e?.pipe && on ? (pipeCh === 'v2c' ? 'PipeV2c' : 'Pipe') : '';
+      return `<path class="${cls}" d="${d}" style="stroke-width:${on ? (e?.pipe ? 2.1 : 1.5) : 1}" ${pipeCh && split ? `data-dp-pipe="${pipeCh}"` : ''} marker-end="url(#dpArrow${marker})"></path>`;
+    }).join('');
+    const miniLabelsSvg = miniEdges.map(({ key, lx, ly, anchor = 'middle', short }) => {
+      const e = E[key];
+      if (!known || !e || e.n <= 0 || lx == null) return '';
+      const pipeCh = key === 'acc_vec' ? 'c2v' : (key === 'vec_mat' ? 'v2c' : '');
+      const dim = pipeCh && split && pipeFilter !== 'all' && pipeFilter !== pipeCh ? 'is-pipe-dim' : '';
+      const lbl = e.pipe ? short : 'move';
+      return `<text class="poi-dpm-elbl ${pipeCh ? `is-${pipeCh}` : ''} ${dim}" x="${lx}" y="${ly}" text-anchor="${anchor}" ${pipeCh && split ? `data-dp-pipe="${pipeCh}" style="cursor:pointer"` : ''}>${esc(lbl)}</text>`;
+    }).join('');
+    const miniNodesSvg = Object.keys(miniN).map((k) => {
+      const n = miniN[k];
+      return `
+        <g class="poi-dp-node ${known || k === 'gm' ? '' : 'is-ghost'}" transform="translate(${n.x}, ${n.y})">
+          <rect width="${n.w}" height="${n.h}" rx="6"></rect>
+          <text class="poi-dpm-ntitle" x="${n.w / 2}" y="${n.h > 36 ? 18 : 14}" text-anchor="middle">${esc(n.title)}</text>
+          <text class="poi-dpm-nsub" x="${n.w / 2}" y="${n.h > 36 ? 32 : 26}" text-anchor="middle">${esc(split || k === 'gm' ? n.sub : (known ? '已推导' : '—'))}</text>
+        </g>`;
+    }).join('');
+
+    const aic = snap.funcs.aic;
+    const aiv = snap.funcs.aiv;
+    const pipe = m.pipe;
+    const pair = (ch, label, a, aName, b, bName, c, cName) => {
+      const ok = a === b && b === c;
+      const active = pipeFilter === ch;
+      return `
+        <button type="button" class="poi-dp-pair ${ok ? '' : 'is-warn'} ${active ? 'is-selected' : ''}" data-dp-pipe="${ch}" title="点击高亮 ${esc(label)} 通道与流水握手">
+          <span class="poi-dp-pair-name"><i class="poi-dp-ch-dot is-${ch}"></i>${esc(label)}</span>
+          <span class="poi-pill ${ok ? 'poi-pill--ok' : 'poi-pill--warn'}">${ok ? '配平' : '需核对'}</span>
+          <span class="poi-dp-pair-val">${esc(aName)} ${a} · ${esc(bName)} ${b} · ${esc(cName)} ${c}</span>
+        </button>`;
+    };
+
+    const auxEl = shell.querySelector('[data-dp-aux]');
+    if (auxEl) {
+      auxEl.innerHTML = `
+        <section class="poi-om-card poi-dp-mini-card">
+          <header class="poi-om-card-head"><span>片上物理通路</span><span>辅助空间视图</span></header>
+          <svg class="poi-dp-msvg" viewBox="0 0 396 218" preserveAspectRatio="xMidYMid meet" role="img" aria-label="片上物理存储通路小图">
+            <defs>
+              <marker id="dpArrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="poi-dp-arrow"></path></marker>
+              <marker id="dpArrowPipe" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="poi-dp-arrow is-pipe"></path></marker>
+              <marker id="dpArrowPipeV2c" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" class="poi-dp-arrow is-v2c"></path></marker>
+            </defs>
+            <rect class="poi-dp-group ${split ? '' : 'is-merged'}" x="84" y="16" width="298" height="${split ? 106 : 192}" rx="8"></rect>
+            <text class="poi-dpm-glbl" x="92" y="28">${split ? 'qk_pv_aic · Cube' : 'qk_pv · Mixed'}</text>
+            ${split ? `<rect class="poi-dp-group" x="84" y="132" width="298" height="76" rx="8"></rect>
+            <text class="poi-dpm-glbl" x="92" y="146">qk_pv_aiv · Vector</text>` : ''}
+            <g class="poi-dp-edges">${miniPathsSvg}</g>
+            <g class="poi-dp-nodes">${miniNodesSvg}</g>
+            <g class="poi-dp-labels">${miniLabelsSvg}</g>
+          </svg>
+        </section>
+        <section class="poi-om-card">
+          <header class="poi-om-card-head"><span>同步配对</span><span>点击联动左侧泳道</span></header>
+          ${split ? `
+            ${pair('c2v', 'C2V (Acc→Vec)', opCount(aic, 'tpush_to_aiv'), 'push', opCount(aiv, 'tpop_from_aic'), 'pop', opCount(aiv, 'tfree_to_aic'), 'free')}
+            ${pair('v2c', 'V2C (Vec→Mat)', opCount(aiv, 'tpush_to_aic'), 'push', opCount(aic, 'tpop_from_aiv'), 'pop', opCount(aic, 'tfree_to_aiv'), 'free')}
+          ` : '<p class="poi-om-note">P23 拆核后产生 tpush / tpop / tfree 跨核同步配对。</p>'}
+        </section>
+      `;
+    }
+
+    // 3. Patch bottom centered capsule Pass timeline
+    const dpTimelineItems = [
+      { type: 'tick', idx: 0, key: true, tag: 'Tensor' },
+      { type: 'skip', count: 10, from: 1, to: 10 },
+      { type: 'tick', idx: 11, key: true, tag: 'Tile' },
+      { type: 'skip', count: 7, from: 12, to: 18 },
+      { type: 'tick', idx: 19, key: true, tag: '推导空间' },
+      { type: 'skip', count: 3, from: 20, to: 22 },
+      { type: 'tick', idx: 23, key: true, tag: '拆核建管' },
+      { type: 'tick', idx: 24, key: false, tag: 'InjectGMPipe' },
+      { type: 'tick', idx: 25, key: true, warn: true, tag: 'AIV×2' },
+      { type: 'skip', count: 2, from: 26, to: 27 },
+      { type: 'tick', idx: 28, key: true, tag: '跨核斜切' },
+      { type: 'tick', idx: 29, key: false, tag: 'LowerToSlots' },
+      { type: 'tick', idx: 30, key: true, tag: '流水展开' },
+      { type: 'skip', count: 5, from: 31, to: 35 },
+      { type: 'tick', idx: 36, key: true, tag: '定址完成' }
+    ];
+    const activeMs = DP_MILESTONES.find((ms) => ms.idx === passObj.idx);
+    const activeCaption = `${passObj.name}${activeMs ? ` · ${activeMs.tag}` : ''}`;
+    const timelineHtml = dpTimelineItems.map((it) => {
+      if (it.type === 'skip') {
+        const inside = passObj.idx >= it.from && passObj.idx <= it.to;
+        return `<button type="button" class="poi-dpt-skip ${inside ? 'is-active' : ''}" data-select-pass="${it.from}" title="跳过 P${String(it.from).padStart(2, '0')}–P${String(it.to).padStart(2, '0')}（点击进入 P${String(it.from).padStart(2, '0')}）">${it.count}×</button>`;
+      }
+      const active = passObj.idx === it.idx;
+      const code = String(it.idx).padStart(2, '0');
+      return `
+        <button type="button" class="poi-dpt-tick ${active ? 'is-active' : ''} ${it.key ? 'is-key' : ''} ${it.warn ? 'is-warn' : ''}" data-select-pass="${it.idx}" aria-current="${active ? 'step' : 'false'}" title="P${code} · ${esc(it.tag)}">
+          <span>${code}</span>
+        </button>`;
+    }).join('');
+
+    const tlEl = shell.querySelector('[data-dp-timeline]');
+    if (tlEl) {
+      tlEl.innerHTML = `
+        <div class="poi-dpt-caption ${split ? 'is-split' : ''}">
+          <span class="poi-dpt-cap-name">${esc(activeCaption)}</span>
+          <span class="poi-dpt-cap-sep" aria-hidden="true">—</span>
+          <span class="poi-dpt-cap-desc">${esc(stageText)}</span>
+        </div>
+        <div class="poi-dpt-bar" role="group" aria-label="数据通路 Pass 演化时间轴">
+          <button type="button" class="poi-dpt-ctrl ${state.dpPlaying ? 'is-playing' : ''}" data-dp-play title="${state.dpPlaying ? '暂停演化' : '播放演化'}">
+            ${state.dpPlaying
+              ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>'
+              : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>'}
+          </button>
+          <button type="button" class="poi-dpt-ctrl" data-dp-reset title="重置到 P00 Frontend">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+          </button>
+          <div class="poi-dpt-ticks">${timelineHtml}</div>
+        </div>
+      `;
+    }
   }
 
   // ==================== CONCISE INSPECTOR ====================
@@ -2859,6 +4294,10 @@
         .map((o) => ({ obj: o, ev: o.events.find((e) => e.pass === pIdx) }))
         .filter((x) => x.ev);
 
+      const snap = snapAt(ds, pIdx);
+      const totalOps = snap ? Object.values(catTotals(snap)).reduce((a, b) => a + b, 0) : 0;
+      const activeProps = resolvePropertiesAtPass(ds, pIdx);
+
       $('inspectorBody').innerHTML = `
         <section class="poi-insp-section">
           <h3 class="poi-insp-title">${esc(state.view === 'memory' ? st.short : passObj.name)}</h3>
@@ -2871,6 +4310,8 @@
             <div class="poi-kv-row"><span class="poi-kv-key">目标芯片</span><span class="poi-kv-val">${esc(ds.target)}</span></div>
             <div class="poi-kv-row"><span class="poi-kv-key">快照进度</span><span class="poi-kv-val">P${String(pIdx).padStart(2, '0')} / ${ds.totalSnapshots - 1}</span></div>
             <div class="poi-kv-row"><span class="poi-kv-key">缓冲收敛</span><span class="poi-kv-val">${ds.id === 'paged_attention' ? '179 → 36 槽' : '53 → 12 槽'}</span></div>
+            ${snap ? `<div class="poi-kv-row"><span class="poi-kv-key">IR 规模</span><span class="poi-kv-val">${snapLines(snap)} 行 · ${totalOps} 调用</span></div>` : ''}
+            <div class="poi-kv-row"><span class="poi-kv-key">生效契约</span><span class="poi-kv-val">${activeProps.length} 项 IRProperty</span></div>
           </div>
         </section>
 
@@ -2880,8 +4321,8 @@
             <div class="poi-event-list">
               ${touched.map(({ obj, ev }) => `
                 <button type="button" class="poi-event-btn" data-select-obj="${esc(obj.id)}">
-                  <span class="poi-event-pass">${esc(obj.label)}</span>
-                  <span class="poi-pill" data-space="${esc(ev.space)}">${esc(ev.space)}</span>
+                  <span class="poi-event-pass">${esc(objLabel(obj))}</span>
+                  <span class="poi-pill" data-space="${esc(ev.space || obj.kind || '')}">${esc(ev.space || ev.symbol || obj.kind || '')}</span>
                 </button>
               `).join('')}
             </div>
@@ -2898,7 +4339,7 @@
 
     $('inspectorBody').innerHTML = `
       <section class="poi-insp-section">
-        <h3 class="poi-insp-title">${esc(selObj.label)}</h3>
+        <h3 class="poi-insp-title">${esc(objLabel(selObj))}</h3>
         <p class="poi-insp-description">${esc(selObj.role)}</p>
       </section>
 
@@ -2969,7 +4410,7 @@
 
     const selObj = ds.objects.find((o) => o.id === state.selectedObjectId);
     $('statusSummary').textContent = `${ds.shortName} · P${String(pIdx).padStart(2, '0')} ${passObj.name}`;
-    $('statusSelection').textContent = selObj ? `已选: ${selObj.label} (Esc 取消)` : '滚轮缩放 · 拖拽平移 · 点击节点查看详情';
+    $('statusSelection').textContent = selObj ? `已选: ${objLabel(selObj)} (Esc 取消)` : '滚轮缩放 · 拖拽平移 · 点击节点查看详情';
   }
 
   function renderAll({ animateTokens = false } = {}) {
@@ -2988,7 +4429,9 @@
 
     if (state.passPanelOpen) {
       if (state.view === 'memory') renderMemoryFlowCanvas(ds, { animateTokens });
-      else if (state.view === 'matrix') renderMatrixView(ds, passObj);
+      else if (state.view === 'opmix') renderOpMixView(ds, passObj);
+      else if (state.view === 'dataflow') renderDataPathView(ds, passObj);
+      else if (state.view === 'matrix') renderMatrixView(ds, passObj, { animateTokens });
       else if (state.view === 'topology') renderTopologyView(ds, passObj);
       else renderIrDiffView(ds, passObj);
     }
@@ -3006,13 +4449,16 @@
       return;
     }
     const ds = currentDataset();
-    const list = state.hideNoOp ? ds.passes.filter((p) => p.changed) : ds.passes;
-    const pos = Math.max(0, list.findIndex((p) => p.idx >= state.passIdx));
+    const all = passListForView(ds);
+    const list = state.hideNoOp ? all.filter((p) => p.changed) : all;
+    let pos = list.findIndex((p) => p.idx >= state.passIdx);
+    if (pos === -1) pos = list.length - 1;
     const next = list[Math.max(0, Math.min(list.length - 1, pos + delta))];
     if (next) {
       state.passIdx = next.idx;
       syncFlowStepFromPass(ds);
-      renderAll();
+      if (state.selectedObjectId) lockPillarForObject(ds, state.selectedObjectId);
+      renderAll({ animateTokens: state.view === 'matrix' && state.matrixDetailOpen && state.matrixDetailMode === 'memory' });
     }
   }
 
@@ -3023,9 +4469,9 @@
     const toggleBtn = $('passPanelToggleBtn');
     const maxBtn = $('passPanelMaxBtn');
     if (panel) {
-      panel.hidden = !state.passPanelOpen;
-      panel.classList.toggle('is-maximized', state.passPanelOpen && state.passPanelMax);
-      panel.style.flex = state.passPanelMax ? '1 1 100%' : `0 0 ${state.passPanelPct}%`;
+      panel.hidden = !isStandalonePass && !state.passPanelOpen;
+      panel.classList.toggle('is-maximized', isStandalonePass || (state.passPanelOpen && state.passPanelMax));
+      panel.style.flex = (isStandalonePass || state.passPanelMax) ? '1 1 100%' : `0 0 ${state.passPanelPct}%`;
     }
     if (splitter) splitter.hidden = !state.passPanelOpen || state.passPanelMax;
     if (swim) swim.hidden = state.passPanelOpen && state.passPanelMax;
@@ -3508,27 +4954,70 @@
     handle.addEventListener('pointercancel', endDrag);
   })();
 
-  $('targetSelect').addEventListener('change', (e) => {
+  function closeKernelPicker() {
+    const picker = $('kernelPicker');
+    const btn = $('kernelPickerBtn');
+    const menu = $('kernelPickerMenu');
+    if (picker) picker.classList.remove('is-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (menu) menu.hidden = true;
+  }
+
+  function switchDataset(nextId) {
     stopFlowPlay();
-    const nextDs = datasets.find((d) => d.id === e.target.value) || datasets[0];
+    const nextDs = datasets.find((d) => d.id === nextId) || datasets[0];
     state.datasetId = nextDs.id;
     state.passIdx = nextDs.defaultPassIdx;
     state.flowStep = currentFlowScene(nextDs).stages.length - 1;
     state.selectedObjectId = null;
     state.hoverObjectId = null;
+    state.lvLocked = null;
+    state.matrixDetailOpen = false;
+    state.activeFinding = null;
     prevTokenCoords = new Map();
+    prevStCoords = new Map();
     state.flowCam.fittedFor = '';
+    closeKernelPicker();
     renderAll();
+  }
+
+  $('targetSelect').addEventListener('change', (e) => {
+    switchDataset(e.target.value);
   });
 
-  $('passSelect').addEventListener('change', (e) => {
+  $('kernelPickerBtn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const picker = $('kernelPicker');
+    const btn = $('kernelPickerBtn');
+    const menu = $('kernelPickerMenu');
+    if (!menu || !btn) return;
+    const opening = menu.hidden;
+    menu.hidden = !opening;
+    btn.setAttribute('aria-expanded', String(opening));
+    picker?.classList.toggle('is-open', opening);
+  });
+
+  $('kernelPickerMenu')?.addEventListener('click', (e) => {
+    const opt = e.target.closest('[data-pick-kernel]');
+    if (!opt) return;
+    e.stopPropagation();
+    switchDataset(opt.dataset.pickKernel);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#kernelPicker')) closeKernelPicker();
+  });
+
+  $('passSelect')?.addEventListener('change', (e) => {
+    const ds = currentDataset();
     state.passIdx = Number(e.target.value) || 0;
-    syncFlowStepFromPass(currentDataset());
-    renderAll();
+    syncFlowStepFromPass(ds);
+    if (state.selectedObjectId) lockPillarForObject(ds, state.selectedObjectId);
+    renderAll({ animateTokens: state.view === 'matrix' && state.matrixDetailOpen && state.matrixDetailMode === 'memory' });
   });
 
-  $('prevPassBtn').addEventListener('click', () => stepPass(-1));
-  $('nextPassBtn').addEventListener('click', () => stepPass(1));
+  $('prevPassBtn')?.addEventListener('click', () => stepPass(-1));
+  $('nextPassBtn')?.addEventListener('click', () => stepPass(1));
   $('flowPlayBtn').addEventListener('click', () => toggleFlowPlay());
   $('flowZoomFit').addEventListener('click', () => {
     state.expandedNodes.clear();
@@ -3539,13 +5028,14 @@
     renderMemoryFlowCanvas(currentDataset());
   });
 
-  $('toggleNoOpBtn').addEventListener('click', () => {
+  $('toggleNoOpBtn')?.addEventListener('click', () => {
     state.hideNoOp = !state.hideNoOp;
     renderAll();
   });
 
   $('clearSelBtn').addEventListener('click', () => {
     state.selectedObjectId = null;
+    state.lvLocked = null;
     renderAll();
   });
 
@@ -3557,8 +5047,22 @@
   document.querySelectorAll('[data-view-tab]').forEach((tab) => {
     tab.addEventListener('click', () => {
       stopFlowPlay();
+      const prevView = state.view;
       state.view = tab.dataset.viewTab || 'memory';
-      if (state.view === 'memory') syncFlowStepFromPass(currentDataset());
+      const ds = currentDataset();
+      if (state.view === 'memory') {
+        state.flowCam.fittedFor = '';
+        syncFlowStepFromPass(ds);
+        if (state.selectedObjectId && !state.lvLocked) lockPillarForObject(ds, state.selectedObjectId);
+      } else if (state.view === 'matrix') {
+        state.flowCam.fittedFor = '';
+        state.matrixDetailOpen = false;
+        syncFlowStepFromPass(ds);
+        if (['memory', 'topology', 'dataflow', 'opmix', 'ir'].includes(prevView)) {
+          state.matrixDetailMode = prevView;
+        }
+        if (state.selectedObjectId && !state.lvLocked) lockPillarForObject(ds, state.selectedObjectId);
+      }
       renderAll();
     });
   });
@@ -3580,6 +5084,116 @@
       return;
     }
 
+    const dpPlayBtn = e.target.closest('[data-dp-play]');
+    if (dpPlayBtn) {
+      toggleDpPlay();
+      return;
+    }
+
+    const dpResetBtn = e.target.closest('[data-dp-reset]');
+    if (dpResetBtn) {
+      stopDpPlay();
+      state.passIdx = 0;
+      syncFlowStepFromPass(currentDataset());
+      renderAll();
+      return;
+    }
+
+    const dpPipeBtn = e.target.closest('[data-dp-pipe]');
+    if (dpPipeBtn) {
+      const ch = dpPipeBtn.dataset.dpPipe || 'all';
+      state.dpPipeFilter = (ch !== 'all' && state.dpPipeFilter === ch) ? 'all' : ch;
+      renderAll();
+      return;
+    }
+
+    const dpSimReset = e.target.closest('[data-dp-sim-reset]');
+    if (dpSimReset) {
+      state.dpSim = { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null };
+      renderAll();
+      return;
+    }
+
+    const dpSimStep = e.target.closest('[data-dp-sim-step]');
+    if (dpSimStep) {
+      const key = dpSimStep.dataset.dpSimStep;
+      const dir = Number(dpSimStep.dataset.dir || 0);
+      if (key === 'headTileM') {
+        const vals = [16, 32, 64];
+        const i = Math.max(0, vals.indexOf(state.dpSim.headTileM));
+        state.dpSim.headTileM = vals[Math.max(0, Math.min(vals.length - 1, i + dir))];
+      } else if (key === 'slotNum') {
+        state.dpSim.slotNum = Math.max(1, Math.min(3, (state.dpSim.slotNum || 2) + dir));
+      }
+      renderAll();
+      return;
+    }
+
+    const dpSimToggle = e.target.closest('[data-dp-sim-toggle]');
+    if (dpSimToggle) {
+      const key = dpSimToggle.dataset.dpSimToggle;
+      const cur = dpSimToggle.getAttribute('aria-checked') === 'true';
+      state.dpSim[key] = !cur;
+      if (state.passIdx < 23 && !cur) {
+        state.passIdx = key === 'skew' ? 28 : (key === 'kUnroll' ? 30 : 25);
+        syncFlowStepFromPass(currentDataset());
+      }
+      renderAll();
+      return;
+    }
+
+    const ctToggle = e.target.closest('[data-toggle-matrix-contracts]');
+    if (ctToggle) {
+      state.matrixContractsCollapsed = !state.matrixContractsCollapsed;
+      renderAll();
+      return;
+    }
+
+    const mxModeBtn = e.target.closest('[data-mx-mode]');
+    if (mxModeBtn) {
+      state.matrixDetailMode = mxModeBtn.dataset.mxMode || 'memory';
+      state.matrixDetailOpen = true;
+      if (state.matrixDetailMode === 'memory') {
+        const ds = currentDataset();
+        syncFlowStepFromPass(ds);
+        if (state.selectedObjectId) lockPillarForObject(ds, state.selectedObjectId);
+      }
+      renderAll();
+      return;
+    }
+
+    const mxPopout = e.target.closest('[data-mx-popout]');
+    if (mxPopout) {
+      const ds = currentDataset();
+      state.view = state.matrixDetailMode || 'memory';
+      state.flowCam.fittedFor = '';
+      if (state.view === 'memory') {
+        syncFlowStepFromPass(ds);
+        if (state.selectedObjectId && !state.lvLocked) lockPillarForObject(ds, state.selectedObjectId);
+      }
+      renderAll();
+      return;
+    }
+
+    const mxFit = e.target.closest('[data-mx-fit]');
+    if (mxFit) {
+      const body = $('matrixDetailBody');
+      if (body) {
+        state.semanticDetailActive = false;
+        fitFlowCamera(currentFlowScene(currentDataset()), body, true);
+        applyFlowCamTransform();
+        renderMemoryFlowCanvas(currentDataset(), { container: body, compact: true });
+      }
+      return;
+    }
+
+    const mxToggle = e.target.closest('[data-mx-toggle-detail]');
+    if (mxToggle) {
+      state.matrixDetailOpen = !state.matrixDetailOpen;
+      renderAll();
+      return;
+    }
+
     const groupBtn = e.target.closest('[data-toggle-group]');
     if (groupBtn) {
       const g = groupBtn.dataset.toggleGroup;
@@ -3590,35 +5204,51 @@
 
     const cellBtn = e.target.closest('[data-cell-obj]');
     if (cellBtn) {
-      state.selectedObjectId = cellBtn.dataset.cellObj;
+      const ds = currentDataset();
+      const objId = cellBtn.dataset.cellObj;
+      const obj = ds.objects.find((o) => o.id === objId);
+      state.selectedObjectId = objId;
       state.passIdx = Number(cellBtn.dataset.cellPass);
-      syncFlowStepFromPass(currentDataset());
-      renderAll();
+      syncFlowStepFromPass(ds);
+      state.matrixDetailMode = defaultDetailModeForObj(obj);
+      state.matrixDetailOpen = true;
+      lockPillarForObject(ds, objId);
+      renderAll({ animateTokens: true });
       return;
     }
 
     const passBtn = e.target.closest('[data-select-pass]');
     if (passBtn) {
+      stopDpPlay();
+      const ds = currentDataset();
       state.passIdx = Number(passBtn.dataset.selectPass);
-      syncFlowStepFromPass(currentDataset());
-      renderAll();
+      state.dpSim.skew = null;
+      state.dpSim.dualAiv = null;
+      state.dpSim.kUnroll = null;
+      syncFlowStepFromPass(ds);
+      if (state.selectedObjectId) lockPillarForObject(ds, state.selectedObjectId);
+      renderAll({ animateTokens: state.view === 'matrix' && state.matrixDetailOpen && state.matrixDetailMode === 'memory' });
       return;
     }
 
     const jumpBtn = e.target.closest('[data-jump-pass]');
     if (jumpBtn) {
       stopFlowPlay();
+      const ds = currentDataset();
       state.passIdx = Number(jumpBtn.dataset.jumpPass);
-      syncFlowStepFromPass(currentDataset());
-      renderAll({ animateTokens: state.view === 'memory' });
+      syncFlowStepFromPass(ds);
+      if (state.selectedObjectId) lockPillarForObject(ds, state.selectedObjectId);
+      renderAll({ animateTokens: state.view === 'memory' || (state.view === 'matrix' && state.matrixDetailMode === 'memory') });
       return;
     }
 
     const memBtn = e.target.closest('[data-jump-mem]');
     if (memBtn) {
+      const ds = currentDataset();
       state.selectedObjectId = memBtn.dataset.jumpMem;
       state.view = 'memory';
-      syncFlowStepFromPass(currentDataset());
+      syncFlowStepFromPass(ds);
+      lockPillarForObject(ds, state.selectedObjectId);
       renderAll();
       return;
     }
@@ -3626,19 +5256,48 @@
     const diagBtn = e.target.closest('[data-diag-obj]');
     if (diagBtn) {
       stopFlowPlay();
+      const ds = currentDataset();
       state.selectedObjectId = diagBtn.dataset.diagObj;
       state.passIdx = Number(diagBtn.dataset.diagPass);
-      syncFlowStepFromPass(currentDataset());
+      syncFlowStepFromPass(ds);
+      lockPillarForObject(ds, state.selectedObjectId);
       renderAll({ animateTokens: state.view === 'memory' });
       return;
     }
 
     const objBtn = e.target.closest('[data-select-obj]');
     if (objBtn) {
+      const ds = currentDataset();
       const nextId = objBtn.dataset.selectObj;
-      state.selectedObjectId = state.selectedObjectId === nextId ? null : nextId;
-      renderAll();
+      const togglingOff = state.selectedObjectId === nextId;
+      state.selectedObjectId = togglingOff ? null : nextId;
+      if (togglingOff) {
+        state.lvLocked = null;
+      } else {
+        const obj = ds.objects.find((o) => o.id === nextId);
+        if (state.view === 'matrix') {
+          const fromTopo = !!objBtn.closest('#topoStage');
+          if (!fromTopo) state.matrixDetailMode = defaultDetailModeForObj(obj);
+          state.matrixDetailOpen = true;
+        }
+        lockPillarForObject(ds, nextId);
+      }
+      renderAll({ animateTokens: state.view === 'matrix' && state.matrixDetailMode === 'memory' });
     }
+  });
+
+  document.addEventListener('input', (e) => {
+    const dpRange = e.target.closest('[data-dp-sim-range]');
+    if (!dpRange) return;
+    const key = dpRange.dataset.dpSimRange;
+    const raw = Number(dpRange.value);
+    if (key === 'headTileM') {
+      const vals = [16, 32, 64];
+      state.dpSim.headTileM = vals[Math.max(0, Math.min(vals.length - 1, raw))];
+    } else if (key === 'slotNum') {
+      state.dpSim.slotNum = Math.max(1, Math.min(3, raw));
+    }
+    renderAll();
   });
 
   document.addEventListener('keydown', (e) => {
@@ -3650,10 +5309,13 @@
       e.preventDefault();
       toggleFlowPlay();
     } else if (e.key === 'Escape') {
+      closeKernelPicker();
       if (inInput) e.target.blur();
       else {
         stopFlowPlay();
         state.selectedObjectId = null;
+        state.lvLocked = null;
+        state.matrixDetailOpen = false;
         renderAll();
       }
     } else if (!inInput && e.key === 'ArrowLeft') {

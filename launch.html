@@ -753,6 +753,18 @@
     // 新增或更新 Design Demo 时，在此数组维护其 updatedAt（YYYY-MM-DD）。
     const sourceDemos = [
       {
+        title: "Pass Compile Inspector · 独立编译期观测面板",
+        subtitle: "Pass 轨迹 · 内存规划 · 算子降级 · 数据通路 · 核函数拓扑 · IR 对照",
+        category: "开发工具",
+        status: "新增",
+        version: "02 / Standalone Pass",
+        updatedAt: "2026-12-01",
+        description: "从泳道图抽离的独立编译期 Pass 观测面板：以 Pass 轨迹（全局 IR 契约 / 数据与内存 / 核函数拓扑）为主索引，支持按行联动展开内存规划、核函数拓扑、数据通路、算子降级与 IR 对照，便于独立演进。",
+        href: "Design/pass-object-inspector/pass-panel.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["Pass Trace", "Memory Plan", "Op Lowering", "Dataflow", "Kernel Topology", "IR Diff"]
+      },
+      {
         title: "Pass Object Inspector · 编译对象观测台",
         subtitle: "② 数据值 × ① 函数拓扑 × ⑤ 存储缓冲跨 Pass 追踪",
         category: "开发工具",

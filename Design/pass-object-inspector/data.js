@@ -789,11 +789,11 @@
   // ==================== CSA QK_PV (AIC + AIV MIXED KERNEL) ====================
   const QK_PV_OBJECTS = [
     {
-      id: 'qp.q_tile', cls: 'value', name: 'qk_q_tile', kind: 'Tile (Mat / Left)',
-      role: '稀疏注意力 Query 分块 [32, 512] BF16',
+      id: 'qp.q_tile', cls: 'value', name: 'q_proj_out → qk_q', sub: 'DDR → L1 / L0A', kind: 'Tile (Mat / Left)',
+      role: '稀疏注意力 Query：DDR q_proj_out 切分为 L1/L0A qk_q [32, 512] BF16',
       hint: 'L1 常驻 32K (mem_mat_25)，经 L0A 双缓冲 left_27/29 喂入 QK Matmul',
       events: [
-        { pass: 0, kind: 'created', symbol: 'q_tile', fn: 'qk_pv', irType: 'Tensor[32, 512] BF16', summary: '从全局 Q 张量切出稀疏查询块', irBefore: '', irAfter: 'q_tile: pl.Tensor[[32, 512], pl.BF16]' },
+        { pass: 0, kind: 'created', symbol: 'q_proj_out', fn: 'qk_pv', irType: 'Tensor[32, 512] BF16', summary: '从全局 Q 张量 q_proj_out 切出稀疏查询块', irBefore: '', irAfter: 'q_tile: pl.Tensor[[32, 512], pl.BF16]' },
         { pass: 23, kind: 'mutated', symbol: 'qk_q_tile', fn: 'qk_pv_aic', irType: 'Tile[32, 512] BF16 (Mat)', summary: '拆入 qk_pv_aic，推导 Mat 空间', irBefore: 'Tensor[[32, 512], BF16]', irAfter: 'qk_q_tile: pl.Tile[[32, 512], BF16, pl.Mem.Mat]' },
         { pass: 33, kind: 'mutated', symbol: 'mem_mat_25 + 8×Left', fn: 'qk_pv_aic', irType: '32K Mat + 40K Left', summary: 'InitMemRef 为 Mat 与 8 个 Left 分片分配独立 MemRef', irBefore: 'pl.tile.alloc (unbound)', irAfter: 'mem_mat_25 (32K) + mem_left_27.. (8×Left, 40K)' },
         { pass: 35, kind: 'reused', symbol: 'mem_mat_25 + left_27/29', fn: 'qk_pv_aic', irType: '32K Mat + 2×8K Left', summary: 'Left 8→2 乒乓收敛至 left_27/29', irBefore: '8×Left (40K)', irAfter: 'mem_left_27 @0K (8K) | mem_left_29 @8K (8K)' },
@@ -801,8 +801,8 @@
       ]
     },
     {
-      id: 'qp.kv_tile', cls: 'value', name: 'qk_kv', kind: 'Tile (Mat / Right)',
-      role: '稀疏 KV 候选块 [128, 512] BF16',
+      id: 'qp.kv_tile', cls: 'value', name: 'ori/cmp_kv → qk_kv', sub: 'DDR → L1 / L0B', kind: 'Tile (Mat / Right)',
+      role: '稀疏 KV：DDR ori/cmp_kv 经 gather 搬入 L1/L0B qk_kv [128, 512] BF16',
       hint: 'L1 128K (mem_mat_14) + L0B 8→2 满载乒乓 (256K 超限 4× → 64K)',
       events: [
         { pass: 0, kind: 'created', symbol: 'ori_kv_flat / cmp_kv_flat', fn: 'qk_pv', irType: 'Tensor[N, 512] BF16', summary: '由 cmp_sparse_indices 与 window_swa_indices 索引的稀疏 KV', irBefore: '', irAfter: 'ori_kv_flat / cmp_kv_flat: pl.Tensor[[*, 512], pl.BF16]' },
@@ -812,8 +812,8 @@
       ]
     },
     {
-      id: 'qp.qk_raw', cls: 'value', name: 'qk_raw', kind: 'Tile (Acc · L0C)',
-      role: 'QK 与 PV 共享矩阵乘累加器 [32, 128] FP32',
+      id: 'qp.qk_raw', cls: 'value', name: 'qk_raw → blk_oi/mi', sub: 'L0C 累加 → DDR 写回', kind: 'Tile (Acc · L0C)',
+      role: 'QK 与 PV 共享矩阵乘累加器 [32, 128] FP32，归一化后写回 DDR blk_oi/mi',
       hint: 'P33 4×Acc 160K (超限 1.25×) → P35 4→1 收敛至 mem_acc_39 (64K)',
       events: [
         { pass: 23, kind: 'created', symbol: 'qk_raw / pv_acc', fn: 'qk_pv_aic', irType: 'Tile[32, 128] FP32 (Acc)', summary: 'Cube matmul 输出累加器', irBefore: '', irAfter: 'qk_raw: pl.Tile[[32, 128], FP32, pl.Mem.Acc]' },
@@ -822,8 +822,8 @@
       ]
     },
     {
-      id: 'qp.qk_scaled', cls: 'value', name: 'qk_scaled', kind: 'Tile (Vec · UB)',
-      role: '在线 Softmax 缩放、偏置与概率链 [32, 128] FP32',
+      id: 'qp.qk_scaled', cls: 'value', name: 'sparse_bias / qk_scaled', sub: 'DDR 偏置 · UB Softmax', kind: 'Tile (Vec · UB)',
+      role: 'DDR sparse_bias 偏置与 AIV UB 在线 Softmax 缩放/概率链 [32, 128] FP32',
       hint: 'AIV 18→1 收敛至 mem_vec_27 (16K @48.8K)，tmp_tile 6→1 收敛至 mem_vec_17 (16K @32.5K)',
       events: [
         { pass: 23, kind: 'created', symbol: 'qk_scaled / tmp_tile', fn: 'qk_pv_aiv', irType: 'Tile[32, 128] FP32 (Vec)', summary: '拆入 qk_pv_aiv 向量核执行 Softmax 链', irBefore: '', irAfter: 'qk_scaled: pl.Tile[[32, 128], FP32, pl.Mem.Vec]' },
@@ -832,7 +832,7 @@
       ]
     },
     {
-      id: 'qp.fn.aic', cls: 'func', name: 'qk_pv_aic / qk_pv_aiv', kind: 'AIC + AIV Pair',
+      id: 'qp.fn.aic', cls: 'func', name: 'qk_pv_aic / qk_pv_aiv', sub: 'Cube + Vector 异构核', kind: 'AIC + AIV Pair',
       role: '稀疏注意力 QK·PV 混合核 (SPMD 调度)',
       hint: 'qk_pv_spmd 拆分为 Cube 核 qk_pv_aic 与 Vector 核 qk_pv_aiv',
       events: [
@@ -842,7 +842,7 @@
       ]
     },
     {
-      id: 'qp.buf.sram', cls: 'buffer', name: 'AIC + AIV On-Chip SRAM', kind: 'MemSpace Pool',
+      id: 'qp.buf.sram', cls: 'buffer', name: '片上 SRAM 总水位', sub: 'L1 · L0A · L0B · L0C · UB 汇总', kind: 'MemSpace Pool',
       role: 'L1 (31%) · L0B (100%) · L0A (25%) · L0C (50%) · UB (25%)',
       hint: 'P33 三处溢出 (L0B 400% / L0C 125% / UB 143%) → P35 全部消除',
       events: [
@@ -913,6 +913,9 @@
   global.PASS_OBJECT_DATASETS = [
     {
       id: 'csa_qk_pv',
+      kernelName: 'qk_pv',
+      kernelBadge: 'AIC + AIV',
+      kernelSub: 'DeepSeekV4 CSA · 53 → 12 MemRef',
       name: '_jit_l3_decode_csa :: qk_pv',
       shortName: 'qk_pv (DeepSeekV4)',
       target: 'Ascend 910B (a2a3 · AIC+AIV)',
@@ -924,6 +927,40 @@
       memSpaces: QK_PV_MEM_SPACES,
       diagnostics: QK_PV_DIAGNOSTICS,
       topology: QK_PV_TOPOLOGY
+    },
+    {
+      id: 'csa_merge_pack',
+      kernelName: 'csa_merge_pack_publish',
+      kernelBadge: 'AIV × 48',
+      kernelSub: 'DeepSeekV4 CSA · 53 → 12 Vec · UB 84.6%',
+      name: '_jit_l3_decode_csa :: csa_merge_pack_publish',
+      shortName: 'csa_merge_pack_publish',
+      target: 'Ascend 910B (a2a3 · Pure AIV)',
+      sourceDir: 'Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump',
+      totalSnapshots: 52,
+      defaultPassIdx: 36,
+      passes: CSA_PASSES,
+      objects: CSA_OBJECTS,
+      memSpaces: CSA_MEM_SPACES,
+      diagnostics: CSA_DIAGNOSTICS,
+      topology: CSA_TOPOLOGY
+    },
+    {
+      id: 'paged_attention',
+      kernelName: 'attn_swpipe',
+      kernelBadge: 'AIC + AIV',
+      kernelSub: 'PagedAttention · 179 → 36 MemRef',
+      name: 'paged_attention_pypto_dynamic :: attn_swpipe',
+      shortName: 'attn_swpipe (PagedAttention)',
+      target: 'Ascend 910B (a2a3 · AIC+AIV)',
+      sourceDir: 'Data/paged attention/passes_dump',
+      totalSnapshots: 60,
+      defaultPassIdx: 40,
+      passes: PAGED_ATTENTION_PASSES,
+      objects: PAGED_ATTENTION_OBJECTS,
+      memSpaces: PAGED_ATTENTION_MEM_SPACES,
+      diagnostics: PAGED_ATTENTION_DIAGNOSTICS,
+      topology: PAGED_ATTENTION_TOPOLOGY
     }
   ];
 })(window);
