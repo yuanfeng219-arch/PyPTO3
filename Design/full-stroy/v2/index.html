@@ -6,26 +6,23 @@
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=50" />
+  <link rel="stylesheet" href="./styles.css?v=64" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
     <!-- Top-Left Editorial Identity Group (Spatial Systems UI §3.2 & §4) -->
     <header class="editorial-identity" id="editorialIdentity" aria-label="算子身份与关键读数">
-      <small class="ed-scope mono" id="edScopeLine">FIXED REVISION · 910B2 · CASE [32, 4096] FP16</small>
+      <small class="ed-scope mono" id="edScopeLine">PYPTO · [32, 4096] · 910B2 · FP16/BF16</small>
       <h1 class="ed-title">
         <span>Decode 稀疏注意力</span>
-        <span class="ed-op-sub mono">decode_sparse_attn_csa</span>
       </h1>
       <div class="ed-focal-row" id="edFocalRow">
-        <strong class="ed-focal-num mono" id="edFocalLatency">214 μs</strong>
+        <strong class="ed-focal-num mono" id="edFocalLatency">214.0 μs</strong>
         <div class="ed-focal-meta">
-          <span class="ed-focal-speedup mono" id="edFocalSpeedup">2.25× vs #0 基线 482 μs</span>
-          <span class="ed-focal-clock mono" id="edFocalClock">device_wall_us · 契约 v3</span>
+          <span class="ed-focal-speedup mono" id="edFocalSpeedup">↗ 2.25×</span>
+          <span class="ed-focal-clock mono" id="edFocalClock">基线 482.0 μs</span>
         </div>
       </div>
-      <button class="editorial-budget" id="editorialBudgetBtn" type="button" aria-label="调整实验预算"><span class="budget-track"><span id="budgetFill"></span><i class="budget-warning-tick" aria-label="70% 预警线"></i></span><span class="mono" id="budgetReadout">预算 40%</span><small>70%</small></button>
-      <div class="ed-gate-strip" id="topGateDots" role="group" aria-label="六项算子契约状态"></div>
     </header>
 
     <!-- Compact Top-Left Identity when inside Structured Subviews -->
@@ -37,24 +34,29 @@
     <!-- Top-Center Floating Capsule Bar (Single data-liquid-glass="control" container, zero nested boxes) -->
     <nav class="top-center-bar" id="topCenterBar" data-liquid-glass="control" aria-label="主视图与画布配置">
       <button class="cap-tab is-active" type="button" data-view="canvas" id="viewBtnCanvas" aria-current="page" data-tip="切换至 100dvh 开放演进画布">演进画布</button>
-      <button class="cap-tab" type="button" data-view="contract" id="viewBtnContract" data-tip="管理 6 项算子契约规则与上板预算">目标与约束</button>
       <button class="cap-tab" type="button" data-view="diff" id="viewBtnDiff" data-tip="并排核对 2–4 轮实验的样本、硬件计数器与源码差异">多轮对照</button>
-      <button class="cap-tab" type="button" data-view="gate" id="viewBtnGate" data-tip="检查候选实验的 6 项门禁判定与合入报告">
+      <button class="cap-tab" type="button" data-view="gate" id="viewBtnGate">
         <span>验收门禁</span>
         <span class="tab-status-dot" id="badgeGateDot" aria-hidden="true"></span>
       </button>
-
-      <span class="bar-sep" id="canvasCtxSep" aria-hidden="true"></span>
-
-      <div class="dropdown" id="canvasCtxDropdown">
-        <span class="dropdown-kicker mono" id="canvasCtxLabel">纵轴</span>
-        <button class="config-trigger" id="canvasCtxTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="canvasCtxMenu" data-tip="切换当前画布定量口径或过滤范围">
-          <span id="canvasCtxValue">端到端耗时 (μs)</span>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
-        </button>
-        <div id="canvasCtxMenu" class="config-menu t-dropdown" data-origin="top-right" role="listbox" aria-label="画布定量口径与筛选" aria-hidden="true"></div>
-      </div>
     </nav>
+
+    <!-- Top-Right Minimal Text Scheme Dropdown directly beneath #topCenterBar (v53) -->
+    <div class="scheme-picker" id="schemePicker">
+      <button class="scheme-picker-trigger" id="schemePickerTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="schemePickerMenu" data-tip="切换主演进画布视觉方案">
+        <span id="schemePickerValue">演进地形</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
+      </button>
+      <div class="scheme-picker-menu" id="schemePickerMenu" role="listbox" aria-label="主视觉画布方案" aria-hidden="true">
+        <button type="button" role="option" data-canvas-scheme="landscape" aria-selected="true"><span>演进地形</span><span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" role="option" data-canvas-scheme="bullseye-spiral" aria-selected="false"><span>时钟螺旋</span><span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" role="option" data-canvas-scheme="bullseye-sectors" aria-selected="false"><span>动态扇区</span><span class="check" aria-hidden="true">✓</span></button>
+        <button type="button" role="option" data-canvas-scheme="swimlane" aria-selected="false"><span>分支泳道</span><span class="check" aria-hidden="true">✓</span></button>
+      </div>
+    </div>
+
+    <!-- Whisper-quiet expand trigger when the borderless left 约束 column is collapsed -->
+    <button class="cd-expand-trigger" id="contractExpandBtn" type="button" aria-controls="contractDrawer" aria-expanded="false" data-tip="展开左侧约束栏">约束 <span class="cd-expand-ver mono" id="cdExpandVer">v3</span> <span aria-hidden="true">▸</span></button>
 
     <!-- Scheme 2 (Bullseye) Contextual 6-Gate Violation Filter Strip (Single flat Liquid Glass container) -->
     <div class="bullseye-gate-bar" id="bullseyeGateBar" data-liquid-glass="control" role="group" aria-label="按六项门禁筛选违例实验" hidden></div>
@@ -84,20 +86,50 @@
       </button>
     </div>
 
-    <!-- 100dvh Open Spatial Canvas Stage -->
-    <main class="canvas-main" id="canvasMain" aria-label="算子演进开放画布">
-      <nav class="canvas-scheme-switcher" id="canvasSchemeSwitcher" data-liquid-glass="control" aria-label="画布视图">
-        <button class="cap-tab scheme-tab is-active" type="button" data-canvas-scheme="landscape" id="schemeBtnLandscape" aria-label="演进地形" aria-pressed="true" data-tip="演进地形：波次 × 定量物理指标，展示样本 min–max 波动包络与阶梯前沿">演进地形</button>
-        <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="bullseye-spiral" id="schemeBtnSpiral" aria-label="时钟螺旋" aria-pressed="false" data-tip="时钟螺旋：顺时针轮次 × 径向收敛耗时">时钟螺旋</button>
-        <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="bullseye-sectors" id="schemeBtnSectors" aria-label="动态扇区" aria-pressed="false" data-tip="动态扇区：按方向轮数比例动态切分扇区">动态扇区</button>
-        <button class="cap-tab scheme-tab" type="button" data-canvas-scheme="swimlane" id="schemeBtnSwimlane" aria-label="分支泳道" aria-pressed="false" data-tip="分支泳道：交替波次列 × PyPTO 方向轨道与共享 X 轴耗时/门禁证据带">分支泳道</button>
-      </nav>
-      <svg id="stageSvg" role="group" aria-label="Decode 稀疏注意力演进关系与定量指标画布">
-        <defs id="stageDefs"></defs>
-        <g id="scene"></g>
-        <g id="screenOverlay"></g>
-      </svg>
-    </main>
+    <!-- Squeeze workbench: borderless left 约束 column pushes 演进画布 in real time -->
+    <div class="canvas-workbench" id="canvasWorkbench">
+      <aside class="contract-drawer" id="contractDrawer" aria-label="约束" aria-hidden="true">
+        <div id="contractDrawerContent"></div>
+      </aside>
+      <div class="canvas-stage-pane" id="canvasStagePane">
+        <!-- 100dvh Open Spatial Canvas Stage -->
+        <main class="canvas-main" id="canvasMain" aria-label="算子演进开放画布">
+          <svg id="stageSvg" role="group" aria-label="Decode 稀疏注意力演进关系与定量指标画布">
+            <defs id="stageDefs"></defs>
+            <g id="scene"></g>
+            <g id="screenOverlay"></g>
+          </svg>
+        </main>
+
+        <!-- v62 · On-canvas simplified Evidence Card (Act 3 / Act 4) & In-Context Hold Alert Strip -->
+        <aside class="stage-evidence-card" id="stageEvidenceCard" role="region" aria-label="阶段诊断证据" hidden></aside>
+        <button class="stage-alert-strip" id="stageAlertStrip" type="button" hidden></button>
+
+        <!-- 演进地形 Y-axis metric selector · anchored by JS to the live plot's Y-axis top -->
+        <div class="stage-metric-picker" id="stageMetricPicker" hidden>
+          <button class="stage-metric-trigger mono" id="stageMetricTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="stageMetricMenu" data-tip="切换演进地形纵轴指标">
+            <span id="stageMetricValue">端到端耗时 · μs</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
+          </button>
+          <div id="stageMetricMenu" class="stage-metric-menu" role="listbox" aria-label="演进地形纵轴指标" aria-hidden="true"></div>
+        </div>
+
+        <!-- Round Budget Micro-Gauge anchored near the right end of the X-axis (v53) -->
+        <div class="stage-budget-wrap" id="stageBudgetWrap" hidden>
+          <button class="stage-budget-btn" id="stageBudgetBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="stageBudgetPopover" data-tip="点击调整实验轮次预算与并发上限">
+            <span class="stage-budget-label mono" id="stageBudgetLabel">预算 12/30 轮</span>
+            <span class="stage-budget-track" aria-hidden="true">
+              <span class="stage-budget-fill" id="stageBudgetFill"></span>
+              <i class="stage-budget-warn" id="stageBudgetWarn"></i>
+            </span>
+          </button>
+          <div class="stage-budget-popover" id="stageBudgetPopover" role="dialog" aria-label="实验预算与并发上限" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left Monospace Legend directly below the borderless left 约束 zone -->
+    <div class="legend mono" id="canvasLegend" aria-label="画布编码图例"></div>
 
     <!-- Scrollable Structured Views (目标与约束 · 多轮对照 · 验收门禁) -->
     <div class="structured-main" id="structuredMain" hidden>
@@ -105,9 +137,6 @@
       <section id="view-diff" class="view-section" hidden aria-label="多轮对照"></section>
       <section id="view-gate" class="view-section" hidden aria-label="验收门禁"></section>
     </div>
-
-    <!-- Bottom-Left Monospace Legend (Dynamic per active canvas scheme) -->
-    <div class="legend mono" id="canvasLegend" aria-label="画布编码图例"></div>
 
     <!-- Floating Multi-Select Comparison Action Pill -->
     <div class="compare-float-bar" id="compareSelectionBar" data-liquid-glass="control" hidden role="region" aria-label="多选实验对照操作">
@@ -118,6 +147,9 @@
 
     <!-- Persistent business conversation; only the history area expands. -->
     <section class="agent-dock" id="composerPopover" aria-label="Agent 对话">
+      <!-- v61 · ChatGPT/Codex-style Bottom Dock Approval Sheet & Re-open Pill -->
+      <div class="alert-dock-sheet" id="alertDockSheet" role="region" aria-label="阶段决策提示" hidden></div>
+      <button class="alert-reopen-pill" id="alertReopenPill" type="button" hidden></button>
       <button class="agent-dock-head" id="composerHeaderToggle" type="button" aria-expanded="false" aria-controls="composerHistory" data-tip="展开或收起对话记录，输入窗口保持常驻">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5h5l1.5 2h8.5v9h-15z"/></svg>
         <strong>decode_sparse_attn_csa <span>· 调优讨论</span></strong>
@@ -156,22 +188,14 @@
       </form>
     </section>
 
-    <!-- Presentation-only controls are independent from business commands. -->
-    <aside class="story-playback-panel" id="storyPlaybackPanel" data-liquid-glass="control" aria-label="故事回放控制">
-      <span class="story-playback-label">故事回放 <small class="mono">ACT</small></span>
-      <div class="story-playback-controls">
-        <button class="bar-icon-btn" id="stepPrevBtn" type="button" aria-label="上一故事阶段" data-tip="回放上一故事阶段"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5v9M12 3.8 6.2 8l5.8 4.2Z"/></svg></button>
-        <button class="bar-icon-btn" id="playbackBtn" type="button" aria-label="播放故事" data-tip="播放 Act 0–4 故事快照"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg></button>
-        <div class="seq-track" id="seqTrack" role="group" aria-label="故事阶段 Act 0–4"></div>
-        <button class="bar-icon-btn" id="stepNextBtn" type="button" aria-label="下一故事阶段" data-tip="回放下一故事阶段"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 3.5v9M4 3.8 9.8 8 4 12.2Z"/></svg></button>
-      </div>
+    <!-- Ultra-quiet bottom-right Act switcher (v53) -->
+    <aside class="act-switcher" id="actSwitcher" aria-label="故事阶段切换">
+      <button class="act-play-btn" id="playbackBtn" type="button" aria-label="播放故事回放" data-tip="播放 Act 1–5 故事快照">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg>
+      </button>
+      <span class="act-label">Act</span>
+      <div class="seq-track" id="seqTrack" role="group" aria-label="故事阶段 Act 1–5"></div>
     </aside>
-
-    <div class="canvas-utilities" id="canvasUtilities" data-liquid-glass="control" role="toolbar" aria-label="画布调查工具">
-      <button class="cap-tab" id="multiSelectToggleBtn" type="button" aria-pressed="false">多选对比</button>
-      <button class="cap-tab" id="openPerfLaneBtn" type="button">Perf Lane ↗</button>
-      <button class="cap-tab" id="openComputeExplorerBtn" type="button">Compute Explorer ↗</button>
-    </div>
 
     <!-- Floating Panel 1: Exception Audit & Decision Candidates (data-liquid-glass="panel") -->
     <aside class="floating-panel audit-panel" id="auditPanel" data-liquid-glass="panel" hidden aria-label="核查候选与决策卡片">
@@ -303,6 +327,16 @@
     </div>
   </div>
 
+  <!-- Modal: Focused Single-Transition Contract Change Card (v54) -->
+  <div class="modal-backdrop cc-backdrop" id="contractChangeBackdrop" hidden>
+    <section class="cc-card" id="contractChangeCard" role="dialog" aria-modal="true" aria-labelledby="ccCardTitle"></section>
+  </div>
+
+  <!-- Modal: Focused Single-Intervention Decision Card (v58) -->
+  <div class="modal-backdrop cc-backdrop" id="interventionBackdrop" hidden>
+    <section class="cc-card iv-card" id="interventionCard" role="dialog" aria-modal="true" aria-labelledby="ivCardTitle"></section>
+  </div>
+
   <!-- Modal: Source Anchor, Device Perf Lane & Compute Explorer Evidence Drill-Down -->
   <div class="modal-backdrop" id="auditDrawerBackdrop" hidden>
     <section class="modal-box audit-ledger" data-liquid-glass="panel" role="dialog" aria-modal="true" aria-labelledby="auditDrawerTitle">
@@ -389,7 +423,7 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script defer src="./liquid-glass-controls/liquid-glass.js"></script>
-  <script src="./data.js?v=50"></script>
-  <script src="./app.js?v=50"></script>
+  <script src="./data.js?v=64"></script>
+  <script src="./app.js?v=64"></script>
 </body>
 </html>

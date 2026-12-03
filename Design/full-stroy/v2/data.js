@@ -65,7 +65,7 @@
       '所有耗时比较使用同一硬件指纹 (910b2-cg24-a5c8e41d) 与同一 device_wall_us 计时口径（20 次热身后的设备端起止差）。',
       '样本线段 [min, max] 表示已观测样本极值包络，用于识别重叠停滞（如 #6/#8/#9），不代表统计置信区间。',
       '契约版本从 v1 演进至 v3 [+64 尾块] 后，仅测主 Shape 的实验（如 #10）保留原始实测值并标注泛化违例，不篡改历史读数。',
-      '编译期被静态拦截的实验（#5 Vec 234KB > 192KB）标为 derived，不伪造设备端耗时。',
+      '编译期被静态拦截的实验（#5 静态需求 Vec 234KB > 案例预算 192KB，物理容量未核实）标为 derived，不伪造设备端耗时。',
     ],
   });
 
@@ -537,7 +537,22 @@
       parentId: '#3',
       edgeKind: 'confirmed',
       actIntro: 1,
-      title: 'stage=3 激进预取（编译期 Vec UB 容量越界）',
+      title: 'stage=3 激进预取（编译期静态 Vec/UB 需求超案例预算）',
+      scenarioConstraint: {
+        targetChip: 'Ascend 910B2（案例声明）',
+        model: '每核 Vec/UB 存储空间 · 中性容量模型（不含拓扑推断）',
+        vecBudgetKB: 192,
+        vecBudgetSource: '案例配置 / 场景记录（非芯片物理上限，未核验）',
+        vecNeededKB: 234,
+        overByKB: 42,
+        overByPctOfBudget: 21.9,
+        workspaceNeededKB: 180,
+        workspaceBudgetV1KB: 128,
+        workspaceBudgetV3KB: 64,
+        physicalCapacityVerified: false,
+        runtimeRetainedKB: null,
+        tileNote: '案例说明：三级流水同时驻留 3 份 FP32 得分 Tile；未提供每份字节数，不折算。',
+      },
       p0Latency: null,
       latencyRangeUs: null,
       p0MidLatency: null,
@@ -548,7 +563,7 @@
       vecKB: 234,
       matKB: 320,
       workspaceKB: 180,
-      onChipBind: 'Vec 234KB / 192KB (+42KB 越界) · 未上板',
+      onChipBind: 'Vec 静态需求 234KB / 案例预算 192KB（+42KB / +21.9%）· 未上板未计时',
       precisionMarginPct: null,
       maxRelErr: '未执行',
       compileSec: 9.2,
@@ -560,19 +575,19 @@
         revision: CASE_CONTRACT.revision,
       },
       comparability: {
-        contractVersion: '硬件门禁静态拦截',
-        shapeScope: '编译期静态缓冲分析 (Pass: CheckUBCapacity)',
+        contractVersion: '编译期静态容量拦截（案例预算）',
+        shapeScope: '编译期静态缓冲分析 (Pass: CheckUBCapacity) · 未上板未计时',
         comparableToBaseline: false,
-        note: 'PyPTO 编译器静态推导 Vec 峰值驻留 234KB > 910B2 单核 192KB 上限，未生成设备耗时',
+        note: 'PyPTO 编译期静态推导 Vec 峰值驻留 234KB > 案例预算 192KB（+42KB / +21.9%）；物理容量未核实，Runtime 保留量未采集，未生成设备耗时',
       },
       counters: null,
       buildOk: false,
       testsOk: false,
-      failReason: '编译期静态推导 Vec (UB) 234KB > 192KB 上限 (+42KB 越界，退回 #3)',
-      failShort: 'Vec 234KB 越界',
+      failReason: '编译期静态需求 Vec (UB) 234KB > 案例预算 192KB（+42KB / +21.9%，退回 #3；物理容量未核实）',
+      failShort: 'Vec 静态超预算',
       rollbackTo: '#3',
       topologyOk: true,
-      summary: '三级流水同时驻留 3 份 FP32 得分 Tile 导致 Vec 静态需求达 234KB（超出 192KB 硬件上限 42KB）。',
+      summary: '三级流水同时驻留 3 份 FP32 得分 Tile，超出 Ascend 910B2 单核片上 UB 预算。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -1137,7 +1152,7 @@
     if (!run.buildOk) {
       return {
         overall: 'fail',
-        badge: '硬件越界',
+        badge: '静态容量越界',
         dims: {
           hardware: 'fail',
           correctness: 'pending',
@@ -1146,7 +1161,7 @@
           performance: 'pending',
           engineering: 'pass',
         },
-        risks: [run.failReason || `Vec (UB) ${run.vecKB}KB 超出 ${vecLimit}KB 硬件上限`],
+        risks: [run.failReason || `Vec (UB) 静态需求 ${run.vecKB}KB 超出案例预算 ${vecLimit}KB（物理容量未核实）`],
         speedup: null,
         invalidUnderCurrent: false,
       };
@@ -1186,7 +1201,7 @@
     const risks = [];
 
     if (!vecPass) {
-      risks.push(`片上 Vec ${run.vecKB}KB > ${vecLimit}KB`);
+      risks.push(`静态 Vec 需求 ${run.vecKB}KB > 案例预算 ${vecLimit}KB`);
     }
 
     if (run.precisionMarginPct < 0) {
@@ -1348,6 +1363,7 @@
         smallShape1x128DeltaPct: run.p1RegressionPct,
         tailPlus64DeltaPct: run.tailRegressionPct ?? run.p1RegressionPct,
         vecFootprintKB: run.vecKB,
+        vecLimitKind: 'scenario-budget (physical capacity unverified)',
         vecLimitKB: CASE_CONTRACT.vecLimitKB,
         matFootprintKB: run.matKB,
         workspaceKB: run.workspaceKB,
@@ -1387,7 +1403,7 @@
       `- **问题**：${payload.handoff.question || '请核对该实验的分块/分核改动、样本波动包络与 6 项契约门禁证据。'}`,
       `- **来源锚点**：\`${payload.evidence.sourceRef.file}:${payload.evidence.sourceRef.lines}\` @ \`${payload.evidence.sourceRef.revision}\``,
       `- **证据等级**：\`${payload.measurements.evidenceGrade}\` (${payload.measurements.evidenceGradeDesc})`,
-      `- **关键读数**：\`device_wall_us\` = ${payload.measurements.deviceWallMeanUs != null ? `${payload.measurements.deviceWallMeanUs.toFixed(1)} μs` : '未上板'} (包络 ${payload.measurements.deviceWallRangeUs ? `[${payload.measurements.deviceWallRangeUs[0]}, ${payload.measurements.deviceWallRangeUs[1]}] μs` : '无'}) · Vec ${payload.measurements.vecFootprintKB}KB / ${payload.measurements.vecLimitKB}KB · 门禁 ${payload.gates.summary} (${payload.gates.verdict})`,
+      `- **关键读数**：\`device_wall_us\` = ${payload.measurements.deviceWallMeanUs != null ? `${payload.measurements.deviceWallMeanUs.toFixed(1)} μs` : '未上板'} (包络 ${payload.measurements.deviceWallRangeUs ? `[${payload.measurements.deviceWallRangeUs[0]}, ${payload.measurements.deviceWallRangeUs[1]}] μs` : '无'}) · Vec ${payload.measurements.vecFootprintKB}KB / 案例预算 ${payload.measurements.vecLimitKB}KB（物理容量未核实）· 门禁 ${payload.gates.summary} (${payload.gates.verdict})`,
       `- **可比性前提**：${payload.evidence.comparability.note}`,
       '',
       '```json',

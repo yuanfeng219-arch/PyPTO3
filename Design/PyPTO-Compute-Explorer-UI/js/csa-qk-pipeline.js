@@ -124,22 +124,25 @@
     }
     function mapScale(){return scenario?scenario.blockCount+' Lanes × '+Math.max(...scenario.blocks.map(block=>block.entries.length))+' Iterations':'';}
     function mapToolbar(){if(!scenario)return '';
+      const visual=!!global.document?.body?.classList?.contains('csa-visual');
       const rankOptions=[0,1].map(r=>'<option value="'+r+'"'+(context.rank===r?' selected':'')+'>'+r+'</option>').join('');
+      const causalLabel=visual?'AIC/AIV 泳道 →':'AIC / AIV 因果泳道 →';
       if(overviewMode==='runtime'&&global.PtoCsaQkRuntimeTrace){
-        return '<label>Rank <select data-qp-rank>'+rankOptions+'</select></label><button type="button" class="btn btn-sm" data-qp-open-causal>AIC / AIV 因果泳道 →</button>';
+        return '<label>Rank <select data-qp-rank>'+rankOptions+'</select></label><button type="button" class="btn btn-sm" data-qp-open-causal>'+causalLabel+'</button><div class="csa-qp-diag-slot" data-qp-diag-slot></div>';
       }
       const active=focus?.scenarioId===scenarioId()&&focus?.rank===context.rank?focus:null;
       const request=active?.kind==='request'?active.requestIndex:null,query=active?.kind==='query'?active.tokenIndex:null,requestValue=request??(query!=null?Math.floor(query/8):'');
       const requestOptions=Array.from({length:Math.ceil(scenario.items.length/40)},(_,i)=>'<option value="'+i+'"'+(requestValue===i?' selected':'')+'>Request '+i+'</option>').join('');
       const queryOptions=Array.from({length:scenario.items.length/5},(_,i)=>'<option value="'+i+'"'+(query===i?' selected':'')+'>Q'+i+'</option>').join('');
-      return '<label>Rank <select data-qp-rank>'+rankOptions+'</select></label><label>Request <select data-qp-map-request><option value="">全部</option>'+requestOptions+'</select></label><label>Query <select data-qp-map-query><option value="">全部</option>'+queryOptions+'</select></label><label class="csa-qp-map-mode'+(mapMode==='rows'?' is-on':'')+'"><input type="checkbox" data-qp-map-rows'+(mapMode==='rows'?' checked':'')+'><span>Valid KV Rows</span></label><button type="button" class="btn btn-sm" data-qp-open-causal>AIC / AIV 因果泳道 →</button>';
+      return '<label>Rank <select data-qp-rank>'+rankOptions+'</select></label><label>Request <select data-qp-map-request><option value="">全部</option>'+requestOptions+'</select></label><label>Query <select data-qp-map-query><option value="">全部</option>'+queryOptions+'</select></label><label class="csa-qp-map-mode'+(mapMode==='rows'?' is-on':'')+'"><input type="checkbox" data-qp-map-rows'+(mapMode==='rows'?' checked':'')+'><span>Valid KV Rows</span></label><button type="button" class="btn btn-sm" data-qp-open-causal>'+causalLabel+'</button>';
     }
     function contextBar(){const itemMode=level==='item'&&currentItem();
       const isRt=overviewMode==='runtime'&&!!global.PtoCsaQkRuntimeTrace;
       const title='<b class="csa-qp-context-title">'+(isRt?'qk_plan → qk_pv → Merge':'qk_pv')+'</b>';
       const modeSwitch=global.PtoCsaQkRuntimeTrace?'<div class="segmented-control segmented-control-muted csa-qp-mode-switch" role="group" aria-label="qk_pv 宏观视角"><button type="button" class="btn btn-sm'+(isRt?' is-selected':'')+'" data-qp-overview="runtime" aria-pressed="'+isRt+'">Runtime Trace</button><button type="button" class="btn btn-sm'+(!isRt?' is-selected':'')+'" data-qp-overview="lane" aria-pressed="'+(!isRt)+'">Lane Map</button></div>':'';
+      const rtSlot=isRt?'<div class="csa-qp-rt-slot" data-qp-rt-slot></div>':'';
       const meta=isRt?'':'<span class="csa-qp-context-meta">'+mapScale()+'</span>';
-      return itemMode?'':'<div class="csa-qp-context">'+title+modeSwitch+meta+'<div class="csa-qp-context-tools"><span class="csa-qp-context-sep" aria-hidden="true">|</span>'+mapToolbar()+'</div></div>';}
+      return itemMode?'':'<div class="csa-qp-context">'+title+modeSwitch+rtSlot+meta+'<div class="csa-qp-context-tools"><span class="csa-qp-context-sep" aria-hidden="true">|</span>'+mapToolbar()+'</div></div>';}
     function laneView(){
       const columns=Math.max(...scenario.blocks.map(block=>block.entries.length)),cell=19,gap=3,row=25,left=73,top=43,summaryX=left+columns*(cell+gap)+9,width=summaryX+150,height=top+scenario.blockCount*row+27;
       const active=focus?.scenarioId===scenarioId()&&focus?.rank===context.rank?focus:null;
@@ -244,6 +247,8 @@
         const rtHost=host.querySelector('.csa-qp-runtime-host');
         if(rtHost&&global.PtoCsaQkRuntimeTrace){
           const rtCtrl=global.PtoCsaQkRuntimeTrace.mount(rtHost,{
+            row2Slot:host.querySelector('[data-qp-rt-slot]'),
+            diagSlot:host.querySelector('[data-qp-diag-slot]'),
             onSource:options.onSource,
             onSelectGroup:g=>{
               selectedGroup=g;

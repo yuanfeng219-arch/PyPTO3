@@ -2,6 +2,9 @@
    PyPTO Autonomous Operator Workbench (v2.2 Canvas-First)
    Dark Default · Plain-Spoken Copy · Unified Contract & Budget Page ·
    Visual-Only Stall Expression · Canvas Marquee & Multi-Select Compare
+   v64 · Simplified #5 (OOM) Inspector into crisp 1:1 Ascend 910B2 Vector UB
+   hardware diagram (Tile -> UB binding + overflow) + essential 3-line readout;
+   all v63 collapsed 约束 rail & v62 evidence-card work preserved.
    ========================================================================== */
 
 (function () {
@@ -18,7 +21,12 @@
   const state = {
     theme: 'dark',
     act: 4,
-    activeView: 'canvas', // 'contract' | 'canvas' | 'diff' | 'gate'
+    activeView: 'canvas', // 'canvas' | 'diff' | 'gate' (contract lives in the borderless left rail)
+    contractDrawerOpen: false,
+    drawerFocusGroup: null,
+    cdNlOpen: false,
+    cdCubeOpen: false,
+    budgetPopoverOpen: false,
     globalPaused: false,
     isPlaying: false,
     playbackTimer: null,
@@ -28,6 +36,8 @@
     contractDraft: cloneContract({ ...D.INITIAL_CONTRACT_V1, ...D.CONTRACT_V2_PATCH }),
     contractEpochX: 7.45,
     contractHistory: [],
+    contractTransitions: [],
+    activeContractTransition: null,
     nlPromptText: D.DEFAULT_NL_PROMPT,
     nlEditing: false,
 
@@ -71,18 +81,240 @@
     threadMessages: [],
 
     nextSeq: 12,
+
+    // v59/v60 · 共享专家决策状态机：Act3 停滞反证 / Act4 门禁与路线分岔。
+    // viewed 只表示“已查看原因”，choice 才表示“已拍板”；查看不会自动批准。
+    story: {
+      refute: { viewed: false, choice: null }, // null | 'keep-incore' | 'prune-dispatch'
+      gate: { viewed: false, choice: null },   // null | 'ship-v1' | 'tighten-v3'
+      fork: { viewed: false, choice: null },   // null | 'rollback-base' | 'fork-fastpath'
+    },
+    alertDockDismissed: false,
+    alertEvidenceOpen: false,
+    alertHoldMode: false,
+    alertDockFeedback: '',
+    alertDockDraft: '',
   };
+
+  const IV_TO_STORY = { 'ha-refute': 'refute', 'ha-gate': 'gate', 'ha-fork': 'fork' };
+  const STORY_TITLES = { refute: '停滞反证', gate: '边界告警复核', fork: '路线分岔' };
+  const CHOICE_LABELS = {
+    'keep-incore': '保留 InCore 路线（未执行新实验 / 暂无新结果）',
+    'prune-dispatch': '剪枝停滞 InCore，转向 24 核 SPMD 错峰编排',
+    'ship-v1': '按 v1 放行 #10（保留既有边界风险）',
+    'tighten-v3': '收紧泛化 ≤ +2.0% 为 v3 硬门禁（回溯重判 #7/#10）',
+    'rollback-base': '回退 #3/#9 保守重搜（无新实验结果）',
+    'fork-fastpath': '保留 #10 收益，Fork t_dim≤4 直通 + Ring 复用',
+  };
+
+  function freshStoryState(actNum) {
+    if (actNum >= 4) {
+      return {
+        refute: { viewed: true, choice: 'prune-dispatch' },
+        gate: { viewed: true, choice: 'tighten-v3' },
+        fork: { viewed: true, choice: 'fork-fastpath' },
+      };
+    }
+    if (actNum === 3) {
+      return {
+        refute: { viewed: true, choice: 'prune-dispatch' },
+        gate: { viewed: true, choice: null },
+        fork: { viewed: true, choice: null },
+      };
+    }
+    if (actNum === 2) {
+      return {
+        refute: { viewed: true, choice: null },
+        gate: { viewed: false, choice: null },
+        fork: { viewed: false, choice: null },
+      };
+    }
+    return {
+      refute: { viewed: false, choice: null },
+      gate: { viewed: false, choice: null },
+      fork: { viewed: false, choice: null },
+    };
+  }
+
+  function getPendingDecisionCount() {
+    if (state.act <= 1) return 0;
+    if (state.act === 2) return state.story.refute.choice ? 0 : 1;
+    if (state.act === 3) {
+      if (!state.story.gate.choice) return 1;
+      return state.story.gate.choice === 'tighten-v3' && !state.story.fork.choice ? 1 : 0;
+    }
+    return 0;
+  }
 
   let landscapeReplayNeeded = true;
   let landscapeMorphPending = false;
   let lastLandscapeSnapshot = null;
   let landscapeEngine = null;
 
+  // ---------- v59 Shared Story State Helpers ----------
+  function applyV1Contract() {
+    state.contract = cloneContract(D.INITIAL_CONTRACT_V1);
+    state.contractDraft = cloneContract(D.INITIAL_CONTRACT_V1);
+    state.contractEpochX = null;
+    state.contractHistory = [
+      { version: 'v1', ts: '14:02:08', summary: '立项约束：Ascend 910B2 (24 CG)，主目标 ≥2.0×，小 Shape [1,128] 取默认 ≤10%。' },
+    ];
+    state.contractTransitions = [];
+    state.activeContractTransition = null;
+  }
+
+  function applyV3Contract() {
+    const merged = { ...D.INITIAL_CONTRACT_V1, ...D.CONTRACT_V2_PATCH };
+    state.contract = cloneContract(merged);
+    state.contractDraft = cloneContract(merged);
+    state.contractEpochX = 7.45;
+    state.contractHistory = [
+      { version: 'v1', ts: '14:02:08', summary: '立项约束：Ascend 910B2 (24 CG)，主目标 ≥2.0×，小 Shape [1,128] 取默认 ≤10%。' },
+      { version: 'v3', ts: '14:19:42', summary: '收紧约束：[1,128] 退化 ≤2.0%、精度裕度 ≥20%、Workspace ≤64KB；#10 / #7 标记为 v3 失效。' },
+    ];
+    state.contractTransitions = [
+      {
+        id: 'tr-v1-v3',
+        fromVersion: 'v1',
+        toVersion: 'v3',
+        contextLabel: '#10 后生效',
+        isCanonicalV1V3: true,
+        before: cloneContract(D.INITIAL_CONTRACT_V1),
+        after: cloneContract(merged),
+      },
+    ];
+    state.activeContractTransition = null;
+  }
+
+  function syncStoryAnchors() {
+    const hasFork = state.act >= 4 || (state.act === 3 && state.story.gate.choice === 'tighten-v3');
+    const at = state.humanAnchors.findIndex((a) => a.id === 'ha-fork');
+    if (hasFork && at === -1) {
+      state.humanAnchors.push({
+        id: 'ha-fork', x: 7.98, laneId: 'lane-fork', nearRunId: '#11', shortLabel: 'Fork 快路径',
+        detail: '保留 #10 错峰分核，为 t_dim<=4 派生直通快路径并压缩 Workspace 至 32KB。', ts: '14:20:05',
+      });
+    } else if (!hasFork && at !== -1) {
+      state.humanAnchors.splice(at, 1);
+    }
+  }
+
+  function syncStoryLanes() {
+    const dispatchActive = state.act >= 3 || (state.act === 2 && state.story.refute.choice === 'prune-dispatch');
+    const di = state.lanes.findIndex((l) => l.id === 'lane-dispatch');
+    if (!dispatchActive && di !== -1) state.lanes.splice(di, 1);
+    if (dispatchActive && di === -1) {
+      const base = D.BASE_LANES.find((l) => l.id === 'lane-dispatch');
+      if (base) state.lanes.push({ ...base, status: 'running' });
+    }
+    if (state.act === 2) {
+      const incore = state.lanes.find((l) => l.id === 'lane-incore');
+      if (incore) incore.status = state.story.refute.choice === 'prune-dispatch' ? 'pruned' : 'plateau';
+    }
+    const forkActive = state.act >= 4 || (state.act === 3 && state.story.fork.choice === 'fork-fastpath');
+    const fi = state.lanes.findIndex((l) => l.id === 'lane-fork');
+    if (!forkActive && fi !== -1) state.lanes.splice(fi, 1);
+    if (forkActive && fi === -1) {
+      const base = D.BASE_LANES.find((l) => l.id === 'lane-fork');
+      if (base) state.lanes.push({ ...base, status: state.act >= 4 ? 'converged' : 'running' });
+    }
+  }
+
+  function applyGateDecision(choice) {
+    if (choice === 'tighten-v3') applyV3Contract();
+    else applyV1Contract();
+    state.gateCandidateId = '#10';
+    syncStoryAnchors();
+    syncStoryLanes();
+  }
+
+  function markStoryViewed(key) {
+    const s = state.story[key];
+    if (s) s.viewed = true;
+  }
+
+  function choiceLabel(key, choice) {
+    return CHOICE_LABELS[choice] || choice;
+  }
+
+  function setStoryChoice(key, choice) {
+    const s = state.story[key];
+    if (!s) return;
+    if (state.act >= 4) {
+      showToast('Act5 为历史终态，请返回 Act4 重演后再改决策');
+      return;
+    }
+    s.viewed = true;
+    s.choice = choice;
+    if (key === 'gate') {
+      applyGateDecision(choice);
+      // 按 v1 放行会撤销 v3 门禁，下游 Fork 决策必须一并清空，不能残留“已 Fork”。
+      if (choice !== 'tighten-v3') {
+        state.story.fork.choice = null;
+        state.story.fork.viewed = false;
+      }
+    }
+    syncStoryAnchors();
+    syncStoryLanes();
+    state.auditEvents.push({
+      ts: nowTs(), kind: 'human',
+      title: `专家拍板 · ${STORY_TITLES[key]}`,
+      detail: choiceLabel(key, choice),
+    });
+    renderAll();
+    if ($('auditPanel') && !$('auditPanel').hidden) renderDecisionCards();
+    const bd = $('interventionBackdrop');
+    if (bd && !bd.hidden && state.activeInterventionId) renderInterventionCard(state.activeInterventionId);
+    showToast(`已选：${choiceLabel(key, choice)}`);
+  }
+
+  function resetStoryChoice(key) {
+    const s = state.story[key];
+    if (!s || state.act >= 4) return;
+    s.choice = null;
+    if (key === 'gate') {
+      applyV1Contract();
+      state.story.fork.choice = null;
+      state.story.fork.viewed = false;
+    }
+    syncStoryAnchors();
+    syncStoryLanes();
+    renderAll();
+    if ($('auditPanel') && !$('auditPanel').hidden) renderDecisionCards();
+    const bd = $('interventionBackdrop');
+    if (bd && !bd.hidden && state.activeInterventionId) renderInterventionCard(state.activeInterventionId);
+  }
+
+  function goToStoryAct(actNum) {
+    stopPlayback();
+    loadActSnapshot(actNum, { keepView: true });
+    renderAll();
+    showToast(actNum === 3 ? '已进入 Act 4 · #10 边界告警与 Fork 决策' : actNum === 4 ? '已进入 Act 5 · #11 达成 214.0 μs（6/6 门禁通过）' : '已切换到故事阶段');
+  }
+
   // ---------- Scenario Snapshots (Act 0 ~ Act 4) ----------
   function loadActSnapshot(actNum, options = {}) {
     landscapeReplayNeeded = true;
     lastLandscapeSnapshot = null;
     state.act = actNum;
+    state.story = freshStoryState(actNum);
+    state.alertDockDismissed = false;
+    state.alertEvidenceOpen = (actNum === 2 || actNum === 3);
+    state.alertHoldMode = false;
+    state.alertDockFeedback = '';
+    state.alertDockDraft = '';
+    // 切换 Act / 重演时关闭旧决策与约束弹层、抽屉、证据卡与悬浮 tooltip，避免跨阶段串台。
+    if ($('interventionBackdrop')) $('interventionBackdrop').hidden = true;
+    if ($('contractChangeBackdrop')) $('contractChangeBackdrop').hidden = true;
+    if ($('stageEvidenceCard')) $('stageEvidenceCard').hidden = true;
+    if ($('stageAlertStrip')) $('stageAlertStrip').hidden = true;
+    if ($('alertDockSheet')) $('alertDockSheet').hidden = true;
+    if ($('alertReopenPill')) $('alertReopenPill').hidden = true;
+    if ($('auditPanel')) $('auditPanel').hidden = true;
+    if ($('auditToggle')) $('auditToggle').setAttribute('aria-expanded', 'false');
+    if ($('demoHoverTip')) $('demoHoverTip').hidden = true;
+    state.activeInterventionId = null;
+    state.activeContractTransition = null;
     state.activeExceptionId = null;
     state.landscapeAxisFilter = null;
     state.bullseyeGateFilter = null;
@@ -91,23 +323,9 @@
     state.selectedCompareIds = [];
     if (!options.keepInspector) state.inspectorOpen = false;
 
-    if (actNum <= 3) {
-      state.contract = cloneContract(D.INITIAL_CONTRACT_V1);
-      state.contractDraft = cloneContract(D.INITIAL_CONTRACT_V1);
-      state.contractEpochX = null;
-      state.contractHistory = [
-        { version: 'v1', ts: '14:02:08', summary: '立项约束：Ascend 910B2 (24 CG)，主目标 ≥2.0×，小 Shape [1,128] 取默认 ≤10%。' },
-      ];
-    } else {
-      const merged = { ...D.INITIAL_CONTRACT_V1, ...D.CONTRACT_V2_PATCH };
-      state.contract = cloneContract(merged);
-      state.contractDraft = cloneContract(merged);
-      state.contractEpochX = 7.45;
-      state.contractHistory = [
-        { version: 'v1', ts: '14:02:08', summary: '立项约束：Ascend 910B2 (24 CG)，主目标 ≥2.0×，小 Shape [1,128] 取默认 ≤10%。' },
-        { version: 'v3', ts: '14:19:42', summary: '收紧约束：[1,128] 退化 ≤2.0%、精度裕度 ≥20%、Workspace ≤64KB；#10 标记为 v3 失效。' },
-      ];
-    }
+    // v59: Act4（data-act=3）默认保持 v1，v3 只在专家收紧门禁后生效；Act5 为历史终态。
+    if (actNum >= 4) applyV3Contract();
+    else applyV1Contract();
 
     state.lanes = D.BASE_LANES
       .map((l) => ({ ...l, status: l.statusByAct[actNum] || 'hidden' }))
@@ -116,6 +334,11 @@
     state.runs = D.BASE_RUNS
       .filter((r) => r.actIntro <= actNum || r.runningInAct === actNum)
       .map((r) => ({ ...r, isRunning: r.runningInAct === actNum && r.actIntro > actNum }));
+    // #11 是 Act5 的历史结果；Act4 未拍板 Fork 前不得出现，也不得伪装成新测。
+    if (actNum === 3) state.runs = state.runs.filter((r) => r.id !== '#11');
+    // Act3（data-act=2）未拍板剪枝前不得出现 #10 运行中候选；拍板后也只是“进入 Act4”加载历史。
+    if (actNum === 2) state.runs = state.runs.filter((r) => r.id !== '#10');
+    syncStoryLanes();
 
     state.humanAnchors = [];
     if (actNum >= 2) {
@@ -129,20 +352,10 @@
         ts: '14:14:20',
       });
     }
-    if (actNum >= 3) {
-      state.humanAnchors.push({
-        id: 'ha-fork',
-        x: 7.98,
-        laneId: 'lane-fork',
-        nearRunId: '#11',
-        shortLabel: 'Fork 快路径',
-        detail: '保留 #10 错峰分核，为 t_dim<=4 派生直通快路径并压缩 Workspace 至 32KB。',
-        ts: '14:20:05',
-      });
-    }
+    syncStoryAnchors();
 
     state.reflexionRules = [
-      { id: 'rx-1', source: '失败回退 (#5)', rule: '三级预取导致 Vec (UB) 越界 +42KB，禁止同时驻留三份 FP32 得分 Tile。' },
+      { id: 'rx-1', source: '失败回退 (#5)', rule: '三级预取静态需求超案例 Vec 预算 +42KB（192KB 为案例预算，物理容量未核实），禁止同时驻留三份 FP32 得分 Tile。' },
       { id: 'rx-2', source: '失败回退 (#4)', rule: 'Acc 累加与 inverse-RoPE 禁止提前转 BF16，必须保持 FP32 后 rint 舍入。' },
     ];
     if (actNum >= 2) {
@@ -171,9 +384,9 @@
       );
     }
     if (actNum >= 2) {
-      state.auditEvents.push(
-        { ts: '14:14:20', kind: 'human', title: '◆ 手动反证：剪枝 InCore 并转编排派发', detail: 'Perf Lane 框选 12慢/12快双峰，Boost 2× 启动编排与分核派发。' }
-      );
+      state.auditEvents.push(state.story.refute.choice === 'prune-dispatch'
+        ? { ts: '14:14:20', kind: 'human', title: '◆ 已拍板：剪枝 InCore 并转编排派发', detail: 'Perf Lane 12慢/12快双峰反证，Agent 历史故事转场至 #10。' }
+        : { ts: '14:14:20', kind: 'system', title: '停滞告警待核查', detail: '#6/#8/#9 包络重叠、#9 极差 2.46×；尚未拍板，未执行新实验。' });
     }
     if (actNum >= 3) {
       state.auditEvents.push(
@@ -195,13 +408,13 @@
       state.threadMessages.push({ role: 'agent', ts: '14:02', text: '#0 基线 482.0μs（核组极差 2.50×）。可在「目标与约束」确认推断项后启动 3 路并行探索。' });
     } else if (actNum === 1 || actNum === 2) {
       state.threadMessages.push(
-        { role: 'agent', ts: '14:11', text: 'InCore 路径连续 3 轮耗时 395→396→393μs 几乎无变化，24 核组极差仍 2.46×。' },
-        { role: 'agent', ts: '14:12', text: '建议在 Perf Lane 核查双峰分布，或直接输入「剪枝」释放槽位转向编排与派发。' }
+        { role: 'agent', ts: '14:11', text: '#6 / #8 / #9 耗时 394.6 / 396.2 / 393.1 μs，#9 核间极差 2.46×。停滞告警待核查。' },
+        { role: 'agent', ts: '14:12', text: '请先在「核查候选」查看反证原因；1.08× 是 #10 后续历史结果，批准前不作为新测结果。' }
       );
     } else if (actNum === 3) {
       state.threadMessages.push(
-        { role: 'agent', ts: '14:18', text: '编排分核 #10 将 [32,4096] 降至 206.1μs (-57.2%)，但 [1,128] 退化 +5.5%、精度裕度 17%，已挂起。' },
-        { role: 'agent', ts: '14:18', text: '可前往「目标与约束」收紧小 Shape 约束，或输入「Fork」从 #10 派生快路径修复。' }
+        { role: 'agent', ts: '14:18', text: 'v1 有效：#10 主 Shape 206.1 μs 已达 ≤220 μs。边界告警待核查。' },
+        { role: 'agent', ts: '14:18', text: 'Agent 复核已采集边界数据：[1,128] +5.5%、+64 尾块 +4.8%（非新跑 Canary）。查看原因仅核查，不会自动升级 v3。' }
       );
     } else {
       state.threadMessages.push(
@@ -267,16 +480,34 @@
     return D.evaluateRun(ref, state.contract).dims;
   }
 
+  // Draft targets drive the canvas live whenever edited in the left 约束 zone or X-axis budget popover.
+  function activeTargetUs() {
+    return (state.contractDrawerOpen || state.budgetPopoverOpen ? state.contractDraft : state.contract).p0TargetLatencyUs;
+  }
+  function activeRegressionPct() {
+    return (state.contractDrawerOpen || state.budgetPopoverOpen ? state.contractDraft : state.contract).p1MaxRegressionPct;
+  }
+  function isContractDirty() {
+    return JSON.stringify(state.contractDraft) !== JSON.stringify(state.contract);
+  }
+  function drawerOuterWidth() {
+    const raw = Math.max(304, Math.min(344, innerWidth * 0.215));
+    return Math.round(raw / 2) * 2;
+  }
   function navigateToContract(focusGroup) {
-    // Structurally dismiss node popover so zero overlap is possible
+    // Structurally dismiss node popover so zero overlap is possible.
     state.inspectorOpen = false;
-    state.activeView = 'contract';
-    state.contractDraft = cloneContract(state.contract);
-    renderAll();
-    if (focusGroup) {
-      const card = document.querySelector(`[data-constraint-group="${focusGroup}"]`);
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (focusGroup === 'budget') {
+      state.activeView = 'canvas';
+      renderAll();
+      openBudgetPopover();
+      return;
     }
+    const wasOpen = state.contractDrawerOpen;
+    state.activeView = 'canvas';
+    state.contractDrawerOpen = true;
+    if (!wasOpen) state.contractDraft = cloneContract(state.contract);
+    renderAll();
   }
 
   function showToast(msg) {
@@ -304,15 +535,40 @@
     'bullseye-sectors': { scheme: 'bullseye', bullseyeLayout: 'sectors' },
     swimlane: { scheme: 'swimlane' },
   };
+  const SCHEME_TAB_LABELS = {
+    landscape: '演进地形',
+    'bullseye-spiral': '时钟螺旋',
+    'bullseye-sectors': '动态扇区',
+    swimlane: '分支泳道',
+  };
   function activeSchemeTab() {
     if (state.canvasScheme === 'bullseye') return state.bullseyeLayout === 'sectors' ? 'bullseye-sectors' : 'bullseye-spiral';
     return state.canvasScheme;
   }
+  function closeSchemePickerMenu() {
+    const menu = $('schemePickerMenu'), trigger = $('schemePickerTrigger');
+    if (!menu || !trigger) return;
+    menu.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+  }
 
   // ---------- Render: Single Top Rail & Shell ----------
   function renderShell() {
+    if(state.activeView==='contract'){state.activeView='canvas';state.contractDrawerOpen=true;}
     document.documentElement.dataset.theme = state.theme;
     const canvas = state.activeView === 'canvas';
+    $('canvasWorkbench').hidden = !canvas;
+    document.body.classList.toggle('cd-drawer-open',canvas&&state.contractDrawerOpen);
+    document.body.classList.toggle('cd-collapsed',!(canvas&&state.contractDrawerOpen));
+    const expandVer=$('cdExpandVer');if(expandVer)expandVer.textContent=state.contract.version;
+    const drawerWidth = drawerOuterWidth();
+    document.body.style.setProperty('--cd-drawer-w',canvas&&state.contractDrawerOpen?drawerWidth+'px':'0px');
+    $('contractDrawer').setAttribute('aria-hidden',String(!(canvas&&state.contractDrawerOpen)));
+    $('contractDrawer').classList.toggle('is-open',canvas&&state.contractDrawerOpen);
+    if ($('contractExpandBtn')) {
+      $('contractExpandBtn').hidden = !(canvas && !state.contractDrawerOpen);
+      $('contractExpandBtn').setAttribute('aria-expanded', String(canvas && state.contractDrawerOpen));
+    }
     $('canvasMain').hidden = !canvas;
     $('bullseyeGateBar').hidden = !canvas || state.canvasScheme !== 'bullseye';
     $('structuredMain').hidden = canvas;
@@ -324,34 +580,60 @@
       b.setAttribute('aria-current',b.dataset.view === state.activeView ? 'page' : 'false');
     });
     const activeScheme = activeSchemeTab();
-    document.querySelectorAll('[data-canvas-scheme]').forEach(b => {
-      b.hidden = !canvas;
-      const isActive = b.dataset.canvasScheme === activeScheme;
-      b.classList.toggle('is-active', isActive);
-      b.setAttribute('aria-pressed', String(isActive));
-    });
-    ['canvasSchemeSwitcher','canvasCtxSep','canvasCtxDropdown','canvasLegend','canvasUtilities'].forEach(id => $(id).hidden = !canvas);
+    if ($('schemePicker')) {
+      $('schemePicker').hidden = !canvas;
+      $('schemePickerValue').textContent = SCHEME_TAB_LABELS[activeScheme] || '演进地形';
+      $('schemePickerMenu').querySelectorAll('[data-canvas-scheme]').forEach(b => {
+        const isActive = b.dataset.canvasScheme === activeScheme;
+        b.setAttribute('aria-selected', String(isActive));
+      });
+      if (!canvas) closeSchemePickerMenu();
+    }
+    $('canvasLegend').hidden = !canvas;
+    if (!canvas) {
+      if ($('stageEvidenceCard')) $('stageEvidenceCard').hidden = true;
+      if ($('stageAlertStrip')) $('stageAlertStrip').hidden = true;
+      if ($('alertDockSheet')) $('alertDockSheet').hidden = true;
+      if ($('alertReopenPill')) $('alertReopenPill').hidden = true;
+    }
+    if ($('actSwitcher')) $('actSwitcher').hidden = !canvas;
+    if ($('stageBudgetWrap')) $('stageBudgetWrap').hidden = !canvas;
+    if (!canvas) closeBudgetPopover();
     $('themeToggleBtn').setAttribute('aria-label',state.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题');
     const best = getIncumbentBestRun();
+    // v59: Act4 的读数聚焦当前 #10（主场景 206.1 μs），不回退到停滞阶段的最优值。
+    const act4Run = state.act === 3 ? state.runs.find((r) => r.id === '#10') : null;
+    const focalRun = act4Run || best;
     $('edScopeLine').textContent = `PYPTO · [32, 4096] · 910B2 · FP16/BF16`;
-    $('edFocalLatency').textContent = best ? best.p0Latency.toFixed(1)+' μs' : '待采样';
-    $('edFocalSpeedup').textContent = best ? `${(482/best.p0Latency).toFixed(2)}× · 基线 482.0 μs` : '基线待确认';
-    $('edFocalClock').textContent = `device_wall_us · ${state.contract.version} · ${getRunsUsedCount()}/${state.contract.maxRuns} 次实验`;
-    const usedPct=Math.round(getRunsUsedCount()/state.contract.maxRuns*100);
-    $('budgetFill').style.width=Math.min(100,usedPct)+'%';
-    $('budgetReadout').textContent='预算 '+usedPct+'%';
-    $('editorialBudgetBtn').setAttribute('aria-label',`${getRunsUsedCount()} / ${state.contract.maxRuns} 次实验，预算 ${usedPct}%，70% 预警线，调整预算`);
+    $('edFocalLatency').textContent = focalRun ? focalRun.p0Latency.toFixed(1)+' μs' : '待采样';
+    if (act4Run) {
+      const tightened = state.story.gate.choice === 'tighten-v3' || state.contract.version !== 'v1';
+      $('edFocalSpeedup').textContent = tightened ? '主场景达标 · 边界失效' : '主场景达标 · 边界告警';
+      $('edFocalClock').textContent = `当前 #10 · ${state.contract.version}`;
+    } else {
+      $('edFocalSpeedup').textContent = best ? `↗ ${(482/best.p0Latency).toFixed(2)}×` : '待采样';
+      $('edFocalClock').textContent = `基线 482.0 μs`;
+    }
     $('subviewContractBadge').textContent = state.contract.version;
-    const dims = getTopGateDims();
-    $('topGateDots').innerHTML = D.GATE_KEYS.map((key,i) => `<button class="gate-dot-btn" data-goto-group="${key}" data-status="${dims[key]}" data-tip="${D.GATE_LABELS[i]}：${dims[key] === 'pass' ? '通过' : dims[key] === 'fail' ? '未通过' : '待确认'}"><span class="gate-dot-core"></span></button>`).join('')+`<span class="mono">${Object.values(dims).filter(v=>v==='pass').length}/6 门禁</span>`;
     $('badgeGateDot').className = 'tab-status-dot';
-    $('seqTrack').innerHTML = ['立项','局部探索','核查','收紧','验收'].map((v,i)=>`<button class="seq-step-btn ${state.act===i?'is-active':''}" data-act="${i}" data-tip="回放 Act ${i} · ${v}">${i}</button>`).join('');
+    const ACT_TIPS = [
+      '回放 Act 1 · 立项',
+      '回放 Act 2 · 局部探索',
+      '回放 Act 3 · 停滞告警与岔路决策',
+      '回放 Act 4 · 边界告警与 Fork 决策',
+      '回放 Act 5 · 验收',
+    ];
+    $('seqTrack').innerHTML = ACT_TIPS.map((tip, i) => {
+      const ds = i === 2 ? (state.story.refute.choice ? 'decided' : 'pending')
+        : i === 3 ? (getPendingDecisionCount() ? 'pending' : 'decided')
+        : i === 4 ? 'decided' : '';
+      return `<button class="seq-step-btn ${state.act===i?'is-active':''}" type="button" data-act="${i}" data-decision="${ds}" aria-current="${state.act===i?'step':'false'}" data-tip="${tip}">${i+1}</button>`;
+    }).join('');
     $('playbackBtn').setAttribute('aria-label', state.isPlaying?'暂停故事回放':'播放故事回放');
-    $('playbackBtn').innerHTML = state.isPlaying ? '<svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg>';
-    $('stepPrevBtn').disabled = state.act === 0;
-    $('stepNextBtn').disabled = state.act === 4;
-    $('multiSelectToggleBtn').setAttribute('aria-pressed',String(state.multiSelectMode));
-    $('auditBadge').textContent = String(decisionCards.filter(c=>c.status!=='applied').length);
+    $('playbackBtn').setAttribute('data-tip', state.isPlaying?'暂停故事回放':'播放 Act 1–5 故事快照');
+    $('playbackBtn').innerHTML = state.isPlaying ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg>';
+    $('auditBadge').textContent = String(getPendingDecisionCount());
+    renderStageBudget();
     renderCompareFloatBar(); renderComposerDock();
   }
 
@@ -386,10 +668,27 @@
     if(d.p1MaxRegressionPct!==c.p1MaxRegressionPct)parts.push(`泛化 +${d.p1MaxRegressionPct.toFixed(1)}%`);
     if(d.maxRuns!==c.maxRuns)parts.push(`预算 ${d.maxRuns} 轮`);
     if(d.maxWorkers!==c.maxWorkers)parts.push(`并发 ${d.maxWorkers} 路`);
-    $('contractImpact').textContent=dirty?`草稿推演：${parts.join(' · ')} → ${changes.length?changes.join('、')+'（'+changes.length+' 轮受影响）':'历史合规状态不变'}`:'拖动边界，推演历史实验的可行空间';
-    $('applyContractPageBtn').disabled=!dirty;
-    $('resetContractDraft').disabled=!dirty;
-    $('contractImpact').classList.toggle('has-draft',dirty);
+    const summary=dirty?`草稿推演：${parts.join(' · ')} → ${changes.length?changes.join('、')+'（'+changes.length+' 轮受影响）':'历史合规状态不变'}`:'拖动边界，推演历史实验的可行空间';
+    if($('contractImpact')){
+      $('contractImpact').textContent=summary;
+      $('applyContractPageBtn').disabled=!dirty;
+      $('resetContractDraft').disabled=!dirty;
+      $('contractImpact').classList.toggle('has-draft',dirty);
+    }
+    if($('cdDraftBar')){
+      $('cdDraftBar').hidden=!dirty;
+      const shortImpact=changes.length?changes.slice(0,2).map(s=>s.replace(/（.*?）/g,'').replace('跌出达标区','跌出')).join('、'):'合规不变';
+      $('cdImpact').textContent=dirty?`${parts.join(' · ')} → ${shortImpact}`:'';
+      $('cdImpact').classList.toggle('has-draft',dirty);
+      $('cdApply').disabled=!dirty;
+      $('cdReset').disabled=!dirty;
+      $('cdApply').textContent=`应用`;
+      $('cdApply').setAttribute('data-tip',`将草稿生效为契约 v${c.epochNum+1}`);
+    }
+    if($('budgetPopoverDraftRow')){
+      $('budgetPopoverDraftRow').hidden=!dirty;
+    }
+    renderStageBudget();
   }
   function contractNlMarkup() {
     const fragments=state.nlCustomPrompt
@@ -416,7 +715,7 @@
         <section class="fc-widget fc-generalization" data-constraint-group="generalization">${head('4. 泛化','#11 ● / #10 ◆',step('p1MaxRegressionPct',d.p1MaxRegressionPct.toFixed(1),.5,8,'%'))}
         <div class="fc-plot">${svg('fcRegression',152,contractHatch('fcGenHatch')+`<rect class="fc-safe" x="218" y="22" width="${gx(d.p1MaxRegressionPct)-218}" height="110" fill="url(#fcGenHatch)"/>`+[-2,0,2,4,6,8].map(v=>line(gx(v),22,gx(v),132,v===0?'fc-baseline':'fc-grid')+text(gx(v),145,(v>0?'+':'')+v+'%','fc-axis','middle')).join('')+[['[32,4096] 主场景',-1.2,null],['[1,128] 小 Shape',-1.8,5.5],['valid_shape +64 尾块',.6,4.8],['[16,2048] 中长序列',.3,null]].map(([label,v,fail],i)=>{const y=37+i*28;return text(4,y+4,label)+line(gx(0),y,gx(v),y)+`<circle cx="${gx(v)}" cy="${y}" r="4" class="fc-good"/>`+text(gx(v)-9,y-5,(v>0?'+':'')+v+'%','fc-good','end')+(fail===null?'':line(gx(0),y,gx(fail),y)+`<path class="${fail>d.p1MaxRegressionPct?'fc-bad':'fc-good'} fc-diamond" data-regression="${fail}" d="M${gx(fail)},${y-5}l5,5 -5,5 -5,-5Z"/>`+text(gx(fail)+10,y+4,'+'+fail+'% ◆ 退化',fail>d.p1MaxRegressionPct?'fc-bad':'fc-good'));}).join('')+`<g class="fc-boundary" data-boundary="p1MaxRegressionPct" role="slider" tabindex="0" aria-label="泛化退化红线 %" aria-valuemin="0.5" aria-valuemax="8" aria-valuenow="${d.p1MaxRegressionPct}">${line(gx(d.p1MaxRegressionPct),18,gx(d.p1MaxRegressionPct),132,'fc-limit')}${text(gx(d.p1MaxRegressionPct),12,'+'+d.p1MaxRegressionPct.toFixed(1)+'% 上限','fc-bad','middle')}<rect x="${gx(d.p1MaxRegressionPct)-12}" y="0" width="24" height="136" fill="transparent"/></g>`)}</div></section>
         <section class="fc-widget fc-hardware" data-constraint-group="hardware">${head('1. 硬件','Ascend 910B2 · 24 AIC / 48 AIV · FP16/BF16')}
-          <div class="fc-memory-label"><strong>UB / Vec <span class="fc-blue">136</span> / 192 KB</strong><span class="fc-bad">#5 · 234 KB · Vec OOM</span></div><div class="fc-ub"><div class="fc-ub-grid" aria-label="64 块 Vec 容量，每块 3 KB">${Array.from({length:64},(_,i)=>`<i class="${i<Math.ceil(136/3)?'is-used':''}" data-tip="Vec ${i*3}–${(i+1)*3} KB · ${i<46?'#11 已用':'可用余量'}"></i>`).join('')}</div><div class="fc-overflow" aria-label="超出 192 KB 的 14 块">${'<i></i>'.repeat(14)}</div></div>
+          <div class="fc-memory-label"><strong>UB / Vec <span class="fc-blue">136</span> / 192 KB（案例预算）</strong><span class="fc-bad">#5 · 静态 234 KB · 超 +42 KB</span></div><div class="fc-ub"><div class="fc-ub-grid" aria-label="64 块 Vec 容量，每块 3 KB">${Array.from({length:64},(_,i)=>`<i class="${i<Math.ceil(136/3)?'is-used':''}" data-tip="Vec ${i*3}–${(i+1)*3} KB · ${i<46?'#11 已用':'可用余量'}"></i>`).join('')}</div><div class="fc-overflow" aria-label="#5 静态需求超出案例预算 42 KB（每块 3 KB）">${'<i></i>'.repeat(14)}</div></div>
           <div class="fc-memory-scales">${[['Workspace',32,64],['Mat L1',128,512],['Left L0A',32,64],['Right L0B',32,64],['Acc L0C',64,128],['Bias',1,4]].map(([label,n,max])=>`<div><span>${label}</span><div class="fc-memory-bar"><i style="width:${n/max*100}%"></i></div><small>${n}/${max} KB</small></div>`).join('')}</div><div class="fc-confirm-line">${confirm('workspace','Workspace ≤ 64KB')}</div>
         </section>
         <section class="fc-widget fc-precision" data-constraint-group="precision">${head('3. 精度','FP16/BF16 · PyTorch Golden 对照')}
@@ -467,7 +766,444 @@
     const budget=$('fcBudgetTrack');let budgetStart=null;budget.addEventListener('pointerdown',e=>{budgetStart={x:e.clientX,value:state.contractDraft.maxRuns};});bindDrag(budget,'maxRuns',e=>budgetStart.value+(e.clientX-budgetStart.x)/12);
     $('resetContractDraft').onclick=()=>{state.contractDraft=cloneContract(state.contract);renderContractView();};
     $('fcGolden').onclick=()=>{state.activeView='gate';state.gateCandidateId='#11';renderAll();};
-    $('applyContractPageBtn').onclick=()=>{const next=state.contract.epochNum+1;state.contract=cloneContract({...state.contractDraft,epochNum:next,version:'v'+next});state.contractDraft=cloneContract(state.contract);state.contractHistory.push({version:state.contract.version,ts:nowTs(),summary:`目标 ≤${state.contract.p0TargetLatencyUs}μs；泛化 ≤${state.contract.p1MaxRegressionPct.toFixed(1)}%；预算 ${state.contract.maxRuns} 轮 / 并发 ${state.contract.maxWorkers} 路。`});state.auditEvents.push({ts:nowTs(),kind:'contract',title:`约束变更 ${state.contract.version} 生效`,detail:'阈值与预算已生效，历史实验按新契约重评。'});showToast(`契约 ${state.contract.version} 已生效 · 历史实验已重新评估`);renderAll();};
+    $('applyContractPageBtn').onclick=applyContractDraft;
+  }
+
+  function applyContractDraft() {
+    const prev=cloneContract(state.contract);
+    const next=state.contract.epochNum+1;
+    state.contract=cloneContract({...state.contractDraft,epochNum:next,version:'v'+next});
+    state.contractDraft=cloneContract(state.contract);
+    state.contractTransitions.push({
+      id: `tr-${prev.version}-${state.contract.version}`,
+      fromVersion: prev.version,
+      toVersion: state.contract.version,
+      contextLabel: '草稿实时生效',
+      isCanonicalV1V3: false,
+      before: prev,
+      after: cloneContract(state.contract),
+    });
+    state.contractHistory.push({version:state.contract.version,ts:nowTs(),summary:`目标 ≤${state.contract.p0TargetLatencyUs}μs；泛化 ≤${state.contract.p1MaxRegressionPct.toFixed(1)}%；预算 ${state.contract.maxRuns} 轮 / 并发 ${state.contract.maxWorkers} 路。`});
+    state.auditEvents.push({ts:nowTs(),kind:'contract',title:`约束变更 ${state.contract.version} 生效`,detail:'阈值与预算已生效，历史实验按新契约重评。'});
+    showToast(`契约 ${state.contract.version} 已生效 · 历史实验已重新评估`);
+    renderAll();
+  }
+
+  // ---------- Architectural 4+2 Left 约束 Instrument Cluster (v57) ----------
+  // Inline 需求 + 4 full-width (1 / -1) visual modules + 2 compact side-by-side modules;
+  // all SVGs 1:1 pixel matched; zero scrollbar; the 约束 title itself toggles collapse.
+  function drawerInnerWidth() {
+    const outer = drawerOuterWidth();
+    const padL = innerWidth <= 1360 ? 18 : 26;
+    return Math.max(268, outer - padL);
+  }
+  // Top 4 tiles span both grid columns: SVG viewBox width == rendered tile content width (1:1).
+  function drawerFullSvgWidth() {
+    return Math.max(200, Math.round(drawerInnerWidth() - 22));
+  }
+  // Shared 1:1 coordinate maps — used by both render and drag so geometry never drifts.
+  function cdPerfX(v, W) { return 4 + (Math.max(0, Math.min(500, v)) / 500) * (W - 8); }
+  function cdGenY(v) { return 2 + ((7.5 - Math.max(-2.5, Math.min(7.5, v))) / 10) * 24; }
+  function cdPrecX(v, W) { return 4 + ((Math.log10(v) + 5) / 4) * (W - 8); }
+
+  // Canonical inline 需求 phrases (shown directly in the open 约束 panel).
+  const CD_INLINE_PHRASES = [
+    ['hardware', '910B2 稀疏注意力 [32,4096]'],
+    ['performance', '提速到 220μs 以内'],
+    ['hardware', 'Vec 不爆 192KB'],
+    ['generalization', '小 Shape 与尾块退化 ≤2%'],
+    ['budget', '最多跑 30 轮'],
+  ];
+  function cdInlineNlMarkup() {
+    const label={hardware:'硬件',performance:'性能',generalization:'泛化',budget:'预算'};
+    return CD_INLINE_PHRASES.map(([key,text],i)=>
+      `${i?'<span class="cd-nl-dot" aria-hidden="true">·</span>':''}`+
+      `<button type="button" class="cd-nl-phrase" data-cd-link="${key}" data-tip="定位到${label[key]}约束卡片">${escapeHtml(text)}</button>`
+    ).join('');
+  }
+  function cdNlMarkup() {
+    const chips=state.nlCustomPrompt
+      ? state.nlPromptText.split(/(910B2|Vec[^，。；;]*|\[\s*\d+\s*,\s*\d+\s*\]|\d+\s*(?:μs|us)|(?:≤|不超过)\s*\d+(?:\.\d+)?%|(?:最多跑|预算)?\s*\d+\s*轮)/i).filter(Boolean).map(t=>[
+          /μs|us/i.test(t)?'performance':/%/.test(t)?'generalization':/轮/.test(t)?'budget':/910B2|Vec|\[/.test(t)?'hardware':null,t])
+      : [['hardware','910B2 · [32,4096]'],['performance','提速到 220μs'],['hardware','Vec ≤ 192KB'],['generalization','退化 ≤2%'],['budget','≤30 轮']];
+    return chips.map(([key,t])=>key?`<button type="button" data-cd-link="${key}">${escapeHtml(t)}</button>`:`<span class="cd-muted">${escapeHtml(t)}</span>`).join('');
+  }
+  function renderContractDrawer() {
+    const drawer=$('contractDrawer');if(!drawer)return;
+    const d=state.contractDraft,c=state.contract,W=drawerFullSvgWidth();
+    const svg=(id,body,label,h)=>`<svg id="${id}" class="cd-svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" style="height:${h}px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}">${body}</svg>`;
+    const line=(x,y,xx,yy,cls='')=>`<line x1="${x.toFixed(2)}" y1="${y.toFixed(2)}" x2="${xx.toFixed(2)}" y2="${yy.toFixed(2)}" class="cd-line ${cls}"/>`;
+
+    // 1. 性能 · full-width 1:1 latency target bar (0 → 500 μs), 22px jewel track
+    const tx=cdPerfX(d.p0TargetLatencyUs,W), marginUs=(214-d.p0TargetLatencyUs).toFixed(1);
+    const perfTip=`#11: 214.0 μs (裕度 ${Number(marginUs)>0?'+':''}${marginUs} μs) · 目标 ≤ ${d.p0TargetLatencyUs} μs · 拖动红线推演`;
+    const perf=contractHatch('cdPerfHatch')+
+      `<rect class="cd-track" x="4" y="4" width="${(W-8).toFixed(2)}" height="14" rx="3.5"/>`+
+      `<rect class="cd-safe" x="4" y="4" width="${Math.max(0,tx-4).toFixed(2)}" height="14" rx="3.5" fill="url(#cdPerfHatch)"/>`+
+      `<circle class="cd-hist" cx="${cdPerfX(482,W).toFixed(2)}" cy="11" r="2.1" fill="var(--ss-text-muted)" data-tip="#0 基线 · 482.0 μs"/>`+
+      `<circle class="cd-hist" cx="${cdPerfX(206.1,W).toFixed(2)}" cy="11" r="2.2" fill="var(--ss-anomaly)" data-tip="#10 · 206.1 μs · 泛化失效"/>`+
+      `<circle class="cd-anchor cd-jewel" cx="${cdPerfX(214,W).toFixed(2)}" cy="11" r="3.4" fill="var(--ss-pass)" data-tip="${perfTip}"/>`+
+      `<g class="cd-boundary is-ew" data-cd-boundary="p0TargetLatencyUs" role="slider" tabindex="0" aria-label="性能目标 μs" aria-valuemin="160" aria-valuemax="320" aria-valuenow="${d.p0TargetLatencyUs}" data-tip="${perfTip}">`+
+        line(tx,1,tx,21,'cd-wall')+
+        `<path class="cd-wall-cap" d="M${(tx-3.5).toFixed(2)},1h7l-3.5,4Z"/>`+
+        `<rect x="${(tx-11).toFixed(2)}" y="0" width="22" height="22" fill="transparent"/>`+
+      `</g>`;
+
+    // 2. 泛化 · full-width 1:1 4-shape envelope (28px), generous horizontal rhythm, draggable ceiling
+    const genY=cdGenY(d.p1MaxRegressionPct), zeroY=cdGenY(0);
+    const shapes=[
+      ['[32, 4096] 主场景',-1.2,null],
+      ['[1, 128] 小 Shape',-1.8,5.5],
+      ['+64 尾块',0.6,4.8],
+      ['[16, 2048] 中长序列',0.3,null],
+    ];
+    const genCols=shapes.map(([label,v11,v10],i)=>{
+      const cx=8+((i+0.5)/4)*(W-16), y11=cdGenY(v11);
+      const colTip=`${label} · #11 ${v11>0?'+':''}${v11}% (通过)`+(v10!=null?` · #10 +${v10}% (${v10>d.p1MaxRegressionPct?'超限':'通过'})`:'');
+      const m10=v10!=null
+        ? `<path class="cd-hist" d="M${cx.toFixed(2)},${(cdGenY(v10)-2.8).toFixed(2)}l2.8,2.8 -2.8,2.8 -2.8,-2.8Z" fill="var(--ss-anomaly)"/>`
+        : '';
+      return `<g data-tip="${colTip}">`+
+        `<rect class="cd-track" x="${(cx-8).toFixed(2)}" y="2" width="16" height="24" rx="4"/>`+
+        `<line x1="${cx.toFixed(2)}" y1="${zeroY.toFixed(2)}" x2="${cx.toFixed(2)}" y2="${y11.toFixed(2)}" stroke="var(--ss-pass)" stroke-width="1.6" stroke-linecap="round"/>`+
+        `<circle class="cd-anchor" cx="${cx.toFixed(2)}" cy="${y11.toFixed(2)}" r="3.0" fill="var(--ss-pass)"/>`+
+        m10+
+      `</g>`;
+    }).join('');
+    const gen=contractHatch('cdGenHatch')+
+      `<rect class="cd-safe" x="4" y="${genY.toFixed(2)}" width="${(W-8).toFixed(2)}" height="${Math.max(0,27-genY).toFixed(2)}" rx="3" fill="url(#cdGenHatch)"/>`+
+      line(4,zeroY,W-4,zeroY,'cd-zero')+
+      genCols+
+      `<g class="cd-boundary is-ns" data-cd-boundary="p1MaxRegressionPct" role="slider" tabindex="0" aria-label="泛化退化红线 %" aria-valuemin="0.5" aria-valuemax="8" aria-valuenow="${d.p1MaxRegressionPct}" data-tip="拖动红线设置 4-Shape 泛化退化上限 (当前 ≤ +${d.p1MaxRegressionPct.toFixed(1)}%)">`+
+        line(3,genY,W-3,genY,'cd-wall')+
+        `<path class="cd-wall-cap" d="M${(W-2).toFixed(2)},${(genY-3).toFixed(2)}v6l-4,-3Z"/>`+
+        `<rect x="0" y="${(genY-9).toFixed(2)}" width="${W}" height="18" fill="transparent"/>`+
+      `</g>`;
+
+    // 3. 硬件 · Two full-width 24-segment capacity rails (Vec 136/192 KB + Workspace 32/64 KB), ONE right-end ceiling tick each
+    const W_HW=Math.max(100,W-122), segN=24, segGap=2, segLeft=1, segW=(W_HW-segLeft-segGap*(segN-1))/segN;
+    const hwSvg=(body,label)=>`<svg class="cd-svg cd-svg-hw" viewBox="0 0 ${W_HW} 12" width="${W_HW}" height="12" style="height:12px" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}">${body}</svg>`;
+    const segRail=(filledCount,tip)=>{
+      const rects=Array.from({length:segN},(_,i)=>{
+        const sx=segLeft+i*(segW+segGap);
+        return `<rect x="${sx.toFixed(2)}" y="2" width="${segW.toFixed(2)}" height="8" rx="1.3" class="${i<filledCount?'cd-seg-fill':'cd-track'}"/>`;
+      }).join('');
+      return hwSvg(`<g data-tip="${tip}">${rects}${line(W_HW-2.5,0.5,W_HW-2.5,11.5,'cd-wall')}</g>`,tip);
+    };
+    // v59: Workspace 阈值读取当前契约（v1=128 / v3=64），与 #5 面板口径一致。
+    const wsMax = Number.isFinite(state.contract?.maxWorkspaceKB) ? state.contract.maxWorkspaceKB : 128;
+    const wsVer = state.contract?.version || 'v1';
+    const hwTip=`Ascend 910B2（案例声明）· Vec 136/192 KB（192 为案例预算，物理容量待核验）· #5 静态需求 234 KB · Workspace 32/${wsMax} KB（当前 ${wsVer} 项目预算）`;
+    const vecBar=segRail(Math.round((136/192)*segN),'Vec 片上容量 · #11 136 / 案例预算 192 KB（余量 56 KB）· #5 静态需求 234 KB（超 +42 KB / +21.9%，物理容量待核验）');
+    const wsBar=segRail(Math.round((32/wsMax)*segN),`Workspace 临时缓冲 · #11 32 / ${wsMax} KB（${wsVer} 项目预算，余量 ${wsMax-32} KB）`);
+    const cube=[['Mat L1',128,512],['Left L0A',32,64],['Right L0B',32,64],['Acc L0C',64,128],['Bias',1,4]];
+
+    // 4. 精度 · full-width 1:1 log-margin bar (22px), one red wall + jewel + muted outside dot
+    const rtolX=cdPrecX(1/128,W);
+    const precTip='#11: rtol 2.0e-3 (裕度 74% · 通过) · 红线 1/128 (7.8e-3) · #4: 1.9e-2 超限';
+    const prec=contractHatch('cdPrecHatch')+
+      `<rect class="cd-track" x="4" y="4" width="${(W-8).toFixed(2)}" height="14" rx="3.5"/>`+
+      `<rect class="cd-safe" x="4" y="4" width="${Math.max(0,rtolX-4).toFixed(2)}" height="14" rx="3.5" fill="url(#cdPrecHatch)"/>`+
+      line(rtolX,1,rtolX,21,'cd-wall')+
+      `<circle class="cd-anchor cd-jewel" cx="${cdPrecX(2e-3,W).toFixed(2)}" cy="11" r="3.4" fill="var(--ss-pass)" data-tip="#11 · rtol 2.0e-3 · 裕度 74% · 通过"/>`+
+      `<circle class="cd-hist" cx="${cdPrecX(1.9e-2,W).toFixed(2)}" cy="11" r="2.6" fill="var(--ss-anomaly)" data-tip="#4 · rtol 1.9e-2 · 超 1/128 (7.8e-3)"/>`;
+
+    // 5 & 6. Bottom 2 Compact Modules · 正确性 (4/4) & 规范 (3/4 → 4/4)
+    const engConfirmed=d.certainty.topology==='explicit';
+    const corrTip='正确性 4/4 通过：编译通过无警告 · 输出无 NaN/Inf · 多核同步无死锁 · Bitwise 确定性复现';
+    const engTip=engConfirmed
+      ? '规范 4/4 通过：标准 PyPTO API · 无硬编码 Shape · 零私有算子 · 可复现构建（已确认）'
+      : '规范 3/4 已确认：标准 PyPTO API · 无硬编码 Shape · 零私有算子 · 待确认：可复现构建';
+    const segBar=(passCount,pendingLast=false)=>
+      `<div class="cd-status-segs" aria-hidden="true">`+
+        Array.from({length:4},(_,i)=>`<i class="${i<passCount?'is-pass':(pendingLast&&i===3?'is-pending':'')}"></i>`).join('')+
+      `</div>`;
+
+    const dirty=isContractDirty();
+    drawer.innerHTML=`<div class="cd-console">
+      <div class="cd-head-row">
+        <button type="button" class="cd-head-toggle" id="cdHeadToggle" aria-expanded="true" data-tip="点击收起约束栏，画布扩展至全宽">
+          <span class="cd-head-title">约束</span>
+          <span class="cd-ver mono">${c.version}</span>
+          <span class="cd-head-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="cd-head-actions">
+          <button type="button" class="cd-quiet-link" data-cd-ledger data-tip="查看契约版本演进与历史审计流水">流水 ↗</button>
+        </div>
+      </div>
+
+      <div class="cd-inline-nl" aria-label="自然语言需求">
+        <span class="cd-inline-nl-kicker">需求</span>${cdInlineNlMarkup()}<button type="button" class="cd-inline-nl-edit" id="cdNlEditBtn" aria-expanded="${state.cdNlOpen}" data-tip="编辑自然语言需求并重新解析">编辑</button>
+      </div>
+
+      ${state.cdNlOpen?`<div class="cd-popover" id="cdNlPopover" role="dialog" aria-label="自然语言需求">
+        <div class="cd-pop-head"><span>自然语言需求</span><button type="button" class="cd-pop-close" id="cdNlClose" aria-label="关闭需求浮层">×</button></div>
+        <div class="cd-nl-phrases">${cdNlMarkup()}</div>
+        <div class="cd-nl-editor"><textarea id="cdNlText" aria-label="编辑自然语言需求">${escapeHtml(state.nlPromptText)}</textarea><button type="button" id="cdNlReparse">解析</button></div>
+      </div>`:''}
+
+      <div class="cd-draft-bar" id="cdDraftBar" ${dirty?'':'hidden'}>
+        <strong id="cdImpact" role="status" aria-live="polite"></strong>
+        <button type="button" class="cd-apply" id="cdApply">应用</button>
+        <button type="button" class="cd-reset" id="cdReset">重置</button>
+      </div>
+
+      <div class="cd-grid-primary" role="group" aria-label="核心定量约束">
+        <section class="cd-tile cd-tile-perf cd-widget" data-constraint-group="performance" data-tip="${perfTip}">
+          <div class="cd-tile-top">
+            <span class="cd-dim-label">性能</span>
+            <span class="cd-hero-wrap"><strong class="cd-hero-num mono" data-cd-readout="p0TargetLatencyUs">≤ ${d.p0TargetLatencyUs}</strong><span class="cd-hero-unit mono">μs</span></span>
+            <span class="cd-step"><button type="button" data-cd-step="p0TargetLatencyUs" data-delta="-1" aria-label="降低目标耗时">−</button><button type="button" data-cd-step="p0TargetLatencyUs" data-delta="1" aria-label="提高目标耗时">+</button></span>
+          </div>
+          <div class="cd-tile-viz">${svg('cdPerf',perf,'性能阈值与历史耗时',22)}</div>
+        </section>
+
+        <section class="cd-tile cd-tile-gen cd-widget" data-constraint-group="generalization" data-tip="4-Shape 泛化包络：主场景 -1.2% · 小 Shape -1.8% · +64 尾块 +0.6% · 中长序列 +0.3%">
+          <div class="cd-tile-top">
+            <span class="cd-dim-label">泛化</span>
+            <span class="cd-hero-wrap"><strong class="cd-hero-num mono" data-cd-readout="p1MaxRegressionPct">≤ +${d.p1MaxRegressionPct.toFixed(1)}</strong><span class="cd-hero-unit mono">%</span></span>
+            <span class="cd-step"><button type="button" data-cd-step="p1MaxRegressionPct" data-delta="-1" aria-label="收紧泛化上限">−</button><button type="button" data-cd-step="p1MaxRegressionPct" data-delta="1" aria-label="放宽泛化上限">+</button></span>
+          </div>
+          <div class="cd-tile-viz">${svg('cdGen',gen,'4-Shape 泛化退化包络',28)}</div>
+        </section>
+
+        <section class="cd-tile cd-tile-hw cd-widget" data-constraint-group="hardware" data-tip="${hwTip}">
+          <div class="cd-tile-top">
+            <span class="cd-dim-label">硬件</span>
+            <span class="cd-hw-scope mono">Ascend 910B2 · 型号约束</span>
+            <button type="button" class="cd-chip-badge mono ${state.cdCubeOpen?'is-active':''}" id="cdCubeBtn" aria-expanded="${state.cdCubeOpen}" data-tip="查看 Ascend 910B2 片上 Cube 存储参考">Cube 参考 ↗</button>
+          </div>
+          <div class="cd-tile-metric is-hw">
+            <div class="cd-hw-row"><span class="cd-hw-key">Vec</span><span class="cd-hw-track">${vecBar}</span><b class="mono">≤ 192 KB</b></div>
+            <div class="cd-hw-row"><span class="cd-hw-key">Workspace</span><span class="cd-hw-track">${wsBar}</span><b class="mono">≤ ${wsMax} KB · ${wsVer}</b></div>
+          </div>
+          ${state.cdCubeOpen?`<div class="cd-popover cd-cube-popover" id="cdCubePopover" role="dialog" aria-label="片上 Cube 存储参考">
+            <div class="cd-pop-head"><span>Ascend 910B2 · 24 AIC / 48 AIV</span><button type="button" class="cd-pop-close" id="cdCubeClose" aria-label="关闭存储参考">×</button></div>
+            <div class="cd-cube-rows">${cube.map(([n,v,m])=>`<div class="cd-cube-row"><span>${n}</span><i style="--fill:${Math.min(100,Math.round(v/m*100))}%"></i><b class="mono">${v}/${m} KB</b></div>`).join('')}</div>
+          </div>`:''}
+        </section>
+
+        <section class="cd-tile cd-tile-prec cd-widget" data-constraint-group="precision" data-tip="${precTip}">
+          <div class="cd-tile-top">
+            <span class="cd-dim-label">精度</span>
+            <strong class="cd-hero-num is-prec mono">≤ 1/128</strong>
+            <span class="cd-hero-unit mono">7.8e-3</span>
+            <span class="cd-tile-tag mono">FP16/BF16</span>
+          </div>
+          <div class="cd-tile-viz">${svg('cdPrec',prec,'Golden 对数精度误差裕度',22)}</div>
+        </section>
+      </div>
+
+      <div class="cd-grid-secondary" role="group" aria-label="基础门禁约束">
+        <section class="cd-tile cd-tile-sm cd-widget" data-constraint-group="correctness" data-tip="${corrTip}">
+          <div class="cd-tile-top">
+            <span class="cd-dim-label">正确性</span>
+            <strong class="cd-ratio is-pass mono">4/4</strong>
+          </div>
+          ${segBar(4,false)}
+          <div class="cd-sm-caption">编译 · NaN · 死锁 · 确定</div>
+        </section>
+
+        <section class="cd-tile cd-tile-sm cd-widget" data-constraint-group="engineering" data-tip="${engTip}">
+          <div class="cd-tile-top">
+            <span class="cd-dim-label">规范</span>
+            <strong class="cd-ratio ${engConfirmed?'is-pass':'is-warn'} mono">${engConfirmed?'4/4':'3/4'}</strong>
+          </div>
+          ${segBar(engConfirmed?4:3,!engConfirmed)}
+          <div class="cd-sm-caption">${engConfirmed
+            ? 'API · 动态 · 零私 · 复现'
+            : `<button type="button" class="cd-confirm-inline" data-cd-confirm="topology" data-tip="Agent 推断默认：可复现构建 · 点击确认">可复现 · 确认</button>`
+          }</div>
+        </section>
+      </div>
+    </div>`;
+    bindDrawerEvents();
+    contractImpact();
+  }
+
+  // Draft edits update the left-rail readouts AND re-render the stage in the same frame.
+  function updateDrawerThreshold(key,value) {
+    const ranges={p0TargetLatencyUs:[160,320,1],p1MaxRegressionPct:[.5,8,.1],maxRuns:[15,60,1]};
+    const [min,max,step]=ranges[key];
+    value=Number(Math.max(min,Math.min(max,Math.round(value/step)*step)).toFixed(1));
+    state.contractDraft[key]=value;
+    if(key==='p0TargetLatencyUs')state.contractDraft.p0TargetSpeedup=482/value;
+    if(key==='p1MaxRegressionPct')state.contractDraft.p1GuardrailEnabled=value<=5;
+    const readout=document.querySelector(`#contractDrawer [data-cd-readout="${key}"]`);
+    if(readout)readout.textContent=key==='p0TargetLatencyUs'?`≤ ${value}`:key==='p1MaxRegressionPct'?`≤ +${value.toFixed(1)}`:`${value} 轮`;
+    const group=document.querySelector(`#contractDrawer [data-cd-boundary="${key}"]`);
+    if(group){
+      const svgElm=group.ownerSVGElement, W=drawerFullSvgWidth();
+      if(key==='p0TargetLatencyUs'){
+        const x=cdPerfX(value,W);
+        const ln=group.querySelector('line');if(ln){ln.setAttribute('x1',x);ln.setAttribute('x2',x);}
+        const cap=group.querySelector('.cd-wall-cap');if(cap)cap.setAttribute('d',`M${(x-3.5).toFixed(2)},1h7l-3.5,4Z`);
+        const hit=group.querySelector('rect');if(hit)hit.setAttribute('x',x-11);
+        const safe=svgElm.querySelector('.cd-safe');if(safe)safe.setAttribute('width',Math.max(0,x-4));
+      }else if(key==='p1MaxRegressionPct'){
+        const y=cdGenY(value);
+        const ln=group.querySelector('line');if(ln){ln.setAttribute('y1',y);ln.setAttribute('y2',y);}
+        const cap=group.querySelector('.cd-wall-cap');if(cap)cap.setAttribute('d',`M${(W-2).toFixed(2)},${(y-3).toFixed(2)}v6l-4,-3Z`);
+        const hit=group.querySelector('rect');if(hit)hit.setAttribute('y',y-9);
+        const safe=svgElm.querySelector('.cd-safe');if(safe){safe.setAttribute('y',y);safe.setAttribute('height',Math.max(0,27-y));}
+      }
+      group.setAttribute('aria-valuenow',value);
+    }
+    if(key==='p0TargetLatencyUs'||key==='p1MaxRegressionPct'){
+      landscapeMorphPending=true;renderOpenStage();
+    }
+    if(key==='maxRuns'&&state.budgetPopoverOpen){
+      renderBudgetPopover();
+    }
+    contractImpact();
+  }
+  function draftImpactFor(run,group) {
+    if(!run||run.isRunning)return false;
+    const a=D.evaluateRun(run,state.contract),b=D.evaluateRun(run,state.contractDraft);
+    const dims={performance:'performance',generalization:'generalization',hardware:'hardware',precision:'precision',correctness:'correctness',engineering:'engineering'};
+    const key=dims[group];return Boolean(key&&a.dims[key]!==b.dims[key]);
+  }
+  function setDrawerFocus(group,on) {
+    const canvasRelevant=['performance','generalization','hardware','precision'].includes(group);
+    state.drawerFocusGroup=on&&canvasRelevant?group:null;
+    document.body.classList.toggle('cd-focus-on',Boolean(state.drawerFocusGroup));
+    applyCanvasSpotlight();
+  }
+  function bindDrawerEvents() {
+    const drawer=$('contractDrawer');
+    $('cdHeadToggle').onclick=()=>{
+      state.contractDrawerOpen=false;state.cdNlOpen=false;state.cdCubeOpen=false;
+      state.drawerFocusGroup=null;document.body.classList.remove('cd-focus-on');renderAll();
+    };
+    drawer.querySelector('[data-cd-ledger]').onclick=openAuditDrawer;
+    $('cdNlEditBtn').onclick=(e)=>{e.stopPropagation();state.cdNlOpen=!state.cdNlOpen;state.cdCubeOpen=false;renderContractDrawer();};
+    if($('cdNlClose'))$('cdNlClose').onclick=()=>{state.cdNlOpen=false;renderContractDrawer();};
+    if($('cdNlReparse'))$('cdNlReparse').onclick=()=>{
+      const t=$('cdNlText').value.trim();if(t){state.nlPromptText=t;state.nlCustomPrompt=true;}
+      const perf=t.match(/(\d+)\s*(?:μs|us)/i),budget=t.match(/(\d+)\s*轮/),gen=t.match(/(?:≤|不超过)\s*(\d+(?:\.\d+)?)%/);
+      state.cdNlOpen=false;renderContractDrawer();
+      if(perf)updateDrawerThreshold('p0TargetLatencyUs',+perf[1]);
+      if(budget)updateDrawerThreshold('maxRuns',+budget[1]);
+      if(gen)updateDrawerThreshold('p1MaxRegressionPct',+gen[1]);
+      showToast('需求已解析，约束已更新为草稿');
+    };
+    if($('cdCubeBtn'))$('cdCubeBtn').onclick=(e)=>{e.stopPropagation();state.cdCubeOpen=!state.cdCubeOpen;state.cdNlOpen=false;renderContractDrawer();};
+    if($('cdCubeClose'))$('cdCubeClose').onclick=()=>{state.cdCubeOpen=false;renderContractDrawer();};
+    drawer.querySelectorAll('[data-cd-link]').forEach(el=>{
+      const highlight=on=>{drawer.querySelectorAll('[data-constraint-group]').forEach(g=>g.classList.toggle('is-linked',on&&g.dataset.constraintGroup===el.dataset.cdLink));el.classList.toggle('is-active',on);};
+      el.onpointerenter=()=>highlight(true);el.onpointerleave=()=>highlight(false);
+      el.onfocus=()=>highlight(true);el.onblur=()=>highlight(false);
+      el.onclick=()=>{if(el.dataset.cdLink==='budget'){state.cdNlOpen=false;renderContractDrawer();openBudgetPopover();return;}highlight(true);};
+    });
+    drawer.querySelectorAll('[data-cd-confirm]').forEach(btn=>btn.onclick=()=>{
+      const key=btn.dataset.cdConfirm;state.contractDraft.certainty[key]='explicit';state.contract.certainty[key]='explicit';showToast('已确认该推断约束');renderContractDrawer();
+    });
+    drawer.querySelectorAll('[data-cd-step]').forEach(btn=>btn.onclick=()=>{
+      const key=btn.dataset.cdStep;updateDrawerThreshold(key,state.contractDraft[key]+Number(btn.dataset.delta)*(key==='p1MaxRegressionPct'?.1:1));
+    });
+    const bindDrag=(el,key,fromPoint)=>{
+      let dragging=false,frame=0,latest=null;
+      const move=e=>{latest=e;if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(latest)updateDrawerThreshold(key,fromPoint(latest));});};
+      el.onpointerdown=e=>{
+        if(e.button!==0)return;dragging=true;el.setPointerCapture(e.pointerId);
+        const group=el.closest('[data-constraint-group]');if(group)group.classList.add('is-active');
+        setDrawerFocus(group?.dataset.constraintGroup||null,true);
+        move(e);e.preventDefault();
+      };
+      el.onpointermove=e=>{if(dragging)move(e);};
+      el.onpointerup=e=>{
+        if(!dragging)return;dragging=false;
+        if(frame)cancelAnimationFrame(frame);frame=0;latest=null;
+        updateDrawerThreshold(key,fromPoint(e));
+        const group=el.closest('[data-constraint-group]');if(group)group.classList.remove('is-active');
+      };
+      el.onpointercancel=()=>{
+        dragging=false;if(frame)cancelAnimationFrame(frame);frame=0;latest=null;
+        const group=el.closest('[data-constraint-group]');if(group)group.classList.remove('is-active');
+      };
+      el.onkeydown=e=>{
+        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+        e.preventDefault();updateDrawerThreshold(key,state.contractDraft[key]+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)*(key==='p1MaxRegressionPct'?.1:1));
+      };
+    };
+    drawer.querySelectorAll('[data-cd-boundary]').forEach(el=>{
+      const key=el.dataset.cdBoundary;
+      bindDrag(el,key,e=>{
+        const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.ownerSVGElement.getScreenCTM().inverse());
+        if(key==='p0TargetLatencyUs')return ((pt.x-4)/(drawerFullSvgWidth()-8))*500;
+        return 7.5-((pt.y-2)/24)*10;
+      });
+    });
+    drawer.querySelectorAll('[data-constraint-group]').forEach(group=>{
+      group.onpointerenter=()=>{if(!state.drawerFocusGroup)setDrawerFocus(group.dataset.constraintGroup,true);};
+      group.onpointerleave=()=>{if(!group.classList.contains('is-active'))setDrawerFocus(null,false);};
+    });
+    $('cdReset').onclick=()=>{state.contractDraft=cloneContract(state.contract);renderContractDrawer();landscapeMorphPending=true;renderOpenStage();};
+    $('cdApply').onclick=applyContractDraft;
+    contractImpact();
+  }
+
+  // ---------- X-Axis Round Budget Micro-Gauge & Compact Popover (v53) ----------
+  function renderStageBudget() {
+    const label=$('stageBudgetLabel'), fill=$('stageBudgetFill'), btn=$('stageBudgetBtn');
+    if(!label||!fill||!btn)return;
+    const used=getRunsUsedCount();
+    const maxRuns=(state.contractDrawerOpen||state.budgetPopoverOpen?state.contractDraft:state.contract).maxRuns;
+    const pct=Math.min(100,Math.round(used/maxRuns*100));
+    label.textContent=`预算 ${used}/${maxRuns} 轮`;
+    fill.style.width=pct+'%';
+    btn.setAttribute('aria-label',`实验预算 ${used}/${maxRuns} 轮（${pct}%），70% 预警线，点击调整预算与并发`);
+    btn.setAttribute('aria-expanded',String(state.budgetPopoverOpen));
+    if(state.budgetPopoverOpen)renderBudgetPopover();
+  }
+  function openBudgetPopover() {
+    state.budgetPopoverOpen=true;
+    const pop=$('stageBudgetPopover');if(!pop)return;
+    pop.hidden=false;
+    renderBudgetPopover();
+    renderStageBudget();
+  }
+  function closeBudgetPopover() {
+    if(!state.budgetPopoverOpen)return;
+    state.budgetPopoverOpen=false;
+    const pop=$('stageBudgetPopover');if(pop)pop.hidden=true;
+    if($('stageBudgetBtn'))$('stageBudgetBtn').setAttribute('aria-expanded','false');
+  }
+  function renderBudgetPopover() {
+    const pop=$('stageBudgetPopover');if(!pop||pop.hidden)return;
+    const d=state.contractDraft, used=getRunsUsedCount(), dirty=isContractDirty();
+    const W=224, slots=30, slotW=(W-4)/slots;
+    const warnX=2+Math.round(d.maxRuns*.7)/Math.max(30,d.maxRuns)*(W-4);
+    const barSvg=`<svg id="budgetPopoverSvg" class="bp-svg" viewBox="0 0 ${W} 14" width="${W}" height="14" role="img" aria-label="实验预算 30 槽轨迹">`+
+      Array.from({length:slots},(_,i)=>{
+        const r=state.runs.find(r=>r.seq===i+1)||state.runs.find(r=>Number(r.id.slice(1))===i+1);
+        const bad=r&&(!r.buildOk||!r.testsOk||D.evaluateRun(r,d).overall==='invalid');
+        const fill=r?(r.id==='#11'?'var(--ss-pass)':bad?'var(--ss-anomaly)':'var(--ss-text-secondary)'):'var(--ss-surface-related)';
+        return `<rect x="${(2+i*slotW+0.8).toFixed(2)}" y="3" width="${Math.max(1.5,slotW-1.6).toFixed(2)}" height="8" rx="1" fill="${fill}" opacity="${r?'0.82':'0.55'}" data-tip="${r?r.id+' · '+(r.p0Latency?r.p0Latency+'μs':'无有效耗时'):'第 '+(i+1)+' 轮 · 剩余预算'}"/>`;
+      }).join('')+
+      `<line x1="${warnX.toFixed(2)}" y1="1" x2="${warnX.toFixed(2)}" y2="13" stroke="var(--ss-warning)" stroke-width="1.5" data-tip="70% 预算预警线"/>`+
+      `</svg>`;
+    pop.innerHTML=`
+      <div class="bp-head"><span>实验预算</span><strong class="mono">${used}/${d.maxRuns} 轮</strong><span class="cd-step"><button type="button" data-bp-step="-1" aria-label="减少预算上限">−</button><button type="button" data-bp-step="1" aria-label="增加预算上限">+</button></span></div>
+      ${barSvg}
+      <div class="bp-row">
+        <span class="bp-label">并发上限</span>
+        <div class="bp-workers">${[1,2,3,4].map(n=>`<button type="button" data-bp-workers="${n}" aria-pressed="${d.maxWorkers===n}" class="${d.maxWorkers===n?'is-active':''}">${n}</button>`).join('')}</div>
+      </div>
+      <div class="bp-draft-row" id="budgetPopoverDraftRow" ${dirty?'':'hidden'}>
+        <button type="button" class="cd-reset" id="bpReset">重置</button>
+        <button type="button" class="cd-apply" id="bpApply">应用 (${state.contract.version}→v${state.contract.epochNum+1})</button>
+      </div>`;
+    pop.querySelectorAll('[data-bp-step]').forEach(b=>b.onclick=()=>{
+      updateDrawerThreshold('maxRuns',state.contractDraft.maxRuns+Number(b.dataset.bpStep)*5);
+    });
+    pop.querySelectorAll('[data-bp-workers]').forEach(b=>b.onclick=()=>{
+      state.contractDraft.maxWorkers=+b.dataset.bpWorkers;
+      contractImpact();
+      renderBudgetPopover();
+    });
+    if($('bpReset'))$('bpReset').onclick=()=>{state.contractDraft=cloneContract(state.contract);if(state.contractDrawerOpen)renderContractDrawer();renderBudgetPopover();landscapeMorphPending=true;renderOpenStage();};
+    if($('bpApply'))$('bpApply').onclick=()=>{applyContractDraft();closeBudgetPopover();};
   }
 
   // ---------- VIEW 1: Full-Width Exploration Canvas (3-Card HUD + Visual-Only Stall + Marquee) ----------
@@ -556,15 +1292,90 @@
     const fmt=v=>v==null?'未采集':v;
     const signed=v=>v==null?'未采集':`${v>0?'+':''}${v}%`;
     const metrics=[
-      measured?`${r.p0Latency} μs · 目标 ≤${target} μs · ${(baseline/r.p0Latency).toFixed(2)}× vs #0`:'未获得设备耗时',
-      `Vec ${fmt(r.vecKB)}/${vecLimit} KB · WS ${fmt(r.workspaceKB)}/${wsLimit} KB${ringReuse?' · Ring 复用':''}`,
-      `Golden 相对误差 ${r.maxRelErr || '未采集'} · 裕度 ${r.precisionMarginPct==null?'未采集':r.precisionMarginPct+'%'} / ≥${c.minPrecisionMarginPct}% · rtol ${c.rtol}`,
-      `[1,128] ${signed(r.p1RegressionPct)} · 尾块 ${signed(r.tailRegressionPct)} · 上限 +${maxReg}%`,
-      `24 核负载偏斜 ${r.coreSkew==null?'未采集':r.coreSkew+'×'} · 正确性${statuses[4]==='pass'?'通过':statuses[4]==='fail'?'未通过':'待核查'}`,
-      `编译${candidate?'待核查':r.buildOk?'通过':'未通过'} · 对拍${candidate?'待核查':!r.buildOk?'未执行':r.testsOk?'通过':'未通过'} · PyPTO 规范${candidate?'待核查':r.topologyOk?'通过':'未通过'} · 多 Shape 覆盖${hasGen?'已记录':'待采集'}`
+      measured?`${r.p0Latency} μs · 目标 ≤${target} μs · ${(baseline/r.p0Latency).toFixed(2)}× vs #0`:(!r.buildOk?'编译阶段拦截 · 未执行设备计时':'未获得设备耗时'),
+      `静态 Vec ${fmt(r.vecKB)} / ${vecLimit} KB · WS ${fmt(r.workspaceKB)}/${wsLimit} KB${ringReuse?' · Ring 复用':''}`,
+      r.precisionMarginPct==null?'精度对拍未执行（编译阶段拦截）':`Golden 相对误差 ${r.maxRelErr || '未采集'} · 裕度 ${r.precisionMarginPct}% / ≥${c.minPrecisionMarginPct}% · rtol ${c.rtol}`,
+      !hasGen?'泛化指标未执行（编译阶段拦截）':`[1,128] ${signed(r.p1RegressionPct)} · 尾块 ${signed(r.tailRegressionPct)} · 上限 +${maxReg}%`,
+      candidate || !Number.isFinite(r.coreSkew)?'核均衡指标未执行（未上板）':`24 核负载偏斜 ${r.coreSkew}× · 正确性${statuses[4]==='pass'?'通过':statuses[4]==='fail'?'未通过':'待核查'}`,
+      !r.buildOk?'编译阶段拦截 · 对拍 / 核均衡 / 多 Shape 覆盖均未执行':`编译${candidate?'待核查':'通过'} · 对拍${candidate?'待核查':r.testsOk?'通过':'未通过'} · PyPTO 规范${candidate?'待核查':r.topologyOk?'通过':'未通过'} · 多 Shape 覆盖${hasGen?'已记录':'待采集'}`
     ];
     return {values,statuses,metrics,ev,candidate};
   }
+  // v64 · #5 Ascend 910B2 Vector UB hardware diagram (1:1 320x112 SVG, zero boilerplate).
+  function buildAscendConstraintFigure(run) {
+    const c = (run && run.scenarioConstraint) || {};
+    const budget = Number.isFinite(c.vecBudgetKB) ? c.vecBudgetKB : 192;
+    const need = Number.isFinite(c.vecNeededKB) ? c.vecNeededKB : ((run && run.vecKB) || 234);
+    const over = Number.isFinite(c.overByKB) ? c.overByKB : (need - budget);
+    const overPct = Number.isFinite(c.overByPctOfBudget) ? c.overByPctOfBudget : (over / budget) * 100;
+    const wsNeed = Number.isFinite(c.workspaceNeededKB) ? c.workspaceNeededKB : ((run && run.workspaceKB) || 180);
+    const v1Budget = Number.isFinite(c.workspaceBudgetV1KB) ? c.workspaceBudgetV1KB : 128;
+
+    const tiles = [
+      { label: 'FP32 Tile 0', x: 2, cx: 51, over: false },
+      { label: 'FP32 Tile 1', x: 110, cx: 159, over: false },
+      { label: 'FP32 Tile 2', x: 218, cx: 267, over: true },
+    ];
+    const tileSvg = tiles.map((t) => {
+      const cls = t.over ? 'as-tile-over' : 'as-tile-ok';
+      const lblCls = t.over ? 'as-tile-lbl-over' : 'as-tile-lbl';
+      const gx = [t.x + 24.5, t.x + 49, t.x + 73.5];
+      return `<g>
+        <rect class="${cls}" x="${t.x}" y="4" width="98" height="28" rx="4"/>
+        <line class="as-tile-grid" x1="${t.x + 1}" y1="18" x2="${t.x + 97}" y2="18"/>
+        ${gx.map((x) => `<line class="as-tile-grid" x1="${x}" y1="5" x2="${x}" y2="31"/>`).join('')}
+        <text class="${lblCls}" x="${t.cx}" y="21.5" text-anchor="middle">${t.label}</text>
+      </g>`;
+    }).join('');
+
+    const cells = [];
+    for (let col = 0; col < 24; col++) {
+      const cx = (6 + col * 10.5).toFixed(1);
+      const cellCls = col < 10 ? 'as-ub-cell-0' : col < 20 ? 'as-ub-cell-1' : 'as-ub-cell-2';
+      cells.push(`<rect class="${cellCls}" x="${cx}" y="65" width="8" height="8" rx="1.5"/>`);
+      cells.push(`<rect class="${cellCls}" x="${cx}" y="75" width="8" height="8" rx="1.5"/>`);
+    }
+
+    const svg = `<svg class="as-fig-svg" width="320" height="112" viewBox="0 0 320 112" role="img" aria-label="Ascend 910B2 单核 Vector UB 映射图：3 份 FP32 得分 Tile 需求 ${need} KB，超出 ${budget} KB 上限 ${over} KB">
+      <defs>
+        <pattern id="asOverHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" class="as-hatch-line" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+      ${tileSvg}
+      <path class="as-bind-ok" d="M 51 32 L 51 60"/>
+      <circle class="as-dot-ok" cx="51" cy="32" r="2.2"/><circle class="as-dot-ok" cx="51" cy="60" r="2.2"/>
+      <path class="as-bind-ok" d="M 159 32 L 159 60"/>
+      <circle class="as-dot-ok" cx="159" cy="32" r="2.2"/><circle class="as-dot-ok" cx="159" cy="60" r="2.2"/>
+      <path class="as-bind-over" d="M 267 32 L 267 45 L 289 45 L 289 60"/>
+      <circle class="as-dot-over" cx="267" cy="32" r="2.2"/><circle class="as-dot-over" cx="289" cy="60" r="2.2"/>
+      <rect class="as-ub-frame" x="2" y="60" width="259" height="28" rx="4"/>
+      ${cells.join('')}
+      <rect class="as-ub-over-bg" x="261" y="60" width="57" height="28" rx="3"/>
+      <rect class="as-ub-over-stroke" x="261" y="60" width="57" height="28" rx="3" fill="url(#asOverHatch)"/>
+      <line class="as-ub-limit" x1="261" y1="54" x2="261" y2="93"/>
+      <text class="as-axis-muted" x="2" y="106" text-anchor="start">Vector UB</text>
+      <text class="as-axis-sec" x="246" y="106" text-anchor="end">${budget} KB UB 上限</text>
+      <text class="as-axis-over" x="318" y="106" text-anchor="end">+${over} KB 越界</text>
+    </svg>`;
+
+    return `<section class="as-fig" aria-label="Ascend 910B2 单核 Vector UB 硬件约束图">
+      <div class="as-fig-head">
+        <span class="as-fig-title">Ascend 910B2 · 单核 Vector UB</span>
+        <span class="as-fig-stat mono">${need} / ${budget} KB (+${over} KB)</span>
+      </div>
+      <div class="as-fig-svg-wrap">${svg}</div>
+      <div class="as-fig-ws mono">
+        <span>Workspace</span>
+        <strong>${wsNeed} / ${v1Budget} KB (v1)</strong>
+      </div>
+      <div class="as-fig-facts">
+        <p class="as-fig-fact"><strong>硬件约束：</strong>910B2 单核片上 UB 预算 ${budget} KB，三级预取静态需求 ${need} KB（+${overPct.toFixed(1)}%），编译期直接拦截未上板。</p>
+        <p class="as-fig-fact"><strong>回退策略：</strong>自动回退至 #3，改用双缓冲分块以控制驻留峰值。</p>
+      </div>
+    </section>`;
+  }
+
   function createInspectorRadar() {
     const el=document.createElement('section');el.id='inspectorRadar';el.className='ins-radar';
     el.setAttribute('aria-label','六维能力轮廓');
@@ -633,22 +1444,33 @@
     const src = r.sourceRef || {};
     const retainedRadar = $('inspectorRadar');
     if (retainedRadar) retainedRadar.remove();
+    const isOom5 = r.id === '#5' && !r.buildOk;
     $('inspectorPanelContent').innerHTML = `<div class="fp-head"><div><small class="mono">实验 ${r.id} · 波次 ${r.round ?? 0}</small><h2 class="fp-title">${escapeHtml(r.shortLabel || r.title)}</h2></div><button class="text-action-btn" id="closeInsPopBtn">关闭</button></div>
-      <p>${escapeHtml(r.summary || r.title || '')}</p><p class="mono">${r.parentId ? r.parentId+' → '+r.id : '基线'} · ${D.AXIS_META[r.axis]?.name || '基线'}</p><p class="lane-status">路径状态：${lane?.status==='pruned'?'已剪枝 · 停止后续探索，保留历史记录':lane?.status==='paused'?'已暂停':lane?.status==='archived'?'已归档':lane?.status==='converged'?'已收敛':'可继续核查'}</p>
+      <p${isOom5 ? ' class="ins-summary-full"' : ''}>${escapeHtml(r.summary || r.title || '')}</p><p class="mono ins-route-line">${r.parentId ? r.parentId+' → '+r.id : '基线'} · ${D.AXIS_META[r.axis]?.name || '基线'}</p>${isOom5 ? '' : `<p class="lane-status">路径状态：${lane?.status==='pruned'?'已剪枝 · 停止后续探索，保留历史记录':lane?.status==='paused'?'已暂停':lane?.status==='archived'?'已归档':lane?.status==='converged'?'已收敛':'可继续核查'}</p>`}
       ${state.pendingRefutation?`<section class="refutation-evidence"><strong>反证 · ${escapeHtml(state.pendingRefutation.sourceTool)}</strong><p>${escapeHtml(state.pendingRefutation.refutedHypothesis)}</p><p>${escapeHtml(state.pendingRefutation.summaryMetrics)}</p><button class="btn" data-action="prune-and-dispatch">剪枝并转向编排</button></section>`:''}
-      <div class="ins-reading mono"><strong>${value}</strong><span>${r.isRunning?'待采样候选':r.buildOk?'历史样本记录':'编译拦截'}</span></div>
-      <p class="mono">${r.latencyRangeUs ? 'min–max ['+r.latencyRangeUs.join(', ')+'] μs' : '无耗时包络'}<br>Vec ${r.vecKB ?? '—'} / ${state.contract.vecLimitKB} KB · Workspace ${r.workspaceKB ?? '—'} KB</p>
+      <div class="ins-reading mono"><strong>${value}</strong>${isOom5 ? `<span class="ins-oom-badge">编译期拦截 · 回退 ${escapeHtml(r.rollbackTo || '#3')}</span>` : `<span>${r.isRunning?'待采样候选':r.buildOk?'历史样本记录':'编译拦截'}</span>`}</div>
+      ${isOom5 ? `<p class="mono ins-oom-meta">Ascend 910B2 · Vec UB ${r.vecKB ?? 234} / ${r.scenarioConstraint?.vecBudgetKB ?? 192} KB</p>${buildAscendConstraintFigure(r)}` : `<p class="mono">${r.latencyRangeUs ? 'min–max ['+r.latencyRangeUs.join(', ')+'] μs' : '无耗时包络'}<br>Vec ${r.vecKB ?? '—'} / ${state.contract.vecLimitKB} KB · Workspace ${r.workspaceKB ?? '—'} KB</p>`}
       <div id="inspectorRadarSlot"></div>
       <p class="evidence-note">来源：历史场景记录；原始设备采集与声明 revision 尚未核实。${r.isRunning?'新候选尚无编译或设备结果。':''}</p>
       <details><summary>源码与推导依据</summary><pre>${escapeHtml(r.codeSnippet || '未绑定代码片段')}</pre><p>${escapeHtml(JSON.stringify(src))}</p><p>源码锚点为场景声明，尚未验证该版本的索引映射。</p></details>
-      <div class="ins-actions-grid"><button class="btn" id="openCandidateFork">派生分支</button><button class="btn" id="inspectCompare">加入对照</button><button class="btn" id="inspectBudget">调整预算</button>${lane?`<button class="btn" id="inspectPrune"  >${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}<button class="btn" id="inspectCode">编辑代码</button><button class="btn" id="inspectHandoff">复制调查上下文</button></div>`;
+      <div class="ins-evidence-tools">
+        <span class="ins-evidence-label">证据深潜</span>
+        <div class="ins-evidence-btns">
+          <button class="btn ins-tool-btn" id="inspectPerfLane" type="button" data-tip="打开 Device Perf Lane 核查 ${r.id} 的 24 核组执行时间线">Perf Lane ↗</button>
+          <button class="btn ins-tool-btn" id="inspectComputeExplorer" type="button" data-tip="打开 Compute Explorer 核查 ${r.id} 的 Graph / Assignment / Pipeline">Compute Explorer ↗</button>
+        </div>
+      </div>
+      <div class="ins-actions-grid">${r.id === '#10' && state.act === 3 ? '<button class="btn" id="inspectGateAlert">查看报警原因（待核查）</button>' : ''}<button class="btn" id="openCandidateFork">派生分支</button><button class="btn" id="inspectCompare">加入对照</button><button class="btn" id="inspectBudget">调整预算</button>${lane?`<button class="btn" id="inspectPrune"  >${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}<button class="btn" id="inspectCode">编辑代码</button><button class="btn" id="inspectHandoff">复制调查上下文</button></div>`;
     $('inspectorRadarSlot').replaceWith(retainedRadar || createInspectorRadar());
     inspectorRadarPreviewId=null;
     updateInspectorRadar();
     $('closeInsPopBtn').onclick=()=>{state.inspectorOpen=false;syncLandscapeSelection();renderInspectorPopover();};
+    if ($('inspectGateAlert')) $('inspectGateAlert').onclick = () => openInterventionCard('ha-gate');
+    $('inspectPerfLane').onclick=()=>openSingleToolModal('perf-lane');
+    $('inspectComputeExplorer').onclick=()=>openSingleToolModal('compute-explorer');
     $('openCandidateFork').onclick=()=>openForkModal(r.id,r.axis);
     $('inspectCompare').onclick=()=>toggleCompareSelection(r.id);
-    $('inspectBudget').onclick=()=>navigateToContract();
+    $('inspectBudget').onclick=()=>{state.inspectorOpen=false;syncLandscapeSelection();renderInspectorPopover();openBudgetPopover();};
     if ($('inspectPrune')) $('inspectPrune').onclick=()=>toggleLanePruning(lane);
     $('inspectCode').onclick=()=>openCodeAnchorModal(r);
     $('inspectHandoff').onclick=async()=>{
@@ -747,7 +1569,7 @@ return {data,memory,node};
     }
     else if(fail){
       b+=box(8,46,84,20,'Tile 2×4 FP32')+wire('M92 56H202')+head(202,56)+pill(210,46,122,20,'Vector OP');
-      b+=label(170,118,n===4?'#4 Acc FP16 溢出':'#5 UB 234KB > 192KB OOM',red);
+      b+=label(170,118,n===4?'#4 Acc FP16 溢出':'#5 静态 234KB > 案例预算 192KB',red);
     }
     else{
       b+=box(8,46,84,20,'Tile 2×4 FP32')+wire('M92 56H202')+head(202,56)+pill(210,46,122,20,full?'Vector OP':'DMA')+wire('M271 66V78')+head(271,78)+grid(full);
@@ -836,7 +1658,7 @@ return {data,memory,node};
       let status='PASS',metric='',ratio=.88;
       if(!r.buildOk){status='WARN';metric='编译阻断 · 未执行';ratio=.18;}
       switch(i){
-        case 0: metric=Number.isFinite(r.p0Latency)?v(r.p0Latency,'μs')+(r.p0Latency>target?' · 未达 '+target+'μs':' · 目标内'):'未计时 · Vec OOM';if(!r.buildOk||!r.testsOk)status='FAIL';else if(r.p0Latency>target)status='WARN';ratio=Number.isFinite(r.p0Latency)?Math.min(1,target/r.p0Latency):1;break;
+        case 0: metric=Number.isFinite(r.p0Latency)?v(r.p0Latency,'μs')+(r.p0Latency>target?' · 未达 '+target+'μs':' · 目标内'):'未计时 · Vec 静态越界';if(!r.buildOk||!r.testsOk)status='FAIL';else if(r.p0Latency>target)status='WARN';ratio=Number.isFinite(r.p0Latency)?Math.min(1,target/r.p0Latency):1;break;
         case 1: if(r.buildOk){metric='Vec '+r.vecKB+' / '+state.contract.vecLimitKB+'KB';if(hardware)status='FAIL';ratio=r.vecKB/state.contract.vecLimitKB;}break;
         case 2: if(r.buildOk){metric=pct(r.p1RegressionPct)+' · ≤+'+reg.toFixed(1)+'%';if(r.p1RegressionPct>reg)status='FAIL';ratio=Math.min(1,Math.abs(r.p1RegressionPct)/Math.max(reg,1));}break;
         case 3: if(r.buildOk){metric=pct(r.tailRegressionPct)+' · ≤+'+reg.toFixed(1)+'%';if(r.tailRegressionPct>reg)status='FAIL';ratio=Math.min(1,Math.abs(r.tailRegressionPct)/Math.max(reg,1));}break;
@@ -934,7 +1756,7 @@ return {data,memory,node};
     const ordered=[...points].sort((a,b)=>['#11','#10','#3','#9','#5','#0'].indexOf(a.r.id)<0?1:['#11','#10','#3','#9','#5','#0'].indexOf(b.r.id)<0?-1:['#11','#10','#3','#9','#5','#0'].indexOf(a.r.id)-['#11','#10','#3','#9','#5','#0'].indexOf(b.r.id));
     const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
     ordered.forEach(p=>{
-      const long=p.r.id==='#11'||p.r.id==='#10',label=p.r.id==='#11'?'#11 ✓ 约束膝点 · 推荐':p.r.id==='#10'?'#10 ◆ 无约束前沿 · 越界':p.r.id==='#5'?'#5 Vec OOM · 未计时':p.r.id==='#3'||p.r.id==='#9'?p.r.id+' 保守基线':p.r.id;
+      const long=p.r.id==='#11'||p.r.id==='#10',label=p.r.id==='#11'?'#11 ✓ 约束膝点 · 推荐':p.r.id==='#10'?'#10 ◆ 无约束前沿 · 越界':p.r.id==='#5'?'#5 Vec 静态越界 · 未计时':p.r.id==='#3'||p.r.id==='#9'?p.r.id+' 保守基线':p.r.id;
       const w=long?170:p.r.id==='#5'?145:p.r.id==='#3'||p.r.id==='#9'?95:24,h=18;
       const offsets=[[14,14],[14,-23],[-w-14,14],[-w-14,-23],[14,35],[-w-14,35],[14,-45],[-w-14,-45],[35,58],[-w-20,58]];
       const candidates=offsets.map(([dx,dy])=>({x:Math.max(left+3,Math.min(right-w,p.x+dx)),y:Math.max(top+5,Math.min(bottom-h-3,p.y+dy)),w,h}));
@@ -1077,6 +1899,607 @@ return {data,memory,node};
   }
 
 
+  function closeContractChangeCard() {
+    const bd = $('contractChangeBackdrop');
+    if (bd) bd.hidden = true;
+    state.activeContractTransition = null;
+  }
+
+  function getCanonicalV1V3Transition() {
+    const found = state.contractTransitions.find((t) => t.isCanonicalV1V3);
+    if (found) return found;
+    return {
+      id: 'tr-v1-v3',
+      fromVersion: 'v1',
+      toVersion: 'v3',
+      contextLabel: '#10 后生效',
+      isCanonicalV1V3: true,
+      before: cloneContract(D.INITIAL_CONTRACT_V1),
+      after: cloneContract({ ...D.INITIAL_CONTRACT_V1, ...D.CONTRACT_V2_PATCH }),
+    };
+  }
+
+  function buildContractShiftSvg(tr) {
+    const W = 396, H = 82;
+    const defs = contractHatch('ccShiftHatch');
+    const isLight = state.theme === 'light';
+    const dotStroke = isLight ? '#ffffff' : '#181818';
+    const isCanon = Boolean(tr.isCanonicalV1V3);
+    const b = tr.before || D.INITIAL_CONTRACT_V1;
+    const a = tr.after || state.contract;
+
+    // Mode 1: Generalization redline shift (canonical v1->v3 or any p1MaxRegressionPct change)
+    if (isCanon || a.p1MaxRegressionPct !== b.p1MaxRegressionPct) {
+      const ax = (pct) => 18 + ((Math.max(-2, Math.min(8, pct)) + 2) / 10) * 360;
+      const newPct = isCanon ? 2.0 : a.p1MaxRegressionPct;
+      const oldPct = isCanon ? 6.0 : Math.min(8, Math.max(-2, b.p1MaxRegressionPct));
+      const newX = ax(newPct);
+      const oldX = ax(oldPct);
+      const tightening = newPct <= oldPct;
+      const wallInk = tightening ? 'var(--ss-anomaly)' : 'var(--ss-pass)';
+      const arrowFrom = tightening ? oldX - 4 : oldX + 4;
+      const arrowTo = tightening ? newX + 6 : newX - 6;
+      const arrowMid = (arrowFrom + arrowTo) / 2;
+      const arrowHead = tightening
+        ? `M${(arrowTo - 4.5).toFixed(1)},20 L${(arrowTo + 1.5).toFixed(1)},16.8 L${(arrowTo + 1.5).toFixed(1)},23.2 Z`
+        : `M${(arrowTo + 4.5).toFixed(1)},20 L${(arrowTo - 1.5).toFixed(1)},16.8 L${(arrowTo - 1.5).toFixed(1)},23.2 Z`;
+
+      const oldLabel = isCanon ? 'v1 边界观察' : `${tr.fromVersion} ≤+${oldPct.toFixed(1)}%`;
+      const newLabel = `${tr.toVersion} ≤+${newPct.toFixed(1)}%`;
+      const shiftWord = tightening ? '← 收紧' : '放宽 →';
+      const oldAnchor = oldX > 316 ? 'end' : 'start';
+      const oldLblX = oldAnchor === 'end' ? oldX - 5 : oldX + 4;
+      const newAnchor = newX < 92 ? 'start' : 'end';
+      const newLblX = newAnchor === 'end' ? newX - 5 : newX + 5;
+
+      // v59: #11 是 Act5 历史结果；Act<4 不画未来点，避免回退时也看到 Fork 成功。
+      const markers = [
+        ...(state.act >= 4 ? [{ id: '#11', pct: -1.8, lblX: 22, anchor: 'start' }] : []),
+        { id: '#7', pct: 4.2, lblX: 236, anchor: 'end' },
+        { id: '#10', pct: 5.5, lblX: 300, anchor: 'end' },
+      ];
+      const ticks = [-2, 0, 2, 4, 6, 8];
+
+      return `<svg class="cc-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="防回退红线从 ${tr.fromVersion} 变更至 ${tr.toVersion}">
+        ${defs}
+        <rect x="18" y="26" width="${Math.max(0, newX - 18).toFixed(2)}" height="30" rx="2" fill="url(#ccShiftHatch)"/>
+        <line x1="18" y1="39" x2="378" y2="39" stroke="var(--ss-divider)" stroke-width="1"/>
+        <line x1="${ax(0).toFixed(1)}" y1="26" x2="${ax(0).toFixed(1)}" y2="56" stroke="var(--ss-grid-line)" stroke-width="1" stroke-dasharray="2 3"/>
+        <line x1="${oldX.toFixed(1)}" y1="22" x2="${oldX.toFixed(1)}" y2="58" stroke="var(--ss-text-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <line x1="${newX.toFixed(1)}" y1="18" x2="${newX.toFixed(1)}" y2="60" stroke="${wallInk}" stroke-width="2"/>
+        ${Math.abs(oldX - newX) > 18 ? `
+          <line x1="${arrowFrom.toFixed(1)}" y1="20" x2="${arrowTo.toFixed(1)}" y2="20" stroke="${wallInk}" stroke-width="1.25"/>
+          <path d="${arrowHead}" fill="${wallInk}"/>
+          <text x="${arrowMid.toFixed(1)}" y="12" text-anchor="middle" fill="${wallInk}" font-size="10" font-weight="600" class="cc-lbl-cn">${shiftWord}</text>
+        ` : ''}
+        <text x="${newLblX.toFixed(1)}" y="12" text-anchor="${newAnchor}" fill="${wallInk}" font-size="10" font-weight="600">${newLabel}</text>
+        <text x="${oldLblX.toFixed(1)}" y="12" text-anchor="${oldAnchor}" fill="var(--ss-text-muted)" font-size="10" class="cc-lbl-cn">${oldLabel}</text>
+        ${markers.map((m) => {
+          const mx = ax(m.pct);
+          const ok = m.pct <= newPct;
+          const ink = ok ? 'var(--ss-pass)' : 'var(--ss-anomaly)';
+          const sign = m.pct > 0 ? '+' : '';
+          return `<g>
+            <circle cx="${mx.toFixed(1)}" cy="39" r="4.2" fill="${ink}" stroke="${dotStroke}" stroke-width="1.5"/>
+            <text x="${m.lblX.toFixed(1)}" y="53.5" text-anchor="${m.anchor}" fill="${ink}" font-size="9.5" font-weight="600">${m.id} ${sign}${m.pct.toFixed(1)}%</text>
+          </g>`;
+        }).join('')}
+        <line x1="18" y1="62" x2="378" y2="62" stroke="var(--ss-divider)" stroke-width="1"/>
+        ${ticks.map((t) => {
+          const tx = ax(t);
+          const isNewTick = Math.abs(t - newPct) < 0.05;
+          const lbl = t > 0 ? `+${t}%` : `${t}%`;
+          return `<line x1="${tx.toFixed(1)}" y1="62" x2="${tx.toFixed(1)}" y2="66" stroke="${isNewTick ? wallInk : 'var(--ss-divider)'}" stroke-width="${isNewTick ? 1.4 : 1}"/>
+            <text x="${tx.toFixed(1)}" y="77" text-anchor="middle" fill="${isNewTick ? wallInk : 'var(--ss-text-muted)'}" font-size="9.5" font-weight="${isNewTick ? 600 : 400}">${lbl}</text>`;
+        }).join('')}
+      </svg>`;
+    }
+
+    // Mode 2: Performance target shift (500 -> 0 μs)
+    if (a.p0TargetLatencyUs !== b.p0TargetLatencyUs) {
+      const px = (us) => 18 + ((500 - Math.max(0, Math.min(500, us))) / 500) * 360;
+      const oldX = px(b.p0TargetLatencyUs);
+      const newX = px(a.p0TargetLatencyUs);
+      const tightening = a.p0TargetLatencyUs < b.p0TargetLatencyUs;
+      const wallInk = tightening ? 'var(--ss-anomaly)' : 'var(--ss-pass)';
+      const arrowFrom = tightening ? oldX + 4 : oldX - 4;
+      const arrowTo = tightening ? newX - 6 : newX + 6;
+      const arrowMid = (arrowFrom + arrowTo) / 2;
+      const arrowHead = tightening
+        ? `M${(arrowTo + 4.5).toFixed(1)},20 L${(arrowTo - 1.5).toFixed(1)},16.8 L${(arrowTo - 1.5).toFixed(1)},23.2 Z`
+        : `M${(arrowTo - 4.5).toFixed(1)},20 L${(arrowTo + 1.5).toFixed(1)},16.8 L${(arrowTo + 1.5).toFixed(1)},23.2 Z`;
+      const runs = [
+        { id: '#0', us: 482.0, anchor: 'start' },
+        { id: '#3', us: 398.0, anchor: 'middle' },
+        { id: '#11', us: 214.0, anchor: 'end' },
+        { id: '#10', us: 206.1, anchor: 'start' },
+      ];
+      return `<svg class="cc-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="主目标耗时从 ${b.p0TargetLatencyUs}μs 变更至 ${a.p0TargetLatencyUs}μs">
+        ${defs}
+        <rect x="${newX.toFixed(2)}" y="26" width="${Math.max(0, 378 - newX).toFixed(2)}" height="30" rx="2" fill="url(#ccShiftHatch)"/>
+        <line x1="18" y1="39" x2="378" y2="39" stroke="var(--ss-divider)" stroke-width="1"/>
+        <line x1="${oldX.toFixed(1)}" y1="22" x2="${oldX.toFixed(1)}" y2="58" stroke="var(--ss-text-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <line x1="${newX.toFixed(1)}" y1="18" x2="${newX.toFixed(1)}" y2="60" stroke="${wallInk}" stroke-width="2"/>
+        ${Math.abs(oldX - newX) > 16 ? `
+          <line x1="${arrowFrom.toFixed(1)}" y1="20" x2="${arrowTo.toFixed(1)}" y2="20" stroke="${wallInk}" stroke-width="1.25"/>
+          <path d="${arrowHead}" fill="${wallInk}"/>
+          <text x="${arrowMid.toFixed(1)}" y="12" text-anchor="middle" fill="${wallInk}" font-size="10" font-weight="600" class="cc-lbl-cn">${tightening ? '收紧 →' : '← 放宽'}</text>
+        ` : ''}
+        <text x="${(oldX - 4).toFixed(1)}" y="12" text-anchor="end" fill="var(--ss-text-muted)" font-size="10">${tr.fromVersion} ${b.p0TargetLatencyUs}μs</text>
+        <text x="${(newX + 4).toFixed(1)}" y="12" text-anchor="start" fill="${wallInk}" font-size="10" font-weight="600">${tr.toVersion} ≤${a.p0TargetLatencyUs}μs</text>
+        ${runs.map((r) => {
+          const rx = px(r.us);
+          const ok = r.us <= a.p0TargetLatencyUs;
+          const ink = ok ? 'var(--ss-pass)' : 'var(--ss-text-secondary)';
+          return `<circle cx="${rx.toFixed(1)}" cy="39" r="3.8" fill="${ink}" stroke="${dotStroke}" stroke-width="1.4"/>
+            <text x="${rx.toFixed(1)}" y="53.5" text-anchor="${r.anchor}" fill="${ink}" font-size="9.5" font-weight="600">${r.id}</text>`;
+        }).join('')}
+        <line x1="18" y1="62" x2="378" y2="62" stroke="var(--ss-divider)" stroke-width="1"/>
+        ${[500, 400, 300, 200, 100, 0].map((v) => {
+          const tx = px(v);
+          return `<line x1="${tx.toFixed(1)}" y1="62" x2="${tx.toFixed(1)}" y2="66" stroke="var(--ss-divider)" stroke-width="1"/>
+            <text x="${tx.toFixed(1)}" y="77" text-anchor="middle" fill="var(--ss-text-muted)" font-size="9.5">${v}μs</text>`;
+        }).join('')}
+      </svg>`;
+    }
+
+    // Mode 3: Budget / worker shift bar
+    const maxCap = Math.max(40, b.maxRuns, a.maxRuns);
+    const bx = (n) => 18 + (Math.min(maxCap, n) / maxCap) * 360;
+    const oldX = bx(b.maxRuns), newX = bx(a.maxRuns);
+    return `<svg class="cc-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="实验预算变更">
+      ${defs}
+      <rect x="18" y="28" width="${Math.max(0, newX - 18).toFixed(2)}" height="24" rx="3" fill="url(#ccShiftHatch)"/>
+      <line x1="${oldX.toFixed(1)}" y1="22" x2="${oldX.toFixed(1)}" y2="56" stroke="var(--ss-text-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="${newX.toFixed(1)}" y1="20" x2="${newX.toFixed(1)}" y2="58" stroke="var(--ss-pass)" stroke-width="2"/>
+      <text x="${oldX.toFixed(1)}" y="13" text-anchor="end" fill="var(--ss-text-muted)" font-size="10">${tr.fromVersion} ${b.maxRuns} 轮</text>
+      <text x="${(newX + 5).toFixed(1)}" y="13" text-anchor="start" fill="var(--ss-pass)" font-size="10" font-weight="600">${tr.toVersion} ${a.maxRuns} 轮</text>
+      <line x1="18" y1="62" x2="378" y2="62" stroke="var(--ss-divider)" stroke-width="1"/>
+      <text x="18" y="77" text-anchor="start" fill="var(--ss-text-muted)" font-size="9.5">0 轮</text>
+      <text x="378" y="77" text-anchor="end" fill="var(--ss-text-muted)" font-size="9.5">${maxCap} 轮</text>
+    </svg>`;
+  }
+
+  function renderContractChangeCard(transition) {
+    const tr = transition || getCanonicalV1V3Transition();
+    state.activeContractTransition = tr;
+    const card = $('contractChangeCard');
+    if (!card) return;
+
+    const isCanon = Boolean(tr.isCanonicalV1V3);
+    const b = tr.before || D.INITIAL_CONTRACT_V1;
+    const a = tr.after || state.contract;
+
+    // Block 1 metadata
+    let blockTitle = '4. 泛化 · 防回退红线收紧';
+    let shiftReadout = `无硬拦截 → <strong>≤ +2.0%</strong>`;
+    let scopeChips = ['[1, 128] 小 Shape', '+64 尾块', '自动复检预警 → v3 硬门禁'];
+
+    if (!isCanon) {
+      if (a.p1MaxRegressionPct !== b.p1MaxRegressionPct) {
+        const tight = a.p1MaxRegressionPct < b.p1MaxRegressionPct;
+        blockTitle = tight ? '4. 泛化 · 防回退红线收紧' : '4. 泛化 · 防回退红线放宽';
+        shiftReadout = `≤ +${b.p1MaxRegressionPct.toFixed(1)}% → <strong class="${tight ? '' : 'is-pass'}">≤ +${a.p1MaxRegressionPct.toFixed(1)}%</strong>`;
+        scopeChips = ['[1, 128] 小 Shape', '+64 尾块', `主目标 ≤${a.p0TargetLatencyUs} μs`];
+      } else if (a.p0TargetLatencyUs !== b.p0TargetLatencyUs) {
+        const tight = a.p0TargetLatencyUs < b.p0TargetLatencyUs;
+        blockTitle = tight ? '5. 性能 · 主目标耗时收紧' : '5. 性能 · 主目标耗时放宽';
+        shiftReadout = `≤ ${b.p0TargetLatencyUs} μs → <strong class="${tight ? '' : 'is-pass'}">≤ ${a.p0TargetLatencyUs} μs</strong>`;
+        scopeChips = ['[32, 4096] 主 Shape', 'device_wall_us', `泛化 ≤+${a.p1MaxRegressionPct.toFixed(1)}%`];
+      } else {
+        blockTitle = '预算与并发 · 探索配额调整';
+        shiftReadout = `${b.maxRuns} 轮/${b.maxWorkers} 路 → <strong class="is-pass">${a.maxRuns} 轮/${a.maxWorkers} 路</strong>`;
+        scopeChips = [`目标 ≤${a.p0TargetLatencyUs} μs`, `泛化 ≤+${a.p1MaxRegressionPct.toFixed(1)}%`, '即时生效'];
+      }
+    }
+
+    // Block 2 retroactive impact rows
+    let impactRows = [];
+    if (isCanon) {
+      impactRows = [
+        { runId: '#10', latency: '206.1 μs', beforeTag: 'v1 达标', afterTag: 'v3 失效', afterFail: true, reason: '+5.5% 越界' },
+        { runId: '#7', latency: '422.0 μs', beforeTag: 'v1 合规', afterTag: 'v3 失效', afterFail: true, reason: '尾块超限' },
+      ];
+    } else {
+      const eligible = (ev) => Object.entries(ev.dims).every(([k, v]) => v === 'pass' || (k !== 'performance' && v === 'warn'));
+      impactRows = state.runs
+        .filter((r) => !r.isRunning && r.p0Latency != null)
+        .map((r) => {
+          const evB = D.evaluateRun(r, b);
+          const evA = D.evaluateRun(r, a);
+          const okB = eligible(evB);
+          const okA = eligible(evA);
+          if (okB === okA) return null;
+          return {
+            runId: r.id,
+            latency: `${r.p0Latency.toFixed(1)} μs`,
+            beforeTag: `${tr.fromVersion} ${okB ? '达标' : '失效'}`,
+            afterTag: `${tr.toVersion} ${okA ? '合规' : '失效'}`,
+            afterFail: !okA,
+            reason: okA ? '恢复合规' : (r.p0Latency > a.p0TargetLatencyUs ? '耗时超限' : '泛化越界'),
+          };
+        })
+        .filter(Boolean);
+    }
+
+    const impactCountText = impactRows.length
+      ? `${impactRows.length} 轮${impactRows.every((r) => r.afterFail) ? '失效' : '状态变化'}`
+      : '0 轮状态变化';
+
+    // Block 3 footer
+    // v59: 拟议态不显示 #11 成功；Fork 未拍板前只说明其为 Act5 历史结果。
+    const isProposed = state.act === 3 && state.story.gate.choice !== 'tighten-v3';
+    const forkDone = state.act >= 4 || state.story.fork.choice === 'fork-fastpath';
+    const footerLeftHtml = isProposed
+      ? `<span class="cc-ctx mono">拟议变更 · 尚未拍板；当前仍为 v1，#11 未生成</span>`
+      : isCanon
+        ? (forkDone
+          ? `<button type="button" class="cc-causal-btn" data-cc-run="#11" data-tip="定位并核查 #11 采纳实验">
+              <span>后续触发：</span><span class="cc-causal-diamond">◆</span><span>Fork 快路径 →</span><strong class="mono">#11</strong><span class="cc-causal-pass">(6/6 通过)</span>
+            </button>`
+          : `<span class="cc-ctx mono">v3 已生效 · Fork 尚未拍板，#11 为 Act5 历史结果</span>`)
+        : `<span class="cc-ctx mono">当前生效：${tr.toVersion} · 历史轮次已按新红线重判</span>`;
+
+    card.innerHTML = `
+      <header class="cc-head">
+        <div class="cc-head-left">
+          <h2 class="cc-title" id="ccCardTitle">约束变更</h2>
+          <span class="cc-ver-pill mono">${tr.fromVersion} → ${tr.toVersion}</span>
+          <span class="cc-ctx">${isProposed ? '拟议 · 待专家签核' : tr.contextLabel}</span>
+        </div>
+        <button type="button" class="cc-close" id="closeContractChangeBtn" aria-label="关闭约束变更卡片" data-tip="关闭约束变更卡片 (Esc)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </header>
+
+      <div class="cc-block">
+        <div class="cc-block-head">
+          <span class="cc-block-title">${blockTitle}</span>
+          <span class="cc-shift-readout mono">${shiftReadout}</span>
+        </div>
+        <div class="cc-svg-wrap">${buildContractShiftSvg(tr)}</div>
+        <div class="cc-scope-chips">
+          ${scopeChips.map((chip) => `<span class="cc-scope-chip mono">${chip}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="cc-block">
+        <div class="cc-impact-head">
+          <span class="cc-block-title">回溯重判</span>
+          <span class="cc-impact-count mono ${impactRows.length ? '' : 'is-neutral'}">${impactCountText}</span>
+        </div>
+        ${impactRows.length
+          ? `<div class="cc-impact-list">
+              ${impactRows.map((row) => `
+                <button type="button" class="cc-impact-row" data-cc-run="${row.runId}" data-tip="点击在右侧检查器核查 ${row.runId}">
+                  <span class="cc-run-id mono"><i class="cc-run-dot ${row.afterFail ? '' : 'is-pass'}" aria-hidden="true"></i>${row.runId}</span>
+                  <span class="cc-run-lat mono">${row.latency}</span>
+                  <span class="cc-flip-group">
+                    <span class="cc-state-tag is-before">${row.beforeTag}</span>
+                    <span class="cc-flip-arrow" aria-hidden="true">→</span>
+                    <span class="cc-state-tag ${row.afterFail ? 'is-fail' : 'is-pass'}">${row.afterTag}</span>
+                  </span>
+                  <span class="cc-impact-reason mono ${row.afterFail ? '' : 'is-pass'}">${row.reason}</span>
+                </button>
+              `).join('')}
+            </div>`
+          : `<div class="cc-impact-empty">已有实验均保持原判定状态，无需回溯失效。</div>`}
+      </div>
+
+      <footer class="cc-foot">
+        ${footerLeftHtml}
+        <button type="button" class="cc-ledger-link" id="ccOpenFullLedgerBtn" data-tip="切换至完整契约版本演进与历史审计流水">完整流水 ↗</button>
+      </footer>
+    `;
+
+    const closeBtn = $('closeContractChangeBtn');
+    if (closeBtn) closeBtn.onclick = closeContractChangeCard;
+
+    card.querySelectorAll('[data-cc-run]').forEach((btn) => {
+      btn.onclick = () => {
+        const runId = btn.dataset.ccRun;
+        const target = state.runs.find((r) => r.id === runId);
+        closeContractChangeCard();
+        if (target) selectStageRun(target);
+      };
+    });
+
+    const ledgerBtn = $('ccOpenFullLedgerBtn');
+    if (ledgerBtn) {
+      ledgerBtn.onclick = () => {
+        closeContractChangeCard();
+        openAuditDrawer();
+      };
+    }
+  }
+
+  function openContractChangeCard(transition) {
+    renderContractChangeCard(transition || getCanonicalV1V3Transition());
+    const bd = $('contractChangeBackdrop');
+    if (bd) bd.hidden = false;
+  }
+
+  function closeInterventionCard() {
+    const bd = $('interventionBackdrop');
+    if (bd) bd.hidden = true;
+    state.activeInterventionId = null;
+  }
+
+  function buildInterventionSvg(id) {
+    // 同时接受画布紫节点 id（ha-refute / ha-gate / ha-fork）与内部 key（refute / gate / fork）。
+    const key = IV_TO_STORY[id] || (['refute', 'gate', 'fork'].includes(id) ? id : 'refute');
+    const W = 396, H = 72;
+    const isLight = state.theme === 'light';
+    const boxFill = isLight ? '#f8fafc' : '#141519';
+    const emFill = isLight ? 'rgba(16, 185, 129, 0.10)' : 'rgba(50, 196, 141, 0.12)';
+    const emStroke = isLight ? 'rgba(5, 150, 105, 0.45)' : 'rgba(50, 196, 141, 0.48)';
+    const anomStroke = isLight ? 'rgba(207, 53, 38, 0.44)' : 'rgba(253, 86, 68, 0.46)';
+
+    if (key === 'refute') {
+      // #9 2.46× 为已采集；#10 1.08× 是后续历史记录，不作为批准前的新测或硬目标证据。
+      const leftH = [35, 34, 36, 33, 35, 34, 35, 33, 36, 34, 35, 34, 14, 15, 13, 15, 14, 14, 15, 13, 14, 15, 14, 13];
+      const rightH = [20, 21, 20, 19, 21, 20, 20, 19, 21, 20, 20, 21, 20, 19, 21, 20, 20, 21, 19, 20, 21, 20, 20, 19];
+      const baseY = 56;
+      const leftBars = leftH.map((h, i) => {
+        const x = (12 + i * 5.8).toFixed(1);
+        const y = (baseY - h).toFixed(1);
+        const fill = i < 12 ? 'var(--ss-anomaly)' : 'var(--ss-text-muted)';
+        const op = i < 12 ? '0.86' : '0.48';
+        return `<rect x="${x}" y="${y}" width="4.2" height="${h}" rx="1" fill="${fill}" opacity="${op}"/>`;
+      }).join('');
+      const rightBars = rightH.map((h, i) => {
+        const x = (244 + i * 5.8).toFixed(1);
+        const y = (baseY - h).toFixed(1);
+        return `<rect x="${x}" y="${y}" width="4.2" height="${h}" rx="1" fill="var(--ss-text-muted)" opacity="0.34" stroke="var(--ss-text-secondary)" stroke-width="0.6" stroke-dasharray="2 2"/>`;
+      }).join('');
+
+      return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="24 核组负载对比：#9 极差 2.46× 为已采集，#10 极差 1.08× 是后续历史记录；24 核 SPMD 是待拍板策略">
+        <text x="12" y="12" text-anchor="start" fill="var(--ss-anomaly)" font-size="10" font-weight="600">#9 · 极差 2.46×（已采集）</text>
+        <text x="384" y="12" text-anchor="end" fill="var(--ss-text-secondary)" font-size="9.5" font-weight="600">#10 1.08× · 后续历史记录</text>
+        ${leftBars}
+        <line x1="10" y1="${baseY}" x2="152" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
+        <text x="45" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">CG 0–11</text>
+        <text x="117" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">CG 12–23</text>
+        <text x="198" y="29" text-anchor="middle" fill="var(--intervention-ink)" font-size="9.5" font-weight="600" class="cc-lbl-cn">策略：24 核 SPMD 错峰（待拍板）</text>
+        <line x1="164" y1="39" x2="225" y2="39" stroke="var(--intervention-ink)" stroke-width="1.6"/>
+        <path d="M232,39 L224,35.2 L224,42.8 Z" fill="var(--intervention-ink)"/>
+        <text x="198" y="53" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">非已验证结果</text>
+        ${rightBars}
+        <line x1="242" y1="${baseY}" x2="384" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
+        <text x="313" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">#10 后续记录（示意）</text>
+      </svg>`;
+    }
+
+    if (key === 'gate') {
+      // 当前 v1 ≤+10% 有效；v3 ≤+2.0% 只是拟议红线，批准前不得称 #10 失效。
+      const applied = state.story.gate.choice === 'tighten-v3';
+      const bars = [
+        { label: '[1,128] 已采集', pct: 5.5, x: 12, warn: true },
+        { label: '+64 尾块 已采集', pct: 4.8, x: 106, warn: true },
+        { label: 'v1 现行 ≤+10%', pct: 10, x: 200, warn: false },
+        { label: applied ? 'v3 生效 ≤+2%' : 'v3 拟议 ≤+2%', pct: 2, x: 294, warn: false },
+      ];
+      const inner = bars.map((b) => {
+        const h = Math.round(b.pct / 10 * 36);
+        const ink = b.warn ? 'var(--ss-anomaly)' : 'var(--ss-text-secondary)';
+        return `<rect x="${b.x}" y="${(48 - h).toFixed(1)}" width="42" height="${h}" rx="2" fill="${ink}" opacity="${b.warn ? '0.86' : '0.42'}"/>
+          <text x="${b.x + 21}" y="${(44 - h).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="10" font-weight="600">+${b.pct.toFixed(1)}%</text>
+          <text x="${b.x + 21}" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">${b.label}</text>`;
+      }).join('');
+      const v1Y = (48 - 36).toFixed(1), v3Y = (48 - Math.round(2 / 10 * 36)).toFixed(1);
+      return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="已采集边界数据：小 Shape 加 5.5%、尾块加 4.8%；当前 v1 门禁 10% 有效，v3 2% 为拟议红线，未批准前不称失效">
+        <text x="12" y="11" text-anchor="start" fill="var(--ss-text-secondary)" font-size="10">已采集边界数据 · 非新跑 Canary</text>
+        <text x="384" y="11" text-anchor="end" fill="${applied ? 'var(--ss-anomaly)' : 'var(--ss-text-secondary)'}" font-size="9.5" font-weight="600">${applied ? 'v3 已生效 · 回溯重判' : 'v3 拟议 · 未生效'}</text>
+        <line x1="8" y1="${v1Y}" x2="388" y2="${v1Y}" stroke="var(--ss-pass)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="8" y1="${v3Y}" x2="388" y2="${v3Y}" stroke="${applied ? 'var(--ss-anomaly)' : 'var(--ss-text-muted)'}" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="8" y1="48" x2="388" y2="48" stroke="var(--ss-divider)" stroke-width="1"/>
+        ${inner}
+      </svg>`;
+    }
+
+    // fork: #10 -> 拟定 #11 分支；#11 只在 Act5 作为历史结果出现。
+    return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="#10 分岔：大 Shape 保留 24 核错峰，小 Shape 拟定直通快路径与 Ring 复用；11 号尚未生成">
+      <rect x="6" y="18" width="122" height="36" rx="6" fill="${boxFill}" stroke="${anomStroke}" stroke-width="1.1"/>
+      <text x="16" y="33" fill="var(--ss-text)" font-size="10" font-weight="600">#10 · 206.1 μs</text>
+      <text x="16" y="47" fill="var(--ss-anomaly)" font-size="9.5" font-weight="600">${state.story.gate.choice === 'tighten-v3' ? 'v3 回溯失效 +5.5%' : '边界风险 +5.5%（待拍板）'}</text>
+
+      <line x1="128" y1="36" x2="147" y2="36" stroke="var(--intervention-ink)" stroke-width="1.4"/>
+      <path d="M153,30 L159,36 L153,42 L147,36 Z" fill="var(--intervention-ink)"/>
+
+      <path d="M159,36 C169,36 170,18 180,18" fill="none" stroke="var(--ss-text-muted)" stroke-width="1.25"/>
+      <path d="M184,18 L178,15 L178,21 Z" fill="var(--ss-text-muted)"/>
+      <rect x="186" y="6" width="204" height="24" rx="5" fill="${boxFill}" stroke="var(--ss-divider)" stroke-width="1"/>
+      <text x="196" y="21.5" fill="var(--ss-text-secondary)" font-size="9.5" class="cc-lbl-cn">大 Shape → 保留 24 核错峰</text>
+
+      <path d="M159,36 C169,36 170,54 180,54" fill="none" stroke="var(--ss-pass)" stroke-width="1.5"/>
+      <path d="M184,54 L178,51 L178,57 Z" fill="var(--ss-pass)"/>
+      <rect x="186" y="42" width="204" height="24" rx="5" fill="${emFill}" stroke="${emStroke}" stroke-width="1.1"/>
+      <text x="196" y="57.5" fill="var(--ss-pass)" font-size="9.5" font-weight="600" class="cc-lbl-cn">t_dim ≤ 4 → 直通快路径 + Ring 复用（拟定）</text>
+    </svg>`;
+  }
+
+  // v59 · 完整聚焦决策卡：先“查看原因”（仅核查），再显式拍板，最后由阶段 CTA 推进。
+  // 所有选项都写入 state.story；打开卡片或查看原因都不写 choice。
+  function renderInterventionCard(id) {
+    const key = IV_TO_STORY[id] || (['refute', 'gate', 'fork'].includes(id) ? id : 'refute');
+    state.activeInterventionId = key;
+    const card = $('interventionCard');
+    if (!card) return;
+    const s = state.story[key];
+    const viewed = s.viewed;
+    const chosen = s.choice;
+    const historical = state.act >= 4;
+
+    const m = {
+      refute: {
+        pill: '◆ 停滞反证', ctx: '#6 / #8 / #9 → #10',
+        title: '24 核组负载反证 · 待核查',
+        readout: '#9 核间极差 2.46× · #10 1.08× 为后续历史记录',
+        chips: ['#6/#8/#9 = 394.6 / 396.2 / 393.1 μs', 'Perf Lane 双峰', '1.08× 为 #10 后续历史记录'],
+        reason: '#6 / #8 / #9 三次 InCore 调优落在同一噪声包络，#9 核间极差 2.46×。Perf Lane 12 慢 / 12 快双峰提示分核同余碰撞；1.08× 来自后续 #10 的历史记录，批准前不得作为新测结果。',
+        options: [
+          { id: 'keep-incore', num: '1', title: '维持 InCore 路径继续微调分块与双缓冲', meta: '不批准 · 无新实验' },
+          { id: 'prune-dispatch', num: '2', title: '剪枝停滞路径，转向 24 核 SPMD 错峰编排', meta: 'Agent 历史故事转场' },
+        ],
+      },
+      gate: {
+        pill: '◆ 边界告警',
+        ctx: chosen === 'tighten-v3' ? '#10 · v3 已生效' : chosen === 'ship-v1' ? '#10 · 按 v1 放行' : '#10 · v1 有效',
+        title: '#10 边界退化复核 · 待核查',
+        readout: chosen === 'tighten-v3' ? 'v3 ≤+2.0% 硬门禁 · #10/#7 回溯失效' : '主 Shape 206.1 μs 达标 · [1,128] +5.5%',
+        chips: [chosen === 'tighten-v3' ? 'v3 生效 · ≤+2.0%' : 'v1 有效 · ≤+220 μs / ≤+10%', '[1,128] +5.5%', '+64 尾块 +4.8%'],
+        reason: 'Agent 复核的是已采集边界数据：[1,128] 退化 +5.5%、+64 尾块 +4.8%，不是新跑 Canary。主 Shape 206.1 μs 在 v1 ≤220 μs 目标内；查看原因仅核查，不会自动升级 v3。',
+        options: [
+          { id: 'ship-v1', num: '1', title: '按 v1 放行 #10，保留既有边界风险', meta: '不生成 #11' },
+          { id: 'tighten-v3', num: '2', title: '收紧泛化 ≤ +2.0% 为 v3 硬门禁，回溯重判 #7/#10 失效', meta: '解锁第二项决策' },
+        ],
+      },
+      fork: {
+        pill: '◆ 路线分岔', ctx: '#10 → #11 · v3 已生效',
+        title: 'v3 失效后的恢复路线 · 待拍板',
+        readout: '保留 24 核收益 · 小 Shape 快路径',
+        chips: ['v3 判 #10 失效 (+5.5%)', '增加分支维护 / 验证复杂度', '无需手写优化代码'],
+        reason: 'v3 生效后 #10 与 #7 被回溯重判失效。回退 #3/#9 保守重搜只有约 393~398 μs 的已有记录、没有新实验结果；Fork 方案由 Agent 历史执行 t_dim≤4 直通与 Ring 复用，代价是新增分支维护与验证复杂度。',
+        options: [
+          { id: 'rollback-base', num: '1', title: '回退 #3/#9 保守重搜（低复杂度 / 约 393~398 μs 已有记录）', meta: '无新实验结果' },
+          { id: 'fork-fastpath', num: '2', title: '保留 #10 的 24 核收益，Fork 小 Shape 快路径 + Ring 复用', meta: 'Agent 自动执行' },
+        ],
+      },
+    }[key];
+
+    // 标题/读数随“未查看 → 已看待拍板 → 已选”变化，避免已选后仍写“待核查”。
+    const stateWord = chosen ? '已选' : (viewed ? '已看待拍板' : '待核查');
+    m.title = `${{ refute: '停滞反证', gate: '边界告警', fork: '路线分岔' }[key]} · ${stateWord}`;
+    if (chosen) {
+      const chosenReadout = {
+        'keep-incore': '保留路线 · 未执行新实验',
+        'prune-dispatch': '已批准剪枝 · 转 24 核 SPMD',
+        'ship-v1': '按 v1 放行 · 边界风险保留',
+        'tighten-v3': 'v3 ≤+2.0% 硬门禁 · #10/#7 失效',
+        'rollback-base': '回退 #3/#9 · 无新结果',
+        'fork-fastpath': 'Fork 快路径 · 进入 Act5 查看 #11',
+      };
+      m.readout = chosenReadout[chosen] || m.readout;
+    }
+
+    const choiceNotes = {
+      'keep-incore': '已选：保留路线，未执行新实验 / 暂无新结果；#10 的 1.08× 仍为后续历史记录。',
+      'prune-dispatch': '已批准剪枝；24 核 SPMD 属于历史故事转场，点击“进入 Act4”后 #10 才作为历史记录出现。',
+      'ship-v1': '已选按 v1 放行：既有边界风险 [1,128] +5.5%、尾块 +4.8% 保留；未生成 #11，未显示 Fork 成功。',
+      'tighten-v3': '已选收紧：契约 / 历史 / 约束变更卡已同步 v3；#7 / #10 回溯失效，第二项决策已解锁。',
+      'rollback-base': '已选回退：#3/#9 约 393~398 μs 为已有记录，无新实验结果；未生成 #11，未显示 Fork 成功。',
+      'fork-fastpath': '已选 Fork：Agent 将执行 t_dim≤4 直通与 Ring 复用；进入 Act5 后展示 #11 历史结果。',
+    };
+
+    let reasonHtml = `<button type="button" class="iv-reason-btn" id="ivRevealBtn" data-tip="仅展开证据与原因，不改变已选路线">查看${key === 'gate' ? '报警' : key === 'refute' ? '停滞' : '失效'}原因（仅核查，不批准）</button>`;
+    let decisionHtml = '';
+    let ctaHtml = '';
+    if (viewed) {
+      reasonHtml = `<div class="cc-svg-wrap">${buildInterventionSvg(key)}</div>
+        <p class="iv-reason-text">${escapeHtml(m.reason)}</p>
+        <div class="cc-scope-chips">${m.chips.map((c) => `<span class="cc-scope-chip mono">${escapeHtml(c)}</span>`).join('')}</div>
+        <div class="iv-view-note mono">已查看原因 · 尚未拍板的选项不会自动生效</div>`;
+      const optionsHtml = m.options.map((o) => {
+        const active = chosen === o.id;
+        return `<button type="button" class="iv-opt-row ${active ? 'is-selected' : ''}" data-iv-key="${key}" data-iv-choice="${o.id}" aria-pressed="${active}" ${historical ? 'disabled' : ''}>
+          <span class="iv-opt-num mono">${o.num}</span>
+          <span class="iv-opt-title">${escapeHtml(o.title)}</span>
+          <span class="iv-opt-right">${active ? '<span class="iv-signed-badge">✓ 已选</span>' : ''}<span class="iv-opt-meta">${escapeHtml(o.meta)}</span></span>
+        </button>`;
+      }).join('');
+      decisionHtml = `<div class="cc-block"><div class="cc-block-head"><span class="cc-block-title">策略分岔 · 专家拍板</span><span class="cc-ctx">${historical ? 'Act5 历史终态 · 决策已固化' : 'Agent 提案 · 人工签核'}</span></div>
+        <div class="iv-options">${optionsHtml}</div>
+        ${chosen ? `<div class="iv-choice-note mono">${escapeHtml(choiceNotes[chosen] || '')}</div>` : ''}
+      </div>`;
+      if (chosen) {
+        const btns = [];
+        if (historical) {
+          btns.push('<button type="button" class="iv-stage-btn" data-iv-action="goto-act3">返回 Act4 重演</button>');
+        } else {
+          btns.push('<button type="button" class="iv-ghost-btn" data-iv-action="reset">返回待核查</button>');
+          if (key === 'refute' && chosen === 'keep-incore') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="mainline">继续推荐主线：剪枝转编排 →</button>');
+          if (key === 'refute' && chosen === 'prune-dispatch') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="goto-act4">进入 Act4 →</button>');
+          if (key === 'gate' && chosen === 'ship-v1') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="mainline">继续推荐主线：收紧 v3 →</button>');
+          if (key === 'gate' && chosen === 'tighten-v3') {
+            btns.push('<button type="button" class="iv-ghost-btn" data-iv-action="open-cc">查看 v1→v3 约束变更</button>');
+            btns.push('<button type="button" class="iv-stage-btn" data-iv-action="open-fork">继续：路线分岔 →</button>');
+          }
+          if (key === 'fork' && chosen === 'rollback-base') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="mainline">继续推荐主线：Fork →</button>');
+          if (key === 'fork' && chosen === 'fork-fastpath') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="goto-act5">继续进入 Act5 →</button>');
+        }
+        ctaHtml = `<div class="cc-block iv-cta-block"><div class="cc-block-head"><span class="cc-block-title">阶段动作</span><span class="cc-ctx">${historical ? '#11 为历史结果，决策已固化' : '专家签核后由 Agent 执行历史转场'}</span></div><div class="iv-cta-row">${btns.join('')}</div></div>`;
+      }
+    }
+
+    const footTarget = key === 'fork' ? '#11' : '#10';
+    const footRun = state.runs.find((r) => r.id === footTarget);
+    const footOutcome = footTarget === '#11'
+      ? '(214.0 μs · 6/6)'
+      : (key === 'gate' && chosen === 'tighten-v3' ? '原始 206.1 μs · v3 失效' : '原始 206.1 μs · v1 主场景达标');
+    const footLabel = key === 'fork' ? '收敛：' : (key === 'gate' && chosen ? '结论：' : '产出：');
+    const footMissing = key === 'refute' ? '#10 待进入 Act4 载入历史' : '未生成 #11 · Fork 尚未执行';
+    const footerLeft = footRun
+      ? `<button type="button" class="cc-causal-btn" data-iv-action="focus-run" data-iv-run="${footTarget}" data-tip="关闭卡片并在检查器定位 ${footTarget}"><span>${footLabel}</span><strong class="mono">${footTarget}</strong><span class="iv-foot-outcome mono ${key === 'gate' && chosen === 'tighten-v3' ? 'is-fail' : ''}">${footOutcome}</span></button>`
+      : `<span class="cc-ctx mono">${footMissing}</span>`;
+    const footerRight = key === 'refute'
+      ? `<button type="button" class="cc-ledger-link" data-iv-action="perf-lane" data-tip="打开 #9 的 Device Perf Lane 核组反证视图">Perf Lane 反证 ↗</button>`
+      : key === 'gate'
+        ? `<button type="button" class="cc-ledger-link" data-iv-action="open-cc" data-tip="打开 v1→v3 约束变更卡片">约束变更 ↗</button>`
+        : footRun
+          ? `<button type="button" class="cc-ledger-link" data-iv-action="diff" data-tip="进入多轮对照并排对比 #10 与 #11">对照 #10 vs #11 ↗</button>`
+          : `<button type="button" class="cc-ledger-link" data-iv-action="open-cc" data-tip="打开 v1→v3 约束变更卡片">约束变更 ↗</button>`;
+
+    card.innerHTML = `
+      <header class="cc-head">
+        <div class="cc-head-left">
+          <h2 class="cc-title" id="ivCardTitle">专家介入</h2>
+          <span class="iv-pill">${m.pill}</span>
+          <span class="cc-ctx mono">${m.ctx}</span>
+        </div>
+        <button type="button" class="cc-close" id="closeInterventionBtn" aria-label="关闭专家介入卡片" data-tip="关闭专家介入卡片 (Esc)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </header>
+      <div class="cc-block">
+        <div class="cc-block-head"><span class="cc-block-title">${m.title}</span><span class="cc-shift-readout mono">${m.readout}</span></div>
+        ${reasonHtml}
+      </div>
+      ${decisionHtml}
+      ${ctaHtml}
+      <footer class="cc-foot">${footerLeft}${footerRight}</footer>
+    `;
+    const closeBtn = $('closeInterventionBtn');
+    if (closeBtn) closeBtn.onclick = closeInterventionCard;
+  }
+
+  function openInterventionCard(id) {
+    const key = IV_TO_STORY[id] || (['refute', 'gate', 'fork'].includes(id) ? id : 'refute');
+    // v60: Act 3 & Act 4 use the unified Bottom Dock Approval Sheet + on-canvas Evidence Card (no Stage-1 center modal).
+    if (state.act === 2 && key === 'refute') {
+      state.activeView = 'canvas';
+      state.story.refute.viewed = true;
+      state.alertDockDismissed = false;
+      state.alertEvidenceOpen = true;
+      state.alertDockFeedback = '';
+      if ($('auditPanel')) { $('auditPanel').hidden = true; $('auditToggle')?.setAttribute('aria-expanded', 'false'); }
+      renderAll();
+      return;
+    }
+    if (state.act === 3 && (key === 'gate' || key === 'fork')) {
+      state.activeView = 'canvas';
+      state.story.gate.viewed = true;
+      state.alertDockDismissed = false;
+      state.alertEvidenceOpen = true;
+      state.alertDockFeedback = '';
+      if ($('auditPanel')) { $('auditPanel').hidden = true; $('auditToggle')?.setAttribute('aria-expanded', 'false'); }
+      renderAll();
+      return;
+    }
+    renderInterventionCard(id);
+    const bd = $('interventionBackdrop');
+    if (bd) bd.hidden = false;
+  }
+
   function openAuditDrawer() {
     $('auditDrawerVerPill').textContent = state.contract.version;
     $('auditDrawerBody').innerHTML = `
@@ -1147,10 +2570,13 @@ return {data,memory,node};
     if (iframe) {iframe.hidden=true;iframe.src = 'about:blank';}
   }
 
-  function openSingleToolModal(toolKey, scopeRun = null) {
+  function openSingleToolModal(toolKey, scopeRun = null, opts = {}) {
+    const focusView = opts && opts.focusView ? opts.focusView : null;
     const urls = {
       'perf-lane': '../../PyPTO-Compute-Explorer-UI/perf-lane-slz/result.html',
-      'compute-explorer': '../../PyPTO-Compute-Explorer-UI/csa.html',
+      'compute-explorer': focusView === 'assignment'
+        ? '../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment'
+        : '../../PyPTO-Compute-Explorer-UI/csa.html',
     };
     const key = ['compute-explorer','source-view'].includes(toolKey) ? toolKey : 'perf-lane';
     const iframe = $('toolModalIframe');
@@ -1161,12 +2587,17 @@ return {data,memory,node};
       $('sourceEvidencePane').hidden=!source;
       if(source){$('sourceEvidencePane').innerHTML=`<h3>${escapeHtml(run.id)} · 固定版本源码锚点</h3><pre>${escapeHtml(run.codeSnippet||'尚未绑定源码')}</pre><p>${escapeHtml(JSON.stringify(run.sourceRef||{}))}</p>`;}
       iframe.hidden=source;
+      iframe.onload = (!source && k === 'compute-explorer' && focusView === 'assignment')
+        ? () => { try { iframe.contentWindow?.PtoCsaExplorer?.open?.(); } catch (_) {} }
+        : null;
       iframe.src=source?'about:blank':urls[k];
       iframe.dataset.tool=k;
       $('refuteWithEvidenceBtn').hidden=source;
       $('toolHypothesisText').textContent = source ? '固定版本源码与推导依据' : k === 'perf-lane'
         ? 'InCore 双缓冲未掩盖搬运（连续多轮集中在 InCore）'
-        : 'Compute Explorer · Graph / Assignment / Pipeline 诊断视角';
+        : (focusView === 'assignment'
+          ? 'Compute Explorer · 核间 Assignment（SPMD 24 核任务分配）'
+          : 'Compute Explorer · Graph / Assignment / Pipeline 诊断视角');
     }
 
     $('toolModalBackdrop').hidden = false;
@@ -1260,7 +2691,7 @@ return {data,memory,node};
       case 'inspect-stall': state.selectedRunId='#9';state.inspectorOpen=true;renderInspectorPopover();break;
       case 'inspect-run-10': state.selectedRunId='#10';state.inspectorOpen=true;renderInspectorPopover();break;
       case 'start-act1': loadActSnapshot(1); showToast('已启动 3 路并行探索'); renderAll(); break;
-      case 'prune-and-dispatch': executePruneLane('lane-incore', '连续集中在 InCore 无新收益'); ensureDispatchLaneRunning(); renderAll(); break;
+      case 'prune-and-dispatch': setStoryChoice('refute', 'prune-dispatch'); break;
       case 'dispatch-assign': openForkModal('#3', 'dispatch'); break;
       case 'focus-rollbacks': state.activeExceptionId = 'exc-rollback'; renderCanvasView(); break;
       case 'open-perf-lane': openSingleToolModal('perf-lane'); break;
@@ -1300,11 +2731,13 @@ return {data,memory,node};
   // ---------- Master Render ----------
   function renderAll() {
     renderShell();
-    if (state.activeView === 'contract') renderContractView();
-    else if (state.activeView === 'canvas') renderCanvasView();
+    if (state.activeView === 'canvas') {
+      if (state.contractDrawerOpen) renderContractDrawer();
+      renderCanvasView();
+    }
     else if (state.activeView === 'diff') renderDiffView();
     else if (state.activeView === 'gate') renderGateView();
-    if (state.activeView !== 'canvas' && state.activeView !== 'contract' && state.activeView !== 'diff') $('view-'+state.activeView).insertAdjacentHTML('afterbegin','<p class="evidence-note">记录来源 data.js · 原始设备采集、硬件与源码声明待核验</p>');
+    if (state.activeView === 'gate' || state.activeView === 'diff') $('view-'+state.activeView).insertAdjacentHTML('afterbegin','<p class="evidence-note">记录来源 data.js · 原始设备采集、硬件与源码声明待核验</p>');
     renderInspectorPopover();
   }
 
@@ -1450,9 +2883,7 @@ return {data,memory,node};
     return state.lanes.find(l => l.id === id) || null;
   }
   function activateIntervention(a) {
-    const target = state.runs.find(r => r.id === a.nearRunId);
-    if (target) selectStageRun(target);
-    showToast(`◆ ${a.shortLabel} · ${a.nearRunId}`);
+    openInterventionCard(a && a.id ? a.id : 'ha-fork');
   }
   function buildLandscapeRollbackPath(a, b) {
     if (!a || !b) return '';
@@ -1477,7 +2908,7 @@ return {data,memory,node};
   }
   function formatLandscapeReading(r,metric) {
     if(r.isRunning)return '待采样';
-    if(!r.buildOk)return metric==='vec'?'OOM':'× OOM';
+    if(!r.buildOk)return metric==='vec'?'静态越界':'× 拦截';
     const val=measure(r,metric);
     if(val==null)return '—';
     if(metric==='speedup')return val.toFixed(2)+'×';
@@ -1489,7 +2920,7 @@ return {data,memory,node};
     const kicker=`${r.id} · ${axisName}`;
     let hero='—';
     if(r.isRunning)hero='待采样';
-    else if(!r.buildOk)hero=metric==='vec'&&Number.isFinite(r.vecKB)?`${Math.round(r.vecKB)} KB`:'× OOM';
+    else if(!r.buildOk)hero=metric==='vec'&&Number.isFinite(r.vecKB)?`${Math.round(r.vecKB)} KB`:'× 拦截';
     else {
       const val=measure(r,metric);
       if(val!=null){
@@ -1708,6 +3139,8 @@ return {data,memory,node};
     if(!eng)return;
     eng.rafId=0;
     const keepRunning=stepLandscapeEngine(now,false);
+    if($('stageAlertStrip') && !$('stageAlertStrip').hidden) positionStageAlertStrip();
+    if($('stageEvidenceCard') && !$('stageEvidenceCard').hidden) positionStageEvidenceCard();
     if(keepRunning && landscapeEngine===eng){
       eng.rafId=requestAnimationFrame(landscapeTick);
     }
@@ -1921,9 +3354,19 @@ return {data,memory,node};
         const sign=b.curCx>=a.curCx?1:-1;
         const ax=a.curCx+(onPath?sign*(a.curR+3):0);
         const bx=b.curCx-(onPath?sign*(b.curR+8):0);
-        // Exact t=0.5 midpoint of buildEdgePath cubic Bezier M ax ay C mx ay, mx by, bx by.
-        const mx=(ax+bx)/2;
-        const my=(a.curCy+b.curCy)/2;
+        const midX=(ax+bx)/2;
+        // Anchor #10 -> #11 Fork 快路径 at t=0.68 (clearly right of v1→v3 curtain, pointing to #11);
+        // keep other interventions at t=0.50.
+        const t=(m.toId==='#11' && m.fromId==='#10')?0.64:0.5;
+        const mt=1-t;
+        let mx=mt*mt*mt*ax + 3*mt*mt*t*midX + 3*mt*t*t*midX + t*t*t*bx;
+        const my=mt*mt*mt*a.curCy + 3*mt*mt*t*a.curCy + 3*mt*t*t*b.curCy + t*t*t*b.curCy;
+        if(m.toId==='#11' && m.fromId==='#10'){
+          const minX=(eng.curtainRef&&eng.curtainRef.curtainX!=null)?eng.curtainRef.curtainX+16:-Infinity;
+          const maxX=b.curCx-b.curR-6;
+          if(maxX>minX)mx=Math.max(minX,Math.min(maxX,mx));
+          else mx=Math.max(minX,mx);
+        }
         m.diamond.setAttribute('d',`M ${mx.toFixed(2)} ${(my-7).toFixed(2)} l 7 7 -7 7 -7 -7 Z`);
         m.hit.setAttribute('cx',mx.toFixed(2));m.hit.setAttribute('cy',my.toFixed(2));
         m.drop.setAttribute('x1',mx.toFixed(2));m.drop.setAttribute('x2',mx.toFixed(2));
@@ -1935,9 +3378,10 @@ return {data,memory,node};
           pillX=mx-pillW-10;
           pillY=my-pillH/2;
         } else {
-          // Centered cleanly above the #10 -> #11 diamond in the upper saddle between #10 and #11.
-          pillX=mx-pillW/2;
-          pillY=my-14-pillH;
+          // Clearly right of the blue v1→v3 curtain, perched cleanly above the #10→#11 saddle.
+          const minPillX=(eng.curtainRef&&eng.curtainRef.curtainX!=null)?eng.curtainRef.curtainX+10:-Infinity;
+          pillX=Math.max(minPillX, mx-pillW/2);
+          pillY=Math.min(my-14-pillH, Math.min(a.curCy-a.curR, b.curCy-b.curR)-6);
         }
         m.pill.setAttribute('x',pillX.toFixed(2));m.pill.setAttribute('y',pillY.toFixed(2));
         m.label.setAttribute('x',(pillX+pillW/2).toFixed(2));m.label.setAttribute('y',(pillY+pillH/2+3.5).toFixed(2));
@@ -2062,7 +3506,7 @@ return {data,memory,node};
   function computeLandscapeLayout(runs,b,metric,h) {
     const maxRound=Math.max(7,...runs.map(r=>r.round??0));
     const measured=runs.map(r=>measure(r,metric)).filter(v=>v!=null);
-    const target=metric==='vec'?state.contract.vecLimitKB:metric==='speedup'?482/D.getTargetLatencyUs(state.contract):D.getTargetLatencyUs(state.contract);
+    const target=metric==='vec'?state.contract.vecLimitKB:metric==='speedup'?482/activeTargetUs():activeTargetUs();
     // Extra domain headroom keeps the enlarged R6/R7 spheres off the top axis and #0/#5 off the bottom axis.
     const min=metric==='speedup'?.55:metric==='vec'?-28:0;
     const max=metric==='vec'?Math.max(256,...measured)*1.06:metric==='speedup'?Math.max(2.6,...measured)*1.10:Math.max(520,...measured)*1.08;
@@ -2381,11 +3825,480 @@ return {data,memory,node};
     const tip=$('demoHoverTip');tip.textContent=`${r.id} · ${r.shortLabel||r.title} · ${numeric(r)?r.p0Latency.toFixed(1)+' μs':'未获得耗时读数'}`;
     tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-310)+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-70)+'px';
   }
+  // v60 · ChatGPT/Codex-style Bottom Dock Approval Sheet + Chronologically Simplified Evidence Cards
+  function buildStageEvidenceSvg(actNum) {
+    const isLight = state.theme === 'light';
+    const coral = isLight ? '#c24136' : '#e06c5c';
+    const slate = isLight ? 'rgba(100, 116, 139, 0.42)' : 'rgba(148, 163, 184, 0.44)';
+    const axisInk = isLight ? '#64748b' : '#94a3b8';
+    const labelInk = isLight ? '#334155' : '#cbd5e1';
+    const divider = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.12)';
+    const passInk = isLight ? '#059669' : '#34d399';
+
+    if (actNum === 2) {
+      // Act 3 Stage 3B: ONLY #9's 24 cores (CG 0–11 congested slow vs CG 12–23 idle fast). ZERO #10!
+      const W = 360, H = 68, baseY = 50;
+      const heights = [36, 35, 37, 34, 36, 35, 36, 34, 37, 35, 36, 35, 14, 15, 13, 15, 14, 14, 15, 13, 14, 15, 14, 13];
+      const bars = heights.map((h, i) => {
+        const x = i < 12 ? (12 + i * 13.5) : (186 + (i - 12) * 13.5);
+        const y = baseY - h;
+        const fill = i < 12 ? coral : slate;
+        const op = i < 12 ? '0.88' : '0.78';
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="9" height="${h}" rx="2" fill="${fill}" opacity="${op}"/>`;
+      }).join('');
+      return `<svg class="ev-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="#9 24 核负载分布：CG 0 至 11 拥塞慢核，CG 12 至 23 空闲快核，极差 2.46 倍">
+        <line x1="12" y1="26" x2="348" y2="26" stroke="${divider}" stroke-width="1" stroke-dasharray="3 3"/>
+        ${bars}
+        <line x1="12" y1="${baseY}" x2="348" y2="${baseY}" stroke="${divider}" stroke-width="1"/>
+        <text x="90.75" y="63" text-anchor="middle" fill="${axisInk}" font-size="10" class="mono">CG 0–11</text>
+        <text x="264.75" y="63" text-anchor="middle" fill="${axisInk}" font-size="10" class="mono">CG 12–23</text>
+      </svg>`;
+    }
+
+    // Act 4 Stage 4B: ONLY #10's real collected boundary shapes vs v3 +2.0% hard gate redline. ZERO #11!
+    const W = 360, H = 72;
+    const x0 = 84, scale = 34; // 1% = 34px, 5.5% = 187px -> ends at 271
+    const gateX = x0 + 2.0 * scale; // 152
+    const rows = [
+      { label: '[1, 128]', pct: 5.5, y: 19, warn: true },
+      { label: '+64 尾块', pct: 4.8, y: 37, warn: true },
+      { label: '常规 shape', pct: 0.0, y: 55, warn: false },
+    ];
+    const rowEls = rows.map((r) => {
+      const barW = r.pct > 0 ? Math.max(4, r.pct * scale) : 3;
+      const fill = r.warn ? coral : passInk;
+      const valX = x0 + barW + 7;
+      const valText = r.pct > 0 ? `+${r.pct.toFixed(1)}%` : '0.0%';
+      return `<text x="76" y="${r.y + 8.5}" text-anchor="end" fill="${labelInk}" font-size="10">${r.label}</text>
+        <rect x="${x0}" y="${r.y}" width="${barW.toFixed(1)}" height="10" rx="2" fill="${fill}" opacity="${r.warn ? '0.88' : '0.78'}"/>
+        <text x="${valX.toFixed(1)}" y="${r.y + 8.5}" text-anchor="start" fill="${r.warn ? coral : axisInk}" font-size="10" font-weight="600" class="mono">${valText}</text>`;
+    }).join('');
+    return `<svg class="ev-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="#10 边界 shape 退化对照：[1,128] 退化 +5.5%，+64 尾块退化 +4.8%，常规 shape 0.0%，均超过 v3 硬门禁 +2.0%">
+      <text x="${gateX}" y="10" text-anchor="middle" fill="${coral}" font-size="9.5" font-weight="600">v3 硬门禁 +2.0%</text>
+      <line x1="${x0}" y1="15" x2="${x0}" y2="68" stroke="${divider}" stroke-width="1"/>
+      <line x1="${gateX}" y1="14" x2="${gateX}" y2="68" stroke="${coral}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.85"/>
+      ${rowEls}
+    </svg>`;
+  }
+
+  // v62 · Anchor Act 3 / Act 4 Evidence Card cleanly above stall label / target node with zero overlap
+  function positionStageEvidenceCard() {
+    const card = $('stageEvidenceCard');
+    const pane = $('canvasStagePane');
+    if (!card || !pane || card.hidden) return;
+    const pb = pane.getBoundingClientRect();
+    const cardW = card.offsetWidth || 400;
+    const cardH = card.offsetHeight || 196;
+    const sheet = $('alertDockSheet');
+    const sb = (sheet && !sheet.hidden) ? sheet.getBoundingClientRect() : null;
+    const maxBottomY = sb ? (sb.top - pb.top - 14) : (pb.height - 150);
+
+    const navEl = $('topCenterBar');
+    const navRect = navEl ? navEl.getBoundingClientRect() : null;
+    const minTopY = Math.max(72, navRect ? Math.ceil(navRect.bottom - pb.top + 10) : 72);
+
+    const schemeEl = $('schemePicker');
+    const schemeRect = schemeEl ? schemeEl.getBoundingClientRect() : null;
+    const schemeLeft = schemeRect ? (schemeRect.left - pb.left) : pb.width;
+    const schemeBottom = schemeRect ? (schemeRect.bottom - pb.top) : 0;
+
+    const clampX = (rawX, topY) => {
+      let maxX = Math.max(16, pb.width - cardW - 16);
+      if (schemeRect && topY < schemeBottom + 10) {
+        maxX = Math.min(maxX, Math.max(16, schemeLeft - cardW - 12));
+      }
+      return Math.min(Math.max(16, rawX), maxX);
+    };
+
+    const targetIds = state.act === 2 ? ['#6', '#8', '#9'] : ['#10'];
+    const nodes = [...document.querySelectorAll('#scene .canvas-node')].filter((n) =>
+      targetIds.some((id) => n.dataset.runId === id || n.getAttribute('aria-label')?.startsWith(id + ' '))
+    );
+
+    if (!nodes.length) {
+      const y = Math.max(minTopY, Math.min(Math.round(maxBottomY - cardH), 140));
+      const x = clampX(Math.round((pb.width - cardW) / 2), y);
+      card.style.left = `${Math.round(x)}px`;
+      card.style.top = `${Math.round(y)}px`;
+      return;
+    }
+
+    let minLeft = Infinity, maxRight = -Infinity, minTop = Infinity, maxBottom = -Infinity;
+    nodes.forEach((n) => {
+      const r = n.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      minLeft = Math.min(minLeft, r.left - pb.left);
+      maxRight = Math.max(maxRight, r.right - pb.left);
+      minTop = Math.min(minTop, r.top - pb.top);
+      maxBottom = Math.max(maxBottom, r.bottom - pb.top);
+    });
+    if (!Number.isFinite(minLeft)) return;
+
+    const stallEl = document.querySelector('#scene .stage-stall-label');
+    const stallRaw = stallEl ? stallEl.getBoundingClientRect() : null;
+    const stallRect = (stallRaw && stallRaw.width > 0 && stallRaw.height > 0 && getComputedStyle(stallEl).opacity !== '0')
+      ? {
+          left: stallRaw.left - pb.left,
+          right: stallRaw.right - pb.left,
+          top: stallRaw.top - pb.top,
+          bottom: stallRaw.bottom - pb.top,
+        }
+      : null;
+
+    const centerX = (minLeft + maxRight) / 2;
+    let x, y;
+    if (state.act === 2) {
+      // Act 3: Anchor cleanly ABOVE the amber stall label ("停滞 · #6 / #8 / #9 样本包络重叠") and hold alert strip with 16px breathing room.
+      let anchorTop = stallRect ? Math.min(minTop, stallRect.top) : minTop;
+      const stripEl = $('stageAlertStrip');
+      if (stripEl && !stripEl.hidden) {
+        const sr = stripEl.getBoundingClientRect();
+        if (sr.width > 0 && sr.height > 0) anchorTop = Math.min(anchorTop, sr.top - pb.top);
+      }
+      const anchorCenterX = stallRect ? ((stallRect.left + stallRect.right) / 2) : centerX;
+      const aboveY = anchorTop - cardH - 16;
+      if (aboveY >= minTopY) {
+        y = aboveY;
+        x = clampX(anchorCenterX - cardW / 2, y);
+      } else if (maxBottom + 18 + cardH <= maxBottomY) {
+        // Fallback for non-landscape schemes when stall cluster sits near the top of the viewport.
+        y = maxBottom + 18;
+        x = clampX(anchorCenterX - cardW / 2, y);
+      } else {
+        y = Math.max(minTopY, Math.min(aboveY, maxBottomY - cardH));
+        x = clampX(anchorCenterX - cardW / 2, y);
+      }
+      if (y + cardH > maxBottomY) y = Math.max(minTopY, maxBottomY - cardH);
+    } else {
+      // Act 4: Anchor cleanly ABOVE #10 with 16px breathing room; fallback to left of #10 or below #10.
+      const aboveY = minTop - cardH - 16;
+      if (aboveY >= minTopY) {
+        y = aboveY;
+        x = clampX(centerX - cardW / 2, y);
+      } else if (minLeft - cardW - 22 >= 16) {
+        y = Math.max(minTopY, Math.min(minTop - 10, maxBottomY - cardH));
+        if (stallRect && y + cardH > stallRect.top - 12 && (minLeft - cardW - 22) < stallRect.right + 12) {
+          y = Math.max(minTopY, stallRect.top - cardH - 14);
+        }
+        x = clampX(minLeft - cardW - 22, y);
+      } else {
+        y = Math.min(maxBottom + 18, Math.max(minTopY, maxBottomY - cardH));
+        x = clampX(centerX - cardW / 2, y);
+      }
+    }
+    card.style.left = `${Math.round(x)}px`;
+    card.style.top = `${Math.round(y)}px`;
+  }
+
+  function positionStageAlertStrip() {
+    const strip = $('stageAlertStrip');
+    const pane = $('canvasStagePane');
+    if (!strip || !pane || strip.hidden) return;
+    const pb = pane.getBoundingClientRect();
+    const stripW = strip.offsetWidth || 92;
+    const stripH = strip.offsetHeight || 22;
+
+    if (state.act === 2) {
+      const stallEl = document.querySelector('#scene .stage-stall-label');
+      const sr = stallEl ? stallEl.getBoundingClientRect() : null;
+      if (sr && sr.width > 0 && sr.height > 0 && getComputedStyle(stallEl).opacity !== '0') {
+        const left = Math.min(Math.max(12, sr.right - pb.left + 10), Math.max(12, pb.width - stripW - 12));
+        const top = Math.max(72, (sr.top + sr.bottom) / 2 - pb.top - stripH / 2);
+        strip.style.left = `${Math.round(left)}px`;
+        strip.style.top = `${Math.round(top)}px`;
+        return;
+      }
+      // Fallback for schemes without a stall label (e.g. bullseye-sectors)
+      const nodes = [...document.querySelectorAll('#scene .canvas-node')].filter((n) =>
+        ['#6', '#8', '#9'].includes(n.dataset.runId)
+      );
+      if (nodes.length) {
+        let minL = Infinity, maxR = -Infinity, minT = Infinity;
+        nodes.forEach((n) => {
+          const r = n.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          minL = Math.min(minL, r.left - pb.left);
+          maxR = Math.max(maxR, r.right - pb.left);
+          minT = Math.min(minT, r.top - pb.top);
+        });
+        if (Number.isFinite(minL)) {
+          const left = Math.min(Math.max(12, (minL + maxR) / 2 - stripW / 2), Math.max(12, pb.width - stripW - 12));
+          const top = Math.max(72, minT - stripH - 12);
+          strip.style.left = `${Math.round(left)}px`;
+          strip.style.top = `${Math.round(top)}px`;
+          return;
+        }
+      }
+    } else if (state.act === 3) {
+      const n10 = [...document.querySelectorAll('#scene .canvas-node')].find((n) => n.dataset.runId === '#10');
+      const r10 = n10 ? n10.getBoundingClientRect() : null;
+      if (r10 && r10.width > 0 && r10.height > 0) {
+        const rightCandidate = r10.right - pb.left + 12;
+        const left = (rightCandidate + stripW <= pb.width - 12)
+          ? rightCandidate
+          : Math.max(12, r10.left - pb.left - stripW - 12);
+        const top = Math.max(72, r10.top - pb.top + 6);
+        strip.style.left = `${Math.round(left)}px`;
+        strip.style.top = `${Math.round(top)}px`;
+        return;
+      }
+    }
+    strip.style.left = `${Math.max(12, Math.round((pb.width - stripW) / 2))}px`;
+    strip.style.top = '88px';
+  }
+
+  function renderStageAlertStrip() {
+    const strip = $('stageAlertStrip');
+    if (!strip) return;
+    const showAct3 = state.activeView === 'canvas' && state.act === 2 && state.alertHoldMode;
+    const showAct4 = state.activeView === 'canvas' && state.act === 3 && state.alertHoldMode;
+    if (!showAct3 && !showAct4) {
+      strip.hidden = true;
+      return;
+    }
+    const label = showAct3 ? '告警 · 查看' : '边界告警 · 查看';
+    const aria = showAct3
+      ? '展开 #9 停滞诊断告警与剪枝切换操作'
+      : '展开 #10 边界泛化告警与收紧 v3 快路径操作';
+    strip.innerHTML = `<span class="sas-dot" aria-hidden="true"></span><span>${label}</span>`;
+    strip.setAttribute('aria-label', aria);
+    strip.setAttribute('aria-expanded', String(Boolean(state.alertEvidenceOpen)));
+    strip.dataset.tip = showAct3 ? '点击展开核间负载失衡诊断卡，可直接剪枝并转向核间调度' : '点击展开边界泛化诊断卡，可直接收紧 v3 并 Fork 快路径';
+    strip.classList.toggle('is-open', Boolean(state.alertEvidenceOpen));
+    strip.hidden = false;
+  }
+
+  function renderStageEvidenceCard() {
+    const card = $('stageEvidenceCard');
+    if (!card) return;
+    const isAct3 = state.activeView === 'canvas' && state.act === 2 && state.alertEvidenceOpen;
+    const isAct4 = state.activeView === 'canvas' && state.act === 3 && state.alertEvidenceOpen;
+    if (!isAct3 && !isAct4) {
+      card.hidden = true;
+      card.innerHTML = '';
+      return;
+    }
+    const splitFooter = Boolean(state.alertDockDismissed);
+
+    if (isAct3) {
+      const footHtml = splitFooter
+        ? `<a class="ev-card-link" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">Compute Explorer · Assignment ↗</a>
+           <button type="button" class="ev-primary-cta" data-ev-action="commit-prune-dispatch" data-tip="剪枝当前停滞的 InCore 路径，转向 24 核 SPMD 错峰编排">剪枝并转核间调度 →</button>`
+        : `<a class="ev-card-link" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">在 Compute Explorer 查看核间 Assignment ↗</a>`;
+      card.innerHTML = `
+        <header class="ev-head">
+          <h3 class="ev-title">核间负载失衡</h3>
+          <span class="ev-metric mono">#9 · 极差 2.46×</span>
+          <button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡" data-tip="关闭诊断证据卡">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </header>
+        <div class="ev-svg-wrap">${buildStageEvidenceSvg(2)}</div>
+        <p class="ev-cause">InCore 调优已触及天花板，24 核呈 12 慢 / 12 快双峰碰撞，瓶颈在核间分核而非单核计算。</p>
+        <footer class="ev-foot">${footHtml}</footer>
+      `;
+    } else {
+      const footHtml = splitFooter
+        ? `<button type="button" class="ev-card-link" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">多轮对照 · 边界明细 ↗</button>
+           <button type="button" class="ev-primary-cta" data-ev-action="commit-fork-fastpath" data-tip="收紧至 v3（≤ +2.0%）并基于 #10 Fork t_dim≤4 快路径">收紧 v3 并 Fork 快路径 →</button>`
+        : `<button type="button" class="ev-card-link" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">在多轮对照查看边界明细 ↗</button>`;
+      card.innerHTML = `
+        <header class="ev-head">
+          <h3 class="ev-title">边界泛化过拟合</h3>
+          <span class="ev-metric mono">#10 · 最大退化 +5.5%</span>
+          <button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡" data-tip="关闭诊断证据卡">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </header>
+        <div class="ev-svg-wrap">${buildStageEvidenceSvg(3)}</div>
+        <p class="ev-cause">24 核静态切分在小 batch 与尾块 shape 退化超限；收紧为 v3（≤ +2.0%）将令 #10 失效。</p>
+        <footer class="ev-foot">${footHtml}</footer>
+      `;
+    }
+    card.hidden = false;
+  }
+
+  function getAlertDockConfig() {
+    if (state.activeView !== 'canvas') return null;
+    if (state.act === 2) {
+      return {
+        stage: 'alert',
+        reopenLabel: '#9 停滞告警 · 展开诊断与决策',
+        question: '#6 / #8 / #9 连续停滞，你想如何继续实验？',
+        options: [
+          { num: '1', label: '维持当前方向，不演进', selected: state.story.refute.choice === 'keep-incore' },
+          { num: '2', label: '当前优化方向剪枝，转向核间调度优化', selected: state.story.refute.choice === 'prune-dispatch' },
+        ],
+        placeholder: '填写其他优化方向...',
+      };
+    }
+    if (state.act === 3) {
+      return {
+        stage: 'alert',
+        reopenLabel: '#10 边界告警 · 展开诊断与决策',
+        question: '#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？',
+        options: [
+          { num: '1', label: '回退 #3 / #9 保守重搜，放弃 #10 核间方案', selected: state.story.fork.choice === 'rollback-base' },
+          { num: '2', label: '保留 #10 24核收益，Fork t_dim≤4 快路径', selected: state.story.fork.choice === 'fork-fastpath' },
+        ],
+        placeholder: '填写其他优化方向...',
+      };
+    }
+    return null;
+  }
+
+  function renderAlertDock() {
+    const sheet = $('alertDockSheet');
+    const pill = $('alertReopenPill');
+    if (!sheet || !pill) return;
+    const cfg = getAlertDockConfig();
+    if (!cfg) {
+      sheet.hidden = true;
+      pill.hidden = true;
+      return;
+    }
+    if (state.alertDockDismissed) {
+      sheet.hidden = true;
+      if (state.alertHoldMode) {
+        // In holding state, persistent entry moves into context on the canvas (#stageAlertStrip)
+        pill.hidden = true;
+        return;
+      }
+      pill.hidden = false;
+      pill.dataset.stage = cfg.stage;
+      pill.innerHTML = `<span class="ads-dot" aria-hidden="true"></span><span>${escapeHtml(cfg.reopenLabel)}</span>`;
+      pill.setAttribute('aria-label', cfg.reopenLabel);
+      return;
+    }
+
+    pill.hidden = true;
+    sheet.hidden = false;
+    sheet.dataset.stage = cfg.stage;
+    const draft = state.alertDockDraft || '';
+    const optsHtml = cfg.options.map((o, idx) => `
+      <button type="button" class="ads-opt ${o.selected ? 'is-selected' : ''}" data-ads-opt="${idx}">
+        <span class="ads-keycap mono">${o.num}</span>
+        <span class="ads-opt-label">${escapeHtml(o.label)}</span>
+        <span class="ads-arrow" aria-hidden="true">→</span>
+      </button>
+    `).join('');
+    const feedbackHtml = state.alertDockFeedback
+      ? `<div class="ads-feedback" role="status">${escapeHtml(state.alertDockFeedback)}</div>`
+      : '';
+
+    sheet.innerHTML = `
+      <div class="ads-head">
+        <div class="ads-head-main">
+          <span class="ads-dot" aria-hidden="true"></span>
+          <p class="ads-question">${escapeHtml(cfg.question)}</p>
+        </div>
+        <button type="button" class="ads-close" data-ads-action="skip" aria-label="暂时收起提示" data-tip="暂时收起提示 (Esc)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div class="ads-options" role="group" aria-label="${escapeHtml(cfg.question)}">
+        ${optsHtml}
+      </div>
+      ${feedbackHtml}
+      <form class="ads-footer" id="alertDockForm">
+        <svg class="ads-pencil" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 2.5l2 2-7.5 7.5-2.8.8.8-2.8 7.5-7.5z"/></svg>
+        <input class="ads-input" id="alertDockInput" type="text" autocomplete="off" value="${escapeHtml(draft)}" placeholder="${escapeHtml(cfg.placeholder)}" aria-label="填写其他优化方向" />
+        <div class="ads-actions">
+          <button type="button" class="ads-skip-btn" data-ads-action="skip">跳过</button>
+          <button type="submit" class="ads-send-btn" id="alertDockSendBtn" ${draft.trim() ? '' : 'disabled'}>发送</button>
+        </div>
+      </form>
+    `;
+  }
+
+  function renderAlertExperience() {
+    renderAlertDock();
+    renderStageAlertStrip();
+    renderStageEvidenceCard();
+    const syncOverlayPositions = () => {
+      if ($('stageAlertStrip') && !$('stageAlertStrip').hidden) positionStageAlertStrip();
+      if ($('stageEvidenceCard') && !$('stageEvidenceCard').hidden) positionStageEvidenceCard();
+    };
+    syncOverlayPositions();
+    requestAnimationFrame(syncOverlayPositions);
+  }
+
+  function handleAlertDockOption(idx) {
+    if (state.act === 2) {
+      if (idx === 0) {
+        state.story.refute.choice = 'keep-incore';
+        state.alertDockDismissed = true;
+        state.alertEvidenceOpen = false;
+        state.alertHoldMode = true;
+        state.alertDockFeedback = '';
+        renderShell();
+        renderAlertExperience();
+      } else {
+        state.story.refute.choice = 'prune-dispatch';
+        state.alertHoldMode = false;
+        state.auditEvents.push({
+          ts: nowTs(), kind: 'human',
+          title: '专家拍板 · 停滞反证',
+          detail: '剪枝停滞 InCore，转向 24 核 SPMD 错峰编排',
+        });
+        goToStoryAct(3);
+      }
+      return;
+    }
+
+    if (state.act === 3) {
+      if (idx === 0) {
+        applyGateDecision('tighten-v3');
+        state.story.gate.choice = 'tighten-v3';
+        state.story.fork.viewed = true;
+        state.story.fork.choice = 'rollback-base';
+        state.alertDockDismissed = true;
+        state.alertEvidenceOpen = false;
+        state.alertHoldMode = true;
+        state.alertDockFeedback = '';
+        renderAll();
+      } else {
+        state.story.gate.choice = 'tighten-v3';
+        state.story.fork.viewed = true;
+        state.story.fork.choice = 'fork-fastpath';
+        state.alertHoldMode = false;
+        state.auditEvents.push({
+          ts: nowTs(), kind: 'human',
+          title: '专家拍板 · 边界收紧与路线分岔',
+          detail: '收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径',
+        });
+        goToStoryAct(4);
+      }
+    }
+  }
+
+  function handleAlertDockCustomSubmit(rawText) {
+    const text = (rawText || '').trim();
+    if (!text) return;
+    state.alertDockDraft = '';
+    state.threadMessages.push({ role: 'user', ts: nowTs(), text });
+    state.threadMessages.push({ role: 'agent', ts: nowTs(), text: `已记录自定义方向：「${text}」。当前保持在 Act ${state.act + 1}，可继续核查或选择上方分支。` });
+    state.auditEvents.push({ ts: nowTs(), kind: 'human', title: '专家补充方向', detail: text });
+    state.alertDockFeedback = `已记录自定义方向：「${text}」`;
+    renderComposerDock();
+    renderAlertExperience();
+    showToast('已记录自定义优化方向');
+  }
+
+  function updateStageAlert() {
+    renderAlertExperience();
+  }
+
   function renderOpenStage() {
     stopLandscapeEngine();
     stopBullseyeEngine();
     const svg=$('stageSvg'), scene=$('scene');if(!svg||!scene)return;
-    const w=innerWidth,h=innerHeight;stageSize={w,h};svg.setAttribute('viewBox',`0 0 ${w} ${h}`);scene.innerHTML='';stagePositions={};
+    // The stage is the squeezed right pane, not the whole viewport; every scheme
+    // re-lays out against this live width as the drawer slides open/closed.
+    const pane=$('canvasStagePane');
+    const w=Math.max(320,Math.round(pane?.clientWidth||innerWidth));
+    const h=Math.max(360,Math.round(pane?.clientHeight||innerHeight));
+    stageSize={w,h};svg.setAttribute('viewBox',`0 0 ${w} ${h}`);scene.innerHTML='';stagePositions={};
     $('canvasMain').dataset.scheme=state.canvasScheme;
     $('bullseyeGateBar').hidden=state.canvasScheme!=='bullseye';
     if(state.canvasScheme==='landscape')drawLandscape(scene,w,h);
@@ -2394,13 +4307,14 @@ return {data,memory,node};
     renderInteractiveLegend();applyCanvasSpotlight();
     updateStageCamera();renderStageControls();renderCompareFloatBar();
     $('canvasMain').classList.toggle('is-marquee-mode',state.multiSelectMode);
+    updateStageAlert();
   }
   function plotBounds(w,h) {
     // Extra breathing room around the enlarged sculptural spheres and the organic stall underlay.
-    const left=w<700?62:118;
-    const right=w-(w<1000?146:w<1360?262:310);
-    const top=w<700?252:264;
-    const bottom=Math.max(352,h-(h<840?252:266));
+    const left=w<700?62:(state.contractDrawerOpen?84:118);
+    const right=w-(w<1000?146:w<1360?228:290);
+    const top=w<700?196:212;
+    const bottom=Math.max(352,h-(h<840?248:262));
     return {left,right,top,bottom};
   }
   function drawLandscape(root,w,h) {
@@ -2427,7 +4341,7 @@ return {data,memory,node};
     const nodesLayer=svgEl('g',{class:'landscape-nodes-layer'},root);
 
     const ticks=activeMetric==='vec'?[0,64,128,192,256]:activeMetric==='speedup'?[1,1.5,2,2.5]:[0,100,200,300,400,500];
-    stageText(axesLayer,b.left,b.top-22,activeMetric==='vec'?'片上 Vec 占用 · KB':activeMetric==='speedup'?'相对 #0 加速比 · ×':'端到端耗时 · μs',{fill:C.text,'font-size':12});
+    // Y-axis title is now the interactive #stageMetricPicker (pinned above b.top by renderStageControls).
     ticks.forEach(v=>{
       stageLine(axesLayer,b.left,y(v),b.right,y(v),{'stroke-dasharray':'2 6',opacity:.5});
       stageText(axesLayer,b.left-34,y(v)+4,activeMetric==='speedup'?v.toFixed(1):String(v),{'text-anchor':'end'});
@@ -2462,7 +4376,8 @@ return {data,memory,node};
       class:'ls-target-zone-hatch'
     },bandsLayer);
     const targetLine=stageLine(axesLayer,b.left,targetY,b.right,targetY,{stroke:activeMetric==='vec'?C.regress:C.adopted,'stroke-dasharray':'6 6',opacity:.72});
-    const targetLabel=stageText(axesLayer,b.left+12,targetY-12,activeMetric==='vec'?`容量上限 ${target} KB`:`${state.contract.version} 耗时目标 ${D.getTargetLatencyUs(state.contract).toFixed(1)} μs · ${(482/D.getTargetLatencyUs(state.contract)).toFixed(2)}×`,{'text-anchor':'start',fill:activeMetric==='vec'?C.regress:C.adopted});
+    const draftTag=state.contractDrawerOpen&&isContractDirty()?' · 草稿':'';
+    const targetLabel=stageText(axesLayer,b.left+12,targetY-12,activeMetric==='vec'?`容量上限 ${target} KB`:`${state.contract.version} 耗时目标 ${activeTargetUs().toFixed(1)} μs · ${(482/activeTargetUs()).toFixed(2)}×${draftTag}`,{'text-anchor':'start',fill:activeMetric==='vec'?C.regress:C.adopted});
 
     // Dedicated vertical dashed drop-line + X-axis highlight bar + left Y-axis tick dot
     const dropLine=svgEl('line',{x1:0,y1:0,x2:0,y2:0,'stroke-dasharray':'3 3','stroke-width':1.5,class:'axis-drop-line'},axisDropLayer);
@@ -2473,7 +4388,7 @@ return {data,memory,node};
     if(positions['#6'] && positions['#8'] && positions['#9']) {
       const hull=buildStallHullPath(positions['#6'],positions['#8'],positions['#9']);
       stallPath=svgEl('path',{d:hull.d,fill:'url(#ls-stall)',stroke:'none'},stallLayer);
-      stallLabel=stageText(stallLayer,hull.labelX,hull.labelY,'停滞 · #6 / #8 / #9 样本包络重叠',{'text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
+      stallLabel=stageText(stallLayer,hull.labelX,hull.labelY,'停滞 · #6 / #8 / #9 样本包络重叠',{class:'stage-stall-label','text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
     }
 
     const edges=[];
@@ -2505,22 +4420,25 @@ return {data,memory,node};
       const g=svgEl('g',{class:'ls-curtain'},curtainLayer);
       const l1=stageLine(g,0,0,0,0,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
       const l2=stageLine(g,0,0,0,0,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
-      const pill=svgEl('g',{class:'ls-curtain-badge',role:'button',tabindex:0,'data-tip':'查看版本流水与约束变更记录'},g);
+      const pill=svgEl('g',{class:'ls-curtain-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},g);
       const rect=svgEl('rect',{x:0,y:0,width:138,height:22,rx:11,fill:'var(--ss-surface-related)',stroke:C.normal,'stroke-opacity':.35,'stroke-width':1,opacity:.92},pill);
       const txt=stageText(pill,0,0,'约束变更 v1→'+state.contract.version,{'text-anchor':'middle',fill:C.normal,'font-size':10,'font-family':'inherit'});
-      const open=()=>openAuditDrawer();
+      const open=()=>openContractChangeCard(getCanonicalV1V3Transition());
       pill.addEventListener('click',open);
       pill.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
-      // Pin the v1→v3 line exactly on the Round 6 / Round 7 band boundary.
-      curtainRef={l1,l2,pill,rect,txt,top:b.top-4,bottom:xAxisY,
-        curtainX:bandByRound[7]?bandByRound[7].left:(positions['#10'].cx+positions['#11'].cx)/2};
+      // Place v1→v3 curtain left of center (~34% of #10→#11 span, clear of #10 bubble edge)
+      // so causal order reads cleanly: #10 → 约束变更 v1→v3 → ◆ Fork 快路径 (t=0.68) → #11.
+      const p10=positions['#10'], p11=positions['#11'];
+      const rawCurtainX=p10.cx+(p11.cx-p10.cx)*0.34;
+      const safeCurtainX=Math.min((p10.cx+p11.cx)*0.5-10, Math.max(p10.cx+p10.r+6, rawCurtainX));
+      curtainRef={l1,l2,pill,rect,txt,top:b.top-4,bottom:xAxisY,curtainX:safeCurtainX};
     }
 
     const humanRefs=[];
     state.humanAnchors.forEach(a=>{
       const target=state.runs.find(r=>r.id===a.nearRunId);
       if(!target||!target.parentId||!positions[target.id]||!positions[target.parentId])return;
-      const g=svgEl('g',{class:'ls-human-mark',role:'button',tabindex:0,'data-tip':`◆ ${a.shortLabel} · ${a.nearRunId}`,'aria-label':`专家介入 ${a.shortLabel}`},humanLayer);
+      const g=svgEl('g',{class:'ls-human-mark','data-intervention-id':a.id,role:'button',tabindex:0,'data-tip':'点击查看专家介入决策','aria-label':`专家介入 ${a.shortLabel}`},humanLayer);
       const drop=stageLine(g,0,0,0,0,{stroke:'var(--intervention-ink)','stroke-dasharray':'2 5','stroke-width':1,opacity:.28,'pointer-events':'none'});
       const hit=svgEl('circle',{cx:0,cy:0,r:11,fill:'transparent','pointer-events':'all'},g);
       const diamond=svgEl('path',{d:'',fill:'var(--intervention-ink)',stroke:'var(--ss-bg)','stroke-width':1.8},g);
@@ -2820,7 +4738,7 @@ return {data,memory,node};
     const kicker = `${r.id} · ${axis}`;
     let hero, sub;
     if (r.isRunning) { hero = '待采样'; sub = '候选分支 · 等待设备回传'; }
-    else if (!numeric(r)) { hero = '× OOM'; sub = `Vec ${r.vecKB || 234}KB 越界拦截`; }
+    else if (!numeric(r)) { hero = '× 拦截'; sub = `Vec 静态 ${r.vecKB || 234}KB 超案例预算`; }
     else {
       hero = `${r.p0Latency.toFixed(1)} μs`;
       if (isAdoptedChampion(r)) sub = '6/6 全门禁通过 · 已采纳';
@@ -2862,7 +4780,7 @@ return {data,memory,node};
   function createBullseyeNodeState(layer, r, p, { dim, selected }) {
     const baseR = p.r, cx = p.cx, cy = p.cy, wave = Math.max(0, r.round ?? 0);
     const color = runColor(r), adopted = isAdoptedChampion(r);
-    const reading = numeric(r) ? `${Math.round(r.p0Latency)}μs` : r.isRunning ? '待采样' : '× OOM';
+    const reading = numeric(r) ? `${Math.round(r.p0Latency)}μs` : r.isRunning ? '待采样' : '× 拦截';
     const info = getBullseyeHoverDetail(r);
     const restAlpha = dim ? .22 : isPrunedRun(r) ? .38 : 1;
     const rNorm = Math.max(0, Math.min(1, (baseR - 20) / 25));
@@ -2879,7 +4797,7 @@ return {data,memory,node};
     }, layer);
     const hitEl = svgEl('circle', { cx, cy, r: Math.max(baseR, 16), fill: 'transparent', stroke: 'none', class: 'bs-hit' }, g);
     const discEl = svgEl('circle', { cx, cy, r: baseR, fill: landscapeFill(r, adopted, wave), opacity: restAlpha, stroke: 'var(--ss-bg)', 'stroke-width': 1.5, class: 'bs-disc' }, g);
-    const needsGuard = adopted || (numeric(r) && r.p0Latency <= 220 && color === C.regress);
+    const needsGuard = adopted || (numeric(r) && r.p0Latency <= activeTargetUs() && color === C.regress);
     const guardEl = needsGuard ? svgEl('circle', {
       cx, cy, r: baseR + 5, fill: 'none', stroke: adopted ? 'var(--ss-pass)' : 'var(--ss-anomaly)',
       'stroke-width': 1, 'stroke-dasharray': adopted ? 'none' : '2 3', opacity: adopted ? .42 : .75, class: 'bs-guard'
@@ -2968,7 +4886,7 @@ return {data,memory,node};
     const lead = svgEl('tspan', { fill: 'var(--ss-text-muted)' }, el);
     lead.textContent = compact ? '前序链路：' : '前序演进路径：';
     eng.chain.chain.forEach((run, i) => {
-      const val = numeric(run) ? (compact ? String(Math.round(run.p0Latency)) : `${Math.round(run.p0Latency)}μs`) : (run.isRunning ? '待采样' : 'OOM');
+      const val = numeric(run) ? (compact ? String(Math.round(run.p0Latency)) : `${Math.round(run.p0Latency)}μs`) : (run.isRunning ? '待采样' : '拦截');
       const label = `${i ? ' → ' : ''}${run.id} ${compact ? val : `(${val})`}`;
       const span = svgEl('tspan', { fill: bullseyeCssColor(run) }, el);
       span.textContent = label;
@@ -3057,7 +4975,10 @@ return {data,memory,node};
     const eng = bullseyeEngine;
     if (!eng) return;
     eng.rafId = 0;
-    if (stepBullseyeEngine(now, false) && bullseyeEngine === eng) eng.rafId = requestAnimationFrame(bullseyeTick);
+    const keepRunning = stepBullseyeEngine(now, false);
+    if ($('stageAlertStrip') && !$('stageAlertStrip').hidden) positionStageAlertStrip();
+    if ($('stageEvidenceCard') && !$('stageEvidenceCard').hidden) positionStageEvidenceCard();
+    if (keepRunning && bullseyeEngine === eng) eng.rafId = requestAnimationFrame(bullseyeTick);
   }
   function stepBullseyeEngine(now, snap) {
     const eng = bullseyeEngine;
@@ -3270,7 +5191,7 @@ return {data,memory,node};
       `<button class="cap-tab ${state.bullseyeGateFilter === null ? 'is-active' : ''}" data-filter-gate="all" aria-pressed="${state.bullseyeGateFilter === null}">全部</button>`;
 
     const frame = bullseyeSafeFrame(w, h), cx = frame.cx, cy = frame.cy, R = frame.R;
-    const radiusOf = us => R * us / 482, rTarget = radiusOf(220);
+    const radiusOf = us => R * us / 482, rTarget = radiusOf(activeTargetUs());
     const runs = state.runs, positions = {}, spokes = [], wedges = [];
     const maxWave = Math.max(7, ...runs.map(r => r.round ?? 0));
 
@@ -3384,7 +5305,7 @@ return {data,memory,node};
     });
     // Single quiet 220 μs target readout inside the 48° top-left editorial gap (guaranteed node-free).
     const spTargetA = 256 * Math.PI / 180;
-    stageText(spiralDecor, cx + Math.cos(spTargetA) * (rTarget + 14), cy + Math.sin(spTargetA) * (rTarget + 14), '220 μs 目标', {
+    stageText(spiralDecor, cx + Math.cos(spTargetA) * (rTarget + 14), cy + Math.sin(spTargetA) * (rTarget + 14), `${activeTargetUs()} μs 目标`, {
       'text-anchor': 'middle', 'font-size': 9.5, fill: C.adopted, opacity: .82
     });
     let stallGroup = null;
@@ -3393,7 +5314,7 @@ return {data,memory,node};
       const pillow = buildBullseyeStallPillow(cx, cy, stallPts, R);
       stallGroup = svgEl('g', { class: 'bs-stall-layer' }, spiralDecor);
       svgEl('path', { d: pillow.d, fill: 'url(#ls-stall)', stroke: 'none' }, stallGroup);
-      stageText(stallGroup, pillow.labelX, pillow.labelY, '停滞 · 同半径原地绕圈', { 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ss-warning)', opacity: .9 });
+      stageText(stallGroup, pillow.labelX, pillow.labelY, '停滞 · 同半径原地绕圈', { class: 'stage-stall-label', 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ss-warning)', opacity: .9 });
     }
     const radialDropLine = svgEl('line', { class: 'bs-radial-drop', 'stroke-dasharray': '3 3', 'stroke-width': 1.4, opacity: 0 }, spiralDecor);
     const bezelArcHighlight = svgEl('path', { class: 'bs-bezel-highlight', fill: 'none', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 }, spiralDecor);
@@ -3466,7 +5387,7 @@ return {data,memory,node};
     });
     // Single quiet 220 μs target readout in the open upper-right channel of 动态扇区 (guaranteed node-free).
     const secTargetA = -48 * Math.PI / 180;
-    stageText(sectorDecor, cx + Math.cos(secTargetA) * (rTarget + 13), cy + Math.sin(secTargetA) * (rTarget + 13), '220 μs 目标', {
+    stageText(sectorDecor, cx + Math.cos(secTargetA) * (rTarget + 13), cy + Math.sin(secTargetA) * (rTarget + 13), `${activeTargetUs()} μs 目标`, {
       'text-anchor': 'start', 'font-size': 9.5, fill: C.adopted, opacity: .82
     });
 
@@ -3517,7 +5438,7 @@ return {data,memory,node};
     state.humanAnchors.forEach(a => {
       const target = runs.find(r => r.id === a.nearRunId);
       if (!target || !target.parentId || !positions[target.id] || !positions[target.parentId]) return;
-      const g = svgEl('g', { class: 'bs-human-mark', role: 'button', tabindex: 0, 'data-tip': `◆ ${a.shortLabel} · ${a.nearRunId}`, 'aria-label': `专家介入 ${a.shortLabel}` }, humanLayer);
+      const g = svgEl('g', { class: 'bs-human-mark', 'data-intervention-id': a.id, role: 'button', tabindex: 0, 'data-tip': '点击查看专家介入决策', 'aria-label': `专家介入 ${a.shortLabel}` }, humanLayer);
       const hit = svgEl('circle', { cx: 0, cy: 0, r: 12, fill: 'transparent', 'pointer-events': 'all' }, g);
       const stem=spiral?null:svgEl('path',{fill:'none',stroke:'var(--intervention-ink)','stroke-width':.8,'stroke-dasharray':'2 3',opacity:.6,'pointer-events':'none'},g);
       const diamond = svgEl('path', { d: '', fill: spiral?INTERVENTION_INK:'var(--intervention-ink)', stroke:spiral?'none':'var(--ss-bg)', 'stroke-width':1.8 }, g);
@@ -3552,10 +5473,10 @@ return {data,memory,node};
       const l2 = svgEl('path', { d: '', fill: 'none', stroke: C.normal, 'stroke-width': 1, 'stroke-dasharray': '6 5', opacity: .55 }, g);
       const leader=spiral?null:svgEl('path',{fill:'none',stroke:'#60A5FA','stroke-width':1,'stroke-dasharray':'2 4',opacity:.65,'pointer-events':'none'},g);
       if(!spiral)[l1,l2].forEach(l=>{l.setAttribute('stroke','#60A5FA');l.setAttribute('stroke-width','1.4');l.setAttribute('stroke-dasharray','4 3');l.setAttribute('opacity','1');});
-      const pill = svgEl('g', { class: 'bs-contract-badge', role: 'button', tabindex: 0, 'data-tip': '查看版本流水与约束变更记录' }, g);
+      const pill = svgEl('g', { class: 'bs-contract-badge', role: 'button', tabindex: 0, 'data-tip': '查看 v1→v3 约束变更详情' }, g);
       const rect = svgEl('rect', { x: 0, y: 0, width: 138, height: 22, rx: 11, fill: 'var(--ss-surface-related)', stroke: C.normal, 'stroke-opacity': .35, opacity: .92 }, pill);
       const txt = stageText(pill, 0, 0, '约束变更 v1→' + state.contract.version, { 'text-anchor': 'middle', fill: C.normal, 'font-size': 10, 'font-family': 'inherit' });
-      const open = () => openAuditDrawer();
+      const open = () => openContractChangeCard(getCanonicalV1V3Transition());
       pill.addEventListener('click', open);
       pill.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
       Object.assign(contractRef, { l1, l2, rect, txt, leader });
@@ -3647,7 +5568,7 @@ return {data,memory,node};
     if(stall.length===3){
       const a=stall[0].x-49,b=stall[2].x+51,cy=y('lane-incore'),mid=(a+b)/2;
       svgEl('path',{d:`M ${a} ${cy} C ${a} ${cy-35},${mid-60} ${cy-24},${mid} ${cy-24} C ${mid+60} ${cy-24},${b} ${cy-38},${b} ${cy} C ${b} ${cy+38},${mid+50} ${cy+30},${mid} ${cy+30} C ${mid-50} ${cy+30},${a} ${cy+35},${a} ${cy} Z`,fill:'var(--ss-stall-fill)',stroke:'none'},root);
-      stageText(root,(a+b)/2,cy-38,'停滞 · 3 轮 <1%',{'text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
+      stageText(root,(a+b)/2,cy-38,'停滞 · 3 轮 <1%',{class:'stage-stall-label','text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
     }
     state.runs.forEach(r=>{
       const p=stagePositions[r.id],a=stagePositions[r.parentId];if(!a)return;
@@ -3665,19 +5586,32 @@ return {data,memory,node};
     });
     state.humanAnchors.forEach(a=>{
       const near=state.runs.find(r=>r.id===a.nearRunId);if(!near)return;
-      const xx=x((near.round??0)-.48),yy=y(laneIds.includes(a.laneId)?a.laneId:'SPINE');
-      stageLine(root,xx,yy+10,xx,zero+25,{stroke:'var(--ss-intervention, #b58aff)','stroke-dasharray':'2 5',opacity:.45});
-      svgEl('path',{d:`M ${xx} ${yy-7} l 7 7 -7 7 -7 -7 Z`,fill:'#b58aff',class:'sw-human-diamond'},root);
-      stageText(root,xx-11,yy-14,'◆ '+a.shortLabel,{'text-anchor':'end',fill:'#b58aff','font-size':10,'font-family':'inherit'});
+      const isFork=a.nearRunId==='#11';
+      const xx=x((near.round??0)-(isFork?.32:.48)),yy=y(laneIds.includes(a.laneId)?a.laneId:'SPINE');
+      const g=svgEl('g',{class:'sw-human-mark','data-intervention-id':a.id,role:'button',tabindex:0,'data-tip':'点击查看专家介入决策','aria-label':`专家介入 ${a.shortLabel}`},root);
+      stageLine(g,xx,yy+10,xx,zero+25,{stroke:'var(--intervention-ink)','stroke-dasharray':'2 5',opacity:.45,'pointer-events':'none'});
+      svgEl('circle',{cx:xx,cy:yy,r:13,fill:'transparent','pointer-events':'all'},g);
+      svgEl('path',{d:`M ${xx} ${yy-7} l 7 7 -7 7 -7 -7 Z`,fill:'var(--intervention-ink)',stroke:'var(--ss-bg)','stroke-width':1.5,class:'sw-human-diamond'},g);
+      const pillW=Math.max(76,a.shortLabel.length*11+22),pillH=20;
+      const pillX=isFork?xx+8:xx-8-pillW,pillY=yy-26;
+      svgEl('rect',{x:pillX,y:pillY,width:pillW,height:pillH,rx:10,class:'intervention-pill'},g);
+      stageText(g,pillX+pillW/2,pillY+13.5,'◆ '+a.shortLabel,{'text-anchor':'middle',class:'intervention-label','font-size':10,'font-family':'inherit'});
+      const act=()=>activateIntervention(a);
+      g.addEventListener('click',act);
+      g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
     });
     const curtain=state.contractEpochX;
     if(curtain!=null){
-      // The source epoch lives on the legacy 0–9 timeline; map it to the #10→#11 interval.
+      // Place v1→v3 curtain at 34% of #10→#11 span so ◆ Fork 快路径 sits cleanly to its right (68%).
       const before=state.runs.find(r=>r.id==='#10')?.round??6,after=state.runs.find(r=>r.id==='#11')?.round??7;
-      const xx=x(before+(after-before)*Math.max(.15,Math.min(.85,curtain-Math.floor(curtain))));
+      const xx=x(before+(after-before)*0.34);
       [-2,2].forEach(dx=>stageLine(root,xx+dx,top-67,xx+dx,zero+28,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.7}));
-      svgEl('rect',{x:xx-70,y:top-70,width:140,height:22,rx:11,fill:'var(--ss-surface-related)'},root);
-      stageText(root,xx,top-55,'约束变更 (v1→'+state.contract.version+')',{'text-anchor':'middle',fill:C.normal,'font-size':10,class:'sw-contract-label'});
+      const swBadge=svgEl('g',{class:'sw-contract-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},root);
+      svgEl('rect',{x:xx-70,y:top-70,width:140,height:22,rx:11,fill:'var(--ss-surface-related)',stroke:C.normal,'stroke-opacity':.35,'stroke-width':1},swBadge);
+      stageText(swBadge,xx,top-55,'约束变更 v1→'+state.contract.version,{'text-anchor':'middle',fill:C.normal,'font-size':10,class:'sw-contract-label'});
+      const openSw=()=>openContractChangeCard(getCanonicalV1V3Transition());
+      swBadge.addEventListener('click',openSw);
+      swBadge.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSw();}});
     }
     state.runs.forEach(r=>{
       if(!r.rollbackTo)return;const p=stagePositions[r.id],a=stagePositions[r.rollbackTo];if(!p||!a)return;
@@ -3690,7 +5624,7 @@ return {data,memory,node};
       // The baseline is already represented by the champion rail capsule.
       svgEl('rect',{x:-width/2,y:-12,width,height:24,rx:12,fill:selected?color:invalid?'var(--ss-bg)':'var(--ss-surface)',stroke:color,'stroke-width':selected?2:1.2},g);
       stageText(g,0,4,label,{'text-anchor':'middle',fill:selected?'var(--ss-bg)':color,'font-size':11,'font-weight':550,'text-decoration':invalid?'line-through':'none'});
-      const note=!r.buildOk?'Vec OOM':r.id==='#4'?'精度失败':invalid?'v3 失效':null;
+      const note=!r.buildOk?'Vec 静态越界':r.id==='#4'?'精度失败':invalid?'v3 失效':null;
       if(note)stageText(g,0,27,note,{'text-anchor':'middle',fill:C.regress,'font-size':9,'font-family':'inherit'});
       const idx=state.selectedCompareIds.indexOf(r.id);
       if(idx>=0){svgEl('circle',{cx:width/2-2,cy:-14,r:8,fill:C.text},g);stageText(g,width/2-2,-11,String(idx+1),{'text-anchor':'middle',fill:'var(--ss-bg)','font-size':9});}
@@ -3704,8 +5638,9 @@ return {data,memory,node};
     const stepRuns=['#0','#3','#10','#11'].map(id=>state.runs.find(r=>r.id===id&&numeric(r))).filter(Boolean);
     let path='';stepRuns.forEach((r,i)=>{const xx=x(r.round),yy=ty(r.p0Latency);path+=i?` H ${xx} V ${yy}`:`M ${xx} ${yy}`;});
     if(stepRuns.length){path+=` H ${right}`;svgEl('path',{d:path+` V ${trackTop+52} H ${left} Z`,fill:C.normal,opacity:.065},root);svgEl('path',{d:path,fill:'none',stroke:C.text,'stroke-width':1.7,class:'sw-latency-step'},root);}
-    stageLine(root,left,ty(state.contract.p0TargetLatencyUs),right,ty(state.contract.p0TargetLatencyUs),{stroke:C.adopted,'stroke-dasharray':'4 4',opacity:.7});
-    stageText(root,right+7,ty(state.contract.p0TargetLatencyUs)+4,Math.round(state.contract.p0TargetLatencyUs)+'μs',{fill:C.adopted,'font-size':9});
+    const draftTarget=activeTargetUs();
+    stageLine(root,left,ty(draftTarget),right,ty(draftTarget),{stroke:C.adopted,'stroke-dasharray':'4 4',opacity:.7});
+    stageText(root,right+7,ty(draftTarget)+4,Math.round(draftTarget)+'μs'+(state.contractDrawerOpen&&isContractDirty()?' · 草稿':''),{fill:C.adopted,'font-size':9});
     stepRuns.forEach(r=>{const xx=x(r.round),yy=ty(r.p0Latency),col=r.id==='#10'?C.regress:r.id==='#11'?C.adopted:C.text;svgEl('circle',{cx:xx,cy:yy,r:3,fill:col},root);stageText(root,xx+(r.id==='#10'?-7:0),yy-8,String(Math.round(r.p0Latency)),{'text-anchor':'middle',fill:col,'font-size':10});});
     stageText(root,34,zero,'门禁裕度 / 违例',{'font-family':'inherit','font-size':11,fill:C.text});
     stageText(root,34,zero+15,'通过 ↑ · 违例 ↓',{'font-size':9});
@@ -3729,11 +5664,50 @@ return {data,memory,node};
     $('laneBudgetAction').onclick=()=>{$('genericModalBackdrop').hidden=true;navigateToContract();};
   }
   function updateStageCamera() { $('scene').removeAttribute('transform'); }
+  function positionStageBudget() {
+    const wrap=$('stageBudgetWrap');if(!wrap)return;
+    const canvas=state.activeView==='canvas';
+    wrap.hidden=!canvas;
+    if(!canvas)return;
+    if(state.canvasScheme==='landscape'){
+      const b=plotBounds(stageSize.w,stageSize.h);
+      const xLabelY=b.bottom+(stageSize.h<840?60:68);
+      const leftPx=Math.min(b.right+16,Math.max(b.left+120,stageSize.w-182));
+      wrap.style.left=leftPx+'px';
+      wrap.style.right='auto';
+      wrap.style.top=(xLabelY-12)+'px';
+      wrap.style.bottom='auto';
+    } else {
+      wrap.style.left='auto';
+      wrap.style.right='26px';
+      wrap.style.top='auto';
+      wrap.style.bottom='56px';
+    }
+  }
   function renderStageControls() {
-    const isLandscape=state.canvasScheme==='landscape';$('canvasCtxDropdown').hidden=!isLandscape;
-    const labels={latency:'耗时 · μs',vec:'Vec 占用 · KB',speedup:'加速比 · ×'};
-    $('canvasCtxValue').textContent=labels[activeMetric];
-    $('canvasCtxMenu').innerHTML=Object.entries(labels).map(([key,label])=>`<button role="option" aria-selected="${activeMetric===key}" class="config-option ${activeMetric===key?'is-active':''}" data-stage-metric="${key}">${label}${activeMetric===key?' ✓':''}</button>`).join('');
+    positionStageBudget();
+    const picker=$('stageMetricPicker');if(!picker)return;
+    // Only 演进地形 carries a quantitative Y-axis selector; hidden cleanly on the other schemes/views.
+    const isLandscape=state.activeView==='canvas'&&state.canvasScheme==='landscape';
+    picker.hidden=!isLandscape;
+    if(!isLandscape){closeStageMetricMenu();return;}
+    $('stageMetricValue').textContent=STAGE_METRIC_TRIGGER[activeMetric];
+    if(stageMetricMenuKey!==activeMetric){
+      stageMetricMenuKey=activeMetric;
+      $('stageMetricMenu').innerHTML=Object.entries(STAGE_METRIC_OPTIONS).map(([key,label])=>`<button type="button" role="option" aria-selected="${activeMetric===key}" data-stage-metric="${key}"><span>${label}</span><span class="check" aria-hidden="true">✓</span></button>`).join('');
+    }
+    // Pin to the live plot on every render frame: left = plot left edge (Y-axis), 24px trigger
+    // bottom sits 10px above the top tick / target hatch.
+    const b=plotBounds(stageSize.w,stageSize.h);
+    picker.style.left=b.left+'px';
+    picker.style.top=(b.top-34)+'px';
+  }
+  const STAGE_METRIC_TRIGGER={latency:'端到端耗时 · μs',vec:'Vec 占用 · KB',speedup:'加速比 · ×'};
+  const STAGE_METRIC_OPTIONS={latency:'耗时 · μs',vec:'Vec 占用 · KB',speedup:'加速比 · ×'};
+  let stageMetricMenuKey=null;
+  function closeStageMetricMenu() {
+    const menu=$('stageMetricMenu'),trigger=$('stageMetricTrigger');if(!menu||!trigger)return;
+    menu.setAttribute('aria-hidden','true');trigger.setAttribute('aria-expanded','false');
   }
   let legendFilter=null;
   function matchesLegend(r,key) {
@@ -3745,11 +5719,21 @@ return {data,memory,node};
   }
   function applyCanvasSpotlight() {
     const nodes=[...document.querySelectorAll('#scene .canvas-node')];
+    document.querySelectorAll('#scene .cd-draft-ring').forEach(el=>el.remove());
+    const focus=state.drawerFocusGroup;
     state.runs.forEach(r=>{
       const node=nodes.find(n=>n.dataset.runId===r.id||n.getAttribute('aria-label')?.startsWith(r.id+' '));
       if(!node)return;
       node.classList.toggle('is-branch-pruned',isPrunedRun(r));
       node.classList.toggle('is-filter-dim',!!legendFilter&&!matchesLegend(r,legendFilter));
+      node.removeAttribute('data-cd-impact');
+      if(focus&&draftImpactFor(r,focus)){
+        node.setAttribute('data-cd-impact','1');
+        try{
+          const box=node.getBBox();
+          svgEl('circle',{cx:(box.x+box.width/2).toFixed(1),cy:(box.y+box.height/2).toFixed(1),r:(Math.max(box.width,box.height)/2+4).toFixed(1),class:'cd-draft-ring'},node);
+        }catch{/* SVG not yet laid out */}
+      }
     });
     document.querySelectorAll('#scene [data-to]').forEach(edge=>{
       const r=state.runs.find(r=>r.id===edge.dataset.to);
@@ -3763,41 +5747,231 @@ return {data,memory,node};
     $('canvasLegend').innerHTML='<div class="legend-filters">'+items.map(([key,label,color])=>`<button type="button" data-legend-filter="${key}" aria-pressed="${legendFilter===key}" style="--legend-color:${color}">${label}</button>`).join('')+'</div><div class="legend-axes">'+[['incore','InCore'],['memory','内存'],['dispatch','编排']].map(([key,label])=>`<button type="button" data-legend-filter="${key}" aria-pressed="${legendFilter===key}">${label}</button>`).join('')+'</div>'+note;
     $('canvasLegend').querySelectorAll('[data-legend-filter]').forEach(b=>b.onclick=()=>{legendFilter=legendFilter===b.dataset.legendFilter?null:b.dataset.legendFilter;renderInteractiveLegend();applyCanvasSpotlight();});
   }
-  let decisionCards=structuredClone(D.INITIAL_DECISION_CARDS);
-  function renderDecisionCards() {
-    $('auditPanelSub').textContent=decisionCards.filter(c=>c.status!=='applied').length+' 项待决策';
-    $('auditCardsContainer').innerHTML=decisionCards.map((c,i)=>`<article class="audit-decision" data-decision="${c.id}"><h3>${i+1} · ${escapeHtml(c.title)}</h3><p>${escapeHtml(c.context)}</p><div class="decision-options">${c.options.map(o=>`<label class="decision-option"><input type="radio" name="${c.id}" value="${o.id}" ${c.selectedOptionId===o.id?'checked':''}/><span><strong>${escapeHtml(o.title)} ${o.recommended?'<small class="pill pill-success">推荐</small>':''}</strong><small>${escapeHtml(o.structure)} · ${escapeHtml(o.binding)}</small><small>${escapeHtml(o.outcome)}</small></span></label>`).join('')}</div><button class="btn btn-primary" data-apply-decision="${c.id}">${c.status==='applied'?'已应用 · 再次核查':'应用所选方案'}</button>${c.appliedNote?`<p class="decision-applied">${escapeHtml(c.appliedNote)}</p>`:''}</article>`).join('');
-    $('auditCardsContainer').querySelectorAll('input').forEach(input=>input.onchange=()=>{decisionCards.find(c=>c.id===input.name).selectedOptionId=input.value;});
-    $('auditCardsContainer').querySelectorAll('[data-apply-decision]').forEach(button=>button.onclick=()=>{
-      const c=decisionCards.find(c=>c.id===button.dataset.applyDecision),option=c.options.find(o=>o.id===c.selectedOptionId);
-      if(option.id==='opt-pivot-dispatch'){executePruneLane('lane-incore','决策卡确认停滞止损');ensureDispatchLaneRunning();c.appliedNote='已剪枝 InCore 停滞路径，并转向编排核查。';}
-      else if(option.id==='opt-stage3-prefetch'){spawnQuickHypothesisRun('#3','incore','三级预取：先核查 Vec 234KB 越界风险');c.appliedNote='已派生待验证候选，保留 #5 OOM 风险证据。';}
-      else if(option.id==='opt-fastpath-ring'){
-        if(!state.runs.some(r=>r.id==='#11'))state.runs.push({...D.BASE_RUNS.find(r=>r.id==='#11'),isRunning:false});
-        if(!state.lanes.some(l=>l.id==='lane-fork'))state.lanes.push({...D.BASE_LANES.find(l=>l.id==='lane-fork'),status:'converged'});
-        state.lanes.find(l=>l.id==='lane-fork').status='converged';state.selectedRunId='#11';state.gateCandidateId='#11';state.inspectorOpen=true;c.appliedNote='已采纳 #11 快路径，当前门禁为 6/6。';
+  const AUDIT_DECISION_CARDS = [
+    {
+      id: 'dec-orchestrate',
+      title: '停滞反证 · 24 核编排转向',
+      context: '#6–#9 → #10',
+      summary: 'InCore 调优停滞，Perf Lane 核间双峰反证触发 24 核 SPMD 错峰编排转向。',
+      chips: [
+        { text: '3 轮停滞 ~395μs', cls: 'is-warn' },
+        { text: '核极差 2.46×', cls: 'is-anomaly' },
+      ],
+      selectedOptionId: 'opt-pivot-24core',
+      statusNote: '已拍板 · Agent 自动执行 #10',
+      options: [
+        { id: 'opt-pivot-24core', num: '1', label: '剪枝停滞 InCore，转向 24 核 SPMD 错峰编排', recommended: true },
+        { id: 'opt-stay-incore', num: '2', label: '维持 InCore 路径继续微调分块', recommended: false },
+      ],
+      links: [
+        { label: '查看介入卡片', action: 'open-iv-refute', cls: 'is-primary', tip: '打开 ◆ 反证转编排 图形决策卡片' },
+        { label: 'Perf Lane ↗', action: 'open-perf-lane-9', cls: '', tip: '打开 #9 Device Perf Lane 核组反证视图' },
+      ],
+    },
+    {
+      id: 'dec-tighten-v3',
+      title: '#10 过拟合预警 → 收紧 v3 硬门禁',
+      context: '#10 冲线后 · 自动复检',
+      summary: '#10 主场景冲至 206.1 μs 后，Agent 自动复检边界数据检出小 Shape +5.5% / 尾块 +4.8% 过拟合。',
+      deltaVisual: true,
+      selectedOptionId: 'opt-tighten-v3',
+      statusNote: '已拍板 · v3 硬门禁生效',
+      options: [
+        { id: 'opt-tighten-v3', num: '1', label: '将泛化退化 ≤ +2.0% 升级为 v3 硬门禁（回溯重判 #7/#10）', recommended: true },
+        { id: 'opt-ship-v1', num: '2', label: '忽略边界退化，按宽松 v1 直接放行 #10', recommended: false },
+      ],
+      links: [
+        { label: '查看 v1→v3 变更 ↗', action: 'open-v1v3-card', cls: 'is-blue', tip: '打开约束变更 v1→v3 图形卡片' },
+      ],
+    },
+    {
+      id: 'dec-fork-fastpath',
+      title: '#10 失效后路线分岔 → 批准 Fork 快路径',
+      context: '#10 → #11',
+      summary: 'v3 判 #10 失效后，Agent 提出两条恢复策略供架构拍板（选定后由 Agent 自动实现与验证）。',
+      chips: [
+        { text: '保留 24 核收益', cls: 'is-purple' },
+        { text: '无需手写代码', cls: '' },
+        { text: '→ #11 · 6/6 PASS', cls: 'is-pass' },
+      ],
+      selectedOptionId: 'opt-fork-fastpath',
+      statusNote: '已拍板 · Agent 自动实现 #11',
+      options: [
+        { id: 'opt-fork-fastpath', num: '1', label: '保留 #10 24核收益，派生 t_dim≤4 快路径 + Ring 复用（→ #11）', recommended: true },
+        { id: 'opt-rollback-base', num: '2', label: '放弃 #10，回退 #3/#9 安全基线保守重搜', recommended: false },
+      ],
+      links: [
+        { label: '查看 Fork 卡片', action: 'open-iv-fork', cls: 'is-primary', tip: '打开 ◆ Fork 快路径 图形决策卡片' },
+        { label: '对照 #10 vs #11 ↗', action: 'compare-10-11', cls: '', tip: '进入多轮对照并排对比 #10 与 #11' },
+      ],
+    },
+  ];
+  // v59 · 抽屉三卡不再各自持有 selectedOptionId；它们只是 state.story 的投影。
+  const DECISION_KEY_BY_CARD = { 'dec-orchestrate': 'refute', 'dec-tighten-v3': 'gate', 'dec-fork-fastpath': 'fork' };
+  const CHOICE_BY_OPTION = {
+    'opt-pivot-24core': 'prune-dispatch', 'opt-stay-incore': 'keep-incore',
+    'opt-tighten-v3': 'tighten-v3', 'opt-ship-v1': 'ship-v1',
+    'opt-fork-fastpath': 'fork-fastpath', 'opt-rollback-base': 'rollback-base',
+  };
+
+  function getDecisionCards() {
+    return AUDIT_DECISION_CARDS.map((tpl) => {
+      const key = DECISION_KEY_BY_CARD[tpl.id];
+      const s = state.story[key];
+      const chosen = s.choice;
+      const selectedOptionId = Object.keys(CHOICE_BY_OPTION).find((o) => CHOICE_BY_OPTION[o] === chosen) || null;
+      const locked = state.act >= 4
+        || (key === 'refute' && state.act === 3)
+        || (key === 'gate' && state.act <= 2)
+        || (key === 'fork' && (state.act < 3 || state.story.gate.choice !== 'tighten-v3'));
+      let statusNote = '待核查 · 点击选项先打开原因卡（查看不等于批准）';
+      if (locked) {
+        statusNote = state.act >= 4 ? '历史终态 · 返回 Act4 重演'
+          : (key === 'refute' ? '上一步已完成 · 返回 Act3 重演'
+            : (key === 'fork' ? '需先收紧 v3 门禁' : '尚未进入 Act4'));
+      } else if (chosen) {
+        statusNote = {
+          refute: chosen === 'prune-dispatch' ? '已拍板 · 剪枝转 24 核 SPMD' : '已选 · 保留路线，未执行新实验',
+          gate: chosen === 'tighten-v3' ? '已拍板 · v3 硬门禁生效' : '已选 · 按 v1 放行，边界风险保留',
+          fork: chosen === 'fork-fastpath' ? '已拍板 · Agent 执行快路径' : '已选 · 回退保守重搜，无新结果',
+        }[key];
       }
-      else if(option.id==='opt-waive-v3'){state.contractDraft=cloneContract(state.contract);state.activeView='contract';state.inspectorOpen=false;c.appliedNote='已进入约束设置审查豁免；确认生效前保留现行 v3 门禁。';}
-      else if(option.id==='opt-confirm-explicit'){Object.keys(state.contract.certainty).forEach(k=>state.contract.certainty[k]='explicit');state.contractDraft=cloneContract(state.contract);c.appliedNote='推断约束已明确锁定，已同步当前契约。';}
-      else if(option.id==='opt-relax-v1'){state.contract=cloneContract(D.INITIAL_CONTRACT_V1);state.contractDraft=cloneContract(state.contract);state.contractEpochX=null;c.appliedNote='已切回 v1 门禁，版本流水保留本次决策。';}
-      c.status='applied';state.auditEvents.push({ts:nowTs(),kind:'human',title:option.title,detail:c.appliedNote});
-      state.contractHistory.push({version:state.contract.version,ts:nowTs(),summary:c.appliedNote});
-      renderAll();renderDecisionCards();
+      const links = [...(tpl.links || [])];
+      // Act<4 不得出现 #11 成功或进入不存在的 #11 对照。
+      if (state.act < 4) {
+        for (let i = links.length - 1; i >= 0; i -= 1) {
+          if (links[i].action === 'compare-10-11') links.splice(i, 1);
+        }
+      }
+      if (key === 'gate') links.unshift({ label: '查看报警原因', action: 'open-iv-gate', cls: 'is-primary', tip: '仅核查已采集边界数据，不会自动升级 v3' });
+      const chips = (tpl.chips || []).filter((ch) => !(state.act < 4 && /#11|6\/6/.test(ch.text)));
+      if (state.act < 4 && (key === 'fork' || key === 'gate')) chips.push({ text: '未产生新结果 · 无 #11', cls: 'is-warn' });
+      if (key === 'refute' && state.act === 3) links.push({ label: '返回 Act3 重演', action: 'goto-act2', cls: 'is-blue', tip: '回到 Act3 重新核查停滞反证' });
+      if (!locked && chosen === 'prune-dispatch') links.push({ label: '进入 Act4 →', action: 'goto-act4', cls: 'is-primary', tip: '由 Agent 执行历史故事转场' });
+      if (!locked && chosen === 'tighten-v3') links.push({ label: '路线分岔 →', action: 'open-iv-fork', cls: 'is-primary', tip: '进入第二项显式决策' });
+      if (!locked && chosen === 'fork-fastpath') links.push({ label: '继续进入 Act5 →', action: 'goto-act5', cls: 'is-primary', tip: '展示 #11 历史结果 214.0 μs / 6 门禁' });
+      if (state.act >= 4) links.push({ label: '返回 Act4 重演', action: 'goto-act3', cls: 'is-blue', tip: '回到 Act4 重新核查并拍板' });
+      return { ...tpl, key, selectedOptionId, statusNote, locked, links, chips };
+    });
+  }
+
+  function renderDecisionCards() {
+    const cards = getDecisionCards().filter((c) => state.act >= 3 || c.key === 'refute');
+    $('auditPanelSub').textContent = `${getPendingDecisionCount()} 项待核查 · 查看原因不等于批准`;
+    $('auditCardsContainer').innerHTML = cards.map((c, i) => {
+      const metricsHtml = c.deltaVisual
+        ? `<div class="ad-metrics">
+            <span class="ad-chip is-anomaly mono">[1,128] +5.5%</span>
+            <span class="ad-chip is-anomaly mono">+64 尾块 +4.8%</span>
+            <span class="ad-delta-sep mono">vs</span>
+            <span class="ad-chip is-pass mono">${state.story.gate.choice === 'tighten-v3' ? 'v3 生效 ≤ +2.0%' : 'v3 拟议 ≤ +2.0%'}</span>
+          </div>`
+        : `<div class="ad-metrics">
+            ${(c.chips || []).map((ch) => `<span class="ad-chip ${ch.cls} mono">${escapeHtml(ch.text)}</span>`).join('')}
+          </div>`;
+
+      return `<article class="ad-card ${c.locked ? 'is-locked' : ''}" data-decision="${c.id}">
+        <div class="ad-head">
+          <div class="ad-title-wrap">
+            <span class="ad-index mono">${i + 1}</span>
+            <h3 class="ad-title">${escapeHtml(c.title)}</h3>
+          </div>
+          <span class="ad-ctx mono">${escapeHtml(c.context)}</span>
+        </div>
+        <p class="ad-summary">${escapeHtml(c.summary)}</p>
+        ${metricsHtml}
+        <div class="ad-options" role="radiogroup" aria-label="${escapeHtml(c.title)}">
+          ${c.options.map((o) => {
+            const active = c.selectedOptionId === o.id;
+            return `<button type="button" class="ad-opt ${active ? 'is-selected' : ''}" role="radio" aria-checked="${active}" ${c.locked ? 'disabled' : ''} data-ad-card="${c.id}" data-ad-opt="${o.id}">
+              <span class="ad-opt-num mono">${o.num}</span>
+              <span class="ad-opt-label">${escapeHtml(o.label)}</span>
+              ${active ? `<span class="ad-opt-tag">${c.locked ? '历史记录' : (o.recommended ? '✓ 已拍板' : '已选')}</span>` : ''}
+            </button>`;
+          }).join('')}
+        </div>
+        <div class="ad-links">
+          <div class="ad-links-group">
+            ${c.links.map((lk) => `<button type="button" class="ad-link-btn ${lk.cls}" data-ad-action="${lk.action}" data-tip="${escapeHtml(lk.tip)}">${escapeHtml(lk.label)}</button>`).join('')}
+          </div>
+          <span class="ad-status-note mono">${escapeHtml(c.statusNote)}</span>
+        </div>
+      </article>`;
+    }).join('');
+
+    $('auditCardsContainer').querySelectorAll('[data-ad-opt]').forEach((btn) => {
+      btn.onclick = () => {
+        const card = getDecisionCards().find((x) => x.id === btn.dataset.adCard);
+        if (!card || card.locked) return;
+        if (!state.story[card.key].viewed) {
+          openInterventionCard({ refute: 'ha-refute', gate: 'ha-gate', fork: 'ha-fork' }[card.key]);
+          showToast('先查看原因；查看不会改变路线');
+          return;
+        }
+        const choice = CHOICE_BY_OPTION[btn.dataset.adOpt];
+        if (choice) setStoryChoice(card.key, choice);
+      };
+    });
+
+    $('auditCardsContainer').querySelectorAll('[data-ad-action]').forEach((btn) => {
+      btn.onclick = () => {
+        const act = btn.dataset.adAction;
+        if (act === 'open-iv-refute') {
+          openInterventionCard('ha-refute');
+        } else if (act === 'open-iv-gate') {
+          openInterventionCard('ha-gate');
+        } else if (act === 'open-iv-fork') {
+          openInterventionCard('ha-fork');
+        } else if (act === 'open-v1v3-card') {
+          openContractChangeCard(getCanonicalV1V3Transition());
+        } else if (act === 'open-perf-lane-9') {
+          const run9 = state.runs.find((r) => r.id === '#9') || state.runs.find((r) => r.id === '#10');
+          openSingleToolModal('perf-lane', run9);
+        } else if (act === 'compare-10-11') {
+          $('auditPanel').hidden = true;
+          $('auditToggle').setAttribute('aria-expanded', 'false');
+          state.diffRunIds = ['#10', '#11'];
+          state.diffBaseline = '#10';
+          state.activeView = 'diff';
+          state.inspectorOpen = false;
+          renderAll();
+        } else if (act === 'goto-act4') {
+          $('auditPanel').hidden = true;
+          $('auditToggle').setAttribute('aria-expanded', 'false');
+          goToStoryAct(3);
+        } else if (act === 'goto-act5') {
+          $('auditPanel').hidden = true;
+          $('auditToggle').setAttribute('aria-expanded', 'false');
+          goToStoryAct(4);
+        } else if (act === 'goto-act3') {
+          $('auditPanel').hidden = true;
+          $('auditToggle').setAttribute('aria-expanded', 'false');
+          goToStoryAct(3);
+        } else if (act === 'goto-act2') {
+          $('auditPanel').hidden = true;
+          $('auditToggle').setAttribute('aria-expanded', 'false');
+          goToStoryAct(2);
+        }
+      };
     });
   }
 
   function wireStaticEvents() {
     const on=(id,event,fn)=>{if($(id))$(id).addEventListener(event,fn);};
     document.addEventListener('click',e=>{
-      const view=e.target.closest('[data-view]');if(view){const prevView=state.activeView;state.activeView=view.dataset.view;state.inspectorOpen=false;if(state.activeView==='canvas'&&prevView!=='canvas'&&state.canvasScheme==='landscape'){landscapeReplayNeeded=true;lastLandscapeSnapshot=null;}if(state.activeView==='contract')state.contractDraft=cloneContract(state.contract);renderAll();}
-      const scheme=e.target.closest('[data-canvas-scheme]');if(scheme){const target=SCHEME_TAB_TARGETS[scheme.dataset.canvasScheme];if(target){const prevScheme=state.canvasScheme;state.canvasScheme=target.scheme;if(target.bullseyeLayout)state.bullseyeLayout=target.bullseyeLayout;if(state.canvasScheme==='landscape'&&prevScheme!=='landscape'){landscapeReplayNeeded=true;lastLandscapeSnapshot=null;}renderAll();}}
+      const view=e.target.closest('[data-view]');if(view){const prevView=state.activeView;state.activeView=view.dataset.view;state.inspectorOpen=false;state.drawerFocusGroup=null;document.body.classList.remove('cd-focus-on');if(state.activeView==='canvas'&&prevView!=='canvas'&&state.canvasScheme==='landscape'){landscapeReplayNeeded=true;lastLandscapeSnapshot=null;}renderAll();}
+      const scheme=e.target.closest('[data-canvas-scheme]');if(scheme){const target=SCHEME_TAB_TARGETS[scheme.dataset.canvasScheme];if(target){const prevScheme=state.canvasScheme;state.canvasScheme=target.scheme;if(target.bullseyeLayout)state.bullseyeLayout=target.bullseyeLayout;closeSchemePickerMenu();if(state.canvasScheme==='landscape'&&prevScheme!=='landscape'){landscapeReplayNeeded=true;lastLandscapeSnapshot=null;}renderAll();}}
       const act=e.target.closest('[data-act]');if(act){stopPlayback();loadActSnapshot(Number(act.dataset.act),{keepView:true});renderAll();}
       const group=e.target.closest('[data-goto-group]');if(group)navigateToContract(group.dataset.gotoGroup);
-      const metric=e.target.closest('[data-stage-metric]');if(metric){const nextMetric=metric.dataset.stageMetric;const changed=nextMetric!==activeMetric;activeMetric=nextMetric;$('canvasCtxMenu').setAttribute('aria-hidden','true');$('canvasCtxTrigger').setAttribute('aria-expanded','false');if(changed&&state.canvasScheme==='landscape')landscapeMorphPending=true;renderOpenStage();}
+      const metric=e.target.closest('[data-stage-metric]');if(metric){const nextMetric=metric.dataset.stageMetric;const changed=nextMetric!==activeMetric;activeMetric=nextMetric;closeStageMetricMenu();if(changed&&state.canvasScheme==='landscape')landscapeMorphPending=true;renderOpenStage();}
       const gate=e.target.closest('[data-filter-gate]');if(gate){const val=gate.dataset.filterGate;state.bullseyeGateFilter=val==='all'||state.bullseyeGateFilter===Number(val)?null:Number(val);renderOpenStage();}
       const action=e.target.closest('[data-action]');if(action)handleAction(action.dataset.action);
       const quick=e.target.closest('[data-quick-cmd]');if(quick){$('composerInput').value=quick.dataset.quickCmd;updateComposerSendVisual();}
-      if(!e.target.closest('#canvasCtxDropdown')){$('canvasCtxMenu').setAttribute('aria-hidden','true');$('canvasCtxTrigger').setAttribute('aria-expanded','false');}
+      if(!e.target.closest('#stageMetricPicker'))closeStageMetricMenu();
+      if(!e.target.closest('#schemePicker'))closeSchemePickerMenu();
+      if(!e.target.closest('#stageBudgetWrap'))closeBudgetPopover();
+      if(state.cdNlOpen&&!e.target.closest('#cdNlPopover')&&!e.target.closest('#cdNlEditBtn')){state.cdNlOpen=false;renderContractDrawer();}
+      if(state.cdCubeOpen&&!e.target.closest('#cdCubePopover')&&!e.target.closest('#cdCubeBtn')){state.cdCubeOpen=false;renderContractDrawer();}
     });
     // macOS dispatches Control-click as contextmenu rather than click.
     document.addEventListener('contextmenu',e=>{
@@ -3805,12 +5979,84 @@ return {data,memory,node};
       e.preventDefault();const r=state.runs.find(r=>node.dataset.runId===r.id||node.getAttribute('aria-label')?.startsWith(r.id+' '));
       if(r)selectStageRun(r,e);
     });
-    on('canvasCtxTrigger','click',()=>{const open=$('canvasCtxTrigger').getAttribute('aria-expanded')!=='true';$('canvasCtxTrigger').setAttribute('aria-expanded',String(open));$('canvasCtxMenu').setAttribute('aria-hidden',String(!open));if(open)$('canvasCtxMenu').querySelector('button')?.focus();});
-    on('canvasCtxMenu','keydown',e=>{const buttons=[...$('canvasCtxMenu').querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();buttons[(i+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length].focus();}});
-    on('themeToggleBtn','click',()=>{state.theme=state.theme==='dark'?'light':'dark';renderShell();if(state.activeView==='diff')renderDiffView();else if(state.activeView==='gate')renderGateView();if(state.canvasScheme==='landscape'&&landscapeEngine)buildLandscapeGradients();else if(state.canvasScheme==='bullseye'&&state.activeView==='canvas')renderOpenStage();});
+    on('schemePickerTrigger','click',()=>{const trigger=$('schemePickerTrigger'),menu=$('schemePickerMenu');const open=trigger.getAttribute('aria-expanded')!=='true';trigger.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-hidden',String(!open));if(open)(menu.querySelector('[aria-selected="true"]')||menu.querySelector('button'))?.focus();});
+    on('schemePickerMenu','keydown',e=>{const buttons=[...$('schemePickerMenu').querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();buttons[(i+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length].focus();}});
+    on('stageMetricTrigger','click',()=>{const trigger=$('stageMetricTrigger'),menu=$('stageMetricMenu');const open=trigger.getAttribute('aria-expanded')!=='true';trigger.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-hidden',String(!open));if(open)(menu.querySelector('[aria-selected="true"]')||menu.querySelector('button'))?.focus();});
+    on('stageMetricMenu','keydown',e=>{const buttons=[...$('stageMetricMenu').querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();buttons[(i+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length].focus();}});
+    on('stageBudgetBtn','click',(e)=>{e.stopPropagation();if(state.budgetPopoverOpen)closeBudgetPopover();else openBudgetPopover();});
+    on('themeToggleBtn','click',()=>{state.theme=state.theme==='dark'?'light':'dark';renderShell();if(state.activeView==='diff')renderDiffView();else if(state.activeView==='gate')renderGateView();if(state.contractDrawerOpen)renderContractDrawer();if(state.canvasScheme==='landscape'&&landscapeEngine)buildLandscapeGradients();else if(state.canvasScheme==='bullseye'&&state.activeView==='canvas')renderOpenStage();if($('contractChangeBackdrop')&&!$('contractChangeBackdrop').hidden)renderContractChangeCard(state.activeContractTransition);if($('interventionBackdrop')&&!$('interventionBackdrop').hidden)renderInterventionCard(state.activeInterventionId);renderAlertExperience();});
+    on('contractExpandBtn','click',()=>{
+      state.contractDrawerOpen=true;
+      state.contractDraft=cloneContract(state.contract);
+      renderAll();
+    });
     on('playbackBtn','click',togglePlayback);
-    ['stepPrevBtn','stepNextBtn'].forEach((id,i)=>on(id,'click',()=>{stopPlayback();loadActSnapshot(Math.max(0,Math.min(4,state.act+(i?1:-1))),{keepView:true});renderAll();}));
-    on('multiSelectToggleBtn','click',()=>{state.multiSelectMode=!state.multiSelectMode;renderShell();renderOpenStage();});
+    on('alertReopenPill','click',()=>{
+      state.alertDockDismissed = false;
+      state.alertHoldMode = false;
+      if (state.act === 2 || state.act === 3) {
+        state.alertEvidenceOpen = true;
+      }
+      renderAlertExperience();
+    });
+    on('stageAlertStrip','click',()=>{
+      if ($('demoHoverTip')) $('demoHoverTip').hidden = true;
+      state.alertDockDismissed = true;
+      state.alertHoldMode = true;
+      state.alertEvidenceOpen = !state.alertEvidenceOpen;
+      renderAlertExperience();
+    });
+    on('alertDockSheet','click',(e)=>{
+      const skip = e.target.closest('[data-ads-action="skip"]');
+      if (skip) {
+        state.alertDockDismissed = true;
+        state.alertEvidenceOpen = false;
+        renderAlertExperience();
+        return;
+      }
+      const opt = e.target.closest('[data-ads-opt]');
+      if (opt) {
+        handleAlertDockOption(Number(opt.dataset.adsOpt));
+      }
+    });
+    on('alertDockSheet','input',(e)=>{
+      if (e.target && e.target.id === 'alertDockInput') {
+        state.alertDockDraft = e.target.value;
+        const btn = $('alertDockSendBtn');
+        if (btn) btn.disabled = !state.alertDockDraft.trim();
+      }
+    });
+    on('alertDockSheet','submit',(e)=>{
+      if (e.target && e.target.id === 'alertDockForm') {
+        e.preventDefault();
+        const inp = $('alertDockInput');
+        handleAlertDockCustomSubmit(inp ? inp.value : state.alertDockDraft);
+      }
+    });
+    on('stageEvidenceCard','click',(e)=>{
+      const btn = e.target.closest('[data-ev-action]');
+      if (!btn) return;
+      const act = btn.dataset.evAction;
+      if (act === 'close') {
+        state.alertEvidenceOpen = false;
+        renderAlertExperience();
+      } else if (act === 'open-compute-assignment') {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        const run9 = state.runs.find((r) => r.id === '#9') || state.runs[0];
+        openSingleToolModal('compute-explorer', run9, { focusView: 'assignment' });
+      } else if (act === 'open-diff-10') {
+        state.diffRunIds = ['#3', '#9', '#10'];
+        state.diffBaseline = '#9';
+        state.activeView = 'diff';
+        state.inspectorOpen = false;
+        renderAll();
+      } else if (act === 'commit-prune-dispatch') {
+        handleAlertDockOption(1);
+      } else if (act === 'commit-fork-fastpath') {
+        handleAlertDockOption(1);
+      }
+    });
     on('compareSelectedGoBtn','click',()=>{state.diffRunIds=[...state.selectedCompareIds];state.activeView='diff';state.inspectorOpen=false;renderAll();});
     on('compareSelectedClearBtn','click',()=>{state.selectedCompareIds=[];renderOpenStage();renderCompareFloatBar();});
     on('composerHeaderToggle','click',()=>{state.threadOpen=!state.threadOpen;renderComposerDock();});
@@ -3828,20 +6074,78 @@ return {data,memory,node};
     on('inspectorToggle','click',()=>{state.inspectorOpen=!state.inspectorOpen;syncLandscapeSelection();renderInspectorPopover();});
     wireInspectorOutsideDismiss();
     wireInspectorRadarPreview();
+    // v59 · 聚焦决策卡：查看原因、显式拍板、阶段 CTA 的单一事件入口。
+    document.addEventListener('click', (e) => {
+      const reveal = e.target.closest('#ivRevealBtn');
+      if (reveal) { markStoryViewed(state.activeInterventionId); renderInterventionCard(state.activeInterventionId); showToast('仅查看原因，未改变路线'); return; }
+      const choice = e.target.closest('[data-iv-choice]');
+      if (choice) { setStoryChoice(choice.dataset.ivKey, choice.dataset.ivChoice); return; }
+      const actBtn = e.target.closest('[data-iv-action]');
+      if (!actBtn) return;
+      const key = state.activeInterventionId;
+      switch (actBtn.dataset.ivAction) {
+        case 'reset': resetStoryChoice(key); break;
+        case 'mainline': {
+          const next = { refute: 'prune-dispatch', gate: 'tighten-v3', fork: 'fork-fastpath' }[key];
+          if (next) setStoryChoice(key, next);
+          break;
+        }
+        case 'goto-act4': goToStoryAct(3); closeInterventionCard(); break;
+        case 'goto-act5': goToStoryAct(4); closeInterventionCard(); break;
+        case 'goto-act3': goToStoryAct(3); closeInterventionCard(); break;
+        case 'open-cc': closeInterventionCard(); openContractChangeCard(getCanonicalV1V3Transition()); break;
+        case 'open-fork': openInterventionCard('ha-fork'); break;
+        case 'perf-lane': {
+          closeInterventionCard();
+          const run9 = state.runs.find((r) => r.id === '#9') || state.runs.find((r) => r.id === '#10');
+          openSingleToolModal('perf-lane', run9);
+          break;
+        }
+        case 'diff': {
+          closeInterventionCard();
+          state.diffRunIds = ['#10', '#11']; state.diffBaseline = '#10';
+          state.activeView = 'diff'; state.inspectorOpen = false; renderAll();
+          break;
+        }
+        case 'focus-run': {
+          const run = state.runs.find((r) => r.id === actBtn.dataset.ivRun);
+          closeInterventionCard();
+          if (run) selectStageRun(run);
+          break;
+        }
+        default: break;
+      }
+    });
     on('auditToggle','click',()=>{renderDecisionCards();panel('auditPanel','auditToggle');});
     on('closeAuditPanelBtn','click',()=>{$('auditPanel').hidden=true;$('auditToggle').setAttribute('aria-expanded','false');});
     on('infoToggle','click',()=>panel('infoPanel','infoToggle'));on('closeInfoPanelBtn','click',()=>{$('infoPanel').hidden=true;});
     on('sourceToggle','click',()=>openSingleToolModal('source-view'));
-    on('openPerfLaneBtn','click',()=>openSingleToolModal('perf-lane'));
-    on('openComputeExplorerBtn','click',()=>openSingleToolModal('compute-explorer'));
-    on('editorialBudgetBtn','click',()=>{navigateToContract();$('inlineMaxRuns')?.focus();});
     on('proposalQuickBtn','click',()=>openGenericModal('开放舞台设计与证据约定',D.PROPOSAL_HTML,false));
     on('usageOpen','click',()=>$('usageWindow').showModal());on('usageClose','click',()=>$('usageWindow').close());
     document.querySelectorAll('.prompt-copy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.parentElement.querySelector('pre').textContent);$('usageCopyStatus').textContent='已复制';}catch{$('usageCopyStatus').textContent='请选中文字复制';}});
     on('proposalOpenBtn','click',()=>openGenericModal('开放舞台设计与证据约定',D.PROPOSAL_HTML,false));on('openLedgerBtn','click',openAuditDrawer);
     const closes={closeAuditDrawerBtn:'auditDrawerBackdrop',closeForkModalBtn:'forkModalBackdrop',cancelForkModalBtn:'forkModalBackdrop',closeCodeModalBtn:'codeModalBackdrop',cancelCodeModalBtn:'codeModalBackdrop',closeGenericModalBtn:'genericModalBackdrop'};
     Object.entries(closes).forEach(([id,target])=>on(id,'click',()=>{$(target).hidden=true;}));on('closeToolModalBtn','click',closeToolModal);
-    document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;closeToolModal();document.querySelectorAll('.modal-backdrop,.floating-panel').forEach(el=>el.hidden=true);state.inspectorOpen=false;state.threadOpen=false;renderComposerDock();$('canvasCtxMenu').setAttribute('aria-hidden','true');$('canvasCtxTrigger').setAttribute('aria-expanded','false');state.bullseyeGateFilter=null;renderOpenStage();});
+    on('contractChangeBackdrop','click',e=>{if(e.target===$('contractChangeBackdrop'))closeContractChangeCard();});
+    on('interventionBackdrop','click',e=>{if(e.target===$('interventionBackdrop'))closeInterventionCard();});
+    on('auditDrawerBackdrop','click',e=>{if(e.target===$('auditDrawerBackdrop'))$('auditDrawerBackdrop').hidden=true;});
+    document.addEventListener('keydown',e=>{
+      const ae = document.activeElement;
+      const inEditable = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
+      const dockOpen = $('alertDockSheet') && !$('alertDockSheet').hidden && state.activeView === 'canvas';
+      const anyModalOpen = [...document.querySelectorAll('.modal-backdrop')].some((el) => !el.hidden);
+      if (!inEditable && dockOpen && !anyModalOpen && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        if (e.key === '1') { e.preventDefault(); handleAlertDockOption(0); return; }
+        if (e.key === '2') { e.preventDefault(); handleAlertDockOption(1); return; }
+      }
+      if(e.key!=='Escape')return;
+      if (dockOpen && !anyModalOpen) {
+        state.alertDockDismissed = true;
+        state.alertEvidenceOpen = false;
+        renderAlertExperience();
+      }
+      closeToolModal();closeInterventionCard();closeContractChangeCard();document.querySelectorAll('.modal-backdrop,.floating-panel').forEach(el=>el.hidden=true);state.inspectorOpen=false;state.threadOpen=false;state.cdNlOpen=false;state.cdCubeOpen=false;closeBudgetPopover();closeSchemePickerMenu();renderComposerDock();closeStageMetricMenu();state.bullseyeGateFilter=null;if(state.contractDrawerOpen)renderContractDrawer();renderOpenStage();
+    });
     wireStageGestures();
     // One tooltip owner; strip native titles on existing and newly rendered fragments.
     const strip=()=>document.querySelectorAll('[title]').forEach(el=>{if(!el.dataset.tip)el.dataset.tip=el.getAttribute('title');el.removeAttribute('title');});
@@ -3850,10 +6154,30 @@ return {data,memory,node};
     document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-tip]');if(!el)return;tip.textContent=el.dataset.tip;tip.hidden=false;const box=el.getBoundingClientRect();tip.style.left=Math.min(box.left,innerWidth-320)+'px';tip.style.top=(box.bottom+8>innerHeight-60?box.top-48:box.bottom+8)+'px';});
     document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))tip.hidden=true;});
     document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){const b=el.getBoundingClientRect();tip.textContent=el.dataset.tip;tip.hidden=false;tip.style.left=Math.min(b.left,innerWidth-320)+'px';tip.style.top=b.bottom+8+'px';}});document.addEventListener('focusout',()=>tip.hidden=true);
-    // v50: debounced pixel-matched re-render keeps 1 SVG unit === 1 CSS pixel on resize.
+    // v51: the drawer physically squeezes the stage. ResizeObserver on the right pane
+    // keeps all four schemes 1:1 pixel-matched through the 320ms width transition.
+    let stageFrame=0,lastStageW=0,lastDrawerW=drawerInnerWidth();
+    const relayout=()=>{
+      if(stageFrame||state.activeView!=='canvas')return;
+      stageFrame=requestAnimationFrame(()=>{
+        stageFrame=0;
+        const pane=$('canvasStagePane');if(!pane)return;
+        const sw=pane.clientWidth,dw=drawerInnerWidth();
+        if(Math.abs(sw-lastStageW)<1&&dw===lastDrawerW)return;
+        const drawerChanged=dw!==lastDrawerW;
+        lastStageW=sw;lastDrawerW=dw;
+        if(drawerChanged&&state.contractDrawerOpen)renderContractDrawer();
+        renderOpenStage();
+      });
+    };
+    if(window.ResizeObserver){
+      const ro=new ResizeObserver(relayout);
+      ro.observe($('canvasStagePane'));ro.observe($('contractDrawer'));
+    }
+    // debounced pixel-matched re-render keeps 1 SVG unit === 1 CSS pixel on resize.
     let structuredResizeTimer;
     window.addEventListener('resize',()=>{
-      if(state.activeView==='canvas'){renderOpenStage();return;}
+      if(state.activeView==='canvas'){renderShell();if(state.contractDrawerOpen)renderContractDrawer();renderOpenStage();return;}
       clearTimeout(structuredResizeTimer);
       structuredResizeTimer=setTimeout(()=>{
         if(state.activeView==='diff')renderDiffView();
@@ -3876,7 +6200,7 @@ return {data,memory,node};
       if (!start || !state.inspectorOpen) return;
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
       const t = start.target;
-      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('.canvas-node'))) return;
+      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
       state.inspectorOpen = false;
       syncLandscapeSelection();
       renderInspectorPopover();
@@ -3884,14 +6208,17 @@ return {data,memory,node};
   }
   function wireStageGestures() {
     const svg=$('stageSvg');let gesture=null;
+    // Marquee rects live in SVG space; node hit-testing stays in client space.
+    const toSvg=(x,y)=>{const b=svg.getBoundingClientRect();return {x:x-b.left,y:y-b.top};};
     svg.addEventListener('pointerdown',e=>{
       if(e.button!==0||e.target.closest('.canvas-node,[role="button"],a'))return;
       gesture={x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId);
     });
     svg.addEventListener('pointermove',e=>{
       if(!gesture||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<=5)return;
+      const a=toSvg(e.clientX,e.clientY),b=toSvg(gesture.x,gesture.y);
       $('screenOverlay').innerHTML='';
-      svgEl('rect',{x:Math.min(e.clientX,gesture.x),y:Math.min(e.clientY,gesture.y),width:Math.abs(e.clientX-gesture.x),height:Math.abs(e.clientY-gesture.y),class:'marquee-box'},$('screenOverlay'));
+      svgEl('rect',{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),width:Math.abs(a.x-b.x),height:Math.abs(a.y-b.y),class:'marquee-box'},$('screenOverlay'));
     });
     svg.addEventListener('pointerup',e=>{
       if(!gesture)return;const start=gesture;gesture=null;$('screenOverlay').innerHTML='';
