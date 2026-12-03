@@ -18,6 +18,12 @@
       document.documentElement.dataset.theme = requested === 'light' || requested === 'dark'
         ? requested
         : (saved === 'light' ? 'light' : 'dark');
+      if (params.get('embed') === '1') {
+        document.documentElement.dataset.embed = '1';
+      }
+      if (params.get('bare') === '1') {
+        document.documentElement.dataset.bare = '1';
+      }
     })();
   </script>
   <link rel="stylesheet" href="../../vendor/pto-design-system/tokens/foundation.css">
@@ -26,7 +32,7 @@
   <link rel="stylesheet" href="../../vendor/pto-design-system/css/style.css">
   <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/workbench-shell/pattern.css">
   <link rel="stylesheet" href="../../vendor/pto-design-system/patterns/ide-frame/pattern.css">
-  <link rel="stylesheet" href="./styles.css?v=64">
+  <link rel="stylesheet" href="./styles.css?v=69">
 </head>
 <body data-standalone-pass="true">
   <section class="pto-ide-frame poi-ide-frame" data-ide-frame data-host="standalone" data-bottom-panel-mode="closed" data-cursor-dots="true" aria-label="Pass Compile Inspector">
@@ -304,6 +310,6 @@
   <script src="./flow-data.js?v=37"></script>
   <script src="./slot-details.js?v=26"></script>
   <script src="./pass-metrics.js?v=2"></script>
-  <script src="./app.js?v=91"></script>
+  <script src="./app.js?v=94"></script>
 </body>
 </html>

@@ -753,6 +753,40 @@
     // 新增或更新 Design Demo 时，在此数组维护其 updatedAt（YYYY-MM-DD）。
     const sourceDemos = [
       {
+        title: "Pass 编译观测 · 零页签统一无限画布",
+        subtitle: "继承 CSA Pass Field 视觉 · 单画布关联计算/跨核/存储 + 按需浮层",
+        category: "开发工具",
+        status: "新增",
+        version: "04 / Unified Canvas",
+        updatedAt: "2026-12-02",
+        description: "零页签统一无限画布：直接继承 csa-pass-field 视觉与 ReactFlow 图元，将 qk_pv 的 AIC/AIV 计算、跨核 Handoff、片上存储绑定与 PTO-ISA 放在同一张画布上关联查看，右上角按需唤起 Pass 轨迹、跨核流水、内存水位与 IR 对照浮层。",
+        href: "Design/pass-object-inspector/pass-unified.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["Unified Canvas", "CSA Pass Field", "Zero Tabs", "Dataflow", "Memory", "IR Diff"]
+      },
+      {
+        title: "Pass 编译观测 · 计算图直接形变版",
+        subtitle: "实验版：点击跨核流水时，AIC/AIV 计算图原地直接形变为 6 拍 / 4 拍斜切流水线",
+        version: "05 / Morphing Canvas",
+        updatedAt: "2026-12-02",
+        description: "与统一无限画布版对照的实验版本：点击右上角「跨核流水（形变）」不打开底部面板，而是把 INCORE SCOPE 内的计算图节点原地平滑形变到 Beat 1–6 时间轴，同步裂变 #0/#1 迭代块并支持实时调节斜切、槽位数与故障注入。",
+        href: "Design/pass-object-inspector/pass-unified-morph.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["Morphing Graph", "Cross-Core Skew", "Unified Canvas", "Experiment"]
+      },
+      {
+        title: "PyPTO Compile Agent · 编译期排障对话演示",
+        subtitle: "Agent 对话驱动 4 类典型场景 · 斜切失效 · 跨核死锁 · 内存沙盒 · 退化定位",
+        category: "开发工具",
+        status: "新增",
+        version: "03 / Agent Demo",
+        updatedAt: "2026-12-01",
+        description: "以 Agent 对话工作台为外框，围绕性能不达预期、上板挂死、片上内存 OOM/搬运冗余与代码微调退化 4 个典型案例，在对话中联动渲染独立的编译期 Pass 观测视图并支持交互验证修复。",
+        href: "Design/pass-object-inspector/agent-demo.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["Compile Agent", "Dataflow", "Deadlock", "Memory Plan", "Pass Trace"]
+      },
+      {
         title: "Pass Compile Inspector · 独立编译期观测面板",
         subtitle: "Pass 轨迹 · 内存规划 · 算子降级 · 数据通路 · 核函数拓扑 · IR 对照",
         category: "开发工具",

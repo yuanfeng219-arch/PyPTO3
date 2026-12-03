@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN" data-dp-mode="morph">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pass 编译观测 · qk_pv 计算图直接形变版</title>
+  <link rel="stylesheet" href="./unified-canvas.css?v=37" />
+</head>
+<body>
+  <div class="pu-stage" id="puStage">
+    <div class="pu-grid-bg"></div>
+
+    <!-- Top-Left Editorial Pass Heading + Edge Legend -->
+    <header class="pu-focus-heading">
+      <div class="pu-eyebrow">
+        <span>QK_PV · MORPHING PASS FIELD</span>
+        <span class="pu-phase-pill" id="focusPhasePill">加载中</span>
+      </div>
+      <div class="pu-focus-title">
+        <strong id="focusPassNum">P36</strong>
+        <h1 id="focusPassName">加载中…</h1>
+      </div>
+      <p class="pu-focus-summary" id="focusSummary"></p>
+      <div class="pu-legend-key" aria-hidden="true">
+        <span><i></i>数据流</span>
+        <span><i class="k-ctrl"></i>跨核交接 / 控制</span>
+        <span><i class="k-mem"></i>存储绑定</span>
+        <span><i class="k-isa"></i>指令降级</span>
+      </div>
+    </header>
+
+    <!-- Top-Right Dark Glass Overlay Triggers & Canvas Toggles -->
+    <nav class="pu-topbar pu-glass" aria-label="关联视图与画布工具">
+      <span class="pu-topbar-label"><span class="dot"></span>qk_pv · 形变版</span>
+      <button type="button" class="pu-pill-btn" data-overlay-view="timeline">Pass 轨迹</button>
+      <button type="button" class="pu-pill-btn" id="puDpBandToggle" title="将计算图原地直接形变为跨核流水节拍图（与内存水位互斥）">跨核流水（形变）</button>
+      <button type="button" class="pu-pill-btn" id="puMemBandToggle" title="在画布下方展开/收起转置内存水位图（与跨核流水互斥）">内存水位</button>
+      <button type="button" class="pu-pill-btn" data-overlay-view="ir">IR 对照</button>
+      <span class="pu-pill-divider" aria-hidden="true"></span>
+      <button type="button" class="pu-pill-btn" id="puTaskToggle" title="展开/收起外层 Task 编排依赖节点">Task 编排</button>
+      <button type="button" class="pu-pill-btn" id="puIsaToggle" title="展开/收起 PTO-ISA 指令对象">ISA 指令</button>
+    </nav>
+
+    <!-- Editorial Left Parameters Rail (exact UI reused from pass-panel.html) -->
+    <aside class="poi-params-rail" id="puParamsRail" aria-label="参数可视化控制"></aside>
+
+    <!-- Infinite Canvas Viewport -->
+    <div class="pu-viewport" id="puViewport">
+      <svg class="pu-edges-svg" id="puEdgesSvg"></svg>
+      <div class="pu-nodes-layer" id="puNodesLayer"></div>
+      <div class="pu-mem-band-layer" id="puMemBandLayer"></div>
+    </div>
+
+    <!-- Right-Side Object Inspector Drawer -->
+    <aside class="pu-inspector pu-glass" id="puInspector" aria-label="对象详情检查器">
+      <div class="pu-insp-head">
+        <span>OBJECT INSPECTOR</span>
+        <button type="button" class="pu-insp-close" id="puInspClose" title="关闭">×</button>
+      </div>
+      <div class="pu-insp-body" id="puInspBody"></div>
+    </aside>
+
+    <!-- Bottom Floating Pass Timeline Capsule -->
+    <div class="pu-pass-rail pu-glass" role="region" aria-label="Pass 时间轴">
+      <div class="pu-rail-controls">
+        <button type="button" class="pu-rail-btn" id="puPlayBtn" title="播放/暂停 Pass 演化">▶</button>
+        <button type="button" class="pu-rail-btn" id="puResetBtn" title="重置到 P00 基线">↺</button>
+      </div>
+      <div class="pu-rail-scroll" id="puRailScroll"></div>
+    </div>
+
+    <!-- Bottom-Right Zoom & Fit Tools -->
+    <div class="pu-zoom-tools pu-glass" aria-label="缩放工具">
+      <button type="button" id="puZoomOut" title="缩小">−</button>
+      <output id="puZoomReadout">100%</output>
+      <button type="button" id="puZoomIn" title="放大">+</button>
+      <button type="button" id="puZoomFit" title="自适应全图">⊡</button>
+    </div>
+
+    <!-- Synced Deep-Dive Overlay Sheet (pass-panel.html) -->
+    <div class="pu-overlay-backdrop" id="puOverlayBackdrop">
+      <div class="pu-overlay-sheet" role="dialog" aria-modal="true" aria-label="深度观测浮层">
+        <div class="pu-sheet-head">
+          <div class="pu-sheet-tabs">
+            <button type="button" class="pu-pill-btn" data-sheet-view="timeline">Pass 轨迹</button>
+            <button type="button" class="pu-pill-btn" data-sheet-view="ir">IR 对照</button>
+          </div>
+          <div class="pu-sheet-meta">
+            <span id="puSheetPassLabel">P36</span>
+            <button type="button" class="pu-sheet-close" id="puOverlayClose" title="关闭 (Esc)">×</button>
+          </div>
+        </div>
+        <div class="pu-sheet-body">
+          <iframe id="puOverlayFrame" src="about:blank" title="深度观测视图"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./flow-data.js?v=1"></script>
+  <script src="./unified-canvas.js?v=38"></script>
+</body>
+</html>

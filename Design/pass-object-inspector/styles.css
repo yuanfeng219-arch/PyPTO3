@@ -4586,6 +4586,19 @@ g.is-pipe-dim {
   stroke-dasharray: 4 3;
   stroke-width: 1.1;
 }
+.poi-ld-slot.is-slot-warn {
+  fill: rgba(253, 86, 68, 0.34);
+  stroke: #fd5644;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 0 6px rgba(253, 86, 68, 0.45));
+}
+.poi-dp-cases-card {
+  gap: 8px;
+}
+.poi-dp-cases-card .poi-cause-item {
+  width: 100%;
+  text-align: left;
+}
 .poi-ld-span-line,
 .poi-ld-span-tick {
   stroke: rgba(255, 255, 255, 0.26);
@@ -5242,4 +5255,63 @@ g.is-pipe-dim {
   .poi-om-bottom {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- Chromeless Embed Mode (inside Agent Canvas: strip IDE outer frame) ---- */
+html[data-embed="1"] .pto-ide-frame__topbar,
+html[data-embed="1"] .pto-ide-frame__activity-rail,
+html[data-embed="1"] .pto-ide-frame__activity-bar,
+html[data-embed="1"] .pto-ide-frame__standalone-chrome,
+html[data-embed="1"] .pto-ide-frame__statusbar,
+html[data-embed="1"] #poi-explorer-pane,
+html[data-embed="1"] #poi-inspector-pane,
+html[data-embed="1"] #poi-bottom-dock,
+html[data-embed="1"] .pto-ide-frame__splitter {
+  display: none !important;
+}
+html[data-embed="1"] .pto-ide-frame,
+html[data-embed="1"] .pto-ide-frame__body,
+html[data-embed="1"] .pto-ide-frame__workspace,
+html[data-embed="1"] .pto-ide-frame__main,
+html[data-embed="1"] .poi-split-stage {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #09090b !important;
+}
+html[data-embed="1"] .pto-ide-frame {
+  height: 100vh !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+}
+html[data-embed="1"] .pto-ide-frame__body {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+html[data-embed="1"] .pto-ide-frame__main {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+html[data-embed="1"] .poi-bottom-pass-panel .poi-minimal-header,
+html[data-embed="1"] .poi-bottom-pass-panel.is-non-canvas .poi-minimal-header {
+  padding: 16px 26px 12px;
+  gap: 14px;
+}
+html[data-embed="1"] .poi-mh-top {
+  min-height: 40px;
+}
+html[data-embed="1"] .poi-params-rail {
+  left: 26px;
+}
+html[data-embed="1"] .poi-dp-shell {
+  padding: 12px 26px 12px;
+}
+html[data-embed="1"] .poi-om,
+html[data-embed="1"] .poi-ct {
+  padding-left: 26px;
+  padding-right: 26px;
+}
+/* Bare Overlay Mode (inside pass-unified.html floating drawers: hide redundant top header & 6-tab bar) */
+html[data-bare="1"] .poi-minimal-header {
+  display: none !important;
+}
+html[data-bare="1"] .poi-params-rail {
+  top: 20px;
 }

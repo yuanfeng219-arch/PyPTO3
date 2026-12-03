@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pass 编译观测 · qk_pv 统一无限画布</title>
+  <link rel="stylesheet" href="./unified-canvas.css?v=56" />
+</head>
+<body>
+  <div class="pu-stage" id="puStage">
+    <div class="pu-grid-bg"></div>
+
+    <!-- Top-Left Kernel Heading -->
+    <header class="pu-focus-heading">
+      <h1 class="pu-kernel-title">qk_pv</h1>
+    </header>
+
+    <!-- Top-Right Dark Glass Overlay Triggers & Canvas Toggles -->
+    <nav class="pu-topbar pu-glass" aria-label="关联视图与画布工具">
+      <button type="button" class="pu-pill-btn" id="puDpBandToggle" title="在画布下方展开/收起跨核流水面板（与内存水位互斥）">跨核流水</button>
+      <button type="button" class="pu-pill-btn" id="puMemBandToggle" title="在画布下方展开/收起转置内存水位图（与跨核流水互斥）">内存水位</button>
+      <button type="button" class="pu-pill-btn" id="puIrDrawerToggle" title="从底部推开 Pass 变更轨迹与前后 IR 源码对照">IR 对照</button>
+      <span class="pu-pill-divider" aria-hidden="true"></span>
+      <button type="button" class="pu-pill-btn" id="puTaskToggle" title="展开/收起外层 Task 编排依赖节点">Task 编排</button>
+      <button type="button" class="pu-pill-btn" id="puIsaToggle" title="展开/收起 PTO-ISA 指令对象">ISA 指令</button>
+    </nav>
+
+    <!-- Top-Right Fixed Edge Legend (viewport-pinned, does not zoom with canvas) -->
+    <div class="pu-legend-key pu-corner-legend" aria-hidden="true">
+      <span><i></i>数据流</span>
+      <span><i class="k-ctrl"></i>跨核交接 / 控制</span>
+      <span><i class="k-mem"></i>存储绑定</span>
+      <span><i class="k-isa"></i>指令降级</span>
+    </div>
+
+    <!-- Editorial Left Parameters Rail (exact UI reused from pass-panel.html) -->
+    <aside class="poi-params-rail" id="puParamsRail" aria-label="参数可视化控制"></aside>
+
+    <!-- Infinite Canvas Viewport -->
+    <div class="pu-viewport" id="puViewport">
+      <svg class="pu-edges-svg" id="puEdgesSvg"></svg>
+      <div class="pu-nodes-layer" id="puNodesLayer"></div>
+      <div class="pu-mem-band-layer" id="puMemBandLayer"></div>
+    </div>
+
+    <!-- Right-Side Object Inspector Drawer -->
+    <aside class="pu-inspector pu-glass" id="puInspector" aria-label="对象详情检查器">
+      <div class="pu-insp-head">
+        <span>OBJECT INSPECTOR</span>
+        <button type="button" class="pu-insp-close" id="puInspClose" title="关闭">×</button>
+      </div>
+      <div class="pu-insp-body" id="puInspBody"></div>
+    </aside>
+
+    <!-- Compact Pass Info Strip Above Pass Timeline -->
+    <div class="pu-pass-caption" aria-live="polite">
+      <span class="pu-phase-pill" id="focusPhasePill">加载中</span>
+      <strong class="pu-cap-num" id="focusPassNum">P36</strong>
+      <span class="pu-cap-name" id="focusPassName">加载中…</span>
+      <span class="pu-cap-sep" aria-hidden="true">·</span>
+      <span class="pu-cap-summary" id="focusSummary"></span>
+    </div>
+
+    <!-- Bottom Floating Pass Timeline Capsule -->
+    <div class="pu-pass-rail pu-glass" role="region" aria-label="Pass 时间轴">
+      <div class="pu-rail-controls">
+        <button type="button" class="pu-rail-btn" id="puPlayBtn" title="播放/暂停 Pass 演化">▶</button>
+        <button type="button" class="pu-rail-btn" id="puResetBtn" title="重置到 P00 基线">↺</button>
+      </div>
+      <div class="pu-rail-scroll" id="puRailScroll"></div>
+    </div>
+
+    <!-- Bottom Slide-Up Pass Trajectory & IR Diff Drawer (docked beneath Pass Timeline) -->
+    <section class="pu-ir-drawer" id="puIrDrawer" aria-label="Pass 轨迹与 IR 对照">
+      <div class="pu-ir-resize-handle" id="puIrResizeHandle" title="上下拖动调节高度">
+        <span></span>
+      </div>
+      <div class="pu-ir-head">
+        <div class="pu-ir-head-left">
+          <div class="pu-ir-tab-group" role="tablist" aria-label="源码视图切换">
+            <button type="button" class="pu-ir-tab is-active" data-ir-tab="ir">IR 对照</button>
+            <button type="button" class="pu-ir-tab" data-ir-tab="pto">PTO-ISA (.pto)</button>
+            <button type="button" class="pu-ir-tab" data-ir-tab="cpp">Kernel C++ (.cpp)</button>
+          </div>
+          <strong class="pu-ir-title" id="puIrTitle">P00 · Frontend IR</strong>
+          <span class="pu-ir-stats" id="puIrStats"></span>
+        </div>
+        <div class="pu-ir-head-right">
+          <button type="button" class="pu-ir-mini-btn" id="puIrChangesBtn" title="仅显示有变动的源码上下文">仅看改动</button>
+          <button type="button" class="pu-ir-mini-btn is-active" id="puIrModeBtn" title="切换左右对照 / 统一 Diff">左右对照</button>
+          <button type="button" class="pu-ir-close-btn" id="puIrCloseBtn" title="收起 IR 对照 (Esc)">×</button>
+        </div>
+      </div>
+      <div class="pu-ir-body">
+        <aside class="pu-ir-meta" id="puIrMeta"></aside>
+        <div class="pu-ir-code" id="puIrCode"></div>
+      </div>
+    </section>
+
+    <!-- Bottom-Right Zoom & Fit Tools -->
+    <div class="pu-zoom-tools pu-glass" aria-label="缩放工具">
+      <button type="button" id="puZoomOut" title="缩小">−</button>
+      <output id="puZoomReadout">100%</output>
+      <button type="button" id="puZoomIn" title="放大">+</button>
+      <button type="button" id="puZoomFit" title="自适应全图">⊡</button>
+    </div>
+
+    <!-- Synced Deep-Dive Overlay Sheet (pass-panel.html) -->
+    <div class="pu-overlay-backdrop" id="puOverlayBackdrop">
+      <div class="pu-overlay-sheet" role="dialog" aria-modal="true" aria-label="深度观测浮层">
+        <div class="pu-sheet-head">
+          <div class="pu-sheet-tabs">
+            <button type="button" class="pu-pill-btn" data-sheet-view="timeline">Pass 轨迹</button>
+            <button type="button" class="pu-pill-btn" data-sheet-view="ir">IR 对照</button>
+          </div>
+          <div class="pu-sheet-meta">
+            <span id="puSheetPassLabel">P36</span>
+            <button type="button" class="pu-sheet-close" id="puOverlayClose" title="关闭 (Esc)">×</button>
+          </div>
+        </div>
+        <div class="pu-sheet-body">
+          <iframe id="puOverlayFrame" src="about:blank" title="深度观测视图"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./flow-data.js?v=1"></script>
+  <script src="./unified-canvas.js?v=56"></script>
+</body>
+</html>

@@ -47,6 +47,7 @@
     matrixDetailMode: 'memory',
     matrixTopPct: 47,
     dpPipeFilter: 'all',
+    dpFault: null,
     search: '',
     collapsedGroups: { value: false, func: false, buffer: false },
     topoTransform: { x: 24, y: 24, scale: 1 },
@@ -3489,49 +3490,49 @@
         badge: 'Tensor 级 · 单核串行',
         badgeCls: '',
         delta: '基准态：qk_hb ∈ range(2)（64H / 32 = 2 拍）驱动同一组 #0 (H0–31) / #1 (H32–63) 顺序执行',
-        foot: 'Tensor IR 阶段：外层 24 核分片，内层 qk_hb ∈ range(2) 对应 64 个 Head 按 32 分块形成的 2 次迭代，尚未切分片上 Tile。'
+        foot: '外层 24 核分片，内层 qk_hb ∈ range(2) 对应 64 个 Head 按 32 分块形成的 2 次迭代，尚未切分片上 Tile。'
       },
       tile: {
         badge: 'Tile 切分 · Q[32,512] / KV[128,512]',
         badgeCls: '',
         delta: 'Δ P11 块化：同一组 #0 / #1 保持串行，算子下沉为 Q [32,512]、qk_raw [32,128] 等片上 Tile',
-        foot: 'P11 ConvertTensorToTileOps：#0 / #1 排程顺序不变，计算对象由 Tensor 切分为固定尺寸 Tile（网格纹标识）。'
+        foot: '#0 / #1 排程顺序不变，计算对象由 Tensor 切分为固定尺寸 Tile（网格纹标识），待 P19 推导片上空间。'
       },
       space: {
         badge: '存储空间推导 · tile.move',
         badgeCls: '',
         delta: 'Δ P19 定空间：Cube 块上浮至 L0C/L1、Vector 块下沉至 UB，跨空间出现 tile.move (16K / 8K)',
-        foot: 'P19 InferTileMemorySpace：仍为单函数串行，但 QK/PV 归属 Cube 空间、Softmax 归属 UB 空间，中间产物显式变为 tile.move。'
+        foot: '仍为单函数串行，但 QK/PV 归属 Cube (L0C/L1)、Softmax 归属 UB，跨空间以 tile.move 衔接，待 P23 拆核。'
       },
       serial: {
         badge: '拆核建管 · 串行互等空泡',
         badgeCls: 'poi-pill--warn',
         delta: 'Δ P23 拆核：#0 / #1 纵移分离至 AIC / AIV 双轨，按 slot_num=2 × 16K 建槽并暴露等待空泡',
-        foot: 'P23 ExpandMixedKernel：Cube 与 Vector 拆为独立核函数，tile.move 下沉为 C2V (16K) / V2C (8K) 管道；此时尚未斜切，仅用 Slot 0 存在大量 WAIT 空泡。'
+        foot: 'Cube 与 Vector 拆为独立核函数，tile.move 下沉为 C2V (16K) / V2C (8K) 管道；尚未斜切，仅用 Slot 0 存在等待空泡。'
       },
       split_aiv: {
         badge: 'AIV×2 双子块 · dual_aiv_dispatch',
         badgeCls: 'poi-pill--warn',
         delta: 'Δ P25 裂变：时间位置不变，dual_aiv_dispatch=True 将 Smx #0 / #1 拆为 sub0 / sub1 两路',
-        foot: 'P25 SplitVectorKernel：#0 / #1 排程位置不变，仅 AIV 按 subblock_idx∈{0,1} 拆出双路（sub1 置 valid_shape=[0,0]），AIV 静态同步点变为 ×2。'
+        foot: '#0 / #1 排程位置不变，仅 AIV 按 subblock_idx∈{0,1} 拆出双路（sub1 置 valid_shape=[0,0]），AIV 静态同步点变为 ×2。'
       },
       skew: {
         badge: '跨核斜切 · skew=1 重叠',
         badgeCls: 'poi-pill--ok',
         delta: 'Δ P28 斜切：qk_hb=0 的 QK 提至 Prologue，range(1,2) 将 #1 左移填平空泡并启用 S1 (Pong)',
-        foot: 'P28 SkewCrossCorePipeline：对 qk_hb∈range(2) 执行 skew=1 软件流水，QK #1 与 Smx #0 并行、Smx #1 与 PV #0 并行，总跨度由 6 拍缩至 4 拍 (-33%)。'
+        foot: '对 qk_hb∈range(2) 执行 skew=1 软件流水，QK #1 与 Smx #0 并行、Smx #1 与 PV #0 并行，总跨度由 6 拍缩至 4 拍 (-33%)。'
       },
       unroll: {
         badge: '内层 K 维展开 · stage=1 (2×)',
         badgeCls: 'poi-pill--ok',
         delta: 'Δ P30 展开：#0 / #1 跨核拓扑不变，AIC 内部 K 维 pl.pipeline 2× 展开（matmul_acc 4→8）',
-        foot: 'P30 LowerPipelineLoops：外层 qk_hb 仍为 #0/#1 两拍，但 QK (0..512 step 256) 与 PV (0..128 step 64) 内部 L0 流水展开 2×（块内 K0|K1 切片标识）。'
+        foot: '外层 qk_hb 仍为 #0/#1 两拍，QK (0..512 step 256) 与 PV (0..128 step 64) 内部 L0 流水展开 2×（块内 K0|K1 切片）。'
       },
       addr: {
         badge: '定址完成 · 物理槽位落盘',
         badgeCls: 'poi-pill--ok',
         delta: 'Δ P36 定址：跨核流水与内层展开不变，C2V / V2C 双槽绑定片上偏移（+0K / +16K）',
-        foot: 'P36 AllocateMemoryAddr：跨核流水形态完全固定，C2V / V2C 各自 32 KiB 槽位缓冲（S0 +0K / S1 +16K）完成静态地址分配。'
+        foot: '跨核流水形态完全固定，C2V / V2C 各自 32 KiB 槽位缓冲（S0 +0K / S1 +16K）完成静态地址分配。'
       }
     }[stage];
 
@@ -3554,6 +3555,8 @@
     const wantUnroll = dpSim.kUnroll === null ? baseUnroll : !!dpSim.kUnroll;
     const wantSubAiv = dpSim.dualAiv === null ? baseSubAiv : !!dpSim.dualAiv;
 
+    const dpFault = state.dpFault || null;
+    const isDeadlock = split && dpFault === 'v2c_deadlock';
     const slotBlocked = split && wantSkew && slotNum < 2 && loopIters >= 2;
     const isSkewed = split && wantSkew && slotNum >= 2 && loopIters >= 2;
     const isUnrolled = split && wantUnroll;
@@ -3595,16 +3598,16 @@
     // 4 persistent data handoff tokens (same intermediate tensors qk_raw & exp across passes)
     const slotW = isSkewed ? 110 : 114;
     const c2v0Lbl = !split ? 'move · qk_raw #0' : (isAddr ? `S0 +0K · #0 (${c2vKiB}K)` : `S0 · #0 (${c2vKiB}K)`);
-    const v2c0Lbl = !split ? 'move · exp #0'    : (isAddr ? `S0 +0K · #0 (${v2cKiB}K)` : `S0 · #0 (${v2cKiB}K)`);
+    const v2c0Lbl = !split ? 'move · exp #0'    : (isDeadlock ? 'S0 未释放 · 漏 tfree' : (isAddr ? `S0 +0K · #0 (${v2cKiB}K)` : `S0 · #0 (${v2cKiB}K)`));
     const c2v1Lbl = !split ? 'move · qk_raw #1' : (isAddr && isSkewed ? `S1 +${c2vKiB}K · #1 (${c2vKiB}K)` : (isSkewed ? 'S1 Pong · #1' : (slotBlocked ? 'S0 阻塞 · #1' : 'S0 复用 · #1')));
-    const v2c1Lbl = !split ? 'move · exp #1'    : (isAddr && isSkewed ? `S1 +${v2cKiB}K · #1 (${v2cKiB}K)` : (isSkewed ? 'S1 Pong · #1' : (slotBlocked ? 'S0 阻塞 · #1' : 'S0 复用 · #1')));
+    const v2c1Lbl = !split ? 'move · exp #1'    : (isDeadlock ? 'DEADLOCK · 等 S0' : (isAddr && isSkewed ? `S1 +${v2cKiB}K · #1 (${v2cKiB}K)` : (isSkewed ? 'S1 Pong · #1' : (slotBlocked ? 'S0 阻塞 · #1' : 'S0 复用 · #1'))));
 
     const slotMode = !split ? (stage === 'space' ? 'move' : 'hidden') : 'slot';
     const slots = {
-      c2v0: { x: xQk0 + 96,  y: split ? 106 : 122, w: slotW, ch: 'c2v', mode: slotMode, label: c2v0Lbl, dim: c2vDim, opacity: slotMode === 'hidden' ? 0 : 1, tip: `qk_hb=0 中间结果 qk_raw [${headTileM},128] FP32 (${c2vKiB} KiB)` },
-      v2c0: { x: xSmx0 + 96, y: split ? 140 : 122, w: slotW, ch: 'v2c', mode: slotMode, label: v2c0Lbl, dim: v2cDim, opacity: slotMode === 'hidden' ? 0 : 1, tip: `qk_hb=0 中间结果 exp [${headTileM},128] BF16 (${v2cKiB} KiB)` },
-      c2v1: { x: xQk1 + 96,  y: split ? 106 : 122, w: slotW, ch: 'c2v', mode: slotMode, label: c2v1Lbl, dim: c2vDim, opacity: (slotMode === 'hidden' || !hasIter1) ? 0 : 1, tip: `qk_hb=1 中间结果 qk_raw [${headTileM},128] FP32 (${c2vKiB} KiB)` },
-      v2c1: { x: xSmx1 + 96, y: split ? 140 : 122, w: slotW, ch: 'v2c', mode: slotMode, label: v2c1Lbl, dim: v2cDim, opacity: (slotMode === 'hidden' || !hasIter1) ? 0 : 1, tip: `qk_hb=1 中间结果 exp [${headTileM},128] BF16 (${v2cKiB} KiB)` }
+      c2v0: { x: xQk0 + 96,  y: split ? 106 : 122, w: slotW, ch: 'c2v', mode: slotMode, label: c2v0Lbl, dim: c2vDim, warn: false, opacity: slotMode === 'hidden' ? 0 : 1, tip: `qk_hb=0 中间结果 qk_raw [${headTileM},128] FP32 (${c2vKiB} KiB)` },
+      v2c0: { x: xSmx0 + 96, y: split ? 140 : 122, w: slotW, ch: 'v2c', mode: slotMode, label: v2c0Lbl, dim: v2cDim, warn: isDeadlock, opacity: slotMode === 'hidden' ? 0 : 1, tip: isDeadlock ? '故障点：AIC 消费完 V2C S0 后遗漏 tfree_to_aiv，槽位永久占用' : `qk_hb=0 中间结果 exp [${headTileM},128] BF16 (${v2cKiB} KiB)` },
+      c2v1: { x: xQk1 + 96,  y: split ? 106 : 122, w: slotW, ch: 'c2v', mode: slotMode, label: c2v1Lbl, dim: c2vDim, warn: slotBlocked, opacity: (slotMode === 'hidden' || !hasIter1) ? 0 : 1, tip: `qk_hb=1 中间结果 qk_raw [${headTileM},128] FP32 (${c2vKiB} KiB)` },
+      v2c1: { x: xSmx1 + 96, y: split ? 140 : 122, w: slotW, ch: 'v2c', mode: slotMode, label: v2c1Lbl, dim: v2cDim, warn: slotBlocked || isDeadlock, opacity: (slotMode === 'hidden' || !hasIter1) ? 0 : 1, tip: isDeadlock ? '死锁阻塞：AIV 无法回收槽位，挂死在 tpush_to_aic' : `qk_hb=1 中间结果 exp [${headTileM},128] BF16 (${v2cKiB} KiB)` }
     };
 
     // 5 persistent stall bubbles (appear in P23/P25 or when slot_num=1 blocks skew)
@@ -3720,10 +3723,26 @@
 
     const derived = {
       headTileM, headsTotal, loopIters, slotNum, c2vKiB, v2cKiB, pipeBufKiB,
-      wantSkew, wantSubAiv, wantUnroll, isSkewed, slotBlocked, totalBeats
+      wantSkew, wantSubAiv, wantUnroll, isSkewed, slotBlocked, isDeadlock, totalBeats
     };
 
-    return { stage, split, meta, c2vDim, v2cDim, blocks, slots, stalls, span, phases, linksHtml, derived };
+    const effectiveMeta = isDeadlock
+      ? {
+          badge: '故障模拟 · V2C 漏 tfree 死锁',
+          badgeCls: 'poi-pill--warn',
+          delta: '⚠ 故障定位：右侧 V2C 显示 free=1 (< push 2)，AIC 消费 S0 后漏调 tfree_to_aiv 导致槽位无法回收',
+          foot: '定位路径：先在右侧「同步配对」发现 V2C 不配平 → 点击聚焦 V2C 通道 → 锁定 S0 未释放与后续死锁阻塞点。'
+        }
+      : (slotBlocked
+        ? {
+            badge: '故障模拟 · 单槽反压阻塞斜切',
+            badgeCls: 'poi-pill--warn',
+            delta: '⚠ 故障定位：已开启 P28 斜切但 Pipe Slots=1，#1 被迫退回串行（WAIT S0），将左侧 Pipe Slots 调回 2 即可恢复重叠',
+            foot: '定位路径：泳道中 #1 未左移且亮出 WAIT S0 空泡 → 对照左侧 Pipe Slots=1 标红 → 调回 2 观察即时压缩 -33%。'
+          }
+        : meta);
+
+    return { stage, split, meta: effectiveMeta, c2vDim, v2cDim, blocks, slots, stalls, span, phases, linksHtml, derived };
   }
 
   function buildPersistentLadderSvg() {
@@ -3832,14 +3851,16 @@
       const d = sm.derived;
       const mIdx = [16, 32, 64].indexOf(d.headTileM);
       const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
-      const verdictCls = d.slotBlocked ? 'is-over' : (d.isSkewed ? 'is-ok' : '');
-      const verdictTxt = d.slotBlocked
-        ? '单槽反压：slot_num=1 阻塞斜切，需 ≥ 2'
-        : (d.loopIters === 1
-          ? '单拍模式：64H/64=1 拍，无跨迭代重叠'
-          : (d.isSkewed
-            ? `基线稳态：${d.headsTotal}H/${d.headTileM} → ${d.loopIters} 拍 · 斜切 -33%`
-            : `串行态：${d.headsTotal}H/${d.headTileM} → ${d.loopIters} 拍 · 含等待空泡`));
+      const verdictCls = (d.slotBlocked || d.isDeadlock) ? 'is-over' : (d.isSkewed ? 'is-ok' : '');
+      const verdictTxt = d.isDeadlock
+        ? '死锁告警：V2C 漏 tfree_to_aiv，槽位无法回收'
+        : (d.slotBlocked
+          ? '单槽反压：slot_num=1 阻塞斜切，需 ≥ 2'
+          : (d.loopIters === 1
+            ? '单拍模式：64H/64=1 拍，无跨迭代重叠'
+            : (d.isSkewed
+              ? `基线稳态：${d.headsTotal}H/${d.headTileM} → ${d.loopIters} 拍 · 斜切 -33%`
+              : `串行态：${d.headsTotal}H/${d.headTileM} → ${d.loopIters} 拍 · 含等待空泡`)));
 
       railEl.innerHTML = `
         <div class="poi-params-head">
@@ -4003,7 +4024,7 @@
       const txt = g.querySelector('.poi-ld-stxt');
       if (rect) {
         rect.setAttribute('width', String(s.w));
-        rect.setAttribute('class', `poi-ld-slot ${s.mode === 'move' ? 'is-move' : `is-${s.ch}`}`);
+        rect.setAttribute('class', `poi-ld-slot ${s.mode === 'move' ? 'is-move' : `is-${s.ch}`} ${s.warn ? 'is-slot-warn' : ''}`);
       }
       if (txt) {
         txt.setAttribute('x', String(s.w / 2));
@@ -4050,6 +4071,7 @@
       spanTxt.setAttribute('x', String((sm.span.x1 + sm.span.x2) / 2));
       spanTxt.textContent = sm.span.label;
     }
+    return sm;
   }
 
   function renderDataPathView(ds, passObj, container = null) {
@@ -4105,7 +4127,6 @@
                     <span class="poi-dp-ll-item"><i class="is-v2c"></i>V2C 槽位</span>
                     <span class="poi-dp-ll-item"><i class="is-stall"></i>同步空泡</span>
                   </div>
-                  <p class="poi-dp-lfoot-note" data-dp-foot-note></p>
                 </footer>
               </section>
             </div>
@@ -4117,15 +4138,9 @@
       shell = target.firstElementChild;
     }
 
-    // 1. Patch persistent animated SVG stage in-place
-    const stageText = {
-      tensor: '尚无片上 Tile 与存储空间语义，迭代 #0 / #1 在单一函数内顺序执行。',
-      tile: 'Tile 已切分（Q[32,512] / KV[128,512]），保持串行顺序，待 P19 推导片上空间。',
-      space: '存储空间已推导：Cube 归属 L0C/L1、Vector 归属 UB，跨空间以 tile.move 衔接，待 P23 拆核。',
-      split: 'AIC / AIV 已拆分：跨核 move 下沉为双向 C2V / V2C 槽位管道，观察同一组 #0 / #1 流水重叠演化。',
-      none: '该快照不包含 qk_pv 函数。'
-    }[model.stage];
-    patchPersistentLadder(shell, snap, m.pipe, pipeFilter);
+    // 1. Patch persistent animated SVG stage in-place & obtain authoritative per-pass description
+    const sm = patchPersistentLadder(shell, snap, m.pipe, pipeFilter);
+    const stageText = model.stage === 'none' ? '该快照不包含 qk_pv 函数。' : (sm?.meta?.foot || '');
 
     // 2. Patch right auxiliary column (compact physical topology + sync pairs + pipe params)
     const miniN = {
@@ -4215,8 +4230,22 @@
           <header class="poi-om-card-head"><span>同步配对</span><span>点击联动左侧泳道</span></header>
           ${split ? `
             ${pair('c2v', 'C2V (Acc→Vec)', opCount(aic, 'tpush_to_aiv'), 'push', opCount(aiv, 'tpop_from_aic'), 'pop', opCount(aiv, 'tfree_to_aic'), 'free')}
-            ${pair('v2c', 'V2C (Vec→Mat)', opCount(aiv, 'tpush_to_aic'), 'push', opCount(aic, 'tpop_from_aiv'), 'pop', opCount(aic, 'tfree_to_aiv'), 'free')}
+            ${pair('v2c', 'V2C (Vec→Mat)', opCount(aiv, 'tpush_to_aic'), 'push', opCount(aic, 'tpop_from_aiv'), 'pop', Math.max(0, opCount(aic, 'tfree_to_aiv') - (state.dpFault === 'v2c_deadlock' ? 1 : 0)), 'free')}
           ` : '<p class="poi-om-note">P23 拆核后产生 tpush / tpop / tfree 跨核同步配对。</p>'}
+        </section>
+        <section class="poi-om-card poi-dp-cases-card">
+          <header class="poi-om-card-head">
+            <span>故障排查演练 (Mock)</span>
+            ${state.dpFault ? '<button type="button" class="poi-params-reset" data-dp-sim-reset>恢复正常</button>' : '<span>点击注入</span>'}
+          </header>
+          <button type="button" class="poi-cause-item ${state.dpFault === 'slot_backpressure' ? 'is-active' : ''}" data-dp-fault="slot_backpressure" aria-pressed="${state.dpFault === 'slot_backpressure'}">
+            <span class="poi-cause-head"><span class="poi-trace-dot"></span><span class="poi-cause-name">单槽反压 · 斜切失效</span><span class="poi-cause-tag">+33% 耗时</span></span>
+            <span class="poi-cause-desc">模拟 P28 下 slot_num=1，观察 #1 被阻塞退回串行与 WAIT S0 空泡</span>
+          </button>
+          <button type="button" class="poi-cause-item ${state.dpFault === 'v2c_deadlock' ? 'is-active' : ''}" data-dp-fault="v2c_deadlock" aria-pressed="${state.dpFault === 'v2c_deadlock'}">
+            <span class="poi-cause-head"><span class="poi-trace-dot"></span><span class="poi-cause-name">V2C 漏 tfree · 跨核死锁</span><span class="poi-cause-tag">Hang</span></span>
+            <span class="poi-cause-desc">模拟 AIC 漏释 1 次 V2C 槽位，从同步配平告警联动定位死锁槽位</span>
+          </button>
         </section>
       `;
     }
@@ -4793,6 +4822,36 @@
           applyLivenessHighlight();
         }
       }
+    } else if (msg && msg.type === 'poi-agent-cmd') {
+      stopDpPlay();
+      stopFlowPlay();
+      const ds = currentDataset();
+      if (msg.view) {
+        state.view = msg.view;
+        state.flowCam.fittedFor = '';
+      }
+      if (Number.isFinite(msg.passIdx)) {
+        state.passIdx = msg.passIdx;
+        syncFlowStepFromPass(ds);
+      }
+      if ('dpFault' in msg) state.dpFault = msg.dpFault;
+      if ('dpPipeFilter' in msg) state.dpPipeFilter = msg.dpPipeFilter || 'all';
+      if (msg.dpSim && typeof msg.dpSim === 'object') {
+        state.dpSim = Object.assign({ headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null }, msg.dpSim);
+      }
+      if (msg.sim && typeof msg.sim === 'object') {
+        state.sim = Object.assign({ unroll: 2, stages: 2, qHoist: false, ubReuse: '18->1' }, msg.sim);
+        syncSimParamButtons();
+      }
+      if ('matrixDetailOpen' in msg) state.matrixDetailOpen = !!msg.matrixDetailOpen;
+      if (msg.anomalyId && TUNING_ANOMALIES[msg.anomalyId]) {
+        focusTuningAnomaly(msg.anomalyId, { syncToPipeline: false, keepStepIfValid: false });
+      } else if ('anomalyId' in msg && !msg.anomalyId) {
+        state.activeAnomalyId = null;
+        state.lvLocked = null;
+        syncAnomalyTracePills(null);
+      }
+      renderAll({ animateTokens: state.view === 'memory' });
     }
   });
 
@@ -5109,7 +5168,34 @@
 
     const dpSimReset = e.target.closest('[data-dp-sim-reset]');
     if (dpSimReset) {
+      state.dpFault = null;
+      state.dpPipeFilter = 'all';
       state.dpSim = { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null };
+      renderAll();
+      return;
+    }
+
+    const dpFaultBtn = e.target.closest('[data-dp-fault]');
+    if (dpFaultBtn) {
+      stopDpPlay();
+      const faultId = dpFaultBtn.dataset.dpFault;
+      if (state.dpFault === faultId) {
+        state.dpFault = null;
+        state.dpPipeFilter = 'all';
+        state.dpSim = { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null };
+      } else {
+        state.dpFault = faultId;
+        if (faultId === 'slot_backpressure') {
+          state.passIdx = 28;
+          state.dpPipeFilter = 'all';
+          state.dpSim = { headTileM: 32, slotNum: 1, skew: true, dualAiv: null, kUnroll: null };
+        } else if (faultId === 'v2c_deadlock') {
+          state.passIdx = 36;
+          state.dpPipeFilter = 'v2c';
+          state.dpSim = { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null };
+        }
+        syncFlowStepFromPass(currentDataset());
+      }
       renderAll();
       return;
     }
@@ -5124,6 +5210,9 @@
         state.dpSim.headTileM = vals[Math.max(0, Math.min(vals.length - 1, i + dir))];
       } else if (key === 'slotNum') {
         state.dpSim.slotNum = Math.max(1, Math.min(3, (state.dpSim.slotNum || 2) + dir));
+        if (state.dpFault === 'slot_backpressure' && state.dpSim.slotNum >= 2) {
+          state.dpFault = null;
+        }
       }
       renderAll();
       return;
@@ -5296,6 +5385,9 @@
       state.dpSim.headTileM = vals[Math.max(0, Math.min(vals.length - 1, raw))];
     } else if (key === 'slotNum') {
       state.dpSim.slotNum = Math.max(1, Math.min(3, raw));
+      if (state.dpFault === 'slot_backpressure' && state.dpSim.slotNum >= 2) {
+        state.dpFault = null;
+      }
     }
     renderAll();
   });

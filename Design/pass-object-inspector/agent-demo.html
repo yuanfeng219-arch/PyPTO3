@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PyPTO Compile Agent · 编译期排障演示</title>
+<link rel="stylesheet" href="../csa-operator-lens/vendor/path.css" />
+<link rel="stylesheet" href="../csa-operator-lens/vendor/source-tags.css" />
+<link rel="stylesheet" href="../csa-operator-lens/styles/lens.css" />
+<link rel="stylesheet" href="../lab-tour-demo-v3/header.css" />
+<link rel="stylesheet" href="../lab-tour-demo-v3/demo-shell.css?v=1" />
+<link rel="stylesheet" href="../lab-tour-demo-v3/workbench-polish.css?v=2" />
+<style>
+@font-face{font-family:'JetBrains Mono';src:url('../lab-tour-demo-v3/assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+
+/* ── 主体：沿用 lab-tour-demo-v3/agent.html 的 Codex 桌面端布局，支持「标准布局」与「右侧面板最大化（默认）」 ── */
+.hp-app.ag-app { grid-template-rows:minmax(0,1fr) 28px; grid-template-columns:minmax(0,1fr); }
+@media(min-width:861px){ .hp-app.ag-app { height:100vh; } }
+.ag-main { display:grid; grid-template-columns:52px 240px minmax(350px,420px) minmax(0,1fr); min-height:0; }
+.ag-main > * { min-height:0; min-width:0; }
+
+/* 标准模式下可收起右侧面板 */
+.ag-main.no-diff { grid-template-columns:52px 240px minmax(0,1fr); }
+.ag-main.no-diff > .ag-diff { display:none; }
+
+/* 右侧面板最大化模式（截图 2 · 默认）：保留 52px 图标栏，右侧画布占满剩余全部空间 */
+.ag-main.is-max { grid-template-columns:52px minmax(0,1fr); }
+.ag-main.is-max > .ag-side,
+.ag-main.is-max > .ag-chat-pane { display:none; }
+
+/* 最左图标栏 */
+.ag-rail { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 0 12px; background:var(--page); border-right:1px solid var(--divider,#222); }
+.ag-rail > * { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; color:#7c7c7c; border:0; background:transparent; }
+.ag-rail > a, .ag-rail > button { cursor:pointer; }
+.ag-rail > .is-on { background:#232323; color:var(--text); position:relative; text-decoration:none; }
+.ag-rail > a:hover, .ag-rail > button:hover { background:#2a2a2a; color:var(--text); outline:none; }
+.ag-rail > .is-on::after { content:""; position:absolute; top:6px; right:6px; width:6px; height:6px; border-radius:50%; background:var(--lime); }
+.ag-rail svg { width:18px; height:18px; }
+.ag-rail > .sp { flex:1; }
+
+/* 会话侧栏（标准布局） */
+.ag-side { display:flex; flex-direction:column; min-height:0; overflow-y:auto; padding:10px 8px 12px; background:var(--surface); border-right:1px solid var(--divider,#222); }
+.ag-side-h { display:flex; align-items:center; gap:6px; height:36px; padding:0 8px 0 10px; }
+.ag-side-h b { font:600 15px var(--sans); color:var(--text); }
+.ag-side-h .chev { width:12px; height:12px; color:var(--dim); }
+.ag-side-h .tools { margin-left:auto; display:flex; gap:10px; color:var(--dim); }
+.ag-side-h .tools svg { width:15px; height:15px; }
+.ag-row { display:flex; align-items:center; gap:9px; width:100%; min-height:34px; padding:6px 10px; border:0; border-radius:9px; background:transparent;
+  color:var(--muted); font:13px/1.4 var(--sans); text-align:left; cursor:default; }
+.ag-row svg { width:15px; height:15px; flex:none; color:var(--dim); }
+button.ag-row { cursor:pointer; }
+button.ag-row:hover { background:#202020; color:var(--text); }
+.ag-sec { margin:14px 10px 6px; color:var(--dim); font:12px var(--sans); }
+.ag-threads { margin:2px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:1px; }
+.ag-thread-btn { display:flex; align-items:center; gap:8px; width:100%; min-height:32px; padding:5px 10px 5px 30px; border:0; border-radius:8px; background:transparent;
+  color:var(--muted); font:12.5px/1.4 var(--sans); text-align:left; cursor:pointer; transition:background 120ms ease, color 120ms ease; }
+.ag-thread-btn:hover { background:#202020; color:var(--text); }
+.ag-thread-btn.is-on { background:#232323; color:var(--text); }
+.ag-thread-btn b { flex:1; min-width:0; font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ag-thread-btn.is-on b { font-weight:500; }
+.ag-case-menu .ag-thread-btn { padding-left:12px; }
+.st-dot.is-warn { background:var(--amber, #f59e0b); }
+.st-dot.is-err { background:#fd5644; }
+.st-dot.is-sky { background:#38bdf8; }
+.st-dot.is-ok { background:var(--lime); }
+
+/* 中栏：对话流（标准布局） */
+.ag-chat-pane { position:relative; display:flex; flex-direction:column; background:var(--canvas); }
+.ag-chat-head { display:flex; align-items:center; gap:10px; height:44px; flex:none; padding:0 12px 0 18px; border-bottom:1px solid var(--divider,#222); }
+.ag-chat-head b { font:600 13px var(--sans); color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ag-chat-head small { color:var(--dim); font:11px var(--mono); white-space:nowrap; }
+.ag-icon-btn { margin-left:auto; display:grid; place-items:center; width:30px; height:30px; border:0; border-radius:8px; background:transparent; color:var(--dim); cursor:pointer; }
+.ag-icon-btn svg { width:16px; height:16px; }
+.ag-icon-btn:hover { background:#222; color:var(--text); }
+.ag-icon-btn[aria-pressed="true"] { color:var(--text); }
+.ag-scroll { flex:1; min-height:0; overflow-y:auto; scroll-behavior:smooth; }
+.ag-col { width:100%; max-width:740px; min-height:100%; margin:0 auto; padding:14px 18px 16px; display:flex; flex-direction:column; gap:12px; }
+
+.msg { animation:ag-in .26s ease both; }
+@keyframes ag-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.msg-user { align-self:flex-end; max-width:92%; padding:10px 14px; border-radius:16px; background:#262626; color:#ececec; font-size:13px; line-height:1.65; }
+.msg-agent { color:#d4d4d4; font-size:13px; line-height:1.7; display:flex; flex-direction:column; gap:8px; }
+.msg-agent p { margin:0; }
+.msg-agent b, .msg-agent strong { color:var(--text); font-weight:600; }
+.msg-agent code { font:12px var(--mono); color:#e8e8e8; background:rgb(255 255 255 / 6%); padding:1px 5px; border-radius:4px; }
+
+.acts { display:grid; gap:2px; margin:0; }
+.act-row { display:grid; grid-template-columns:16px minmax(0,1fr); gap:8px; align-items:start; padding:2px 0; color:var(--muted); font-size:12.5px; line-height:1.55; }
+.act-row svg { width:14px; height:14px; margin-top:3px; color:var(--lime); }
+.act-row .t b { font-weight:500; color:var(--text); }
+
+/* 排查步骤卡 */
+.ag-steps { display:flex; flex-direction:column; gap:6px; margin-top:2px; }
+.ag-step { width:100%; text-align:left; padding:9px 11px; border-radius:10px; border:1px solid rgba(255,255,255,0.07); background:var(--surface); cursor:pointer;
+  display:flex; flex-direction:column; gap:4px; transition:background 130ms ease, border-color 130ms ease; }
+.ag-step:hover { background:#202022; border-color:rgba(255,255,255,0.16); }
+.ag-step.is-active { background:color-mix(in srgb, var(--lime) 9%, var(--surface)); border-color:color-mix(in srgb, var(--lime) 48%, transparent); }
+.ag-step-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ag-step-title { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--text); }
+.ag-step-num { font:600 10px var(--mono); padding:1px 6px; border-radius:999px; background:#2a2a2e; color:var(--muted); }
+.ag-step.is-active .ag-step-num { background:var(--lime); color:#0d1a00; }
+.ag-step-tag { font:10.5px var(--mono); color:var(--dim); white-space:nowrap; }
+.ag-step.is-active .ag-step-tag { color:#c5f39c; }
+.ag-step-desc { font-size:11.5px; line-height:1.5; color:var(--muted); }
+
+.ag-next { padding:9px 11px; border-radius:10px; background:var(--surface); border:1px solid rgba(255,255,255,0.07); display:flex; flex-direction:column; gap:5px; }
+.ag-next-h { font-size:11.5px; font-weight:600; color:#c5f39c; }
+.ag-next-code { margin:0; padding:7px 9px; border-radius:6px; background:var(--canvas); border:1px solid rgba(255,255,255,0.06);
+  font:11px/1.55 var(--mono); color:#e4e4e7; white-space:pre-wrap; word-break:break-word; }
+
+.suggest { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+.chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 11px; border:0; border-radius:var(--demo-radius-control, 999px);
+  background:var(--lime-tint); color:#c5f39c; font:500 11.5px var(--sans); cursor:pointer; }
+.chip:hover { background:color-mix(in srgb,var(--lime) 22%,transparent); }
+
+/* 底部输入区（标准布局） */
+.ag-dock { flex:none; width:calc(100% - 28px); max-width:740px; margin:4px auto 12px; }
+.ag-tray { display:flex; align-items:center; gap:14px; margin:0 12px; padding:6px 12px 12px; border-radius:12px 12px 0 0; background:#1b1b1b; color:var(--muted); font:11.5px var(--sans); }
+.ag-tray span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.ag-tray svg { width:13px; height:13px; color:var(--dim); }
+.ag-composer { position:relative; margin-top:-7px; border-radius:16px; background:var(--surface); box-shadow:0 0 0 1px rgb(226 227 233 / 8%), var(--demo-shadow-float); }
+.ag-composer:focus-within { box-shadow:0 0 0 1px color-mix(in srgb,var(--lime) 40%,transparent); }
+.ag-composer textarea { display:block; width:100%; min-height:46px; max-height:110px; resize:none; border:0; background:transparent; padding:11px 14px 2px;
+  outline:none; color:#ececec; font:12.5px/1.6 var(--sans); }
+.ag-composer textarea::placeholder { color:#5f5f63; }
+.ag-comp-f { display:flex; align-items:center; gap:4px; padding:4px 8px 7px; }
+.ag-tool { display:inline-flex; align-items:center; gap:5px; height:26px; padding:0 8px; border-radius:7px; color:var(--muted); font:11.5px var(--sans); white-space:nowrap; }
+.ag-tool svg { width:14px; height:14px; color:var(--dim); }
+.ag-model { margin-left:auto; display:inline-flex; align-items:center; gap:5px; color:var(--muted); font:11.5px var(--sans); white-space:nowrap; }
+.ag-model small { color:var(--dim); }
+.send { display:grid; place-items:center; width:28px; height:28px; margin-left:4px; border:0; border-radius:50%; background:#ececec; color:#111; cursor:pointer; flex:none; }
+.send svg { width:14px; height:14px; }
+.send:hover { background:#fff; }
+
+/* ── 右栏：Codex 右侧观测面板（同时支持标准布局 & 最大化全屏布局） ── */
+.ag-diff { position:relative; display:flex; flex-direction:column; background:#09090b; border-left:1px solid var(--divider,#222); }
+.ag-main.is-max > .ag-diff { border-left:0; }
+
+/* 顶栏：参考截图 1 & 2 —— 面包屑（最大化时显示） + 标签页胶囊 + 右上角「全屏视图 / 退出全屏视图」 */
+.ag-diff-head { display:flex; align-items:center; gap:8px; height:44px; padding:0 14px; border-bottom:1px solid var(--divider,#222); background:var(--surface); flex:none; }
+.ag-crumb-wrap { display:none; align-items:center; gap:6px; position:relative; }
+.ag-main.is-max .ag-crumb-wrap { display:inline-flex; }
+.ag-crumb-btn { display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 10px; border:0; border-radius:8px; background:transparent;
+  color:var(--muted); font:12.5px var(--sans); cursor:pointer; white-space:nowrap; transition:background 120ms ease, color 120ms ease; }
+.ag-crumb-btn:hover { background:#222226; color:var(--text); }
+.ag-crumb-sep { color:var(--dim); font-size:12px; }
+.st-dot { width:7px; height:7px; border-radius:50%; flex:none; }
+
+/* 标签页胶囊（对齐截图 1 & 2 的「+ 新标签页 ×」视觉样式） */
+.ag-tab-pill { display:inline-flex; align-items:center; gap:8px; height:28px; padding:0 11px; border-radius:8px; background:#232327;
+  border:1px solid rgba(255,255,255,0.08); color:var(--text); font:500 12px var(--sans); white-space:nowrap; max-width:340px; }
+.ag-tab-pill small { color:var(--dim); font:11px var(--mono); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.ag-diff-actions { margin-left:auto; display:inline-flex; align-items:center; gap:8px; }
+.ag-layout-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 12px; border-radius:999px;
+  border:1px solid rgba(255,255,255,0.14); background:rgba(255,255,255,0.05); color:var(--text);
+  font:500 12px var(--sans); cursor:pointer; white-space:nowrap; transition:background 130ms ease, border-color 130ms ease; }
+.ag-layout-btn:hover { background:rgba(255,255,255,0.11); border-color:rgba(255,255,255,0.28); }
+.ag-layout-btn svg { width:14px; height:14px; color:var(--muted); }
+.ag-mini-btn { height:28px; padding:0 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.1); background:transparent;
+  color:var(--muted); font:11.5px var(--sans); text-decoration:none; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+.ag-mini-btn:hover { color:var(--text); border-color:rgba(255,255,255,0.24); }
+
+/* 案例下拉菜单（最大化模式下点面包屑或底部胶囊标题均可切换案例） */
+.ag-case-menu { position:absolute; top:calc(100% + 6px); left:0; z-index:40; min-width:250px; padding:6px; border-radius:11px;
+  background:#18181b; border:1px solid rgba(255,255,255,0.14); box-shadow:0 14px 36px rgba(0,0,0,0.58);
+  display:flex; flex-direction:column; gap:2px; }
+.ag-case-menu[hidden] { display:none; }
+
+/* 中间画布（无 IDE 外框） */
+.ag-iframe-wrap { flex:1 1 auto; min-height:0; position:relative; background:#09090b; }
+.ag-iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#09090b; }
+
+/* ── 最大化模式底部居中悬浮迷你对话胶囊（还原截图 2 底部中央） ── */
+/* ── 最大化模式右下角圆形悬浮对话球（避让画布右下角缩放条） ⇄ 展开态完整悬浮对话窗 ── */
+.ag-fab-wrap { display:none; position:absolute; right:22px; bottom:98px; z-index:45; }
+.ag-main.is-max .ag-fab-wrap { display:block; }
+.ag-fab-btn { width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,0.16);
+  background:#1c1c20; color:#e4e4e7; box-shadow:0 8px 24px rgba(0,0,0,0.52);
+  display:grid; place-items:center; cursor:pointer; transition:transform 140ms ease, background 140ms ease, border-color 140ms ease, color 140ms ease; }
+.ag-fab-btn:hover { transform:translateY(-1px); background:#27272c; border-color:rgba(255,255,255,0.3); color:#ffffff; }
+.ag-fab-btn[hidden] { display:none; }
+.ag-fab-btn svg { width:20px; height:20px; }
+
+.ag-fab-pop { position:fixed; bottom:42px; left:calc(50% + 26px); transform:translateX(-50%); z-index:55;
+  width:min(560px, calc(100vw - 104px)); height:min(calc(100vh - 110px), 640px);
+  border-radius:18px; background:rgba(20, 20, 23, 0.97); backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.13); box-shadow:0 24px 64px rgba(0,0,0,0.72);
+  display:flex; flex-direction:column; overflow:hidden; animation:ag-pop-in .18s ease both; }
+@keyframes ag-pop-in { from { opacity:0; transform:translate(-50%, 10px); } to { opacity:1; transform:translate(-50%, 0); } }
+.ag-fab-pop[hidden] { display:none; }
+.ag-fab-pop-head { flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; height:44px; padding:0 12px 0 14px;
+  border-bottom:1px solid rgba(255,255,255,0.07); background:rgba(255,255,255,0.015); position:relative; }
+.ag-fab-thread-btn { display:inline-flex; align-items:center; gap:7px; min-width:0; height:30px; padding:0 8px; border:0; border-radius:8px;
+  background:transparent; color:var(--text); font:500 13px var(--sans); cursor:pointer; transition:background 120ms ease; }
+.ag-fab-thread-btn:hover { background:rgba(255,255,255,0.07); }
+.ag-fab-thread-btn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ag-fab-min-btn { width:30px; height:30px; border:0; border-radius:8px; background:transparent; color:var(--muted);
+  display:grid; place-items:center; cursor:pointer; font-size:16px; flex:none; }
+.ag-fab-min-btn:hover { background:rgba(255,255,255,0.08); color:var(--text); }
+.ag-fab-pop-body { flex:1 1 auto; min-height:0; overflow-y:auto; padding:14px 16px 16px; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth; }
+.ag-fab-meta-line { font:11.5px var(--sans); color:var(--dim); display:inline-flex; align-items:center; gap:4px; }
+.ag-fab-form { flex:none; display:flex; align-items:center; gap:8px; height:48px; padding:0 10px 0 12px;
+  border-top:1px solid rgba(255,255,255,0.08); background:#141417; }
+.ag-fab-plus { width:26px; height:26px; border-radius:7px; color:var(--dim); display:grid; place-items:center; font-size:17px; flex:none; }
+.ag-fab-form input { flex:1; min-width:0; border:0; outline:none; background:transparent; color:var(--text); font:13px var(--sans); }
+.ag-fab-form input::placeholder { color:#6c6c74; }
+.ag-fab-menu { top:calc(100% + 4px); left:10px; }
+
+@media(max-width:1200px){
+  .ag-main:not(.is-max):not(.no-diff) { grid-template-columns:52px minmax(320px,360px) minmax(0,1fr); }
+  .ag-main:not(.is-max):not(.no-diff) > .ag-side { display:none; }
+}
+@media(max-width:860px){
+  .hp-app.ag-app { height:auto; min-height:100dvh; grid-template-rows:auto auto; }
+  .ag-main, .ag-main.is-max { grid-template-columns:minmax(0,1fr); }
+  .ag-rail, .ag-side { display:none; }
+  .ag-iframe-wrap { min-height:66vh; }
+}
+</style>
+</head>
+<body>
+<div class="hp-app ag-app">
+
+  <!-- 默认进入 is-max（右侧面板最大化模式，对应截图 2） -->
+  <main class="ag-main is-max" id="main">
+    <!-- 最左 52px 图标栏（两种布局始终保留） -->
+    <div class="ag-rail">
+      <a class="is-on" href="../../launch.html" aria-label="返回 Demo 总览" title="返回 Demo 总览"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9 10 3.5 16.5 9v7.5h-13z"/></svg></a>
+      <button type="button" id="railLayoutBtn" aria-label="切换标准分栏 / 右侧全屏布局" title="切换标准分栏 / 右侧全屏布局"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8.5 4v12"/></svg></button>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg></span>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.5 4h3.5v12H3.5zM8.5 4H12v12H8.5zM13.5 4.5l3 .8-2.8 10.5-3-.8"/></svg></span>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="5" r="1.8"/><circle cx="6" cy="15" r="1.8"/><circle cx="14" cy="9" r="1.8"/><path d="M6 7v6M14 11c0 3-3 2.5-6.5 3.5"/></svg></span>
+      <span aria-hidden="true" class="sp"></span>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.8v2.4M10 14.8v2.4M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M4.9 15.1l1.7-1.7M13.4 6.6l1.7-1.7"/></svg></span>
+    </div>
+
+    <!-- 标准布局 · 左侧会话侧栏 -->
+    <nav class="ag-side" aria-label="排障案例会话">
+      <div class="ag-side-h">
+        <b>Agent</b>
+        <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+        <span class="tools" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.3"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+        </span>
+      </div>
+      <button class="ag-row" id="resetCaseBtn" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 2.5h-5v10h10v-5"/><path d="M12 2l2 2-6 6H6V8z"/></svg>
+        新建对话
+      </button>
+      <p class="ag-sec">项目</p>
+      <div class="ag-row is-proj">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>
+        deepseek_v4_flash_dspark
+      </div>
+      <ul class="ag-threads" id="threadList" role="tablist" aria-label="历史对话"></ul>
+    </nav>
+
+    <!-- 标准布局 · 中间对话区 -->
+    <section class="ag-chat-pane" aria-label="Agent 对话">
+      <header class="ag-chat-head">
+        <b id="threadTitle"></b>
+        <small id="threadMeta"></small>
+        <button class="ag-icon-btn" id="diffToggle" type="button" aria-pressed="true" aria-label="显示 / 收起右侧观测面板" title="显示 / 收起右侧观测面板">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2"/><path d="M11 3v12"/></svg>
+        </button>
+      </header>
+      <div class="ag-scroll" id="scroll">
+        <div class="ag-col" id="chat" role="log" aria-live="polite"></div>
+      </div>
+      <div class="ag-dock">
+        <div class="ag-tray" aria-label="运行环境">
+          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>deepseek_v4_flash_dspark</span>
+          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="7.5" rx="1.2"/><path d="M1.5 13h13"/></svg>Ascend 910B (a2a3)</span>
+        </div>
+        <form class="ag-composer" id="composer">
+          <textarea id="prompt" rows="2" aria-label="继续向 Agent 追问" placeholder="和 Compile Agent 一起工作（如：看 IR 对照 / 内存水位 / V2C 死锁 / 恢复基线）…"></textarea>
+          <div class="ag-comp-f">
+            <span class="ag-tool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg>@passes_dump</span>
+            <span class="ag-model">Compile Agent <small>高</small></span>
+            <button class="send" id="send" type="submit" aria-label="发送" title="发送（Enter）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 右栏：无 IDE 外框观测画布（支持标准布局 & 最大化全屏视图） -->
+    <section class="hp-pane ag-diff" aria-label="Agent 渲染的编译期观测视图">
+      <header class="ag-diff-head">
+        <!-- 最大化模式下显示的面包屑：案例下拉 > 标签页 -->
+        <div class="ag-crumb-wrap" id="crumbWrap">
+          <button type="button" class="ag-crumb-btn" id="crumbCaseBtn" aria-haspopup="listbox" aria-expanded="false" title="切换排障案例">
+            <span class="st-dot is-warn" id="crumbDot"></span>
+            <span id="crumbCaseName">斜切失效 · 单槽反压</span>
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+          </button>
+          <div class="ag-case-menu" id="crumbMenu" role="listbox" hidden></div>
+          <span class="ag-crumb-sep" aria-hidden="true">&gt;</span>
+        </div>
+
+        <div class="ag-tab-pill" title="Pass 编译观测 · qk_pv">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--lime);flex:none;"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="8" r="1.4" fill="currentColor"/><circle cx="7.5" cy="11.5" r="1.4" fill="currentColor"/></svg>
+          <span>Pass 编译观测</span>
+          <small>qk_pv</small>
+        </div>
+
+        <div class="ag-diff-actions">
+          <button type="button" class="ag-mini-btn" id="replayBtn">重放当前步骤</button>
+          <button type="button" class="ag-layout-btn" id="maxToggleBtn" title="在「标准分栏布局」与「右侧面板最大化」之间切换">
+            <svg id="maxToggleIcon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5H2.5V6M10 13.5h3.5V10M2.5 2.5 6.5 6.5M13.5 13.5 9.5 9.5"/></svg>
+            <span id="maxToggleLabel">退出全屏视图</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="ag-iframe-wrap">
+        <iframe class="ag-iframe" id="panelFrame" src="./pass-unified.html" title="Pass 编译观测 · 统一无限画布"></iframe>
+      </div>
+
+      <!-- 最大化模式右下角圆形悬浮对话球 ⇄ 展开态完整悬浮对话窗 -->
+      <div class="ag-fab-wrap" id="fabWrap" aria-label="Agent 快捷对话">
+        <div class="ag-fab-pop" id="floatDrawer" hidden>
+          <div class="ag-fab-pop-head">
+            <button type="button" class="ag-fab-thread-btn" id="floatThreadBtn" aria-haspopup="listbox" aria-expanded="false" title="切换排障案例">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>
+              <span id="floatDrawerTitle">deepseek_v4_flash_dspark</span>
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+            </button>
+            <div class="ag-case-menu ag-fab-menu" id="floatCaseMenu" role="listbox" hidden></div>
+            <button type="button" class="ag-fab-min-btn" id="floatCloseDrawer" aria-label="最小化为右下角图标" title="最小化">−</button>
+          </div>
+          <div class="ag-fab-pop-body" id="floatDrawerBody"></div>
+          <form class="ag-fab-form" id="floatForm">
+            <span class="ag-fab-plus" aria-hidden="true">+</span>
+            <input id="floatInput" type="text" placeholder="和 Compile Agent 一起工作…" autocomplete="off" />
+            <button class="send" type="submit" aria-label="发送"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+          </form>
+        </div>
+
+        <button type="button" class="ag-fab-btn" id="fabToggleBtn" aria-expanded="false" aria-label="打开 Agent 对话" title="打开 Agent 对话与排查步骤">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hp-status">
+    <span class="hp-status-main" id="status" aria-live="polite">Compile Agent · 全屏视图 · 斜切失效 · 数据通路 @ P28</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const CASES = [
+    {
+      id: 'skew_blocked',
+      threadName: '排查 qk_pv 跨核斜切失效',
+      time: '+33%',
+      dot: 'is-warn',
+      meta: '性能不达预期 · P28',
+      userPrompt: 'qk_pv 上板跑出来 Cube 利用率只有 50% 左右，我明明看到流水线里有 SkewCrossCorePipeline，是不是编译器根本没把 AIC 和 AIV 重叠起来？',
+      acts: [
+        '解析 <b>passes_dump</b>（52 个 Pass 快照）',
+        '比对 <b>P23 → P28</b> 跨核槽位与斜切排程，渲染右侧「数据通路」'
+      ],
+      summary: '编译器确实尝试了 <code>P28</code> 跨核斜切，但 <code>Pipe Slots = 1</code> 导致 <strong>#1 迭代发生单槽反压（WAIT S0）</strong>，被迫退回 6 拍串行。点击下方步骤在右侧实时核查：',
+      steps: [
+        {
+          num: '00',
+          title: '无限画布总览（计算 × 跨核 × 存储关联）',
+          tag: '统一画布 · P35',
+          desc: '在同一张无限画布上查看 qk_pv 的 AIC/AIV 核、算子、C2V/V2C 交接与 L1/L0/UB 存储绑定，点击任意节点高亮全链路关联。',
+          cTitle: '无限画布',
+          cMeta: 'P35 · qk_pv 统一对象关联视图',
+          cmd: { view: 'canvas', passIdx: 35 }
+        },
+        {
+          num: '01',
+          title: '看 P28 异常现场（单槽反压）',
+          tag: '跨核流水 · P28',
+          desc: '#1 未能左移，AIC/AIV 亮出 WAIT S0 空泡，左侧 Pipe Slots=1 与 Span 6 拍标红。',
+          cTitle: '跨核流水',
+          cMeta: 'P28 SkewCrossCorePipeline · 故障态 (slot_num=1)',
+          cmd: { view: 'dataflow', passIdx: 28, dpFault: 'slot_backpressure', dpPipeFilter: 'all', dpSim: { headTileM: 32, slotNum: 1, skew: true, dualAiv: null, kUnroll: null } }
+        },
+        {
+          num: '02',
+          title: '验证修复：Pipe Slots 1 → 2',
+          tag: '跨核流水 · 已压缩 -33%',
+          desc: '调回双槽后，#1 平滑左移填平空泡、S1 Pong 启用，总跨度由 6 拍压缩至 4 拍。',
+          cTitle: '跨核流水',
+          cMeta: 'P28 SkewCrossCorePipeline · 已修复 (slot_num=2)',
+          cmd: { view: 'dataflow', passIdx: 28, dpFault: null, dpPipeFilter: 'all', dpSim: { headTileM: 32, slotNum: 2, skew: true, dualAiv: null, kUnroll: null } }
+        }
+      ],
+      nextTitle: '下一步 · 修正源码 Hint 或恢复编译器默认双槽推导',
+      nextCode: 'with pl.spmd(24, name_hint="qk_pv_spmd",\n             optimizations=[pl.cross_core_slot(slot_num=2)]):',
+      followUps: [
+        {
+          label: 'Head Tile M=64 会怎样？',
+          reply: '将 <code>Head Tile (M)</code> 调为 <code>64</code> 后，<code>qk_hb Iters = 1</code>，没有 #1 可重叠，斜切失去收益。已在右侧切换：',
+          cTitle: '数据通路', cMeta: 'P28 · Head Tile M=64 单拍态',
+          cmd: { view: 'dataflow', passIdx: 28, dpFault: null, dpPipeFilter: 'all', dpSim: { headTileM: 64, slotNum: 2, skew: true, dualAiv: null, kUnroll: null } }
+        },
+        {
+          label: '看 P36 最终定址态',
+          reply: '已切至 <code>P36 AllocateMemoryAddr</code>：双槽偏移（<code>+0K / +16K</code>）与 AIC 内层 K 维 <code>2×</code> 展开已落盘。',
+          cTitle: '数据通路', cMeta: 'P36 AllocateMemoryAddr · 最终定址态',
+          cmd: { view: 'dataflow', passIdx: 36, dpFault: null, dpPipeFilter: 'all', dpSim: { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null } }
+        }
+      ]
+    },
+    {
+      id: 'v2c_deadlock',
+      threadName: '排查 qk_pv 上板 Hang 死锁',
+      time: 'Hang',
+      dot: 'is-err',
+      meta: '上板挂死 · P36',
+      userPrompt: 'qk_pv 编译全绿通过了，但一上板就 Hang 死，没有任何报错日志，帮我查一下是不是跨核同步出了问题。',
+      acts: [
+        '扫描 <b>P23–P36</b> 跨核 <code>tpush / tpop / tfree</code> 静态配对',
+        '检测到 <b>V2C</b> 通道不配平，渲染右侧「数据通路」并锁定 V2C'
+      ],
+      summary: '定位到 <strong>V2C（Vec → Mat）释放不配平</strong>：<code>push 2 · pop 2 · free 1</code>，AIC 侧遗漏 1 次 <code>tfree_to_aiv</code>，导致槽位无法回收、AIV 永久挂死：',
+      steps: [
+        {
+          num: '01',
+          title: '锁定同步告警与死锁槽位',
+          tag: '数据通路 · V2C 死锁',
+          desc: '右侧「同步配对」V2C 翻黄提示「需核对」，泳道自动聚焦 V2C 并标红 S0 未释放与 DEADLOCK。',
+          cTitle: '数据通路',
+          cMeta: 'P36 · 故障态 (V2C 漏 tfree 死锁)',
+          cmd: { view: 'dataflow', passIdx: 36, dpFault: 'v2c_deadlock', dpPipeFilter: 'v2c', dpSim: { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null } }
+        },
+        {
+          num: '02',
+          title: '下钻 IR 对照核对 AIC 源码证据',
+          tag: 'IR 对照 · P36',
+          desc: '直接核对 qk_pv_aic 的 Epilogue 段，确认 tpop_from_aiv 后是否成对调用 tfree_to_aiv。',
+          cTitle: 'IR 对照',
+          cMeta: 'P36 AllocateMemoryAddr · 核对 tfree_to_aiv',
+          cmd: { view: 'ir', passIdx: 36, dpFault: 'v2c_deadlock' }
+        },
+        {
+          num: '03',
+          title: '验证补齐 tfree 后的健康配平态',
+          tag: '数据通路 · 配平恢复',
+          desc: '补齐释放后，V2C 恢复 push 2 · pop 2 · free 2 绿标「配平」，死锁解除。',
+          cTitle: '数据通路',
+          cMeta: 'P36 · 已修复 (C2V / V2C 双通道配平)',
+          cmd: { view: 'dataflow', passIdx: 36, dpFault: null, dpPipeFilter: 'all', dpSim: { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null } }
+        }
+      ],
+      nextTitle: '下一步 · 带 Pass 编号与 IR Diff 提单给编译器团队',
+      nextCode: '# qk_pv_aic Epilogue 消费 V2C 后需成对释放：\npl.system.tfree_to_aiv(qk_oi_lmat_1, split=0)',
+      followUps: [
+        {
+          label: '查看 AIC / AIV 核函数拓扑',
+          reply: '已切换至 <strong>核函数拓扑</strong>，可核对 <code>qk_pv → qk_pv_aic / qk_pv_aiv</code> 拆分结构。',
+          cTitle: '核函数拓扑', cMeta: 'P36 · 核函数拆分拓扑',
+          cmd: { view: 'topology', passIdx: 36, dpFault: null }
+        }
+      ]
+    },
+    {
+      id: 'memory_oom',
+      threadName: '优化片上内存水位与 Q 搬运',
+      time: 'UB/L1',
+      dot: 'is-sky',
+      meta: '片上水位 · P35',
+      userPrompt: '我把 qk_pv 展开后担心 L0B/UB 爆内存，而且 MTE2 耗时很高，帮我看下片上内存被谁占了、能不能安全优化？',
+      acts: [
+        '分析 <b>P33–P36</b> 片上 L1 / L0A / L0B / L0C / UB 水位',
+        '渲染右侧「内存规划」并标出 <b>2 项可优化根因</b>'
+      ],
+      summary: '定位到 <strong>2 项根因</strong>：① <code>L1</code> 仅占 <code>31%</code> 却在循环内重复搬运 <code>Q</code> 达 <code>31</code> 次；② <code>UB</code> 串行复用（<code>18→1</code>）拉长等待。可在右侧沙盒零成本验证：',
+      steps: [
+        {
+          num: '01',
+          title: '聚焦根因 1：Q 重复搬运（L1 余量 352K）',
+          tag: '内存规划 · Q 搬运',
+          desc: '高亮 q_tile 生命柱，L1 余量充足，具备安全外提（Q Hoist）的空间。',
+          cTitle: '内存规划',
+          cMeta: 'P35 MemoryReuse · 聚焦 Q 重复搬运',
+          cmd: { view: 'memory', passIdx: 35, anomalyId: 'q_reload', sim: { unroll: 2, stages: 2, qHoist: false, ubReuse: '18->1' } }
+        },
+        {
+          num: '02',
+          title: '聚焦根因 2：UB 串行空泡（18→1）',
+          tag: '内存规划 · UB 串行',
+          desc: '高亮 UB 中 qk_scaled 单槽复用，切至 18→2 双槽仅占 UB 34%，不触发 OOM。',
+          cTitle: '内存规划',
+          cMeta: 'P35 MemoryReuse · 聚焦 UB 串行空泡',
+          cmd: { view: 'memory', passIdx: 35, anomalyId: 'ub_serial', sim: { unroll: 2, stages: 2, qHoist: false, ubReuse: '18->1' } }
+        },
+        {
+          num: '03',
+          title: '沙盒一键应用：Q Hoist + UB Dual Slot',
+          tag: '内存规划 · 参数验证',
+          desc: '同时开启 Q Hoist 与 UB Dual Slot，片上各池均在安全红线内且消除 31 次 Q 重复搬运。',
+          cTitle: '内存规划',
+          cMeta: 'P35 · 沙盒验证 (Q Hoist + UB Dual Slot)',
+          cmd: { view: 'memory', passIdx: 35, anomalyId: null, sim: { unroll: 2, stages: 2, qHoist: true, ubReuse: '18->2' } }
+        }
+      ],
+      nextTitle: '下一步 · 将验证通过的策略回填源码重编',
+      nextCode: '# 1. 将 q_tile 加载外提至循环外（驻留 L1）\n# 2. 开启 UB 双槽复用 (18->2)，保持 L0B stages = 2',
+      followUps: [
+        {
+          label: 'Stages 调到 3 会爆 L0B 吗？',
+          reply: '已将沙盒 <code>Stages</code> 调至 <code>3</code>：<strong>L0B 立刻标红超限（OOM）</strong>，验证了必须停在 <code>Stages = 2</code>。',
+          cTitle: '内存规划', cMeta: 'P35 · 沙盒 (Stages=3 触发 L0B 超限)',
+          cmd: { view: 'memory', passIdx: 35, anomalyId: null, sim: { unroll: 2, stages: 3, qHoist: true, ubReuse: '18->2' } }
+        }
+      ]
+    },
+    {
+      id: 'perf_regression',
+      threadName: '定位微调后性能回退 Pass',
+      time: '52 Pass',
+      dot: 'is-ok',
+      meta: '微调后退化 · 全局',
+      userPrompt: '我只是调整了一下切块和边界条件，编译变慢了不少、算子性能还掉了一截，帮我扫一眼 52 个 Pass 到底是哪一步开始出问题的？',
+      acts: [
+        '扫描 <b>52 个 Pass</b> 对象生命线与 <code>IRProperty</code> 契约',
+        '统计逐 Pass 算子降级与 IR 行数跳变'
+      ],
+      summary: '全链路扫描锁定 <strong>3 个拐点</strong>：<code>P25</code>（AIV 裂变翻倍）、<code>P30</code>（内层 K 展开 <code>matmul_acc 4→8</code>），以及 <code>Head Tile M</code> 改动导致的拍数退化：',
+      steps: [
+        {
+          num: '01',
+          title: '先看「Pass 轨迹」定位异常拐点',
+          tag: 'Pass 轨迹 · 全局',
+          desc: '横向浏览 4 组核心对象与契约生命线，快速圈定发生状态跳变的 Pass 编号。',
+          cTitle: 'Pass 轨迹',
+          cMeta: '全局对象与 IRProperty 契约矩阵',
+          cmd: { view: 'matrix', passIdx: 28, matrixDetailOpen: false }
+        },
+        {
+          num: '02',
+          title: '切「算子降级」抓指令与 IR 行数膨胀',
+          tag: '算子降级 · P30 峰值',
+          desc: '清晰标出 P25（AIV×2 翻倍）与 P30（extract 8→16、matmul_acc 4→8）的膨胀来源。',
+          cTitle: '算子降级',
+          cMeta: 'P30 LowerPipelineLoops · 算子膨胀分析',
+          cmd: { view: 'opmix', passIdx: 30 }
+        },
+        {
+          num: '03',
+          title: '核对 Head Tile M=64 导致的单拍退化',
+          tag: '数据通路 · M=64 退化',
+          desc: '若误设 M=64，qk_hb 退化为 1 拍，P28 斜切失去 #1 重叠对象；改回 32 即可恢复。',
+          cTitle: '数据通路',
+          cMeta: 'P28 · Head Tile M=64 单拍退化验证',
+          cmd: { view: 'dataflow', passIdx: 28, dpFault: null, dpPipeFilter: 'all', dpSim: { headTileM: 64, slotNum: 2, skew: true, dualAiv: null, kUnroll: null } }
+        }
+      ],
+      nextTitle: '下一步 · 回退破坏 qk_hb 分块的改动，保持 M=32',
+      nextCode: 'HEAD_TILE_M = 32  # 64 / 32 = 2 拍，确保 P28 可执行跨核斜切',
+      followUps: [
+        {
+          label: '恢复 M=32 确认回到 4 拍',
+          reply: '已恢复 <code>Head Tile (M) = 32</code>：<code>qk_hb Iters</code> 回到 <code>2</code>，P28 跨核斜切恢复 <code>4 拍 (-33%)</code>。',
+          cTitle: '数据通路', cMeta: 'P28 · 已恢复 M=32 双拍斜切',
+          cmd: { view: 'dataflow', passIdx: 28, dpFault: null, dpPipeFilter: 'all', dpSim: { headTileM: 32, slotNum: 2, skew: true, dualAiv: null, kUnroll: null } }
+        }
+      ]
+    }
+  ];
+
+  let activeCaseId = CASES[0].id;
+  let activeStepIdx = 0;
+  let isMaximized = true; // 默认右侧面板最大化模式（截图 2）
+  let frameReady = false;
+  let pendingCmd = null;
+  let lastRun = null;
+
+  const $ = (id) => document.getElementById(id);
+  const main = $('main'), chat = $('chat'), scroll = $('scroll'), frame = $('panelFrame');
+  const diffToggle = $('diffToggle'), statusLine = $('status');
+  const crumbMenu = $('crumbMenu'), crumbCaseBtn = $('crumbCaseBtn');
+  const floatDrawer = $('floatDrawer'), fabToggleBtn = $('fabToggleBtn');
+  const floatCaseMenu = $('floatCaseMenu'), floatThreadBtn = $('floatThreadBtn');
+
+  function setFabOpen(open) {
+    floatDrawer.hidden = !open;
+    fabToggleBtn.hidden = open;
+    fabToggleBtn.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      floatCaseMenu.hidden = true;
+      floatThreadBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function syncLayoutMode() {
+    main.classList.toggle('is-max', isMaximized);
+    if (isMaximized) main.classList.remove('no-diff');
+    $('maxToggleLabel').textContent = isMaximized ? '退出全屏视图' : '全屏视图';
+    $('maxToggleIcon').innerHTML = isMaximized
+      ? '<path d="M6 2.5H2.5V6M10 13.5h3.5V10M2.5 2.5 6.5 6.5M13.5 13.5 9.5 9.5"/>'
+      : '<path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9.5 6.5M2.5 13.5 6.5 9.5"/>';
+    if (!isMaximized) {
+      crumbMenu.hidden = true;
+      setFabOpen(false);
+    }
+    const c = CASES.find((x) => x.id === activeCaseId) || CASES[0];
+    statusLine.textContent = `Compile Agent · ${isMaximized ? '全屏视图' : '标准分栏'} · ${c.threadName} · ${lastRun?.cTitle || ''}`;
+  }
+
+  function sendCmd(cmd, cTitle, cMeta) {
+    lastRun = { cmd, cTitle, cMeta };
+    const c = CASES.find((x) => x.id === activeCaseId) || CASES[0];
+    statusLine.textContent = `Compile Agent · ${isMaximized ? '全屏视图' : '标准分栏'} · ${c.threadName} · Pass 编译观测 · ${cTitle || ''}`;
+    if (!frameReady) {
+      pendingCmd = cmd;
+      return;
+    }
+    try {
+      frame.contentWindow.postMessage(Object.assign({ type: 'poi-agent-cmd' }, cmd), '*');
+    } catch (err) {
+      console.warn('postMessage failed', err);
+    }
+  }
+
+  frame.addEventListener('load', () => {
+    frameReady = true;
+    if (pendingCmd) {
+      const c = pendingCmd;
+      pendingCmd = null;
+      setTimeout(() => sendCmd(c, lastRun?.cTitle, lastRun?.cMeta), 120);
+    }
+  });
+
+  function renderThreads() {
+    const html = CASES.map((c) => `
+      <li>
+        <button type="button" class="ag-thread-btn ${c.id === activeCaseId ? 'is-on' : ''}" data-case-id="${c.id}" role="tab" aria-selected="${c.id === activeCaseId}">
+          <b>${c.threadName}</b>
+        </button>
+      </li>
+    `).join('');
+    $('threadList').innerHTML = html;
+    const menuHtml = CASES.map((c) => `
+      <button type="button" class="ag-thread-btn ${c.id === activeCaseId ? 'is-on' : ''}" data-case-id="${c.id}" role="option" aria-selected="${c.id === activeCaseId}">
+        <b>${c.threadName}</b>
+      </button>
+    `).join('');
+    crumbMenu.innerHTML = menuHtml;
+    floatCaseMenu.innerHTML = menuHtml;
+  }
+
+  function buildStepsHtml(c) {
+    return c.steps.map((s, i) => `
+      <button type="button" class="ag-step ${i === activeStepIdx ? 'is-active' : ''}" data-step-idx="${i}">
+        <div class="ag-step-top">
+          <span class="ag-step-title"><span class="ag-step-num">${s.num}</span>${s.title}</span>
+          <span class="ag-step-tag">${s.tag}</span>
+        </div>
+        <div class="ag-step-desc">${s.desc}</div>
+      </button>
+    `).join('');
+  }
+
+  function renderCase() {
+    const c = CASES.find((x) => x.id === activeCaseId) || CASES[0];
+    $('threadTitle').textContent = c.threadName;
+    $('threadMeta').textContent = c.meta;
+    $('crumbCaseName').textContent = c.threadName;
+    $('crumbDot').className = `st-dot ${c.dot}`;
+    $('floatDrawerTitle').textContent = 'deepseek_v4_flash_dspark';
+
+    const actsHtml = c.acts.map((t) => `
+      <div class="act-row">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5"/></svg>
+        <div class="t">${t}</div>
+      </div>
+    `).join('');
+
+    const stepsHtml = buildStepsHtml(c);
+    const chipsHtml = (c.followUps || []).map((f, i) => `
+      <button type="button" class="chip" data-followup-idx="${i}">${f.label}</button>
+    `).join('');
+
+    const convHtml = `
+      <div class="msg msg-user">${c.userPrompt}</div>
+      <div class="msg msg-agent">
+        <div class="ag-fab-meta-line">用时 12s &rsaquo;</div>
+        <div class="acts">${actsHtml}</div>
+        <p>${c.summary}</p>
+        <div class="ag-steps">${stepsHtml}</div>
+        <div class="ag-next">
+          <div class="ag-next-h">${c.nextTitle}</div>
+          <pre class="ag-next-code">${c.nextCode}</pre>
+        </div>
+        ${chipsHtml ? `<div class="suggest">${chipsHtml}</div>` : ''}
+      </div>
+    `;
+    chat.innerHTML = convHtml;
+    scroll.scrollTop = 0;
+
+    const floatBody = $('floatDrawerBody');
+    floatBody.innerHTML = convHtml;
+    floatBody.scrollTop = 0;
+
+    const step = c.steps[activeStepIdx] || c.steps[0];
+    sendCmd(step.cmd, step.cTitle, step.cMeta);
+  }
+
+  function appendTurn(userText, agentHtml, cmd, cTitle, cMeta) {
+    const appendTo = (host, scroller) => {
+      const u = document.createElement('div');
+      u.className = 'msg msg-user';
+      u.textContent = userText;
+      const a = document.createElement('div');
+      a.className = 'msg msg-agent';
+      a.innerHTML = `<div class="ag-fab-meta-line">用时 2s &rsaquo;</div><p>${agentHtml}</p>`;
+      host.appendChild(u);
+      host.appendChild(a);
+      scroller.scrollTop = scroller.scrollHeight;
+    };
+    appendTo(chat, scroll);
+    const fb = $('floatDrawerBody');
+    appendTo(fb, fb);
+    if (cmd) sendCmd(cmd, cTitle, cMeta);
+  }
+
+  function handleQuery(text) {
+    const q = text.trim();
+    if (!q) return;
+    const low = q.toLowerCase();
+    if (low.includes('ir') || low.includes('源码') || low.includes('对照')) {
+      appendTurn(q, '已在右侧切换至 <b>IR 对照</b>（<code>P36</code>），可直接核对 <code>qk_pv_aic / qk_pv_aiv</code> 源码细节。', { view: 'ir', passIdx: 36 }, 'IR 对照', 'P36 AllocateMemoryAddr');
+    } else if (low.includes('内存') || low.includes('oom') || low.includes('水位') || low.includes('ub')) {
+      appendTurn(q, '已在右侧切换至 <b>内存规划</b>（<code>P35 MemoryReuse</code>），可结合左侧 Parameters 沙盒核对片上水位。', { view: 'memory', passIdx: 35, anomalyId: null }, '内存规划', 'P35 MemoryReuse');
+    } else if (low.includes('死锁') || low.includes('hang') || low.includes('v2c') || low.includes('tfree')) {
+      appendTurn(q, '已在右侧注入 <b>V2C 漏 tfree 死锁态</b>：注意「同步配对」告警与泳道中的红色死锁槽位。', { view: 'dataflow', passIdx: 36, dpFault: 'v2c_deadlock', dpPipeFilter: 'v2c' }, '数据通路', 'P36 · V2C 漏 tfree 死锁');
+    } else if (low.includes('算子') || low.includes('膨胀') || low.includes('降级')) {
+      appendTurn(q, '已在右侧切换至 <b>算子降级</b>，可查看 52 个 Pass 的算子堆叠与 IR 行数跳变点。', { view: 'opmix', passIdx: 30 }, '算子降级', 'P30 LowerPipelineLoops');
+    } else if (low.includes('恢复') || low.includes('正常') || low.includes('基线')) {
+      appendTurn(q, '已恢复 <code>qk_pv</code> 健康基线（<code>P36 · Head Tile M=32 · Pipe Slots=2</code>，双槽乒乓满载且 C2V/V2C 配平）。', { view: 'dataflow', passIdx: 36, dpFault: null, dpPipeFilter: 'all', dpSim: { headTileM: 32, slotNum: 2, skew: null, dualAiv: null, kUnroll: null } }, '数据通路', 'P36 · 健康基线');
+    } else {
+      appendTurn(q, '你可以直接点击排查步骤卡，或输入 <code>IR 对照</code> / <code>内存水位</code> / <code>V2C 死锁</code> / <code>算子膨胀</code> / <code>恢复基线</code> 驱动观测视图。', null);
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const th = e.target.closest('[data-case-id]');
+    if (th) {
+      activeCaseId = th.dataset.caseId;
+      activeStepIdx = 0;
+      crumbMenu.hidden = true;
+      crumbCaseBtn.setAttribute('aria-expanded', 'false');
+      floatCaseMenu.hidden = true;
+      floatThreadBtn.setAttribute('aria-expanded', 'false');
+      renderThreads();
+      renderCase();
+      return;
+    }
+    const st = e.target.closest('[data-step-idx]');
+    if (st) {
+      activeStepIdx = Number(st.dataset.stepIdx);
+      const c = CASES.find((x) => x.id === activeCaseId) || CASES[0];
+      const step = c.steps[activeStepIdx];
+      document.querySelectorAll('.ag-step').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.dataset.stepIdx) === activeStepIdx);
+      });
+      if (step) sendCmd(step.cmd, step.cTitle, step.cMeta);
+      return;
+    }
+    const fu = e.target.closest('[data-followup-idx]');
+    if (fu) {
+      const c = CASES.find((x) => x.id === activeCaseId) || CASES[0];
+      const f = c.followUps && c.followUps[Number(fu.dataset.followupIdx)];
+      if (f) appendTurn(f.label, f.reply, f.cmd, f.cTitle, f.cMeta);
+      return;
+    }
+    if (!e.target.closest('#crumbWrap')) {
+      crumbMenu.hidden = true;
+      crumbCaseBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!e.target.closest('#floatThreadBtn') && !e.target.closest('#floatCaseMenu')) {
+      floatCaseMenu.hidden = true;
+      floatThreadBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  $('maxToggleBtn').addEventListener('click', () => {
+    isMaximized = !isMaximized;
+    syncLayoutMode();
+  });
+  $('railLayoutBtn').addEventListener('click', () => {
+    isMaximized = !isMaximized;
+    syncLayoutMode();
+  });
+  diffToggle.addEventListener('click', () => {
+    if (isMaximized) {
+      isMaximized = false;
+      syncLayoutMode();
+      return;
+    }
+    const hidden = main.classList.toggle('no-diff');
+    diffToggle.setAttribute('aria-pressed', String(!hidden));
+  });
+  crumbCaseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = crumbMenu.hidden;
+    crumbMenu.hidden = !open;
+    crumbCaseBtn.setAttribute('aria-expanded', String(open));
+  });
+  fabToggleBtn.addEventListener('click', () => {
+    setFabOpen(true);
+  });
+  floatThreadBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = floatCaseMenu.hidden;
+    floatCaseMenu.hidden = !open;
+    floatThreadBtn.setAttribute('aria-expanded', String(open));
+  });
+  $('floatCloseDrawer').addEventListener('click', () => {
+    setFabOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !floatDrawer.hidden) setFabOpen(false);
+  });
+  $('resetCaseBtn').addEventListener('click', () => { activeStepIdx = 0; renderCase(); });
+  $('replayBtn').addEventListener('click', () => { if (lastRun) sendCmd(lastRun.cmd, lastRun.cTitle, lastRun.cMeta); });
+
+  const promptEl = $('prompt');
+  promptEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      $('composer').requestSubmit();
+    }
+  });
+  $('composer').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = promptEl.value;
+    promptEl.value = '';
+    handleQuery(val);
+  });
+  $('floatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = $('floatInput');
+    const val = inp.value;
+    inp.value = '';
+    handleQuery(val);
+  });
+
+  renderThreads();
+  syncLayoutMode();
+  renderCase();
+})();
+</script>
+</body>
+</html>
