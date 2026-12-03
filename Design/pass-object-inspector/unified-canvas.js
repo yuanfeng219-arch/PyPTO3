@@ -3509,6 +3509,14 @@
 
   async function fetchIrSlice(passIdx) {
     if (irSliceCache.has(passIdx)) return irSliceCache.get(passIdx);
+    const bundle = window.QK_PV_IR_BUNDLE;
+    const bPass = bundle?.passes?.[String(passIdx)];
+    if (bPass && Array.isArray(bundle.slices?.[bPass.slice])) {
+      const lines = bundle.slices[bPass.slice].map((pair) => ({ ln: pair[0], text: pair[1] }));
+      const result = { file: bPass.file, lines };
+      irSliceCache.set(passIdx, result);
+      return result;
+    }
     const relFile = getPassDumpFile(passIdx);
     try {
       const res = await fetch(`../../${relFile}`);
@@ -3618,6 +3626,13 @@
   const isaTextCache = new Map();
   async function fetchIsaFile(tabKey) {
     if (isaTextCache.has(tabKey)) return isaTextCache.get(tabKey);
+    const bundle = window.QK_PV_IR_BUNDLE;
+    const bEntry = tabKey === 'pto' ? bundle?.pto : bundle?.cpp;
+    if (bEntry && Array.isArray(bEntry.lines)) {
+      const result = { file: bEntry.file, lines: bEntry.lines };
+      isaTextCache.set(tabKey, result);
+      return result;
+    }
     const rel =
       tabKey === 'pto'
         ? 'Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/next_levels/decode_csa_test/ptoas/qk_pv.pto'
