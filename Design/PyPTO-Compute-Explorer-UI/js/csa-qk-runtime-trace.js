@@ -10,8 +10,83 @@
   const fmtShortUs = v => (Number.isFinite(v) ? Math.round(v) + ' µs' : '—');
   const fmtSigned = v => (Number.isFinite(v) ? (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' µs' : '—');
 
+  // Exact real Perf Lane criticalPath from _jit_l3_decode_csa_20260903_010617 (perf-lane-slz/result.html)
+  const PERF_LANE_CRITICAL_PATH = {
+    '0': {
+      windowUs: 4823.6,
+      steps: [
+        { name: 'hc_pre_linear', spanUs: 103.6, contribUs: 103.6, blocks: 64 },
+        { name: 'hc_pre_linear_reduce', spanUs: 10.7, contribUs: 8.2, blocks: 16 },
+        { name: 'split_pre_post', spanUs: 35.2, contribUs: 40.0, blocks: 32 },
+        { name: 'mix_x', spanUs: 19.5, contribUs: 21.6, blocks: 32 },
+        { name: 'rms_norm', spanUs: 30.8, contribUs: 25.6, blocks: 32 },
+        { name: 'qr_proj_matmul', spanUs: 86.9, contribUs: 99.7, blocks: 16 },
+        { name: 'qr_rms_norm_quant', spanUs: 111.3, contribUs: 29.9, blocks: 32 },
+        { name: 'idx_qr_proj_matmul', spanUs: 190.1, contribUs: 201.7, blocks: 128 },
+        { name: 'idx_qr_proj_dequant', spanUs: 40.5, contribUs: 34.0, blocks: 8 },
+        { name: 'qr_rope', spanUs: 252.2, contribUs: 261.1, blocks: 512 },
+        { name: 'qr_hadamard_matmul', spanUs: 152.5, contribUs: 153.5, blocks: 256 },
+        { name: 'qr_hadamard_quant', spanUs: 316.0, contribUs: 319.3, blocks: 256 },
+        { name: 'indexer_score_leaf_wave_aic + indexer_score_leaf_wave_aiv', short: 'indexer_leaf', spanUs: 147.7, contribUs: 830.2, blocks: 24 },
+        { name: 'indexer_topk_group_wave', spanUs: 132.7, contribUs: 140.8, blocks: 48 },
+        { name: 'indexer_topk_query_merge', spanUs: 161.4, contribUs: 176.1, blocks: 256 },
+        { name: 'csa_slots_build_valid_qk_plan', short: 'qk_plan', role: 'ctx-up', stepKey: 'csa_slots_build_valid_qk_plan', spanUs: 114.7, contribUs: 123.8, blocks: 1 },
+        { name: 'qk_pv_aic + qk_pv_aiv', short: 'qk_pv', role: 'current', stepKey: 'qk_pv', spanUs: 886.4, contribUs: 895.3, blocks: 24 },
+        { name: 'csa_merge_pack_publish', short: 'merge', role: 'ctx-down', stepKey: 'csa_merge_pack_publish', spanUs: 710.7, contribUs: 208.5, blocks: 48 },
+        { name: 'o_group_a2a_wait', short: 'a2a_wait', spanUs: 663.0, contribUs: 666.2, blocks: 1 },
+        { name: 'o_group_a2a_gather', spanUs: 35.7, contribUs: 42.0, blocks: 48 },
+        { name: 'o_group_a2a_complete', spanUs: 7.7, contribUs: 17.2, blocks: 1 },
+        { name: 'tp_o_a', spanUs: 35.0, contribUs: 40.6, blocks: 16 },
+        { name: 'tp_o_a_quant', spanUs: 12.6, contribUs: 96.9, blocks: 6 },
+        { name: 'tp_o_b', spanUs: 25.1, contribUs: 38.6, blocks: 16 },
+        { name: 'tp_o_b_dequant', spanUs: 33.6, contribUs: 91.3, blocks: 12 },
+        { name: 'tp_o_b_publish', spanUs: 23.1, contribUs: 52.9, blocks: 24 },
+        { name: 'tp_o_rs_wait', spanUs: 1.2, contribUs: 5.9, blocks: 1 },
+        { name: 'tp_o_rs_reduce', spanUs: 13.0, contribUs: 18.8, blocks: 48 },
+        { name: 'tp_o_rs_complete', spanUs: 3.9, contribUs: 18.2, blocks: 1 },
+        { name: 'hc_post', spanUs: 55.5, contribUs: 62.1, blocks: 64 },
+      ],
+    },
+    '1': {
+      windowUs: 3751.5,
+      steps: [
+        { name: 'hc_pre_rms', spanUs: 24.7, contribUs: 24.7, blocks: 32 },
+        { name: 'split_pre_post', spanUs: 25.1, contribUs: 119.1, blocks: 32 },
+        { name: 'mix_x', spanUs: 20.2, contribUs: 20.4, blocks: 32 },
+        { name: 'rms_norm', spanUs: 25.9, contribUs: 27.3, blocks: 32 },
+        { name: 'qr_proj_matmul', spanUs: 89.5, contribUs: 102.2, blocks: 16 },
+        { name: 'qr_rms_norm_quant', spanUs: 96.2, contribUs: 14.0, blocks: 32 },
+        { name: 'idx_qr_proj_matmul', short: 'idx_qr', spanUs: 406.3, contribUs: 428.6, blocks: 128 },
+        { name: 'idx_qr_proj_dequant', spanUs: 35.1, contribUs: 55.9, blocks: 8 },
+        { name: 'qr_rope', spanUs: 278.2, contribUs: 291.5, blocks: 512 },
+        { name: 'qr_hadamard_matmul', spanUs: 253.0, contribUs: 295.4, blocks: 256 },
+        { name: 'qr_hadamard_quant', spanUs: 163.2, contribUs: 167.9, blocks: 256 },
+        { name: 'indexer_score_leaf_wave_aic + indexer_score_leaf_wave_aiv', short: 'indexer_leaf', spanUs: 150.6, contribUs: 170.3, blocks: 24 },
+        { name: 'indexer_topk_group_wave', spanUs: 144.1, contribUs: 150.9, blocks: 48 },
+        { name: 'indexer_topk_query_merge', spanUs: 106.4, contribUs: 113.6, blocks: 256 },
+        { name: 'csa_slots_build_valid_qk_plan', short: 'qk_plan', role: 'ctx-up', stepKey: 'csa_slots_build_valid_qk_plan', spanUs: 114.0, contribUs: 121.4, blocks: 1 },
+        { name: 'qk_pv_aic + qk_pv_aiv', short: 'qk_pv', role: 'current', stepKey: 'qk_pv', spanUs: 948.5, contribUs: 957.7, blocks: 24 },
+        { name: 'csa_merge_pack_publish', short: 'merge', role: 'ctx-down', stepKey: 'csa_merge_pack_publish', spanUs: 797.0, contribUs: 210.0, blocks: 48 },
+        { name: 'o_group_a2a_wait', spanUs: 1.3, contribUs: 4.8, blocks: 1 },
+        { name: 'o_group_a2a_gather', spanUs: 32.1, contribUs: 38.4, blocks: 48 },
+        { name: 'o_group_a2a_complete', spanUs: 2.9, contribUs: 16.3, blocks: 1 },
+        { name: 'tp_o_a', spanUs: 118.4, contribUs: 123.4, blocks: 16 },
+        { name: 'tp_o_a_quant', spanUs: 10.8, contribUs: 16.9, blocks: 6 },
+        { name: 'tp_o_b', spanUs: 38.2, contribUs: 50.3, blocks: 16 },
+        { name: 'tp_o_b_dequant', spanUs: 32.1, contribUs: 80.2, blocks: 12 },
+        { name: 'tp_o_b_publish', spanUs: 24.4, contribUs: 41.9, blocks: 24 },
+        { name: 'tp_o_rs_wait', spanUs: 4.2, contribUs: 7.0, blocks: 1 },
+        { name: 'tp_o_rs_reduce', spanUs: 12.6, contribUs: 19.2, blocks: 48 },
+        { name: 'tp_o_rs_complete', spanUs: 10.8, contribUs: 23.1, blocks: 1 },
+        { name: 'hc_post', spanUs: 53.1, contribUs: 59.1, blocks: 64 },
+      ],
+    },
+  };
+
   function mount(host, options) {
     const opts = options || {};
+    const isSpatialVisual = () => !!global.document?.body?.classList?.contains('csa-visual');
+    const CHEVRON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     let state = {
       rank: 0,
       scenario: null,
@@ -23,6 +98,7 @@
       showMerge: true,
       highlightStep: null, // null | 'csa_slots_build_valid_qk_plan' | 'qk_pv' | 'csa_merge_pack_publish'
       showOptPanel: false,
+      openPopover: null, // null | 'layers' | 'diag'
       optEnabled: {
         'act1-qk-plan-barrier': true,
         'act2-qk-pv-parity': true,
@@ -625,6 +701,399 @@
       );
     }
 
+    function buildSpatialRow2Html(rd) {
+      const c = rd.chain;
+      const activeLayers = (c?.qkPlan && state.showPlan ? 1 : 0) + (state.showMerge ? 1 : 0) + (state.showAiv1Idle ? 1 : 0);
+      const layersOpen = state.openPopover === 'layers';
+      const layerRow = (key, title, desc, on) =>
+        '<button type="button" class="csa-pop-switch-row" data-rt-toggle="' + key + '" role="switch" aria-checked="' + on + '">' +
+          '<span><b>' + esc(title) + '</b><small>' + esc(desc) + '</small></span>' +
+          '<span class="csa-toggle-track' + (on ? ' is-on' : '') + '" aria-hidden="true"><span class="csa-toggle-thumb"></span></span>' +
+        '</button>';
+
+      return (
+        '<div class="csa-t2-seg" role="group" aria-label="核组排序">' +
+          '<button type="button" class="csa-t2-btn' + (state.sortBy === 'group' ? ' is-selected' : '') + '" data-rt-sort="group" aria-pressed="' + (state.sortBy === 'group') + '">Group 序</button>' +
+          '<button type="button" class="csa-t2-btn' + (state.sortBy === 'duration' ? ' is-selected' : '') + '" data-rt-sort="duration" aria-pressed="' + (state.sortBy === 'duration') + '">耗时降序</button>' +
+        '</div>' +
+        '<div class="csa-rt-pop-wrap">' +
+          '<button type="button" class="csa-t2-more-btn" data-rt-pop-toggle="layers" aria-haspopup="menu" aria-expanded="' + layersOpen + '">' +
+            '<span>图层 (' + activeLayers + ')</span>' + CHEVRON +
+          '</button>' +
+          '<div class="csa-hdr-popover csa-rt-layers-popover" data-rt-popover="layers" role="menu"' + (layersOpen ? '' : ' hidden') + '>' +
+            '<div class="csa-pop-heading">泳道叠加图层</div>' +
+            '<div class="csa-pop-section">' +
+              (c?.qkPlan ? layerRow('plan', '入口 qk_plan', '1 AIV 单核串行屏障', state.showPlan) : '') +
+              layerRow('merge', '下游 Merge', '48 AIV Setup 等待与计算', state.showMerge) +
+              layerRow('aiv1', 'AIV 1 握手', '编译白盒空壳信号', state.showAiv1Idle) +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function buildSpatialDiagHtml(rd) {
+      const acts = storyActs();
+      const c = rd.chain;
+      if (!acts.length || !c) return '';
+      const proj = c.projectedAfterFix;
+      const diagOpen = state.openPopover === 'diag';
+      const hasFocus = Boolean(state.selectedAct || state.showOptPanel);
+      const cards = acts.map(act => {
+        const isSel = state.selectedAct === act.id;
+        return (
+          '<button type="button" class="csa-pop-row csa-rt-diag-card' + (isSel ? ' is-active' : '') + '" data-rt-act="' + esc(act.id) + '" aria-pressed="' + isSel + '" title="' + esc(act.title) + '">' +
+            '<span class="csa-rt-diag-num">' + act.order + '</span>' +
+            '<span class="csa-sk-row-main">' +
+              '<b>' + esc(act.stage) + ' · ' + esc(act.tag) + '</b>' +
+              '<small>' + esc(actMetricTag(act, rd)) + '</small>' +
+            '</span>' +
+            (isSel ? '<span class="csa-pop-check" aria-hidden="true">✓</span>' : '') +
+          '</button>'
+        );
+      }).join('');
+
+      return (
+        '<div class="csa-rt-pop-wrap">' +
+          '<button type="button" class="csa-t2-more-btn csa-rt-diag-trigger' + (hasFocus ? ' is-active' : '') + '" data-rt-pop-toggle="diag" aria-haspopup="menu" aria-expanded="' + diagOpen + '">' +
+            (hasFocus ? '<span class="csa-rt-diag-dot" aria-hidden="true"></span>' : '') +
+            '<span>诊断 & Diff (' + acts.length + ')</span>' + CHEVRON +
+          '</button>' +
+          '<div class="csa-hdr-popover csa-rt-diag-popover" data-rt-popover="diag" role="menu"' + (diagOpen ? '' : ' hidden') + '>' +
+            '<div class="csa-rt-diag-head">' +
+              '<div class="csa-pop-heading">三步关键链路诊断</div>' +
+              '<div class="csa-rt-diag-kpi">' +
+                '<b>' + c.chainSpanUs.toFixed(0) + ' µs</b>' +
+                '<span>占整层 ' + c.chainSharePct.toFixed(1) + '%</span>' +
+                '<i>·</i>' +
+                '<span>直修预计省 <b>~' + Math.round(proj.totalSavingUs) + ' µs</b> (−' + proj.chainSavingPct.toFixed(0) + '%)</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="csa-pop-list">' + cards + '</div>' +
+            '<div class="csa-pop-divider"></div>' +
+            '<button type="button" class="csa-pop-action-row csa-rt-diag-diff-btn' + (state.showOptPanel ? ' is-active' : '') + '" data-rt-opt-open aria-pressed="' + state.showOptPanel + '">' +
+              '<span>优化对比 & 源码 Diff (3 处)</span>' +
+              '<span class="csa-pop-action-arrow" aria-hidden="true">→</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const svgEl = (tag, attrs) => {
+      const node = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.entries(attrs).forEach(([k, v]) => {
+          if (v != null) node.setAttribute(k, String(v));
+        });
+      }
+      return node;
+    };
+
+    function buildSpatialCriticalPathHtml() {
+      const cp = PERF_LANE_CRITICAL_PATH[String(state.rank)] || PERF_LANE_CRITICAL_PATH['0'];
+      if (!cp || !cp.steps?.length) return '';
+      return (
+        '<div class="csa-rt-cp-strip" role="region" aria-label="关键路径（当前 qk_pv 与上下游上下文）">' +
+          '<div class="csa-cp-head">' +
+            '<h2 class="csa-cp-h2">' +
+              '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" aria-hidden="true">' +
+                '<path d="M3 3v5a3 3 0 0 0 3 3h5M3 3h8"/>' +
+                '<circle cx="3" cy="3" r="1.5" fill="#262626"/>' +
+                '<circle cx="11" cy="3" r="1.5" fill="#262626"/>' +
+                '<circle cx="11" cy="11" r="1.5" fill="#262626"/>' +
+              '</svg>' +
+              '<span>关键路径</span>' +
+            '</h2>' +
+            '<div class="csa-cp-cue" aria-hidden="true">' +
+              '<span><i class="is-cur"></i>当前 qk_pv</span>' +
+              '<span class="is-sep">·</span>' +
+              '<span><i class="is-ctx"></i>上下游 qk_plan / merge</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="csa-cp-canvas">' +
+            '<svg class="csa-cp-svg" role="img" aria-label="关键路径上各任务的实测跨度与时间轴"></svg>' +
+            '<div class="csa-cp-tooltip" hidden role="tooltip"></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function drawSpatialCriticalPathSvg() {
+      const strip = host.querySelector('.csa-rt-cp-strip');
+      if (!strip) return;
+      const canvasEl = strip.querySelector('.csa-cp-canvas');
+      const svg = strip.querySelector('.csa-cp-svg');
+      const tipEl = strip.querySelector('.csa-cp-tooltip');
+      if (!canvasEl || !svg) return;
+
+      const cp = PERF_LANE_CRITICAL_PATH[String(state.rank)] || PERF_LANE_CRITICAL_PATH['0'];
+      if (!cp || !cp.steps?.length) return;
+
+      const steps = cp.steps;
+      const W = Math.max(600, Math.floor(canvasEl.clientWidth || host.clientWidth || 1392));
+      const LEFT = 0;
+      const RIGHT = 0;
+      const GAP = 2;
+      const TOP = 4;
+      const BAR = 26;
+      const AXIS_LINE_Y = 56;
+      const H = 60;
+      const innerW = W - LEFT - RIGHT;
+      const totalContrib = steps.reduce((a, p) => a + Math.max(1, p.contribUs), 0) || 1;
+      const availW = Math.max(100, innerW - (steps.length - 1) * GAP);
+      const scaleUs = cp.windowUs / totalContrib;
+
+      svg.textContent = '';
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      svg.setAttribute('width', String(W));
+      svg.setAttribute('height', String(H));
+
+      let x = LEFT;
+      let cumContrib = 0;
+      const metaList = [];
+
+      steps.forEach((p, idx) => {
+        const contrib = Math.max(1, p.contribUs);
+        const w = Math.max(1.4, (contrib / totalContrib) * availW);
+        const startUs = cumContrib * scaleUs;
+        cumContrib += contrib;
+        const endUs = Math.min(cp.windowUs, cumContrib * scaleUs);
+
+        const isCur = p.role === 'current';
+        const isUp = p.role === 'ctx-up';
+        const isDown = p.role === 'ctx-down';
+        const isCtx = isUp || isDown;
+        const isInteractive = Boolean(p.stepKey);
+        const isFiltered = Boolean(isInteractive && state.highlightStep === p.stepKey);
+        const isFilterDim = Boolean(state.highlightStep && isInteractive && !isFiltered);
+
+        const cls = [
+          'csa-cp-seg',
+          isCur ? 'is-current' : isUp ? 'is-ctx is-ctx-up' : isDown ? 'is-ctx is-ctx-down' : 'is-other',
+          isFiltered ? 'is-filtered' : '',
+          isFilterDim ? 'is-filter-dim' : '',
+        ].filter(Boolean).join(' ');
+
+        const roleLabel = isCur ? '当前检视 Kernel' : isUp ? '上游上下文' : isDown ? '下游上下文' : '非当前阶段';
+        const gAttrs = {
+          class: cls,
+          'data-cp-idx': idx,
+          'data-cp-role': p.role || 'other',
+          'aria-label': 'Step ' + (idx + 1) + '/' + steps.length + ' ' + p.name + ' ' + (p.spanUs / 1000).toFixed(3) + ' ms (' + roleLabel + ')',
+        };
+        if (isInteractive) {
+          gAttrs['data-rt-step'] = p.stepKey;
+          gAttrs.role = 'button';
+          gAttrs.tabindex = '0';
+          gAttrs['aria-pressed'] = isFiltered ? 'true' : 'false';
+        }
+        const g = svgEl('g', gAttrs);
+
+        // Pure flat Perf Lane rectangular blocks (rx=2, zero borders, zero arrows)
+        let fill = '#26282d';
+        let textFill = 'rgba(255,255,255,0.32)';
+        let fontWeight = '400';
+
+        if (isCur) {
+          fill = '#2563eb';
+          textFill = '#ffffff';
+          fontWeight = '600';
+        } else if (isCtx) {
+          fill = 'rgba(59, 130, 246, 0.30)';
+          textFill = '#bfdbfe';
+          fontWeight = '500';
+        }
+
+        const rect = svgEl('rect', {
+          class: 'csa-cp-rect',
+          x: x.toFixed(2),
+          y: TOP,
+          width: w.toFixed(2),
+          height: BAR,
+          rx: 2,
+          ry: 2,
+          fill,
+          stroke: 'none',
+        });
+        g.appendChild(rect);
+
+        const minLabelW = isCtx ? 26 : 38;
+        if (w > minLabelW) {
+          const duration = (p.spanUs / 1000).toFixed(3) + ' ms';
+          const durationWidth = duration.length * 6 + 10;
+          const showDuration = w > 110;
+          const padX = isCur ? 7 : 5;
+          const nameWidth = w - padX * 2 - (showDuration ? durationWidth + 6 : 0);
+          const count = Math.max(1, Math.floor(nameWidth / 6.6));
+          const labelText = p.name.length > count ? p.name.slice(0, Math.max(1, count - 1)) + '…' : p.name;
+
+          const nameNode = svgEl('text', {
+            class: 'csa-cp-lbl',
+            x: (x + padX).toFixed(2),
+            y: TOP + 16.5,
+            fill: textFill,
+            'font-family': 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+            'font-size': '11',
+            'font-weight': fontWeight,
+            'pointer-events': 'none',
+          });
+          nameNode.textContent = labelText;
+          g.appendChild(nameNode);
+
+          if (showDuration) {
+            const timeNode = svgEl('text', {
+              class: 'csa-cp-dur-txt',
+              x: (x + w - padX).toFixed(2),
+              y: TOP + 16.5,
+              'text-anchor': 'end',
+              fill: isCur ? 'rgba(255,255,255,0.92)' : textFill,
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              'font-size': '10.5',
+              'font-weight': isCur ? '500' : '400',
+              'pointer-events': 'none',
+            });
+            timeNode.textContent = duration;
+            g.appendChild(timeNode);
+          }
+        }
+
+        metaList.push({
+          idx,
+          order: idx + 1,
+          total: steps.length,
+          name: p.name,
+          role: p.role || 'other',
+          roleLabel,
+          isInteractive,
+          isFiltered,
+          startMs: (startUs / 1000).toFixed(3),
+          endMs: (endUs / 1000).toFixed(3),
+          spanMs: (p.spanUs / 1000).toFixed(3),
+          spanUs: p.spanUs.toFixed(1),
+          contribMs: (p.contribUs / 1000).toFixed(3),
+          blocks: p.blocks,
+          x,
+          w,
+        });
+
+        svg.appendChild(g);
+        x += w + GAP;
+      });
+
+      // Exact calibrated ms time axis underneath (verbatim Perf Lane 9-tick scale)
+      svg.appendChild(svgEl('line', {
+        x1: LEFT,
+        x2: W - RIGHT,
+        y1: AXIS_LINE_Y,
+        y2: AXIS_LINE_Y,
+        stroke: '#262626',
+        'stroke-width': 1,
+      }));
+      const tickStep = innerW < 960 ? 2 : 1;
+      for (let t = 0; t <= 8; t += tickStep) {
+        const tx = LEFT + (innerW * t) / 8;
+        svg.appendChild(svgEl('line', {
+          x1: tx.toFixed(2),
+          x2: tx.toFixed(2),
+          y1: AXIS_LINE_Y - 3,
+          y2: AXIS_LINE_Y + 2,
+          stroke: '#30343b',
+          'stroke-width': 1,
+        }));
+        const lbl = svgEl('text', {
+          class: 'csa-cp-axis-lbl',
+          x: tx.toFixed(2),
+          y: AXIS_LINE_Y - 7,
+          fill: '#8b919c',
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+          'font-size': '11',
+          'text-anchor': t === 0 ? 'start' : t === 8 ? 'end' : 'middle',
+          'pointer-events': 'none',
+        });
+        lbl.textContent = ((cp.windowUs * t) / 8 / 1000).toFixed(3) + ' ms';
+        svg.appendChild(lbl);
+      }
+
+      if (tipEl) {
+        const showTip = seg => {
+          const idx = Number(seg.getAttribute('data-cp-idx'));
+          const m = metaList[idx];
+          if (!m) return;
+          const badgeCls = m.role === 'current' ? 'is-cur' : m.role === 'ctx-up' ? 'is-up' : m.role === 'ctx-down' ? 'is-down' : 'is-other';
+          tipEl.innerHTML =
+            '<div class="csa-cp-tip-top">' +
+              '<span class="csa-cp-tip-name">' + esc(m.name) + '</span>' +
+              '<span class="csa-cp-tip-role ' + badgeCls + '">' + esc(m.roleLabel) + '</span>' +
+            '</div>' +
+            '<div class="csa-cp-tip-meta">' +
+              '<span>第 <b>' + m.order + '/' + m.total + '</b> 步</span>' +
+              '<span><i>·</i> ' + m.startMs + ' – ' + m.endMs + ' ms</span>' +
+              '<span><i>·</i> 跨度 <b>' + m.spanMs + ' ms</b> (' + m.spanUs + ' µs)</span>' +
+              '<span><i>·</i> ' + m.blocks + ' 块</span>' +
+            '</div>' +
+            (m.isInteractive
+              ? '<div class="csa-cp-tip-hint">' + (m.isFiltered ? '再次点击取消泳道筛选' : '点击仅高亮下方对应阶段泳道') + '</div>'
+              : '');
+          tipEl.hidden = false;
+          const tipW = tipEl.offsetWidth || 280;
+          const anchorX = Math.max(8, Math.min(W - tipW - 8, m.x + m.w / 2 - tipW / 2));
+          tipEl.style.left = Math.round(anchorX) + 'px';
+        };
+        const hideTip = () => {
+          tipEl.hidden = true;
+        };
+        svg.onpointerover = e => {
+          const seg = e.target.closest?.('.csa-cp-seg');
+          if (seg) showTip(seg);
+        };
+        svg.onpointerout = e => {
+          const next = e.relatedTarget?.closest?.('.csa-cp-seg');
+          if (!next) hideTip();
+        };
+        svg.onfocusin = e => {
+          const seg = e.target.closest?.('.csa-cp-seg');
+          if (seg) showTip(seg);
+        };
+        svg.onfocusout = () => hideTip();
+      }
+    }
+
+    function buildSpatialMicroBarHtml(rd) {
+      const s = rd.summary;
+      const c = rd.chain;
+      const tailUs = c ? c.breakdown.qkAiv0TailUs.toFixed(0) : s.aiv0TailMeanUs.toFixed(0);
+      return (
+        '<div class="csa-rt-micro-bar">' +
+          '<div class="csa-rt-legend" aria-label="泳道图例">' +
+            (state.showPlan && c?.qkPlan ? '<span><i class="is-plan"></i>qk_plan</span>' : '') +
+            '<span><i class="is-aic"></i>qk_pv</span>' +
+            '<span><i class="is-aiv0-tail"></i>无效写零</span>' +
+            (state.showAiv1Idle ? '<span><i class="is-aiv1 is-hatched"></i>AIV 1 握手</span>' : '') +
+            (state.showMerge ? '<span><i class="is-msetup"></i>Merge 等待</span><span><i class="is-mkern"></i>Merge 计算</span>' : '') +
+          '</div>' +
+          '<div class="csa-rt-micro-telemetry">' +
+            '<b>' + s.aicMaxMinRatio.toFixed(2) + '×</b> 极差' +
+            '<i>·</i>写零尾 <b>+' + tailUs + ' µs</b>' +
+            (state.showMerge ? '<i>·</i>Merge 等待 <b>' + s.mergeSetupTotalPct.toFixed(1) + '%</b>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function buildSpatialGuideStripHtml(rd) {
+      const s = rd.summary;
+      const c = rd.chain;
+      const spanUs = c ? c.chainSpanUs.toFixed(0) : Math.round(rd.mergeEndUs - rd.windowOriginUs);
+      const tailUs = c ? c.breakdown.qkAiv0TailUs.toFixed(0) : s.aiv0TailMeanUs.toFixed(0);
+      return (
+        '<div class="csa-rt-guide-strip" aria-live="polite">' +
+          '三步关键链路 <b>' + spanUs + ' µs</b> · <b>' + s.aicMaxMinRatio.toFixed(2) + '×</b> 极差 · 写零尾 <b>+' + tailUs + ' µs</b> · Merge 等待 <b>' + s.mergeSetupTotalPct.toFixed(1) + '%</b>' +
+        '</div>'
+      );
+    }
+
     function render() {
       const rd = rankData();
       if (!rd) {
@@ -639,21 +1108,29 @@
           ? buildGroupInspectorHtml(rd)
           : (act ? buildActInspectorHtml(rd, act) : ''));
       const hasInspector = Boolean(inspectorHtml);
+      const spatial = isSpatialVisual() && (opts.row2Slot || opts.diagSlot);
+
+      if (spatial) {
+        if (opts.row2Slot) opts.row2Slot.innerHTML = buildSpatialRow2Html(rd);
+        if (opts.diagSlot) opts.diagSlot.innerHTML = buildSpatialDiagHtml(rd);
+      }
 
       const prevScroll = host.querySelector('.csa-rt-rows')?.scrollTop ?? null;
       host.innerHTML =
-        '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + '">' +
+        '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + (spatial ? ' is-spatial' : '') + '">' +
           '<div class="csa-rt-main">' +
-            buildStoryStripHtml(rd) +
-            buildTopStripHtml(rd) +
-            buildStepsHtml(rd, bounds) +
+            (spatial ? buildSpatialCriticalPathHtml(rd) : buildStoryStripHtml(rd) + buildTopStripHtml(rd) + buildStepsHtml(rd, bounds)) +
             '<div class="csa-rt-board">' +
               buildAxisHtml(rd, bounds) +
               '<div class="csa-rt-rows">' + buildRowsHtml(rd, bounds) + '</div>' +
             '</div>' +
+            (spatial ? buildSpatialMicroBarHtml(rd) + buildSpatialGuideStripHtml(rd) : '') +
           '</div>' +
           inspectorHtml +
         '</div>';
+      if (spatial) {
+        drawSpatialCriticalPathSvg();
+      }
       if (prevScroll != null) {
         const rowsEl = host.querySelector('.csa-rt-rows');
         if (rowsEl) rowsEl.scrollTop = prevScroll;
@@ -668,10 +1145,36 @@
       render();
     });
 
-    host.addEventListener('click', event => {
+    function closeOtherHeaderPopovers() {
+      document.querySelectorAll('.csa-hdr-popover').forEach(pop => {
+        if (pop.hasAttribute('data-rt-popover')) return;
+        pop.hidden = true;
+        const btn = pop.previousElementSibling;
+        if (btn?.hasAttribute('aria-expanded')) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function onClick(event) {
+      const cpStepEl = event.target.closest?.('[data-rt-step]');
+      if (cpStepEl && cpStepEl.tagName !== 'BUTTON') {
+        const s = cpStepEl.getAttribute('data-rt-step');
+        state.highlightStep = state.highlightStep === s ? null : s;
+        render();
+        return;
+      }
       const btn = event.target.closest('button');
       if (!btn) return;
+      if (btn.dataset.rtPopToggle) {
+        event.stopPropagation();
+        const key = btn.dataset.rtPopToggle;
+        const next = state.openPopover === key ? null : key;
+        if (next) closeOtherHeaderPopovers();
+        state.openPopover = next;
+        render();
+        return;
+      }
       if (btn.hasAttribute('data-rt-opt-open')) {
+        state.openPopover = null;
         state.showOptPanel = !state.showOptPanel;
         if (state.showOptPanel) {
           state.selectedGroup = null;
@@ -700,6 +1203,7 @@
         return;
       }
       if (btn.dataset.rtAct) {
+        state.openPopover = null;
         state.showOptPanel = false;
         const nextAct = btn.dataset.rtAct;
         if (state.selectedAct === nextAct) {
@@ -784,7 +1288,67 @@
         const [file, a, z] = btn.dataset.rtSource.split(':');
         opts.onSource?.(file, Number(a), Number(z));
       }
+    }
+
+    host.addEventListener('click', onClick);
+    host.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const cpStepEl = event.target.closest?.('[data-rt-step]');
+      if (!cpStepEl || cpStepEl.tagName === 'BUTTON') return;
+      event.preventDefault();
+      const s = cpStepEl.getAttribute('data-rt-step');
+      state.highlightStep = state.highlightStep === s ? null : s;
+      render();
     });
+    opts.row2Slot?.addEventListener('click', onClick);
+    opts.diagSlot?.addEventListener('click', onClick);
+
+    let cpResizeRaf = 0;
+    let cpLastW = 0;
+    const cpResizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+        if (!host.isConnected) {
+          cpResizeObserver.disconnect();
+          return;
+        }
+        const canvasEl = host.querySelector('.csa-cp-canvas');
+        const nextW = canvasEl ? Math.floor(canvasEl.clientWidth) : 0;
+        if (!nextW || nextW === cpLastW) return;
+        cpLastW = nextW;
+        if (!cpResizeRaf) {
+          cpResizeRaf = requestAnimationFrame(() => {
+            cpResizeRaf = 0;
+            drawSpatialCriticalPathSvg();
+          });
+        }
+      })
+      : null;
+    cpResizeObserver?.observe(host);
+
+    const onDocPointerDown = event => {
+      if (!host.isConnected) {
+        document.removeEventListener('pointerdown', onDocPointerDown);
+        document.removeEventListener('keydown', onDocKeyDown);
+        return;
+      }
+      if (!state.openPopover) return;
+      if (event.target.closest('.csa-rt-pop-wrap')) return;
+      state.openPopover = null;
+      render();
+    };
+    const onDocKeyDown = event => {
+      if (!host.isConnected) {
+        document.removeEventListener('pointerdown', onDocPointerDown);
+        document.removeEventListener('keydown', onDocKeyDown);
+        return;
+      }
+      if (event.key === 'Escape' && state.openPopover) {
+        state.openPopover = null;
+        render();
+      }
+    };
+    document.addEventListener('pointerdown', onDocPointerDown);
+    document.addEventListener('keydown', onDocKeyDown);
 
     function update(next) {
       if (!next) return;

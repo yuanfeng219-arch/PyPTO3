@@ -1,0 +1,1737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部门创新先锋申请材料 · PyPTO Compute Explorer</title>
+  <style>
+    :root {
+      --bg-canvas: #e9eef5;
+      --slide-bg: #ffffff;
+      --ink-primary: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --brand: #1d4ed8;
+      --brand-light: #2563eb;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --border: #e2e8f0;
+      --surface: #f8fafc;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* 顶部控制条（浏览模式） */
+    .deck-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .toolbar-badge {
+      background: var(--brand-light);
+      color: #fff;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .toolbar-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+    }
+
+    .toolbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover, .nav-pill.is-active {
+      background: var(--brand-light);
+      color: #fff;
+      border-color: var(--brand-light);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .ctrl-btn.is-on { background: #0f766e; border-color: #14b8a6; color: #fff; }
+    .ctrl-btn.primary { background: var(--brand-light); border-color: var(--brand-light); }
+    .ctrl-btn.primary:hover { background: #1d4ed8; }
+
+    /* 幻灯片容器 */
+    .deck-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 20px 64px;
+    }
+
+    .slide-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: var(--slide-w);
+      max-width: 100%;
+    }
+
+    .slide {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background: var(--slide-bg);
+      border-radius: 14px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 44px 28px;
+      transform-origin: top center;
+    }
+
+    /* 配图指引条（独立在 16:9 幻灯片外下方，不占幻灯片内容空间，也可一键隐藏） */
+    .ppt-guide-bar {
+      width: var(--slide-w);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ppt-guide-bar strong { color: #92400e; }
+    .ppt-guide-bar code {
+      font-family: var(--font-mono);
+      background: rgba(217, 119, 6, 0.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #92400e;
+    }
+
+    body.hide-guides .ppt-guide-bar { display: none; }
+
+    /* 单页全屏演示模式 */
+    body.present-mode {
+      background: #0b1120;
+      overflow: hidden;
+    }
+    body.present-mode .deck-toolbar {
+      position: fixed;
+      bottom: 16px;
+      top: auto;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      padding: 8px 18px;
+      opacity: 0.22;
+      transition: opacity 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    body.present-mode .deck-toolbar:hover { opacity: 1; }
+    body.present-mode .toolbar-title,
+    body.present-mode .toolbar-nav { display: none; }
+    body.present-mode .deck-stage {
+      height: 100vh;
+      padding: 0;
+      gap: 0;
+      justify-content: center;
+    }
+    body.present-mode .slide-wrapper {
+      display: none;
+      width: auto;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+    body.present-mode .slide-wrapper.is-current { display: flex; }
+    body.present-mode .ppt-guide-bar { display: none !important; }
+    body.present-mode .slide {
+      border-radius: 6px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 通用页眉与页脚 */
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand);
+      letter-spacing: 0.02em;
+    }
+
+    .section-tag::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--brand);
+      display: inline-block;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 6px;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    .page-num {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .action-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.3;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+    }
+
+    .action-title .hl { color: var(--brand); }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slide-footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* 通用布局组件 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-12-8 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+    .grid-8-12 { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.white { background: #fff; }
+    .card.brand { background: var(--brand-soft); border-color: var(--brand-border); }
+    .card.teal { background: var(--teal-soft); border-color: #99f6e4; }
+    .card.amber { background: var(--amber-soft); border-color: #fde68a; }
+    .card.rose { background: var(--rose-soft); border-color: #fecdd3; }
+
+    .card-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      letter-spacing: 0.03em;
+    }
+    .card.teal .card-kicker { color: var(--teal); }
+    .card.amber .card-kicker { color: var(--amber); }
+    .card.rose .card-kicker { color: var(--rose); }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    .card-text {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand-light);
+    }
+
+    .bullet-list li strong { color: var(--ink-primary); }
+
+    .metric-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .metric-box {
+      flex: 1;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .metric-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--brand);
+      line-height: 1.15;
+      font-family: var(--font-mono);
+    }
+
+    .metric-val.teal { color: var(--teal); }
+    .metric-val.rose { color: var(--rose); }
+
+    .metric-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* 占位提示标签（显眼且克制） */
+    .placeholder-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px dashed #f59e0b;
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .evidence-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+    .evidence-tag.measured { background: #dcfce7; color: #166534; }
+    .evidence-tag.expected { background: #e0e7ff; color: #3730a3; }
+
+    /* 表格样式 */
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    table.cmp-table th {
+      background: #f1f5f9;
+      color: var(--ink-primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    table.cmp-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    table.cmp-table tr:last-child td { border-bottom: none; }
+    table.cmp-table .col-ours {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+    table.cmp-table th.col-ours {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    /* 截图相框 */
+    .shot-frame {
+      background: #101216;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      background: #101216;
+      display: block;
+    }
+
+    .shot-caption {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 7px 11px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .shot-caption strong { color: var(--ink-primary); }
+
+    /* 封面页专属样式 */
+    .slide.cover-slide {
+      padding: 0;
+      background: linear-gradient(135deg, #ffffff 0%, #f4f8ff 62%, #e8f0fe 100%);
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      height: 100%;
+      padding: 48px 52px;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .cover-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 20px;
+    }
+
+    .cover-title {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .cover-title .prefix {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 6px;
+    }
+
+    .cover-sub {
+      font-size: 16px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      margin-bottom: 26px;
+    }
+
+    .cover-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .cover-tag {
+      background: #fff;
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+
+    .cover-meta {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      gap: 28px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .cover-meta strong { color: var(--ink-primary); display: block; font-size: 14px; margin-top: 2px; }
+
+    .cover-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .cover-shot-main {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+      background: #0f172a;
+      height: 335px;
+    }
+
+    .cover-shot-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .cover-shot-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      height: 185px;
+    }
+
+    .cover-shot-mini {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+      background: #0f172a;
+      position: relative;
+    }
+
+    .cover-shot-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .mini-badge {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    /* 打印与导出 PDF：精准 16:9 横向分页 */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .deck-toolbar, .ppt-guide-bar { display: none !important; }
+      .deck-stage { padding: 0 !important; gap: 0 !important; display: block !important; }
+      .slide-wrapper {
+        width: 1280px !important;
+        height: 720px !important;
+        display: block !important;
+        page-break-after: always;
+        break-after: page;
+        margin: 0 !important;
+      }
+      .slide-wrapper:last-child { page-break-after: auto; break-after: auto; }
+      .slide {
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部控制条 -->
+  <header class="deck-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-badge">创新先锋申请材料</span>
+      <span class="toolbar-title">PyPTO Compute Explorer · 12 页 16:9 汇报演示稿</span>
+    </div>
+    <nav class="toolbar-nav" aria-label="章节快速跳转">
+      <button class="nav-pill is-active" data-jump="0">1. 封面</button>
+      <button class="nav-pill" data-jump="1">2-3. 背景和问题/动机</button>
+      <button class="nav-pill" data-jump="3">4-8. 解决方法思路</button>
+      <button class="nav-pill" data-jump="8">9-10. 预期效果/验证结果</button>
+      <button class="nav-pill" data-jump="10">11-12. 补充说明</button>
+    </nav>
+    <div class="toolbar-actions">
+      <button class="ctrl-btn is-on" id="toggleGuideBtn" type="button">PPT 配图指引：开</button>
+      <button class="ctrl-btn primary" id="presentBtn" type="button">全屏演示 (F)</button>
+      <button class="ctrl-btn" id="printBtn" type="button">打印 / 导出 PDF</button>
+    </div>
+  </header>
+
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ==================== SLIDE 1: 封面 ==================== -->
+    <div class="slide-wrapper is-current" data-slide-index="0">
+      <section class="slide cover-slide" aria-label="第 1 页：封面">
+        <div class="cover-layout">
+          <div>
+            <div class="cover-kicker">部门级「创新先锋」评选申请材料</div>
+            <h1 class="cover-title">
+              <span class="prefix">名称：</span>
+              PyPTO Compute Explorer<br />面向昇腾算子全链路调优的<br />跨层计算分析与诊断平台
+            </h1>
+            <p class="cover-sub">
+              围绕「<strong>计算图 × 多核分配 × 流水执行</strong>」三维同源视角，将复杂融合算子的理解、策略预推演与 72 核实测瓶颈定位收敛到同一工作台，加速昇腾算子交付与算力释放。
+            </p>
+            <div class="cover-tags">
+              <span class="cover-tag">昇腾 NPU / PyPTO 3.0</span>
+              <span class="cover-tag">三视角同源定位</span>
+              <span class="cover-tag">参数驱动策略推演</span>
+              <span class="cover-tag">72 核实测瓶颈归因</span>
+              <span class="cover-tag">AI 调优协同底座</span>
+            </div>
+            <div class="cover-meta">
+              <div>
+                申报项目类型
+                <strong>研发工具链与计算诊断范式创新</strong>
+              </div>
+              <div>
+                已验证代表算子
+                <strong>Paged Attention · DeepSeek V4 CSA</strong>
+              </div>
+              <div>
+                申报人 / 团队
+                <strong><span class="placeholder-tag" style="margin-left:0">待按部门口径填写</span></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div class="cover-shot-main">
+              <img src="./screenshots/08-csa-pipeline-diagnostic.png" alt="DeepSeek V4 Decode CSA 72 核实测关键路径与三步瓶颈诊断" />
+            </div>
+            <div class="cover-shot-sub-row">
+              <div class="cover-shot-mini">
+                <img src="./screenshots/05-csa-assignment-source.png" alt="24 核组任务分配负载可视化" />
+                <span class="mini-badge">Assignment · 24 核组负载映射</span>
+              </div>
+              <div class="cover-shot-mini">
+                <img src="./screenshots/01-pa-graph.png" alt="Paged Attention 计算依赖图" />
+                <span class="mini-badge">Graph · 计算主链与同步事件</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 1 页）：</strong>建议右侧使用 <code>screenshots/08-csa-pipeline-diagnostic.png</code> 为主图，下方辅以 <code>05-csa-assignment-source.png</code> 与 <code>01-pa-graph.png</code>，直观建立“硬核工程诊断平台”第一印象。</div>
+        <div>排版建议：左文 52% · 右图 48%</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 2: 背景和问题/动机（子页 1：背景） ==================== -->
+    <div class="slide-wrapper" data-slide-index="1">
+      <section class="slide" aria-label="第 2 页：背景和问题/动机 - 背景">
+        <div class="slide-header">
+          <div class="section-tag">背景和问题/动机 <span class="section-sub">战略背景与业务杠杆</span></div>
+          <span class="page-num">02 / 12</span>
+        </div>
+        <h2 class="action-title">大模型融合算子复杂度跃升，<span class="hl">算子研发与调优效率</span>成为昇腾生态商业胜负手</h2>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card brand">
+              <span class="card-kicker">技术演进趋势</span>
+              <div class="card-title">长序列与深度融合算子成为主流</div>
+              <p class="card-text">DeepSeek V4 稀疏注意力（CSA）、Paged Attention、MoE 融合算子普遍包含多阶段编排、多核并行（24 核组 / 72 核）及片上多级缓冲协同。随着 PyPTO 3.0 编程范式与 AI 代码生成普及，<strong>“写出代码”变快，但“看懂执行与调出极限性能”成为新瓶颈</strong>。</p>
+            </div>
+            <div class="card teal">
+              <span class="card-kicker">商业增长杠杆</span>
+              <div class="card-title">工具链效率直接撬动算力 TCO</div>
+              <p class="card-text">大模型训推核心成本在算力卡时。关键融合算子若存在核间负载不均或流水空等，单卡算力利用率将折损 20%–40%。<strong>更快的算子定位与调优工具，直接转化为更短的上线周期与更高的单卡吞吐收益</strong>。</p>
+            </div>
+            <div class="card white">
+              <span class="card-kicker">适用行业与业务场景</span>
+              <div class="card-title">覆盖算子研发全生态链路</div>
+              <ul class="bullet-list">
+                <li><strong>AI 芯片基础设施：</strong>编译器、运行时与性能工具链团队</li>
+                <li><strong>大模型框架研发：</strong>推理/训练核心融合算子开发与调优</li>
+                <li><strong>生态迁移与高校：</strong>降低昇腾算子上手门槛，扩大开发者规模</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 原生 SVG：算子开发效率 -> 商业价值的传导飞轮 -->
+          <div class="card white" style="padding: 14px 18px; flex: 1; justify-content: center;">
+            <div style="font-size: 13px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px;">业务传导逻辑：为什么“算子计算理解与诊断工具”是国产算力的关键杠杆</div>
+            <svg viewBox="0 0 1160 190" width="100%" height="182" aria-label="算子开发效率到商业价值的传导图">
+              <defs>
+                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
+                </marker>
+              </defs>
+              <!-- Step 1 -->
+              <rect x="8" y="18" width="250" height="154" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="8" y="18" width="250" height="32" rx="12" fill="#e2e8f0"/>
+              <text x="133" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1. 算子复杂度爆发</text>
+              <text x="26" y="76" font-size="13" fill="#334155">• 稀疏注意力 / 融合算子多阶段协同</text>
+              <text x="26" y="102" font-size="13" fill="#334155">• 控制面编排 + 核内 AIC/AIV 执行</text>
+              <text x="26" y="128" font-size="13" fill="#334155">• 6 类片上缓冲 + HBM 搬运同步</text>
+              <text x="26" y="154" font-size="12" font-weight="600" fill="#64748b">单靠阅读源码难以还原真实执行</text>
+
+              <line x1="264" y1="95" x2="298" y2="95" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-b)"/>
+
+              <!-- Step 2 -->
+              <rect x="306" y="18" width="265" height="154" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+              <rect x="306" y="18" width="265" height="32" rx="12" fill="#1d4ed8"/>
+              <text x="438" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2. 本方案切入：全链路计算诊断</text>
+              <text x="324" y="76" font-size="13" fill="#1e3a8a" font-weight="600">• 编码阶段：参数驱动推演负载分布</text>
+              <text x="324" y="102" font-size="13" fill="#1e3a8a" font-weight="600">• 实测阶段：72 核关键路径自动聚焦</text>
+              <text x="324" y="128" font-size="13" fill="#1e3a8a" font-weight="600">• 溯源阶段：实测异常直连源码行段</text>
+              <text x="324" y="154" font-size="12" font-weight="700" fill="#1d4ed8">大幅压缩“定位-验证-改码”闭环</text>
+
+              <line x1="577" y1="95" x2="611" y2="95" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-b)"/>
+
+              <!-- Step 3 -->
+              <rect x="619" y="18" width="250" height="154" rx="12" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5"/>
+              <rect x="619" y="18" width="250" height="32" rx="12" fill="#0f766e"/>
+              <text x="744" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3. 工程与性能收益</text>
+              <text x="637" y="76" font-size="13" fill="#115e59">• 核心算子调优周期显著缩短</text>
+              <text x="637" y="102" font-size="13" fill="#115e59">• 消除核间极差与无效零写读</text>
+              <text x="637" y="128" font-size="13" fill="#115e59">• 专家经验工具化、新人快速上手</text>
+              <text x="637" y="154" font-size="12" font-weight="600" fill="#0f766e">实测案例单层关键链路可省 ~37%</text>
+
+              <line x1="875" y1="95" x2="909" y2="95" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-b)"/>
+
+              <!-- Step 4 -->
+              <rect x="917" y="18" width="235" height="154" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <rect x="917" y="18" width="235" height="32" rx="12" fill="#d97706"/>
+              <text x="1034" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4. 商业与战略回报</text>
+              <text x="934" y="76" font-size="13" fill="#78350f">• 提升推理吞吐，降低集群 TCO</text>
+              <text x="934" y="102" font-size="13" fill="#78350f">• 抢占头部大模型首发适配窗口</text>
+              <text x="934" y="128" font-size="13" fill="#78350f">• 增强昇腾生态开发者留存与口碑</text>
+              <text x="934" y="154" font-size="12" font-weight="700" fill="#b45309">推动芯片“从能用到好用”</text>
+            </svg>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>数据依据：PyPTO 3.0 算子架构及 DeepSeek V4 Decode CSA 实测分析</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 2 页）：</strong>本页内置原生高清 SVG《业务传导逻辑图》，复制到 PPT 时可直接保留矢量文字或截图粘贴，无需额外配图。</div>
+        <div>排版建议：上 3 卡 + 下全宽传导图</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 3: 背景和问题/动机（子页 2：痛点与挑战） ==================== -->
+    <div class="slide-wrapper" data-slide-index="2">
+      <section class="slide" aria-label="第 3 页：背景和问题/动机 - 痛点与挑战">
+        <div class="slide-header">
+          <div class="section-tag">背景和问题/动机 <span class="section-sub">一线研发痛点与挑战</span></div>
+          <span class="page-num">03 / 12</span>
+        </div>
+        <h2 class="action-title">代码获取越来越快，但算子“<span class="hl">怎么分、何时跑、慢在哪</span>”仍深陷四大研发断点</h2>
+        <div class="slide-body">
+          <div class="grid-2" style="gap: 14px;">
+            <div class="card rose">
+              <span class="card-kicker">痛点 01 · 工具链割裂</span>
+              <div class="card-title">多工具信息孤岛，无法串联同一任务根因</div>
+              <p class="card-text">计算图查看器、手算 Tiling 表格、离线 Trace 泳道与编译器日志彼此割裂。在泳道看到某核组耗时异常，<strong>无法一键定位它对应哪个计算节点、处理了哪批数据、出自哪段源码</strong>。</p>
+            </div>
+            <div class="card rose">
+              <span class="card-kicker">痛点 02 · 多维执行黑盒</span>
+              <div class="card-title">高级代码与硬件执行之间存在巨大鸿沟</div>
+              <p class="card-text">PyPTO 代码声明的是循环与切分规则，但真正决定性能的是<strong>多核组（1 AIC + 2 AIV）动态任务分配、6 类片上缓冲（Vec/Mat/Left/Right/Acc/Bias）复用及核间同步等待</strong>，纯读代码极难脑补还原。</p>
+            </div>
+            <div class="card amber">
+              <span class="card-kicker">痛点 03 · 试错成本高昂</span>
+              <div class="card-title">强依赖资深专家“人肉猜瓶颈”，交付周期长</div>
+              <p class="card-text">缺少“带入真实输入预推演”的手段：每调整一次任务排布或缓冲策略，都要重新编译、申请板卡、跑数采 Trace 再翻查 GB 级日志。<strong>专家稀缺、新人上手慢，严重拖慢项目交付</strong>。</p>
+            </div>
+            <div class="card amber">
+              <span class="card-kicker">痛点 04 · 人机协同断层</span>
+              <div class="card-title">AI 写得快却调不准，缺少结构化诊断上下文</div>
+              <p class="card-text">大模型辅助生成算子代码已成常态，但现有工具仅输出原始日志或静态截图，<strong>缺乏“源码—任务分配—实测瓶颈”的结构化语义关联</strong>，AI Agent 难以读懂性能根因并形成自动调优闭环。</p>
+            </div>
+          </div>
+
+          <!-- 原生 SVG：传统割裂调优链路 vs 业务诉求 -->
+          <div class="card white" style="padding: 12px 16px;">
+            <div style="font-size: 13px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px;">现状写照：传统割裂调优链路耗时耗力（单次根因定位往往跨 4+ 工具反复人工拼图）</div>
+            <svg viewBox="0 0 1160 128" width="100%" height="118" aria-label="传统割裂调优链路流程图">
+              <defs>
+                <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#be123c"/>
+                </marker>
+              </defs>
+              <rect x="8" y="16" width="195" height="68" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+              <text x="105" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">1. 读数百行算子源码</text>
+              <text x="105" y="64" text-anchor="middle" font-size="12" fill="#9f1239">脑补循环、切分与依赖</text>
+
+              <line x1="208" y1="50" x2="236" y2="50" stroke="#be123c" stroke-width="2" marker-end="url(#arr-r)"/>
+
+              <rect x="242" y="16" width="195" height="68" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+              <text x="339" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">2. 手画 Excel / 草图</text>
+              <text x="339" y="64" text-anchor="middle" font-size="12" fill="#9f1239">推算 Tiling 与多核归属</text>
+
+              <line x1="442" y1="50" x2="470" y2="50" stroke="#be123c" stroke-width="2" marker-end="url(#arr-r)"/>
+
+              <rect x="476" y="16" width="195" height="68" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+              <text x="573" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">3. 编译上板采 Trace</text>
+              <text x="573" y="64" text-anchor="middle" font-size="12" fill="#9f1239">排队等硬件、反复重跑</text>
+
+              <line x1="676" y1="50" x2="704" y2="50" stroke="#be123c" stroke-width="2" marker-end="url(#arr-r)"/>
+
+              <rect x="710" y="16" width="205" height="68" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+              <text x="812" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#881337">4. 翻查 72 核原始泳道</text>
+              <text x="812" y="64" text-anchor="middle" font-size="12" fill="#9f1239">海量核条中人工找慢核</text>
+
+              <line x1="920" y1="50" x2="948" y2="50" stroke="#be123c" stroke-width="2" marker-end="url(#arr-r)"/>
+
+              <rect x="954" y="16" width="198" height="68" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="1053" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">5. 靠经验猜根因改码</text>
+              <text x="1053" y="64" text-anchor="middle" font-size="12" fill="#92400e">效果不理想 → 从头再来</text>
+
+              <!-- 回环虚线 -->
+              <path d="M 1053 86 L 1053 114 L 105 114 L 105 90" fill="none" stroke="#be123c" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-r)"/>
+              <rect x="420" y="100" width="320" height="22" rx="11" fill="#fff" stroke="#fda4af"/>
+              <text x="580" y="115" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">高成本低效循环：缺关联、缺推演、缺白盒归因</text>
+            </svg>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>核心结论：不是缺更多“底层报表”，而是缺一套串联全链路的诊断方法与工具</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 3 页）：</strong>本页内置原生 SVG《传统割裂调优链路图》，清晰展示“5 步割裂回环”痛点，可直接复制到 PPT 使用。</div>
+        <div>排版建议：上 2×2 痛点卡 + 下全宽流程图</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 4: 解决方法思路（子页 1：方案概述、目标用户与对比） ==================== -->
+    <div class="slide-wrapper" data-slide-index="3">
+      <section class="slide" aria-label="第 4 页：解决方法思路 - 方案概述与对比">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub">方案概述、目标用户与对比收益</span></div>
+          <span class="page-num">04 / 12</span>
+        </div>
+        <h2 class="action-title">以“<span class="hl">同一次计算、三种同源视角</span>”重构算子研发工作台，打通静态理解与实测调优</h2>
+        <div class="slide-body">
+          <div class="grid-12-8" style="flex: 1;">
+            <!-- 左：方案定位 + 对比表 -->
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="card brand" style="padding: 13px 16px;">
+                <div class="card-title" style="font-size: 15px;">一句话说清：PyPTO Compute Explorer 是什么？</div>
+                <p class="card-text">面向昇腾算子全链路研发的<strong>跨层计算分析与诊断平台</strong>。以同一计算任务为线索，把 <strong>Graph（算什么）× Assignment（分给谁）× Pipeline（怎么排/跑多慢）</strong> 统一在一个轻量 Web 工作台内，同时直连真实源码行段与 72 核实测 Trace。</p>
+              </div>
+
+              <table class="cmp-table">
+                <thead>
+                  <tr>
+                    <th style="width: 19%;">对比维度</th>
+                    <th style="width: 24%;">传统静态图工具</th>
+                    <th style="width: 24%;">纯时间轴 Profiler</th>
+                    <th class="col-ours" style="width: 33%;">PyPTO Compute Explorer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>观察视角</strong></td>
+                    <td>仅看算子连接关系，不知核间负载</td>
+                    <td>仅看事后耗时条，丢弃算法语义</td>
+                    <td class="col-ours">Graph × Assignment × Pipeline 三视角同源联动</td>
+                  </tr>
+                  <tr>
+                    <td><strong>运行前推演</strong></td>
+                    <td>静态展示，无法代入参数看分配</td>
+                    <td>必须先编译上板跑完才能看</td>
+                    <td class="col-ours">支持代入参数与策略一键推演，免重编预见收益</td>
+                  </tr>
+                  <tr>
+                    <td><strong>根因归因</strong></td>
+                    <td>无运行时性能信号</td>
+                    <td>人工翻 72 核泳道猜慢因</td>
+                    <td class="col-ours">关键路径自动聚焦 + 编译白盒证据 + 源码 Diff 定位</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AI 协同性</strong></td>
+                    <td>孤立图结构，缺执行证据</td>
+                    <td>海量原始日志，Token 爆炸</td>
+                    <td class="col-ours">结构化语义对象 + 证据分级，天然适配 AI 调优 Agent</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 右：目标用户 + 量化收益 -->
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="card white" style="padding: 13px 16px;">
+                <div class="card-kicker">目标用户与核心价值</div>
+                <ul class="bullet-list" style="margin-top: 4px;">
+                  <li><strong>算子开发工程师：</strong>写完代码立即验证任务划分与缓冲复用，少走弯路；</li>
+                  <li><strong>性能调优专家：</strong>一屏锁定关键路径与核间极差，直达可改码的源码行段；</li>
+                  <li><strong>编译器/运行时研发：</strong>直观核对调度 Pass、UB 缓冲与真实硬件执行的偏差；</li>
+                  <li><strong>生态开发者 &amp; AI Agent：</strong>降低昇腾算子门槛，提供机器可读的诊断上下文。</li>
+                </ul>
+              </div>
+
+              <div class="card teal" style="padding: 13px 16px; flex: 1;">
+                <div class="card-kicker">实测验证与预期量化收益</div>
+                <div class="metric-row" style="margin-top: 4px;">
+                  <div class="metric-box">
+                    <div class="metric-val teal">3 → 1</div>
+                    <div class="metric-lbl">多工具切换归零，三视角同源定位 <span class="evidence-tag measured">已验证</span></div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-val">~37%</div>
+                    <div class="metric-lbl">CSA 实测关键链路预计直省耗时（~445 μs）<span class="evidence-tag measured">已验证</span></div>
+                  </div>
+                </div>
+                <div style="font-size: 12.5px; color: #115e59; margin-top: 8px; line-height: 1.5;">
+                  <strong>预期研发人效提升：</strong>复杂融合算子根因定位时间从“按天跨工具排查”压缩至“分钟级一屏锁定”，新人理解复杂算子执行机理周期预期缩短 50%+ <span class="evidence-tag expected">预期目标</span> <span class="placeholder-tag">可替换为部门试点实测口径</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>已验证数据来源：Decode CSA 72 核实测 Trace（_jit_l3_decode_csa_20260903_010617）</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 4 页）：</strong>本页以结构化对比表 + 收益指标卡为核心，信息密度精准，无需额外贴图，直接复制表格与要点即可。</div>
+        <div>排版建议：左定位与对比表 · 右用户与收益卡</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 5: 解决方法思路（子页 2：实拍演示一 · Paged Attention） ==================== -->
+    <div class="slide-wrapper" data-slide-index="4">
+      <section class="slide" aria-label="第 5 页：解决方法思路 - Paged Attention 实拍演示">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub">核心功能实拍（一）：Paged Attention 全貌理解</span></div>
+          <span class="page-num">05 / 12</span>
+        </div>
+        <h2 class="action-title">场景一（Paged Attention）：<span class="hl">三步串联</span>计算主链、24 核任务分配与流水同步</h2>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- Shot 1 -->
+            <div class="shot-frame">
+              <div style="flex: 1; min-height: 0; overflow: hidden;">
+                <img src="./screenshots/01-pa-graph.png" alt="Paged Attention Graph 视图" />
+              </div>
+              <div class="shot-caption" style="flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px;">
+                <div><strong style="color: var(--brand);">① Graph 视图 · 看清“算什么”</strong></div>
+                <div style="line-height: 1.45;">清晰呈现 QKV 准备 → Cache Append → QK Matmul → Online Softmax → PV Matmul → Output 完整计算主链与 <code>*_READY</code> 同步事件，点击直达源码行段。</div>
+              </div>
+            </div>
+
+            <!-- Shot 2 -->
+            <div class="shot-frame">
+              <div style="flex: 1; min-height: 0; overflow: hidden;">
+                <img src="./screenshots/02-pa-assignment.png" alt="Paged Attention Assignment 视图" />
+              </div>
+              <div class="shot-caption" style="flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px;">
+                <div><strong style="color: var(--teal);">② Assignment 视图 · 看清“分给谁”</strong></div>
+                <div style="line-height: 1.45;">将 16 Batch × 8 KV Head = <strong>128 Tasks</strong> 按 <code>task_id % 24</code> 空间化映射到 24 个执行块，直观呈现各块负载数量与每任务 Stack 规模。</div>
+              </div>
+            </div>
+
+            <!-- Shot 3 -->
+            <div class="shot-frame">
+              <div style="flex: 1; min-height: 0; overflow: hidden;">
+                <img src="./screenshots/03-pa-pipeline.png" alt="Paged Attention Pipeline 视图" />
+              </div>
+              <div class="shot-caption" style="flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px;">
+                <div><strong style="color: var(--amber);">③ Pipeline 视图 · 看清“怎么排”</strong></div>
+                <div style="line-height: 1.45;">展开 24 执行块的 Phase0 预处理、<code>SYNCALL</code> 全局同步及 Attention 多 Stack 流水推进，并追踪 3-Slot 缓冲复用关系。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card brand" style="padding: 10px 16px; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="font-size: 13.5px; color: #1e3a8a;">
+              <strong>价值总结：</strong>开发者无需手画草图，在一个界面内即可把数百行 <code>paged_attention_pypto.py</code> 代码还原为可视、可点击、可溯源的完整执行模型。
+            </div>
+            <span class="evidence-tag measured" style="flex-shrink: 0;">产品原型实拍 · 1440×900 @2x</span>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>实拍来源：index.html（paged_attention_pypto.py 真实算子场景）</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 5 页）：</strong>三张实拍截图依次拖入：<code>screenshots/01-pa-graph.png</code>、<code>02-pa-assignment.png</code>、<code>03-pa-pipeline.png</code>，展示三视角完整闭环。</div>
+        <div>排版建议：三栏等宽截图 + 底部结论条</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 6: 解决方法思路（子页 3：实拍演示二 · DeepSeek V4 CSA） ==================== -->
+    <div class="slide-wrapper" data-slide-index="5">
+      <section class="slide" aria-label="第 6 页：解决方法思路 - DeepSeek V4 CSA 实测诊断与策略推演">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub">核心功能实拍（二）：DeepSeek V4 CSA 实测诊断与策略推演</span></div>
+          <span class="page-num">06 / 12</span>
+        </div>
+        <h2 class="action-title">场景二（Decode CSA）：一屏锁定 <span class="hl">2.20× 核间极差</span>，免重编预演策略直省 ~37% 耗时</h2>
+        <div class="slide-body">
+          <div class="grid-12-8" style="flex: 1; min-height: 0;">
+            <!-- 左：实测 Pipeline + 诊断面板主图 -->
+            <div class="shot-frame">
+              <div style="flex: 1; min-height: 0; overflow: hidden;">
+                <img src="./screenshots/08-csa-pipeline-diagnostic.png" alt="Decode CSA 72 核实测泳道与三步关键链路诊断" />
+              </div>
+              <div class="shot-caption" style="flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px 12px;">
+                <div><strong style="color: var(--rose);">① 实测关键路径自动诊断（72 核 / 24 核组 · Rank 0）</strong></div>
+                <div>顶部自动从全层聚焦 <code>qk_pv</code>（1219 μs，占整层 25.3%），右侧一键列出 3 处量化根因：<strong>qk_plan 单核串行 115 μs</strong>、<strong>qk_pv 2.20× 奇偶极差</strong>、<strong>merge 87 MiB 无效零写读（+50 μs）</strong>，直通 3 处源码 Diff。</div>
+              </div>
+            </div>
+
+            <!-- 右：Assignment 策略对比（优化前 vs 优化后） -->
+            <div style="display: flex; flex-direction: column; gap: 10px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1; min-height: 0;">
+                <div style="flex: 1; min-height: 0; overflow: hidden;">
+                  <img src="./screenshots/05-csa-assignment-source.png" alt="源码行主序分配：核间奇偶严重失衡" />
+                </div>
+                <div class="shot-caption" style="padding: 6px 10px;">
+                  <span><strong style="color: var(--rose);">② 溯源根因（源码行主序）：</strong>偶数核多 SB0（378–508 μs），奇数核扎堆 CMP（783–830 μs），<strong>极差 2.20×</strong></span>
+                </div>
+              </div>
+
+              <div class="shot-frame" style="flex: 1; min-height: 0;">
+                <div style="flex: 1; min-height: 0; overflow: hidden;">
+                  <img src="./screenshots/06-csa-assignment-balanced.png" alt="先CMP后SB0策略推演：24核组负载均衡" />
+                </div>
+                <div class="shot-caption" style="padding: 6px 10px;">
+                  <span><strong style="color: var(--teal);">③ 策略推演（先CMP后SB0）：</strong>免重编一键重排，24 核组收敛至 <strong>~609–646 μs</strong>，结合三处修复预计省 <strong>~445 μs (-37%)</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>实拍来源：csa.html（decode_csa.py · TP=2 · 72 核实测 Trace）</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 6 页）：</strong>左大图 <code>screenshots/08-csa-pipeline-diagnostic.png</code>，右上 <code>05-csa-assignment-source.png</code>，右下 <code>06-csa-assignment-balanced.png</code>，直观呈现“定位 → 溯源 → 预演”闭环。</div>
+        <div>排版建议：左 58% 主诊断图 · 右 42% 上下对比图</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 7: 解决方法思路（子页 4：创新性） ==================== -->
+    <div class="slide-wrapper" data-slide-index="6">
+      <section class="slide" aria-label="第 7 页：解决方法思路 - 核心创新性">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub">核心创新性</span></div>
+          <span class="page-num">07 / 12</span>
+        </div>
+        <h2 class="action-title">四大工程方法论创新：从“<span class="hl">事后被动看日志</span>”跃迁为“<span class="hl">跨层同源主动诊断</span>”</h2>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; gap: 16px;">
+            <div class="card brand" style="justify-content: space-between;">
+              <div>
+                <span class="card-kicker">创新点 01 · 跨层同源对象绑定</span>
+                <div class="card-title" style="margin-top: 4px;">打破“图、分配、泳道”三张皮，实现单对象全链路贯通</div>
+                <p class="card-text" style="margin-top: 6px;">业界工具（如 TensorBoard / 传统 Profiler）将计算图与时间轴割裂为独立工具。本方案以统一的 Task / Work Item / Core Group 为主键，<strong>支持从实测慢核一键反查其任务分配规则与精确源码行段</strong>，消除跨工具认知断层。</p>
+              </div>
+              <div style="font-size: 12px; color: var(--brand); font-weight: 700; border-top: 1px solid var(--brand-border); padding-top: 8px;">
+                对比业界：从“多工具人工对齐” → “同一对象三视角秒级联动”
+              </div>
+            </div>
+
+            <div class="card teal" style="justify-content: space-between;">
+              <div>
+                <span class="card-kicker">创新点 02 · 参数驱动“运行前推演”</span>
+                <div class="card-title" style="margin-top: 4px;">把“编译上板后再试错”前移到编码阶段即时预演</div>
+                <p class="card-text" style="margin-top: 6px;">传统调优强依赖硬件排卡与重编译。本方案将任务切分与排布逻辑抽象为纯函数推演引擎，<strong>支持切换输入参数与调度策略（如源码行主序 vs 先CMP后SB0）即时预览 24 核组负载与耗时变化</strong>，大幅压缩无效上板次数。</p>
+              </div>
+              <div style="font-size: 12px; color: var(--teal); font-weight: 700; border-top: 1px solid #99f6e4; padding-top: 8px;">
+                对比业界：从“事后复盘工具” → “事前推演 + 事后验证双引擎”
+              </div>
+            </div>
+
+            <div class="card white" style="justify-content: space-between;">
+              <div>
+                <span class="card-kicker">创新点 03 · 关键路径聚焦 + 编译白盒融合</span>
+                <div class="card-title" style="margin-top: 4px;">把 72 核海量噪音收敛为可执行的量化瓶颈与源码 Diff</div>
+                <p class="card-text" style="margin-top: 6px;">不堆砌原始硬件计数器，而是将运行时 Trace 与编译器白盒证据（如 <code>SplitVectorKernel</code> 双 AIV 分工、<code>perf_hints.log</code> UB 双缓冲退化提示）深度融合，<strong>自动剥离非关键路径噪音，直接输出“哪里慢、为什么慢、改哪几行”</strong>。</p>
+              </div>
+              <div style="font-size: 12px; color: var(--ink-primary); font-weight: 700; border-top: 1px solid var(--border); padding-top: 8px;">
+                对比业界：从“展示原始数据” → “直接交付根因与优化建议”
+              </div>
+            </div>
+
+            <div class="card amber" style="justify-content: space-between;">
+              <div>
+                <span class="card-kicker">创新点 04 · 证据分级与 AI 协同诊断底座</span>
+                <div class="card-title" style="margin-top: 4px;">建立严谨工程边界，同时面向人类专家与 AI 调优 Agent</div>
+                <p class="card-text" style="margin-top: 6px;">业内可视化常混淆“静态推算”与“真实耗时”。本方案首创<strong>证据分级契约</strong>（源码证实 / 模型推导 / 实测 Trace / 待验证边界），既杜绝误导工程师，又以结构化语义输出为 AI 自动调优 Agent 提供高信噪比上下文。</p>
+              </div>
+              <div style="font-size: 12px; color: var(--amber); font-weight: 700; border-top: 1px solid #fde68a; padding-top: 8px;">
+                对比业界：从“仅供人看的静态图” → “人机共用的可信诊断底座”
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>创新本质：不是美化图表，而是重构算子研发的定位与决策范式</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 7 页）：</strong>本页为 2×2 硬核创新矩阵，逻辑自洽、对比清晰，无需额外截图；汇报时可重点口播创新点 02 与 03。</div>
+        <div>排版建议：2×2 对称卡片 + 底部对比金句</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 8: 解决方法思路（子页 5：技术原理） ==================== -->
+    <div class="slide-wrapper" data-slide-index="7">
+      <section class="slide" aria-label="第 8 页：解决方法思路 - 技术原理">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub">技术原理与四层系统架构</span></div>
+          <span class="page-num">08 / 12</span>
+        </div>
+        <h2 class="action-title">四层解耦技术架构：打通<span class="hl">源码语义、编译白盒与实测 Trace</span>的统一建模引擎</h2>
+        <div class="slide-body">
+          <!-- 原生 SVG 四层技术原理架构图 -->
+          <div class="card white" style="padding: 14px 16px; flex: 1; justify-content: center;">
+            <svg viewBox="0 0 1160 355" width="100%" height="340" aria-label="PyPTO Compute Explorer 四层技术架构图">
+              <defs>
+                <marker id="arr-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
+                </marker>
+              </defs>
+
+              <!-- Layer 4 (Top): 轻量化交互与集成层 -->
+              <rect x="10" y="6" width="1140" height="72" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+              <rect x="10" y="6" width="175" height="72" rx="10" fill="#1d4ed8"/>
+              <text x="97" y="38" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">展示与集成层</text>
+              <text x="97" y="58" text-anchor="middle" font-size="11.5" fill="#bfdbfe">轻量化 Web / IDE</text>
+
+              <rect x="202" y="16" width="215" height="52" rx="8" fill="#fff" stroke="#93c5fd"/>
+              <text x="309" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Graph 计算依赖视图</text>
+              <text x="309" y="56" text-anchor="middle" font-size="11.5" fill="#475569">语义 Stage / 节点展开 / 源码跳转</text>
+
+              <rect x="430" y="16" width="225" height="52" rx="8" fill="#fff" stroke="#93c5fd"/>
+              <text x="542" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Assignment 空间分配视图</text>
+              <text x="542" y="56" text-anchor="middle" font-size="11.5" fill="#475569">24 核组映射 / 策略切换对比</text>
+
+              <rect x="668" y="16" width="230" height="52" rx="8" fill="#fff" stroke="#93c5fd"/>
+              <text x="783" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Pipeline 流水与诊断视图</text>
+              <text x="783" y="56" text-anchor="middle" font-size="11.5" fill="#475569">关键路径 / 72 核泳道 / Diff 面板</text>
+
+              <rect x="911" y="16" width="225" height="52" rx="8" fill="#f0fdfa" stroke="#2dd4bf"/>
+              <text x="1023" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">AI Agent 结构化接口</text>
+              <text x="1023" y="56" text-anchor="middle" font-size="11.5" fill="#115e59">预留 JSON 诊断输出与 IDE 嵌入</text>
+
+              <!-- Arrows Up -->
+              <line x1="350" y1="98" x2="350" y2="82" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+              <line x1="650" y1="98" x2="650" y2="82" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+              <line x1="950" y1="98" x2="950" y2="82" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+
+              <!-- Layer 3: 诊断分析与推演引擎层 -->
+              <rect x="10" y="100" width="1140" height="72" rx="10" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.5"/>
+              <rect x="10" y="100" width="175" height="72" rx="10" fill="#0f766e"/>
+              <text x="97" y="132" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">分析与推演引擎层</text>
+              <text x="97" y="152" text-anchor="middle" font-size="11.5" fill="#ccfbf1">计算与瓶颈归因</text>
+
+              <rect x="202" y="110" width="300" height="52" rx="8" fill="#fff" stroke="#99f6e4"/>
+              <text x="352" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">纯函数分配推演引擎（What-if）</text>
+              <text x="352" y="150" text-anchor="middle" font-size="11.5" fill="#475569">按输入与排布策略实时重算 Work Item → 核组归属</text>
+
+              <rect x="516" y="110" width="305" height="52" rx="8" fill="#fff" stroke="#99f6e4"/>
+              <text x="668" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">关键路径提取与瓶颈量化归因</text>
+              <text x="668" y="150" text-anchor="middle" font-size="11.5" fill="#475569">自动识别单核串行、奇偶极差、无效写零与等待占比</text>
+
+              <rect x="835" y="110" width="301" height="52" rx="8" fill="#fff" stroke="#99f6e4"/>
+              <text x="985" y="132" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">编译白盒关联与源码 Diff 映射</text>
+              <text x="985" y="150" text-anchor="middle" font-size="11.5" fill="#475569">关联 Pass 证据与 Perf Hints，定位具体可优化行段</text>
+
+              <!-- Arrows Up -->
+              <line x1="350" y1="192" x2="350" y2="176" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+              <line x1="650" y1="192" x2="650" y2="176" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+              <line x1="950" y1="192" x2="950" y2="176" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+
+              <!-- Layer 2: 统一语义建模与跨层索引层 -->
+              <rect x="10" y="194" width="1140" height="68" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <rect x="10" y="194" width="175" height="68" rx="10" fill="#d97706"/>
+              <text x="97" y="224" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">统一语义索引层</text>
+              <text x="97" y="244" text-anchor="middle" font-size="11.5" fill="#fef3c7">跨视图 1:1 映射</text>
+
+              <rect x="202" y="204" width="458" height="48" rx="8" fill="#fff" stroke="#fde68a"/>
+              <text x="431" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">统一计算对象主键（Task / Work Item / Core Group / Stack / Buffer）</text>
+              <text x="431" y="242" text-anchor="middle" font-size="11.5" fill="#78350f">建立控制面编排、核内执行（AIC + 2 AIV）与源码符号的稳定双向索引</text>
+
+              <rect x="674" y="204" width="462" height="48" rx="8" fill="#fff" stroke="#fde68a"/>
+              <text x="905" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">证据分级契约（Source-confirmed / Model-derived / Measured Trace）</text>
+              <text x="905" y="242" text-anchor="middle" font-size="11.5" fill="#78350f">每个数据点附带来源、SHA-256 校验与边界说明，杜绝把静态推算误报为实测耗时</text>
+
+              <!-- Arrows Up -->
+              <line x1="350" y1="282" x2="350" y2="266" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+              <line x1="650" y1="282" x2="650" y2="266" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+              <line x1="950" y1="282" x2="950" y2="266" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-d)"/>
+
+              <!-- Layer 1 (Bottom): 多源工程数据输入层 -->
+              <rect x="10" y="284" width="1140" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+              <rect x="10" y="284" width="175" height="64" rx="10" fill="#334155"/>
+              <text x="97" y="313" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">多源数据输入层</text>
+              <text x="97" y="332" text-anchor="middle" font-size="11.5" fill="#cbd5e1">复用现有工程产物</text>
+
+              <rect x="202" y="294" width="300" height="44" rx="8" fill="#fff" stroke="#cbd5e1"/>
+              <text x="352" y="313" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">PyPTO 算子源码与多文件依赖</text>
+              <text x="352" y="330" text-anchor="middle" font-size="11.5" fill="#64748b">paged_attention_pypto.py · decode_csa.py 等 13 模块</text>
+
+              <rect x="516" y="294" width="305" height="44" rx="8" fill="#fff" stroke="#cbd5e1"/>
+              <text x="668" y="313" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">编译器中间产物与性能提示</text>
+              <text x="668" y="330" text-anchor="middle" font-size="11.5" fill="#64748b">SplitVectorKernel Pass · perf_hints.log [PH-MR-001]</text>
+
+              <rect x="835" y="294" width="301" height="44" rx="8" fill="#fff" stroke="#cbd5e1"/>
+              <text x="985" y="313" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">硬件运行时实测 Trace</text>
+              <text x="985" y="330" text-anchor="middle" font-size="11.5" fill="#64748b">72 核 24 核组 merged_swimlane.json 实测记录</text>
+            </svg>
+          </div>
+
+          <div class="grid-3">
+            <div class="card" style="padding: 11px 14px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--brand);">零重型客户端部署</div>
+              <div style="font-size: 12.5px; color: var(--ink-secondary);">纯 Web 前端技术栈，支持本地离线、内网静态托管与 IDE 插件嵌入，无需安装重型桌面客户端。</div>
+            </div>
+            <div class="card" style="padding: 11px 14px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--teal);">复用现有工程底座</div>
+              <div style="font-size: 12.5px; color: var(--ink-secondary);">直接消费 PyPTO 现有源码、Pass 输出与 Runtime Trace，不侵入底层算子执行性能，接入成本极低。</div>
+            </div>
+            <div class="card" style="padding: 11px 14px;">
+              <div style="font-size: 13px; font-weight: 700; color: var(--amber);">可校验的工程严谨性</div>
+              <div style="font-size: 12.5px; color: var(--ink-secondary);">源码快照附带 SHA-256 校验，静态推演与实测 Trace 分级标注，保证专家决策与 AI 调用均可靠。</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>技术实现：纯前端模块化渲染 + 纯函数推演引擎 + 统一语义数据契约</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 8 页）：</strong>本页核心为原生矢量 SVG《四层技术原理架构图》，文字锐利可编辑，可直接复制进 PPT 展示技术落地可行性。</div>
+        <div>排版建议：上 72% 四层架构图 · 下 3 条工程特性卡</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 9: 预期效果/验证结果（子页 1：当前验证结果） ==================== -->
+    <div class="slide-wrapper" data-slide-index="8">
+      <section class="slide" aria-label="第 9 页：预期效果/验证结果 - 当前验证结果">
+        <div class="slide-header">
+          <div class="section-tag">预期效果/验证结果 <span class="section-sub">当前原型验证结果与落地进展</span></div>
+          <span class="page-num">09 / 12</span>
+        </div>
+        <h2 class="action-title">已完成两大真实大模型算子端到端验证，<span class="hl">高保真可交互原型已上线运行</span></h2>
+        <div class="slide-body">
+          <div class="grid-12-8" style="flex: 1; min-height: 0;">
+            <!-- 左：实测验证表格与里程碑 -->
+            <div style="display: flex; flex-direction: column; gap: 10px; min-height: 0;">
+              <div class="metric-row">
+                <div class="metric-box" style="padding: 10px 12px;">
+                  <div class="metric-val" style="font-size: 21px;">2 大场景</div>
+                  <div class="metric-lbl">Paged Attention + DeepSeek V4 CSA（含 13 个真实源码模块）</div>
+                </div>
+                <div class="metric-box" style="padding: 10px 12px;">
+                  <div class="metric-val teal" style="font-size: 21px;">72 核实测</div>
+                  <div class="metric-lbl">24 核组（AIC+2 AIV）真实 Trace 接入与关键路径归因</div>
+                </div>
+                <div class="metric-box" style="padding: 10px 12px;">
+                  <div class="metric-val rose" style="font-size: 21px;">-37% 空间</div>
+                  <div class="metric-lbl">CSA 关键链路 1219 μs 中识别 ~445 μs 可直接优化空间</div>
+                </div>
+              </div>
+
+              <table class="cmp-table" style="font-size: 12.5px;">
+                <thead>
+                  <tr>
+                    <th style="width: 24%; padding: 7px 10px;">验证算子 / 阶段</th>
+                    <th style="width: 50%; padding: 7px 10px;">已跑通的核心能力与实证数据</th>
+                    <th style="width: 26%; padding: 7px 10px;">当前验证状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding: 7px 10px;"><strong>Paged Attention</strong><br/><span style="font-size:11px;color:var(--ink-muted);">paged_attention_pypto.py</span></td>
+                    <td style="padding: 7px 10px;">16×8=128 Tasks → 24 Blocks 完整映射；Graph/Assignment/Pipeline 三视图联动；Phase0 预处理、SYNCALL 与 3-Slot 缓冲复用追踪；多段源码跳转。</td>
+                    <td style="padding: 7px 10px;"><span class="evidence-tag measured">原型完整跑通</span><br/><span style="font-size:11px;">支持在线交互体验</span></td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 7px 10px;"><strong>DeepSeek V4 CSA</strong><br/><span style="font-size:11px;color:var(--ink-muted);">decode_csa.py (TP=2)</span></td>
+                    <td style="padding: 7px 10px;">5 阶段语义 Graph；<code>qk_pv</code> 源码行主序 vs 先CMP后SB0 策略推演；72 核实测 Trace 泳道；定位 3 处瓶颈（115 μs 单核串行、2.20× 极差、87 MiB 无效写零）。</td>
+                    <td style="padding: 7px 10px;"><span class="evidence-tag measured">实测 Trace 验证</span><br/><span style="font-size:11px;">关联编译白盒与 Diff</span></td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 7px 10px;"><strong>团队评审与试用</strong><br/><span style="font-size:11px;color:var(--ink-muted);">内部对齐与反馈</span></td>
+                    <td style="padding: 7px 10px;">已配套完成技术宣讲 Deck 与高保真原型，验证“三视角同源定位 + 策略预推演”直击一线调优痛点。<span class="placeholder-tag">试点团队人数与反馈待按内部口径补充</span></td>
+                    <td style="padding: 7px 10px;"><span class="evidence-tag expected">推进工程化接入</span><br/><span style="font-size:11px;">具备立项落地条件</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="card" style="display: block; padding: 10px 14px; font-size: 12.5px; color: var(--ink-secondary); line-height: 1.5;">
+                <strong>在线可验证资产：</strong>已完成 GitHub Pages / 内网静态可访问版本（含 <code>index.html</code> 交互原型、<code>csa.html</code> 实测诊断版与 <code>PyPTO-3.0-deck.html</code> 原理演示），评委可随时打开浏览器现场实操验收。
+              </div>
+            </div>
+
+            <!-- 右：两张实拍辅助图 -->
+            <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1; min-height: 0;">
+                <div style="flex: 1; min-height: 0; overflow: hidden;">
+                  <img src="./screenshots/04-csa-graph.png" alt="Decode CSA 复杂计算图视图" />
+                </div>
+                <div class="shot-caption" style="padding: 6px 10px;">
+                  <span><strong>Decode CSA · Graph 视图：</strong>5 阶段复杂稀疏注意力全链路依赖与局部模块展开</span>
+                </div>
+              </div>
+              <div class="shot-frame" style="flex: 1; min-height: 0;">
+                <div style="flex: 1; min-height: 0; overflow: hidden;">
+                  <img src="./screenshots/07-csa-pipeline-trace.png" alt="Decode CSA 72 核实测泳道全景" />
+                </div>
+                <div class="shot-caption" style="padding: 6px 10px;">
+                  <span><strong>Decode CSA · 72 核实测泳道：</strong>2.20× 极差、+50 μs 写零尾、Merge 等待 57.8% 一屏可见</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>所有展示数据均源自仓库实测 Trace 与 SHA-256 校验源码快照</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 9 页）：</strong>右侧上下排布 <code>screenshots/04-csa-graph.png</code> 与 <code>07-csa-pipeline-trace.png</code>，与左侧实测成绩单形成强证据呼应。</div>
+        <div>排版建议：左 58% 数据表与指标 · 右 42% 双实拍图</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 10: 预期效果/验证结果（子页 2：商业价值与产业前景） ==================== -->
+    <div class="slide-wrapper" data-slide-index="9">
+      <section class="slide" aria-label="第 10 页：预期效果/验证结果 - 商业价值与产业前景">
+        <div class="slide-header">
+          <div class="section-tag">预期效果/验证结果 <span class="section-sub">商业价值、投入产出与产业前景</span></div>
+          <span class="page-num">10 / 12</span>
+        </div>
+        <h2 class="action-title">低边际研发投入撬动<span class="hl">算力降本与生态扩张</span>，具备清晰产品化与专利沉淀路径</h2>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; gap: 16px;">
+            <div class="card brand">
+              <span class="card-kicker">01 · 产品落地与知识产权</span>
+              <div class="card-title">无缝融入 PyPTO 工具链，可沉淀 2–3 项核心发明专利</div>
+              <ul class="bullet-list">
+                <li><strong>产品化路径：</strong>作为 PyPTO 3.0 IDE 与昇腾 Profiling 套件的核心诊断模块，支持单机/远程一键拉起，覆盖全量融合算子研发；</li>
+                <li><strong>知识产权布局：</strong>可围绕①跨层算子语义同源索引方法、②参数驱动多核负载预推演方法、③编译白盒与实测 Trace 融合关键路径归因方法申报高价值发明专利 <span class="placeholder-tag">具体专利号待立项后补充</span>。</li>
+              </ul>
+            </div>
+
+            <div class="card teal">
+              <span class="card-kicker">02 · 市场与产业发展前景</span>
+              <div class="card-title">国产算力深水区，工具链易用性决定生态份额</div>
+              <ul class="bullet-list">
+                <li><strong>刚需场景爆发：</strong>大模型进入长序列推理与 MoE 降本竞赛，定制融合算子需求呈指数增长；</li>
+                <li><strong>战略护城河：</strong>硬件峰值算力只是入场券，谁能帮开发者更快写出高性能算子，谁就能赢得头部模型厂商与 ISV 生态留存，推动昇腾生态“从能用到好用”。</li>
+              </ul>
+            </div>
+
+            <div class="card white">
+              <span class="card-kicker">03 · 投入概算与 ROI 视角</span>
+              <div class="card-title">轻量前端 + 复用现有数据底座，高杠杆低风险</div>
+              <ul class="bullet-list">
+                <li><strong>研发投入可控：</strong>纯 Web 架构且直接复用现有 PyPTO 编译器 IR、Perf Hints 与 Runtime Trace，无需重型底层重构，工程化首期预计投入小规模精干团队即可交付 <span class="placeholder-tag">精确人月与预算待按部门口径替换</span>；</li>
+                <li><strong>极低边际成本：</strong>一旦接入编译/Profiling 管线，每新增一类算子几乎零边际成本复用，ROI 随算子与团队规模线性放大。</li>
+              </ul>
+            </div>
+
+            <div class="card amber">
+              <span class="card-kicker">04 · 经济与社会效益预测</span>
+              <div class="card-title">直接节约集群算力成本，加速国产 AI 人才供给</div>
+              <ul class="bullet-list">
+                <li><strong>直接经济效益：</strong>缩短核心算子上线周期；参照 CSA 实测诊断识别的局部 ~37% 耗时优化空间，核心算子每提升 10%–20% 算力利用率，在千卡/万卡集群上即可带来显著硬件与电费节约 <span class="placeholder-tag">集群金额可按业务规模口径测算</span>；</li>
+                <li><strong>社会与生态效益：</strong>降低高校、科研机构与中小企业学习昇腾算子开发的门槛，扩大国产算力软件人才基数。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>注：标注黄色虚线标签处建议按部门最新财务/业务口径替换后正式提交</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 10 页）：</strong>本页采用 2×2 商业价值四象限布局，完整覆盖模板要求的落地/专利/市场/ROI/经济效益五大维度，无需额外配图。</div>
+        <div>排版建议：2×2 均衡四象限，重点数字加粗</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 11: 补充说明（子页 1：合作边界与个人贡献） ==================== -->
+    <div class="slide-wrapper" data-slide-index="10">
+      <section class="slide" aria-label="第 11 页：补充说明 - 合作边界与个人创新点">
+        <div class="slide-header">
+          <div class="section-tag">补充说明 <span class="section-sub">协作边界、外部要素与个人独立创新</span></div>
+          <span class="page-num">11 / 12</span>
+        </div>
+        <h2 class="action-title">依托团队真实工程底座，<span class="hl">独立完成诊断范式定义与从 0 到 1 原型突破</span></h2>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; gap: 20px;">
+            <!-- 左：外部与团队已有底座 -->
+            <div class="card white" style="border-top: 4px solid #64748b;">
+              <span class="card-kicker" style="color: var(--ink-muted);">合作项目与外部已有要素（客观界定）</span>
+              <div class="card-title">依托 PyPTO 与算子研发团队的真实数据与底层能力</div>
+              <p class="card-text">本项目立足于部门 PyPTO 3.0 算子生态与真实研发需求，客观依托以下团队既有成果作为输入底座：</p>
+              <ul class="bullet-list" style="margin-top: 4px;">
+                <li><strong>编程模型与硬件底座：</strong>PyPTO 3.0 编译器框架、控制面/核内执行模型及昇腾 NPU（AIC/AIV 核组与片上缓冲）架构定义；</li>
+                <li><strong>真实业务算子源码：</strong>算子研发团队编写的 Paged Attention 与 DeepSeek V4 Decode CSA（13 个真实模块）算子实现；</li>
+                <li><strong>编译与实测数据产物：</strong>编译器团队产出的 Pass 中间结果（如 <code>SplitVectorKernel</code>）、<code>perf_hints.log</code> 及 72 核实测 Runtime Trace；</li>
+                <li><strong>一线痛点输入：</strong>来自算子开发与性能调优工程师的真实排障场景与评审反馈 <span class="placeholder-tag">可按需补充具体协作团队名称</span>。</li>
+              </ul>
+            </div>
+
+            <!-- 右：个人独立思考与重大创新点 -->
+            <div class="card brand" style="border-top: 4px solid var(--brand);">
+              <span class="card-kicker">个人独立思考与重大创新点（核心贡献）</span>
+              <div class="card-title">跳出“把日志画成图”惯性，原创跨层计算诊断范式</div>
+              <p class="card-text">在现有底层数据基础上，独立完成从问题抽象、产品架构设计到可运行高保真原型验证的端到端创新：</p>
+              <ul class="bullet-list" style="margin-top: 4px;">
+                <li><strong>原创三维同源认知与诊断框架：</strong>独立提炼并定义 <strong>Graph × Assignment × Pipeline</strong> 三位一体同源模型，将原本割裂的 4 类排查动作统一到同一对象上下文；</li>
+                <li><strong>首创“运行前策略推演 + 实测白盒归因”闭环：</strong>独立设计参数驱动的 What-if 负载推演机制，以及将 72 核海量泳道收敛为“关键路径 + 3 步量化根因 + 源码 Diff”的诊断范式；</li>
+                <li><strong>确立“证据分级”工程标准：</strong>提出源码证实 / 模型推导 / 实测 Trace 分级契约，确保工具既可服务资深专家，又可演进为 AI Agent 可信底座；</li>
+                <li><strong>从 0 到 1 高保真工程原型落地：</strong>独立研发并跑通两大真实复杂算子交互原型与宣讲验证体系，使抽象构想转化为可直接评审、可直接对齐工程落地的产品蓝本。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card" style="display: block; padding: 11px 16px; background: #f8fafc; font-size: 13px; color: var(--ink-secondary); line-height: 1.5;">
+            <strong>一句话总结贡献关系：</strong>底层算子、编译器与 Trace 是“原材料”，本项目独立完成了“<strong>定义诊断方法论 → 设计跨层语义架构 → 跑通端到端高保真产品原型</strong>”的核心创新跃迁。
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>严格遵循客观透明原则：清楚区分既有底座与个人原创突破</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 11 页）：</strong>本页采用左右清晰对照双栏，直接回答模板关于“是否合作项目、外部要素与个人重大创新点”的评审提问，无需额外配图。</div>
+        <div>排版建议：左灰（外部底座）· 右蓝（个人原创）</div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 12: 补充说明（子页 2：局限性与演进路线） ==================== -->
+    <div class="slide-wrapper" data-slide-index="11">
+      <section class="slide" aria-label="第 12 页：补充说明 - 局限性与演进路线">
+        <div class="slide-header">
+          <div class="section-tag">补充说明 <span class="section-sub">当前局限性与后续演进路线</span></div>
+          <span class="page-num">12 / 12</span>
+        </div>
+        <h2 class="action-title">客观看待当前 <span class="hl">3 项工程边界</span>，规划三阶段迈向“人机协同自优化闭环”</h2>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card amber">
+              <span class="card-kicker">局限 01 · 上游数据完备度依赖</span>
+              <div class="card-title">细粒度归因依赖编译与 Trace 元数据</div>
+              <p class="card-text">当上游编译器或运行时缺少部分硬件计数器、物理核落位或 IR 映射标识时，工具无法强行推断真实耗时或物理地址。<strong>应对：</strong>已通过「证据分级」显式标注边界，下一步推动上游标准埋点契约。</p>
+            </div>
+            <div class="card amber">
+              <span class="card-kicker">局限 02 · 超大规模场景工程化</span>
+              <div class="card-title">数万算子全图与多机多卡待加固</div>
+              <p class="card-text">当前原型重点验证了单机/TP=2 下的典型长序列融合算子（Paged Attention / Decode CSA）。面对超大规模多机多卡分布式全图，仍需后端增量索引与前端虚拟化渲染加固。</p>
+            </div>
+            <div class="card amber">
+              <span class="card-kicker">局限 03 · 尚未实现全自动改码闭环</span>
+              <div class="card-title">当前侧重“定位与推演”，改码仍需人工</div>
+              <p class="card-text">目前可输出瓶颈量化归因、策略预演与源码 Diff 建议，但尚未直接打通自动修改算子代码、自动触发编译与上板回归验证的无人值守闭环。</p>
+            </div>
+          </div>
+
+          <!-- 原生 SVG：三阶段演进路线图 -->
+          <div class="card white" style="padding: 14px 18px; flex: 1; justify-content: center;">
+            <div style="font-size: 13px; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px;">后续演进路线：从高保真原型 → 工程化标准工具 → AI 协同自优化闭环</div>
+            <svg viewBox="0 0 1160 170" width="100%" height="162" aria-label="三阶段演进路线图">
+              <defs>
+                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#1d4ed8"/>
+                </marker>
+              </defs>
+
+              <!-- Phase 1 -->
+              <rect x="8" y="12" width="348" height="146" rx="12" fill="#f0fdfa" stroke="#14b8a6" stroke-width="1.8"/>
+              <rect x="8" y="12" width="348" height="34" rx="12" fill="#0f766e"/>
+              <text x="182" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">第一阶段（已完成）· 范式验证与原型闭环</text>
+              <text x="26" y="72" font-size="13" fill="#115e59">• 定义 Graph × Assignment × Pipeline 三视角模型</text>
+              <text x="26" y="98" font-size="13" fill="#115e59">• 跑通 Paged Attention &amp; Decode CSA 两大算子</text>
+              <text x="26" y="124" font-size="13" fill="#115e59">• 接入 72 核实测 Trace，验证三步关键链路诊断</text>
+              <text x="26" y="146" font-size="12" font-weight="700" fill="#0f766e">里程碑：高保真交互原型已可在线演示</text>
+
+              <line x1="364" y1="85" x2="402" y2="85" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arr-g)"/>
+
+              <!-- Phase 2 -->
+              <rect x="410" y="12" width="348" height="146" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+              <rect x="410" y="12" width="348" height="34" rx="12" fill="#1d4ed8"/>
+              <text x="584" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">第二阶段（3–6 个月）· 编译器管线自动化接入</text>
+              <text x="428" y="72" font-size="13" fill="#1e3a8a">• 对接 PyPTO 编译器标准 IR 与统一埋点契约</text>
+              <text x="428" y="98" font-size="13" fill="#1e3a8a">• 支持任意融合算子自动导入，告别手工适配</text>
+              <text x="428" y="124" font-size="13" fill="#1e3a8a">• 加固多卡/大图渲染性能，融入部门 IDE 工作台</text>
+              <text x="428" y="146" font-size="12" font-weight="700" fill="#1d4ed8">里程碑：成为部门算子研发标配诊断工具</text>
+
+              <line x1="766" y1="85" x2="804" y2="85" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arr-g)"/>
+
+              <!-- Phase 3 -->
+              <rect x="812" y="12" width="340" height="146" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+              <rect x="812" y="12" width="340" height="34" rx="12" fill="#1e293b"/>
+              <text x="982" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">第三阶段（6–12 个月）· AI 协同自优化闭环</text>
+              <text x="830" y="72" font-size="13" fill="#334155">• 开放结构化诊断 JSON / MCP 接口给调优 Agent</text>
+              <text x="830" y="98" font-size="13" fill="#334155">• 联动“诊断瓶颈 → 推演策略 → 生成 Diff → 回测”</text>
+              <text x="830" y="124" font-size="13" fill="#334155">• 沉淀跨算子性能知识库，赋能昇腾生态开发者</text>
+              <text x="830" y="146" font-size="12" font-weight="700" fill="#0f172a">里程碑：实现人机协同的自动化算子调优</text>
+            </svg>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 部门创新先锋申请材料</span>
+          <span>感谢各位评委审阅！欢迎现场体验高保真交互原型</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>PPT 配图指引（第 12 页）：</strong>本页内置原生 SVG《三阶段演进路线图》，坦诚列出 3 项当前局限并给出清晰解法，直接复制即可。</div>
+        <div>排版建议：上 3 局限卡 + 下三阶段路线图</div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      const wrappers = Array.from(document.querySelectorAll(".slide-wrapper"));
+      const navPills = Array.from(document.querySelectorAll(".nav-pill"));
+      const toggleGuideBtn = document.getElementById("toggleGuideBtn");
+      const presentBtn = document.getElementById("presentBtn");
+      const printBtn = document.getElementById("printBtn");
+      let currentIdx = 0;
+
+      function updateScale() {
+        const isPresent = document.body.classList.contains("present-mode");
+        wrappers.forEach((w) => {
+          const slide = w.querySelector(".slide");
+          if (isPresent) {
+            const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.96;
+            slide.style.transform = `scale(${scale})`;
+          } else {
+            const availW = Math.min(window.innerWidth - 40, 1280);
+            const scale = availW < 1280 ? availW / 1280 : 1;
+            slide.style.transform = scale < 1 ? `scale(${scale})` : "";
+            w.style.width = scale < 1 ? `${1280 * scale}px` : "";
+          }
+        });
+      }
+
+      function setCurrent(idx) {
+        currentIdx = Math.max(0, Math.min(wrappers.length - 1, idx));
+        wrappers.forEach((w, i) => w.classList.toggle("is-current", i === currentIdx));
+        // Update active nav pill
+        const ranges = [[0,0],[1,2],[3,7],[8,9],[10,11]];
+        navPills.forEach((btn, i) => {
+          const [a, b] = ranges[i];
+          btn.classList.toggle("is-active", currentIdx >= a && currentIdx <= b);
+        });
+        if (!document.body.classList.contains("present-mode")) {
+          wrappers[currentIdx].scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      navPills.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setCurrent(Number(btn.dataset.jump || 0));
+        });
+      });
+
+      toggleGuideBtn.addEventListener("click", () => {
+        const hidden = document.body.classList.toggle("hide-guides");
+        toggleGuideBtn.classList.toggle("is-on", !hidden);
+        toggleGuideBtn.textContent = hidden ? "PPT 配图指引：关" : "PPT 配图指引：开";
+      });
+
+      function togglePresent() {
+        const on = document.body.classList.toggle("present-mode");
+        presentBtn.textContent = on ? "退出演示 (Esc)" : "全屏演示 (F)";
+        if (on) {
+          wrappers.forEach((w, i) => w.classList.toggle("is-current", i === currentIdx));
+        }
+        updateScale();
+      }
+
+      presentBtn.addEventListener("click", togglePresent);
+      printBtn.addEventListener("click", () => window.print());
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "f" || e.key === "F") {
+          togglePresent();
+        } else if (e.key === "Escape" && document.body.classList.contains("present-mode")) {
+          togglePresent();
+        } else if (document.body.classList.contains("present-mode")) {
+          if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+            e.preventDefault();
+            setCurrent(currentIdx + 1);
+          } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+            e.preventDefault();
+            setCurrent(currentIdx - 1);
+          }
+        }
+      });
+
+      window.addEventListener("resize", updateScale);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

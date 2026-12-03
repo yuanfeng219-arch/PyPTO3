@@ -474,6 +474,7 @@
                 if(branch!=='all'&&kernelByName.get(kernel).branch!==branch)branch='all';
               }
               if(blk!=null)block=blk;
+              document.dispatchEvent(new CustomEvent('csa-kernel-change'));
             },
             onViewChange:patch=>{
               if(patch.tokens!=null)tokens=patch.tokens;
@@ -756,9 +757,11 @@
       } else if(event.target.matches('[data-kvsp-filter]')){
         filter=event.target.value;sliceId=null;coreId=null;
         if(kernelByName.has(filter))setKernel(filter);
+        document.dispatchEvent(new CustomEvent('csa-kernel-change'));
       } else if (event.target.matches('[data-kvsp-kernel-picker]')) {
         setKernel(event.target.value);
         if(mode==='pipeline'&&scope==='inter')filter=kernel;
+        document.dispatchEvent(new CustomEvent('csa-kernel-change'));
       } else if(event.target.matches('[data-kvsp-block-picker]')){
         block=Number(event.target.value);
         if(model.cases&&selected?.split!=null)selected={...selected,id:null,split:tile(block,kernel).split??0};
@@ -770,7 +773,25 @@
       const operation=selected?.id||(selected?.op?(selected.step!=null?selected.op+':'+selected.step:selected.op):null);
       return {kernel,operation,rank,block,scale,explicit:kernelExplicitlyChosen,key:JSON.stringify([kernel,operation,rank,block,scale])};
     }
-    return {getSelection:graphSelection,setGraphSelection(context){
+    return {getSelection:graphSelection,getKernelState(){
+      const pState=mode==='pipeline'&&customPipelineCtrl?customPipelineCtrl.getState?.():null;
+      return {kernel,filter:pState?pState.filter:(mode==='pipeline'?filter:kernel),branch,mode};
+    },selectKernel(name){
+      stop();
+      if(!name||name==='all'){
+        filter='all';branch='all';sliceId=null;coreId=null;kernelExplicitlyChosen=false;
+        if(mode==='pipeline')pendingPipelineState={rank,kernel,branch:'all',filter:'all',level:'lane'};
+        render();
+        document.dispatchEvent(new CustomEvent('csa-kernel-change'));
+        return;
+      }
+      if(!kernelByName.has(name))return;
+      setKernel(name);
+      filter=name;
+      if(mode==='pipeline')pendingPipelineState={rank,kernel:name,branch:'all',filter:name,level:'lane'};
+      render();
+      document.dispatchEvent(new CustomEvent('csa-kernel-change'));
+    },setGraphSelection(context){
       if(!kernelByName.has(context.kernel))return;
       kernel=context.kernel;branch='all';kernelExplicitlyChosen=true;
       if(context.operation){selected={op:context.operation,step:context.iteration??null,split:context.split??null};scope='intra';scale=context.iteration==null?'structure':'instances';inspectorOpen=true;pendingPipelineState={rank,kernel,block,level:'block',intraScale:scale==='structure'?'structure':'instances',filter:kernel};}

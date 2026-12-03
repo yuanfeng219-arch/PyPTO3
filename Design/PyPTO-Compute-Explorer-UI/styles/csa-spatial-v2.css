@@ -1,0 +1,1968 @@
+/* ==========================================================================
+   CSA Spatial Systems UI v2 — Global Bar (52px) + Assignment Tier 2 (40px)
+   Strictly scoped to body.csa-visual so index.html remains untouched.
+   ========================================================================== */
+
+/* 1. Root & Tier 1 Global Bar (52px) */
+body.csa-visual {
+  background: #0f1012;
+}
+body.csa-visual .csa-explorer {
+  background: #0f1012 !important;
+  padding-top: 52px !important;
+}
+
+body.csa-visual .csa-explorer > .viz2-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 0 !important;
+  z-index: 30 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-explorer > .viz2-header > * {
+  pointer-events: auto;
+}
+
+/* Hide legacy header clutter replaced by unified Global Bar controls */
+body.csa-visual .operator-switcher,
+body.csa-visual .viz2-header > .pto-ide-frame__pane-meta,
+body.csa-visual .viz2-header > [data-csa-back],
+body.csa-visual .viz2-header > .ai-help,
+body.csa-visual .viz2-header > .ai-settings {
+  display: none !important;
+}
+
+body.csa-visual .csa-explorer > .viz2-header .pto-ide-frame__pane-title {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1 !important;
+  color: #f1f5f9 !important;
+  white-space: nowrap !important;
+  flex: none !important;
+}
+
+.csa-case-wrap,
+.csa-rank-wrap,
+.csa-settings-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+/* Weakened, borderless inline case switcher (decode_csa.py ▾) */
+.csa-case-trigger {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.44);
+  font: 400 11.5px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.csa-case-trigger:hover,
+.csa-case-trigger[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.82);
+}
+.csa-case-trigger:focus-visible,
+.csa-sk-btn:focus-visible,
+.csa-global-rank:focus-visible,
+.csa-global-settings-btn:focus-visible,
+.csa-t2-btn:focus-visible,
+.csa-t2-more-btn:focus-visible {
+  outline: 2px solid #80b7f7;
+  outline-offset: 2px;
+}
+.csa-case-popover {
+  left: 0;
+  width: 224px;
+}
+
+/* Center Tabs — SOLE solid-white active pill on the entire screen */
+body.csa-visual .csa-explorer > .viz2-tabs {
+  position: fixed !important;
+  top: 9px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 31 !important;
+  padding: 0 !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  display: flex !important;
+  align-items: center !important;
+  pointer-events: auto !important;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control,
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control[data-liquid-glass="control"] {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 3px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.60) !important;
+  background: transparent !important;
+  border: 0 !important;
+  gap: 6px !important;
+  transition: color 140ms ease, background 140ms ease !important;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item:hover {
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item.is-selected {
+  background: #f4f5f7 !important;
+  color: #111318 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.30) !important;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .viz2-tab-icon {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* Right Header Controls: Rank 0 ∨ + ⚙ */
+.csa-hdr-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.csa-global-rank {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #e2e8f0;
+  font: 500 12px/1 var(--font-sans, system-ui, sans-serif);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.csa-global-rank:hover,
+.csa-global-rank[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.csa-global-settings-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.csa-global-settings-btn:hover,
+.csa-global-settings-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+/* Shared Frosted Obsidian Popovers */
+.csa-hdr-popover,
+.csa-t2-more-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 60;
+  background: rgba(24, 26, 30, 0.99);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  padding: 8px;
+  color: #e2e8f0;
+  box-sizing: border-box;
+}
+.csa-hdr-popover[hidden],
+.csa-t2-more-popover[hidden] {
+  display: none !important;
+}
+.csa-ctx-popover {
+  left: 0;
+  width: 288px;
+}
+.csa-rank-popover {
+  right: 0;
+  width: 184px;
+}
+.csa-settings-popover {
+  right: 0;
+  width: 284px;
+}
+.csa-t2-more-popover {
+  right: 0;
+  width: 248px;
+}
+
+.csa-pop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.csa-pop-heading {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.44);
+  padding: 4px 8px 2px;
+}
+.csa-pop-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 6px 2px;
+}
+.csa-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.csa-pop-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #e2e8f0;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 120ms ease;
+}
+.csa-pop-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.csa-pop-row.is-active {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+.csa-pop-row b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f1f5f9;
+  line-height: 1.25;
+}
+.csa-pop-row small {
+  display: block;
+  margin-top: 2px;
+  font: 11px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.48);
+}
+.csa-pop-check {
+  color: #80b7f7;
+  font-size: 12px;
+  font-weight: 600;
+}
+.csa-pop-radio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  flex: none;
+  box-sizing: border-box;
+  position: relative;
+}
+.csa-pop-radio.is-on {
+  border-color: #80b7f7;
+}
+.csa-pop-radio.is-on::after {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: #80b7f7;
+}
+
+.csa-pop-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 2px;
+}
+.csa-pop-stage-btn {
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.68);
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.csa-pop-stage-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+.csa-pop-stage-btn.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+}
+
+.csa-pop-pos-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px 2px;
+}
+.csa-pop-pos-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.50);
+}
+.csa-pop-pos-chips {
+  display: inline-flex;
+  gap: 4px;
+}
+.csa-pop-pos-chip {
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.65);
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+}
+.csa-pop-pos-chip.is-active {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+}
+
+.csa-pop-switch-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+}
+.csa-pop-switch-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.csa-pop-switch-row b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #f1f5f9;
+}
+.csa-pop-switch-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.48);
+}
+.csa-toggle-track {
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 2px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.csa-toggle-track.is-on {
+  background: #3b82f6;
+  border-color: #60a5fa;
+}
+.csa-toggle-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f8fafc;
+  transform: translateX(0);
+  transition: transform 150ms ease;
+}
+.csa-toggle-track.is-on .csa-toggle-thumb {
+  transform: translateX(14px);
+}
+
+.csa-pop-action-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.csa-pop-action-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+.csa-pop-action-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.csa-pop-action-arrow {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+/* 2. Row 2 Floating Stage › Kernel Dock & Toolbar Cleanup */
+body.csa-visual .csa-sk-dock {
+  position: fixed;
+  top: 52px;
+  left: 24px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  z-index: 26;
+  pointer-events: auto;
+}
+body.csa-visual .csa-sk-dock[hidden] {
+  display: none !important;
+}
+
+.csa-t2-sk-slot {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.csa-sk-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-sizing: border-box;
+  flex: none;
+}
+.csa-sk-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.csa-sk-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.csa-sk-btn:hover,
+.csa-sk-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+.csa-sk-kicker {
+  font: 500 10px/1 var(--font-sans, system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.42);
+}
+.csa-sk-val {
+  font: 500 12px/1 var(--font-sans, system-ui, sans-serif);
+  color: #f1f5f9;
+}
+.csa-sk-val.is-mono {
+  font: 500 11.5px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #dbeafe;
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.csa-sk-chev {
+  color: rgba(255, 255, 255, 0.28);
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 1px;
+  user-select: none;
+}
+
+.csa-sk-stage-popover {
+  left: 0;
+  width: 312px;
+}
+.csa-sk-kernel-popover {
+  left: 0;
+  width: 332px;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.csa-sk-row-main {
+  min-width: 0;
+  flex: 1;
+}
+.csa-sk-row-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.csa-sk-count {
+  font: 400 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.46);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.csa-sk-subhead {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+  padding: 6px 9px 2px;
+}
+.csa-sk-kernel-row {
+  padding: 6px 9px;
+}
+.csa-sk-kernel-name {
+  font: 500 11.5px/1.25 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #e2e8f0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.csa-sk-core {
+  font: 600 9.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.72);
+}
+.csa-sk-core.is-aic {
+  background: rgba(240, 110, 98, 0.16);
+  color: #fca5a5;
+}
+.csa-sk-core.is-aiv {
+  background: rgba(85, 191, 160, 0.15);
+  color: #6ee7b7;
+}
+.csa-sk-core.is-mix {
+  background: rgba(128, 183, 247, 0.16);
+  color: #93c5fd;
+}
+.csa-sk-core.is-comm {
+  background: rgba(168, 126, 240, 0.18);
+  color: #d8b4fe;
+}
+.csa-sk-dur {
+  font: 400 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.48);
+  min-width: 44px;
+  text-align: right;
+}
+
+/* Row 2 (.csa-toolbar) — Hidden in Assignment & Pipeline; open floating Row 2 in Graph */
+body.csa-visual .csa-explorer[data-active-tab="assignment"] > .csa-toolbar,
+body.csa-visual .csa-explorer[data-active-tab="pipeline"] > .csa-toolbar {
+  display: none !important;
+}
+body.csa-visual .csa-toolbar .csa-stage-picker {
+  display: none !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar {
+  position: fixed !important;
+  top: 52px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 24px 0 calc(var(--csa-sk-dock-w, 290px) + 36px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+  z-index: 22 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > * {
+  pointer-events: auto;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > [data-csa-breadcrumb] {
+  display: none !important;
+}
+
+/* 3. Tier 2 — Assignment Open Floating Control Row (40px, ZERO border-bottom, ZERO vertical dividers) */
+body.csa-visual .csa-t2-strip.csa-qk-scenario {
+  position: absolute !important;
+  top: 52px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  z-index: 20 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-t2-strip.csa-qk-scenario > * {
+  pointer-events: auto;
+}
+
+.csa-t2-left,
+.csa-t2-mid,
+.csa-t2-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: none;
+}
+.csa-t2-right {
+  margin-left: auto;
+}
+
+.csa-t2-sep {
+  display: none !important;
+}
+
+/* Tier-2 Recessed Neutral Segmented Switch — NEVER blinding white! */
+.csa-t2-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+  flex: none;
+}
+.csa-t2-btn {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.56);
+  font: 400 11.5px/1 var(--font-sans, system-ui, sans-serif);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.csa-t2-btn:hover {
+  color: rgba(255, 255, 255, 0.86);
+}
+.csa-t2-btn.is-selected {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f1f5f9 !important;
+  font-weight: 500;
+}
+
+/* Progressive Inline Focus Selector Slot */
+.csa-t2-inline-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.csa-t2-inline-slot[hidden] {
+  display: none !important;
+}
+body.csa-visual .csa-t2-inline-slot .explorer-dropdown-trigger {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
+  font: 500 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  gap: 6px !important;
+  box-shadow: none !important;
+}
+body.csa-visual .csa-t2-inline-slot .explorer-dropdown-trigger:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.csa-t2-item-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgba(232, 200, 92, 0.12);
+  border: 1px solid rgba(232, 200, 92, 0.28);
+  color: #f3d778;
+  font: 500 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.csa-t2-item-chip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.csa-t2-return-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: rgba(128, 183, 247, 0.12);
+  border: 1px solid rgba(128, 183, 247, 0.28);
+  color: #93c5fd;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.csa-t2-return-btn:hover {
+  background: rgba(128, 183, 247, 0.20);
+}
+
+/* Right Compact Inline Legend + 更多 ▾ Popover */
+.csa-t2-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+}
+.csa-t2-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.csa-t2-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.csa-t2-legend i.is-sb0 { background: #55bfa0; }
+.csa-t2-legend i.is-cmp { background: #f06e62; }
+.csa-t2-legend i.is-valid { background: #80b7f7; }
+.csa-t2-legend i.is-invalid { background: #555a64; }
+
+body.csa-visual .csa-qk-canvas-footer > .csa-qk-legend {
+  display: none !important;
+}
+
+.csa-t2-more-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.csa-t2-more-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.72);
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.csa-t2-more-btn:hover,
+.csa-t2-more-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+
+.csa-t2-more-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.csa-t2-more-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+.csa-t2-more-hint {
+  font: 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.42);
+}
+.csa-t2-more-telemetry {
+  margin-top: 6px;
+  padding: 7px 9px 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font: 10.5px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.46);
+  white-space: nowrap;
+}
+
+/* 4. Reclaimed Stage Viewport — 24-core grid rises cleanly into open stage */
+body.csa-visual .csa-qk-canvas-viewport {
+  position: absolute !important;
+  top: 96px !important;
+  bottom: 62px !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 !important;
+}
+
+/* Drawer clearance below Tier 2 */
+body.csa-visual .csa-qk-drawer {
+  top: 104px !important;
+  max-height: calc(100vh - 178px) !important;
+  background: rgba(22, 24, 28, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+
+/* 5. Whisper-Quiet 1-Line Guide Strip (OFF by default, shown only when 讲解模式 ON) */
+body.csa-visual .csa-qk-guide-strip {
+  display: none;
+}
+body.csa-visual.csa-guide-on .csa-qk-guide-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: fixed;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  max-width: calc(100vw - 48px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(22, 24, 28, 0.90);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+body.csa-visual.csa-guide-on .csa-qk-guide-strip b {
+  color: #f1f5f9;
+  font-weight: 500;
+}
+body.csa-visual.csa-guide-on .csa-qk-guide-strip code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+/* 6. Quiet Bottom Playback Bar & Zoom Controls Refinement */
+body.csa-visual .csa-qk-canvas-head {
+  bottom: 16px !important;
+  left: 24px !important;
+}
+body.csa-visual .csa-qk-canvas-controls {
+  height: 36px !important;
+  padding: 3px 8px 3px 6px !important;
+  gap: 6px !important;
+  background: rgba(22, 24, 28, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-qk-canvas-controls button {
+  min-height: 28px !important;
+  height: 28px !important;
+  font-size: 11.5px !important;
+}
+body.csa-visual .csa-qk-canvas-controls .is-selected {
+  background: rgba(255, 255, 255, 0.13) !important;
+  color: #f1f5f9 !important;
+}
+body.csa-visual .csa-qk-loop-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.58) !important;
+  font-size: 11.5px !important;
+  cursor: pointer;
+  user-select: none;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+body.csa-visual .csa-qk-loop-toggle:hover {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+body.csa-visual .csa-qk-loop-toggle input[data-qk-loop] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+body.csa-visual .csa-qk-loop-toggle.is-checked {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f1f5f9 !important;
+}
+
+body.csa-visual .csa-qk-canvas-footer {
+  bottom: 16px !important;
+  right: 24px !important;
+}
+body.csa-visual .csa-qk-zoom {
+  height: 36px !important;
+  padding: 3px 10px !important;
+  background: rgba(22, 24, 28, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-qk-zoom button {
+  min-height: 28px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+}
+
+/* 7. Usage Dialog z-index above header */
+body.csa-visual .ai-usage {
+  z-index: 70 !important;
+}
+
+/* 8. Unified 2-Row (92px) Open Canvas for Kernel Stages (Compressor / Q Proj / qk_plan) */
+body.csa-visual .csa-stage-host.csa-kvsp-host {
+  inset: 96px 0 0 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+body.csa-visual .csa-kvsp-host > .csa-sv-shell {
+  background: transparent !important;
+}
+
+/* 8A. Compressor / Q Proj / qk_plan Assignment — Float unique controls onto Row 2, hide duplicates */
+body.csa-visual .csa-kvsp-host > .csa-sv-shell > header.csa-sv-header {
+  position: fixed !important;
+  top: 52px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 24px 0 calc(var(--csa-sk-dock-w, 290px) + 36px) !important;
+  display: flex !important;
+  align-items: center !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  z-index: 22 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-kvsp-host > .csa-sv-shell > header.csa-sv-header .csa-sv-title-group,
+body.csa-visual .csa-kvsp-host > .csa-sv-shell > header.csa-sv-header [role="group"][aria-label="Rank"],
+body.csa-visual .csa-kvsp-host > .csa-sv-shell > header.csa-sv-header label:has([data-kvsp-kernel-picker]),
+body.csa-visual .csa-kvsp-host > .csa-sv-shell > header.csa-sv-header [data-kvsp-exit] {
+  display: none !important;
+}
+body.csa-visual .csa-kvsp-host > .csa-sv-shell > header.csa-sv-header .csa-sv-controls {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  margin-left: 0 !important;
+  pointer-events: auto !important;
+}
+body.csa-visual .csa-kvsp-host .csa-sv-controls .segmented-control {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 2px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-kvsp-host .csa-sv-controls .segmented-control .btn {
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 9px !important;
+  border-radius: 5px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.56) !important;
+  font: 400 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+  box-shadow: none !important;
+}
+body.csa-visual .csa-kvsp-host .csa-sv-controls .segmented-control .btn:hover {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+body.csa-visual .csa-kvsp-host .csa-sv-controls .segmented-control .btn.is-selected {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f1f5f9 !important;
+  font-weight: 500 !important;
+}
+body.csa-visual .csa-kvsp-host .csa-sv-controls label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: rgba(255, 255, 255, 0.48) !important;
+  font: 500 11px/1 var(--font-sans, system-ui, sans-serif) !important;
+  white-space: nowrap !important;
+}
+body.csa-visual .csa-kvsp-host .csa-sv-controls select,
+body.csa-visual .csa-kvsp-host .csa-sv-controls .explorer-dropdown-trigger {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: #e2e8f0 !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+  box-shadow: none !important;
+}
+body.csa-visual .csa-kvsp-host .csa-sv-controls select:hover,
+body.csa-visual .csa-kvsp-host .csa-sv-controls .explorer-dropdown-trigger:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* 8B. Compressor / Q Proj / qk_plan Pipeline — Float unique controls onto Row 2, zero duplicates */
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context {
+  position: fixed !important;
+  top: 52px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 24px 0 calc(var(--csa-sk-dock-w, 290px) + 36px) !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  z-index: 22 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context > * {
+  pointer-events: auto !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-context-title,
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-context-sep,
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context label:has([data-cmp-rank]),
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context label:has([data-cmp-rt-filter]),
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context label:has([data-cmp-kernel]) {
+  display: none !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-mode-switch {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  height: 28px !important;
+  padding: 2px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-mode-switch .btn {
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 9px !important;
+  border-radius: 5px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.56) !important;
+  font: 400 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+  box-shadow: none !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-mode-switch .btn:hover {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-mode-switch .btn.is-selected {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f1f5f9 !important;
+  font-weight: 500 !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-context-meta {
+  font: 400 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  color: rgba(255, 255, 255, 0.48) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context .csa-qp-context-tools {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context [data-cmp-open-causal] {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #e2e8f0 !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context [data-cmp-open-causal]:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-stage {
+  padding: 0 24px 16px 24px !important;
+  background: transparent !important;
+}
+
+/* ==========================================================================
+   9. Global Tier-2 No-White-Pill-Soup Lock (ALL 3 Views outside .viz2-tabs)
+   ========================================================================== */
+body.csa-visual .csa-explorer :is(.segmented-control, .csa-rt-seg, .csa-sv-seg, .csa-scale-bar, .csa-qp-mode-switch):not(.viz2-tabs *) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 2px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  flex: none !important;
+}
+body.csa-visual .csa-explorer :is(.segmented-control, .csa-rt-seg, .csa-sv-seg, .csa-scale-bar, .csa-qp-mode-switch) :is(.btn, button) {
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 9px !important;
+  border-radius: 5px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.56) !important;
+  font: 400 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease !important;
+}
+body.csa-visual .csa-explorer :is(.segmented-control, .csa-rt-seg, .csa-sv-seg, .csa-scale-bar, .csa-qp-mode-switch) :is(.btn, button):hover {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+body.csa-visual .csa-explorer :is(.segmented-control, .csa-rt-seg, .csa-sv-seg, .csa-scale-bar, .csa-qp-mode-switch) :is(.btn, button).is-selected,
+body.csa-visual .csa-explorer :is(.segmented-control, .csa-rt-seg, .csa-sv-seg, .csa-scale-bar, .csa-qp-mode-switch) :is(.btn, button)[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f1f5f9 !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+/* Keep bottom playback segmented controls pill-shaped & borderless inside their capsule */
+body.csa-visual .csa-qk-canvas-controls > .segmented-control {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+body.csa-visual .csa-qk-canvas-controls > .segmented-control :is(.btn, button) {
+  height: 28px !important;
+  min-height: 28px !important;
+  border-radius: 999px !important;
+  padding: 0 10px !important;
+}
+/* Graph Instance preset buttons — quiet charcoal active thumb, ZERO white pills */
+body.csa-visual .viz2-preset-btn {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 9px !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  font: 400 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+}
+body.csa-visual .viz2-preset-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+}
+body.csa-visual .viz2-preset-btn.is-selected {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #f1f5f9 !important;
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   10. Pipeline — Sparse Attention (Runtime Trace & Lane Map) 2-Row Open Canvas
+   ========================================================================== */
+body.csa-visual .csa-qk-pipeline-host {
+  margin-top: 44px !important;
+  padding: 0 24px 12px 24px !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-shell {
+  background: transparent !important;
+}
+body.csa-visual .csa-qk-pipeline-host > .csa-qp-shell > .csa-qp-context {
+  position: fixed !important;
+  top: 52px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 24px 0 calc(var(--csa-sk-dock-w, 290px) + 36px) !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  z-index: 22 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .csa-qk-pipeline-host > .csa-qp-shell > .csa-qp-context > * {
+  pointer-events: auto;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-context-title,
+body.csa-visual .csa-qk-pipeline-host .csa-qp-context-sep,
+body.csa-visual .csa-qk-pipeline-host .csa-qp-context label:has([data-qp-rank]) {
+  display: none !important;
+}
+body.csa-visual .csa-qp-rt-slot,
+body.csa-visual .csa-qp-diag-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-context-meta {
+  font: 400 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  color: rgba(255, 255, 255, 0.48) !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-context-tools {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  overflow: visible !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-context-tools label {
+  font: 500 11px/1 var(--font-sans, system-ui, sans-serif) !important;
+  color: rgba(255, 255, 255, 0.50) !important;
+  gap: 5px !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-context-tools select {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: #e2e8f0 !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-map-mode {
+  height: 28px !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: rgba(255, 255, 255, 0.64) !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-map-mode.is-on {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f1f5f9 !important;
+}
+body.csa-visual .csa-qk-pipeline-host [data-qp-open-causal] {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: rgba(255, 255, 255, 0.74) !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+  white-space: nowrap !important;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease !important;
+}
+body.csa-visual .csa-qk-pipeline-host [data-qp-open-causal]:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+
+/* Runtime Trace Popovers (图层 ▾ & 诊断 & Diff (3) ▾) */
+.csa-rt-pop-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.csa-rt-layers-popover {
+  left: 0;
+  width: 256px;
+}
+.csa-rt-diag-popover {
+  right: 0;
+  width: 356px;
+}
+.csa-rt-diag-trigger.is-active {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(128, 183, 247, 0.36) !important;
+  color: #f1f5f9 !important;
+}
+.csa-rt-diag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #80b7f7;
+  flex: none;
+}
+.csa-rt-diag-head {
+  padding: 2px 4px 8px;
+}
+.csa-rt-diag-kpi {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 2px 8px 0;
+  font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.54);
+}
+.csa-rt-diag-kpi b {
+  color: #f1f5f9;
+  font-weight: 600;
+}
+.csa-rt-diag-kpi i {
+  font-style: normal;
+  opacity: 0.4;
+}
+.csa-rt-diag-card {
+  align-items: flex-start;
+  padding: 8px 9px;
+}
+.csa-rt-diag-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #e2e8f0;
+  font: 600 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+.csa-rt-diag-card.is-active .csa-rt-diag-num {
+  background: rgba(128, 183, 247, 0.20);
+  border-color: rgba(128, 183, 247, 0.45);
+  color: #93c5fd;
+}
+.csa-rt-diag-diff-btn {
+  font-weight: 500;
+  color: #93c5fd;
+}
+.csa-rt-diag-diff-btn:hover,
+.csa-rt-diag-diff-btn.is-active {
+  background: rgba(128, 183, 247, 0.12);
+  color: #dbeafe;
+}
+
+/* Open-Canvas Gantt Stage + Perf Lane Critical Path Strip + Quiet Micro-Bar Legend */
+body.csa-visual .csa-qp-runtime-host {
+  position: fixed !important;
+  inset: 98px 24px 12px 24px !important;
+  display: flex !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+/* Verbatim Perf Lane 关键路径 Strip (Open directly on dark canvas, NO outer card border) */
+body.csa-visual .csa-rt-cp-strip {
+  flex: none;
+  padding: 2px 0 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  position: relative;
+}
+.csa-cp-head {
+  flex: none;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+.csa-cp-h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 400 13px/1 var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  color: #bbbbbb;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+.csa-cp-h2 svg {
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #262626;
+  color: #aaaaaa;
+  flex: none;
+}
+.csa-cp-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 11px/1 var(--font-sans, system-ui, sans-serif);
+  color: rgba(255, 255, 255, 0.44);
+  white-space: nowrap;
+}
+.csa-cp-cue > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.csa-cp-cue .is-sep {
+  color: rgba(255, 255, 255, 0.22);
+}
+.csa-cp-cue i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 1.5px;
+  flex: none;
+}
+.csa-cp-cue i.is-cur {
+  background: #2563eb;
+}
+.csa-cp-cue i.is-ctx {
+  background: rgba(59, 130, 246, 0.34);
+}
+.csa-cp-canvas {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 60px;
+}
+.csa-cp-svg {
+  display: block;
+  width: 100%;
+  height: 60px;
+  overflow: visible;
+}
+.csa-cp-seg {
+  transition: opacity 120ms ease;
+}
+.csa-cp-seg.is-other {
+  cursor: default;
+}
+.csa-cp-seg.is-other:hover .csa-cp-rect {
+  fill: #343840;
+  stroke: none;
+}
+.csa-cp-seg.is-other:hover .csa-cp-lbl,
+.csa-cp-seg.is-other:hover .csa-cp-dur-txt {
+  fill: rgba(255, 255, 255, 0.72);
+}
+.csa-cp-seg.is-current,
+.csa-cp-seg.is-ctx {
+  cursor: pointer;
+  outline: none;
+}
+.csa-cp-seg.is-current:hover .csa-cp-rect,
+.csa-cp-seg.is-current:focus-visible .csa-cp-rect {
+  fill: #3b82f6;
+  stroke: none;
+}
+.csa-cp-seg.is-ctx:hover .csa-cp-rect,
+.csa-cp-seg.is-ctx:focus-visible .csa-cp-rect {
+  fill: rgba(59, 130, 246, 0.44);
+  stroke: none;
+}
+.csa-cp-seg.is-filter-dim {
+  opacity: 0.42;
+}
+.csa-cp-tooltip {
+  position: absolute;
+  top: 34px;
+  z-index: 30;
+  pointer-events: none;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(17, 19, 24, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: #e5e7eb;
+  white-space: nowrap;
+  font: 400 11px/1.35 var(--font-sans, system-ui, sans-serif);
+}
+.csa-cp-tip-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.csa-cp-tip-name {
+  font: 600 11.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #f8fafc;
+}
+.csa-cp-tip-role {
+  font: 500 10px/1 var(--font-sans, system-ui, sans-serif);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.csa-cp-tip-role.is-cur {
+  background: #2563eb;
+  color: #ffffff;
+}
+.csa-cp-tip-role.is-up,
+.csa-cp-tip-role.is-down {
+  background: rgba(59, 130, 246, 0.30);
+  color: #bfdbfe;
+}
+.csa-cp-tip-role.is-other {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.60);
+}
+.csa-cp-tip-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 10.5px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.66);
+}
+.csa-cp-tip-meta b {
+  color: #f1f5f9;
+  font-weight: 500;
+}
+.csa-cp-tip-meta i {
+  font-style: normal;
+  opacity: 0.4;
+  margin-right: 4px;
+}
+.csa-cp-tip-hint {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: #93c5fd;
+}
+body.csa-visual .csa-rt-shell.is-spatial {
+  gap: 12px;
+}
+body.csa-visual .csa-rt-shell.is-spatial .csa-rt-main {
+  gap: 6px;
+}
+body.csa-visual .csa-rt-shell.is-spatial .csa-rt-board {
+  background: #131519;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+body.csa-visual .csa-rt-micro-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 0;
+  min-height: 20px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.50);
+}
+body.csa-visual .csa-rt-micro-bar .csa-rt-legend {
+  gap: 12px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.52);
+}
+body.csa-visual .csa-rt-micro-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: rgba(255, 255, 255, 0.46);
+  white-space: nowrap;
+}
+body.csa-visual .csa-rt-micro-telemetry b {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 500;
+}
+body.csa-visual .csa-rt-micro-telemetry i {
+  font-style: normal;
+  opacity: 0.4;
+}
+
+/* Whisper-Quiet 1-Line Guide Strip for Pipeline (OFF by default, shown when 讲解模式 ON) */
+body.csa-visual .csa-rt-guide-strip {
+  display: none;
+}
+body.csa-visual.csa-guide-on .csa-rt-guide-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  max-width: calc(100vw - 48px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(22, 24, 28, 0.90);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+body.csa-visual.csa-guide-on .csa-rt-guide-strip b {
+  color: #f1f5f9;
+  font-weight: 500;
+}
+
+/* Lane Map Refinement */
+body.csa-visual .csa-qk-pipeline-host .csa-qp-map {
+  background: transparent !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-map-footer {
+  padding: 8px 0 4px !important;
+  border-top: 0 !important;
+  min-height: 44px !important;
+}
+body.csa-visual .csa-qk-pipeline-host .csa-qp-map-footer > div:last-child {
+  height: 36px !important;
+  padding: 3px 10px !important;
+  background: rgba(22, 24, 28, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   11. Pipeline — Compressor & Kernel Stages Polish (Zero White Pills)
+   ========================================================================== */
+body.csa-visual .csa-cmp-rt-host {
+  background: transparent !important;
+  padding: 2px 0 0 0 !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-rt-controls {
+  padding: 0 0 4px 0 !important;
+  min-height: 28px !important;
+  gap: 8px 12px !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-pano-kpi {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-pano-board {
+  background: #121418 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-pano-rail {
+  background: #14161b !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-pano-rail-head {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-pano-card {
+  background: rgba(255, 255, 255, 0.025) !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-pano-card:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(128, 183, 247, 0.34) !important;
+}
+body.csa-visual .csa-cmp-rt-host .csa-pano-card.is-active {
+  background: rgba(128, 183, 247, 0.08) !important;
+  border-color: rgba(128, 183, 247, 0.55) !important;
+}
+
+/* ==========================================================================
+   12. Graph View — 2-Row Open Canvas + 根因定位 ▾ Popover + Quiet Footer
+   ========================================================================== */
+body.csa-visual .csa-graph-storybar {
+  display: none !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > .csa-scale-bar {
+  margin-left: 0 !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > [data-csa-return] {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: rgba(255, 255, 255, 0.74) !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+  white-space: nowrap !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > [data-csa-return]:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > [data-csa-navreturn] {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  background: rgba(128, 183, 247, 0.12) !important;
+  border: 1px solid rgba(128, 183, 247, 0.28) !important;
+  color: #93c5fd !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+  white-space: nowrap !important;
+}
+.csa-graph-cause-wrap {
+  margin-left: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.csa-graph-cause-wrap[hidden] {
+  display: none !important;
+}
+.csa-graph-cause-btn.is-active {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: rgba(128, 183, 247, 0.36) !important;
+  color: #f1f5f9 !important;
+}
+.csa-graph-cause-popover {
+  right: 0;
+  width: 316px;
+}
+
+body.csa-visual .csa-graph-instance-host {
+  margin-top: 44px !important;
+}
+body.csa-visual .csa-stage-host:not(.csa-kvsp-host) {
+  margin-top: 44px !important;
+}
+
+/* Graph Inspector & Restrained Bottom Bar matching Assignment */
+body.csa-visual .viz2-graph-inspector {
+  top: 104px !important;
+  bottom: auto !important;
+  max-height: calc(100vh - 178px) !important;
+  background: rgba(22, 24, 28, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 12px !important;
+}
+body.csa-visual .viz2-graph-footer {
+  background: transparent !important;
+  border: 0 !important;
+}
+body.csa-visual .viz2-graph-footer > .viz2-graph-layer-menu,
+body.csa-visual .viz2-graph-footer > .kf-pa-map__tools {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 3px 10px !important;
+  background: rgba(22, 24, 28, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  box-sizing: border-box !important;
+}
+body.csa-visual .viz2-graph-footer > .viz2-graph-layer-menu {
+  bottom: 16px !important;
+  left: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+body.csa-visual .viz2-graph-footer > .kf-pa-map__tools {
+  bottom: 16px !important;
+  right: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+body.csa-visual .viz2-graph-footer .viz2-graph-layer-menu > summary {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 4px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  font: 500 11.5px/1 var(--font-sans, system-ui, sans-serif) !important;
+}
+body.csa-visual .viz2-graph-footer .viz2-graph-layer-menu__content {
+  background: rgba(24, 26, 30, 0.99) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65) !important;
+  padding: 6px !important;
+}
+body.csa-visual .viz2-graph-footer .viz2-graph-layer-menu__content [data-viz2-graph-layer] {
+  border-radius: 7px !important;
+  padding: 6px 8px !important;
+  font: 400 12px/1.2 var(--font-sans, system-ui, sans-serif) !important;
+  color: rgba(255, 255, 255, 0.68) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+body.csa-visual .viz2-graph-footer .viz2-graph-layer-menu__content [data-viz2-graph-layer]:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #f8fafc !important;
+}
+body.csa-visual .viz2-graph-footer .viz2-graph-layer-menu__content [data-viz2-graph-layer][aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+}
+body.csa-visual .viz2-graph-footer .viz2-graph-layer-menu__content [data-viz2-graph-layer][aria-pressed="true"]::before {
+  color: #80b7f7 !important;
+}
+body.csa-visual .viz2-graph-footer .kf-pa-map__tools button {
+  height: 28px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+body.csa-visual .viz2-graph-footer .kf-pa-map__tools button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}

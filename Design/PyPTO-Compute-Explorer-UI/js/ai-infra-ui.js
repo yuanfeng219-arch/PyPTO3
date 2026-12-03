@@ -210,6 +210,7 @@
   }
   document.body.append(dialog);
   const setHelpOpen = open => { dialog.hidden=!open; help.setAttribute('aria-expanded',String(open)); if (!open) help.focus(); };
+  window.PtoAIInfraUsage = Object.freeze({ open: () => setHelpOpen(true), close: () => setHelpOpen(false), toggle: () => setHelpOpen(dialog.hidden) });
   help.addEventListener('click', () => setHelpOpen(dialog.hidden));
   dialog.querySelector('[data-ai-close]').addEventListener('click', () => setHelpOpen(false));
   document.addEventListener('keydown', event => { if (event.key==='Escape' && !dialog.hidden) { event.preventDefault(); setHelpOpen(false); } });
@@ -242,6 +243,7 @@
     const target = event.target.closest(event.type === 'focusin' ? selector + ',[tabindex][aria-label]' : selector);
     if (!target || target === described) return;
     if(target.matches('.viz2-graph-layer-menu[open] > summary,.operator-switcher[open] > summary')){hide();return;}
+    if (document.body.classList.contains('csa-visual') && target.closest('.viz2-tabs,.viz2-header,.csa-t2-strip,.csa-ctx-popover,.csa-rank-popover,.csa-settings-popover,.csa-t2-more-popover')) { hide(); return; }
     if (!target.closest('.viz2,.csa-explorer,.ai-usage')) return;
     hide();
     const domainObject = target.closest('.kf-pa-map__viewport,.viz2-graph-viewport,.viz2-anatomy-svg,.viz2-intra-svg,.viz2-pipeline-viewport,.csa-qk-canvas-viewport,.csa-qp-stage,.csa-qp-map-viewport');

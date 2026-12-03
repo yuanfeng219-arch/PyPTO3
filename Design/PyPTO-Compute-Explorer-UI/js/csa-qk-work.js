@@ -754,33 +754,122 @@
         '<details><summary>显式任务依赖</summary><p>qk_plan_tid → qk_pv ← cache_ready_dep。这里是源码中的静态依赖，执行时序请在 Pipeline 视图查看。</p><button type="button" data-qk-source="decode_csa.py:384:393">查看调用处 ↗</button></details>'+
         (selection.type==='item'?'<details><summary>Advanced Simulation · 手动覆盖</summary><p>仅用于观察规则变化，不代表 Indexer 真实输出。SB0 固定有效。</p><button type="button" data-qk-advanced>'+(state.advanced?'关闭手动覆盖':'启用手动覆盖')+'</button>'+(state.advanced&&d.byId.get(selection.id).sparseBlock!==0?'<button type="button" data-qk-toggle="'+selection.id+'">切换当前 Work Item 有效性</button><button type="button" data-qk-reset>清除覆盖</button>':'')+'</details>':'')+'</aside>';
     }
+    function buildGuideCopy(d){
+      const s=state.selection, phase=state.phase, layout=state.layout;
+      if(layout==='flatten')return '<b>40×32 展开矩阵</b> · 每行 = 1 Request (8 Query × 5 SB)，无效灰块将移至队尾';
+      if(layout==='stride24')return '<b>24×54 步长折行</b> · 每列 = 1 颗 AI Core（下标 = Lane + 轮次 × 24），按列领活';
+      if(s?.type==='request'||s?.type==='query'){
+        const m=requestMeta(d,s.requestIndex);
+        return '<b>Request '+s.requestIndex+'</b>'+(m.pos!=null?' (pos='+m.pos+')':'')+' · '+m.valid.length+' valid ('+m.sb0+' SB0 + '+m.cmp+' CMP) · '+m.invalid.length+' invalid → 队尾';
+      }
+      if(s?.type==='block'){
+        const b=d.blocks[s.block], pg=physicalGroupOf(s.block);
+        return '<b>Lane '+String(s.block).padStart(2,'0')+'</b> (核组 '+String(pg).padStart(2,'0')+') · <code>下标 = '+s.block+' + 轮次 × 24</code> · '+b.validCount+' valid ('+b.sb0Count+' SB0 + '+b.cmpCount+' CMP)';
+      }
+      if(s?.type==='item'){
+        const it=d.byId.get(s.id), info=itemDetails(d,s.id);
+        return '<b>Work Item '+it.id+'</b> · R'+it.requestIndex+' Q'+it.token+'·S'+it.sparseBlock+' → qk_order['+info.queuePosition+'] → Lane '+String(info.block).padStart(2,'0')+' (it '+info.iteration+')';
+      }
+      if(phase==='generation')return '<b>第 1 步 · Work Generation</b> · 256 Queries × 5 Sparse Blocks = 1,280 Work Items，点击 Request 固定追踪';
+      if(phase==='ordering')return '<b>第 2 步 · qk_order 队列</b> · '+(state.orderPolicy==='balanced'?'优化入队：CMP 连续在前，SB0 居中，invalid 在尾':'源码行主序：valid 向前压实，invalid 移至队尾');
+      return '<b>第 3 步 · 24 颗 AI Core 领活</b> · 由 24×54 步长矩阵按列分配（<code>下标 = Lane + 轮次 × 24</code>），底部色条按访存代价加权';
+    }
+    function buildVisualInlineSlotHtml(d){
+      const s=state.selection, layout=state.layout;
+      const parts=[];
+      if(s?.type==='request'||s?.type==='query'){
+        parts.push('<select data-qk-request aria-label="选择 Request">'+Array.from({length:32},(_,i)=>{const first=d.items[i*TOKENS_PER_REQUEST*SPARSE_BLOCKS];const pStr=first?.positionId!=null?' · pos='+first.positionId:'';return '<option value="'+i+'"'+(i===state.requestIndex?' selected':'')+'>R'+i+pStr+'</option>';}).join('')+'</select>');
+      }else if(s?.type==='block'){
+        const selLaneVal=String(s.block);
+        parts.push('<select data-qk-lane-select aria-label="选择 AI Core"><option value="">全部 (24)</option>'+d.blocks.map(b=>'<option value="'+b.index+'"'+(selLaneVal===String(b.index)?' selected':'')+'>Lane '+String(b.index).padStart(2,'0')+' · '+b.sb0Count+'S+'+b.cmpCount+'C</option>').join('')+'</select>');
+      }else if(s?.type==='item'){
+        parts.push('<span class="csa-t2-item-chip">WI #'+s.id+'<button type="button" data-qk-close aria-label="清除选择">×</button></span>');
+      }
+      if(layout==='stride24'||layout==='flatten'){
+        parts.push('<button type="button" class="csa-t2-return-btn" data-qk-preview-layout="'+(layout==='stride24'?'assignment':'ordering')+'">← 返回 '+(layout==='stride24'?'24 核视图':'Ordering')+'</button>');
+      }
+      return parts.join('');
+    }
+    function buildVisualMoreMenuHtml(d){
+      const count=d.items.length, defLane=defaultTraceLane(d), inStride=state.layout==='stride24';
+      const toggleDrawerItem=state.selection?'<button type="button" class="csa-t2-more-item" data-qk-toggle-drawer><span>'+(state.inspectorOpen?'收起对象详情':'查看对象详情')+'</span><span class="csa-t2-more-hint">Inspector</span></button>':'';
+      return '<button type="button" class="csa-t2-more-item" data-qk-preview-layout="'+(inStride?'assignment':'stride24')+'"><span>'+(inStride?'返回 24 核分配视图':'查看 24×54 折行矩阵')+'</span><span class="csa-t2-more-hint">24×54</span></button>'+
+        '<button type="button" class="csa-t2-more-item" data-qk-focus-lane="'+defLane+'"><span>追踪慢核 Lane '+String(defLane).padStart(2,'0')+' →</span><span class="csa-t2-more-hint">慢核</span></button>'+
+        toggleDrawerItem+
+        '<div class="csa-t2-more-telemetry">'+(count/SPARSE_BLOCKS)+' Queries · '+d.validCount+'V / '+(count-d.validCount)+'I · '+d.blockCount+' Lanes</div>';
+    }
+    function buildVisualTier2Html(d){
+      const s=state.selection, showType=state.colorBy==='kv-type';
+      const isOverview=!s, isReq=s?.type==='request'||s?.type==='query', isLane=s?.type==='block';
+      const inlineHtml=buildVisualInlineSlotHtml(d);
+      const legendHtml=showType
+        ? '<span class="csa-t2-legend" data-qk-t2-legend><span><i class="is-sb0"></i>SB0</span><span><i class="is-cmp"></i>CMP</span><span><i class="is-invalid"></i>invalid</span></span>'
+        : '<span class="csa-t2-legend" data-qk-t2-legend><span><i class="is-valid"></i>valid</span><span><i class="is-invalid"></i>invalid</span></span>';
+      return '<div class="csa-qk-scenario csa-t2-strip" role="toolbar" aria-label="Assignment 视图控制">'+
+        '<div class="csa-t2-sk-slot" data-qk-sk-slot></div>'+
+        '<div class="csa-t2-left">'+
+          '<div class="csa-t2-seg" role="group" aria-label="调度顺序">'+
+            '<button type="button" class="csa-t2-btn'+(state.orderPolicy==='source'?' is-selected':'')+'" data-qk-order="source" aria-pressed="'+(state.orderPolicy==='source')+'">源码行主序</button>'+
+            '<button type="button" class="csa-t2-btn'+(state.orderPolicy==='balanced'?' is-selected':'')+'" data-qk-order="balanced" aria-pressed="'+(state.orderPolicy==='balanced')+'">先CMP后SB0</button>'+
+          '</div>'+
+          '<div class="csa-t2-seg" role="group" aria-label="着色维度">'+
+            '<button type="button" class="csa-t2-btn'+(showType?' is-selected':'')+'" data-qk-color="kv-type" aria-pressed="'+showType+'">块类型</button>'+
+            '<button type="button" class="csa-t2-btn'+(!showType?' is-selected':'')+'" data-qk-color="validity" aria-pressed="'+(!showType)+'">有效/无效</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="csa-t2-mid">'+
+          '<div class="csa-t2-seg" role="group" aria-label="聚焦视角">'+
+            '<button type="button" class="csa-t2-btn'+(isOverview?' is-selected':'')+'" data-qk-trace-mode="all" aria-pressed="'+isOverview+'">全景</button>'+
+            '<button type="button" class="csa-t2-btn'+(isReq?' is-selected':'')+'" data-qk-trace-mode="request" aria-pressed="'+isReq+'">Request</button>'+
+            '<button type="button" class="csa-t2-btn'+(isLane?' is-selected':'')+'" data-qk-trace-mode="lane" aria-pressed="'+isLane+'">AI Core</button>'+
+          '</div>'+
+          '<div class="csa-t2-inline-slot" data-qk-inline-slot'+(inlineHtml?'':' hidden')+'>'+inlineHtml+'</div>'+
+        '</div>'+
+        '<div class="csa-t2-right">'+
+          legendHtml+
+          '<div class="csa-t2-more-wrap">'+
+            '<button type="button" class="csa-t2-more-btn" data-qk-more-toggle aria-haspopup="menu" aria-expanded="false">更多<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'+
+            '<div class="csa-t2-more-popover" data-qk-more-popover role="menu" hidden>'+buildVisualMoreMenuHtml(d)+'</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }
     function shell(d){const count=d.items.length,positions=viewportPositions(d,state.layout);
       const rd=traceRank(), wp=rd?.chain?.workProfile;
       const showType=state.colorBy==='kv-type';
-      const colorSwitch='<div class="segmented-control segmented-control-muted csa-qp-mode-switch" role="group" aria-label="方块着色维度">'+
-        '<button type="button" class="btn btn-sm'+(!showType?' is-selected':'')+'" data-qk-color="validity" aria-pressed="'+(!showType)+'">有效 / 无效</button>'+
-        '<button type="button" class="btn btn-sm'+(showType?' is-selected':'')+'" data-qk-color="kv-type" aria-pressed="'+showType+'">块类型 SB0 / CMP</button>'+
-      '</div>';
-      const orderSwitch='<div class="segmented-control segmented-control-muted csa-qp-mode-switch" role="group" aria-label="qk_order 入队策略">'+
-        '<button type="button" class="btn btn-sm'+(state.orderPolicy==='source'?' is-selected':'')+'" data-qk-order="source" aria-pressed="'+(state.orderPolicy==='source')+'">源码行主序</button>'+
-        '<button type="button" class="btn btn-sm'+(state.orderPolicy==='balanced'?' is-selected':'')+'" data-qk-order="balanced" aria-pressed="'+(state.orderPolicy==='balanced')+'">优化: 先CMP后SB0</button>'+
-      '</div>';
-      const requests='<label>Request <select data-qk-request>'+Array.from({length:32},(_,i)=>{const first=d.items[i*TOKENS_PER_REQUEST*SPARSE_BLOCKS];const pStr=first?.positionId!=null?' · pos='+first.positionId:'';return '<option value="'+i+'"'+(i===state.requestIndex?' selected':'')+'>R'+i+pStr+'</option>';}).join('')+'</select></label>';
-      const selLaneVal=state.selection?.type==='block'?String(state.selection.block):'';
-      const lanesSelect='<label data-qk-lane-select-wrap'+(state.phase==='assignment'||state.layout==='stride24'||state.selection?.type==='block'?'':' hidden')+'>AI Core <select data-qk-lane-select><option value="">全部 (24)</option>'+d.blocks.map(b=>'<option value="'+b.index+'"'+(selLaneVal===String(b.index)?' selected':'')+'>L'+String(b.index).padStart(2,'0')+' ('+(b.index%2===0?'偶':'奇')+' · '+b.sb0Count+'S+'+b.cmpCount+'C)</option>').join('')+'</select></label>';
-      const traceOption=hasRuntimeTrace()?'<option value="trace"'+(state.workload==='trace'?' selected':'')+'>Runtime Trace 输入 · Rank '+state.rank+(wp?' ('+wp.validItems+'V / '+wp.invalidItems+'I)':'')+'</option>':'';
-      const scenarioBar='<div class="csa-qk-scenario">'+colorSwitch+orderSwitch+
-        '<label>场景 <select data-qk-workload>'+traceOption+'<option value="mixed"'+(state.workload==='mixed'?' selected':'')+'>Mixed Context · Synthetic</option><option value="uniform"'+(state.workload==='uniform'?' selected':'')+'>Uniform Context · Synthetic</option></select></label>'+
-        (state.workload==='uniform'?'<label>Position <select data-qk-position>'+POSITIONS.map(p=>'<option value="'+p+'"'+(p===state.position?' selected':'')+'>'+p+'</option>').join('')+'</select></label>':'')+
-        '<label>Rank <select data-qk-rank><option value="0"'+(state.rank===0?' selected':'')+'>0</option><option value="1"'+(state.rank===1?' selected':'')+'>1</option></select></label>'+
-        requests+lanesSelect+
-        '<span class="csa-qk-scenario-count">'+(count/SPARSE_BLOCKS)+' Queries · '+d.validCount+' V / '+(count-d.validCount)+' I · '+d.blockCount+' Lanes'+(state.workload==='trace'?'（同步自 Runtime）':'')+'</span></div>';
       const legendHtml=showType
         ? '<span class="csa-qk-legend"><i class="is-sb0"></i>SB0 滑窗 <i class="is-cmp"></i>CMP 压缩 <i class="is-invalid"></i>invalid</span>'
         : '<span class="csa-qk-legend"><i class="is-valid"></i>valid <i class="is-invalid"></i>invalid</span>';
       const speedHtml='<div class="segmented-control segmented-control-muted csa-qk-speed" role="group" aria-label="动画播放速度">'+SPEEDS.map(sp=>'<button type="button" class="btn btn-sm'+(state.speed===sp?' is-selected':'')+'" data-qk-speed="'+sp+'" aria-pressed="'+(state.speed===sp)+'">'+sp+'×</button>').join('')+'</div>';
-      return '<div class="csa-qk-canvas-shell'+(showType?' is-color-type':'')+'">'+scenarioBar+buildTraceStripHtml(d)+
-        '<div class="csa-qk-canvas-head"><div><h2 data-qk-title>'+PHASE_LABELS[state.phase]+'</h2><p data-qk-subtitle>'+subtitle(d)+'</p></div><div class="csa-qk-canvas-controls"><button type="button" class="btn btn-ghost btn-sm" data-qk-play>播放</button><button type="button" class="btn btn-ghost btn-sm" data-qk-replay>重播</button><div class="segmented-control segmented-control-muted">'+PHASES.map(p=>'<button type="button" class="btn btn-sm'+(state.phase===p?' is-selected':'')+'" data-qk-phase="'+p+'" aria-pressed="'+(state.phase===p)+'">'+({generation:'Generation',ordering:'Ordering',assignment:'Assignment'}[p])+'</button>').join('')+'</div>'+speedHtml+'<label><input type="checkbox" data-qk-loop'+(state.loop?' checked':'')+'> 循环</label></div></div>'+
+      const loopHtml=visualUI
+        ? '<label class="csa-qk-loop-toggle'+(state.loop?' is-checked':'')+'"><input type="checkbox" data-qk-loop'+(state.loop?' checked':'')+'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span>循环</span></label>'
+        : '<label><input type="checkbox" data-qk-loop'+(state.loop?' checked':'')+'> 循环</label>';
+      let topChromeHtml='';
+      if(visualUI){
+        topChromeHtml=buildVisualTier2Html(d)+'<div class="csa-qk-guide-strip" data-qk-guide-strip aria-live="polite">'+buildGuideCopy(d)+'</div>';
+      }else{
+        const colorSwitch='<div class="segmented-control segmented-control-muted csa-qp-mode-switch" role="group" aria-label="方块着色维度">'+
+          '<button type="button" class="btn btn-sm'+(!showType?' is-selected':'')+'" data-qk-color="validity" aria-pressed="'+(!showType)+'">有效 / 无效</button>'+
+          '<button type="button" class="btn btn-sm'+(showType?' is-selected':'')+'" data-qk-color="kv-type" aria-pressed="'+showType+'">块类型 SB0 / CMP</button>'+
+        '</div>';
+        const orderSwitch='<div class="segmented-control segmented-control-muted csa-qp-mode-switch" role="group" aria-label="qk_order 入队策略">'+
+          '<button type="button" class="btn btn-sm'+(state.orderPolicy==='source'?' is-selected':'')+'" data-qk-order="source" aria-pressed="'+(state.orderPolicy==='source')+'">源码行主序</button>'+
+          '<button type="button" class="btn btn-sm'+(state.orderPolicy==='balanced'?' is-selected':'')+'" data-qk-order="balanced" aria-pressed="'+(state.orderPolicy==='balanced')+'">优化: 先CMP后SB0</button>'+
+        '</div>';
+        const requests='<label>Request <select data-qk-request>'+Array.from({length:32},(_,i)=>{const first=d.items[i*TOKENS_PER_REQUEST*SPARSE_BLOCKS];const pStr=first?.positionId!=null?' · pos='+first.positionId:'';return '<option value="'+i+'"'+(i===state.requestIndex?' selected':'')+'>R'+i+pStr+'</option>';}).join('')+'</select></label>';
+        const selLaneVal=state.selection?.type==='block'?String(state.selection.block):'';
+        const lanesSelect='<label data-qk-lane-select-wrap'+(state.phase==='assignment'||state.layout==='stride24'||state.selection?.type==='block'?'':' hidden')+'>AI Core <select data-qk-lane-select><option value="">全部 (24)</option>'+d.blocks.map(b=>'<option value="'+b.index+'"'+(selLaneVal===String(b.index)?' selected':'')+'>L'+String(b.index).padStart(2,'0')+' ('+(b.index%2===0?'偶':'奇')+' · '+b.sb0Count+'S+'+b.cmpCount+'C)</option>').join('')+'</select></label>';
+        const traceOption=hasRuntimeTrace()?'<option value="trace"'+(state.workload==='trace'?' selected':'')+'>Runtime Trace 输入 · Rank '+state.rank+(wp?' ('+wp.validItems+'V / '+wp.invalidItems+'I)':'')+'</option>':'';
+        const scenarioBar='<div class="csa-qk-scenario">'+colorSwitch+orderSwitch+
+          '<label>场景 <select data-qk-workload>'+traceOption+'<option value="mixed"'+(state.workload==='mixed'?' selected':'')+'>Mixed Context · Synthetic</option><option value="uniform"'+(state.workload==='uniform'?' selected':'')+'>Uniform Context · Synthetic</option></select></label>'+
+          (state.workload==='uniform'?'<label>Position <select data-qk-position>'+POSITIONS.map(p=>'<option value="'+p+'"'+(p===state.position?' selected':'')+'>'+p+'</option>').join('')+'</select></label>':'')+
+          '<label>Rank <select data-qk-rank><option value="0"'+(state.rank===0?' selected':'')+'>0</option><option value="1"'+(state.rank===1?' selected':'')+'>1</option></select></label>'+
+          requests+lanesSelect+
+          '<span class="csa-qk-scenario-count">'+(count/SPARSE_BLOCKS)+' Queries · '+d.validCount+' V / '+(count-d.validCount)+' I · '+d.blockCount+' Lanes'+(state.workload==='trace'?'（同步自 Runtime）':'')+'</span></div>';
+        topChromeHtml=scenarioBar+buildTraceStripHtml(d);
+      }
+      return '<div class="csa-qk-canvas-shell'+(showType?' is-color-type':'')+'">'+topChromeHtml+
+        '<div class="csa-qk-canvas-head"><div><h2 data-qk-title>'+PHASE_LABELS[state.phase]+'</h2><p data-qk-subtitle>'+subtitle(d)+'</p></div><div class="csa-qk-canvas-controls"><button type="button" class="btn btn-ghost btn-sm" data-qk-play>播放</button><button type="button" class="btn btn-ghost btn-sm" data-qk-replay>重播</button><div class="segmented-control segmented-control-muted">'+PHASES.map(p=>'<button type="button" class="btn btn-sm'+(state.phase===p?' is-selected':'')+'" data-qk-phase="'+p+'" aria-pressed="'+(state.phase===p)+'">'+({generation:'Generation',ordering:'Ordering',assignment:'Assignment'}[p])+'</button>').join('')+'</div>'+speedHtml+loopHtml+'</div></div>'+
         '<div class="csa-qk-canvas-viewport" tabindex="0" role="group" aria-label="QK/PV Work Assignment 画布"><svg viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid meet"><g data-qk-scene><g data-qk-backdrop-from></g><g data-qk-backdrop-to>'+backdrop(d,state.layout)+'</g><g data-qk-flex-frame></g><g data-qk-trails></g><g data-qk-items>'+itemMarkup(d,positions)+'</g><g data-qk-overlay>'+overlay(d,positions,state.layout)+'</g></g></svg><div class="csa-qk-tooltip" data-qk-tooltip hidden></div></div>'+
         '<footer class="csa-qk-canvas-footer"><span data-qk-summary>'+summary(d)+'</span>'+legendHtml+'<span>空间分配视图 · 执行时序请切至 Pipeline</span><div class="csa-qk-zoom"><button type="button" class="btn btn-ghost btn-sm" data-qk-zoom="0.8" aria-label="缩小">−</button><output data-qk-scale>'+Math.round(state.scale*100)+'%</output><button type="button" class="btn btn-ghost btn-sm" data-qk-zoom="1.25" aria-label="放大">＋</button><button type="button" class="btn btn-ghost btn-sm" data-qk-fit>适应</button></div></footer>'+inspector(d)+'</div>';
     }
@@ -829,6 +918,24 @@
       }
       const overlayNode=host.querySelector('[data-qk-overlay]');if(overlayNode)overlayNode.innerHTML=overlay(d,positions,layout);
       const stripNode=host.querySelector('[data-qk-trace-strip]');if(stripNode)stripNode.outerHTML=buildTraceStripHtml(d);
+      if(visualUI){
+        const isOverview=!s, isReq=s?.type==='request'||s?.type==='query', isLane=s?.type==='block';
+        host.querySelectorAll('[data-qk-trace-mode]').forEach(btn=>{
+          const m=btn.dataset.qkTraceMode, on=m==='all'?isOverview:m==='request'?isReq:m==='lane'?isLane:false;
+          btn.classList.toggle('is-selected',on);btn.setAttribute('aria-pressed',String(on));
+        });
+        const inlineSlot=host.querySelector('[data-qk-inline-slot]');
+        if(inlineSlot){
+          const inlineHtml=buildVisualInlineSlotHtml(d);
+          inlineSlot.innerHTML=inlineHtml;
+          inlineSlot.hidden=!inlineHtml;
+          if(inlineHtml)global.PtoExplorerDropdowns?.flush?.();
+        }
+        const morePop=host.querySelector('[data-qk-more-popover]');
+        if(morePop)morePop.innerHTML=buildVisualMoreMenuHtml(d);
+        const guideStrip=host.querySelector('[data-qk-guide-strip]');
+        if(guideStrip)guideStrip.innerHTML=buildGuideCopy(d);
+      }
       for(let id=0;id<itemNodes.length;id++){
         const node=itemNodes[id];
         if(!node)continue;
@@ -1118,7 +1225,31 @@
     function changeContext(){stop();state.selection=null;state.inspectorOpen=false;state.requestIndex=0;state.overrides.clear();state.layout=state.phase;state.scale=1;state.panX=state.panY=0;state.manualCamera=false;onContext({rank:state.rank,scenarioId:scenarioId()});render();}
     // 外部（Pipeline 的 Rank 下拉）切 Rank：走同一条 changeContext，保证 Scenario / Focus / 选择一起重算
     function setRank(rank){if(rank==null||rank===state.rank)return;state.rank=rank;changeContext();}
+    function setWorkload(workload){if(!workload||workload===state.workload)return;state.workload=workload;changeContext();}
+    function setPosition(pos){const n=Number(pos);if(!Number.isFinite(n)||n===state.position)return;state.position=n;changeContext();}
+    function closeMorePopover(){
+      const pop=host.querySelector('[data-qk-more-popover]'), btn=host.querySelector('[data-qk-more-toggle]');
+      if(pop&&!pop.hidden){pop.hidden=true;btn?.setAttribute('aria-expanded','false');}
+    }
+    if(global.document){
+      global.document.addEventListener('pointerdown',e=>{
+        const pop=host.querySelector('[data-qk-more-popover]');
+        if(pop&&!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('[data-qk-more-toggle]'))closeMorePopover();
+      });
+      global.document.addEventListener('keydown',e=>{
+        if(e.key==='Escape'){
+          const pop=host.querySelector('[data-qk-more-popover]');
+          if(pop&&!pop.hidden){closeMorePopover();host.querySelector('[data-qk-more-toggle]')?.focus();}
+        }
+      });
+    }
     host.addEventListener('click',event=>{const b=event.target.closest('button,[data-qk-item],[data-qk-lane],[data-qk-query],[data-qk-order-col],[data-qk-request-group]');if(!b){if(event.target.closest('.csa-qk-canvas-viewport')&&state.selection)select(null);return;}
+      if(b.hasAttribute('data-qk-more-toggle')){
+        const pop=host.querySelector('[data-qk-more-popover]');
+        if(pop){const open=pop.hidden;pop.hidden=!open;b.setAttribute('aria-expanded',String(open));}
+        return;
+      }
+      if(b.closest('[data-qk-more-popover]'))closeMorePopover();
       if(b.dataset.qkColor){const next=b.dataset.qkColor;if(next!==state.colorBy){state.colorBy=next;render();}return;}
       if(b.dataset.qkOrder){stop();morphOrder(b.dataset.qkOrder);return;}
       if(b.dataset.qkOpenPipeline!=null){const raw=b.dataset.qkOpenPipeline;const lane=raw===''?null:Number(raw);onOpenPipeline({actId:state.activeAct,lane,rank:state.rank});return;}
@@ -1177,7 +1308,7 @@
       if(t.matches('[data-qk-rank]')){state.rank=Number(t.value);changeContext();}
       if(t.matches('[data-qk-request]'))select({type:'request',requestIndex:Number(t.value)},{openDrawer:false});
       if(t.matches('[data-qk-lane-select]')){if(t.value==='')select(null);else select({type:'block',block:Number(t.value)},{openDrawer:false});}
-      if(t.matches('[data-qk-loop]'))state.loop=t.checked;
+      if(t.matches('[data-qk-loop]')){state.loop=t.checked;t.closest('.csa-qk-loop-toggle')?.classList.toggle('is-checked',state.loop);}
     });
     host.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.selection){select(null);}else if(event.key==='Enter'&&event.target.dataset.qkItem!=null)select({type:'item',id:Number(event.target.dataset.qkItem)});else if(event.key==='Enter'&&event.target.dataset.qkQuery!=null){const tokenIndex=Number(event.target.dataset.qkQuery);select({type:'query',tokenIndex,requestIndex:Math.floor(tokenIndex/TOKENS_PER_REQUEST)});}else if(event.key==='Enter'&&event.target.dataset.qkOrderCol!=null){select({type:'block',block:Number(event.target.dataset.qkOrderCol)},{openDrawer:false});}else if(event.key==='Enter'&&event.target.dataset.qkRequestGroup!=null){select({type:'request',requestIndex:Number(event.target.dataset.qkRequestGroup)},{openDrawer:false});}else if(event.key==='Enter'&&event.target.dataset.qkLane!=null)select({type:'block',block:Number(event.target.dataset.qkLane)});else if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(event.key)&&event.target.dataset.qkQuery!=null){event.preventDefault();const tokenIndex=Math.max(0,Math.min(derive().items.length/SPARSE_BLOCKS-1,Number(event.target.dataset.qkQuery)+(event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1)));select({type:'query',tokenIndex,requestIndex:Math.floor(tokenIndex/TOKENS_PER_REQUEST)});host.querySelector('[data-qk-query="'+tokenIndex+'"]').focus();}else if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(event.key)&&event.target.dataset.qkItem!=null){event.preventDefault();const step=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:event.key==='ArrowDown'?5:-5;const id=Math.max(0,Math.min(derive().items.length-1,Number(event.target.dataset.qkItem)+step));select({type:'item',id});host.querySelector('[data-qk-item="'+id+'"]').focus();}});
     host.addEventListener('wheel',event=>{if(!event.target.closest('.csa-qk-canvas-viewport'))return;event.preventDefault();stop();state.manualCamera=true;state.scale=Math.max(.7,Math.min(4,state.scale*Math.exp(-event.deltaY*.001)));camera();},{passive:false});
@@ -1189,7 +1320,7 @@
     render();
     if(global.ResizeObserver)new global.ResizeObserver(()=>{if(!host.hidden){if(state.selection&&!state.manualCamera)focusCamera(derive());else camera();}}).observe(host);
     function syncRuntimeInput(){if(!hasRuntimeTrace()||state.workload==='trace')return derive();state.workload='trace';state.overrides.clear();onContext({rank:state.rank,scenarioId:scenarioId()});render();return derive();}
-    return {render,pause:()=>{stop();if(trailTimer){global.clearTimeout(trailTimer);trailTimer=null;}if(cameraFrame)cancelAnimationFrame(cameraFrame);},setSelection:selection=>{if(JSON.stringify(selection)===JSON.stringify(state.selection))return;state.selection=selection?{...selection}:null;state.inspectorOpen=!!selection;if(selection?.type==='request'||selection?.type==='query')state.requestIndex=selection.requestIndex;else if(selection?.type==='item')state.requestIndex=Math.floor(selection.id/(SPARSE_BLOCKS*TOKENS_PER_REQUEST));refreshSelection(derive());},setStoryAct,syncRuntimeInput,getState:()=>({mode:state.mode,workload:state.workload,position:state.position,rank:state.rank,requestIndex:state.requestIndex,phase:state.phase,layout:state.layout,speed:state.speed,colorBy:state.colorBy,orderPolicy:state.orderPolicy,activeAct:state.activeAct,selection:state.selection?{...state.selection}:null,inspectorOpen:state.inspectorOpen}),getScenario:derive,setRank};
+    return {render,pause:()=>{stop();if(trailTimer){global.clearTimeout(trailTimer);trailTimer=null;}if(cameraFrame)cancelAnimationFrame(cameraFrame);},setSelection:selection=>{if(JSON.stringify(selection)===JSON.stringify(state.selection))return;state.selection=selection?{...selection}:null;state.inspectorOpen=!!selection;if(selection?.type==='request'||selection?.type==='query')state.requestIndex=selection.requestIndex;else if(selection?.type==='item')state.requestIndex=Math.floor(selection.id/(SPARSE_BLOCKS*TOKENS_PER_REQUEST));refreshSelection(derive());},setStoryAct,syncRuntimeInput,getState:()=>({mode:state.mode,workload:state.workload,position:state.position,rank:state.rank,requestIndex:state.requestIndex,phase:state.phase,layout:state.layout,speed:state.speed,colorBy:state.colorBy,orderPolicy:state.orderPolicy,activeAct:state.activeAct,selection:state.selection?{...state.selection}:null,inspectorOpen:state.inspectorOpen}),getScenario:derive,setRank,setWorkload,setPosition};
   }
 
   global.PtoCsaQkWork = Object.freeze({

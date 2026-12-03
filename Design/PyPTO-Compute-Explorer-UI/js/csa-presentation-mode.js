@@ -18,7 +18,16 @@ function showSettings(open){settings.hidden=!open;gear.setAttribute('aria-expand
 gear.onclick=()=>showSettings(settings.hidden);settings.querySelector('button').onclick=()=>{showSettings(false);gear.focus();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settings.hidden){showSettings(false);gear.focus();}});
 document.addEventListener('pointerdown',e=>{if(!settings.hidden&&!settings.contains(e.target)&&!gear.contains(e.target))showSettings(false);});
-function attach(){root=document.querySelector('.viz2');const header=root?.querySelector('.viz2-header');if(!header)return;header.insertBefore(gear,header.querySelector('.ai-help'));root.append(overlay);watch.disconnect();
+function setGuideEnabled(next){
+ enabled=!!next;
+ const cb=settings.querySelector('[data-guide-toggle]');
+ if(cb)cb.checked=enabled;
+ document.body.classList.toggle('csa-guide-on',enabled);
+ lastKey='';
+ render();
+}
+window.PtoCsaGuideMode=Object.freeze({get:()=>enabled,set:setGuideEnabled});
+function attach(){root=document.querySelector('.viz2');const header=root?.querySelector('.viz2-header');if(!header)return;if(!document.body.classList.contains('csa-visual'))header.insertBefore(gear,header.querySelector('.ai-help'));root.append(overlay);watch.disconnect();
  new MutationObserver(records=>{if(enabled&&records.some(r=>true))schedule();}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','aria-selected']});
 }
 const watch=new MutationObserver(attach);watch.observe(document.querySelector('#ideWorkarea'),{childList:true,subtree:true});attach();
@@ -30,9 +39,9 @@ function copy(){
  const f=s?.focus;const identity=f?.kind==='work-item'?' · Work Item '+f.workItemId+(f.valid===false?' · invalid':''):f?.kind==='lane'?' · Lane '+f.laneId:'';
  return {tab,title:content[0],object:content[1]+' · Rank '+(s?.rank??0)+identity,body:content[2]};
 }
-function render(){if(!root)return;root.classList.toggle('has-presentation',enabled);overlay.hidden=!enabled||root.hidden;if(!enabled)return;const c=copy(),key=JSON.stringify(c);if(key===lastKey)return;lastKey=key;overlay.innerHTML=`<h2>${escape(c.title)}</h2><p class="ai-guide-object">${escape(c.object)}</p><p>${escape(c.body)}</p>${c.source?`<p class="ai-guide-source">来源：${escape(c.source)}</p>`:''}`;}
+function render(){if(!root)return;const inAssign=document.body.classList.contains('csa-visual')&&window.PtoCsaExplorer?.getState()?.tab==='assignment';root.classList.toggle('has-presentation',enabled&&!inAssign);overlay.hidden=!enabled||root.hidden||inAssign;if(!enabled||inAssign)return;const c=copy(),key=JSON.stringify(c);if(key===lastKey)return;lastKey=key;overlay.innerHTML=`<h2>${escape(c.title)}</h2><p class="ai-guide-object">${escape(c.object)}</p><p>${escape(c.body)}</p>${c.source?`<p class="ai-guide-source">来源：${escape(c.source)}</p>`:''}`;}
 function schedule(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;render();});}
-settings.querySelector('[data-guide-toggle]').onchange=e=>{enabled=e.target.checked;lastKey='';render();};
+settings.querySelector('[data-guide-toggle]').onchange=e=>{setGuideEnabled(e.target.checked);};
 document.addEventListener('csa-view-change',()=>{if(enabled)schedule();});
 document.addEventListener('compute-view-change',e=>{state=e.detail;if(enabled)schedule();});
 })();

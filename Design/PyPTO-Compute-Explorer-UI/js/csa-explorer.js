@@ -75,9 +75,13 @@
   }
   const fullGraphStages=semantic.nodes.map(node=>node.id);
   const fullGraphQk=[...fullGraphStages,'sparse/attention','sparse/attention/qk-pv'];
-  if(new URLSearchParams(global.location.search).get('graph')==='full'){
+  const urlParams=new URLSearchParams(global.location.search);
+  if(urlParams.get('graph')==='full'){
     state.tab='graph';
     state.views.graph.expanded=fullGraphQk.slice();
+  }else{
+    const viewParam=(urlParams.get('view')||'').toLowerCase();
+    if(tabs.includes(viewParam))state.tab=viewParam;
   }
   const semanticNodes=new Map();
   function indexSemantic(nodes,parentId=null){for(const n of nodes){const id=parentId?parentId+'/'+n.id:n.id;semanticNodes.set(id,{...n,parentId});if(n.composite?.subgraph)indexSemantic(n.composite.subgraph.nodes,id);}}
@@ -232,7 +236,7 @@
     root.setAttribute('aria-label','DeepSeek V4 CSA Compute Explorer');
     root.innerHTML='<header class="pto-ide-frame__pane-header viz2-header"><button class="btn btn-ghost btn-sm" data-csa-back>← 返回代码</button><span class="pto-ide-frame__pane-title">PyPTO Compute Explorer</span><span class="pto-ide-frame__pane-meta">decode_csa.py · TP=2</span></header>'+
     '<div class="pto-ide-frame__tabstrip viz2-tabs"><div class="tab-control" role="tablist" aria-label="CSA 可视化视图">'+tabs.map(id=>'<button class="tab-control-item" role="tab" id="csa-tab-'+id+'" data-csa-tab="'+id+'" aria-controls="csa-panel"><span class="viz2-tab-icon viz2-tab-icon--'+id+'"></span>'+id[0].toUpperCase()+id.slice(1)+'</button>').join('')+'</div></div>'+
-    '<div class="csa-toolbar"><nav data-csa-breadcrumb aria-label="当前对象"></nav><div class="segmented-control segmented-control-muted viz2-graph-scale csa-scale-bar" data-csa-graph-scale-bar role="group" aria-label="Graph 观察尺度" hidden><button type="button" class="btn btn-sm is-selected" data-csa-graph-scale="structure" aria-pressed="true">Structure</button><button type="button" class="btn btn-sm" data-csa-graph-scale="instances" aria-pressed="false">Instance</button></div><button class="btn btn-sm csa-navreturn" data-csa-navreturn hidden></button><button class="btn btn-ghost btn-sm" data-csa-return hidden>← 返回上级</button><button class="btn btn-ghost btn-sm" data-csa-kernel-stage="input/q" hidden>Q Proj</button><button class="btn btn-ghost btn-sm" data-csa-kernel-stage="cache/main" hidden>Compressor</button><button class="btn btn-ghost btn-sm" data-csa-kernel-stage="sparse/attention/plan" hidden>qk_plan</button><button class="btn btn-ghost btn-sm" data-csa-full-graph hidden>完整计算图</button><button class="btn btn-ghost btn-sm" data-csa-qk-graph hidden>展开 QK / PV</button></div>'+
+    '<div class="csa-toolbar"><nav data-csa-breadcrumb aria-label="当前对象"></nav><div class="segmented-control segmented-control-muted viz2-graph-scale csa-scale-bar" data-csa-graph-scale-bar role="group" aria-label="Graph 观察尺度" hidden><button type="button" class="btn btn-sm is-selected" data-csa-graph-scale="structure" aria-pressed="true">Structure</button><button type="button" class="btn btn-sm" data-csa-graph-scale="instances" aria-pressed="false">Instance</button></div><button class="btn btn-sm csa-navreturn" data-csa-navreturn hidden></button><button class="btn btn-ghost btn-sm" data-csa-return hidden>← 返回上级</button><button class="btn btn-ghost btn-sm" data-csa-kernel-stage="input/q" hidden>Q Proj</button><button class="btn btn-ghost btn-sm" data-csa-kernel-stage="cache/main" hidden>Compressor</button><button class="btn btn-ghost btn-sm" data-csa-kernel-stage="sparse/attention/plan" hidden>qk_plan</button><button class="btn btn-ghost btn-sm" data-csa-full-graph hidden>完整计算图</button><button class="btn btn-ghost btn-sm" data-csa-qk-graph hidden>展开 QK / PV</button><div class="csa-graph-cause-wrap" data-csa-graph-cause-wrap hidden><button type="button" class="csa-t2-more-btn csa-graph-cause-btn" data-csa-graph-cause-toggle aria-haspopup="menu" aria-expanded="false"><span>根因定位</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="csa-hdr-popover csa-graph-cause-popover" data-csa-graph-cause-popover role="menu" hidden></div></div></div>'+
     '<div class="csa-stagebar" hidden>'+stageBarHtml()+'</div>'+
     '<div class="csa-focusbar" aria-label="关键路径焦点"></div>'+
     '<div class="csa-workspace" id="csa-panel" role="tabpanel"><div class="csa-canvas-column"><div class="csa-caption"></div><div class="csa-graph-storybar" data-csa-graph-storybar hidden></div><div class="csa-stage pto-model-graphviz-pattern-page" role="group" aria-label="CSA 数据与任务关系，拖拽平移，按住 Command 或 Ctrl 滚轮缩放"></div><footer class="csa-footer"><div class="csa-legend"><span>中性矩形 · Tensor / Cache</span><span>彩色模块 · 计算 / 通信 / 同步</span><span>实线 · 数据</span><span class="csa-comm-legend">蓝线 · 跨 Rank</span><span>虚线 · 控制 / 同步</span></div><button class="btn btn-ghost btn-sm" data-csa-fit>全览</button><button class="btn btn-ghost btn-sm" data-csa-read>阅读</button><button class="btn btn-ghost btn-sm" data-csa-zoom="0.8" aria-label="缩小 CSA">−</button><button class="btn btn-ghost btn-sm" data-csa-zoom="1.25" aria-label="放大 CSA">＋</button></footer></div>'+
@@ -241,7 +245,26 @@
     document.getElementById('ideWorkarea').append(root);
     root.addEventListener('click',event=>{
       const b=event.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-csa-graph-cause-toggle')){
+        event.stopPropagation();
+        const pop=root.querySelector('[data-csa-graph-cause-popover]');
+        if(!pop)return;
+        const opening=pop.hidden;
+        document.querySelectorAll('.csa-hdr-popover').forEach(other=>{
+          if(other===pop)return;
+          other.hidden=true;
+          const prev=other.previousElementSibling;
+          if(prev?.hasAttribute('aria-expanded'))prev.setAttribute('aria-expanded','false');
+        });
+        pop.hidden=!opening;
+        b.setAttribute('aria-expanded',String(opening));
+        return;
+      }
       if(b.dataset.csaGraphAct){
+        const pop=root.querySelector('[data-csa-graph-cause-popover]');
+        const toggle=root.querySelector('[data-csa-graph-cause-toggle]');
+        if(pop)pop.hidden=true;
+        if(toggle)toggle.setAttribute('aria-expanded','false');
         const actId=b.dataset.csaGraphAct;
         state.activeStoryAct=state.activeStoryAct===actId?null:actId;
         const targetMap={
@@ -337,6 +360,7 @@
         const branch=v.expanded.filter(id=>focusId.startsWith(id)).sort((a,b)=>b.length-a.length);
         const last=branch[0]||v.expanded.at(-1);
         if(last){v.expanded=v.expanded.filter(id=>id!==last&&!id.startsWith(last+'/'));v.scope=v.expanded.length?'local':'overall';v.camera=null;}
+        if(!v.expanded.length){state.graphStage='all';setFocus(null);}
         render();return;
       }
       if(b.dataset.csaFocus){const topic=b.dataset.csaFocus,v=state.views[state.tab];v.topic=topic;v.camera=null;setFocus(legacyFocus({gather:'gather',cache:'ready',output:'publish'}[topic],state.rank));render();return;}
@@ -455,12 +479,14 @@
   }
   function saveCamera(){if(controller&&state.tab!=='graph')state.views[state.tab].camera=controller.getTransform();}
   function chrome(){
+    const visibleStage=activeKernelStage||(state.tab==='graph'?state.graphStage:state.tab==='pipeline'?state.pipelineStage:state.assignmentStage);
+    root.dataset.activeTab=state.tab;
+    root.dataset.activeStage=visibleStage||'';
     if(document.body.classList.contains('csa-visual'))document.dispatchEvent(new CustomEvent('csa-view-change',{detail:structuredClone(state)}));
     root.querySelectorAll('[data-csa-tab]').forEach(b=>{const active=b.dataset.csaTab===state.tab;b.classList.toggle('is-selected',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
     root.querySelector('#csa-panel').setAttribute('aria-labelledby','csa-tab-'+state.tab);
     const stagebar=root.querySelector('.csa-stagebar');
     if(stagebar)stagebar.hidden=false;
-    const visibleStage=activeKernelStage||(state.tab==='graph'?state.graphStage:state.tab==='pipeline'?state.pipelineStage:state.assignmentStage);
     root.querySelectorAll('[data-csa-stage]').forEach(b=>{const active=b.dataset.csaStage===visibleStage;b.classList.toggle('is-selected',active);b.setAttribute('aria-pressed',String(active));});
     // Graph 层级完全由 expanded 推导：没有展开节点 = 整体，存在展开节点 = 局部。
     const scope=state.tab==='graph'?(state.views.graph.expanded.length?'local':'overall'):state.views[state.tab].scope;
@@ -474,6 +500,27 @@
         b.classList.toggle('is-selected',on);
         b.setAttribute('aria-pressed',String(on));
       });
+    }
+    const causeWrap=root.querySelector('[data-csa-graph-cause-wrap]');
+    if(causeWrap){
+      const traceActs=global.PTO_CSA_QK_RUNTIME_TRACE?.storyChain?.acts||[];
+      const graphRootActs=traceActs.filter(act=>act.graphRole!=='cost-context');
+      const showCause=state.tab==='graph'&&!shared&&state.graphScale!=='instances'&&graphRootActs.length>0;
+      causeWrap.hidden=!showCause;
+      if(showCause){
+        const activeAct=graphRootActs.some(a=>a.id===state.activeStoryAct);
+        const toggleBtn=causeWrap.querySelector('[data-csa-graph-cause-toggle]');
+        if(toggleBtn)toggleBtn.classList.toggle('is-active',activeAct);
+        const pop=causeWrap.querySelector('[data-csa-graph-cause-popover]');
+        if(pop){
+          pop.innerHTML='<div class="csa-pop-heading">计算图结构根因</div><div class="csa-pop-list">'+graphRootActs.map(act=>{
+            const active=state.activeStoryAct===act.id;
+            const shortLabel=act.id==='act1-qk-plan-barrier'?'Act 1 · qk_plan 单核边界':'Act 3 · 缺失 valid_block_mask 边';
+            const sub=act.id==='act1-qk-plan-barrier'?'32 向量块与标量压缩合在同一 pl.at 节点':'valid_block_mask 止步于 sparse_attn_csa，未传入 Merge';
+            return '<button type="button" class="csa-pop-row'+(active?' is-active':'')+'" data-csa-graph-act="'+esc(act.id)+'" aria-pressed="'+active+'"><span class="csa-sk-row-main"><b>'+esc(shortLabel)+'</b><small>'+esc(sub)+'</small></span>'+(active?'<span class="csa-pop-check" aria-hidden="true">✓</span>':'')+'</button>';
+          }).join('')+'</div>';
+        }
+      }
     }
     const focusbar=root.querySelector('.csa-focusbar');if(focusbar)focusbar.hidden=true;
     root.querySelector('[data-csa-return]').hidden=state.tab!=='graph'||(!!activeKernelStage&&!shared)||(!shared&&state.graphScale==='instances')||scope!=='local';root.querySelector('[data-csa-return]').textContent='← 返回上级';
@@ -733,11 +780,11 @@
         if(patch.expanded)state.views.graph.scope=patch.expanded.length?'local':'overall';
         semanticController.update(null,state.views.graph,{active:true});chrome();
       },adapter:{
-        getModel:activeGraphModel,executionData:()=>null,fitOnEnter:true,fitPadding:()=>({top:global.innerWidth<=800?192:136,right:32,bottom:76,left:32}),layoutOptions:{rootLayerGap:64,childLayerGap:56,...(shared?{parallelBranches:true}:{})},labelMinWidth:96,autoFitExpanded:document.body.classList.contains('csa-visual'),focusExpandedTop:false,stageLabel:g=>'<b>'+esc(g.label)+'</b>',
+        getModel:activeGraphModel,executionData:()=>null,fitOnEnter:true,fitPadding:()=>({top:global.innerWidth<=800?192:(document.body.classList.contains('csa-visual')?104:136),right:32,bottom:76,left:32}),layoutOptions:{rootLayerGap:64,childLayerGap:56,...(shared?{parallelBranches:true}:{})},labelMinWidth:96,autoFitExpanded:document.body.classList.contains('csa-visual'),focusExpandedTop:false,stageLabel:g=>'<b>'+esc(g.label)+'</b>',
         context:()=> '源码静态数据、状态和 Task ID 依赖；Stage 不表示严格串行。',
         resolveFocus:(g,selection,v)=>{const path=graphIdForFocus()?.split('/')||[];let nodeId=null;while(path.length&&!nodeId){const candidate=path.join('/');if(g.nodes.some(n=>n.id===candidate))nodeId=candidate;else path.pop();}return {nodeId,edgeId:v.edgeId,related:nodeId?[nodeId]:[],kind:'node'};},
         hasInspector:()=>!!(state.views.graph.nodeId||state.views.graph.edgeId),
-        onNode:id=>{const matchedAct=graphActForNode(id);if(matchedAct)state.activeStoryAct=matchedAct;setFocus(graphFocus(id));state.views.graph.projectedFocusKey=focusKey();state.views.graph.nodeId=id;state.views.graph.bookmarkedNodeId=null;state.views.graph.edgeId=null;state.views.graph.inspectorOpen=true;semanticController.update(null,state.views.graph,{active:true});chrome();},
+        onNode:id=>{const matchedAct=graphActForNode(id);if(matchedAct)state.activeStoryAct=matchedAct;const gf=graphFocus(id);setFocus(gf);state.graphStage=shared?shared.id:stageForAssignment(gf);state.views.graph.projectedFocusKey=focusKey();state.views.graph.nodeId=id;state.views.graph.bookmarkedNodeId=null;state.views.graph.edgeId=null;state.views.graph.inspectorOpen=true;semanticController.update(null,state.views.graph,{active:true});chrome();},
         onEdge:id=>{setFocus(null);state.views.graph.edgeId=id;state.views.graph.bookmarkedNodeId=null;state.views.graph.inspectorOpen=true;semanticController.update(null,state.views.graph,{active:true});chrome();},
         onSync:()=>{},
         onAction:tab=>{
@@ -867,5 +914,50 @@
   function open(button){if(!root)mount();if(state.open)return;trigger=button;state.open=true;root.hidden=false;const area=document.getElementById('ideWorkarea');area.dataset.visualization2='open';previousInert=[...area.children].filter(el=>el!==root).map(el=>[el,el.inert]);previousInert.forEach(([el])=>el.inert=true);render();root.querySelector('[data-csa-tab="'+state.tab+'"]').focus();}
   function close(){if(!state.open)return;saveCamera();navigationReturn=null;qkController?.pause();stageControllers.get(activeKernelStage)?.pause();semanticController?.destroy();semanticController=null;state.open=false;root.hidden=true;delete document.getElementById('ideWorkarea').dataset.visualization2;previousInert.forEach(([el,inert])=>el.inert=inert);previousInert=[];trigger?.isConnected&&trigger.focus({preventScroll:true});}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-visualization2-open]');if(b&&global.PtoComputeIDE.getScene()==='csa')open(b);});
-  global.PtoCsaExplorer=Object.freeze({open,close,getState:()=>structuredClone(state)});
+  function getActiveKernel(){
+    const visibleStage=activeKernelStage||(state.tab==='graph'?state.graphStage:state.tab==='pipeline'?state.pipelineStage:state.assignmentStage);
+    if(isKernelStageId(visibleStage)&&stageControllers.has(visibleStage)){
+      const ks=stageControllers.get(visibleStage).getKernelState?.();
+      if(ks)return {...ks,stageId:visibleStage};
+    }
+    if(visibleStage===qkPvId)return {kernel:'qk_pv',filter:'qk_pv',stageId:qkPvId};
+    if(state.tab!=='graph'&&stageViewsController){
+      const sk=stageViewsController.getSelectedKernel?.()||null;
+      return {kernel:sk||'all',filter:sk||'all',stageId:visibleStage};
+    }
+    return {kernel:'all',filter:'all',stageId:visibleStage};
+  }
+  function selectStageKernel(stageId,kernelName){
+    if(!assignmentStages.some(s=>s.id===stageId))return;
+    const currentVisible=activeKernelStage||(state.tab==='graph'?state.graphStage:state.tab==='pipeline'?state.pipelineStage:state.assignmentStage);
+    if(currentVisible!==stageId)selectStage(stageId);
+    if(isKernelStageId(stageId)){
+      if(state.tab==='graph'){
+        if(kernelName&&kernelName!=='all'&&sharedGraphStages[stageId]){
+          openStageSelection(stageId,{kernel:kernelName,rank:state.rank,scale:state.graphScale,key:'sk:'+stageId+':'+kernelName});
+        }else{
+          selectStage(stageId);
+        }
+      }else{
+        stageControllers.get(stageId)?.selectKernel?.(kernelName||'all');
+      }
+    }else if(stageId!==qkPvId&&state.tab!=='graph'){
+      stageViewsController?.selectKernel?.(kernelName||'all');
+    }
+    chrome();
+  }
+  global.PtoCsaExplorer=Object.freeze({
+    open,
+    close,
+    getState:()=>structuredClone(state),
+    setRank:qkSetRank,
+    selectStage,
+    selectStageKernel,
+    getActiveKernel,
+    getStages:()=>assignmentStages.map(s=>({...s})),
+    getQkState:()=>qkController?.getState?.()||null,
+    getQkScenario:()=>qkController?.getScenario?.()||null,
+    setQkWorkload:w=>{qkController?.setWorkload?.(w);},
+    setQkPosition:p=>{qkController?.setPosition?.(p);}
+  });
 })(window);

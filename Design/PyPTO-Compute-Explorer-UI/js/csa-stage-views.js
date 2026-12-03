@@ -694,6 +694,7 @@
         selectedKernel = null;
         rtHighlightStep = null;
         render({ preserveScroll: true });
+        document.dispatchEvent(new CustomEvent('csa-kernel-change'));
         return;
       }
       const openQk = event.target.closest('[data-sv-open-qkpv]');
@@ -718,10 +719,29 @@
         selectedKernel = selectedKernel === name ? null : name;
         rtHighlightStep = selectedKernel;
         render({ preserveScroll: true });
+        document.dispatchEvent(new CustomEvent('csa-kernel-change'));
       }
     });
 
     return {
+      getSelectedKernel() {
+        return selectedKernel;
+      },
+      selectKernel(name) {
+        if (!name || name === 'all') {
+          selectedKernel = null;
+          rtHighlightStep = null;
+        } else {
+          selectedKernel = name;
+          rtHighlightStep = name;
+          if (mode === 'pipeline') {
+            const td = getStageTrace(stageId);
+            if ((td?.prepSteps || []).includes(name)) rtIncludePrep = true;
+          }
+        }
+        render({ preserveScroll: true });
+        document.dispatchEvent(new CustomEvent('csa-kernel-change'));
+      },
       update(nextMode, nextStageId, nextRank) {
         const stageChanged = stageId !== nextStageId;
         const modeChanged = mode !== nextMode;

@@ -1,16 +1,650 @@
 /* CSA presentation adapter. Domain controllers remain the sole state owners. */
-(()=>{'use strict';
-let queued=0,lastView='';const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function sync(){queued=0;const root=document.querySelector('.csa-explorer');if(!root)return;
-const header=root.querySelector('.viz2-header'),back=root.querySelector('[data-csa-back]');back?.setAttribute('aria-label','返回源码');
-let picker=root.querySelector('.csa-stage-picker');if(!picker){picker=document.createElement('button');picker.type='button';picker.className='btn btn-sm csa-stage-picker';picker.setAttribute('aria-controls','csa-stage-options');root.querySelector('.csa-stagebar').id='csa-stage-options';picker.setAttribute('aria-expanded','false');root.querySelector('.csa-toolbar').append(picker);picker.onclick=()=>{const bar=root.querySelector('.csa-stagebar'),open=bar.classList.toggle('is-open');picker.setAttribute('aria-expanded',String(open));if(open)bar.querySelector('[aria-pressed="true"]')?.focus();};}
-root.querySelectorAll('.viz2-graph-footer').forEach(footer=>{const layer=footer.querySelector('.viz2-graph-layer-menu'),tools=footer.querySelector('.kf-pa-map__tools');if(layer&&layer.parentElement!==footer)footer.append(layer);if(tools&&tools.parentElement!==footer)footer.append(tools);layer?.setAttribute('data-liquid-glass','control');tools?.setAttribute('data-liquid-glass','control');});
-const state=window.PtoCsaExplorer?.getState();picker.hidden=false;const stage=root.querySelector('[data-csa-stage][aria-pressed="true"]');const title=(stage?.textContent||'All Stages').trim();picker.setAttribute('aria-label','选择 Stage：'+title);if(picker.dataset.value!==title){picker.dataset.value=title;picker.textContent=title;picker.insertAdjacentHTML('beforeend','<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"/></svg>');}
-root.querySelectorAll('[data-qk-play],[data-qk-replay]').forEach(b=>{const play=b.hasAttribute('data-qk-play'),label=play?(b.querySelector('svg')?b.dataset.transportLabel:(b.textContent==='暂停'?'暂停':'播放')):'重播';if(b.dataset.transportLabel===label&&b.querySelector('svg'))return;b.dataset.transportLabel=label;b.setAttribute('aria-label',label);b.innerHTML=play?(label==='暂停'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm7 0h4v14h-4z"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m8 4 13 8-13 8z"/></svg>'):'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>';});
-root.querySelectorAll('.csa-qk-canvas-controls,.csa-qp-map-footer>div:last-child').forEach(el=>{el.dataset.liquidGlass='control';});
-const key=state?.tab+'|'+state?.assignmentStage+'|'+state?.pipelineStage+'|'+state?.graphStage+'|'+state?.graphScale+'|'+state?.focus?.kind;if(key!==lastView){lastView=key;const host=root.querySelector('.csa-stage-host:not([hidden]),.csa-graph-instance-host:not([hidden]),.csa-qk-host:not([hidden]),.csa-qk-pipeline-host:not([hidden]),.csa-workspace:not([hidden])');if(!reduced&&host)host.animate([{opacity:.3,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'});}
-}
-function schedule(){if(!queued)queued=requestAnimationFrame(sync);}
-new MutationObserver(schedule).observe(document.getElementById('ideWorkarea'),{childList:true,subtree:true});
-document.addEventListener('csa-view-change',schedule);document.addEventListener('click',e=>{const root=document.querySelector('.csa-explorer'),bar=root?.querySelector('.csa-stagebar'),picker=root?.querySelector('.csa-stage-picker');if(bar?.classList.contains('is-open')&&!e.target.closest('.csa-stage-picker')&&(!bar.contains(e.target)||e.target.closest('[data-csa-stage]'))){bar.classList.remove('is-open');picker?.setAttribute('aria-expanded','false');if(e.target.closest('[data-csa-stage]'))picker?.focus();}});document.addEventListener('keydown',e=>{const bar=document.querySelector('.csa-stagebar');if(!bar?.classList.contains('is-open'))return;if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(e.key)){const items=[...bar.querySelectorAll('[data-csa-stage]')],at=items.indexOf(document.activeElement),next=e.key==='Home'?0:e.key==='End'?items.length-1:(at+(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)+items.length)%items.length;items[next]?.focus();e.preventDefault();}if(e.key==='Escape'){document.querySelector('.csa-stagebar')?.classList.remove('is-open');const picker=document.querySelector('.csa-stage-picker');picker?.setAttribute('aria-expanded','false');picker?.focus();}});schedule();
+(() => {
+  'use strict';
+  let queued = 0, lastView = '';
+  let skGroupEl = null;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CHEVRON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const GEAR_ICON = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const INFO_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function fmtUs(v) {
+    if (!Number.isFinite(v)) return '';
+    return v >= 100 ? Math.round(v) + ' µs' : v.toFixed(1) + ' µs';
+  }
+
+  function closeAllPopovers(except) {
+    document.querySelectorAll('.csa-hdr-popover').forEach(pop => {
+      if (pop === except) return;
+      pop.hidden = true;
+      const btn = pop.previousElementSibling;
+      if (btn?.hasAttribute('aria-expanded')) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  /* Real Stage -> Kernel catalog directly backed by PTO_CSA_RUNTIME_DATA & stage models */
+  function runtimeStage(stageId) {
+    return window.PTO_CSA_RUNTIME_DATA?.stages?.find(s => s.id === stageId) || null;
+  }
+
+  function kernelMeta(rtKernel, rank) {
+    if (!rtKernel) return { coreType: '', durText: '' };
+    const r = rtKernel.ranks?.[String(rank)] || rtKernel.ranks?.[0] || null;
+    const core = rtKernel.isComm ? 'COMM' : (rtKernel.coreType || '');
+    const dur = r && Number.isFinite(r.medDurUs) ? fmtUs(r.medDurUs) : '';
+    return { coreType: core, durText: dur };
+  }
+
+  function buildStageCatalog(rank) {
+    const allRtStages = window.PTO_CSA_RUNTIME_DATA?.stages || [];
+    const totalAllKernels = allRtStages.reduce((sum, s) => sum + (s.kernels?.length || 0), 0);
+
+    const makeRtItems = (stageId, branchMap) => {
+      const st = runtimeStage(stageId);
+      if (!st) return [];
+      return st.kernels.map(k => {
+        const meta = kernelMeta(k, rank);
+        return {
+          stageId,
+          kernel: k.name,
+          label: k.name,
+          group: branchMap?.(k.name) || '',
+          coreType: meta.coreType,
+          durText: meta.durText
+        };
+      });
+    };
+
+    // Q Proj: 7 interactive kernels from PtoCsaQProjectionModel
+    const qProjModel = window.PtoCsaQProjectionModel;
+    const qProjBranches = { qr: 'QR LoRA', q: 'Q Projection', rope: 'RoPE Prepare' };
+    const qProjItems = qProjModel?.stage?.kernels
+      ? qProjModel.stage.kernels.map(k => {
+          const info = qProjModel.kernels?.get(k.name);
+          const meta = kernelMeta(k, rank);
+          return {
+            stageId: 'input/q',
+            kernel: k.name,
+            label: k.name,
+            group: qProjBranches[info?.branch] || 'Q Proj',
+            coreType: meta.coreType,
+            durText: meta.durText
+          };
+        })
+      : makeRtItems('input/q');
+
+    // Compressor: 10 real kernels from PtoCsaCompressorModel (Main + Indexer)
+    const cmpModel = window.PtoCsaCompressorModel;
+    const cmpItems = cmpModel?.stage?.kernels
+      ? cmpModel.stage.kernels.map(k => {
+          const info = cmpModel.kernels?.get(k.name);
+          const meta = kernelMeta(k, rank);
+          return {
+            stageId: 'cache/main',
+            kernel: k.name,
+            label: k.name,
+            group: info?.branch === 'indexer' ? 'Indexer Compressor' : 'Main Compressor',
+            coreType: meta.coreType,
+            durText: meta.durText
+          };
+        })
+      : makeRtItems('cache/main');
+
+    // Sparse Attention: qk_pv + qk_plan real kernels
+    const qkPvRt = runtimeStage('sparse/attention/qk-pv');
+    const qkPvAic = qkPvRt?.kernels?.find(k => k.name === 'qk_pv_aic') || qkPvRt?.kernels?.[0];
+    const qkPvMeta = kernelMeta(qkPvAic, rank);
+    const qkPlanItems = makeRtItems('sparse/attention/plan', () => 'qk_plan');
+    const sparseItems = [
+      {
+        stageId: 'sparse/attention/qk-pv',
+        kernel: 'qk_pv',
+        label: 'qk_pv',
+        group: 'Sparse Attention',
+        coreType: qkPvMeta.coreType || 'MIX',
+        durText: qkPvMeta.durText
+      },
+      ...qkPlanItems
+    ];
+
+    return [
+      {
+        id: 'all',
+        stageIds: ['all'],
+        defaultStageId: 'all',
+        label: 'All Stages',
+        shortLabel: 'All Stages',
+        subtitle: '整层实测总览 · 8 Stages',
+        kernelCount: totalAllKernels || 64,
+        supportsAllKernel: true,
+        kernels: allRtStages.flatMap(st =>
+          (st.kernels || []).map(k => {
+            const meta = kernelMeta(k, rank);
+            return {
+              stageId: 'all',
+              kernel: k.name,
+              label: k.name,
+              group: st.label,
+              coreType: meta.coreType,
+              durText: meta.durText
+            };
+          })
+        )
+      },
+      {
+        id: 'input/q',
+        stageIds: ['input/q'],
+        defaultStageId: 'input/q',
+        label: 'Q Proj',
+        shortLabel: 'Q Proj',
+        subtitle: 'Q LoRA + RoPE',
+        kernelCount: qProjItems.length,
+        supportsAllKernel: true,
+        kernels: qProjItems
+      },
+      {
+        id: 'input/kv',
+        stageIds: ['input/kv'],
+        defaultStageId: 'input/kv',
+        label: 'KV Proj',
+        shortLabel: 'KV Proj',
+        subtitle: 'KV Projection · Original Writeback',
+        kernelCount: makeRtItems('input/kv').length,
+        supportsAllKernel: true,
+        kernels: makeRtItems('input/kv')
+      },
+      {
+        id: 'cache/main',
+        stageIds: ['cache/main'],
+        defaultStageId: 'cache/main',
+        label: 'Compressor',
+        shortLabel: 'Compressor',
+        subtitle: 'Main + Indexer · Ratio-4',
+        kernelCount: cmpItems.length,
+        supportsAllKernel: true,
+        kernels: cmpItems
+      },
+      {
+        id: 'cache/indexer',
+        stageIds: ['cache/indexer'],
+        defaultStageId: 'cache/indexer',
+        label: 'Indexer',
+        shortLabel: 'Indexer',
+        subtitle: 'Leaf Wave · Top-K',
+        kernelCount: makeRtItems('cache/indexer').length,
+        supportsAllKernel: true,
+        kernels: makeRtItems('cache/indexer')
+      },
+      {
+        id: 'sparse/attention',
+        stageIds: ['sparse/attention/qk-pv', 'sparse/attention/plan'],
+        defaultStageId: 'sparse/attention/qk-pv',
+        label: 'Sparse Attention',
+        shortLabel: 'Sparse Attention',
+        subtitle: 'qk_pv · qk_plan · Inverse RoPE',
+        kernelCount: sparseItems.length,
+        supportsAllKernel: false,
+        kernels: sparseItems
+      },
+      {
+        id: 'redistribute/publish',
+        stageIds: ['redistribute/publish'],
+        defaultStageId: 'redistribute/publish',
+        label: 'Merge',
+        shortLabel: 'Merge',
+        subtitle: 'Merge · Inverse RoPE · O-Group A2A',
+        kernelCount: makeRtItems('redistribute/publish').length,
+        supportsAllKernel: true,
+        kernels: makeRtItems('redistribute/publish')
+      },
+      {
+        id: 'output/oproj',
+        stageIds: ['output/oproj'],
+        defaultStageId: 'output/oproj',
+        label: 'O Proj',
+        shortLabel: 'O Proj',
+        subtitle: 'Grouped O Proj · ReduceScatter',
+        kernelCount: makeRtItems('output/oproj').length,
+        supportsAllKernel: true,
+        kernels: makeRtItems('output/oproj')
+      }
+    ];
+  }
+
+  function resolveActiveStageKernel(root, state) {
+    const rank = state?.rank ?? 0;
+    const tab = state?.tab || 'assignment';
+    const rawStageId = root.dataset.activeStage || (tab === 'graph' ? state?.graphStage : tab === 'pipeline' ? state?.pipelineStage : state?.assignmentStage) || 'sparse/attention/qk-pv';
+    const catalog = buildStageCatalog(rank);
+    const stageGroup = catalog.find(g => g.stageIds.includes(rawStageId)) || catalog.find(g => g.id === 'sparse/attention') || catalog[0];
+    const activeK = window.PtoCsaExplorer?.getActiveKernel?.() || {};
+
+    let activeKernel = 'all';
+    if (rawStageId === 'sparse/attention/qk-pv') {
+      activeKernel = 'qk_pv';
+    } else if (tab === 'pipeline' && activeK.filter === 'all') {
+      activeKernel = 'all';
+    } else if (activeK.kernel && activeK.kernel !== 'all') {
+      activeKernel = activeK.kernel;
+    } else if (stageGroup.id === 'cache/main' || stageGroup.id === 'input/q' || rawStageId === 'sparse/attention/plan') {
+      activeKernel = tab === 'pipeline' ? 'all' : (stageGroup.kernels[0]?.kernel || 'all');
+    } else {
+      activeKernel = 'all';
+    }
+
+    const kernelLabel = activeKernel === 'all' ? '全部 Kernel' : activeKernel;
+    return { rank, tab, rawStageId, catalog, stageGroup, activeKernel, kernelLabel };
+  }
+
+  function renderCasePopover(pop) {
+    pop.innerHTML =
+      '<div class="csa-pop-section">' +
+        '<div class="csa-pop-heading">切换算子案例</div>' +
+        '<div class="csa-pop-list">' +
+          '<a class="csa-pop-row is-active" href="./csa.html" aria-current="page"><span><b>Decode CSA</b><small>decode_csa.py</small></span><span class="csa-pop-check" aria-hidden="true">✓</span></a>' +
+          '<a class="csa-pop-row" href="./index.html"><span><b>Paged Attention</b><small>index.html</small></span><span class="csa-pop-check" aria-hidden="true"></span></a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderStagePopover(pop, ctx) {
+    pop.innerHTML =
+      '<div class="csa-pop-section">' +
+        '<div class="csa-pop-heading">选择阶段 Stage</div>' +
+        '<div class="csa-pop-list">' +
+          ctx.catalog.map(g => {
+            const active = g.id === ctx.stageGroup.id;
+            return '<button type="button" class="csa-pop-row' + (active ? ' is-active' : '') + '" data-sk-pick-stage="' + esc(g.defaultStageId) + '" aria-pressed="' + active + '">' +
+              '<span class="csa-sk-row-main"><b>' + esc(g.label) + '</b><small>' + esc(g.subtitle) + '</small></span>' +
+              '<span class="csa-sk-row-end"><span class="csa-sk-count">' + g.kernelCount + ' kernels</span>' + (active ? '<span class="csa-pop-check" aria-hidden="true">✓</span>' : '') + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderKernelPopover(pop, ctx) {
+    const g = ctx.stageGroup;
+    const showAllOption = g.supportsAllKernel && (ctx.tab === 'pipeline' || !['cache/main', 'input/q'].includes(g.id));
+    const groups = [];
+    const byGroup = new Map();
+    for (const k of g.kernels) {
+      const grp = k.group || '';
+      if (!byGroup.has(grp)) {
+        const list = [];
+        byGroup.set(grp, list);
+        groups.push([grp, list]);
+      }
+      byGroup.get(grp).push(k);
+    }
+
+    let html = '<div class="csa-pop-heading">' + esc(g.label) + ' · ' + g.kernelCount + ' Kernels</div>';
+    if (showAllOption) {
+      const allActive = ctx.activeKernel === 'all';
+      html += '<div class="csa-pop-list">' +
+        '<button type="button" class="csa-pop-row' + (allActive ? ' is-active' : '') + '" data-sk-pick-kernel="all" data-sk-target-stage="' + esc(g.defaultStageId) + '" aria-pressed="' + allActive + '">' +
+          '<span class="csa-sk-row-main"><b>全部 Kernel</b><small>显示当前 Stage 全部 ' + g.kernelCount + ' 个 Kernel</small></span>' +
+          (allActive ? '<span class="csa-pop-check" aria-hidden="true">✓</span>' : '') +
+        '</button>' +
+      '</div><div class="csa-pop-divider"></div>';
+    }
+
+    html += groups.map(([grpName, list]) => {
+      const head = grpName && groups.length > 1 ? '<div class="csa-sk-subhead">' + esc(grpName) + '</div>' : '';
+      const rows = list.map(k => {
+        const active = ctx.activeKernel === k.kernel && ctx.rawStageId === k.stageId;
+        const coreClass = k.coreType ? ' is-' + k.coreType.toLowerCase() : '';
+        return '<button type="button" class="csa-pop-row csa-sk-kernel-row' + (active ? ' is-active' : '') + '" data-sk-pick-kernel="' + esc(k.kernel) + '" data-sk-target-stage="' + esc(k.stageId) + '" aria-pressed="' + active + '">' +
+          '<span class="csa-sk-kernel-name">' + esc(k.label) + '</span>' +
+          '<span class="csa-sk-row-end">' +
+            (k.coreType ? '<span class="csa-sk-core' + coreClass + '">' + esc(k.coreType) + '</span>' : '') +
+            (k.durText ? '<span class="csa-sk-dur">' + esc(k.durText) + '</span>' : '') +
+            (active ? '<span class="csa-pop-check" aria-hidden="true">✓</span>' : '') +
+          '</span>' +
+        '</button>';
+      }).join('');
+      return '<div class="csa-pop-section">' + head + '<div class="csa-pop-list">' + rows + '</div></div>';
+    }).join('');
+
+    pop.innerHTML = html;
+  }
+
+  function renderRankPopover(pop, rank) {
+    pop.innerHTML =
+      '<div class="csa-pop-heading">设备 Rank</div>' +
+      '<div class="csa-pop-list">' +
+        [0, 1].map(r =>
+          '<button type="button" class="csa-pop-row' + (r === rank ? ' is-active' : '') + '" data-csa-hdr-rank="' + r + '" aria-pressed="' + (r === rank) + '"><span><b>Rank ' + r + '</b><small>TP=2 · Device ' + r + '</small></span><span class="csa-pop-check" aria-hidden="true">' + (r === rank ? '✓' : '') + '</span></button>'
+        ).join('') +
+      '</div>';
+  }
+
+  function renderSettingsPopover(pop, state) {
+    const qkState = window.PtoCsaExplorer?.getQkState?.();
+    const workload = qkState?.workload || 'trace';
+    const position = qkState?.position ?? 8192;
+    const rank = state?.rank ?? 0;
+    const hasTrace = !!window.PTO_CSA_QK_RUNTIME_TRACE?.ranks;
+    const rd = hasTrace ? (window.PTO_CSA_QK_RUNTIME_TRACE.ranks[String(rank)] || window.PTO_CSA_QK_RUNTIME_TRACE.ranks['0']) : null;
+    const wp = rd?.chain?.workProfile;
+    const guideOn = !!window.PtoCsaGuideMode?.get?.();
+    const scenarios = [
+      ...(hasTrace ? [{ id: 'trace', label: 'Runtime Trace 输入', meta: 'Rank ' + rank + (wp ? ' · ' + wp.validItems + 'V / ' + wp.invalidItems + 'I' : '') }] : []),
+      { id: 'mixed', label: 'Mixed Context', meta: 'Synthetic · 多长度混合' },
+      { id: 'uniform', label: 'Uniform Context', meta: 'Synthetic · 统一长度' }
+    ];
+    const positions = [7, 1023, 2047, 8192];
+    pop.innerHTML =
+      '<div class="csa-pop-section">' +
+        '<div class="csa-pop-heading">运行场景</div>' +
+        '<div class="csa-pop-list">' +
+          scenarios.map(sc => {
+            const active = workload === sc.id;
+            return '<button type="button" class="csa-pop-row' + (active ? ' is-active' : '') + '" data-csa-hdr-workload="' + sc.id + '" aria-pressed="' + active + '"><span><b>' + esc(sc.label) + '</b><small>' + esc(sc.meta) + '</small></span><span class="csa-pop-radio' + (active ? ' is-on' : '') + '" aria-hidden="true"></span></button>';
+          }).join('') +
+        '</div>' +
+        (workload === 'uniform'
+          ? '<div class="csa-pop-pos-row"><span class="csa-pop-pos-label">Position</span><div class="csa-pop-pos-chips">' +
+              positions.map(p => '<button type="button" class="csa-pop-pos-chip' + (position === p ? ' is-active' : '') + '" data-csa-hdr-pos="' + p + '" aria-pressed="' + (position === p) + '">' + p + '</button>').join('') +
+            '</div></div>'
+          : '') +
+      '</div>' +
+      '<div class="csa-pop-divider"></div>' +
+      '<div class="csa-pop-section">' +
+        '<button type="button" class="csa-pop-switch-row" data-csa-hdr-guide role="switch" aria-checked="' + guideOn + '">' +
+          '<span><b>讲解模式</b><small>底部显示单行机制与映射说明</small></span>' +
+          '<span class="csa-toggle-track' + (guideOn ? ' is-on' : '') + '" aria-hidden="true"><span class="csa-toggle-thumb"></span></span>' +
+        '</button>' +
+      '</div>' +
+      '<div class="csa-pop-divider"></div>' +
+      '<div class="csa-pop-section">' +
+        '<button type="button" class="csa-pop-action-row" data-csa-hdr-usage>' +
+          '<span class="csa-pop-action-left">' + INFO_ICON + '<span>使用说明</span></span>' +
+          '<span class="csa-pop-action-arrow" aria-hidden="true">→</span>' +
+        '</button>' +
+      '</div>';
+  }
+
+  function ensureStageKernelGroup(root) {
+    if (!skGroupEl) {
+      skGroupEl = document.createElement('div');
+      skGroupEl.className = 'csa-sk-group';
+      skGroupEl.setAttribute('role', 'group');
+      skGroupEl.setAttribute('aria-label', 'Stage 与 Kernel 切换');
+      skGroupEl.innerHTML =
+        '<div class="csa-sk-item">' +
+          '<button type="button" class="csa-sk-btn is-stage" data-sk-stage-toggle aria-haspopup="menu" aria-expanded="false"></button>' +
+          '<div class="csa-hdr-popover csa-sk-stage-popover" data-sk-stage-popover role="menu" hidden></div>' +
+        '</div>' +
+        '<span class="csa-sk-chev" aria-hidden="true">›</span>' +
+        '<div class="csa-sk-item">' +
+          '<button type="button" class="csa-sk-btn is-kernel" data-sk-kernel-toggle aria-haspopup="menu" aria-expanded="false"></button>' +
+          '<div class="csa-hdr-popover csa-sk-kernel-popover" data-sk-kernel-popover role="menu" hidden></div>' +
+        '</div>';
+
+      skGroupEl.querySelector('[data-sk-stage-toggle]').addEventListener('click', e => {
+        e.stopPropagation();
+        const pop = skGroupEl.querySelector('[data-sk-stage-popover]');
+        const opening = pop.hidden;
+        closeAllPopovers(opening ? pop : null);
+        if (opening) {
+          const r = document.querySelector('.csa-explorer');
+          if (r) renderStagePopover(pop, resolveActiveStageKernel(r, window.PtoCsaExplorer?.getState?.()));
+        }
+        pop.hidden = !opening;
+        e.currentTarget.setAttribute('aria-expanded', String(opening));
+      });
+
+      skGroupEl.querySelector('[data-sk-stage-popover]').addEventListener('click', e => {
+        const btn = e.target.closest('[data-sk-pick-stage]');
+        if (!btn) return;
+        const targetStage = btn.dataset.skPickStage;
+        closeAllPopovers();
+        window.PtoCsaExplorer?.selectStage?.(targetStage);
+      });
+
+      skGroupEl.querySelector('[data-sk-kernel-toggle]').addEventListener('click', e => {
+        e.stopPropagation();
+        const pop = skGroupEl.querySelector('[data-sk-kernel-popover]');
+        const opening = pop.hidden;
+        closeAllPopovers(opening ? pop : null);
+        if (opening) {
+          const r = document.querySelector('.csa-explorer');
+          if (r) renderKernelPopover(pop, resolveActiveStageKernel(r, window.PtoCsaExplorer?.getState?.()));
+        }
+        pop.hidden = !opening;
+        e.currentTarget.setAttribute('aria-expanded', String(opening));
+      });
+
+      skGroupEl.querySelector('[data-sk-kernel-popover]').addEventListener('click', e => {
+        const btn = e.target.closest('[data-sk-pick-kernel]');
+        if (!btn) return;
+        const targetStage = btn.dataset.skTargetStage;
+        const targetKernel = btn.dataset.skPickKernel;
+        closeAllPopovers();
+        window.PtoCsaExplorer?.selectStageKernel?.(targetStage, targetKernel);
+      });
+    }
+
+    let dock = root.querySelector('.csa-sk-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.className = 'csa-sk-dock';
+      root.append(dock);
+    }
+
+    const state = window.PtoCsaExplorer?.getState?.();
+    const ctx = resolveActiveStageKernel(root, state);
+
+    const stageBtn = skGroupEl.querySelector('[data-sk-stage-toggle]');
+    const stageKey = ctx.stageGroup.shortLabel;
+    if (stageBtn.dataset.value !== stageKey) {
+      stageBtn.dataset.value = stageKey;
+      stageBtn.setAttribute('aria-label', '切换 Stage：' + stageKey);
+      stageBtn.innerHTML = '<span class="csa-sk-kicker">Stage</span><span class="csa-sk-val">' + esc(stageKey) + '</span>' + CHEVRON;
+    }
+
+    const kernelBtn = skGroupEl.querySelector('[data-sk-kernel-toggle]');
+    const kernelKey = ctx.kernelLabel;
+    if (kernelBtn.dataset.value !== kernelKey) {
+      kernelBtn.dataset.value = kernelKey;
+      kernelBtn.setAttribute('aria-label', '切换 Kernel：' + kernelKey);
+      kernelBtn.innerHTML = '<span class="csa-sk-kicker">Kernel</span><span class="csa-sk-val is-mono">' + esc(kernelKey) + '</span>' + CHEVRON;
+    }
+
+    // Dock inside Assignment Tier 2 strip when on qk_pv Assignment, otherwise float in Row 2 dock
+    const inlineSlot = ctx.tab === 'assignment' && ctx.rawStageId === 'sparse/attention/qk-pv'
+      ? root.querySelector('.csa-qk-host:not([hidden]) [data-qk-sk-slot]')
+      : null;
+
+    if (inlineSlot) {
+      if (skGroupEl.parentElement !== inlineSlot) inlineSlot.append(skGroupEl);
+      dock.hidden = true;
+      root.style.removeProperty('--csa-sk-dock-w');
+    } else {
+      if (skGroupEl.parentElement !== dock) dock.append(skGroupEl);
+      dock.hidden = false;
+      const w = Math.ceil(skGroupEl.getBoundingClientRect().width);
+      if (w > 0) root.style.setProperty('--csa-sk-dock-w', w + 'px');
+    }
+  }
+
+  function ensureGlobalHeaderControls(root, header, state) {
+    if (!header) return;
+    document.body.classList.remove('ai-booting');
+    const rank = state?.rank ?? 0;
+
+    // Left: weakened quiet borderless case switcher ("decode_csa.py ▾") next to title
+    let caseWrap = header.querySelector('.csa-case-wrap');
+    if (!caseWrap) {
+      const titleEl = header.querySelector('.pto-ide-frame__pane-title');
+      caseWrap = document.createElement('div');
+      caseWrap.className = 'csa-case-wrap';
+      caseWrap.innerHTML =
+        '<button type="button" class="csa-case-trigger" data-csa-case-toggle aria-haspopup="menu" aria-expanded="false" aria-label="切换算子案例：decode_csa.py"><span>decode_csa.py</span>' + CHEVRON + '</button>' +
+        '<div class="csa-hdr-popover csa-case-popover" data-csa-case-popover role="menu" hidden></div>';
+      if (titleEl) {
+        titleEl.after(caseWrap);
+      } else {
+        header.prepend(caseWrap);
+      }
+      caseWrap.querySelector('[data-csa-case-toggle]').addEventListener('click', e => {
+        e.stopPropagation();
+        const pop = caseWrap.querySelector('[data-csa-case-popover]');
+        const opening = pop.hidden;
+        closeAllPopovers(opening ? pop : null);
+        if (opening) renderCasePopover(pop);
+        pop.hidden = !opening;
+        e.currentTarget.setAttribute('aria-expanded', String(opening));
+      });
+    }
+
+    // Right: Rank 0 ∨ + ⚙ popover
+    let rightGroup = header.querySelector('.csa-hdr-right');
+    if (!rightGroup) {
+      rightGroup = document.createElement('div');
+      rightGroup.className = 'csa-hdr-right';
+      rightGroup.innerHTML =
+        '<div class="csa-rank-wrap">' +
+          '<button type="button" class="csa-global-rank" data-csa-rank-toggle aria-haspopup="menu" aria-expanded="false"></button>' +
+          '<div class="csa-hdr-popover csa-rank-popover" data-csa-rank-popover role="menu" hidden></div>' +
+        '</div>' +
+        '<div class="csa-settings-wrap">' +
+          '<button type="button" class="csa-global-settings-btn" data-csa-settings-toggle aria-label="设置与帮助" aria-haspopup="menu" aria-expanded="false">' + GEAR_ICON + '</button>' +
+          '<div class="csa-hdr-popover csa-settings-popover" data-csa-settings-popover role="menu" hidden></div>' +
+        '</div>';
+      header.append(rightGroup);
+
+      rightGroup.querySelector('[data-csa-rank-toggle]').addEventListener('click', e => {
+        e.stopPropagation();
+        const pop = rightGroup.querySelector('[data-csa-rank-popover]');
+        const opening = pop.hidden;
+        closeAllPopovers(opening ? pop : null);
+        if (opening) renderRankPopover(pop, window.PtoCsaExplorer?.getState?.()?.rank ?? 0);
+        pop.hidden = !opening;
+        e.currentTarget.setAttribute('aria-expanded', String(opening));
+      });
+      rightGroup.querySelector('[data-csa-rank-popover]').addEventListener('click', e => {
+        const btn = e.target.closest('[data-csa-hdr-rank]');
+        if (!btn) return;
+        const nextRank = Number(btn.dataset.csaHdrRank);
+        closeAllPopovers();
+        window.PtoCsaExplorer?.setRank?.(nextRank);
+      });
+
+      rightGroup.querySelector('[data-csa-settings-toggle]').addEventListener('click', e => {
+        e.stopPropagation();
+        const pop = rightGroup.querySelector('[data-csa-settings-popover]');
+        const opening = pop.hidden;
+        closeAllPopovers(opening ? pop : null);
+        if (opening) renderSettingsPopover(pop, window.PtoCsaExplorer?.getState?.());
+        pop.hidden = !opening;
+        e.currentTarget.setAttribute('aria-expanded', String(opening));
+      });
+      rightGroup.querySelector('[data-csa-settings-popover]').addEventListener('click', e => {
+        const wBtn = e.target.closest('[data-csa-hdr-workload]');
+        if (wBtn) {
+          window.PtoCsaExplorer?.setQkWorkload?.(wBtn.dataset.csaHdrWorkload);
+          renderSettingsPopover(rightGroup.querySelector('[data-csa-settings-popover]'), window.PtoCsaExplorer?.getState?.());
+          return;
+        }
+        const pBtn = e.target.closest('[data-csa-hdr-pos]');
+        if (pBtn) {
+          window.PtoCsaExplorer?.setQkPosition?.(Number(pBtn.dataset.csaHdrPos));
+          renderSettingsPopover(rightGroup.querySelector('[data-csa-settings-popover]'), window.PtoCsaExplorer?.getState?.());
+          return;
+        }
+        const gBtn = e.target.closest('[data-csa-hdr-guide]');
+        if (gBtn) {
+          const next = !window.PtoCsaGuideMode?.get?.();
+          window.PtoCsaGuideMode?.set?.(next);
+          renderSettingsPopover(rightGroup.querySelector('[data-csa-settings-popover]'), window.PtoCsaExplorer?.getState?.());
+          return;
+        }
+        const uBtn = e.target.closest('[data-csa-hdr-usage]');
+        if (uBtn) {
+          closeAllPopovers();
+          window.PtoAIInfraUsage?.open?.();
+        }
+      });
+    }
+    const rankBtn = rightGroup.querySelector('[data-csa-rank-toggle]');
+    const rankLabel = 'Rank ' + rank;
+    if (rankBtn.dataset.value !== rankLabel) {
+      rankBtn.dataset.value = rankLabel;
+      rankBtn.setAttribute('aria-label', '选择 Rank：' + rankLabel);
+      rankBtn.innerHTML = '<span>' + rankLabel + '</span>' + CHEVRON;
+    }
+  }
+
+  function sync() {
+    queued = 0;
+    const root = document.querySelector('.csa-explorer');
+    if (!root) return;
+    const header = root.querySelector('.viz2-header');
+    const back = root.querySelector('[data-csa-back]');
+    back?.setAttribute('aria-label', '返回源码');
+
+    const state = window.PtoCsaExplorer?.getState?.();
+    ensureGlobalHeaderControls(root, header, state);
+    ensureStageKernelGroup(root);
+
+    // Keep legacy stage picker hidden in csa-visual (Stage › Kernel lives in Row 2)
+    let picker = root.querySelector('.csa-stage-picker');
+    if (!picker && root.querySelector('.csa-toolbar') && root.querySelector('.csa-stagebar')) {
+      picker = document.createElement('button');
+      picker.type = 'button';
+      picker.className = 'btn btn-sm csa-stage-picker';
+      picker.setAttribute('aria-controls', 'csa-stage-options');
+      root.querySelector('.csa-stagebar').id = 'csa-stage-options';
+      picker.setAttribute('aria-expanded', 'false');
+      root.querySelector('.csa-toolbar').append(picker);
+    }
+    if (picker) picker.hidden = true;
+
+    root.querySelectorAll('.viz2-graph-footer').forEach(footer => {
+      const layer = footer.querySelector('.viz2-graph-layer-menu'), tools = footer.querySelector('.kf-pa-map__tools');
+      if (layer && layer.parentElement !== footer) footer.append(layer);
+      if (tools && tools.parentElement !== footer) footer.append(tools);
+      layer?.setAttribute('data-liquid-glass', 'control');
+      tools?.setAttribute('data-liquid-glass', 'control');
+    });
+
+    root.querySelectorAll('[data-qk-play],[data-qk-replay]').forEach(b => {
+      const play = b.hasAttribute('data-qk-play');
+      const label = play ? (b.querySelector('svg') ? b.dataset.transportLabel : (b.textContent === '暂停' ? '暂停' : '播放')) : '重播';
+      if (b.dataset.transportLabel === label && b.querySelector('svg')) return;
+      b.dataset.transportLabel = label;
+      b.setAttribute('aria-label', label);
+      b.innerHTML = play
+        ? (label === '暂停'
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm7 0h4v14h-4z"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="m8 4 13 8-13 8z"/></svg>')
+        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>';
+    });
+
+    root.querySelectorAll('.csa-qk-canvas-controls,.csa-qp-map-footer>div:last-child').forEach(el => {
+      el.dataset.liquidGlass = 'control';
+    });
+
+    const key = state?.tab + '|' + state?.assignmentStage + '|' + state?.pipelineStage + '|' + state?.graphStage + '|' + state?.graphScale + '|' + state?.focus?.kind;
+    if (key !== lastView) {
+      lastView = key;
+      const host = root.querySelector('.csa-stage-host:not([hidden]),.csa-graph-instance-host:not([hidden]),.csa-qk-host:not([hidden]),.csa-qk-pipeline-host:not([hidden]),.csa-workspace:not([hidden])');
+      if (!reduced && host) host.animate([{ opacity: .35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+  }
+
+  function schedule() { if (!queued) queued = requestAnimationFrame(sync); }
+  new MutationObserver(schedule).observe(document.getElementById('ideWorkarea'), { childList: true, subtree: true });
+  document.addEventListener('csa-view-change', schedule);
+  document.addEventListener('csa-kernel-change', schedule);
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.csa-case-wrap,.csa-rank-wrap,.csa-settings-wrap,.csa-sk-group,.csa-graph-cause-wrap,.csa-rt-pop-wrap')) closeAllPopovers();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAllPopovers();
+  });
+  schedule();
 })();

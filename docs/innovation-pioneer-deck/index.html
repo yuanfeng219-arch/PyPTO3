@@ -1,0 +1,1603 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部门创新先锋申请材料 · PyPTO Compute Explorer</title>
+  <style>
+    :root {
+      --bg-canvas: #e9eef5;
+      --slide-bg: #ffffff;
+      --ink-primary: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --brand: #1d4ed8;
+      --brand-light: #2563eb;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --violet: #6d28d9;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+      --border: #e2e8f0;
+      --surface: #f8fafc;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.48;
+    }
+
+    /* 顶部控制条 */
+    .deck-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 24px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+    }
+
+    .toolbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .toolbar-badge {
+      background: var(--brand-light);
+      color: #fff;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .toolbar-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+    }
+    .toolbar-nav { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover, .nav-pill.is-active {
+      background: var(--brand-light);
+      color: #fff;
+      border-color: var(--brand-light);
+    }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .ctrl-btn.is-on { background: #0f766e; border-color: #14b8a6; color: #fff; }
+    .ctrl-btn.primary { background: var(--brand-light); border-color: var(--brand-light); }
+    .ctrl-btn.primary:hover { background: #1d4ed8; }
+
+    /* 幻灯片容器 */
+    .deck-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 20px 64px;
+    }
+
+    .slide-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: var(--slide-w);
+      max-width: 100%;
+    }
+
+    .slide {
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background: var(--slide-bg);
+      border-radius: 14px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 42px 24px;
+      transform-origin: top center;
+    }
+
+    /* 配图指引条 */
+    .ppt-guide-bar {
+      width: var(--slide-w);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12px;
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ppt-guide-bar strong { color: #92400e; }
+    .ppt-guide-bar code {
+      font-family: var(--font-mono);
+      background: rgba(217, 119, 6, 0.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: #92400e;
+    }
+    body.hide-guides .ppt-guide-bar { display: none; }
+
+    /* 单页全屏演示模式 */
+    body.present-mode { background: #0b1120; overflow: hidden; }
+    body.present-mode .deck-toolbar {
+      position: fixed; bottom: 16px; top: auto; left: 50%;
+      transform: translateX(-50%); border-radius: 999px;
+      padding: 8px 18px; opacity: 0.22; transition: opacity 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    body.present-mode .deck-toolbar:hover { opacity: 1; }
+    body.present-mode .toolbar-title,
+    body.present-mode .toolbar-nav { display: none; }
+    body.present-mode .deck-stage { height: 100vh; padding: 0; gap: 0; justify-content: center; }
+    body.present-mode .slide-wrapper { display: none; width: auto; height: 100vh; justify-content: center; align-items: center; }
+    body.present-mode .slide-wrapper.is-current { display: flex; }
+    body.present-mode .ppt-guide-bar { display: none !important; }
+    body.present-mode .slide { border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+
+    /* 页眉与页脚 */
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand);
+      letter-spacing: 0.02em;
+    }
+    .section-tag::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--brand);
+      display: inline-block;
+    }
+    .section-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-left: 6px;
+      padding-left: 10px;
+      border-left: 1.5px solid var(--border);
+    }
+    .section-sub.is-innov {
+      color: #fff;
+      background: var(--brand);
+      border-left: none;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+    .page-num {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .action-title {
+      font-size: 22.5px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.3;
+      margin-bottom: 14px;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+    }
+    .action-title .hl { color: var(--brand); }
+    .action-title .hl-teal { color: var(--teal); }
+    .action-title .hl-rose { color: var(--rose); }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slide-footer {
+      margin-top: 10px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* 通用布局 */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .card.white { background: #fff; }
+    .card.accent-blue { background: var(--brand-soft); border-color: var(--brand-border); }
+    .card.accent-teal { background: var(--teal-soft); border-color: var(--teal-border); }
+    .card.accent-amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .card.accent-rose { background: var(--rose-soft); border-color: var(--rose-border); }
+    .card.accent-violet { background: var(--violet-soft); border-color: var(--violet-border); }
+
+    .card-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-kicker.teal { color: var(--teal); }
+    .card-kicker.amber { color: var(--amber); }
+    .card-kicker.rose { color: var(--rose); }
+    .card-kicker.violet { color: var(--violet); }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.3;
+    }
+    .card-text {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge.teal { background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge.rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+
+    /* 截图容器 */
+    .shot-frame {
+      background: #0b1120;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .shot-bar {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .shot-bar .tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.28);
+      color: #bfdbfe;
+    }
+    .shot-bar .tag.teal { background: rgba(20, 184, 166, 0.25); color: #99f6e4; }
+    .shot-bar .tag.amber { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .shot-bar .tag.rose { background: rgba(244, 63, 94, 0.28); color: #fecdd3; }
+    .shot-img-wrap {
+      flex: 1;
+      min-height: 0;
+      background: #0d1117;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .shot-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* 封面页专属样式 */
+    .slide-cover {
+      background: linear-gradient(135deg, #0b132b 0%, #132145 55%, #172b59 100%);
+      color: #f8fafc;
+      padding: 36px 46px 28px;
+    }
+    .cover-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .cover-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      color: #bfdbfe;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .cover-title {
+      font-size: 31px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+    .cover-title .prefix {
+      color: #60a5fa;
+    }
+    .cover-sub {
+      font-size: 15px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+    .cover-highlights {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .cover-hl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .cover-hl-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #60a5fa;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .cover-hl-dot.teal { background: #2dd4bf; }
+    .cover-hl-dot.amber { background: #fbbf24; }
+    .cover-meta {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      color: #94a3b8;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 12px;
+    }
+    .cover-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      justify-content: center;
+    }
+    .cover-main-shot {
+      height: 315px;
+      border-color: rgba(147, 197, 253, 0.35);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .cover-sub-shots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      height: 175px;
+    }
+    .cover-sub-shots .shot-frame {
+      border-color: rgba(147, 197, 253, 0.28);
+    }
+
+    /* 表格样式 */
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cmp-table th {
+      background: #f1f5f9;
+      color: var(--ink-primary);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 11px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .cmp-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table td.ours {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    /* 结论横条 */
+    .takeaway-bar {
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 1px solid var(--brand-border);
+      border-left: 4px solid var(--brand);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .takeaway-bar strong { color: var(--brand); }
+
+    /* SVG 容器 */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 0;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    /* 商业价值主横幅 */
+    .biz-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 20px 26px;
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    }
+    .biz-hero-kicker {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.3);
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      color: #bfdbfe;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .biz-hero h3 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .biz-hero p {
+      font-size: 13.5px;
+      color: #dbeafe;
+      line-height: 1.6;
+    }
+    .biz-kpi-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .biz-kpi {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .biz-kpi .num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #60a5fa;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .biz-kpi .num.teal { color: #2dd4bf; }
+    .biz-kpi .lbl {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+
+    /* 打印 / 导出 16:9 横向 PDF */
+    @page { size: 1280px 720px; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .deck-toolbar, .ppt-guide-bar { display: none !important; }
+      .deck-stage { padding: 0; gap: 0; }
+      .slide-wrapper { width: 1280px; height: 720px; page-break-after: always; break-after: page; gap: 0; }
+      .slide-wrapper:last-child { page-break-after: auto; break-after: auto; }
+      .slide { border-radius: 0; border: none; box-shadow: none; width: 1280px; height: 720px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-toolbar">
+    <div class="toolbar-left">
+      <span class="toolbar-badge">创新先锋申报 · 10页</span>
+      <span class="toolbar-title">PyPTO Compute Explorer 跨层计算分析与性能诊断系统</span>
+    </div>
+    <nav class="toolbar-nav" id="navPills"></nav>
+    <div class="toolbar-actions">
+      <button class="ctrl-btn is-on" id="toggleGuideBtn" type="button">PPT 配图指引：开</button>
+      <button class="ctrl-btn primary" id="presentBtn" type="button">全屏演示 (F)</button>
+      <button class="ctrl-btn" id="printBtn" type="button">打印 / 导出 PDF</button>
+    </div>
+  </header>
+
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ==================== P01 封面页 ==================== -->
+    <div class="slide-wrapper" data-slide="1" data-label="01 封面">
+      <section class="slide slide-cover">
+        <div class="cover-grid">
+          <div>
+            <div class="cover-pill">部门级「创新先锋」评选申报材料 · PyPTO Compute Explorer</div>
+            <h1 class="cover-title"><span class="prefix">名称：</span>一种面向昇腾算子的跨层计算分析、参数推演与性能诊断方法及系统</h1>
+            <p class="cover-sub">面向大模型深度融合算子与昇腾多核架构，以「同一次计算、三种同源视角、跨层级下钻与参数推演」打破算子黑盒，打通静态语义理解与上板实测性能诊断。</p>
+            <div class="cover-highlights">
+              <div class="cover-hl-item">
+                <span class="cover-hl-dot"></span>
+                <div><strong>三视角昇腾原生表达：</strong>Graph / Assignment / Pipeline 同源联动，让硬件机制、编程接口与算法逻辑同时直观可感。</div>
+              </div>
+              <div class="cover-hl-item">
+                <span class="cover-hl-dot teal"></span>
+                <div><strong>多层级下钻与参数可推演：</strong>核间调度一键下钻核内流水，接入真实参数实时预演计算组织变化，免重编验证策略。</div>
+              </div>
+              <div class="cover-hl-item">
+                <span class="cover-hl-dot amber"></span>
+                <div><strong>静动态同屏对比诊断：</strong>静态编译排布与 72 核上板实测 Trace 直接对照，一屏锁定 2.20× 核间失衡与 ~37% 优化空间。</div>
+              </div>
+            </div>
+            <div class="cover-meta">
+              <span>产品原型：PyPTO Compute Explorer</span>
+              <span>验证算子：Paged Attention · DeepSeek V4 Decode CSA</span>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div class="shot-frame cover-main-shot">
+              <div class="shot-bar">
+                <span>DeepSeek V4 Decode CSA · 72 核实测泳道与三步根因诊断</span>
+                <span class="tag rose">实测诊断</span>
+              </div>
+              <div class="shot-img-wrap">
+                <img src="screenshots/08-csa-pipeline-diagnostic.png" alt="DeepSeek V4 Decode CSA 72 核实测诊断面板" />
+              </div>
+            </div>
+            <div class="cover-sub-shots">
+              <div class="shot-frame">
+                <div class="shot-bar">
+                  <span>Pipeline 核内流水下钻</span>
+                  <span class="tag">核内分配</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/09-pa-pipeline-intra.png" alt="Paged Attention Pipeline 核内流水下钻" />
+                </div>
+              </div>
+              <div class="shot-frame">
+                <div class="shot-bar">
+                  <span>参数驱动实时推演</span>
+                  <span class="tag teal">动态推演</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/11-pa-param-after.png" alt="Paged Attention 参数调整后实时计算组织变化" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 1 页 · 封面配图指引：</strong>主图 <code>screenshots/08-csa-pipeline-diagnostic.png</code>，辅图 <code>screenshots/09-pa-pipeline-intra.png</code>、<code>screenshots/11-pa-param-after.png</code></div>
+        <span>版式：左文 52% · 右组合图 48%</span>
+      </div>
+    </div>
+
+    <!-- ==================== P02 背景和问题/动机（背景） ==================== -->
+    <div class="slide-wrapper" data-slide="2" data-label="02 背景">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">背景和问题/动机 <span class="section-sub">背景</span></div>
+          <span class="page-num">02 / 10</span>
+        </div>
+        <h2 class="action-title">融合算子复杂化、底层自动封装与 Agent 降门槛叠加，导致<span class="hl">算子生成与执行进一步黑盒化</span></h2>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 0 0 auto;">
+            <div class="card accent-blue">
+              <div class="card-kicker">01 · 技术背景</div>
+              <div class="card-title">长序列与深度融合算子成为主流</div>
+              <p class="card-text">大模型推理与训练全面进入超长序列与多阶段深度融合时代（如 Paged Attention、DeepSeek V4 Decode CSA）。算子不再是单一 Kernel，而是跨核组调度、多级缓存复用与复杂同步协同的系统工程，<strong>计算组织与多核硬件协同复杂度大幅攀升</strong>。</p>
+            </div>
+            <div class="card accent-teal">
+              <div class="card-kicker teal">02 · PyPTO 语言范式</div>
+              <div class="card-title">高层语义提效，底层转换系统自动完成</div>
+              <p class="card-text">PyPTO 语言范式显著提升了算子表达效率，开发者只需以更简洁的高层张量/分块语义描述算法意图；但从高层代码到硬件落地的<strong>实际转换（Lowering）、内存映射与多核调度全部由系统自动完成</strong>，执行细节被高度抽象封装。</p>
+            </div>
+            <div class="card accent-rose">
+              <div class="card-kicker rose">03 · Agent 人机协同下的新矛盾</div>
+              <div class="card-title">写算子门槛降低，但理解与判断未消失</div>
+              <p class="card-text">Agent 辅助编程让“写出一段能跑的算子代码”门槛大幅降低；然而<strong>人对算子的理解、验证与性能判断过程并没有消失</strong>。代码获取越快、底层封装越深，开发者越难看清内部机制，反而造成<strong>算子生成与执行过程进一步黑盒化</strong>。</p>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 1160 250" role="img" aria-label="背景逻辑推导图：三股趋势叠加导致算子黑盒化">
+              <defs>
+                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
+                </marker>
+                <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#be123c"/>
+                </marker>
+              </defs>
+              <!-- 左侧三股驱动力 -->
+              <rect x="16" y="14" width="295" height="62" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+              <text x="32" y="38" font-size="13.5" font-weight="700" fill="#1e3a8a">① 深度融合算子复杂度跃升 ↑</text>
+              <text x="32" y="59" font-size="12" fill="#334155">长序列 · 多阶段融合 · 多核异构协同</text>
+
+              <rect x="16" y="92" width="295" height="62" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5"/>
+              <text x="32" y="116" font-size="13.5" font-weight="700" fill="#115e59">② PyPTO 自动 Lowering 与多核调度</text>
+              <text x="32" y="137" font-size="12" fill="#334155">高层表达极简 · 底层映射与执行高度封装</text>
+
+              <rect x="16" y="170" width="295" height="62" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+              <text x="32" y="194" font-size="13.5" font-weight="700" fill="#92400e">③ Agent 人机协同降低编写门槛</text>
+              <text x="32" y="215" font-size="12" fill="#334155">代码获取速度极快 · 跳过手工展开推导</text>
+
+              <!-- 汇合箭头 -->
+              <path d="M311 45 C355 45, 355 123, 395 123" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+              <path d="M311 123 L395 123" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+              <path d="M311 201 C355 201, 355 123, 395 123" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+
+              <!-- 中间核心矛盾 -->
+              <rect x="405" y="42" width="320" height="162" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+              <rect x="405" y="42" width="320" height="36" rx="12" fill="#1d4ed8"/>
+              <rect x="405" y="66" width="320" height="12" fill="#1d4ed8"/>
+              <text x="565" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">新矛盾：编写极速化 vs 理解不可跳过</text>
+              <text x="425" y="106" font-size="13" font-weight="700" fill="#0f172a">• 人对算子的理解与判断过程并未消失</text>
+              <text x="425" y="132" font-size="12.5" fill="#475569">仍必须回答：算什么 / 怎么分核 / 何时同步</text>
+              <text x="425" y="160" font-size="13" font-weight="700" fill="#0f172a">• 代码获取越快，认知落差反而越大</text>
+              <text x="425" y="186" font-size="12.5" fill="#475569">缺少从高层规则到硬件执行的“白盒桥梁”</text>
+
+              <!-- 箭头到右侧结果 -->
+              <path d="M725 123 L790 123" fill="none" stroke="#be123c" stroke-width="2.5" marker-end="url(#arr-r)"/>
+
+              <!-- 右侧黑盒化结果 -->
+              <rect x="800" y="34" width="344" height="178" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="2"/>
+              <text x="822" y="66" font-size="16" font-weight="800" fill="#be123c">结果：算子生成与执行黑盒化</text>
+              <line x1="822" y1="80" x2="1122" y2="80" stroke="#fecdd3" stroke-width="1.2"/>
+              <text x="822" y="106" font-size="13" font-weight="600" fill="#881337">▸ 看不清：高层代码如何拆解映射到多核</text>
+              <text x="822" y="134" font-size="13" font-weight="600" fill="#881337">▸ 推不动：参数变化如何改变计算组织</text>
+              <text x="822" y="162" font-size="13" font-weight="600" fill="#881337">▸ 难定位：上板变慢时无法回溯到源码与排布</text>
+              <rect x="822" y="176" width="300" height="24" rx="6" fill="#be123c"/>
+              <text x="972" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">亟需一套“跨层白盒化”的计算分析与诊断系统</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>核心结论：越是高层抽象与 Agent 提速，越需要白盒化的算子计算认知工具</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 2 页 · 配图指引：</strong>上方 3 张核心背景卡 + 下方原生矢量《算子黑盒化传导逻辑图》（PPT 内已直接用原生矢量形状绘制，文字可双击编辑）</div>
+        <span>版式：上 3 卡 · 下全宽逻辑图</span>
+      </div>
+    </div>
+
+    <!-- ==================== P03 背景和问题/动机（用户痛点和挑战） ==================== -->
+    <div class="slide-wrapper" data-slide="3" data-label="03 痛点">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">背景和问题/动机 <span class="section-sub">用户痛点和挑战</span></div>
+          <span class="page-num">03 / 10</span>
+        </div>
+        <h2 class="action-title"><span class="hl-rose">代码越来越容易获得，计算却仍然难以理解</span>——工具割裂导致研发深陷四大断点</h2>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 0 0 auto;">
+            <div class="card white" style="border-left: 4px solid var(--rose);">
+              <div class="card-kicker rose">痛点 01 · 认知黑盒</div>
+              <div class="card-title">源码只给规则、缺少“计算现场”，完整理解全靠人工还原</div>
+              <p class="card-text">代码给出了索引、循环和切分规则，但没给出具体输入展开后的结果。工程师必须自己在脑海中反复还原三个核心问题：<strong>做了什么计算（What）、数据与任务怎么分给多核（Where）、各项工作何时推进与同步（When）</strong>。</p>
+            </div>
+            <div class="card white" style="border-left: 4px solid var(--amber);">
+              <div class="card-kicker amber">痛点 02 · 工具分散孤岛</div>
+              <div class="card-title">现有工具只给局部线索，无法串联“同一次计算”的完整上下文</div>
+              <p class="card-text">看运算依赖要翻<strong>源码 / IR / 计算图</strong>，看分块与归属要靠 <strong>Excel 手搓 Tiling</strong> 或局部张量视图，看执行顺序要<strong>手排流水图或看事后泳道</strong>。信息割裂在 4–5 个工具间，同一计算对象在不同工具里完全失联。</p>
+            </div>
+            <div class="card white" style="border-left: 4px solid var(--brand);">
+              <div class="card-kicker">痛点 03 · 硬件与算法语义脱节</div>
+              <div class="card-title">昇腾多层级硬件约束隐晦，核间调度与核内流水难以直觉感知</div>
+              <p class="card-text">昇腾 AI Core 包含 AIC/AIV 异构单元、多核组并行、片上缓冲 Slot 复用及跨核同步（SYNCALL / READY）。传统文本或扁平图表难以同时表达“编程接口意图”与“底层硬件执行机制”。</p>
+            </div>
+            <div class="card white" style="border-left: 4px solid var(--teal);">
+              <div class="card-kicker teal">痛点 04 · 静态分析与上板实测割裂</div>
+              <div class="card-title">调参试错只能“改代码→重编译→上板跑→看日志”盲猜回环</div>
+              <p class="card-text">缺少参数化推演能力，无法在运行前预判序列长度或核间排布策略对负载均衡的影响；上板出现长尾或空等时，也无法直接对照静态编排快速定位根因，单次调优动辄数小时到数天。</p>
+            </div>
+          </div>
+
+          <div class="diagram-box" style="padding: 10px 16px;">
+            <svg viewBox="0 0 1160 155" role="img" aria-label="传统割裂的算子理解与调优链路">
+              <defs>
+                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#94a3b8"/>
+                </marker>
+              </defs>
+              <text x="16" y="20" font-size="12.5" font-weight="700" fill="#475569">传统研发与调优链路：局部工具分散 + 人工串联还原 + 漫长上板试错回环</text>
+              <!-- 5步框 -->
+              <rect x="16" y="34" width="188" height="72" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="110" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1. 读源码 / IR / 计算图</text>
+              <text x="110" y="78" text-anchor="middle" font-size="11.5" fill="#64748b">仅见静态规则与依赖</text>
+              <text x="110" y="96" text-anchor="middle" font-size="11" fill="#be123c">缺“计算现场”</text>
+
+              <line x1="204" y1="70" x2="246" y2="70" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-g)"/>
+              <text x="225" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be123c">断层</text>
+
+              <rect x="252" y="34" width="188" height="72" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="346" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">2. Excel 手算 Tiling</text>
+              <text x="346" y="78" text-anchor="middle" font-size="11.5" fill="#64748b">手工推导分块与核归属</text>
+              <text x="346" y="96" text-anchor="middle" font-size="11" fill="#b45309">易错且无法联动</text>
+
+              <line x1="440" y1="70" x2="482" y2="70" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-g)"/>
+              <text x="461" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be123c">断层</text>
+
+              <rect x="488" y="34" width="188" height="72" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="582" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">3. 人脑手排流水</text>
+              <text x="582" y="78" text-anchor="middle" font-size="11.5" fill="#64748b">凭经验猜同步与重叠</text>
+              <text x="582" y="96" text-anchor="middle" font-size="11" fill="#b45309">核内细节不可见</text>
+
+              <line x1="676" y1="70" x2="718" y2="70" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-g)"/>
+              <text x="697" y="61" text-anchor="middle" font-size="10.5" font-weight="700" fill="#be123c">重编</text>
+
+              <rect x="724" y="34" width="188" height="72" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="818" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">4. 编译上板运行</text>
+              <text x="818" y="78" text-anchor="middle" font-size="11.5" fill="#64748b">排队占卡等待执行结果</text>
+              <text x="818" y="96" text-anchor="middle" font-size="11" fill="#be123c">试错周期长达数小时</text>
+
+              <line x1="912" y1="70" x2="954" y2="70" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-g)"/>
+
+              <rect x="960" y="34" width="184" height="72" rx="9" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+              <text x="1052" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#be123c">5. 事后翻海量 Trace</text>
+              <text x="1052" y="78" text-anchor="middle" font-size="11.5" fill="#881337">难回溯到源码与排布</text>
+              <text x="1052" y="96" text-anchor="middle" font-size="11" fill="#be123c">凭直觉改完再重跑</text>
+
+              <!-- 底部回环线 -->
+              <path d="M1052 106 L1052 138 L110 138 L110 108" fill="none" stroke="#be123c" stroke-width="1.6" stroke-dasharray="5,4"/>
+              <rect x="420" y="124" width="320" height="24" rx="12" fill="#fff1f2" stroke="#fda4af"/>
+              <text x="580" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">缺乏统一计算上下文：发现问题后被迫从头人工排查</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>核心破题：必须把分散的局部线索收敛为“同一次计算的连续认知体验”</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 3 页 · 配图指引：</strong>融合 <code>PyPTO-3.0-deck.html</code> P03 核心痛点论述 + 下方原生矢量《传统割裂调优链路图》</div>
+        <span>版式：上 2×2 痛点卡 · 下全宽链路图</span>
+      </div>
+    </div>
+
+    <!-- ==================== P04 解决方法思路（方案概述与目标用户） ==================== -->
+    <div class="slide-wrapper" data-slide="4" data-label="04 方案概述">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub">方案概述与目标用户</span></div>
+          <span class="page-num">04 / 10</span>
+        </div>
+        <h2 class="action-title"><span class="hl">同一次计算、三种观察视角、跨硬件层级连续理解</span>——建立统一的算子认知与诊断工作台</h2>
+
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; flex: 1; min-height: 0;">
+            <!-- 左列：P11 三位一体计算认知体系 -->
+            <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0;">
+              <div class="card accent-blue" style="padding: 13px 16px;">
+                <div class="card-kicker">核心设计理念 · 打破单一视角孤岛与静动态割裂</div>
+                <div class="card-title">从“被动读代码”跃迁为“三位一体的全量计算探索”</div>
+                <p class="card-text">不把代码简单翻译成孤立图表，而是围绕<strong>同一个算子计算上下文</strong>，建立横向三视角同源联动与纵向跨硬件层级连续下钻的统一认知框架，一次提供全量算子理解。</p>
+              </div>
+
+              <!-- 三视角 + 跨硬件层级图示 -->
+              <div class="card white" style="flex: 1; min-height: 0; padding: 12px 14px; justify-content: space-between;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--ink-primary); margin-bottom: 4px;">横向三视角（同一次计算的全量投影）</div>
+                <div class="grid-3" style="gap: 10px;">
+                  <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 9px; padding: 10px;">
+                    <div style="font-size: 13.5px; font-weight: 800; color: #1d4ed8;">计算 · Graph</div>
+                    <div style="font-size: 11px; color: #3b82f6; font-weight: 700; margin: 2px 0 4px;">What / Why</div>
+                    <div style="font-size: 12px; color: #334155;">看清运算主链、循环结构、张量依赖与同步事件</div>
+                  </div>
+                  <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 9px; padding: 10px;">
+                    <div style="font-size: 13.5px; font-weight: 800; color: #0f766e;">数据 · Assignment</div>
+                    <div style="font-size: 11px; color: #0d9488; font-weight: 700; margin: 2px 0 4px;">Who / Where</div>
+                    <div style="font-size: 12px; color: #334155;">看清数据切分、Task 生成与多核空间映射归属</div>
+                  </div>
+                  <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 9px; padding: 10px;">
+                    <div style="font-size: 13.5px; font-weight: 800; color: #b45309;">时间 · Pipeline</div>
+                    <div style="font-size: 11px; color: #d97706; font-weight: 700; margin: 2px 0 4px;">How / When</div>
+                    <div style="font-size: 12px; color: #334155;">看清先后推进、资源复用、核间同步与实测耗时</div>
+                  </div>
+                </div>
+
+                <div style="font-size: 13px; font-weight: 700; color: var(--ink-primary); margin-top: 8px; margin-bottom: 4px;">纵向跨硬件层级（连续下钻，上下文不丢失）</div>
+                <div style="display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 6px;">
+                  <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; text-align: center;">
+                    <div style="font-size: 12.5px; font-weight: 800; color: #0f172a;">01 Device 设备层</div>
+                    <div style="font-size: 11px; color: #64748b;">跨核调度与显存拓扑</div>
+                  </div>
+                  <span style="color: var(--brand); font-weight: 800;">→</span>
+                  <div style="background: #f8fafc; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 8px 10px; text-align: center;">
+                    <div style="font-size: 12.5px; font-weight: 800; color: #1d4ed8;">02 AI Core 核内层</div>
+                    <div style="font-size: 11px; color: #64748b;">Cube/Vector 流水并行</div>
+                  </div>
+                  <span style="color: var(--brand); font-weight: 800;">→</span>
+                  <div style="background: #f8fafc; border: 1.5px solid #5eead4; border-radius: 8px; padding: 8px 10px; text-align: center;">
+                    <div style="font-size: 12.5px; font-weight: 800; color: #0f766e;">03 Iteration 迭代层</div>
+                    <div style="font-size: 11px; color: #64748b;">Stack/Page 分块与节拍</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右列：目标用户 + 传统方案 vs 本方案 -->
+            <div style="display: flex; flex-direction: column; gap: 12px; min-height: 0;">
+              <div class="card white" style="padding: 13px 16px;">
+                <div class="card-kicker teal">目标用户（三类核心研发角色）</div>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px;">
+                  <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <span class="badge" style="flex-shrink: 0; margin-top: 2px;">算子研发</span>
+                    <div class="card-text">快速吃透复杂融合算子与 AI 生成代码，验证 Tiling 切分与核间分配正确性。</div>
+                  </div>
+                  <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <span class="badge teal" style="flex-shrink: 0; margin-top: 2px;">性能调优</span>
+                    <div class="card-text">对比静态排布与上板实测 Trace，精准定位负载不均、串行阻塞与无效搬运。</div>
+                  </div>
+                  <div style="display: flex; gap: 10px; align-items: flex-start;">
+                    <span class="badge amber" style="flex-shrink: 0; margin-top: 2px;">框架/算法</span>
+                    <div class="card-text">低门槛看懂模型超参（序列长度、Head 数）如何牵动底层硬件计算组织。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+                <div style="font-size: 13px; font-weight: 700; color: var(--ink-primary); margin-bottom: 6px;">传统方案 vs 本方案核心对比</div>
+                <table class="cmp-table" style="flex: 1;">
+                  <thead>
+                    <tr>
+                      <th style="width: 22%;">对比维度</th>
+                      <th style="width: 36%;">传统工具链</th>
+                      <th style="width: 42%;">本方案（PyPTO Compute Explorer）</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>视角组织</strong></td>
+                      <td>静态图/表格/泳道分散孤立</td>
+                      <td class="ours">三视角同源联动，选中对象跨视图保持</td>
+                    </tr>
+                    <tr>
+                      <td><strong>观察粒度</strong></td>
+                      <td>扁平展示，宏微观割裂</td>
+                      <td class="ours">Device → AI Core → Iteration 连续下钻</td>
+                    </tr>
+                    <tr>
+                      <td><strong>策略验证</strong></td>
+                      <td>改参必须重编译上板等待</td>
+                      <td class="ours">参数实时驱动推演，免重编预见组织变化</td>
+                    </tr>
+                    <tr>
+                      <td><strong>瓶颈定位</strong></td>
+                      <td>事后翻海量 Trace 凭经验猜</td>
+                      <td class="ours">静态排布与实测 Trace 同屏对照定位根因</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>核心方法论：以开发者计算认知过程为中心，建立跨视角、跨层级、静动态一体的白盒工作台</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 4 页 · 配图指引：</strong>融合 <code>PyPTO-3.0-deck.html</code> P11 三位一体计算认知体系 + 目标用户 + 传统 vs 本方案对照表（纯结构化原生组件，无需额外截图）</div>
+        <span>版式：左三视角跨层级体系 · 右用户与对比表</span>
+      </div>
+    </div>
+
+    <!-- ==================== P05 解决方法思路 · 创新性 1 ==================== -->
+    <div class="slide-wrapper" data-slide="5" data-label="05 创新性1">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub is-innov">创新性 1</span><span class="section-sub">三视角原生表达</span></div>
+          <span class="page-num">05 / 10</span>
+        </div>
+        <h2 class="action-title">以昇腾硬件原生机制为设计语言，三视角同源联动让<span class="hl">硬件特性、编程接口与算法逻辑</span>同时可感</h2>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- Graph -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1;">
+                <div class="shot-bar">
+                  <span>① 计算视角 · Graph（循环层次化）</span>
+                  <span class="tag">算法与接口语义</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/01-pa-graph.png" alt="Paged Attention Graph 视图" />
+                </div>
+              </div>
+              <div class="card accent-blue" style="padding: 10px 13px; flex: 0 0 auto;">
+                <div class="card-title" style="font-size: 14px;">沿数据依赖读懂计算主链与同步契约</div>
+                <p class="card-text" style="font-size: 12.2px;">清晰展开 QKV 准备 → Cache 写入 → QK Matmul → Online Softmax → PV Matmul → Output 完整主链，直接呈现 PyPTO 编程接口语义、循环层级与同步事件。</p>
+              </div>
+            </div>
+
+            <!-- Assignment -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1;">
+                <div class="shot-bar">
+                  <span>② 数据视角 · Assignment（分配空间化）</span>
+                  <span class="tag teal">多核空间映射</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/02-pa-assignment.png" alt="Paged Attention Assignment 视图" />
+                </div>
+              </div>
+              <div class="card accent-teal" style="padding: 10px 13px; flex: 0 0 auto;">
+                <div class="card-title" style="font-size: 14px;">多级并行调度的昇腾硬件空间化映射</div>
+                <p class="card-text" style="font-size: 12.2px;">将 16 Batch × 8 KV Head = 128 个逻辑 Task 空间化映射至 24 个昇腾执行块（Block 00–23），按 KV Head 与核组直观定位“谁来算、分多少、归属哪个执行块”。</p>
+              </div>
+            </div>
+
+            <!-- Pipeline -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1;">
+                <div class="shot-bar">
+                  <span>③ 时间视角 · Pipeline（执行过程化）</span>
+                  <span class="tag amber">同步与流水协同</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/03-pa-pipeline.png" alt="Paged Attention Pipeline 视图" />
+                </div>
+              </div>
+              <div class="card accent-amber" style="padding: 10px 13px; flex: 0 0 auto;">
+                <div class="card-title" style="font-size: 14px;">把隐式同步与资源复用转化为可见流水</div>
+                <p class="card-text" style="font-size: 12.2px;">将 Phase0 预处理、全核 SYNCALL 栅栏同步与 Attention 多 Stack 推进统一至时间坐标，让 AIC/AIV 协同、生产消费交接与缓冲复用直观可追踪。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-bar">
+            <div><strong>同源联动亮点：</strong>三个视角共享同一计算语义模型——在任一视角选中 Task / Block / 同步事件，切换视角时对象身份与高亮状态无缝保持，彻底消除跨工具“重新找对象”的认知断层。</div>
+            <span class="badge">昇腾原生 · 算法可感知</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>实拍来源：Paged Attention 真实原型（Graph / Assignment / Pipeline 三视角）</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 5 页 · 配图指引：</strong>三栏高清实拍 <code>screenshots/01-pa-graph.png</code>、<code>screenshots/02-pa-assignment.png</code>、<code>screenshots/03-pa-pipeline.png</code></div>
+        <span>版式：三栏等宽实拍图 + 底部同源联动结论条</span>
+      </div>
+    </div>
+
+    <!-- ==================== P06 解决方法思路 · 创新性 2 ==================== -->
+    <div class="slide-wrapper" data-slide="6" data-label="06 创新性2">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub is-innov">创新性 2</span><span class="section-sub">多层级连续下钻</span></div>
+          <span class="page-num">06 / 10</span>
+        </div>
+        <h2 class="action-title">支持跨硬件层级一键下钻：以 Pipeline 为例，打通<span class="hl">“核间流水调度”到“核内流水分配”</span>的断点</h2>
+
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 0.96fr 42px 1.04fr; gap: 10px; flex: 1; min-height: 0; align-items: stretch;">
+            <!-- 左：宏观核间流水 -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1;">
+                <div class="shot-bar">
+                  <span>宏观层 · 核间流水（Device / 24 执行块全局调度）</span>
+                  <span class="tag">核间调度</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/03-pa-pipeline.png" alt="Pipeline 宏观核间流水" />
+                </div>
+              </div>
+              <div class="card white" style="padding: 10px 14px; border-left: 4px solid var(--brand); flex: 0 0 auto;">
+                <div class="card-title" style="font-size: 14px;">先看全局：多核间如何分段协同与同步</div>
+                <p class="card-text" style="font-size: 12.3px;">一眼看清 24 个执行块（Block 00–23）如何并行执行 Phase0 预处理、在 <strong>SYNCALL</strong> 全核栅栏处汇合，再分批进入 Attention 多 Task 流水阶段，定位全局瓶颈核块。</p>
+              </div>
+            </div>
+
+            <!-- 中间下钻指示 -->
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;">
+              <div style="background: var(--brand); color: #fff; font-size: 11px; font-weight: 800; padding: 6px 5px; border-radius: 8px; writing-mode: vertical-rl; letter-spacing: 2px;">一键下钻</div>
+              <div style="font-size: 22px; font-weight: 800; color: var(--brand);">→</div>
+            </div>
+
+            <!-- 右：微观核内流水 -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1; border-color: #60a5fa;">
+                <div class="shot-bar">
+                  <span>微观层 · 核内流水（Task 48 / Block 00 内部工序与复用）</span>
+                  <span class="tag teal">核内分配</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/09-pa-pipeline-intra.png" alt="Pipeline 下钻后核内流水分配" />
+                </div>
+              </div>
+              <div class="card accent-teal" style="padding: 10px 14px; border-left: 4px solid var(--teal); flex: 0 0 auto;">
+                <div class="card-title" style="font-size: 14px;">深入核内：看清 AIC/AIV 流水分配与缓冲复用</div>
+                <p class="card-text" style="font-size: 12.3px;">下钻至 <strong>Task 48（6 Stacks）</strong>，沿 Logical Tick T0–T7 清晰呈现 <strong>QK(Cube) → Softmax(Vector) → PV(Cube) → Accumulate(Vector)</strong> 生产消费交接、<strong>READY 事件</strong>及 <strong>Slot 0/1/2</strong> 循环复用，随时一键返回 Block 间。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-bar">
+            <div><strong>设计价值：</strong>传统工具要么只有宏观全核大盘、看不到核内交接，要么只有局部指令流、丢失全局归属；本方案在保持“当前 Task / Block 上下文”的前提下实现宏微观无损下钻与回退。</div>
+            <span class="badge teal">核间 ↔ 核内无损贯通</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>实拍来源：Paged Attention Pipeline 核间视图 → 点击下钻 Task 48 核内流水视图</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 6 页 · 配图指引：</strong>左图 <code>screenshots/03-pa-pipeline.png</code>（宏观核间流水），右图 <code>screenshots/09-pa-pipeline-intra.png</code>（下钻展开后的 Task 48 核内流水）</div>
+        <span>版式：左宏观核间 · 中下钻箭头 · 右微观核内</span>
+      </div>
+    </div>
+
+    <!-- ==================== P07 解决方法思路 · 创新性 3 ==================== -->
+    <div class="slide-wrapper" data-slide="7" data-label="07 创新性3">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub is-innov">创新性 3</span><span class="section-sub">参数可推演的计算体验</span></div>
+          <span class="page-num">07 / 10</span>
+        </div>
+        <h2 class="action-title">把静态规则变成<span class="hl-teal">可带入、可操控、可推演的计算现场</span>——调参即刻观察底层计算组织变化</h2>
+
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 1fr 46px 1fr; gap: 10px; flex: 1; min-height: 0; align-items: stretch;">
+            <!-- 左：参数调整前 -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1;">
+                <div class="shot-bar">
+                  <span>调整前 · 默认参数：Sequence Length = 3072 tokens</span>
+                  <span class="tag">24 Pages · 6 Stacks</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/10-pa-param-before.png" alt="参数调整前：3072 tokens 对应 24 Pages 和 6 Stacks" />
+                </div>
+              </div>
+              <div class="card white" style="padding: 10px 14px; flex: 0 0 auto;">
+                <div class="card-title" style="font-size: 14px;">满栈均衡态：6 组完整 Stack × 4 Pages</div>
+                <p class="card-text" style="font-size: 12.3px;">在 <code>BLOCK_SIZE=128</code>、<code>STACK_PAGES=4</code> 规则下，输入 <strong>3072 tokens</strong> 整除展开为 <strong>24 Pages / 6 Stacks</strong>，每页满载 128 tokens，无尾页分支开销。</p>
+              </div>
+            </div>
+
+            <!-- 中间参数变更指示 -->
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;">
+              <div style="background: var(--teal); color: #fff; font-size: 10.5px; font-weight: 800; padding: 6px 5px; border-radius: 8px; writing-mode: vertical-rl; letter-spacing: 1.5px;">实时调参</div>
+              <div style="font-size: 22px; font-weight: 800; color: var(--teal);">→</div>
+            </div>
+
+            <!-- 右：参数调整后 -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1; border-color: #14b8a6;">
+                <div class="shot-bar">
+                  <span>调整后 · 实时推演：Sequence Length = 1153 tokens（Custom）</span>
+                  <span class="tag teal">10 Pages · 3 Stacks · 尾页 P9=1</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/11-pa-param-after.png" alt="参数调整后：1153 tokens 实时推演为 10 Pages 和 3 Stacks，尾页 P9 仅 1 token" />
+                </div>
+              </div>
+              <div class="card accent-teal" style="padding: 10px 14px; flex: 0 0 auto;">
+                <div class="card-title" style="font-size: 14px;">即时重排：自动暴露尾页浪费与循环规模缩减</div>
+                <p class="card-text" style="font-size: 12.3px;">拖动滑杆或输入 <strong>1153</strong>，无需重编上板，页面秒级重算为 <strong>10 Pages / 3 Stacks</strong>，直观标出 Stack 2 仅 <strong>129/512 tokens</strong> 且尾页 <strong>P9 仅 1 有效 token</strong>，Graph 与 Pipeline 同步联动更新。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-bar">
+            <div><strong>不止于形状参数，更支持策略推演：</strong>在 DeepSeek V4 CSA 中同样支持一键切换核间排布策略（源码行主序 → 先 CMP 后 SB0），秒级推演 24 核组负载均衡变化，实现“先推演验证、再编译上板”。</div>
+            <span class="badge teal">免重编 · 实时 What-if 推演</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>实拍来源：Paged Attention Task 48 实时调参对比（3072 tokens → 1153 tokens）</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 7 页 · 配图指引：</strong>左图 <code>screenshots/10-pa-param-before.png</code>（3072 tokens 默认态），右图 <code>screenshots/11-pa-param-after.png</code>（改为 1153 tokens 实时推演态）</div>
+        <span>版式：左调参前 · 中联动箭头 · 右调参后实时变化</span>
+      </div>
+    </div>
+
+    <!-- ==================== P08 解决方法思路 · 创新性 4 ==================== -->
+    <div class="slide-wrapper" data-slide="8" data-label="08 创新性4">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub is-innov">创新性 4</span><span class="section-sub">静态分析与上板实测直接对比</span></div>
+          <span class="page-num">08 / 10</span>
+        </div>
+        <h2 class="action-title">静态编译排布与 72 核上板实测 Trace 直接同屏对比，<span class="hl-rose">一屏锁定 2.20× 核间失衡与 ~37% 优化空间</span></h2>
+
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 1.24fr 0.76fr; gap: 14px; flex: 1; min-height: 0;">
+            <!-- 左大图：72 核实测泳道 + 三步诊断 -->
+            <div style="display: flex; flex-direction: column; gap: 8px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1; border-color: #fda4af;">
+                <div class="shot-bar">
+                  <span>上板实测视角 · DeepSeek V4 Decode CSA 72 核 Trace 与三步诊断面板</span>
+                  <span class="tag rose">1219 μs · 占整层 25.3%</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/08-csa-pipeline-diagnostic.png" alt="DeepSeek V4 Decode CSA 72 核实测泳道与三步诊断面板" />
+                </div>
+              </div>
+              <div class="card accent-rose" style="padding: 9px 14px; flex: 0 0 auto;">
+                <div class="card-text" style="font-size: 12.2px;"><strong>实测直击三大真问题：</strong>① 奇偶核组极差 <strong>2.20×</strong>（783–830 μs vs 378–508 μs）；② 单核串行长尾 <strong>115 μs</strong> 与 <strong>+50 μs / 87 MiB</strong> 无效写零尾；③ Merge 等待高达 <strong>57.8%</strong> → 三步直修预计节省 <strong>~445 μs（-37%）</strong>。</div>
+              </div>
+            </div>
+
+            <!-- 右双图：静态分析与策略推演对照 -->
+            <div style="display: flex; flex-direction: column; gap: 10px; min-height: 0;">
+              <div class="shot-frame" style="flex: 1;">
+                <div class="shot-bar">
+                  <span>静态排布视角 · 源码行主序（暴露偶轻奇重根因）</span>
+                  <span class="tag amber">静态回溯</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/05-csa-assignment-source.png" alt="CSA 静态源码行主序暴露奇偶失衡" />
+                </div>
+              </div>
+              <div class="shot-frame" style="flex: 1;">
+                <div class="shot-bar">
+                  <span>静态策略对比 · 先 CMP 后 SB0（收敛至 ~609–646 μs）</span>
+                  <span class="tag teal">优化验证</span>
+                </div>
+                <div class="shot-img-wrap">
+                  <img src="screenshots/06-csa-assignment-balanced.png" alt="CSA 切换先CMP后SB0后的静态均衡态" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="takeaway-bar">
+            <div><strong>静动态对比闭环：</strong>上板实测 Trace 负责“精准发现真耗时”，静态编排视图负责“秒级回溯源码排布根因并推演修复方案”，将传统数天的黑盒调优压缩为分钟级闭环。</div>
+            <span class="badge rose">静态预期 ↔ 上板实测直接对照</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>实拍来源：DeepSeek V4 Decode CSA 72 核实测诊断与静态排布对比原型</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 8 页 · 配图指引：</strong>左大图 <code>screenshots/08-csa-pipeline-diagnostic.png</code>，右上 <code>screenshots/05-csa-assignment-source.png</code>，右下 <code>screenshots/06-csa-assignment-balanced.png</code></div>
+        <span>版式：左 60% 实测诊断大图 · 右 40% 静态回溯与策略对照</span>
+      </div>
+    </div>
+
+    <!-- ==================== P09 解决方法思路（技术原理） ==================== -->
+    <div class="slide-wrapper" data-slide="9" data-label="09 技术原理">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">解决方法思路 <span class="section-sub">技术原理</span></div>
+          <span class="page-num">09 / 10</span>
+        </div>
+        <h2 class="action-title">四层解耦技术架构：精准支撑<span class="hl">三视角表达、多层级下钻、参数推演与静动态对比</span></h2>
+
+        <div class="slide-body">
+          <div class="diagram-box" style="flex: 1; padding: 10px 14px;">
+            <svg viewBox="0 0 1160 365" role="img" aria-label="四层解耦技术架构图">
+              <!-- L4 呈现层 -->
+              <rect x="16" y="10" width="1128" height="72" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.8"/>
+              <rect x="16" y="10" width="168" height="72" rx="10" fill="#1d4ed8"/>
+              <text x="100" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">L4 轻量化 Web</text>
+              <text x="100" y="62" text-anchor="middle" font-size="12.5" font-weight="600" fill="#bfdbfe">交互呈现层</text>
+              <rect x="200" y="22" width="222" height="48" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+              <text x="311" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">三视角同源画布</text>
+              <text x="311" y="60" text-anchor="middle" font-size="11" fill="#475569">Graph / Assignment / Pipeline</text>
+              <rect x="436" y="22" width="222" height="48" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+              <text x="547" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">核间 ↔ 核内无缝下钻</text>
+              <text x="547" y="60" text-anchor="middle" font-size="11" fill="#475569">Device / AI Core / Iteration</text>
+              <rect x="672" y="22" width="222" height="48" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+              <text x="783" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">参数推演交互控台</text>
+              <text x="783" y="60" text-anchor="middle" font-size="11" fill="#475569">SeqLen / 策略切换实时重绘</text>
+              <rect x="908" y="22" width="222" height="48" rx="7" fill="#ffffff" stroke="#bfdbfe"/>
+              <text x="1019" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">静动态诊断 Diff 面板</text>
+              <text x="1019" y="60" text-anchor="middle" font-size="11" fill="#475569">问题定位 + 量化收益预估</text>
+
+              <!-- 向上箭头 -->
+              <text x="580" y="96" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">▲ 统一对象 ID（Task / Block / Stack / Event）驱动跨视图联动与状态保持 ▲</text>
+
+              <!-- L3 诊断对齐层 -->
+              <rect x="16" y="104" width="1128" height="72" rx="10" fill="#fff1f2" stroke="#fda4af" stroke-width="1.8"/>
+              <rect x="16" y="104" width="168" height="72" rx="10" fill="#be123c"/>
+              <text x="100" y="136" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">L3 静动态对齐</text>
+              <text x="100" y="156" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fecdd3">与诊断分析层</text>
+              <rect x="200" y="116" width="298" height="48" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+              <text x="349" y="137" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">静态编排 vs 实测 Trace 语义对齐</text>
+              <text x="349" y="154" text-anchor="middle" font-size="11" fill="#475569">将逻辑 Task/Block 精准锚定到 72 核物理泳道</text>
+              <rect x="514" y="116" width="298" height="48" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+              <text x="663" y="137" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">瓶颈根因自动识别规则库</text>
+              <text x="663" y="154" text-anchor="middle" font-size="11" fill="#475569">奇偶极差 / 单核串行 / 无效写零尾 / Merge 空等</text>
+              <rect x="828" y="116" width="302" height="48" rx="7" fill="#ffffff" stroke="#fecdd3"/>
+              <text x="979" y="137" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">优化收益量化对比（Diff）</text>
+              <text x="979" y="154" text-anchor="middle" font-size="11" fill="#475569">自动计算策略切换前后耗时差与带宽节省</text>
+
+              <text x="580" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">▲ 确定性参数重算与跨层语义投影 ▲</text>
+
+              <!-- L2 核心建模引擎层 -->
+              <rect x="16" y="198" width="1128" height="72" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.8"/>
+              <rect x="16" y="198" width="168" height="72" rx="10" fill="#0f766e"/>
+              <text x="100" y="230" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">L2 跨层同源建模</text>
+              <text x="100" y="250" text-anchor="middle" font-size="12.5" font-weight="600" fill="#99f6e4">与参数推演引擎</text>
+              <rect x="200" y="210" width="298" height="48" rx="7" fill="#ffffff" stroke="#99f6e4"/>
+              <text x="349" y="231" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">统一计算语义图谱（IR Model）</text>
+              <text x="349" y="248" text-anchor="middle" font-size="11" fill="#475569">抽象算子依赖、张量分块、同步原语与硬件核组</text>
+              <rect x="514" y="210" width="298" height="48" rx="7" fill="#ffffff" stroke="#99f6e4"/>
+              <text x="663" y="231" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">实时参数推演器（What-if Engine）</text>
+              <text x="663" y="248" text-anchor="middle" font-size="11" fill="#475569">前端毫秒级重算 Pages/Stacks/排布，免重编</text>
+              <rect x="828" y="210" width="302" height="48" rx="7" fill="#ffffff" stroke="#99f6e4"/>
+              <text x="979" y="231" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115e59">证据分级追溯机制</text>
+              <text x="979" y="248" text-anchor="middle" font-size="11" fill="#475569">严格区分源码确认 / 模型推导 / 上板实测三类证据</text>
+
+              <text x="580" y="284" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">▲ 标准化 Schema 解析与多源数据归一化 ▲</text>
+
+              <!-- L1 数据接入层 -->
+              <rect x="16" y="292" width="1128" height="62" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+              <rect x="16" y="292" width="168" height="62" rx="10" fill="#334155"/>
+              <text x="100" y="320" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">L1 统一数据</text>
+              <text x="100" y="339" text-anchor="middle" font-size="12.5" font-weight="600" fill="#cbd5e1">接入层</text>
+              <rect x="200" y="303" width="222" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="311" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">PyPTO 算子源码 / IR</text>
+              <rect x="436" y="303" width="222" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="547" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Tiling 与多核排布配置</text>
+              <rect x="672" y="303" width="222" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="783" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">昇腾芯片硬件拓扑描述</text>
+              <rect x="908" y="303" width="222" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+              <text x="1019" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">上板实测 Profiling / Trace</text>
+            </svg>
+          </div>
+
+          <div class="grid-3" style="flex: 0 0 auto;">
+            <div class="card white" style="padding: 10px 14px;">
+              <div class="card-kicker">工程特性 01</div>
+              <div class="card-title" style="font-size: 14px;">同源对象索引，零状态丢失</div>
+              <p class="card-text" style="font-size: 12px;">以全局对象 ID 贯穿三视角与三层级，支持跨视图跳转、源码行级回溯与核间/核内无损下钻。</p>
+            </div>
+            <div class="card white" style="padding: 10px 14px;">
+              <div class="card-kicker teal">工程特性 02</div>
+              <div class="card-title" style="font-size: 14px;">确定性轻算推演，毫秒级响应</div>
+              <p class="card-text" style="font-size: 12px;">参数与策略推演逻辑与底层规则严格同构，前端零等待即时重算，不消耗 NPU 上板卡时。</p>
+            </div>
+            <div class="card white" style="padding: 10px 14px;">
+              <div class="card-kicker rose">工程特性 03</div>
+              <div class="card-title" style="font-size: 14px;">证据分级透明，拒绝黑盒幻觉</div>
+              <p class="card-text" style="font-size: 12px;">清晰标注源码确认、模型推导与实测耗时边界，既服务人类工程师决策，也为 Agent 闭环提供结构化反馈。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>架构优势：纯 Web 轻量化架构，可独立离线运行，亦可无缝嵌入 IDE 与 CI 性能流水线</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 9 页 · 配图指引：</strong>原生矢量《四层解耦技术架构图》+ 底部 3 张工程特性卡（PPT 内已全部采用原生可编辑矢量形状绘制）</div>
+        <span>版式：上 70% 四层架构图 · 下 30% 工程特性卡</span>
+      </div>
+    </div>
+
+    <!-- ==================== P10 商业价值 ==================== -->
+    <div class="slide-wrapper" data-slide="10" data-label="10 商业价值">
+      <section class="slide">
+        <div class="slide-header">
+          <div class="section-tag">商业价值 <span class="section-sub">算力降本与产业前景</span></div>
+          <span class="page-num">10 / 10</span>
+        </div>
+        <h2 class="action-title">工具链效率直接撬动算力 TCO，兼顾<span class="hl">研发提效、昇腾生态扩张与专利产品化沉淀</span></h2>
+
+        <div class="slide-body" style="justify-content: space-between;">
+          <!-- 置顶主卡片：算力 TCO 商业增长杠杆 -->
+          <div class="biz-hero">
+            <div>
+              <span class="biz-hero-kicker">核心商业增长杠杆</span>
+              <h3>工具链效率直接撬动大模型算力 TCO</h3>
+              <p>大模型训推的核心成本在于算力卡时。关键融合算子若存在核间负载不均或流水空等，<strong>单卡算力利用率将折损 20%–40%</strong>。更快的算子定位与调优工具，能够直接消除隐藏的硬件空转，转化为<strong>更短的模型上线周期与更高的单卡吞吐收益</strong>。</p>
+            </div>
+            <div class="biz-kpi-stack">
+              <div class="biz-kpi">
+                <div class="num">20%–40%</div>
+                <div class="lbl">负载不均/流水空等导致的单卡算力利用率折损风险</div>
+              </div>
+              <div class="biz-kpi">
+                <div class="num teal">~37%</div>
+                <div class="lbl">DeepSeek V4 CSA 实测案例暴露的可落地耗时优化空间</div>
+              </div>
+              <div class="biz-kpi">
+                <div class="num">天级→分钟</div>
+                <div class="lbl">免重编推演与静动态对照带来的单轮瓶颈定位提速</div>
+              </div>
+              <div class="biz-kpi">
+                <div class="num teal">0 卡时</div>
+                <div class="lbl">运行前参数推演与策略预验证消耗的 NPU 硬件资源</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 下方 3 张商业价值卡 -->
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <div class="card white" style="border-top: 4px solid var(--brand); justify-content: space-between;">
+              <div>
+                <div class="card-kicker">价值 01 · 研发提效与上线加速</div>
+                <div class="card-title" style="margin: 6px 0 8px;">缩短核心算子上线与调优周期</div>
+                <p class="card-text">在前沿模型（如 DeepSeek、超长上下文 Attention）迭代窗口期，将算子理解、策略推演与实测诊断收口于同一工作台，大幅压缩“盲猜重编”浪费，抢占模型首发与推理性价比高地。</p>
+              </div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--brand); background: var(--brand-soft); padding: 7px 10px; border-radius: 7px;">直接收益：研发人效提升 + NPU 调试卡时节省</div>
+            </div>
+
+            <div class="card white" style="border-top: 4px solid var(--teal); justify-content: space-between;">
+              <div>
+                <div class="card-kicker teal">价值 02 · 昇腾开发者生态扩张</div>
+                <div class="card-title" style="margin: 6px 0 8px;">降低昇腾算子开发门槛，放大生态杠杆</div>
+                <p class="card-text">把晦涩的 AIC/AIV 硬件约束转化为直观可感的三视角与可推演体验，让熟悉算法的普通开发者和 Agent 协作者也能看懂并调优昇腾算子，加速 PyPTO 生态的外部采纳与迁移。</p>
+              </div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--teal); background: var(--teal-soft); padding: 7px 10px; border-radius: 7px;">生态价值：降低新人上手门槛，承接框架迁移红利</div>
+            </div>
+
+            <div class="card white" style="border-top: 4px solid var(--violet); justify-content: space-between;">
+              <div>
+                <div class="card-kicker violet">价值 03 · 产品化与知识产权沉淀</div>
+                <div class="card-title" style="margin: 6px 0 8px;">具备清晰的产品化落地与专利布局路径</div>
+                <p class="card-text">纯 Web 解耦架构可平滑集成至 PyPTO IDE、昇腾工具链及 CI 性能回归平台；围绕跨层同源映射、核间/核内下钻、参数驱动推演与静动态对齐，具备高价值发明专利沉淀空间。</p>
+              </div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--violet); background: var(--violet-soft); padding: 7px 10px; border-radius: 7px;">资产沉淀：IDE 工具产品化 + 核心方法发明专利</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>PyPTO Compute Explorer · 创新先锋申报材料</span>
+          <span>总结：以低边际工具链投入，撬动算力 TCO 降本、研发提效与昇腾生态竞争力</span>
+        </div>
+      </section>
+      <div class="ppt-guide-bar">
+        <div><strong>第 10 页 · 配图指引：</strong>顶部算力 TCO 商业杠杆主横幅 + 下方 3 列精简商业价值卡（纯结构化原生排版，开箱即用）</div>
+        <span>版式：上深蓝 TCO 主横幅 · 下三列价值卡</span>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      const wrappers = [...document.querySelectorAll('.slide-wrapper')];
+      const navPills = document.getElementById('navPills');
+      const toggleGuideBtn = document.getElementById('toggleGuideBtn');
+      const presentBtn = document.getElementById('presentBtn');
+      const printBtn = document.getElementById('printBtn');
+      let current = 0;
+
+      wrappers.forEach((w, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-pill' + (idx === 0 ? ' is-active' : '');
+        btn.textContent = w.dataset.label || String(idx + 1).padStart(2, '0');
+        btn.addEventListener('click', () => {
+          setCurrent(idx);
+          if (!document.body.classList.contains('present-mode')) {
+            w.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+        navPills.appendChild(btn);
+      });
+
+      const pills = [...navPills.querySelectorAll('.nav-pill')];
+
+      function setCurrent(idx) {
+        current = Math.max(0, Math.min(wrappers.length - 1, idx));
+        wrappers.forEach((w, i) => w.classList.toggle('is-current', i === current));
+        pills.forEach((p, i) => p.classList.toggle('is-active', i === current));
+        fitPresentScale();
+      }
+
+      function fitPresentScale() {
+        const isPresent = document.body.classList.contains('present-mode');
+        wrappers.forEach((w) => {
+          const slide = w.querySelector('.slide');
+          if (!isPresent) {
+            slide.style.transform = '';
+            return;
+          }
+          const scale = Math.min((window.innerWidth - 32) / 1280, (window.innerHeight - 32) / 720, 1.35);
+          slide.style.transform = `scale(${scale})`;
+        });
+      }
+
+      function togglePresent() {
+        document.body.classList.toggle('present-mode');
+        const on = document.body.classList.contains('present-mode');
+        presentBtn.textContent = on ? '退出演示 (Esc)' : '全屏演示 (F)';
+        setCurrent(current);
+      }
+
+      toggleGuideBtn.addEventListener('click', () => {
+        document.body.classList.toggle('hide-guides');
+        const hidden = document.body.classList.contains('hide-guides');
+        toggleGuideBtn.classList.toggle('is-on', !hidden);
+        toggleGuideBtn.textContent = hidden ? 'PPT 配图指引：关' : 'PPT 配图指引：开';
+      });
+
+      presentBtn.addEventListener('click', togglePresent);
+      printBtn.addEventListener('click', () => window.print());
+
+      window.addEventListener('resize', fitPresentScale);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          togglePresent();
+        } else if (e.key === 'Escape' && document.body.classList.contains('present-mode')) {
+          togglePresent();
+        } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          if (document.body.classList.contains('present-mode')) {
+            e.preventDefault();
+            setCurrent(current + 1);
+          }
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          if (document.body.classList.contains('present-mode')) {
+            e.preventDefault();
+            setCurrent(current - 1);
+          }
+        }
+      });
+
+      setCurrent(0);
+    })();
+  </script>
+</body>
+</html>
