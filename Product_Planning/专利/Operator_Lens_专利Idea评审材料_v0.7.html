@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>专利 Idea 评审材料 · 基于工作项上下文的 AI 算子多视图交互定位方法及装置</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --slide-bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --primary-border: #c7d2fe;
+    --cyan: #0284c7;
+    --cyan-soft: #e0f2fe;
+    --emerald: #059669;
+    --emerald-soft: #d1fae5;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --violet: #7c3aed;
+    --violet-soft: #ede9fe;
+    --shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0f172a 70%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Top toolbar */
+  .topbar {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 7px 16px;
+    border-radius: 999px;
+    color: #e2e8f0;
+    font-size: 13px;
+    z-index: 100;
+  }
+
+  .topbar .brand {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #6366f1;
+    box-shadow: 0 0 8px #818cf8;
+  }
+
+  .topbar .divider {
+    width: 1px; height: 14px; background: rgba(255,255,255,0.18);
+  }
+
+  .nav-pills {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-pill {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-pill:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-pill.active { background: #4f46e5; color: #fff; font-weight: 600; }
+
+  .mode-btn {
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+  /* Stage */
+  .deck-stage {
+    width: min(1240px, 95vw);
+    aspect-ratio: 16 / 9;
+    position: relative;
+    margin-top: 24px;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    background: var(--slide-bg);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 40px 48px 34px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    display: flex;
+    animation: fadeIn 0.28s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Slide Header */
+  .slide-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    flex-shrink: 0;
+  }
+
+  .slide-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .slide-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+  }
+
+  .slide-num {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Slide Body Layouts */
+  .slide-body {
+    flex: 1;
+    display: grid;
+    gap: 28px;
+    min-height: 0;
+  }
+
+  .cols-2 { grid-template-columns: 1fr 1.25fr; align-items: center; }
+  .cols-2-eq { grid-template-columns: 1fr 1fr; align-items: center; }
+  .cols-2-wide-left { grid-template-columns: 1.18fr 1fr; align-items: center; }
+  .rows-2 { grid-template-rows: auto 1fr; gap: 18px; }
+
+  /* Reusable Cards & Pills */
+  .card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .info-card .badge {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+
+  .info-card h4 {
+    font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 3px;
+  }
+
+  .info-card p {
+    font-size: 13px; color: var(--text-muted); line-height: 1.48;
+  }
+
+  .visual-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .visual-box svg {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    display: block;
+  }
+
+  /* Cover slide */
+  .slide-cover {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%);
+    padding: 52px 58px;
+    justify-content: space-between;
+  }
+
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 36px;
+    align-items: center;
+    flex: 1;
+  }
+
+  .cover-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .cover-title {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 18px;
+    letter-spacing: -0.5px;
+  }
+
+  .cover-title span { color: var(--primary); }
+
+  .cover-sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .meta-chip strong { color: var(--text); display: block; font-size: 13px; margin-bottom: 2px; }
+
+  /* Interactive Demo Slide (Slide 5) */
+  .demo-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    width: 100%;
+  }
+
+  .demo-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+  }
+
+  .demo-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .demo-tab {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .demo-tab:hover { border-color: var(--primary); color: var(--primary); }
+  .demo-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+  }
+
+  .pin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--amber-soft);
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .demo-views {
+    display: grid;
+    grid-template-columns: 0.88fr 1.05fr 1.15fr;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .view-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .view-panel-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .view-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .tile-cell {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .tile-cell strong { display: block; font-size: 12.5px; color: var(--text); }
+  .tile-cell.active {
+    border: 2px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .tile-cell.active strong { color: var(--primary); }
+
+  .node-box {
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .node-box.hl-green { background: var(--emerald-soft); border-color: #6ee7b7; color: #065f46; font-weight: 600; }
+  .node-box.hl-amber { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; font-weight: 600; }
+  .node-box.hl-cyan { background: var(--cyan-soft); border-color: #7dd3fc; color: #075985; font-weight: 600; }
+  .node-box.dim { opacity: 0.38; text-decoration: line-through; }
+
+  .mem-bar {
+    border: 2px solid #f59e0b;
+    background: #fffbeb;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mem-strip {
+    height: 22px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    background: #e2e8f0;
+    border: 1px solid #cbd5e1;
+  }
+
+  .lookup-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .lookup-item {
+    background: var(--surface);
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    padding: 7px 9px;
+    line-height: 1.4;
+  }
+
+  /* Bottom Controls */
+  .bottom-controls {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 6px 16px;
+    border-radius: 999px;
+    color: #e2e8f0;
+    z-index: 100;
+  }
+
+  .ctrl-btn {
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .ctrl-btn:hover { background: var(--primary); }
+
+  .dots {
+    display: flex; gap: 7px;
+  }
+  .dots span {
+    width: 8px; height: 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.28);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dots span.active { width: 22px; background: #818cf8; }
+
+  /* Overview / Print Mode */
+  body.overview-mode {
+    overflow: auto;
+    padding: 72px 24px 60px;
+    justify-content: flex-start;
+  }
+  body.overview-mode .deck-stage {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 0;
+  }
+  body.overview-mode .slide {
+    position: relative;
+    display: flex !important;
+    aspect-ratio: 16 / 9;
+    animation: none;
+  }
+  body.overview-mode .bottom-controls { display: none; }
+
+  @media print {
+    body { background: #fff; overflow: visible; padding: 0; }
+    .topbar, .bottom-controls { display: none !important; }
+    .deck-stage { width: 100%; aspect-ratio: auto; margin: 0; }
+    .slide {
+      position: relative !important;
+      display: flex !important;
+      box-shadow: none !important;
+      border: 1px solid #e2e8f0;
+      page-break-after: always;
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>Operator Lens 专利 Idea 评审</div>
+  <div class="divider"></div>
+  <div class="nav-pills" id="sectionNav">
+    <button class="nav-pill active" onclick="goSlide(0)">封面</button>
+    <button class="nav-pill" onclick="goSlide(1)">背景与现有技术</button>
+    <button class="nav-pill" onclick="goSlide(3)">技术方案</button>
+    <button class="nav-pill" onclick="goSlide(6)">技术保护点</button>
+    <button class="nav-pill" onclick="goSlide(7)">技术效果</button>
+  </div>
+  <div class="divider"></div>
+  <button class="mode-btn" id="modeBtn" onclick="toggleOverview()">全览模式</button>
+</div>
+
+<!-- Slide Deck -->
+<div class="deck-stage" id="deck">
+
+  <!-- ==================== SLIDE 1: COVER ==================== -->
+  <section class="slide slide-cover active" data-section="0">
+    <div class="cover-grid">
+      <div>
+        <div class="cover-tag">体验设计部门 · 发明专利 Idea 评审</div>
+        <h1 class="cover-title">一种基于工作项上下文的<br /><span>AI 算子多视图交互定位</span>方法及装置</h1>
+        <p class="cover-sub">
+          面向编程 Agent 生成的复杂 AI 算子，以“具体工作项”为理解入口，构建<strong>任务分配 × 计算图 × 存储落点</strong>三图联动与<strong>固定资源跨项对比</strong>交互范式，帮助开发者快速看懂并核查算子执行逻辑。
+        </p>
+        <div class="cover-meta">
+          <div class="meta-chip"><strong>核心切入点</strong>交互体验创新 × 编译映射引擎</div>
+          <div class="meta-chip"><strong>目标场景</strong>Agent 生成算子的首次理解与验收</div>
+          <div class="meta-chip"><strong>交底版本</strong>v0.7 · 2026-12-03</div>
+        </div>
+      </div>
+
+      <!-- Hero SVG -->
+      <div class="visual-box" style="background: rgba(255,255,255,0.85); border-color: #c7d2fe;">
+        <svg viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="460" y2="360" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4F46E5" stop-opacity="0.14"/>
+              <stop offset="1" stop-color="#0EA5E9" stop-opacity="0.06"/>
+            </linearGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#4F46E5" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+          <rect x="10" y="10" width="440" height="340" rx="20" fill="url(#g1)"/>
+          <!-- Connection Triangle -->
+          <path d="M230 92 L108 265 L352 265 Z" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="6 5" fill="none"/>
+          <!-- Bidirectional arrows -->
+          <path d="M168 180 L205 128" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M292 180 L255 128" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M180 265 L280 265" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- Top Node: Task Map -->
+          <g filter="url(#glow)">
+            <rect x="148" y="32" width="164" height="68" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+            <rect x="160" y="44" width="28" height="28" rx="7" fill="#EEF2FF"/>
+            <rect x="165" y="49" width="7" height="7" rx="1.5" fill="#4F46E5"/>
+            <rect x="175" y="49" width="7" height="7" rx="1.5" fill="#A5B4FC"/>
+            <rect x="165" y="59" width="7" height="7" rx="1.5" fill="#A5B4FC"/>
+            <rect x="175" y="59" width="7" height="7" rx="1.5" fill="#4F46E5"/>
+            <text x="198" y="59" fill="#0F172A" font-size="14" font-weight="700">任务分配视图</text>
+            <text x="198" y="78" fill="#4F46E5" font-size="11.5" font-weight="600">Who · 选定工作项</text>
+          </g>
+
+          <!-- Bottom Left: Compute Graph -->
+          <g filter="url(#glow)">
+            <rect x="26" y="232" width="168" height="72" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+            <circle cx="52" cy="260" r="6" fill="#0284C7"/>
+            <circle cx="52" cy="282" r="6" fill="#38BDF8"/>
+            <line x1="52" y1="266" x2="52" y2="276" stroke="#0284C7" stroke-width="2"/>
+            <text x="70" y="262" fill="#0F172A" font-size="14" font-weight="700">计算图视图</text>
+            <text x="70" y="282" fill="#0284C7" font-size="11.5" font-weight="600">What · 实例生效路径</text>
+          </g>
+
+          <!-- Bottom Right: Memory Layout -->
+          <g filter="url(#glow)">
+            <rect x="266" y="232" width="168" height="72" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+            <rect x="280" y="248" width="26" height="36" rx="5" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+            <rect x="284" y="253" width="18" height="10" rx="2" fill="#10B981"/>
+            <rect x="284" y="266" width="18" height="12" rx="2" fill="#F59E0B"/>
+            <text x="316" y="262" fill="#0F172A" font-size="14" font-weight="700">存储落点视图</text>
+            <text x="316" y="282" fill="#D97706" font-size="11.5" font-weight="600">Where · 固定资源反查</text>
+          </g>
+
+          <!-- Center Anchor -->
+          <g filter="url(#glow)">
+            <circle cx="230" cy="186" r="44" fill="#4F46E5"/>
+            <text x="230" y="182" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">工作项</text>
+            <text x="230" y="200" text-anchor="middle" fill="#C7D2FE" font-size="11" font-weight="600">Context</text>
+          </g>
+
+          <text x="230" y="330" text-anchor="middle" fill="#64748B" font-size="11.5">Pin-and-Compare · 固定资源跨工作项对比 · 四态确定性反馈</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: BACKGROUND ==================== -->
+  <section class="slide" data-section="1">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">一、发明背景与现有技术</div>
+        <h2 class="slide-title">Agent 生成 AI 算子后，开发者面临四大认知断点</h2>
+      </div>
+      <div class="slide-num">02 / 08</div>
+    </div>
+
+    <div class="slide-body cols-2">
+      <div class="card-stack">
+        <div class="info-card">
+          <div class="badge" style="background: var(--primary-soft); color: var(--primary);">1</div>
+          <div>
+            <h4>抽象循环难映射（Who）</h4>
+            <p>分块、队列与逻辑 Lane 由 Agent 生成，源码里只有抽象循环，看不出哪份数据交给了谁。</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="badge" style="background: var(--cyan-soft); color: var(--cyan);">2</div>
+          <div>
+            <h4>多分支路径难剥离（What）</h4>
+            <p>所有工作项共用一份编译产物，静态调用图混杂全部可能分支，难聚焦单份任务的真实执行。</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="badge" style="background: var(--amber-soft); color: var(--amber);">3</div>
+          <div>
+            <h4>片上缓冲复用难溯源（Where）</h4>
+            <p>多分支复用同一 L1/UB 缓冲，且夹杂占位搬运与纯同步等待，静态内存图无法消歧归属。</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="badge" style="background: var(--rose-soft); color: var(--rose);">4</div>
+          <div>
+            <h4>高频迭代难信任（Trust）</h4>
+            <p>Agent 快速改写候选后，旧说明与新构建脱节，缺乏一键回溯当前源码与编译证据的手段。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual: Role Shift & Cognitive Gap SVG -->
+      <div class="visual-box">
+        <svg viewBox="0 0 540 370" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Top Banner: Paradigm Shift -->
+          <rect x="16" y="14" width="508" height="72" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <rect x="30" y="28" width="166" height="44" rx="8" fill="#F1F5F9"/>
+          <text x="113" y="47" text-anchor="middle" fill="#64748B" font-size="12" font-weight="700">传统模式：亲自手写</text>
+          <text x="113" y="63" text-anchor="middle" fill="#94A3B8" font-size="11">边写边建构心智模型</text>
+
+          <path d="M210 50 L256 50" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M249 44 L257 50 L249 56" stroke="#4F46E5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <rect x="270" y="28" width="240" height="44" rx="8" fill="#EEF2FF" stroke="#C7D2FE"/>
+          <text x="390" y="47" text-anchor="middle" fill="#4F46E5" font-size="12.5" font-weight="700">Agent 时代：快速理解与验收</text>
+          <text x="390" y="63" text-anchor="middle" fill="#6366F1" font-size="11">面对“非亲手编写”的复杂黑盒实现</text>
+
+          <!-- Middle Chaos Diagram -->
+          <rect x="16" y="106" width="142" height="190" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <text x="87" y="130" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">Agent 生成源码</text>
+          <rect x="30" y="144" width="114" height="16" rx="4" fill="#F1F5F9"/>
+          <text x="36" y="156" fill="#64748B" font-size="10" font-family="monospace">for round in ...</text>
+          <rect x="30" y="166" width="114" height="16" rx="4" fill="#FEF3C7"/>
+          <text x="36" y="178" fill="#92400E" font-size="10" font-family="monospace">if valid_mask&gt;0:</text>
+          <rect x="30" y="188" width="114" height="16" rx="4" fill="#E0F2FE"/>
+          <text x="36" y="200" fill="#075985" font-size="10" font-family="monospace">dma_copy(L1_14)</text>
+          <rect x="30" y="210" width="114" height="16" rx="4" fill="#FFE4E6"/>
+          <text x="36" y="222" fill="#9F1239" font-size="10" font-family="monospace">tpop / tfree()</text>
+          <rect x="30" y="236" width="114" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="4 3"/>
+          <text x="87" y="255" text-anchor="middle" fill="#475569" font-size="11" font-weight="600">多分支 + 占位</text>
+          <text x="87" y="270" text-anchor="middle" fill="#475569" font-size="11">共用同一 L1 缓冲</text>
+
+          <!-- Tangled arrows to Developer -->
+          <path d="M164 155 C215 155, 200 185, 250 185" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M164 195 C215 195, 205 205, 250 205" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M164 235 C215 235, 200 225, 250 225" stroke="#E11D48" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="206" cy="200" r="14" fill="#FFE4E6" stroke="#FB7185" stroke-width="1.5"/>
+          <text x="206" y="205" text-anchor="middle" fill="#E11D48" font-size="14" font-weight="800">?</text>
+
+          <!-- Right: Developer Mental Model Questions -->
+          <rect x="256" y="106" width="268" height="190" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5"/>
+          <text x="390" y="130" text-anchor="middle" fill="#9F1239" font-size="13" font-weight="700">开发者人肉推演的高认知负荷</text>
+
+          <rect x="272" y="144" width="236" height="32" rx="8" fill="#FFF1F2"/>
+          <text x="284" y="164" fill="#881337" font-size="12">❓ 这个 Token 的滑窗块到底分给谁了？</text>
+
+          <rect x="272" y="184" width="236" height="32" rx="8" fill="#FFFBEB"/>
+          <text x="284" y="204" fill="#92400E" font-size="12">❓ mem_mat_14 是谁写的？有没有占位？</text>
+
+          <rect x="272" y="224" width="236" height="32" rx="8" fill="#F0F9FF"/>
+          <text x="284" y="244" fill="#075985" font-size="12">❓ 空块分支跳过计算，为何还有同步？</text>
+
+          <text x="390" y="280" text-anchor="middle" fill="#64748B" font-size="11.5">缺乏工作项聚焦，必须靠大脑手工模拟执行</text>
+
+          <!-- Bottom Callout -->
+          <rect x="16" y="312" width="508" height="44" rx="10" fill="#EEF2FF"/>
+          <text x="270" y="339" text-anchor="middle" fill="#3730A3" font-size="13" font-weight="700">核心诉求：让开发者用直观交互，秒级重建 “Who → What → Where” 心智模型</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: PRIOR ART ==================== -->
+  <section class="slide" data-section="1">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">一、发明背景与现有技术</div>
+        <h2 class="slide-title">现有技术局限：静态视图缺消歧，动态工具门槛高</h2>
+      </div>
+      <div class="slide-num">03 / 08</div>
+    </div>
+
+    <div class="slide-body cols-2-wide-left">
+      <!-- 2x2 Quadrant Visual -->
+      <div class="visual-box" style="padding: 14px;">
+        <svg viewBox="0 0 540 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Quadrant backgrounds -->
+          <rect x="64" y="24" width="222" height="154" fill="#F8FAFC"/>
+          <rect x="286" y="24" width="226" height="154" fill="#EEF2FF"/>
+          <rect x="64" y="178" width="222" height="154" fill="#FFF1F2" fill-opacity="0.5"/>
+          <rect x="286" y="178" width="226" height="154" fill="#F8FAFC"/>
+
+          <!-- Grid Axes -->
+          <line x1="64" y1="332" x2="518" y2="332" stroke="#334155" stroke-width="2"/>
+          <line x1="64" y1="332" x2="64" y2="18" stroke="#334155" stroke-width="2"/>
+          <line x1="286" y1="24" x2="286" y2="332" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <line x1="64" y1="178" x2="512" y2="178" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+          <!-- Axis Labels -->
+          <text x="288" y="362" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700">无全量 Trace 可用性 / 低前置门槛 →</text>
+          <text x="26" y="178" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="700" transform="rotate(-90 26 178)">工作项实例消歧与交互对比能力 →</text>
+
+          <!-- Prior Art 1: Vitis HLS (Bottom Right) -->
+          <circle cx="408" cy="245" r="10" fill="#64748B"/>
+          <rect x="318" y="262" width="180" height="54" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="408" y="282" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">AMD Vitis HLS Viewer</text>
+          <text x="408" y="299" text-anchor="middle" fill="#64748B" font-size="10.5">静态变量双向定位 · 无法按项消歧</text>
+
+          <!-- Prior Art 2: Nsight Debugger (Top Left) -->
+          <circle cx="152" cy="95" r="10" fill="#0284C7"/>
+          <rect x="78" y="112" width="166" height="52" rx="8" fill="#FFFFFF" stroke="#BAE6FD"/>
+          <text x="161" y="131" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">NVIDIA Nsight Debugger</text>
+          <text x="161" y="148" text-anchor="middle" fill="#64748B" font-size="10.5">需真机断点暂停 · 难跨项对比</text>
+
+          <!-- Prior Art 3: ROCprof (Bottom Left) -->
+          <circle cx="145" cy="222" r="10" fill="#F59E0B"/>
+          <rect x="76" y="238" width="156" height="44" rx="8" fill="#FFFFFF" stroke="#FDE68A"/>
+          <text x="154" y="256" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">AMD ROCprof Viewer</text>
+          <text x="154" y="272" text-anchor="middle" fill="#64748B" font-size="10.5">强依赖全量 Trace 采集</text>
+
+          <!-- Prior Art 4: US12174727B1 -->
+          <circle cx="242" cy="298" r="8" fill="#94A3B8"/>
+          <text x="242" y="320" text-anchor="middle" fill="#64748B" font-size="10.5">US12174727B1 (单向指令归因)</text>
+
+          <!-- OUR INVENTION (Top Right Star) -->
+          <circle cx="402" cy="82" r="24" fill="#4F46E5" fill-opacity="0.16"/>
+          <circle cx="402" cy="82" r="13" fill="#4F46E5"/>
+          <rect x="302" y="104" width="198" height="62" rx="10" fill="#4F46E5"/>
+          <text x="401" y="126" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800">★ 本发明（Operator Lens）</text>
+          <text x="401" y="144" text-anchor="middle" fill="#E0E7FF" font-size="11">无需全量 Trace · 工作项部分求值</text>
+          <text x="401" y="158" text-anchor="middle" fill="#E0E7FF" font-size="11">固定资源换项对比 · 四态确定性反馈</text>
+        </svg>
+      </div>
+
+      <!-- Concise Takeaways -->
+      <div class="card-stack">
+        <div class="info-card">
+          <div class="badge" style="background: var(--surface-2); color: var(--text-muted);">静</div>
+          <div>
+            <h4>静态编译视图（如 Vitis HLS）</h4>
+            <p>仅按静态变量关联操作与存储，多分支复用同一缓冲时无法回答“这次是谁写的”，也不支持换项对照。</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="badge" style="background: var(--cyan-soft); color: var(--cyan);">动</div>
+          <div>
+            <h4>运行态调试与 Trace（Nsight / ROCprof）</h4>
+            <p>强依赖真机断点或高开销全量 Trace 采集；Agent 刚交付新候选、尚未 Profiling 时不可用。</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="badge" style="background: var(--rose-soft); color: var(--rose);">缺</div>
+          <div>
+            <h4>空白地带：缺少面向理解的证据化交互</h4>
+            <p>现有方案均未提供“固定资源锚点切换工作项”的对比交互，也无法严谨区分“已确认未访问”与“证据不足待确定”。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: UX INNOVATIONS ==================== -->
+  <section class="slide" data-section="2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">二、本发明技术方案 · 体验创新篇</div>
+        <h2 class="slide-title">五大交互体验设计创新：以“工作项”重构算子理解路径</h2>
+      </div>
+      <div class="slide-num">04 / 08</div>
+    </div>
+
+    <div class="slide-body cols-2">
+      <!-- 5 UX Innovations concise stack -->
+      <div class="card-stack" style="gap: 10px;">
+        <div class="info-card" style="padding: 10px 14px;">
+          <div class="badge" style="background: var(--primary-soft); color: var(--primary);">01</div>
+          <div>
+            <h4>工作项锚点的三图同源心智模型</h4>
+            <p>用具体任务切片替代抽象循环，一次点击同步回答 Who → What → Where。</p>
+          </div>
+        </div>
+        <div class="info-card" style="padding: 10px 14px;">
+          <div class="badge" style="background: var(--cyan-soft); color: var(--cyan);">02</div>
+          <div>
+            <h4>“静态底图 + 动态叠加层”视觉分层</h4>
+            <p>底图稳定呈现静态分配，叠加层只亮当前项访问；悬停轻预览、点击强锁定。</p>
+          </div>
+        </div>
+        <div class="info-card" style="padding: 10px 14px;">
+          <div class="badge" style="background: var(--amber-soft); color: var(--amber);">03</div>
+          <div>
+            <h4>固定资源锚点 × 跨工作项对比（Pin-and-Compare）</h4>
+            <p>钉住缓冲后连续换项，底图静止、命中列表就地刷新，像“翻书”一样看懂复用。</p>
+          </div>
+        </div>
+        <div class="info-card" style="padding: 10px 14px;">
+          <div class="badge" style="background: var(--emerald-soft); color: var(--emerald);">04</div>
+          <div>
+            <h4>四态确定性视觉编码与一键溯源</h4>
+            <p>明确区分有效读写、占位读写、仅同步、未访问与待确定，一键回跳源码与编译依据。</p>
+          </div>
+        </div>
+        <div class="info-card" style="padding: 10px 14px;">
+          <div class="badge" style="background: var(--violet-soft); color: var(--violet);">05</div>
+          <div>
+            <h4>高频切换与 Agent 迭代无撕裂体验</h4>
+            <p>快切不闪回旧高亮；Agent 更新候选后自动校验版本并安全迁移或提示锚点失效。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual: Three-View UX Architecture Wireframe SVG -->
+      <div class="visual-box" style="padding: 14px;">
+        <svg viewBox="0 0 560 390" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Browser/Workbench Frame -->
+          <rect x="8" y="8" width="544" height="374" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+          <!-- Top Context Bar -->
+          <rect x="8" y="8" width="544" height="40" rx="14" fill="#0F172A"/>
+          <rect x="8" y="34" width="544" height="14" fill="#0F172A"/>
+          <circle cx="28" cy="28" r="5" fill="#FB7185"/>
+          <circle cx="44" cy="28" r="5" fill="#FBBF24"/>
+          <circle cx="60" cy="28" r="5" fill="#34D399"/>
+          <rect x="84" y="18" width="246" height="20" rx="10" fill="#1E293B" stroke="#4F46E5"/>
+          <text x="96" y="32" fill="#E0E7FF" font-size="10.5" font-weight="600">当前锚点：Build #36 · Rank 0 · Lane 0 · R0 (#0)</text>
+          <rect x="442" y="18" width="96" height="20" rx="10" fill="#064E3B"/>
+          <text x="490" y="32" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="600">证据：快照推导</text>
+
+          <!-- View 1: Task Map -->
+          <rect x="20" y="60" width="144" height="254" rx="10" fill="#F8FAFC" stroke="#C7D2FE" stroke-width="1.5"/>
+          <text x="32" y="80" fill="#4F46E5" font-size="12" font-weight="700">1. 任务分配图 (Who)</text>
+          <rect x="32" y="92" width="36" height="28" rx="5" fill="#4F46E5"/>
+          <text x="50" y="110" text-anchor="middle" fill="#FFF" font-size="10" font-weight="700">#0</text>
+          <rect x="74" y="92" width="36" height="28" rx="5" fill="#E0E7FF" stroke="#818CF8"/>
+          <text x="92" y="110" text-anchor="middle" fill="#4F46E5" font-size="10">#1</text>
+          <rect x="116" y="92" width="36" height="28" rx="5" fill="#F1F5F9" stroke="#CBD5E1"/>
+          <text x="134" y="110" text-anchor="middle" fill="#64748B" font-size="10">#2</text>
+          <rect x="32" y="126" width="36" height="24" rx="5" fill="#F1F5F9"/>
+          <rect x="74" y="126" width="36" height="24" rx="5" fill="#F1F5F9"/>
+          <rect x="116" y="126" width="36" height="24" rx="5" fill="#F1F5F9"/>
+          <rect x="32" y="156" width="36" height="24" rx="5" fill="#F1F5F9"/>
+          <rect x="74" y="156" width="36" height="24" rx="5" fill="#F1F5F9"/>
+          <rect x="116" y="156" width="36" height="24" rx="5" fill="#F1F5F9"/>
+          <rect x="30" y="196" width="124" height="104" rx="8" fill="#EEF2FF"/>
+          <text x="92" y="218" text-anchor="middle" fill="#3730A3" font-size="11" font-weight="700">点击即锁定上下文</text>
+          <text x="92" y="238" text-anchor="middle" fill="#4F46E5" font-size="10">悬停：轻预览</text>
+          <text x="92" y="256" text-anchor="middle" fill="#4F46E5" font-size="10">点击：强锁定</text>
+          <text x="92" y="274" text-anchor="middle" fill="#4F46E5" font-size="10">返回：恢复视口</text>
+
+          <!-- View 2: Compute Graph -->
+          <rect x="176" y="60" width="174" height="254" rx="10" fill="#F8FAFC" stroke="#BAE6FD" stroke-width="1.5"/>
+          <text x="188" y="80" fill="#0284C7" font-size="12" font-weight="700">2. 计算图 (What)</text>
+          <rect x="190" y="94" width="146" height="32" rx="7" fill="#E0F2FE" stroke="#38BDF8"/>
+          <text x="263" y="114" text-anchor="middle" fill="#075985" font-size="11" font-weight="600">valid_mask &gt; 0 (成立)</text>
+          <line x1="263" y1="126" x2="263" y2="142" stroke="#0284C7" stroke-width="2"/>
+          <rect x="190" y="142" width="146" height="36" rx="7" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>
+          <text x="263" y="158" text-anchor="middle" fill="#065F46" font-size="11" font-weight="700">滑窗 KV 搬运 [0,8)</text>
+          <text x="263" y="172" text-anchor="middle" fill="#047857" font-size="9.5">有效数据读写</text>
+          <line x1="263" y1="178" x2="263" y2="194" stroke="#F59E0B" stroke-width="2"/>
+          <rect x="190" y="194" width="146" height="36" rx="7" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+          <text x="263" y="210" text-anchor="middle" fill="#92400E" font-size="11" font-weight="700">尾部占位搬运 [8,128)</text>
+          <text x="263" y="224" text-anchor="middle" fill="#B45309" font-size="9.5">占位读写 · 有效为空</text>
+          <rect x="190" y="246" width="146" height="28" rx="7" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4 3"/>
+          <text x="263" y="264" text-anchor="middle" fill="#94A3B8" font-size="10.5">压缩分支（未命中置灰）</text>
+          <text x="263" y="298" text-anchor="middle" fill="#0284C7" font-size="10.5" font-weight="600">点击实例 → 前向定位存储 →</text>
+
+          <!-- View 3: Memory Layout -->
+          <rect x="362" y="60" width="178" height="254" rx="10" fill="#F8FAFC" stroke="#FDE68A" stroke-width="1.5"/>
+          <text x="374" y="80" fill="#D97706" font-size="12" font-weight="700">3. 存储落点图 (Where)</text>
+          <!-- Static Base Map -->
+          <rect x="374" y="94" width="154" height="30" rx="6" fill="#E2E8F0"/>
+          <text x="451" y="113" text-anchor="middle" fill="#64748B" font-size="10">静态分配底图 (其他缓冲)</text>
+          <!-- Pinned Overlay Buffer -->
+          <rect x="374" y="132" width="154" height="84" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+          <text x="384" y="150" fill="#92400E" font-size="11" font-weight="700">📌 mem_mat_14 (已固定)</text>
+          <rect x="384" y="158" width="54" height="18" rx="4" fill="#10B981"/>
+          <text x="411" y="170" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="700">有效读写</text>
+          <rect x="442" y="158" width="76" height="18" rx="4" fill="#F59E0B"/>
+          <text x="480" y="170" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="700">占位读写</text>
+          <text x="384" y="194" fill="#78350F" font-size="10">叠加层：仅展示当前工作项</text>
+          <text x="384" y="208" fill="#B45309" font-size="9.5">点击记录 ↶ 一键回跳源码</text>
+
+          <rect x="374" y="226" width="154" height="76" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+          <text x="384" y="244" fill="#0F172A" font-size="10.5" font-weight="700">四态视觉编码图例</text>
+          <circle cx="390" cy="259" r="4" fill="#10B981"/><text x="400" y="263" fill="#475569" font-size="9.5">有效读写</text>
+          <circle cx="458" cy="259" r="4" fill="#F59E0B"/><text x="468" y="263" fill="#475569" font-size="9.5">占位读写</text>
+          <circle cx="390" cy="277" r="4" fill="#0284C7"/><text x="400" y="281" fill="#475569" font-size="9.5">仅同步</text>
+          <circle cx="458" cy="277" r="4" fill="#94A3B8"/><text x="468" y="281" fill="#475569" font-size="9.5">未访问/待定</text>
+
+          <!-- Bottom Pin-and-Compare Loop -->
+          <path d="M451 318 C451 358, 92 358, 92 318" stroke="#D97706" stroke-width="2.2" fill="none" stroke-dasharray="5 4"/>
+          <rect x="166" y="334" width="228" height="28" rx="14" fill="#FEF3C7" stroke="#F59E0B"/>
+          <text x="280" y="352" text-anchor="middle" fill="#92400E" font-size="11.5" font-weight="700">固定资源锚点 · 切换工作项就地对比</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: LIVE INTERACTIVE DEMO ==================== -->
+  <section class="slide" data-section="2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">二、本发明技术方案 · 交互演示（可现场点击体验）</div>
+        <h2 class="slide-title">固定 L1 缓冲 mem_mat_14，切换三个工作项秒懂复用逻辑</h2>
+      </div>
+      <div class="slide-num">05 / 08</div>
+    </div>
+
+    <div class="slide-body rows-2">
+      <div class="demo-shell">
+        <!-- Interactive Toolbar -->
+        <div class="demo-toolbar">
+          <div class="demo-tabs">
+            <button class="demo-tab active" id="tab-0" onclick="selectDemo(0)">点击切换：#0 滑窗分支 (SB0)</button>
+            <button class="demo-tab" id="tab-1" onclick="selectDemo(1)">#1 压缩分支 (SB1)</button>
+            <button class="demo-tab" id="tab-2" onclick="selectDemo(2)">#2 空块分支 (SB2)</button>
+          </div>
+          <div class="pin-badge">📌 已固定资源：L1 mem_mat_14 [32,768 B, 163,840 B)</div>
+        </div>
+
+        <!-- 3 Synchronized Views -->
+        <div class="demo-views">
+          <!-- View 1 -->
+          <div class="view-panel">
+            <div class="view-panel-hdr">
+              <span>1. 任务分配图 · Rank 0</span>
+              <span class="view-tag" style="background: var(--primary-soft); color: var(--primary);">Who</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-muted);">Token pos=7 的三个稀疏块工作项：</div>
+            <div class="tile-grid">
+              <div class="tile-cell active" id="cell-0" onclick="selectDemo(0)"><strong>#0</strong>SB0·L0·R0</div>
+              <div class="tile-cell" id="cell-1" onclick="selectDemo(1)"><strong>#1</strong>SB1·L1·R0</div>
+              <div class="tile-cell" id="cell-2" onclick="selectDemo(2)"><strong>#2</strong>SB2·L8·R41</div>
+            </div>
+            <div id="demo-ctx" style="margin-top: auto; background: var(--surface); border-radius: 8px; padding: 9px 10px; font-size: 11.5px; color: var(--text-muted); line-height: 1.5;">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <!-- View 2 -->
+          <div class="view-panel">
+            <div class="view-panel-hdr">
+              <span>2. 计算图 · 生效实例路径</span>
+              <span class="view-tag" style="background: var(--cyan-soft); color: var(--cyan);">What</span>
+            </div>
+            <div id="demo-compute" style="display: flex; flex-direction: column; gap: 7px; flex: 1;">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <!-- View 3 -->
+          <div class="view-panel">
+            <div class="view-panel-hdr">
+              <span>3. 存储落点图 · 固定缓冲反查</span>
+              <span class="view-tag" style="background: var(--amber-soft); color: var(--amber);">Where</span>
+            </div>
+            <div class="mem-bar">
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; color:#92400E;">
+                <span>📌 mem_mat_14 (131 KB)</span>
+                <span id="demo-status-badge">已确认命中</span>
+              </div>
+              <div class="mem-strip" id="demo-strip"></div>
+            </div>
+            <div class="lookup-list" id="demo-lookup"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 16px; font-size:12.5px; color:var(--text-muted);">
+        <span><strong style="color:var(--text);">跨算子通用：</strong>同样适用于无分支分块 Matmul —— 固定矩阵区域 <code style="color:var(--primary); font-weight:700;">A[0:64, :]</code>，切换输出 Tile <code style="color:var(--text);">(0,0) / (0,64) / (64,0)</code> 即可直观看清 2 命中 + 1 未访问。</span>
+        <span style="color:var(--primary); font-weight:700; white-space:nowrap;">👆 评审时可直接点击上方标签演示</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 6: TECHNICAL ENGINE ==================== -->
+  <section class="slide" data-section="2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">二、本发明技术方案 · 底层引擎篇</div>
+        <h2 class="slide-title">为什么体验能做到“无全量 Trace 且不误报”？四步底座引擎</h2>
+      </div>
+      <div class="slide-num">06 / 08</div>
+    </div>
+
+    <div class="slide-body rows-2">
+      <!-- Architecture Flow SVG -->
+      <div class="visual-box" style="padding: 16px;">
+        <svg viewBox="0 0 1080 285" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Input Column -->
+          <rect x="10" y="16" width="188" height="252" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="104" y="42" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="700">版本化输入证据</text>
+          <rect x="24" y="58" width="160" height="54" rx="8" fill="#EEF2FF"/>
+          <text x="104" y="81" text-anchor="middle" fill="#3730A3" font-size="12.5" font-weight="700">源码快照 + IR</text>
+          <text x="104" y="99" text-anchor="middle" fill="#6366F1" font-size="11">控制/数据依赖表达式</text>
+
+          <rect x="24" y="124" width="160" height="54" rx="8" fill="#FEF3C7"/>
+          <text x="104" y="147" text-anchor="middle" fill="#92400E" font-size="12.5" font-weight="700">同构建编译产物</text>
+          <text x="104" y="165" text-anchor="middle" fill="#B45309" font-size="11">资源绑定 + 内存布局</text>
+
+          <rect x="24" y="190" width="160" height="54" rx="8" fill="#E0F2FE"/>
+          <text x="104" y="213" text-anchor="middle" fill="#075985" font-size="12.5" font-weight="700">派发与输入切片</text>
+          <text x="104" y="231" text-anchor="middle" fill="#0284C7" font-size="11">仅取选中项所需切片</text>
+
+          <!-- Arrow -->
+          <path d="M204 142 L234 142" stroke="#4F46E5" stroke-width="2.5"/>
+          <path d="M227 136 L235 142 L227 148" stroke="#4F46E5" stroke-width="2.5" fill="none"/>
+
+          <!-- 4 Engine Steps -->
+          <g>
+            <!-- S101 -->
+            <rect x="240" y="24" width="182" height="236" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+            <rect x="254" y="38" width="54" height="24" rx="6" fill="#4F46E5"/>
+            <text x="281" y="54" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">S101</text>
+            <text x="254" y="84" fill="#0F172A" font-size="14" font-weight="700">上下文解析与校验</text>
+            <text x="254" y="110" fill="#475569" font-size="12">• 队列反解 / Tile 坐标</text>
+            <text x="254" y="132" fill="#475569" font-size="12">• 校验构建与源码一致</text>
+            <text x="254" y="154" fill="#475569" font-size="12">• 生成递增选择序号</text>
+            <rect x="254" y="180" width="154" height="62" rx="8" fill="#EEF2FF"/>
+            <text x="331" y="204" text-anchor="middle" fill="#3730A3" font-size="11.5" font-weight="700">(build_id, dispatch_id,</text>
+            <text x="331" y="224" text-anchor="middle" fill="#3730A3" font-size="11.5" font-weight="700">selection_seq)</text>
+          </g>
+
+          <path d="M426 142 L448 142" stroke="#4F46E5" stroke-width="2.5"/>
+
+          <g>
+            <!-- S102 -->
+            <rect x="452" y="24" width="186" height="236" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+            <rect x="466" y="38" width="54" height="24" rx="6" fill="#0284C7"/>
+            <text x="493" y="54" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">S102</text>
+            <text x="466" y="84" fill="#0F172A" font-size="14" font-weight="700">三值逻辑部分求值</text>
+            <text x="466" y="110" fill="#475569" font-size="12">• 成立 / 不成立 / 待定</text>
+            <text x="466" y="132" fill="#475569" font-size="12">• 展开循环与实例标识</text>
+            <text x="466" y="154" fill="#475569" font-size="12">• 分离读写与有效范围</text>
+            <rect x="466" y="180" width="158" height="62" rx="8" fill="#E0F2FE"/>
+            <text x="545" y="203" text-anchor="middle" fill="#075985" font-size="11.5" font-weight="700">识别占位搬运</text>
+            <text x="545" y="223" text-anchor="middle" fill="#0284C7" font-size="11">无需全量硬件 Trace</text>
+          </g>
+
+          <path d="M642 142 L664 142" stroke="#0284C7" stroke-width="2.5"/>
+
+          <g>
+            <!-- S103 -->
+            <rect x="668" y="24" width="186" height="236" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+            <rect x="682" y="38" width="54" height="24" rx="6" fill="#D97706"/>
+            <text x="709" y="54" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">S103</text>
+            <text x="682" y="84" fill="#0F172A" font-size="14" font-weight="700">绑定合成与布局投影</text>
+            <text x="682" y="110" fill="#475569" font-size="12">• 过滤适用编译操作</text>
+            <text x="682" y="132" fill="#475569" font-size="12">• 独立建模纯同步原语</text>
+            <text x="682" y="154" fill="#475569" font-size="12">• 投影为字节区间并集</text>
+            <rect x="682" y="180" width="158" height="62" rx="8" fill="#FEF3C7"/>
+            <text x="761" y="203" text-anchor="middle" fill="#92400E" font-size="11.5" font-weight="700">追踪覆盖缺口</text>
+            <text x="761" y="223" text-anchor="middle" fill="#B45309" font-size="11">coverage_gaps</text>
+          </g>
+
+          <path d="M858 142 L880 142" stroke="#D97706" stroke-width="2.5"/>
+
+          <g>
+            <!-- S104 -->
+            <rect x="884" y="24" width="186" height="236" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+            <rect x="898" y="38" width="54" height="24" rx="6" fill="#059669"/>
+            <text x="925" y="54" text-anchor="middle" fill="#FFF" font-size="12" font-weight="700">S104</text>
+            <text x="898" y="84" fill="#0F172A" font-size="14" font-weight="700">双向索引与原子刷新</text>
+            <text x="898" y="110" fill="#475569" font-size="12">• 统一坐标系区间求交</text>
+            <text x="898" y="132" fill="#475569" font-size="12">• 完备性门控防误报</text>
+            <text x="898" y="154" fill="#475569" font-size="12">• 原子快照刷新三图</text>
+            <rect x="898" y="180" width="158" height="62" rx="8" fill="#D1FAE5"/>
+            <text x="977" y="203" text-anchor="middle" fill="#065F46" font-size="11.5" font-weight="700">三图零撕裂同步</text>
+            <text x="977" y="223" text-anchor="middle" fill="#047857" font-size="11">跨构建锚点安全迁移</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Bottom 3 Key Technical Highlights -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+        <div class="info-card">
+          <div class="badge" style="background: var(--emerald-soft); color: var(--emerald);">✓</div>
+          <div>
+            <h4>严谨的“未访问”判定门控</h4>
+            <p>仅当分支均排除、区间无交集且无覆盖缺口时，才敢显示“未访问”，否则诚实报“待确定”。</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="badge" style="background: var(--amber-soft); color: var(--amber);">⚡</div>
+          <div>
+            <h4>双范围 + 纯同步三元分离</h4>
+            <p>独立保存物理读写范围、语义有效范围与同步记录，`valid_shape=[0,0]` 不抹除管道同步。</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="badge" style="background: var(--primary-soft); color: var(--primary);">🔒</div>
+          <div>
+            <h4>版本元组防异步竞态</h4>
+            <p>快切工作项或 Agent 更新候选时，过期异步结果直接丢弃，杜绝视图闪烁与跨版错位。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 7: PROTECTION POINTS ==================== -->
+  <section class="slide" data-section="3">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">三、本发明的技术保护点</div>
+        <h2 class="slide-title">专利保护布局：交互范式 × 底层引擎双层护城河</h2>
+      </div>
+      <div class="slide-num">07 / 08</div>
+    </div>
+
+    <div class="slide-body cols-2-eq">
+      <!-- Visual: Patent Moat SVG -->
+      <div class="visual-box">
+        <svg viewBox="0 0 500 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer Ring: Dependent Claims -->
+          <circle cx="250" cy="190" r="168" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="2" stroke-dasharray="6 5"/>
+          <!-- Middle Ring -->
+          <circle cx="250" cy="190" r="102" fill="#4F46E5" fill-opacity="0.12" stroke="#6366F1" stroke-width="2"/>
+          <!-- Core Claim 1 -->
+          <circle cx="250" cy="190" r="68" fill="#4F46E5"/>
+          <text x="250" y="176" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="800">独立权利要求 1</text>
+          <text x="250" y="196" text-anchor="middle" fill="#E0E7FF" font-size="11.5" font-weight="600">三图联动交互范式</text>
+          <text x="250" y="212" text-anchor="middle" fill="#C7D2FE" font-size="11">+ 工作项求值与绑定</text>
+          <text x="250" y="228" text-anchor="middle" fill="#C7D2FE" font-size="11">+ 固定资源跨项对比</text>
+
+          <!-- 5 Satellite Dependent Claims -->
+          <!-- Top -->
+          <rect x="164" y="16" width="172" height="44" rx="10" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+          <text x="250" y="35" text-anchor="middle" fill="#065F46" font-size="12" font-weight="700">从权 3 · 四态编码与缺口判定</text>
+          <text x="250" y="50" text-anchor="middle" fill="#64748B" font-size="10">核心防线：未访问 vs 待确定</text>
+
+          <!-- Right Top -->
+          <rect x="336" y="112" width="152" height="48" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+          <text x="412" y="132" text-anchor="middle" fill="#92400E" font-size="12" font-weight="700">从权 4 · 双范围与纯同步</text>
+          <text x="412" y="148" text-anchor="middle" fill="#64748B" font-size="10">占位读写 / 独立管道同步</text>
+
+          <!-- Right Bottom -->
+          <rect x="328" y="246" width="158" height="48" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+          <text x="407" y="266" text-anchor="middle" fill="#075985" font-size="12" font-weight="700">从权 5 · 派发反解与双坐标</text>
+          <text x="407" y="282" text-anchor="middle" fill="#64748B" font-size="10">队列/Tile + 字节/逻辑求交</text>
+
+          <!-- Left Bottom -->
+          <rect x="14" y="246" width="158" height="48" rx="10" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+          <text x="93" y="266" text-anchor="middle" fill="#5B21B6" font-size="12" font-weight="700">从权 6 · 异步防闪烁与迁移</text>
+          <text x="93" y="282" text-anchor="middle" fill="#64748B" font-size="10">序号原子刷新 / 跨构建锚点</text>
+
+          <!-- Left Top -->
+          <rect x="12" y="112" width="152" height="48" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+          <text x="88" y="132" text-anchor="middle" fill="#3730A3" font-size="12" font-weight="700">从权 2 · 视觉分层与交互态</text>
+          <text x="88" y="148" text-anchor="middle" fill="#64748B" font-size="10">底图叠加 / 悬停预览点击锁</text>
+
+          <!-- Bottom Bar -->
+          <rect x="115" y="330" width="270" height="34" rx="17" fill="#0F172A"/>
+          <text x="250" y="351" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="600">配套保护：交互定位装置 + 电子设备 + 存储介质</text>
+        </svg>
+      </div>
+
+      <!-- Concise Protection Points -->
+      <div class="card-stack">
+        <div class="info-card" style="border-left: 4px solid var(--primary);">
+          <div>
+            <h4>核心独权（Claim 1）：完整锁定标志性交互闭环</h4>
+            <p>保护“任务图选工作项 → 实例部分求值与编译绑定合成 → 三图同步渲染（底图+叠加）→ 存储图区间反查回跳 → <strong>固定资源锚点切换工作项就地重查</strong>”的整体方案。</p>
+          </div>
+        </div>
+        <div class="info-card" style="border-left: 4px solid var(--emerald);">
+          <div>
+            <h4>创造性强支撑：三值逻辑 + 覆盖缺口完备性判定</h4>
+            <p>将 UX 层的“诚实可解释反馈”落到严谨的算法门控，有效回应国知局对人机交互专利的技术性与创造性审查。</p>
+          </div>
+        </div>
+        <div class="info-card" style="border-left: 4px solid var(--amber);">
+          <div>
+            <h4>抗规避与跨算子扩展：不绑定特定算子或硬件</h4>
+            <p>三图可并排也可标签/下钻呈现；队列反解与分块坐标均纳入保护，覆盖稀疏注意力、Matmul 等多种 AI 算子及 NPU/GPU/TPU 硬件。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 8: TECHNICAL EFFECTS ==================== -->
+  <section class="slide" data-section="4">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">四、本发明的技术效果</div>
+        <h2 class="slide-title">体验价值与系统效能双提升，加速 Agent 算子验收闭环</h2>
+      </div>
+      <div class="slide-num">08 / 08</div>
+    </div>
+
+    <div class="slide-body rows-2">
+      <!-- Before vs After Visual -->
+      <div class="visual-box" style="padding: 16px;">
+        <svg viewBox="0 0 1080 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Left: Before -->
+          <rect x="14" y="14" width="466" height="222" rx="14" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.5"/>
+          <text x="36" y="44" fill="#9F1239" font-size="15" font-weight="800">Before · 传统方式理解 Agent 生成算子</text>
+
+          <rect x="36" y="62" width="422" height="44" rx="8" fill="#FFFFFF"/>
+          <text x="52" y="89" fill="#881337" font-size="13">❌ 面对抽象循环与静态图，人工心算分支与地址映射</text>
+
+          <rect x="36" y="116" width="422" height="44" rx="8" fill="#FFFFFF"/>
+          <text x="52" y="143" fill="#881337" font-size="13">❌ 复用缓冲误报多，占位搬运与纯同步极易混淆</text>
+
+          <rect x="36" y="170" width="422" height="44" rx="8" fill="#FFFFFF"/>
+          <text x="52" y="197" fill="#881337" font-size="13">❌ 依赖真机断点或重型 Trace，高频迭代无法即时核查</text>
+
+          <!-- Center Arrow -->
+          <circle cx="540" cy="125" r="32" fill="#4F46E5"/>
+          <text x="540" y="121" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="800">本方案</text>
+          <text x="540" y="138" text-anchor="middle" fill="#E0E7FF" font-size="11">三图联动</text>
+
+          <!-- Right: After -->
+          <rect x="600" y="14" width="466" height="222" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+          <text x="622" y="44" fill="#065F46" font-size="15" font-weight="800">After · 基于工作项上下文的多视图交互定位</text>
+
+          <rect x="622" y="62" width="422" height="44" rx="8" fill="#FFFFFF"/>
+          <text x="638" y="89" fill="#064E3B" font-size="13">✅ 一键选定工作项，直观贯穿 Who → What → Where</text>
+
+          <rect x="622" y="116" width="422" height="44" rx="8" fill="#FFFFFF"/>
+          <text x="638" y="143" fill="#064E3B" font-size="13">✅ 固定资源秒级换项对比，四态编码 + 一键证据溯源</text>
+
+          <rect x="622" y="170" width="422" height="44" rx="8" fill="#FFFFFF"/>
+          <text x="638" y="197" fill="#064E3B" font-size="13">✅ 无需全量 Trace，构建版本强校验，交互零撕裂</text>
+        </svg>
+      </div>
+
+      <!-- 3 Effect Pillars -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;">
+        <div class="info-card" style="background: #EEF2FF; border-color: #C7D2FE;">
+          <div class="badge" style="background: #4F46E5; color: #fff;">体验</div>
+          <div>
+            <h4>首次理解门槛显著降低</h4>
+            <p>将抽象代码转化为可点选的任务切片与视觉分层，缩短首次建立正确心智模型的用时。</p>
+          </div>
+        </div>
+        <div class="info-card" style="background: #ECFDF5; border-color: #A7F3D0;">
+          <div class="badge" style="background: #059669; color: #fff;">可信</div>
+          <div>
+            <h4>复用消歧准确、结论可溯源</h4>
+            <p>精准区分有效读写、占位、纯同步与未访问，拒绝静默误报，建立对 Agent 代码的验收信任。</p>
+          </div>
+        </div>
+        <div class="info-card" style="background: #F0F9FF; border-color: #BAE6FD;">
+          <div class="badge" style="background: #0284C7; color: #fff;">效能</div>
+          <div>
+            <h4>无全量 Trace 低开销且零错配</h4>
+            <p>仅凭编译产物与输入切片即可实时工作，版本校验与原子刷新保障多轮迭代高可靠。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Bottom Slide Controls -->
+<div class="bottom-controls">
+  <button class="ctrl-btn" onclick="prevSlide()" title="上一页 (←)">‹</button>
+  <div class="dots" id="dots"></div>
+  <button class="ctrl-btn" onclick="nextSlide()" title="下一页 (→)">›</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const navPills = Array.from(document.querySelectorAll('.nav-pill'));
+  const dotsWrap = document.getElementById('dots');
+  let current = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('span');
+    if (i === 0) d.className = 'active';
+    d.onclick = () => goSlide(i);
+    dotsWrap.appendChild(d);
+  });
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === current));
+    const sec = Number(slides[current].dataset.section);
+    navPills.forEach((p, i) => p.classList.toggle('active', i === sec));
+  }
+
+  function goSlide(idx) {
+    if (document.body.classList.contains('overview-mode')) {
+      slides[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    current = Math.max(0, Math.min(slides.length - 1, idx));
+    updateUI();
+  }
+
+  function nextSlide() { goSlide(current + 1); }
+  function prevSlide() { goSlide(current - 1); }
+
+  function toggleOverview() {
+    const isOv = document.body.classList.toggle('overview-mode');
+    document.getElementById('modeBtn').textContent = isOv ? '演示模式' : '全览模式';
+    if (!isOv) updateUI();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.body.classList.contains('overview-mode')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+  });
+
+  // Interactive Slide 5 Demo Data
+  const demoData = [
+    {
+      ctx: '<strong>上下文：</strong>#0 · SB0 · 队列 0 · Lane 0 · 第 0 轮<br><strong>判定输入：</strong>valid_block_mask = 1，滑窗可见 8 行',
+      status: '命中 2 条写入（滑窗）',
+      strip: '<div style="width:18%;background:#10B981;" title="有效读写 [0,8)"></div><div style="width:82%;background:#F59E0B;" title="占位读写 [8,128)"></div>',
+      compute: `
+        <div class="node-box hl-cyan"><span>分支判断：滑窗非空</span><span>成立 ✓</span></div>
+        <div class="node-box hl-green"><span>原始 KV 成段搬运 [0, 8)</span><span>有效读写</span></div>
+        <div class="node-box hl-amber"><span>尾部占位搬运 [8, 128)</span><span>占位读写</span></div>
+        <div class="node-box hl-cyan"><span>QK → Softmax → PV 写回</span><span>执行中</span></div>
+        <div class="node-box dim"><span>压缩逐行搬运 / 空块初始化</span><span>未命中</span></div>
+      `,
+      lookup: `
+        <div class="lookup-item" style="border-left-color:#10B981;"><strong>① 成段搬运写入</strong> · 逻辑行 [0, 8)<br><span style="color:#059669;">DATA_RW · 有效范围 [0, 8)</span> · 点击跳源码</div>
+        <div class="lookup-item" style="border-left-color:#F59E0B;"><strong>② 尾部占位写入</strong> · 逻辑行 [8, 128)<br><span style="color:#D97706;">PLACEHOLDER_RW · 有效为空</span> · 源：原始 KV 第 0 行</div>
+      `
+    },
+    {
+      ctx: '<strong>上下文：</strong>#1 · SB1 · 队列 1 · Lane 1 · 第 0 轮<br><strong>判定输入：</strong>压缩 Top-k 前 128 槽，有效 2 行 / 占位 126 行',
+      status: '命中逐行写入（含待定项）',
+      strip: '<div style="width:8%;background:#10B981;"></div><div style="width:92%;background:#F59E0B;"></div>',
+      compute: `
+        <div class="node-box hl-cyan"><span>分支判断：压缩 Top-k</span><span>成立 ✓</span></div>
+        <div class="node-box hl-green"><span>压缩 KV 逐行搬运 (2 行)</span><span>有效读写</span></div>
+        <div class="node-box hl-amber"><span>无效槽位占位搬运 (126 行)</span><span>占位读写</span></div>
+        <div class="node-box hl-cyan"><span>QK → Softmax → PV 写回</span><span>执行中</span></div>
+        <div class="node-box dim"><span>滑窗成段搬运 / 空块初始化</span><span>未命中</span></div>
+      `,
+      lookup: `
+        <div class="lookup-item" style="border-left-color:#10B981;"><strong>① 压缩 KV 逐行写入</strong> · 2 条有效槽位<br><span style="color:#059669;">DATA_RW</span> · 缺失 cmp_block_table 时显式标“源地址待定”</div>
+        <div class="lookup-item" style="border-left-color:#F59E0B;"><strong>② 占位逐行写入</strong> · 其余 126 行<br><span style="color:#D97706;">PLACEHOLDER_RW</span> · 源：原始 KV 第 0 行</div>
+      `
+    },
+    {
+      ctx: '<strong>上下文：</strong>#2 · SB2 · 队列 992 · Lane 8 · 第 41 轮<br><strong>判定输入：</strong>valid_block_mask = 0（空块分支）',
+      status: '已分配 · 本工作项未访问',
+      strip: '<div style="width:100%;background:#E2E8F0;"></div>',
+      compute: `
+        <div class="node-box hl-cyan"><span>分支判断：空块分支</span><span>成立 ✓</span></div>
+        <div class="node-box hl-green"><span>写回初始化 mi / li / oi</span><span>仅写输出</span></div>
+        <div class="node-box hl-cyan"><span>AIV 管道同步 (tpop/tfree)</span><span>仅同步</span></div>
+        <div class="node-box dim"><span>滑窗 / 压缩 KV 搬运至 L1</span><span>已排除</span></div>
+        <div class="node-box dim"><span>QK / Softmax / PV 计算链</span><span>已排除</span></div>
+      `,
+      lookup: `
+        <div class="lookup-item" style="border-left-color:#64748B; background:#F1F5F9;"><strong>✓ CONFIRMED_UNACCESSED</strong><br>所有候选分支已排除且覆盖缺口为空，<strong>本工作项未访问 mem_mat_14</strong>。</div>
+        <div class="lookup-item" style="border-left-color:#0284C7;"><strong>提示：</strong>输出张量区仍可反查初始化写入；第二子块管道操作独立标为 <strong>SYNC_ONLY</strong>。</div>
+      `
+    }
+  ];
+
+  function selectDemo(idx) {
+    [0, 1, 2].forEach(i => {
+      document.getElementById('tab-' + i).classList.toggle('active', i === idx);
+      document.getElementById('cell-' + i).classList.toggle('active', i === idx);
+    });
+    const d = demoData[idx];
+    document.getElementById('demo-ctx').innerHTML = d.ctx;
+    document.getElementById('demo-status-badge').textContent = d.status;
+    document.getElementById('demo-strip').innerHTML = d.strip;
+    document.getElementById('demo-compute').innerHTML = d.compute;
+    document.getElementById('demo-lookup').innerHTML = d.lookup;
+  }
+
+  selectDemo(0);
+</script>
+</body>
+</html>

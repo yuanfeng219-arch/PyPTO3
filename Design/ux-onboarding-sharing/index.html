@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>复杂系统体验设计与 Agent 时代的 UX 实践</title>
+  <style>
+    :root {
+      --font-sans: Inter, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "SFMono-Regular", "JetBrains Mono", Consolas, "Liberation Mono", ui-monospace, monospace;
+
+      --bg-light: #EFF0F3;
+      --surface-light: #FCFCFD;
+      --surface-light-muted: #E4E7EC;
+      --text-light-primary: #1D2932;
+      --text-light-secondary: #51606D;
+      --text-light-muted: #737E89;
+      --divider-light: #D5D9E0;
+
+      --bg-dark: #111111;
+      --surface-dark: #171920;
+      --surface-dark-pill: #252730;
+      --text-dark-primary: #ECEEF0;
+      --text-dark-secondary: #A6ACB5;
+      --text-dark-muted: #6F7580;
+      --divider-dark: #2A2D34;
+
+      --accent-focus: #C19CF0;
+      --accent-focus-deep: #7B52B8;
+      --accent-uncover: #9289ED;
+      --accent-uncover-deep: #5248B8;
+      --accent-compute: #D9F550;
+      --accent-anomaly-bright: #EA6D47;
+
+      --ease-stage: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-stage: 420ms;
+      --dur-micro: 160ms;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: var(--text-dark-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    button { font: inherit; color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .viewport-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      transition: padding-right var(--dur-stage) var(--ease-stage);
+    }
+
+    .viewport-root.notes-open { padding-right: 360px; }
+
+    .slide-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: min(100%, calc(100vh * 16 / 9));
+      max-height: 100vh;
+      container-type: size;
+      overflow: hidden;
+      background: #0C0E14;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    /* === Slide Base === */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      padding: 6.2cqh 4.2cqw 5.6cqh;
+      background: var(--bg-light);
+      color: var(--text-light-primary);
+      --fg: var(--text-light-primary);
+      --fg-sub: var(--text-light-secondary);
+      --fg-muted: var(--text-light-muted);
+      --div: var(--divider-light);
+      --surf: var(--surface-light);
+      --surf-muted: var(--surface-light-muted);
+      --page-accent: var(--accent-uncover-deep);
+    }
+
+    .slide.is-active {
+      display: flex;
+      animation: stageIn var(--dur-stage) var(--ease-stage);
+    }
+
+    @keyframes stageIn {
+      from { opacity: 0; transform: translateY(1cqh); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide.is-dark {
+      background: var(--bg-dark);
+      color: var(--text-dark-primary);
+      --fg: var(--text-dark-primary);
+      --fg-sub: var(--text-dark-secondary);
+      --fg-muted: var(--text-dark-muted);
+      --div: var(--divider-dark);
+      --surf: var(--surface-dark);
+      --surf-muted: var(--surface-dark-pill);
+      --page-accent: var(--accent-focus);
+    }
+
+    .slide.is-cover-art {
+      background-color: #0C0E14;
+      background-image:
+        linear-gradient(90deg, rgba(12, 14, 20, 0.92) 0%, rgba(12, 14, 20, 0.62) 48%, rgba(12, 14, 20, 0.08) 100%),
+        url("assets/cover-bg.jpg");
+      background-size: cover;
+      background-position: center right;
+      color: #F3F5F8;
+      --fg: #F3F5F8;
+      --fg-sub: #B5BCC9;
+      --fg-muted: #7C8494;
+      --div: rgba(255, 255, 255, 0.14);
+      --page-accent: var(--accent-compute);
+    }
+
+    .slide.is-closing-art {
+      background-color: #0C0E14;
+      background-image:
+        linear-gradient(120deg, rgba(12, 14, 20, 0.94) 15%, rgba(12, 14, 20, 0.78) 60%, rgba(12, 14, 20, 0.45) 100%),
+        url("assets/cover-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      color: #F3F5F8;
+      --fg: #F3F5F8;
+      --fg-sub: #B5BCC9;
+      --fg-muted: #7C8494;
+      --div: rgba(255, 255, 255, 0.14);
+      --page-accent: var(--accent-compute);
+    }
+
+    .slide.is-framed {
+      padding: 2.2cqh 1.4cqw;
+      background: var(--frame-color, var(--accent-focus));
+    }
+
+    .frame-inner {
+      flex: 1;
+      border-radius: 1.1cqw;
+      background: var(--bg-light);
+      padding: 5.2cqh 3.8cqw 4.6cqh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Chrome */
+    .stage-chrome-top {
+      position: absolute;
+      top: 2.5cqh;
+      left: 4.2cqw;
+      right: 4.2cqw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .slide.is-framed .stage-chrome-top { top: 4.2cqh; left: 5.2cqw; right: 5.2cqw; }
+
+    .chrome-crumb { font-size: 0.85cqw; font-weight: 500; color: var(--fg-muted); }
+    .chrome-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78cqw;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+
+    .stage-page-no {
+      position: absolute;
+      right: 4.2cqw;
+      bottom: 2.2cqh;
+      font-family: var(--font-mono);
+      font-size: 0.78cqw;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      color: var(--fg-muted);
+      z-index: 5;
+    }
+    .slide.is-framed .stage-page-no { right: 5.2cqw; bottom: 4.0cqh; }
+
+    .stage-bottom-note {
+      position: absolute;
+      left: 4.2cqw;
+      bottom: 2.1cqh;
+      font-size: 0.85cqw;
+      color: var(--fg-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.7cqw;
+      z-index: 5;
+    }
+    .stage-bottom-note strong { color: var(--fg); font-weight: 600; }
+
+    /* Typography */
+    .slide-head {
+      margin-top: 2.2cqh;
+      margin-bottom: 2.8cqh;
+      display: flex;
+      flex-direction: column;
+      gap: 1.0cqh;
+    }
+
+    .slide h1 {
+      margin: 0;
+      font-size: 3.35cqw;
+      font-weight: 650;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--fg);
+    }
+
+    .slide h2 {
+      margin: 0;
+      font-size: 2.48cqw;
+      font-weight: 620;
+      line-height: 1.22;
+      letter-spacing: -0.022em;
+      color: var(--fg);
+    }
+
+    .slide h1 em, .slide h2 em { font-style: normal; color: var(--page-accent); }
+
+    .slide-sub {
+      margin: 0;
+      font-size: 1.08cqw;
+      line-height: 1.58;
+      color: var(--fg-sub);
+      max-width: 66cqw;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 0.76cqw;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+
+    /* Layout Primitives */
+    .hairline-cols { display: grid; gap: 2.4cqw; width: 100%; }
+    .hairline-cols.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hairline-cols.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hairline-cols.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hairline-cols.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    .hcol {
+      border-top: 1px solid var(--div);
+      padding-top: 1.6cqh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95cqh;
+    }
+    .hcol.is-accent { border-top: 2px solid var(--page-accent); }
+    .hcol h3 { margin: 0; font-size: 1.16cqw; font-weight: 620; line-height: 1.32; color: var(--fg); }
+    .hcol p { margin: 0; font-size: 0.92cqw; line-height: 1.58; color: var(--fg-sub); }
+
+    .split-2 { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 3.2cqw; align-items: center; width: 100%; }
+    .split-2-rev { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 3.2cqw; align-items: center; width: 100%; }
+    .split-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6cqw; align-items: stretch; width: 100%; }
+
+    .viz-canvas {
+      width: 100%;
+      border-radius: 0.9cqw;
+      background: #16181F;
+      border: 1px solid #262932;
+      padding: 2.0cqh 1.8cqw;
+      position: relative;
+    }
+    .viz-canvas.is-light { background: #FCFCFD; border-color: var(--divider-light); }
+
+    .code-panel {
+      margin: 0;
+      padding: 2.0cqh 1.7cqw;
+      border-radius: 0.9cqw;
+      background: #16181F;
+      border: 1px solid #272A34;
+      font-family: var(--font-mono);
+      font-size: 0.86cqw;
+      line-height: 1.68;
+      color: #DCE1EB;
+      white-space: pre-wrap;
+      overflow: hidden;
+    }
+
+    .hl-violet { color: var(--accent-focus); font-weight: 600; }
+    .hl-lime { color: var(--accent-compute); font-weight: 600; }
+    .hl-coral { color: var(--accent-anomaly-bright); }
+    .hl-indigo { color: var(--accent-uncover); }
+    .hl-muted { color: #6E7582; }
+
+    .bare-metric { display: flex; flex-direction: column; gap: 0.5cqh; }
+    .bare-metric-val {
+      font-family: var(--font-mono);
+      font-size: 2.9cqw;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--fg);
+    }
+    .bare-metric-unit { font-size: 1.05cqw; font-weight: 500; color: var(--fg-muted); margin-left: 0.25cqw; }
+    .bare-metric-desc { font-size: 0.92cqw; color: var(--fg-sub); line-height: 1.5; margin: 0; }
+
+    .minimal-list {
+      margin: 0; padding: 0; list-style: none;
+      display: flex; flex-direction: column; gap: 1.1cqh;
+    }
+    .minimal-list li {
+      position: relative; padding-left: 1.3cqw;
+      font-size: 0.95cqw; line-height: 1.56; color: var(--fg-sub);
+    }
+    .minimal-list li::before {
+      content: ""; position: absolute; left: 0; top: 0.68em;
+      width: 0.45cqw; height: 0.45cqw; border-radius: 999px;
+      background: var(--bullet-color, var(--page-accent));
+    }
+    .minimal-list li strong { color: var(--fg); font-weight: 620; }
+
+    .demo-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1.6cqw; margin-top: 2.0cqh; padding-top: 1.6cqh;
+      border-top: 1px solid var(--div);
+    }
+    .demo-row-text { font-size: 0.92cqw; color: var(--fg-sub); }
+    .demo-row-text strong { color: var(--fg); font-weight: 600; }
+
+    .pill-link {
+      display: inline-flex; align-items: center; gap: 0.5cqw;
+      padding: 0.8cqh 1.25cqw; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 0.8cqw; font-weight: 600;
+      letter-spacing: 0.03em; background: var(--fg); color: var(--bg-dark);
+      transition: transform var(--dur-micro) ease, opacity var(--dur-micro) ease;
+      white-space: nowrap;
+    }
+    .slide:not(.is-dark):not(.is-cover-art) .pill-link { background: #1D2932; color: #FCFCFD; }
+    .slide.is-dark .pill-link.is-lime { background: var(--accent-compute); color: #111111; }
+    .slide.is-dark .pill-link.is-ghost { background: transparent; color: var(--fg); border: 1px solid var(--div); }
+    .pill-link:hover { transform: translateY(-1px); opacity: 0.9; }
+
+    /* Interactive Workflow Tabs (P11) */
+    .wf-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9cqw; margin-bottom: 1.4cqh; }
+    .wf-step-btn {
+      text-align: left; padding: 1.35cqh 1.15cqw; border-radius: 0.7cqw;
+      border: 1px solid var(--divider-dark); background: #16181F;
+      display: flex; flex-direction: column; gap: 0.45cqh;
+      transition: all var(--dur-micro) ease;
+    }
+    .wf-step-btn:hover { border-color: #464B59; }
+    .wf-step-btn.is-active { background: rgba(193, 156, 240, 0.13); border-color: var(--accent-focus); }
+    .wf-step-num { font-family: var(--font-mono); font-size: 0.74cqw; letter-spacing: 0.1em; color: var(--text-dark-muted); }
+    .wf-step-btn.is-active .wf-step-num { color: var(--accent-focus); }
+    .wf-step-name { font-size: 1.0cqw; font-weight: 620; color: var(--text-dark-primary); }
+
+    .wf-step-stage {
+      display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 2.4cqw;
+      padding-top: 2.0cqh; border-top: 1px solid var(--divider-dark); min-height: 24cqh;
+    }
+    .wf-pane h4 {
+      margin: 0 0 1.0cqh; font-family: var(--font-mono); font-size: 0.76cqw;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dark-muted);
+    }
+    .wf-pane p, .wf-pane ul { margin: 0; font-size: 0.95cqw; line-height: 1.62; color: var(--text-dark-secondary); }
+    .wf-pane ul { padding-left: 1.2cqw; display: flex; flex-direction: column; gap: 0.7cqh; }
+    .wf-pane strong { color: var(--text-dark-primary); }
+
+    /* Prompt Segmented Switcher (P12) */
+    .seg-pills {
+      display: inline-flex; padding: 0.4cqh; border-radius: 999px;
+      background: #1A1D26; border: 1px solid #2A2E39; gap: 0.4cqw;
+      margin-bottom: 2.0cqh; align-self: flex-start;
+    }
+    .seg-pill {
+      border: none; background: transparent; padding: 0.7cqh 1.3cqw;
+      border-radius: 999px; font-size: 0.88cqw; font-weight: 600;
+      color: var(--text-dark-secondary); transition: all var(--dur-micro) ease;
+    }
+    .seg-pill.is-active { background: var(--accent-compute); color: #111111; }
+    .seg-pill.is-active.is-bad { background: var(--accent-anomaly-bright); color: #111111; }
+
+    /* Floating Subtle HUD */
+    .floating-hud {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+      border-radius: 999px; background: rgba(22, 24, 31, 0.86);
+      backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.14);
+      opacity: 0.22; transition: opacity 220ms ease; z-index: 40;
+    }
+    .floating-hud:hover, .floating-hud:focus-within { opacity: 1; }
+    .hud-btn {
+      border: none; background: transparent; color: #D6DAE2;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      padding: 5px 10px; border-radius: 999px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .hud-btn:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+    .hud-btn.is-active { background: var(--accent-focus); color: #111111; }
+    .hud-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.14); }
+    .hud-progress { font-family: var(--font-mono); font-size: 11px; color: #8E95A2; padding: 0 6px; }
+
+    /* Speaker Notes Drawer */
+    .notes-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 360px;
+      background: #14161D; border-left: 1px solid #262A34; color: #E2E6EE;
+      padding: 24px 22px; display: flex; flex-direction: column; gap: 16px;
+      transform: translateX(100%); transition: transform var(--dur-stage) var(--ease-stage);
+      z-index: 45; overflow-y: auto; user-select: text;
+    }
+    .viewport-root.notes-open .notes-drawer { transform: translateX(0); }
+    .notes-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #262A34; }
+    .notes-top strong { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--accent-focus); }
+    .notes-badge { font-family: var(--font-mono); font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #232632; color: #B4BAC6; }
+    .notes-content { display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; line-height: 1.75; color: #C2C7D2; }
+    .notes-content p { margin: 0; }
+    .notes-tip-box {
+      padding: 12px 14px; border-radius: 10px; background: rgba(217, 245, 80, 0.08);
+      border-left: 2px solid var(--accent-compute); font-size: 12.5px; line-height: 1.65; color: #E6EBF2;
+    }
+
+    /* Overview Grid Modal */
+    .overview-overlay {
+      position: fixed; inset: 0; background: rgba(8, 10, 14, 0.82);
+      backdrop-filter: blur(14px); display: none; align-items: center; justify-content: center;
+      padding: 32px; z-index: 60;
+    }
+    .overview-overlay.is-open { display: flex; }
+    .overview-panel {
+      width: min(1160px, 100%); max-height: 86vh; background: #14161D;
+      border: 1px solid #2A2E39; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .overview-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 22px; border-bottom: 1px solid #262A34; }
+    .overview-header strong { font-size: 14px; color: #ECEEF0; }
+    .overview-grid { padding: 20px 22px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .ov-card {
+      text-align: left; padding: 14px; border-radius: 10px; border: 1px solid #262A34;
+      background: #1A1D26; display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .ov-card:hover { border-color: var(--accent-focus); }
+    .ov-card.is-current { border-color: var(--accent-compute); background: rgba(217, 245, 80, 0.08); }
+    .ov-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: #888F9D; }
+    .ov-card.is-current .ov-meta { color: var(--accent-compute); }
+    .ov-title { font-size: 13px; font-weight: 600; color: #ECEEF0; line-height: 1.4; }
+    .ov-mode { font-family: var(--font-mono); font-size: 10px; color: #6E7582; }
+  </style>
+</head>
+<body>
+  <div class="viewport-root" id="viewportRoot">
+    <main class="slide-stage" id="slideStage" aria-live="polite">
+
+      <!-- =========================================================
+           P01 · COVER
+           ========================================================= -->
+      <section class="slide is-cover-art is-active" data-time="2 min" data-title="封面：复杂系统体验设计与 Agent 时代的 UX 实践">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb" style="color: rgba(255,255,255,0.56);">设计部新员工专业培训</span>
+          <span class="chrome-eyebrow" style="color: rgba(255,255,255,0.56);">UX ONBOARDING TRAINING</span>
+        </div>
+
+        <div class="slide-body" style="justify-content: center; max-width: 52cqw; gap: 2.2cqh;">
+          <span class="mono-label" style="color: var(--accent-compute);">METHODOLOGY &amp; PRACTICE</span>
+          <h1 style="font-size: 3.7cqw; line-height: 1.16; letter-spacing: -0.028em;">
+            复杂 toD 产品体验设计与<br><em>Agent 时代的 UX 新范式</em>
+          </h1>
+          <p class="slide-sub" style="max-width: 40cqw; font-size: 1.12cqw;">
+            以 PyPTO 体验设计实践为案例，探讨高复杂度开发者工具的设计方法与人机协同工作流。
+          </p>
+        </div>
+
+        <div class="stage-bottom-note" style="color: rgba(255,255,255,0.48);">
+          PyPTO UX Team · 设计部新员工专业培训
+        </div>
+        <div class="stage-page-no" style="color: rgba(255,255,255,0.48);">01 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P02 · CONTENTS (Audience-Oriented Directory)
+           ========================================================= -->
+      <section class="slide" data-time="2 min" data-title="内容目录" style="--page-accent: var(--accent-uncover-deep);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">目录</span>
+          <span class="chrome-eyebrow">CONTENTS</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 3.6cqh;">
+          <h2>内容目录：围绕<em>四个核心主题</em>展开</h2>
+          <p class="slide-sub">从高复杂度产品的设计方法出发，延伸至 Agent 时代的人机协同范式与设计师能力进阶。</p>
+        </div>
+
+        <div class="slide-body">
+          <!-- Clean Progression Line SVG -->
+          <svg viewBox="0 0 920 36" width="100%" style="display:block; margin-bottom: 2.2cqh;">
+            <line x1="12" y1="18" x2="908" y2="18" stroke="#D5D9E0" stroke-width="1.2"/>
+            <circle cx="12" cy="18" r="5" fill="#737E89"/>
+            <circle cx="246" cy="18" r="6" fill="#9289ED"/>
+            <circle cx="480" cy="18" r="6" fill="#C19CF0"/>
+            <circle cx="714" cy="18" r="5" fill="#1D2932"/>
+          </svg>
+
+          <div class="hairline-cols c4">
+            <div class="hcol" style="border-top: none; padding-top: 0;">
+              <div class="bare-metric-val" style="font-size: 2.4cqw; color: #737E89; margin-bottom: 0.8cqh;">01</div>
+              <h3>认识高复杂度场景</h3>
+              <p>以 PyPTO 为例，了解高门槛、黑盒执行类产品对体验设计带来的典型挑战。</p>
+            </div>
+            <div class="hcol" style="border-top: none; padding-top: 0;">
+              <div class="bare-metric-val" style="font-size: 2.4cqw; color: var(--accent-uncover-deep); margin-bottom: 0.8cqh;">02</div>
+              <h3>复杂 toD 产品怎么做设计</h3>
+              <p>渐进透明、对象建模、底层约束转译，以及与领域专家的高效协同方式。</p>
+            </div>
+            <div class="hcol" style="border-top: none; padding-top: 0;">
+              <div class="bare-metric-val" style="font-size: 2.4cqw; color: var(--accent-focus-deep); margin-bottom: 0.8cqh;">03</div>
+              <h3>Agent 时代的 UX 新实践</h3>
+              <p>构建产品侧的人机信任协议，以及设计师与 Agent 协同的五步工作流。</p>
+            </div>
+            <div class="hcol" style="border-top: none; padding-top: 0;">
+              <div class="bare-metric-val" style="font-size: 2.4cqw; color: #1D2932; margin-bottom: 0.8cqh;">04</div>
+              <h3>面向未来的能力进阶</h3>
+              <p>探讨 AI 时代体验设计师的核心能力护城河、实践建议与开放交流。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note">结合真实项目案例探讨可复用的设计方法，无需前置底层技术背景。</div>
+        <div class="stage-page-no">02 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P03 · CASE CONTEXT (3-Axis Complexity Radar)
+           ========================================================= -->
+      <section class="slide is-dark" data-time="3 min" data-title="高复杂度开发者工具的典型特征" style="--page-accent: var(--accent-compute);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">01 · 认识高复杂度场景</span>
+          <span class="chrome-eyebrow">COMPLEXITY PROFILE</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2cqh;">
+          <h2>高复杂度开发者工具的<em>典型设计特征</em></h2>
+          <p class="slide-sub">以 PyPTO 为例：面向底层算法与性能工程师的开发调优工具，在三个维度上呈现出显著的设计挑战。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2-rev">
+            <div class="hairline-cols" style="grid-template-columns: 1fr; gap: 2.2cqh;">
+              <div class="hcol" style="border-top-color: var(--accent-uncover);">
+                <span class="mono-label" style="color:var(--accent-uncover);">DIMENSION 01 · DOMAIN BARRIER</span>
+                <h3>专业知识门槛高</h3>
+                <p>面向算法、编译与性能专家，无法仅凭日常直觉共情，需要结构化的领域建模能力。</p>
+              </div>
+              <div class="hcol" style="border-top-color: var(--accent-focus);">
+                <span class="mono-label" style="color:var(--accent-focus);">DIMENSION 02 · BLACK-BOX EXECUTION</span>
+                <h3>执行过程高度不可见</h3>
+                <p>源码经多层编译改写后方在硬件运行，“所见非所得”，常规即时反馈机制难以适用。</p>
+              </div>
+              <div class="hcol" style="border-top-color: var(--accent-anomaly-bright);">
+                <span class="mono-label" style="color:var(--accent-anomaly-bright);">DIMENSION 03 · LOW ERROR TOLERANCE</span>
+                <h3>工程容错成本极低</h3>
+                <p>运行通过不等于结果正确或性能达标，关键决策高度依赖可追溯、可复验的证据链。</p>
+              </div>
+            </div>
+
+            <div class="viz-canvas" style="display:flex; flex-direction:column; align-items:center; padding: 2.4cqh 1.8cqw;">
+              <svg viewBox="0 0 460 310" width="100%" style="display:block; max-height: 48cqh;">
+                <g fill="none" stroke="#262A35" stroke-width="1">
+                  <polygon points="230,45 385,250 75,250"/>
+                  <polygon points="230,90 338,233 122,233"/>
+                  <polygon points="230,135 292,216 168,216"/>
+                </g>
+                <g stroke="#2F3442" stroke-width="1" stroke-dasharray="3 3">
+                  <line x1="230" y1="182" x2="230" y2="45"/>
+                  <line x1="230" y1="182" x2="385" y2="250"/>
+                  <line x1="230" y1="182" x2="75" y2="250"/>
+                </g>
+                <polygon points="230,148 272,202 182,205" fill="rgba(166,172,181,0.16)" stroke="#6F7580" stroke-width="1.2"/>
+                <polygon points="230,52 374,244 86,244" fill="rgba(217,245,80,0.13)" stroke="#D9F550" stroke-width="2"/>
+                <circle cx="230" cy="52" r="5" fill="#9289ED"/>
+                <circle cx="374" cy="244" r="5" fill="#C19CF0"/>
+                <circle cx="86" cy="244" r="5" fill="#EA6D47"/>
+                <text x="230" y="28" text-anchor="middle" fill="#ECEEF0" font-size="13" font-weight="650">专业门槛</text>
+                <text x="394" y="272" text-anchor="middle" fill="#ECEEF0" font-size="13" font-weight="650">过程黑盒度</text>
+                <text x="66" y="272" text-anchor="middle" fill="#ECEEF0" font-size="13" font-weight="650">容错压力</text>
+                <rect x="112" y="290" width="12" height="4" rx="2" fill="#6F7580"/>
+                <text x="130" y="296" fill="#8E95A2" font-size="11">常规消费级 / 后台产品</text>
+                <rect x="268" y="290" width="12" height="4" rx="2" fill="#D9F550"/>
+                <text x="286" y="296" fill="#D9F550" font-size="11" font-weight="600">PyPTO 复杂开发工具</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note">在高复杂度工具中沉淀的设计原则，同样适用于各类中后台与专业系统。</div>
+        <div class="stage-page-no">03 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P04 · MODULE 1 DIVIDER
+           ========================================================= -->
+      <section class="slide is-framed" data-time="1 min" data-title="复杂 toD 产品的体验设计方法" style="--frame-color: var(--accent-uncover); --page-accent: var(--accent-uncover-deep);">
+        <div class="frame-inner">
+          <div class="stage-chrome-top">
+            <span class="chrome-crumb">第一部分</span>
+            <span class="chrome-eyebrow">PART 01 / COMPLEX TOD DESIGN</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="split-2">
+              <div style="display:flex; flex-direction:column; gap:2.2cqh;">
+                <span class="mono-label" style="color: var(--accent-uncover-deep);">PART 01 · FOUR PRINCIPLES</span>
+                <h1>复杂 toD 产品的<br><em>体验设计方法</em></h1>
+                <p class="slide-sub">高信息密度与强专业属性场景下，开发者工具体验设计的四项核心原则。</p>
+                <div class="hairline-cols c2" style="margin-top:1.4cqh; gap:1.8cqw;">
+                  <div class="hcol"><span class="mono-label">01</span><p>以渐进透明替代过度简化</p></div>
+                  <div class="hcol"><span class="mono-label">02</span><p>以对象模型先于页面布局</p></div>
+                  <div class="hcol"><span class="mono-label">03</span><p>将底层约束转译为决策界面</p></div>
+                  <div class="hcol"><span class="mono-label">04</span><p>以结构化视角与专家协同</p></div>
+                </div>
+              </div>
+              <svg viewBox="0 0 360 320" width="100%" style="display:block;">
+                <g fill="none" stroke="#C5CBD6" stroke-width="1.2">
+                  <polygon points="180,40 320,105 180,170 40,105" fill="#FCFCFD"/>
+                  <polygon points="180,95 320,160 180,225 40,160" fill="rgba(146,137,237,0.12)" stroke="#9289ED" stroke-width="1.6"/>
+                  <polygon points="180,150 320,215 180,280 40,215" fill="#E4E7EC"/>
+                </g>
+                <line x1="180" y1="105" x2="180" y2="215" stroke="#5248B8" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <circle cx="180" cy="105" r="5" fill="#1D2932"/>
+                <circle cx="180" cy="160" r="6" fill="#5248B8"/>
+                <circle cx="180" cy="215" r="5" fill="#1D2932"/>
+                <text x="326" y="108" fill="#737E89" font-family="SFMono-Regular, monospace" font-size="10">UI</text>
+                <text x="326" y="164" fill="#5248B8" font-family="SFMono-Regular, monospace" font-size="10" font-weight="700">OBJ</text>
+                <text x="326" y="218" fill="#737E89" font-family="SFMono-Regular, monospace" font-size="10">DATA</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stage-page-no">04 / 18</div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           P05 · PRINCIPLE 01
+           ========================================================= -->
+      <section class="slide is-dark" data-time="5 min" data-title="原则一：以渐进透明替代过度简化" style="--page-accent: var(--accent-anomaly-bright);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">01 · 复杂 toD 设计方法 / 原则一</span>
+          <span class="chrome-eyebrow">PRINCIPLE 01 / PROGRESSIVE TRANSPARENCY</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.0cqh;">
+          <h2>原则一：以<em>渐进透明</em>替代过度简化</h2>
+          <p class="slide-sub">专业开发者需要的不是隐藏过程细节，而是通过<strong>90/10 视觉降噪与三层信息架构</strong>实现清晰可控的透明。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2">
+            <div class="viz-canvas" aria-label="90/10 视觉降噪与关键路径高亮示意图">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2cqh;">
+                <span class="mono-label">OVERVIEW &rarr; DRILL DOWN &rarr; EVIDENCE</span>
+                <span class="mono-label" style="color: var(--accent-anomaly-bright);">ANOMALY LANE #06</span>
+              </div>
+              <svg viewBox="0 0 640 220" width="100%" style="display:block; overflow:visible;">
+                <g fill="#252832">
+                  <rect x="44" y="8" width="120" height="10" rx="2"/><rect x="172" y="8" width="84" height="10" rx="2"/><rect x="266" y="8" width="210" height="10" rx="2"/>
+                  <rect x="44" y="28" width="110" height="10" rx="2"/><rect x="166" y="28" width="96" height="10" rx="2"/><rect x="274" y="28" width="190" height="10" rx="2"/>
+                  <rect x="44" y="48" width="132" height="10" rx="2"/><rect x="184" y="48" width="76" height="10" rx="2"/><rect x="270" y="48" width="220" height="10" rx="2"/>
+                  <rect x="44" y="68" width="118" height="10" rx="2"/><rect x="174" y="68" width="88" height="10" rx="2"/><rect x="272" y="68" width="195" height="10" rx="2"/>
+                  <rect x="44" y="88" width="126" height="10" rx="2"/><rect x="178" y="88" width="80" height="10" rx="2"/><rect x="268" y="88" width="206" height="10" rx="2"/>
+                  <rect x="44" y="136" width="114" height="10" rx="2"/><rect x="168" y="136" width="92" height="10" rx="2"/><rect x="272" y="136" width="188" height="10" rx="2"/>
+                  <rect x="44" y="156" width="124" height="10" rx="2"/><rect x="176" y="156" width="84" height="10" rx="2"/><rect x="268" y="156" width="212" height="10" rx="2"/>
+                  <rect x="44" y="176" width="116" height="10" rx="2"/><rect x="170" y="176" width="90" height="10" rx="2"/><rect x="270" y="176" width="194" height="10" rx="2"/>
+                </g>
+                <g fill="#5B616E" font-family="SFMono-Regular, monospace" font-size="10">
+                  <text x="0" y="17">L01</text><text x="0" y="37">L02</text><text x="0" y="57">L03</text>
+                  <text x="0" y="77">L04</text><text x="0" y="97">L05</text>
+                  <text x="0" y="145">L07</text><text x="0" y="165">L08</text><text x="0" y="185">L09</text>
+                </g>
+                <text x="0" y="121" fill="#EA6D47" font-family="SFMono-Regular, monospace" font-size="10.5" font-weight="700">L06</text>
+                <rect x="44" y="110" width="122" height="14" rx="2.5" fill="#4A2A22"/>
+                <rect x="172" y="110" width="388" height="14" rx="2.5" fill="#EA6D47"/>
+                <line x1="172" y1="0" x2="172" y2="206" stroke="#EA6D47" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+                <line x1="560" y1="0" x2="560" y2="206" stroke="#EA6D47" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+                <line x1="44" y1="206" x2="620" y2="206" stroke="#2D313B" stroke-width="1"/>
+                <text x="172" y="219" fill="#EA6D47" font-family="SFMono-Regular, monospace" font-size="10">t_start · bind</text>
+                <text x="515" y="219" fill="#EA6D47" font-family="SFMono-Regular, monospace" font-size="10">t_wait · +97%</text>
+              </svg>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:2.2cqh;">
+              <div class="bare-metric">
+                <span class="mono-label" style="color: var(--accent-anomaly-bright);">SIGNAL-TO-NOISE RATIO</span>
+                <div class="bare-metric-val">90<span class="bare-metric-unit">背景</span> : 10<span class="bare-metric-unit" style="color:var(--accent-anomaly-bright);">信号</span></div>
+                <p class="bare-metric-desc">将常规状态压低为中性灰，仅突出异常路径与关键因果节点。</p>
+              </div>
+              <ul class="minimal-list" style="--bullet-color: var(--accent-anomaly-bright);">
+                <li><strong>总览定界</strong>：快速识别异常范围与主矛盾。</li>
+                <li><strong>原位下钻</strong>：展开关联链路，保持上下文连续。</li>
+                <li><strong>证据兜底</strong>：支持随时核查底层源码与原始日志。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="demo-row">
+            <span class="demo-row-text"><strong>参考原型 ·</strong> 高密度性能诊断工作台中的信息分层与下钻设计</span>
+            <div style="display:flex; gap:0.8cqw;">
+              <a class="pill-link is-lime" href="../execution-triage-workbench/overview.html" target="_blank" rel="noopener">执行定界工作台 ↗</a>
+              <a class="pill-link is-ghost" href="../device-perf-lane/index-focus.html" target="_blank" rel="noopener">核级泳道原型 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-page-no">05 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P06 · PRINCIPLE 02
+           ========================================================= -->
+      <section class="slide" data-time="6 min" data-title="原则二：以对象模型先于页面布局" style="--page-accent: var(--accent-uncover-deep);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">01 · 复杂 toD 设计方法 / 原则二</span>
+          <span class="chrome-eyebrow">PRINCIPLE 02 / OBJECT-FIRST ARCHITECTURE</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.2cqh;">
+          <h2>原则二：以<em>对象模型</em>先于页面布局</h2>
+          <p class="slide-sub">面对跨 CLI、IDE 与 Web 工作台的多端形态，统一底层对象定义与映射关系是跨端体验一致性的前提。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="viz-canvas is-light" style="padding: 3cqh 2.4cqw;">
+            <svg viewBox="0 0 920 260" width="100%" style="display:block;">
+              <g stroke="#B8BFC9" stroke-width="1.2" fill="none">
+                <path d="M 155 76 L 155 122 L 460 122 L 460 148"/>
+                <path d="M 460 76 L 460 148"/>
+                <path d="M 765 76 L 765 122 L 460 122"/>
+              </g>
+              <circle cx="155" cy="76" r="3.5" fill="#9289ED"/>
+              <circle cx="460" cy="76" r="3.5" fill="#9289ED"/>
+              <circle cx="765" cy="76" r="3.5" fill="#9289ED"/>
+              <circle cx="460" cy="148" r="4.5" fill="#1D2932"/>
+
+              <rect x="45" y="16" width="220" height="60" rx="10" fill="#EFF0F3"/>
+              <text x="155" y="42" text-anchor="middle" fill="#1D2932" font-size="14" font-weight="650">CLI 命令行形态</text>
+              <text x="155" y="61" text-anchor="middle" fill="#657180" font-size="11.5">自动化脚本 · 批量回归 · 文本视图</text>
+
+              <rect x="350" y="16" width="220" height="60" rx="10" fill="#EFF0F3"/>
+              <text x="460" y="42" text-anchor="middle" fill="#1D2932" font-size="14" font-weight="650">IDE 插件形态</text>
+              <text x="460" y="61" text-anchor="middle" fill="#657180" font-size="11.5">编码期即时诊断 · 行内标注视图</text>
+
+              <rect x="655" y="16" width="220" height="60" rx="10" fill="#EFF0F3"/>
+              <text x="765" y="42" text-anchor="middle" fill="#1D2932" font-size="14" font-weight="650">Studio 工作台形态</text>
+              <text x="765" y="61" text-anchor="middle" fill="#657180" font-size="11.5">跨层证据分析 · 空间可视化视图</text>
+
+              <text x="460" y="114" text-anchor="middle" fill="#5248B8" font-family="SFMono-Regular, monospace" font-size="10.5" letter-spacing="1.2">SHARED PROJECTION CONTRACT</text>
+
+              <rect x="45" y="148" width="830" height="96" rx="12" fill="#1D2932"/>
+              <text x="72" y="176" fill="#C19CF0" font-family="SFMono-Regular, monospace" font-size="10.5" letter-spacing="1.4">SHARED DESIGN FOUNDATION · 先于界面定义的共享底座</text>
+              <text x="72" y="206" fill="#FCFCFD" font-size="13.5" font-weight="650">01 · 核心对象身份 (Object ID)</text>
+              <text x="72" y="226" fill="#9AA4B2" font-size="11.5">同一任务与异常在多端保持唯一标识</text>
+              <text x="350" y="206" fill="#FCFCFD" font-size="13.5" font-weight="650">02 · 跨层映射关系 (Lineage)</text>
+              <text x="350" y="226" fill="#9AA4B2" font-size="11.5">源码、中间态与执行耗时双向联动</text>
+              <text x="628" y="206" fill="#FCFCFD" font-size="13.5" font-weight="650">03 · 统一诊断协议 (Schema)</text>
+              <text x="628" y="226" fill="#9AA4B2" font-size="11.5">先定义状态与证据结构，再推导交互</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note">在复杂产品设计中，先厘清 3–5 个核心对象及其关系，再展开页面布局。</div>
+        <div class="stage-page-no">06 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P07 · PRINCIPLE 03
+           ========================================================= -->
+      <section class="slide is-dark" data-time="6 min" data-title="原则三：将底层约束转译为决策界面" style="--page-accent: var(--accent-compute);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">01 · 复杂 toD 设计方法 / 原则三</span>
+          <span class="chrome-eyebrow">PRINCIPLE 03 / CONSTRAINT TRANSLATION</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.2cqh;">
+          <h2>原则三：将<em>底层约束</em>转译为<em>决策界面</em></h2>
+          <p class="slide-sub">不直接堆砌原始日志，也不掩盖技术边界——将系统报错转化为<strong>冲突定位、责任界定与方案权衡</strong>。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-equal">
+            <div style="display:flex; flex-direction:column; gap:1.2cqh;">
+              <span class="mono-label" style="color: var(--accent-anomaly-bright);">BEFORE · 原始系统报错（仅呈现现象）</span>
+              <pre class="code-panel" style="flex:1;"><span class="hl-coral">Error [Pass 36]: Buffer address overlap detected.
+Region offset 0x1A000 exceeds capacity (188416 B).
+Build aborted with exit code 1.</span>
+
+<span class="hl-muted">// 开发者面临的决策盲区：
+// 1. 具体是哪两个对象发生资源冲突？
+// 2. 属于用户代码问题，还是框架默认配置约束？
+// 3. 可选修复路径及对应的性能/精度代价是什么？</span></pre>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:1.2cqh;">
+              <span class="mono-label" style="color: var(--accent-compute);">AFTER · 结构化决策视图</span>
+              <div class="viz-canvas" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:1.5cqh;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:0.8cqh;">
+                    <span class="mono-label">CONFLICT VISUALIZATION</span>
+                    <span class="mono-label" style="color:var(--accent-anomaly-bright);">OVERFLOW +12%</span>
+                  </div>
+                  <div style="height:2.2cqh; background:#232631; border-radius:4px; overflow:hidden; display:flex;">
+                    <div style="width:46%; background:#414757; border-right:1px solid #111;"></div>
+                    <div style="width:36%; background:#414757;"></div>
+                    <div style="width:18%; background:var(--accent-anomaly-bright);"></div>
+                  </div>
+                </div>
+                <ul class="minimal-list" style="--bullet-color: var(--accent-compute);">
+                  <li><strong>冲突可视化</strong>：直观呈现冲突对象与资源超界比例。</li>
+                  <li><strong>责任域界定</strong>：明确区分用户可调参数与底层系统规则。</li>
+                  <li><strong>方案对比预览</strong>：并列展示修复方案及其代价，支持即时模拟。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-row">
+            <span class="demo-row-text"><strong>参考原型 ·</strong> 将底层内存告警转化为可视化冲突对比与方案决策</span>
+            <a class="pill-link is-lime" href="../pass-error-cases/cp01.html?v=ecf3836a5af3#case=CP-01&state=before&pass=36" target="_blank" rel="noopener">打开 CP-01 诊断原型 ↗</a>
+          </div>
+        </div>
+
+        <div class="stage-page-no">07 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P08 · PRINCIPLE 04
+           ========================================================= -->
+      <section class="slide" data-time="5 min" data-title="原则四：以结构化视角与领域专家协同" style="--page-accent: var(--accent-uncover-deep);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">01 · 复杂 toD 设计方法 / 原则四</span>
+          <span class="chrome-eyebrow">PRINCIPLE 04 / EXPERT COLLABORATION</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.0cqh;">
+          <h2>原则四：以<em>结构化视角</em>与领域专家协同</h2>
+          <p class="slide-sub">设计师无需替代领域专家掌握底层实现，而是通过系统化的信息拆解与边界共识推动体验落地。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-2">
+            <div class="viz-canvas is-light" style="padding: 2.2cqh 1.8cqw;">
+              <svg viewBox="0 0 540 265" width="100%" style="display:block;">
+                <circle cx="170" cy="118" r="82" fill="rgba(146,137,237,0.14)" stroke="#9289ED" stroke-width="1.5"/>
+                <circle cx="275" cy="118" r="82" fill="rgba(29,41,50,0.08)" stroke="#1D2932" stroke-width="1.5"/>
+                <text x="128" y="112" text-anchor="middle" fill="#5248B8" font-size="13" font-weight="650">专家隐性经验</text>
+                <text x="128" y="131" text-anchor="middle" fill="#657180" font-size="10.5">习以为常的前提假设</text>
+                <text x="318" y="112" text-anchor="middle" fill="#1D2932" font-size="13" font-weight="650">认知理解断点</text>
+                <text x="318" y="131" text-anchor="middle" fill="#657180" font-size="10.5">首次接触时的信息缺口</text>
+                <circle cx="222" cy="118" r="24" fill="#D9F550"/>
+                <text x="222" y="115" text-anchor="middle" fill="#111" font-size="10.5" font-weight="700">体验</text>
+                <text x="222" y="128" text-anchor="middle" fill="#111" font-size="10.5" font-weight="700">机会点</text>
+
+                <text x="30" y="226" fill="#737E89" font-family="SFMono-Regular, monospace" font-size="10">ALIGNMENT DISCIPLINE · 评审三层信息分类</text>
+                <rect x="30" y="236" width="150" height="24" rx="5" fill="#1D2932"/>
+                <text x="105" y="252" text-anchor="middle" fill="#FCFCFD" font-size="11" font-weight="600">① 已验证事实 (附来源)</text>
+                <rect x="192" y="236" width="150" height="24" rx="5" fill="#9289ED"/>
+                <text x="267" y="252" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="600">② 待确认假设</text>
+                <rect x="354" y="236" width="150" height="24" rx="5" fill="#E4E7EC"/>
+                <text x="429" y="252" text-anchor="middle" fill="#1D2932" font-size="11" font-weight="600">③ 设计提案</text>
+              </svg>
+            </div>
+
+            <div class="hairline-cols" style="grid-template-columns: 1fr; gap: 2cqh;">
+              <div class="hcol is-accent">
+                <span class="mono-label" style="color:var(--accent-uncover-deep);">METHOD 01</span>
+                <h3>系统记录认知断点</h3>
+                <p>将初次理解业务时遇到的概念断层转化为工具的信息架构补全清单。</p>
+              </div>
+              <div class="hcol">
+                <span class="mono-label">METHOD 02</span>
+                <h3>严守事实与假设边界</h3>
+                <p>在方案文档中清晰区分客观依据与设计推演，建立跨团队专业信任。</p>
+              </div>
+              <div class="hcol">
+                <span class="mono-label">METHOD 03</span>
+                <h3>以具象方案驱动评审</h3>
+                <p>携带具体案例或交互草图参与技术对齐，显著提升跨专业沟通效率。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-page-no">08 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P09 · MODULE 2 DIVIDER
+           ========================================================= -->
+      <section class="slide is-framed" data-time="1 min" data-title="Agent 协作模式下的 UX 新范式与工作流" style="--frame-color: var(--accent-focus); --page-accent: var(--accent-focus-deep);">
+        <div class="frame-inner">
+          <div class="stage-chrome-top">
+            <span class="chrome-crumb">第二部分</span>
+            <span class="chrome-eyebrow">PART 02 / AGENT-ERA UX PRACTICE</span>
+          </div>
+
+          <div class="slide-body">
+            <div class="split-2">
+              <div style="display:flex; flex-direction:column; gap:2.2cqh;">
+                <span class="mono-label" style="color: var(--accent-focus-deep);">PART 02 · DUAL EVOLUTION</span>
+                <h1>Agent 协作模式下的<br><em>UX 新范式与工作流</em></h1>
+                <div class="hairline-cols c2" style="margin-top:1.4cqh; gap:2cqw;">
+                  <div class="hcol is-accent">
+                    <span class="mono-label" style="color:var(--accent-focus-deep);">PART A · PRODUCT UX</span>
+                    <h3>人机信任协议</h3>
+                    <p>超越单一对话形态，构建可验证的结构化协作界面</p>
+                  </div>
+                  <div class="hcol" style="border-top:2px solid #1D2932;">
+                    <span class="mono-label">PART B · DESIGN WORKFLOW</span>
+                    <h3>Agent 辅助工作流</h3>
+                    <p>五步协同闭环 · Prompt · Skill 资产 · 风险边界</p>
+                  </div>
+                </div>
+              </div>
+              <svg viewBox="0 0 360 280" width="100%" style="display:block;">
+                <path d="M 30 95 C 120 95, 130 190, 210 190 C 270 190, 290 110, 335 110" fill="none" stroke="#1D2932" stroke-width="2.2"/>
+                <path d="M 30 190 C 120 190, 130 95, 210 95 C 270 95, 290 175, 335 175" fill="none" stroke="#9289ED" stroke-width="2.2" stroke-dasharray="5 4"/>
+                <circle cx="122" cy="142" r="10" fill="#D9F550" stroke="#1D2932" stroke-width="1.5"/>
+                <circle cx="272" cy="142" r="10" fill="#C19CF0" stroke="#1D2932" stroke-width="1.5"/>
+                <text x="30" y="78" fill="#1D2932" font-family="SFMono-Regular, monospace" font-size="11" font-weight="700">HUMAN · JUDGMENT</text>
+                <text x="30" y="216" fill="#7B52B8" font-family="SFMono-Regular, monospace" font-size="11" font-weight="700">AGENT · EXECUTION</text>
+                <text x="122" y="172" text-anchor="middle" fill="#51606D" font-family="SFMono-Regular, monospace" font-size="9.5">GATE 01</text>
+                <text x="272" y="172" text-anchor="middle" fill="#51606D" font-family="SFMono-Regular, monospace" font-size="9.5">GATE 02</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stage-page-no">09 / 18</div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           P10 · PART A: TRUST PROTOCOL
+           ========================================================= -->
+      <section class="slide is-dark" data-time="6 min" data-title="产品侧演进：超越对话界面，构建人机信任协议" style="--page-accent: var(--accent-focus);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">02 · Agent 时代 UX / 产品侧演进</span>
+          <span class="chrome-eyebrow">PART A / TRUST PROTOCOL</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.0cqh;">
+          <h2>产品侧演进：超越对话界面，构建<em>人机信任协议</em></h2>
+          <p class="slide-sub">当 Agent 深度参与分析与代码生成，体验设计的核心命题从“操作效率”转向“结果可信与风险可控”。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="viz-canvas" style="margin-bottom: 2.2cqh; padding: 2.4cqh 1.8cqw;">
+            <svg viewBox="0 0 920 110" width="100%" style="display:block;">
+              <g stroke="#3A3F4D" stroke-width="1.4" fill="none">
+                <line x1="162" y1="52" x2="206" y2="52"/>
+                <line x1="366" y1="52" x2="410" y2="52"/>
+                <line x1="570" y1="52" x2="614" y2="52"/>
+                <line x1="774" y1="52" x2="812" y2="52"/>
+              </g>
+              <rect x="8" y="24" width="154" height="56" rx="10" fill="#232631"/>
+              <text x="85" y="47" text-anchor="middle" fill="#8D94A3" font-family="SFMono-Regular, monospace" font-size="9.5">01 · CONTEXT</text>
+              <text x="85" y="66" text-anchor="middle" fill="#ECEEF0" font-size="13" font-weight="600">上下文感知</text>
+
+              <rect x="206" y="24" width="160" height="56" rx="10" fill="#232631"/>
+              <text x="286" y="47" text-anchor="middle" fill="#C19CF0" font-family="SFMono-Regular, monospace" font-size="9.5">02 · HYPOTHESIS</text>
+              <text x="286" y="66" text-anchor="middle" fill="#ECEEF0" font-size="13" font-weight="600">多假设与置信度</text>
+
+              <rect x="410" y="24" width="160" height="56" rx="10" fill="#232631" stroke="#C19CF0" stroke-width="1.2"/>
+              <text x="490" y="47" text-anchor="middle" fill="#C19CF0" font-family="SFMono-Regular, monospace" font-size="9.5">03 · EVIDENCE</text>
+              <text x="490" y="66" text-anchor="middle" fill="#ECEEF0" font-size="13" font-weight="600">原始证据可追溯</text>
+
+              <rect x="614" y="20" width="160" height="64" rx="10" fill="#D9F550"/>
+              <text x="694" y="45" text-anchor="middle" fill="#16181F" font-family="SFMono-Regular, monospace" font-size="9.5" font-weight="700">04 · HUMAN GATE</text>
+              <text x="694" y="66" text-anchor="middle" fill="#111111" font-size="13.5" font-weight="700">关键节点人工确认</text>
+
+              <rect x="812" y="24" width="100" height="56" rx="10" fill="#232631"/>
+              <text x="862" y="47" text-anchor="middle" fill="#8D94A3" font-family="SFMono-Regular, monospace" font-size="9.5">05 · VERIFY</text>
+              <text x="862" y="66" text-anchor="middle" fill="#ECEEF0" font-size="13" font-weight="600">最小化复验</text>
+            </svg>
+          </div>
+
+          <div class="hairline-cols c3">
+            <div class="hcol"><span class="mono-label" style="color:var(--accent-focus);">MECHANISM 01</span><h3>证据链关联</h3><p>将每项推理结论挂接至原始源码或运行记录，支持一键核验。</p></div>
+            <div class="hcol"><span class="mono-label" style="color:var(--accent-anomaly-bright);">MECHANISM 02</span><h3>确定性边界表达</h3><p>明确区分客观实测事实、模型推理假设与当前数据缺口。</p></div>
+            <div class="hcol"><span class="mono-label" style="color:var(--accent-compute);">MECHANISM 03</span><h3>关键节点人工确认</h3><p>在高风险变更前保留审阅闸门，提供差异对比与回退机制。</p></div>
+          </div>
+
+          <div class="demo-row">
+            <span class="demo-row-text"><strong>参考原型 ·</strong> 证据驱动的诊断闭环与多 Agent 协同工作台</span>
+            <div style="display:flex; gap:0.8cqw;">
+              <a class="pill-link is-lime" href="../compile-failure-diagnosis/index.html" target="_blank" rel="noopener">编译诊断闭环原型 ↗</a>
+              <a class="pill-link is-ghost" href="../Toolkit Studio/index_v2.html" target="_blank" rel="noopener">Agent Team 工作台 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-page-no">10 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P11 · PART B: 5-STEP WORKFLOW
+           ========================================================= -->
+      <section class="slide is-dark" data-time="5 min" data-title="工作流演进：UX 设计师与 Agent 的五步协同闭环" style="--page-accent: var(--accent-focus);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">02 · Agent 时代 UX / 工作流演进</span>
+          <span class="chrome-eyebrow">INTERACTIVE WORKFLOW · STEPS 01–05</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 1.6cqh;">
+          <h2>工作流演进：UX 设计师与 Agent 的<em>五步协同闭环</em></h2>
+          <p class="slide-sub">Agent 深度融入调研、建模、原型、验证与规范沉淀全流程，形成可持续复用的设计闭环。</p>
+        </div>
+
+        <div class="slide-body" style="justify-content: flex-start;">
+          <svg viewBox="0 0 920 34" width="100%" style="display:block; margin-bottom: 0.6cqh;">
+            <path d="M 830 30 C 830 8, 90 8, 90 30" fill="none" stroke="#C19CF0" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.65"/>
+            <polygon points="86,26 94,26 90,33" fill="#C19CF0"/>
+            <text x="460" y="13" text-anchor="middle" fill="#C19CF0" font-family="SFMono-Regular, monospace" font-size="9.5" letter-spacing="1.2">CAPABILITY COMPOUND LOOP · 规范沉淀反哺后续项目</text>
+          </svg>
+
+          <div class="wf-rail" id="wfRail" role="tablist">
+            <button class="wf-step-btn is-active" type="button" data-step="0" role="tab"><span class="wf-step-num">STEP 01</span><span class="wf-step-name">领域调研与对齐</span></button>
+            <button class="wf-step-btn" type="button" data-step="1" role="tab"><span class="wf-step-num">STEP 02</span><span class="wf-step-name">对象与契约定义</span></button>
+            <button class="wf-step-btn" type="button" data-step="2" role="tab"><span class="wf-step-num">STEP 03</span><span class="wf-step-name">真数据交互原型</span></button>
+            <button class="wf-step-btn" type="button" data-step="3" role="tab"><span class="wf-step-num">STEP 04</span><span class="wf-step-name">多视口走查审计</span></button>
+            <button class="wf-step-btn" type="button" data-step="4" role="tab"><span class="wf-step-num">STEP 05</span><span class="wf-step-name">沉淀为 Skill</span></button>
+          </div>
+          <div class="wf-step-stage" id="wfStage"></div>
+        </div>
+
+        <div class="stage-bottom-note"><strong>分工原则：</strong>Agent 承担信息聚合、代码实现与规范检查；设计师主导问题定义、审美决策与体验验收。</div>
+        <div class="stage-page-no">11 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P12 · PROMPT METHOD
+           ========================================================= -->
+      <section class="slide is-dark" data-time="4 min" data-title="面向原型生成的四段式结构化 Prompt" style="--page-accent: var(--accent-compute);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">02 · Agent 时代 UX / Prompt 规范</span>
+          <span class="chrome-eyebrow">PROMPT SPECIFICATION</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 1.8cqh;">
+          <h2>面向原型生成的<em>四段式结构化 Prompt</em></h2>
+          <p class="slide-sub">将设计需求转化为清晰的结构化规格，从目标、样本、约束与验收四个维度保障产出质量。</p>
+        </div>
+
+        <div class="slide-body" style="justify-content: flex-start;">
+          <div class="seg-pills" id="promptSeg">
+            <button class="seg-pill is-active" type="button" data-mode="good">结构化 Prompt 示例（推荐）</button>
+            <button class="seg-pill is-bad" type="button" data-mode="bad">非结构化 Prompt 示例（对照）</button>
+          </div>
+          <div class="split-2" id="promptStage" style="align-items: stretch;"></div>
+        </div>
+
+        <div class="stage-bottom-note"><strong>编写要点：</strong>将交互约束与视觉边界前置到需求描述中，明确的负向约束比宽泛风格形容词更有效。</div>
+        <div class="stage-page-no">12 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P13 · SKILL ARCHITECTURE
+           ========================================================= -->
+      <section class="slide is-dark" data-time="4 min" data-title="将设计系统升级为 AI 可读的 Skill 资产" style="--page-accent: var(--accent-focus);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">02 · Agent 时代 UX / 设计资产升级</span>
+          <span class="chrome-eyebrow">AI-READABLE SKILL</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.2cqh;">
+          <h2>将设计系统升级为<em>AI 可读的 Skill 资产</em></h2>
+          <p class="slide-sub">通过结构化规则、页面级 Pattern 与自动化审计脚本，保障人机协同产出的视觉与交互一致性。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-equal" style="align-items: center;">
+            <pre class="code-panel"><span class="hl-violet">pto-design-system-skill/</span>
+├── <span class="hl-lime">SKILL.md</span>            <span class="hl-muted">← 触发条件与可判定设计规则</span>
+├── <span class="hl-indigo">references/</span>         <span class="hl-muted">← Token 速查表与组件选型路由</span>
+├── <span class="hl-indigo">patterns/</span>           <span class="hl-muted">← 页面级高层积木（优先于零散组件）</span>
+├── <span class="hl-indigo">tokens/</span>             <span class="hl-muted">← 语义化 CSS 变量（禁止硬编码）</span>
+└── <span class="hl-coral">scripts/audit.mjs</span>   <span class="hl-muted">← 自动审计：字号 / 对比度 / 色值检查</span></pre>
+
+            <div class="viz-canvas" style="padding: 2.4cqh 1.8cqw;">
+              <svg viewBox="0 0 430 270" width="100%" style="display:block;">
+                <g stroke="#3A3F4D" stroke-width="1.4" fill="none">
+                  <line x1="215" y1="46" x2="215" y2="66"/>
+                  <line x1="215" y1="112" x2="215" y2="132"/>
+                  <line x1="215" y1="178" x2="215" y2="198"/>
+                </g>
+                <rect x="40" y="6" width="350" height="40" rx="8" fill="#232631"/>
+                <text x="60" y="30" fill="#8E95A2" font-family="SFMono-Regular, monospace" font-size="10">01</text>
+                <text x="90" y="30" fill="#ECEEF0" font-size="13" font-weight="600">输入设计规格与真实业务样本</text>
+                <rect x="40" y="66" width="350" height="46" rx="8" fill="#232631" stroke="#C19CF0" stroke-width="1.2"/>
+                <text x="60" y="93" fill="#C19CF0" font-family="SFMono-Regular, monospace" font-size="10">02</text>
+                <text x="90" y="88" fill="#ECEEF0" font-size="13" font-weight="600">加载 SKILL.md &rarr; 复用高层 Pattern</text>
+                <text x="90" y="104" fill="#9AA2B1" font-size="10.5">直接调用标准分屏、时间轴等页面级模块</text>
+                <rect x="40" y="132" width="350" height="46" rx="8" fill="#232631" stroke="#EA6D47" stroke-width="1.2"/>
+                <text x="60" y="159" fill="#EA6D47" font-family="SFMono-Regular, monospace" font-size="10">03</text>
+                <text x="90" y="154" fill="#ECEEF0" font-size="13" font-weight="600">执行 audit.mjs 自动化质检门禁</text>
+                <text x="90" y="170" fill="#9AA2B1" font-size="10.5">自动排查硬编码色值、字号基线与对比度</text>
+                <rect x="40" y="198" width="350" height="48" rx="8" fill="#D9F550"/>
+                <text x="60" y="226" fill="#111" font-family="SFMono-Regular, monospace" font-size="10" font-weight="700">OUT</text>
+                <text x="95" y="226" fill="#111" font-size="14" font-weight="700">高一致性基线的可交互原型产出</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note"><strong>资产价值：</strong>设计规范同时服务于设计师与 Agent，使团队后续原型产出持续继承统一标准。</div>
+        <div class="stage-page-no">13 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P14 · LIVE PROTOTYPE
+           ========================================================= -->
+      <section class="slide" data-time="4 min" data-title="以真实数据交互原型辅助静态设计稿" style="--page-accent: var(--accent-uncover-deep);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">02 · Agent 时代 UX / 交付载体演进</span>
+          <span class="chrome-eyebrow">STATIC VS LIVE PROTOTYPE</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 1.8cqh;">
+          <h2>以<em>真实数据交互原型</em>辅助静态设计稿</h2>
+          <p class="slide-sub">静态设计稿适合视觉探索与组件定义；引入真实数据的交互原型则能提前暴露复杂场景下的密度与交互边界。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-equal">
+            <div class="viz-canvas is-light" style="display:flex; flex-direction:column; gap:1.4cqh;">
+              <div style="display:flex; justify-content:space-between;">
+                <span class="mono-label">STATIC DESIGN · 静态理想数据</span>
+                <span class="mono-label" style="color:var(--accent-anomaly-bright);">边界易遗漏</span>
+              </div>
+              <svg viewBox="0 0 400 185" width="100%" style="display:block;">
+                <rect x="4" y="4" width="392" height="177" rx="8" fill="#F4F5F7" stroke="#DDE0E6"/>
+                <rect x="20" y="22" width="110" height="12" rx="3" fill="#CBD1DA"/>
+                <rect x="20" y="50" width="356" height="22" rx="4" fill="#E4E7EC"/><rect x="30" y="57" width="90" height="8" rx="2" fill="#B5BCC9"/>
+                <rect x="20" y="80" width="356" height="22" rx="4" fill="#E4E7EC"/><rect x="30" y="87" width="90" height="8" rx="2" fill="#B5BCC9"/>
+                <rect x="20" y="110" width="356" height="22" rx="4" fill="#E4E7EC"/><rect x="30" y="117" width="90" height="8" rx="2" fill="#B5BCC9"/>
+                <rect x="20" y="140" width="356" height="22" rx="4" fill="#E4E7EC"/><rect x="30" y="147" width="90" height="8" rx="2" fill="#B5BCC9"/>
+                <text x="366" y="32" text-anchor="end" fill="#8C95A4" font-family="SFMono-Regular, monospace" font-size="10">均长示例文本 · 静态状态</text>
+              </svg>
+              <p style="margin:0; font-size:0.92cqw; color:var(--fg-sub);">示例数据较为理想，高密度换行、长尾异常及动态联动往往需到研发联调阶段才显现。</p>
+            </div>
+
+            <div class="viz-canvas" style="display:flex; flex-direction:column; gap:1.4cqh;">
+              <div style="display:flex; justify-content:space-between;">
+                <span class="mono-label" style="color:var(--accent-compute);">LIVE PROTOTYPE · 真实数据交互原型</span>
+                <span class="mono-label" style="color:var(--accent-compute);">前置验证</span>
+              </div>
+              <svg viewBox="0 0 400 185" width="100%" style="display:block;">
+                <rect x="4" y="4" width="392" height="177" rx="8" fill="#12141A" stroke="#2A2E39"/>
+                <rect x="16" y="18" width="150" height="148" rx="5" fill="#1B1E28"/>
+                <rect x="24" y="28" width="118" height="8" rx="2" fill="#3C4252"/>
+                <rect x="24" y="46" width="134" height="22" rx="3" fill="rgba(234,109,71,0.22)" stroke="#EA6D47" stroke-width="1"/>
+                <rect x="30" y="53" width="116" height="8" rx="2" fill="#EA6D47"/>
+                <rect x="24" y="78" width="96" height="8" rx="2" fill="#3C4252"/>
+                <rect x="24" y="96" width="128" height="8" rx="2" fill="#3C4252"/>
+                <rect x="24" y="114" width="70" height="8" rx="2" fill="#3C4252"/>
+                <rect x="24" y="132" width="120" height="8" rx="2" fill="#3C4252"/>
+                <path d="M 158 57 C 185 57, 185 95, 204 95" fill="none" stroke="#D9F550" stroke-width="1.6" stroke-dasharray="3 2"/>
+                <circle cx="204" cy="95" r="3.5" fill="#D9F550"/>
+                <rect x="204" y="18" width="180" height="148" rx="5" fill="#1B1E28"/>
+                <rect x="218" y="34" width="68" height="10" rx="2" fill="#3C4252"/>
+                <rect x="218" y="54" width="104" height="10" rx="2" fill="#3C4252"/>
+                <rect x="218" y="88" width="152" height="14" rx="2.5" fill="#EA6D47"/>
+                <rect x="218" y="114" width="82" height="10" rx="2" fill="#3C4252"/>
+                <rect x="218" y="140" width="66" height="16" rx="8" fill="#D9F550"/>
+                <text x="251" y="151" text-anchor="middle" fill="#111" font-family="SFMono-Regular, monospace" font-size="8.5" font-weight="700">APPLY FIX</text>
+              </svg>
+              <p style="margin:0; font-size:0.92cqw; color:#B4BAC6;">直接载入脱敏真实数据，支持浏览器内交互验证与跨视图联动，成为研发评审的清晰规格。</p>
+            </div>
+          </div>
+
+          <div class="demo-row">
+            <span class="demo-row-text"><strong>参考原型库 ·</strong> PTO3 Design Lab 中的真实数据交互原型实践</span>
+            <a class="pill-link" href="../../launch.html" target="_blank" rel="noopener">打开 PTO3 Design Lab ↗</a>
+          </div>
+        </div>
+
+        <div class="stage-page-no">14 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P15 · RISK BOUNDARIES
+           ========================================================= -->
+      <section class="slide is-dark" data-time="4 min" data-title="与 Agent 协同中的五类典型风险与应对" style="--page-accent: var(--accent-anomaly-bright);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">02 · Agent 时代 UX / 质量保障</span>
+          <span class="chrome-eyebrow">QUALITY GUARDRAILS</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.6cqh;">
+          <h2>与 Agent 协同中的<em>五类典型风险与应对</em></h2>
+          <p class="slide-sub">识别人机协同的常见边界与应对策略，让 AI 辅助设计稳定产出高质量交付。</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="hairline-cols c5">
+            <div class="hcol" style="border-top-color: var(--accent-anomaly-bright);">
+              <svg viewBox="0 0 44 44" width="38" height="38"><circle cx="22" cy="22" r="16" fill="none" stroke="#EA6D47" stroke-width="1.6" stroke-dasharray="3 3"/><text x="22" y="27" text-anchor="middle" fill="#EA6D47" font-family="SFMono-Regular, monospace" font-size="16" font-weight="700">?</text></svg>
+              <span class="mono-label" style="color:var(--accent-anomaly-bright);">01 · HALLUCINATION</span>
+              <h3>事实幻觉风险</h3>
+              <p>模型可能虚构不存在的字段或因果关系。</p>
+              <p style="color: var(--accent-compute); margin-top:auto;">对策：要求标注出处并人工核验</p>
+            </div>
+            <div class="hcol" style="border-top-color: var(--accent-anomaly-bright);">
+              <svg viewBox="0 0 44 44" width="38" height="38"><path d="M6 28 Q14 8 22 24 T38 14" fill="none" stroke="#EA6D47" stroke-width="1.8"/><line x1="6" y1="34" x2="38" y2="34" stroke="#464B59" stroke-width="1.2"/></svg>
+              <span class="mono-label" style="color:var(--accent-anomaly-bright);">02 · STYLE DRIFT</span>
+              <h3>视觉风格漂移</h3>
+              <p>缺少规范约束易导致视觉风格失控。</p>
+              <p style="color: var(--accent-compute); margin-top:auto;">对策：挂载 Skill 并明确设计禁令</p>
+            </div>
+            <div class="hcol" style="border-top-color: var(--accent-anomaly-bright);">
+              <svg viewBox="0 0 44 44" width="38" height="38"><rect x="8" y="8" width="28" height="7" rx="2" fill="#2A2E39"/><rect x="8" y="18" width="28" height="7" rx="2" fill="#464B59"/><rect x="8" y="28" width="28" height="7" rx="2" fill="#EA6D47"/></svg>
+              <span class="mono-label" style="color:var(--accent-anomaly-bright);">03 · OVERLOAD</span>
+              <h3>上下文过载</h3>
+              <p>单轮输入过多目标易引发细节丢失。</p>
+              <p style="color: var(--accent-compute); margin-top:auto;">对策：按骨架→数据→联动分步推进</p>
+            </div>
+            <div class="hcol" style="border-top-color: var(--accent-anomaly-bright);">
+              <svg viewBox="0 0 44 44" width="38" height="38"><rect x="6" y="10" width="32" height="22" rx="3" fill="none" stroke="#EA6D47" stroke-width="1.6"/><line x1="12" y1="14" x2="32" y2="28" stroke="#EA6D47" stroke-width="1.6"/></svg>
+              <span class="mono-label" style="color:var(--accent-anomaly-bright);">04 · UNVERIFIED UI</span>
+              <h3>缺乏真屏验证</h3>
+              <p>仅凭代码结论难以发现溢出与遮挡问题。</p>
+              <p style="color: var(--accent-compute); margin-top:auto;">对策：在真实浏览器走查关键状态</p>
+            </div>
+            <div class="hcol" style="border-top-color: var(--accent-anomaly-bright);">
+              <svg viewBox="0 0 44 44" width="38" height="38"><path d="M32 22 A10 10 0 1 1 28 13" fill="none" stroke="#EA6D47" stroke-width="1.8"/><polygon points="29,8 32,16 24,14" fill="#EA6D47"/></svg>
+              <span class="mono-label" style="color:var(--accent-anomaly-bright);">05 · NO REUSE</span>
+              <h3>经验未能沉淀</h3>
+              <p>一次性对话调优无法在后续任务复用。</p>
+              <p style="color: var(--accent-compute); margin-top:auto;">对策：高频纠偏及时沉淀为 Skill</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note"><strong>协作原则：</strong>善用 Agent 的生成效率，坚守人的专业判断；以分步拆解控制精度，以真实环境完成验收。</div>
+        <div class="stage-page-no">15 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P16 · CAPABILITY MODEL
+           ========================================================= -->
+      <section class="slide" data-time="4 min" data-title="面向 AI 时代，体验设计师的三项核心能力护城河" style="--page-accent: var(--accent-focus-deep);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">03 · 能力进阶与总结</span>
+          <span class="chrome-eyebrow">CAPABILITY MODEL / CORE MOAT</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 1.8cqh;">
+          <h2>面向 AI 时代，体验设计师的<em>三项核心能力护城河</em></h2>
+          <p class="slide-sub">随着基础界面生成门槛降低，体验设计师的长期价值正加速向以下三个高阶维度集中：</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="viz-canvas is-light" style="padding: 2.2cqh 2.2cqw;">
+            <svg viewBox="0 0 920 270" width="100%" style="display:block;">
+              <polygon points="80,250 210,48 340,250" fill="#ECEBFC" stroke="#9289ED" stroke-width="1.8"/>
+              <polygon points="330,250 465,36 600,250" fill="#EFE6FA" stroke="#7B52B8" stroke-width="1.8"/>
+              <polygon points="580,250 720,56 860,250" fill="#F0FAD0" stroke="#3E6B00" stroke-width="1.8"/>
+
+              <rect x="16" y="168" width="888" height="86" rx="8" fill="rgba(29,41,50,0.88)"/>
+              <line x1="16" y1="168" x2="904" y2="168" stroke="#EA6D47" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="36" y="196" fill="#EA6D47" font-family="SFMono-Regular, monospace" font-size="11" font-weight="700">▲ RISING AUTOMATION BASELINE · 基础执行能力持续自动化</text>
+              <text x="36" y="226" fill="#B5BCC9" font-size="13">常规页面排版  ·  标准组件拼装  ·  基础配图切图  ·  常规前端样板代码</text>
+
+              <text x="210" y="96" text-anchor="middle" fill="#5248B8" font-family="SFMono-Regular, monospace" font-size="11" font-weight="700">CAPABILITY 01</text>
+              <text x="210" y="118" text-anchor="middle" fill="#1D2932" font-size="15" font-weight="700">问题定义与对象抽象</text>
+              <text x="210" y="139" text-anchor="middle" fill="#51606D" font-size="11.5">穿透业务复杂性，定义核心问题</text>
+
+              <text x="465" y="88" text-anchor="middle" fill="#7B52B8" font-family="SFMono-Regular, monospace" font-size="11" font-weight="700">CAPABILITY 02</text>
+              <text x="465" y="110" text-anchor="middle" fill="#1D2932" font-size="15" font-weight="700">审美标准与专业判断</text>
+              <text x="465" y="131" text-anchor="middle" fill="#51606D" font-size="11.5">设计师的品位上限决定交付上限</text>
+
+              <text x="720" y="102" text-anchor="middle" fill="#3E6B00" font-family="SFMono-Regular, monospace" font-size="11" font-weight="700">CAPABILITY 03</text>
+              <text x="720" y="124" text-anchor="middle" fill="#1D2932" font-size="15" font-weight="700">跨界协同与闭环落地</text>
+              <text x="720" y="145" text-anchor="middle" fill="#51606D" font-size="11.5">以原型与证据推动体验真实生效</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note">复杂系统与 AI 协同，正推动体验设计师从“界面执行者”成长为“系统建构者”。</div>
+        <div class="stage-page-no">16 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P17 · PRACTICE GUIDE
+           ========================================================= -->
+      <section class="slide" data-time="2 min" data-title="上手实践：用一个最小闭环体验人机协同设计" style="--page-accent: var(--accent-uncover-deep);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">03 · 能力进阶与实践</span>
+          <span class="chrome-eyebrow">HANDS-ON PRACTICE</span>
+        </div>
+
+        <div class="slide-head" style="margin-bottom: 2.2cqh;">
+          <h2>上手实践：用一个<em>最小闭环</em>体验人机协同设计</h2>
+          <p class="slide-sub">选取一个真实业务页面或诊断场景，按以下四个步骤亲身体验完整的人机协同设计流程。</p>
+        </div>
+
+        <div class="slide-body">
+          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 0.6cqw; margin-bottom: 2.6cqh;">
+            <div style="height: 1.2cqh; border-radius: 999px; background: var(--accent-uncover);"></div>
+            <div style="height: 1.2cqh; border-radius: 999px; background: var(--accent-focus);"></div>
+            <div style="height: 1.2cqh; border-radius: 999px; background: #1D2932;"></div>
+            <div style="height: 1.2cqh; border-radius: 999px; background: var(--accent-compute);"></div>
+          </div>
+
+          <div class="hairline-cols c4">
+            <div class="hcol is-accent">
+              <span class="mono-label" style="color:var(--accent-uncover-deep);">STEP 01 · MODEL</span>
+              <h3>梳理核心对象</h3>
+              <p>先列出场景中的 3 个核心对象、1 项关键决策及 2 条支撑证据。</p>
+            </div>
+            <div class="hcol">
+              <span class="mono-label" style="color:var(--accent-focus-deep);">STEP 02 · PROMPT</span>
+              <h3>编写结构化规格</h3>
+              <p>准备 3 条脱敏真实样本数据，并明确 3 条视觉与交互约束。</p>
+            </div>
+            <div class="hcol">
+              <span class="mono-label">STEP 03 · VERIFY</span>
+              <h3>生成并走查原型</h3>
+              <p>输出单页交互原型，在浏览器中测试窄屏、联动与异常状态。</p>
+            </div>
+            <div class="hcol">
+              <span class="mono-label">STEP 04 · DISTILL</span>
+              <h3>沉淀复用规则</h3>
+              <p>总结本次调优中最有效的 2 条约束规则，作为个人规范积累。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note">更多原型案例可在 PTO3 Design Lab（<code style="font-family:var(--font-mono);">launch.html</code>）中随时体验。</div>
+        <div class="stage-page-no">17 / 18</div>
+      </section>
+
+      <!-- =========================================================
+           P18 · Q&A
+           ========================================================= -->
+      <section class="slide is-closing-art" data-time="5 min" data-title="感谢聆听 · 交流与答疑">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb" style="color: rgba(255,255,255,0.55);">04 · 互动交流</span>
+          <span class="chrome-eyebrow" style="color: rgba(255,255,255,0.55);">Q&amp;A / DISCUSSION</span>
+        </div>
+
+        <div class="slide-body" style="justify-content: center; gap: 4.5cqh;">
+          <div>
+            <span class="mono-label" style="color: var(--accent-compute);">THANK YOU FOR LISTENING</span>
+            <h1 style="margin-top: 1.2cqh; font-size: 3.6cqw;">感谢聆听，<br>欢迎<em>交流与探讨</em></h1>
+          </div>
+
+          <div class="hairline-cols c2" style="max-width: 64cqw;">
+            <div class="hcol is-accent">
+              <span class="mono-label" style="color:var(--accent-compute);">DISCUSSION 01</span>
+              <h3>复杂系统设计中的核心挑战</h3>
+              <p>结合过往项目经验，面对高信息密度或高专业门槛场景，哪些环节最具挑战性？</p>
+            </div>
+            <div class="hcol" style="border-top: 2px solid var(--accent-focus);">
+              <span class="mono-label" style="color:var(--accent-focus);">DISCUSSION 02</span>
+              <h3>AI 辅助设计工作流的落地实践</h3>
+              <p>在日常尝试 AI 辅助调研、原型生成或规范复用时，目前最关注哪些效率与质量问题？</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-bottom-note" style="color: rgba(255,255,255,0.48);">PyPTO UX Team · 欢迎加入设计团队</div>
+        <div class="stage-page-no" style="color: rgba(255,255,255,0.48);">18 / 18</div>
+      </section>
+
+    </main>
+
+    <!-- Speaker Notes Drawer -->
+    <aside class="notes-drawer" id="notesDrawer" aria-label="讲者备注">
+      <div class="notes-top">
+        <strong>SPEAKER NOTES</strong>
+        <span class="notes-badge" id="notesTime">2 min</span>
+      </div>
+      <div class="notes-content" id="notesContent"></div>
+    </aside>
+
+    <!-- Subtle Floating HUD -->
+    <nav class="floating-hud" aria-label="演示控制">
+      <button class="hud-btn" id="btnPrev" type="button" title="上一页 (←)">←</button>
+      <span class="hud-progress" id="hudProgress">01 / 18</span>
+      <button class="hud-btn" id="btnNext" type="button" title="下一页 (→)">→</button>
+      <span class="hud-sep"></span>
+      <button class="hud-btn" id="btnOverview" type="button" title="目录总览 (G)">目录 G</button>
+      <button class="hud-btn" id="btnNotes" type="button" title="讲者备注 (N)">备注 N</button>
+      <button class="hud-btn" id="btnFullscreen" type="button" title="全屏演示 (F)">全屏 F</button>
+    </nav>
+  </div>
+
+  <!-- Overview Modal -->
+  <div class="overview-overlay" id="overviewOverlay" role="dialog" aria-modal="true" aria-label="目录总览">
+    <div class="overview-panel">
+      <div class="overview-header">
+        <strong>目录总览 · 共 18 页</strong>
+        <button class="hud-btn" id="btnCloseOverview" type="button">关闭 Esc</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const speakerNotes = [
+      { text: ["欢迎各位新同事加入设计部门。今天的专业培训时长 1 小时，我们以 PyPTO 项目的体验设计实践为案例，重点分享两套可跨业务迁移的核心方法：复杂开发者工具（toD）的设计原则，以及 Agent 时代下的 UX 新范式与工作流。"], tip: "开场保持从容专业，明确本次培训无需前置底层技术背景，重点关注设计方法本身。" },
+      { text: ["本次培训分为四个部分：前 5 分钟介绍案例背景与复杂度特征；模块一（22 分钟）系统拆解复杂 toD 产品的四项设计原则；模块二（23 分钟）聚焦 Agent 时代产品体验与设计师工作流的双重演进；最后 10 分钟总结能力模型并开放交流。"], tip: "提示听众：在观看真实项目原型时，重点观察信息层级、对象联动与信任机制。" },
+      { text: ["通过右侧雷达图可以看到，相比常规消费级或后台产品，PyPTO 在专业知识门槛、执行过程黑盒度与工程容错压力三个维度上均处于高位。正是在这类高复杂度场景下沉淀的方法论，具备很强的通用迁移价值。"], tip: "此处控制在 2 分钟内完成背景定调，不展开芯片与编译技术细节。" },
+      { text: ["接下来进入第一模块：复杂 toD 产品的体验设计方法。我们将围绕渐进透明、对象建模、约束转译与专家协同四个原则逐一展开。"], tip: "自然承接，引入常规 C 端简化思维与专业工具设计思维的差异。" },
+      { text: ["第一项原则是以渐进透明替代过度简化。专业用户在排障与调优时最看重可验证性。通过 90/10 视觉降噪模型，将常规信息压低为中性灰，仅突出关键异常路径，并配合三层下钻，既保证高信息密度下的清晰度，又保留完整证据。"], tip: "现场点击底部原型按钮演示执行定界工作台（约 2 分钟），重点展示总览定界到单步下钻的层级过渡。" },
+      { text: ["第二项原则是对象模型先于页面布局。当产品同时覆盖 CLI、IDE 插件和 Web 工作台时，必须先统一底座的核心对象身份、跨层映射关系与诊断协议，使不同终端的界面成为同一对象模型的自然投影。"], tip: "可结合中后台多端项目说明先建对象模型对减少返工的价值。" },
+      { text: ["第三项原则是将底层约束转译为决策界面。面对左侧这类晦涩的底层报错，设计师的核心贡献在于将其转化为可视化的冲突占比、清晰的责任域界定以及可权衡的修复方案对比。"], tip: "现场点击打开 CP-01 诊断原型（约 2 分钟），演示切换修复方案后的实时空间变化。" },
+      { text: ["第四项原则是以结构化视角与领域专家协同。专家的隐性经验与初学者的认知断点交汇处，往往蕴含着重要的体验优化机会。同时在评审中坚持区分“已验证事实、待确认假设、设计提案”，能够迅速建立跨团队专业信任。"], tip: "过渡至模块二：探讨 Agent 深度参与后带来的产品与工作流双重演进。" },
+      { text: ["第二模块包含两条主线：Part A 关注产品侧，探讨如何超越单一对话界面构建人机信任协议；Part B 关注设计师自身，分享团队正在践行的 Agent 辅助设计工作流。"], tip: "控时检查：此时大约进行到第 28 分钟。" },
+      { text: ["在严肃的开发与诊断场景中，纯对话交互效率低且难以核验。如图所示，我们通过上下文感知、多假设置信度、原始证据可追溯以及关键节点人工确认，将 Agent 融入结构化工作台，确保结果可信、风险可控。"], tip: "现场打开编译诊断闭环原型（约 2 分钟），演示假设选择、证据核查与人工确认流程。" },
+      { text: ["在设计师自身的工作流层面，我们沉淀了五步协同闭环：从领域调研、对象建模、真数据交互原型、多视口走查审计，到最终将高频规范沉淀为 Skill 反哺后续项目。"], tip: "现场依次点击 STEP 01 至 STEP 05，重点讲解 STEP 03 与 STEP 05 的人机分工。" },
+      { text: ["高质量原型产出的前提是结构化的需求表达。这里对比了四段式结构化 Prompt 与非结构化描述的差异：明确任务边界、提供真实样本、补充负向视觉约束并要求分步验收，能显著提升首版原型质量。"], tip: "点击切换推荐示例与对照示例，结合右侧四维质量条进行拆解。" },
+      { text: ["为了避免在每次协作中重复说明设计规范，团队将设计系统升级为 AI 可读的 Skill 资产：由 SKILL.md 定义可判定规则，patterns 提供页面级高层积木，并通过 audit.mjs 自动审计脚本守住质量底线。"], tip: "强调设计资产的双重服务对象：既服务于设计师与前端，也服务于 Agent。" },
+      { text: ["静态设计稿与真实数据交互原型并非替代关系，而是互补。静态稿适合视觉探索与组件规范，而载入脱敏真实数据的交互原型能提前暴露长尾文本、密度冲突与动态联动问题，大幅降低评审与联调损耗。"], tip: "现场点击打开 launch.html 原型实验室快速展示团队实践成果（约 1 分钟）。" },
+      { text: ["在人机协同实践中，需要重点防范五类风险：事实幻觉、视觉风格漂移、上下文过载、缺乏真屏验证以及经验未沉淀。遵循底部的协作原则，即可将风险控制在合理边界内。"], tip: "可简要结合自身团队经验举一两个实例加深印象。" },
+      { text: ["随着基础界面生成与样板代码加速自动化，体验设计师的长期竞争力更加聚焦于三个维度：上游的问题定义与对象抽象、高标准的审美与专业判断、以及用原型和证据推动落地的跨界协同能力。"], tip: "语速放缓，传递清晰积极的职业发展导向。" },
+      { text: ["最后附上一份 30 分钟的课后实践建议，新同事可以结合各自业务场景亲身体验一次从对象梳理、结构化 Prompt 到原型走查的最小闭环。"], tip: "作为自选延伸练习简要说明即可。" },
+      { text: ["以上就是今天分享的全部内容，感谢各位聆听。接下来是交流与答疑时间，欢迎大家结合过往经历分享观点或提出问题。"], tip: "开放问答，可先从屏幕上的两个议题引导讨论。" }
+    ];
+
+    const workflowSteps = [
+      {
+        role: "<strong>设计师主导：</strong>界定核心调研问题、筛选真实素材（访谈/Issue/文档）、核验洞察结论。<br><br><strong>Agent 协作：</strong>快速通读长文档与代码库、整理术语对照、提炼初步任务流与问题草稿。",
+        outputs: ["一页纸问题定义与用户决策地图", "标注来源出处的“事实 / 假设”清单", "用于专家访谈的精准追问提纲"],
+        guard: "<strong>质量要求：</strong>洞察必须基于真实输入材料并附带出处，关键业务结论需由设计师人工复核。"
+      },
+      {
+        role: "<strong>设计师主导：</strong>抽象 3–5 个核心领域对象，规划信息分层策略与关键人工确认节点。<br><br><strong>Agent 协作：</strong>核查对象属性完整性、系统枚举极端边界状态（空态、异常、长文本与数据缺口）。",
+        outputs: ["核心对象与跨视图映射关系图", "三层信息密度分配方案", "覆盖异常与边界条件的状态矩阵"],
+        guard: "<strong>质量要求：</strong>在进入视觉布局前完成对象模型与状态边界的定义，保障多端逻辑一致。"
+      },
+      {
+        role: "<strong>设计师主导：</strong>编写四段式结构化 Prompt、精选脱敏真实样本、把控视觉克制与交互主次。<br><br><strong>Agent 协作：</strong>加载设计系统 Skill 生成单页交互原型，高效产出关键交互的 A/B 方案变体。",
+        outputs: ["可直接在浏览器运行的真实数据原型", "关键交互路径的对比方案变体", "可直接用于跨团队评审的交互链接"],
+        guard: "<strong>质量要求：</strong>遵循“布局骨架 → 真实数据 → 交互联动 → 视觉精修”的分步迭代节奏。"
+      },
+      {
+        role: "<strong>设计师主导：</strong>在真实浏览器环境逐项走查默认态、悬停/聚焦、空态、报错及窄屏适配。<br><br><strong>Agent 协作：</strong>执行自动化审计脚本（排查硬编码色值、字号基线、对比度与脚本错误）并定向修复。",
+        outputs: ["通过规范审计的干净交互原型", "经多视口验证的细节交互表现", "与研发达成共识的交付规格参考"],
+        guard: "<strong>质量要求：</strong>所有交互与排版结论均须以真实浏览器渲染结果为准，不依赖文本自述。"
+      },
+      {
+        role: "<strong>设计师主导：</strong>复盘协作中的高频调优经验，将其抽象为可复用的页面级 Pattern 与判定标准。<br><br><strong>Agent 协作：</strong>将规则结构化写入 SKILL.md、参考速查表与审计脚本，持续更新共享资产库。",
+        outputs: ["迭代更新的设计系统 Skill 资产", "团队共享的 Prompt 模板与实践指南", "后续项目开箱即用的高质量基线"],
+        guard: "<strong>质量要求：</strong>同一类设计纠偏在协作中重复出现超过 2 次时，及时沉淀为团队规范资产。"
+      }
+    ];
+
+    const promptModes = {
+      good: {
+        code: `<span class="hl-violet">【1. 角色与核心任务】</span>
+生成“异常诊断决策台”单页 HTML 交互原型。
+核心目标：帮助用户快速定位资源冲突对象，并在 2 套修复方案间权衡决策。
+
+<span class="hl-violet">【2. 真实样本与数据边界】</span>
+仅采用下方提供的 3 条脱敏真实样本（含超长字段与缺省值）；
+缺失指标明确标注“当前数据缺失”，不得自行杜撰业务数据。
+
+<span class="hl-violet">【3. 视觉与交互规范（挂载 Skill）】</span>
+遵循语义化 Token；采用 90% 中性灰背景 + 10% 信号色高亮；
+避免装饰性发光与冗余指标卡片；
+点击左侧告警项时，右侧冲突占用条与对应方案同步高亮联动。
+
+<span class="hl-violet">【4. 分步推进与验收标准】</span>
+先输出信息架构与布局骨架确认，再实现完整交互；
+需完整覆盖默认态、悬停态、方案预览态与窄屏适配。`,
+        tag: "QUALITY PROFILE · RECOMMENDED",
+        tagColor: "var(--accent-compute)",
+        bars: [
+          { label: "任务目标聚焦度", pct: 95, desc: "锁定核心决策路径，避免冗余模块干扰" },
+          { label: "数据边界真实度", pct: 92, desc: "引入真实长尾样本，提前暴露布局风险" },
+          { label: "视觉规范可控度", pct: 96, desc: "明确语义 Token 与负向约束，防止风格漂移" },
+          { label: "迭代验收效率", pct: 90, desc: "先对齐骨架再编码，显著降低返工成本" }
+        ]
+      },
+      bad: {
+        code: `<span class="hl-coral">请帮我设计一个具有科技感、高端大气的开发者异常诊断页面。
+需要包含数据可视化、各类图表、信息列表和 AI 助手，
+整体界面保持现代简洁，并支持页面交互。
+页面中的数据请自行模拟一些看起来合理的示例即可。</span>`,
+        tag: "QUALITY PROFILE · BASELINE CONTRAST",
+        tagColor: "var(--accent-anomaly-bright)",
+        bars: [
+          { label: "任务目标聚焦度", pct: 18, desc: "缺少主决策定义，易堆砌无关联图表" },
+          { label: "数据边界真实度", pct: 12, desc: "理想化短文本掩盖真实溢出与断行问题" },
+          { label: "视觉规范可控度", pct: 10, desc: "宽泛形容词易引发视觉风格失控与不统一" },
+          { label: "迭代验收效率", pct: 20, desc: "缺乏对象映射约定，各区域难以形成有效联动" }
+        ]
+      }
+    };
+
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const total = slides.length;
+    let current = 0;
+
+    const viewportRoot = document.getElementById("viewportRoot");
+    const hudProgress = document.getElementById("hudProgress");
+    const notesTime = document.getElementById("notesTime");
+    const notesContent = document.getElementById("notesContent");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnNotes = document.getElementById("btnNotes");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const btnOverview = document.getElementById("btnOverview");
+    const btnCloseOverview = document.getElementById("btnCloseOverview");
+    const overviewOverlay = document.getElementById("overviewOverlay");
+    const overviewGrid = document.getElementById("overviewGrid");
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function renderSlide(index) {
+      current = Math.max(0, Math.min(total - 1, index));
+      slides.forEach((s, i) => s.classList.toggle("is-active", i === current));
+      const active = slides[current];
+      hudProgress.textContent = `${pad(current + 1)} / ${pad(total)}`;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === total - 1;
+      btnPrev.style.opacity = current === 0 ? "0.35" : "1";
+      btnNext.style.opacity = current === total - 1 ? "0.35" : "1";
+
+      notesTime.textContent = active.dataset.time || "";
+      const note = speakerNotes[current];
+      notesContent.innerHTML =
+        note.text.map((p) => `<p>${p}</p>`).join("") +
+        (note.tip ? `<div class="notes-tip-box"><strong>讲者提示：</strong>${note.tip}</div>` : "");
+
+      history.replaceState(null, "", `#p=${current + 1}`);
+      updateOverviewActive();
+    }
+
+    const wfBtns = Array.from(document.querySelectorAll("#wfRail .wf-step-btn"));
+    const wfStage = document.getElementById("wfStage");
+    function renderWorkflow(idx) {
+      wfBtns.forEach((b, i) => b.classList.toggle("is-active", i === idx));
+      const d = workflowSteps[idx];
+      wfStage.innerHTML = `
+        <div class="wf-pane"><h4>HUMAN × AGENT DIVISION</h4><p>${d.role}</p></div>
+        <div class="wf-pane"><h4>KEY DELIVERABLES</h4><ul>${d.outputs.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+        <div class="wf-pane"><h4 style="color: var(--accent-compute);">QUALITY STANDARD</h4><p>${d.guard}</p></div>
+      `;
+    }
+    wfBtns.forEach((b) => b.addEventListener("click", () => renderWorkflow(Number(b.dataset.step))));
+
+    const segBtns = Array.from(document.querySelectorAll("#promptSeg .seg-pill"));
+    const promptStage = document.getElementById("promptStage");
+    function renderPrompt(mode) {
+      segBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.mode === mode));
+      const d = promptModes[mode];
+      promptStage.innerHTML = `
+        <pre class="code-panel">${d.code}</pre>
+        <div class="viz-canvas" style="display:flex; flex-direction:column; justify-content:center; gap:2cqh;">
+          <span class="mono-label" style="color:${d.tagColor};">${d.tag}</span>
+          ${d.bars.map((b) => `
+            <div style="display:flex; flex-direction:column; gap:0.55cqh;">
+              <div style="display:flex; justify-content:space-between; font-size:0.9cqw;">
+                <strong style="color:var(--fg);">${b.label}</strong>
+                <span style="font-family:var(--font-mono); color:${d.tagColor};">${b.pct}%</span>
+              </div>
+              <div style="height:0.8cqh; background:#252834; border-radius:999px; overflow:hidden;">
+                <div style="width:${b.pct}%; height:100%; background:${d.tagColor}; border-radius:999px; transition: width 320ms ease;"></div>
+              </div>
+              <span style="font-size:0.82cqw; color:var(--fg-muted);">${b.desc}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    segBtns.forEach((b) => b.addEventListener("click", () => renderPrompt(b.dataset.mode)));
+
+    function buildOverview() {
+      overviewGrid.innerHTML = slides.map((s, i) => {
+        const mode = s.classList.contains("is-cover-art") || s.classList.contains("is-closing-art")
+          ? "ARTWORK · 封面/封底"
+          : (s.classList.contains("is-dark") ? "DARK · 实证" : (s.classList.contains("is-framed") ? "FRAMED · 章节" : "LIGHT · 理论"));
+        return `
+          <button class="ov-card" type="button" data-goto="${i}">
+            <div class="ov-meta"><span>P${pad(i + 1)}</span><span>${s.dataset.time || ""}</span></div>
+            <div class="ov-title">${s.dataset.title || ""}</div>
+            <div class="ov-mode">${mode}</div>
+          </button>
+        `;
+      }).join("");
+      overviewGrid.querySelectorAll(".ov-card").forEach((c) => {
+        c.addEventListener("click", () => {
+          renderSlide(Number(c.dataset.goto));
+          overviewOverlay.classList.remove("is-open");
+        });
+      });
+    }
+
+    function updateOverviewActive() {
+      overviewGrid.querySelectorAll(".ov-card").forEach((c, i) => c.classList.toggle("is-current", i === current));
+    }
+
+    btnPrev.addEventListener("click", () => renderSlide(current - 1));
+    btnNext.addEventListener("click", () => renderSlide(current + 1));
+    btnNotes.addEventListener("click", () => {
+      const open = viewportRoot.classList.toggle("notes-open");
+      btnNotes.classList.toggle("is-active", open);
+    });
+    btnFullscreen.addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+    btnOverview.addEventListener("click", () => overviewOverlay.classList.toggle("is-open"));
+    btnCloseOverview.addEventListener("click", () => overviewOverlay.classList.remove("is-open"));
+    overviewOverlay.addEventListener("click", (e) => {
+      if (e.target === overviewOverlay) overviewOverlay.classList.remove("is-open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.key === "Escape" && overviewOverlay.classList.contains("is-open")) {
+        overviewOverlay.classList.remove("is-open");
+        return;
+      }
+      if (overviewOverlay.classList.contains("is-open")) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault(); renderSlide(current + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault(); renderSlide(current - 1);
+      } else if (e.key === "Home") { renderSlide(0); }
+      else if (e.key === "End") { renderSlide(total - 1); }
+      else if (e.key.toLowerCase() === "n") { btnNotes.click(); }
+      else if (e.key.toLowerCase() === "g") { btnOverview.click(); }
+      else if (e.key.toLowerCase() === "f") { btnFullscreen.click(); }
+    });
+
+    buildOverview();
+    renderWorkflow(0);
+    renderPrompt("good");
+    const m = location.hash.match(/p=(\d+)/);
+    renderSlide(m ? Number(m[1]) - 1 : 0);
+  </script>
+</body>
+</html>
