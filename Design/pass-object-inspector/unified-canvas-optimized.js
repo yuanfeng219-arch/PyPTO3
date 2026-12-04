@@ -2,6 +2,7 @@
   'use strict';
 
   const DATA_BASE = '../csa-pass-field/data/csa-qk-pv';
+  const PIPELINE_EVENT_HEIGHT = 32;
   const FX_ICON_URL = '../csa-pass-field/src/vendor/fx.svg';
   const IS_MORPH_MODE = document.documentElement.dataset.dpMode === 'morph';
 
@@ -198,7 +199,7 @@
     if (node.renderKind === 'handoff') {
       const label = (node.label || '').replace(/ · slot.*$/, '');
       const textWidth = [...label].reduce((w, ch) => w + (/[ilI .·]/.test(ch) ? 5 : 8.5), 0);
-      return { width: Math.max(146, Math.ceil(textWidth + 64)), height: 46 };
+      return { width: Math.max(146, Math.ceil(textWidth + 64)), height: PIPELINE_EVENT_HEIGHT };
     }
     if (node.renderKind === 'memory') return { width: 300, height: 98 };
     if (node.renderKind === 'task') return { width: 256, height: 56 };
@@ -1780,7 +1781,7 @@
             while (rowEnds[row] !== undefined && rowEnds[row] > relLeft - 8) row++;
             rowEnds[row] = relLeft + w;
             const relTop = 8 + row * 44;
-            const pillH = 32;
+            const pillH = PIPELINE_EVENT_HEIGHT;
             const isSlot = ln.id === 'PIPE';
             const isReturn = isSlot && it.linkedNode.startsWith('handoff.v2c');
             const slot = `S${it.iter === 1 && effectiveSlots >= 2 ? 1 : 0}`;
@@ -1870,13 +1871,13 @@
       <svg class="pu-dp-svg" aria-hidden="true">
         <defs>
           <marker id="pu-dp-arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 1 2 L 8 5 L 1 8 z" fill="#85858b"></path>
+            <path d="M 3 1 L 8 5 L 3 9" fill="none" stroke="#85858b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
           </marker>
           <marker id="pu-dp-arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 1 2 L 8 5 L 1 8 z" fill="#f2c45f"></path>
+            <path d="M 3 1 L 8 5 L 3 9" fill="none" stroke="#f2c45f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
           </marker>
           <marker id="pu-dp-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-            <path d="M 1 2 L 8 5 L 1 8 z" fill="#fd5644"></path>
+            <path d="M 3 1 L 8 5 L 3 9" fill="none" stroke="#fd5644" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
           </marker>
         </defs>
         ${dpLinks
@@ -1885,17 +1886,26 @@
             const tg = dpGeom.get(lk.to);
             if (!sg || !tg) return '';
             const goingDown = tg.cy > sg.cy;
-            const sx = sg.isSlot ? sg.x2 : Math.round(sg.x2 - 18);
-            const sy = sg.isSlot ? sg.cy : goingDown ? sg.yBot : sg.yTop;
-            const tx = tg.isSlot ? tg.x1 : Math.round(tg.x1 + 18);
-            const ty = tg.isSlot ? tg.cy : goingDown ? tg.yTop : tg.yBot;
             const clearance = 12 + lk.iter * 8;
+            // Slide the work-side port along its face to meet the fixed slot port in one bend.
+            const sx = sg.isSlot ? sg.x2 : tg.isSlot
+              ? Math.max(sg.x1 + 18, Math.min(sg.x2 - 18, tg.x1 - clearance))
+              : sg.x2 - 18;
+            const sy = sg.isSlot ? sg.cy : goingDown ? sg.yBot : sg.yTop;
+            const tx = tg.isSlot ? tg.x1 : sg.isSlot
+              ? Math.min(tg.x2 - 18, Math.max(tg.x1 + 18, sg.x2 + clearance))
+              : tg.x1 + 18;
+            const ty = tg.isSlot ? tg.cy : goingDown ? tg.yTop : tg.yBot;
             let d;
-            if (tg.isSlot) {
-              const exitY = sy + (goingDown ? 6 : -6);
+            if (tg.isSlot && tx - sx >= clearance) {
+              d = `M ${sx} ${sy} V ${ty} H ${tx}`;
+            } else if (sg.isSlot && tx - sx >= clearance) {
+              d = `M ${sx} ${sy} H ${tx} V ${ty}`;
+            } else if (tg.isSlot) {
+              const exitY = Math.round((sy + ty) / 2);
               d = `M ${sx} ${sy} V ${exitY} H ${tx - clearance} V ${ty} H ${tx}`;
             } else if (sg.isSlot) {
-              const entryY = ty + (goingDown ? -6 : 6);
+              const entryY = Math.round((sy + ty) / 2);
               d = `M ${sx} ${sy} H ${sx + clearance} V ${entryY} H ${tx} V ${ty}`;
             } else {
               const midY = Math.round((sy + ty) / 2);

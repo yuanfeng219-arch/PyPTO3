@@ -404,8 +404,8 @@
 .pu-event-face { background: #29292c; color: #e9e9ed; border-radius: 2px; }
 .is-transfer .pu-event-face { padding-left: 0; border-radius: 0; }
 .is-work .pu-event-face { padding-left: 0; }
-.is-work .pu-event-face::before { content: ""; align-self: stretch; width: 6px; flex: none; background: #9a8cf6; }
-.is-work.is-aiv .pu-event-face::before { background: #67d0ab; }
+.is-work .pu-event-face strong { display: grid; place-items: center; align-self: stretch; flex: none; padding: 0 8px; background: #9a8cf6; color: #15151a; }
+.is-work.is-aiv .pu-event-face strong { background: #67d0ab; }
 .pu-event-face strong { font-size: 14px; }
 .pu-event-face small { color: inherit; opacity: .84; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
 .pu-event-iteration { margin-left: auto; font-size: 11px; }
@@ -415,7 +415,7 @@
 .port-out { right: -4px; }
 .pu-schedule-event:is(.is-bubble, .is-deadlock) .pu-event-face { background: #5e332c; color: #ffe2d7; }
 .pu-schedule-event:is(.is-bubble, .is-deadlock) :is(.pu-slot-stamp, .pu-event-port),
-.is-work:is(.is-bubble, .is-deadlock) .pu-event-face::before { background: #ff947f; }
+.is-work:is(.is-bubble, .is-deadlock) .pu-event-face strong { background: #ff947f; }
 .pu-schedule-event:hover .pu-event-face { filter: brightness(1.16); }
 .pu-schedule-event.is-selected .pu-event-face,
 .pu-schedule-event:focus-visible .pu-event-face { background: #f0f0ec; color: #151515; }
