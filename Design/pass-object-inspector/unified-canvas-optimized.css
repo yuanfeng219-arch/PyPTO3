@@ -257,6 +257,12 @@
   cursor: auto;
 }
 .pu-stage.is-params-open .poi-params-rail { display: flex; }
+@media (min-width: 721px) {
+  .pu-stage.is-params-open .pu-inspector { right: 244px; }
+}
+.poi-fault-btn { border: 0; padding: 8px 10px; background: #39393c; color: #eee; }
+.poi-fault-btn:hover { background: #46464a; }
+.poi-fault-btn[aria-pressed="true"] { background: #ffab9f; color: #241411; }
 .poi-params-title, .poi-params-reset, .poi-fader-label, .poi-derived-label { color: #b9b9be; }
 .poi-fader-block { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
 .poi-fader-row { grid-column: 1 / -1; }
@@ -408,7 +414,13 @@
 .pu-event-face { background: #29292c; color: #e9e9ed; border-radius: 0; }
 .is-transfer .pu-event-face { padding-left: 0; border-radius: 0; }
 .is-work .pu-event-face { padding-left: 0; }
-.is-work .pu-event-face strong { display: grid; place-items: center; align-self: stretch; flex: none; padding: 0 8px; background: var(--tier-accent); color: #151515; }
+.is-work .pu-event-face:not(.pu-schedule-op) strong { display: grid; place-items: center; align-self: stretch; flex: none; padding: 0 8px; background: var(--tier-accent); color: #151515; }
+.is-work .pu-schedule-op {
+  clip-path: none; border: 0; border-radius: 999px; background: var(--op);
+  padding: 0 14px 0 39px; font-family: var(--font-sans);
+}
+.pu-schedule-op > .op-mark { left: 7px; width: 23px; height: 23px; color: #eee; }
+.pu-schedule-event:is(:focus-visible, .is-selected) .pu-schedule-op strong { color: inherit; }
 .pu-event-face strong { font-size: 14px; }
 .pu-event-face small { color: inherit; opacity: .84; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
 .pu-event-iteration { margin-left: auto; font-size: 11px; }
@@ -418,7 +430,7 @@
 .port-out { right: -4px; }
 .pu-schedule-event:is(.is-bubble, .is-deadlock) .pu-event-face { background: #5e332c; color: #ffe2d7; }
 .pu-schedule-event:is(.is-bubble, .is-deadlock) :is(.pu-slot-stamp, .pu-event-port),
-.is-work:is(.is-bubble, .is-deadlock) .pu-event-face strong { background: #ff947f; }
+.is-work:is(.is-bubble, .is-deadlock) .pu-event-face:not(.pu-schedule-op) strong { background: #ff947f; }
 .pu-schedule-event:hover .pu-event-face { filter: brightness(1.16); }
 .pu-schedule-event.is-selected .pu-event-face,
 .pu-schedule-event:focus-visible .pu-event-face { background: #f0f0ec; color: #151515; }

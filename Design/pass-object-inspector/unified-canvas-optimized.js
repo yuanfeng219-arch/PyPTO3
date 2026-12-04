@@ -518,7 +518,7 @@
           : cursorY + Math.max(44, aicNestTop) + 36;
     const aicApproxBottom = aicCenterY + 56 + aicNestBot;
     const aivBranchCenterY = hasSplit
-      ? aicApproxBottom + 94 + aivNestTop + 32
+      ? aicApproxBottom + 16 + aivNestTop + 32
       : aicCenterY + 176;
     const aivMainCenterY = aivBranchCenterY + 144;
 
@@ -1180,6 +1180,15 @@
     return labels[node.id] || node.label.replace(/^(?:tile|tensor)\./, '');
   }
 
+  function opIcon(id) {
+    const category = id.startsWith('gather.') ? 'embedding' :
+      ['op.qk', 'op.pv'].includes(id) ? 'matmul' :
+      ['op.rowmax', 'op.rowsum'].includes(id) ? 'reduce' : null;
+    const icon = window.PtoOpIcons.find(item => item.id === category);
+    return icon ? `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${icon.path}"/></svg>` :
+      `<img src="${FX_ICON_URL}" alt="" aria-hidden="true">`;
+  }
+
   function renderNodeHtml(node, size, isSelected, isTouched, morphMeta = null) {
     const selCls = isSelected ? ' is-selected' : '';
     const tchCls = isTouched ? ' is-touched' : '';
@@ -1245,15 +1254,9 @@
             <small class="pu-morph-inline-meta">${escHtml(morphMeta.meta || '')}</small>
           </div>`;
       }
-      const category = node.id.startsWith('gather.') ? 'embedding' :
-        ['op.qk', 'op.pv'].includes(node.id) ? 'matmul' :
-        ['op.rowmax', 'op.rowsum'].includes(node.id) ? 'reduce' : null;
-      const icon = window.PtoOpIcons.find(item => item.id === category);
-      const mark = icon ? `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${icon.path}"/></svg>` :
-        `<img src="${FX_ICON_URL}" alt="" aria-hidden="true">`;
       return `
         <div class="op-glyph pu-zoom-op${selCls}${tchCls}">
-          <span class="op-mark">${mark}</span>
+          <span class="op-mark">${opIcon(node.id)}</span>
           <strong class="pu-full-name">${escHtml(node.label)}</strong>
         </div>`;
     }
@@ -1811,6 +1814,7 @@
             const isSelected = state.selectedId === it.linkedNode && (!state.selectedDpBlockId || state.selectedDpBlockId === it.id);
             const cls = ['pu-schedule-event', isSlot ? 'is-transfer' : 'is-work', it.cls,
               isDirect ? 'is-active' : '', isSelected ? 'is-selected' : '', isDimmed ? 'is-dimmed' : ''].filter(Boolean).join(' ');
+            const isCompute = it.linkedNode.startsWith('op.');
             const direction = isReturn ? 'V2C' : 'C2V';
             const label = isSlot ? direction : it.label.replace(/ #\d+/, '');
             const meta = it.cls === 'is-deadlock' && isSlot ? '漏 tfree' : it.meta;
@@ -1818,7 +1822,8 @@
             return `<div class="${cls}" data-dp-node="${escHtml(it.linkedNode)}" data-dp-block-id="${it.id}"
                      role="button" tabindex="0" aria-pressed="${isSelected}" aria-label="${escHtml(caption)}" data-tip="${escHtml(caption)}"
                      style="left:${relLeft}px;top:${relTop}px;width:${w}px;height:${pillH}px;">
-              <div class="pu-event-face">
+              <div class="pu-event-face${isCompute ? ' op-glyph pu-schedule-op' : ''}">
+                ${isCompute ? `<span class="op-mark">${opIcon(it.linkedNode)}</span>` : ''}
                 ${isSlot ? `<span class="pu-slot-stamp">${slot}</span>` : ''}
                 <strong>${isSlot ? (isReturn ? '↑ ' : '↓ ') : ''}${escHtml(label)}</strong>
                 <small>${escHtml(meta)}</small><span class="pu-event-iteration">#${it.iter}</span>
@@ -3117,11 +3122,7 @@
   }
   paramsToggle.addEventListener('click', () => showPageConfig(!stageEl.classList.contains('is-params-open')));
   narrowScreen.addEventListener('change', () => {
-    showPageConfig(false);
     if (lastDomain) { renderInspector(); syncSelectionControl(); }
-  });
-  stageEl.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('#puParamsRail, #puParamsToggle')) showPageConfig(false);
   });
 
   function fitToView(animate = false) {
