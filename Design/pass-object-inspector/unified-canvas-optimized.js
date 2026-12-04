@@ -368,7 +368,7 @@
           renderKind: 'memory',
           label: 'L1 / L0A·L0B · Cube In',
           role: 'Mat L1 (160K/512K) + L0A (16K/64K) + L0B (64K/64K)',
-          attributes: { spaces: ['L1', 'L0A', 'L0B'], usedKb: '160K+16K+64K', accent: '#8ec9f0' },
+          attributes: { spaces: ['L1', 'L0A', 'L0B'], capacityColumns: ['Mat', 'Left', 'Right'], usedKb: '160K+16K+64K', accent: '#8ec9f0' },
         },
         {
           id: 'memory.ub',
@@ -376,7 +376,7 @@
           renderKind: 'memory',
           label: 'UB · Vector Buffer',
           role: 'Vec UB (48.8K/192K · 5 reused slots for row_max/exp/row_sum)',
-          attributes: { spaces: ['UB'], usedKb: '48.8K / 192K', accent: '#6ee7b7' },
+          attributes: { spaces: ['UB'], capacityColumns: ['Vec'], usedKb: '48.8K / 192K', accent: '#6ee7b7' },
         },
         {
           id: 'memory.l0c',
@@ -384,7 +384,7 @@
           renderKind: 'memory',
           label: 'L0C · Cube Acc',
           role: 'Acc L0C (64K/128K · acc_39 reused across QKᵀ & PV)',
-          attributes: { spaces: ['L0C'], usedKb: '64K / 128K', accent: '#f472b6' },
+          attributes: { spaces: ['L0C'], capacityColumns: ['Acc'], usedKb: '64K / 128K', accent: '#f472b6' },
         },
       ];
 
@@ -1148,21 +1148,26 @@
     });
   }
 
-  function renderMemoryGridSvg(isPipe, accent = '#0077FF') {
-    const w = 272;
-    const h = 54;
-    const step = 12;
-    const side = 9;
-    const cols = Math.floor(w / step);
-    const rows = Math.floor(h / step);
-    let rects = '';
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const hi = isPipe ? c < 8 && r < 2 : (r === 0 && c < 12) || (r === 1 && c < 9) || (r === 2 && c < 6);
-        rects += `<rect x="${c * step + 1}" y="${r * step + 1}" width="${side}" height="${side}" rx="1.5" fill="${hi ? accent : 'none'}" fill-opacity="${hi ? '0.85' : '1'}" stroke="${hi ? accent : '#545454'}" stroke-width="1" />`;
+  function renderMemoryGridSvg(accent, columnIds) {
+    const columns = window.PASS_FLOW_SCENES?.csa_qk_pv?.liveness?.columns;
+    if (!columnIds || !columns) return '';
+    const parts = columnIds.map(id => columns.find(col => col.id === id));
+    if (parts.some(col => !col || !(col.budgetKiB > 0) || !Number.isFinite(col.finalKiB))) return '';
+    const used = parts.reduce((sum, col) => sum + col.finalKiB, 0);
+    const capacity = parts.reduce((sum, col) => sum + col.budgetKiB, 0);
+    const side = 22, gap = 3, cols = 11, rows = 2;
+    const width = cols * (side + gap) - gap;
+    const height = rows * (side + gap) - gap;
+    let cells = '';
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const x = col * (side + gap), y = row * (side + gap);
+        const fill = Math.min(1, Math.max(0, used / capacity * rows * cols - (row * cols + col)));
+        cells += `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="2" fill="#41434a"/>`;
+        if (fill > 0) cells += `<rect x="${x}" y="${y}" width="${side * fill}" height="${side}" rx="2" fill="${accent}"/>`;
       }
     }
-    return `<svg class="memory-base-grid" viewBox="0 0 ${w} ${h}" aria-hidden="true">${rects}</svg>`;
+    return `<svg class="memory-base-grid" viewBox="0 0 ${width} ${height}" role="img" aria-label="静态分配 ${used} / ${capacity} KiB"><title>${used} / ${capacity} KiB · ${(100 * used / capacity).toFixed(1)}%</title>${cells}</svg>`;
   }
 
   function overviewLabel(node) {
@@ -1270,7 +1275,7 @@
       return `
         <div class="memory-glyph${selCls}${tchCls}">
           <header><span>${escHtml(title)}</span>${sub ? `<small style="color:${accent};font-weight:500;">${escHtml(sub)}</small>` : ''}</header>
-          ${renderMemoryGridSvg(isPipe, accent)}
+          ${renderMemoryGridSvg(accent, node.attributes?.capacityColumns)}
         </div>`;
     }
 
@@ -1752,9 +1757,9 @@
     }
 
     const lanes = [
-      { id: 'AIC', name: 'AIC · Cube', sub: isSkewed ? '斜切 · 6 → 4 拍' : (slotBlocked ? '⚠ 单槽反压' : '6 拍串行'), accent: '#8c7cf7', h: 86, items: aicItems },
+      { id: 'AIC', name: 'AIC · Cube', sub: isSkewed ? '斜切 · 6 → 4 拍' : (slotBlocked ? '⚠ 单槽反压' : '6 拍串行'), accent: 'var(--core-aic)', h: 86, items: aicItems },
       { id: 'PIPE', name: 'GM Pipe Slots', sub: isSplit ? `${effectiveSlots} 槽 · C2V/V2C` : '未拆核 (P23 注入)', accent: '#f2c45f', h: 78, items: pipeItems },
-      { id: 'AIV', name: 'AIV · Vector', sub: dualAiv && pIdx >= 25 ? '1 AIC : 2 AIV' : '1 AIC : 1 AIV', accent: '#33c69a', h: 86, items: aivItems },
+      { id: 'AIV', name: 'AIV · Vector', sub: dualAiv && pIdx >= 25 ? '1 AIC : 2 AIV' : '1 AIC : 1 AIV', accent: 'var(--core-aiv)', h: 86, items: aivItems },
     ];
 
     const headH = 40;
@@ -1828,8 +1833,8 @@
         lanesRelY += laneHeight;
         offsetY += laneHeight;
         return `
-          <div class="pu-dp-lane" style="height:${laneHeight}px;">
-            <div class="pu-mem-axis-row" style="width:${axisColW}px;--tier-accent:${ln.accent};">
+          <div class="pu-dp-lane" style="height:${laneHeight}px;--tier-accent:${ln.accent};">
+            <div class="pu-mem-axis-row" style="width:${axisColW}px;">
               <strong>${escHtml(ln.name)}</strong>
               <small>${escHtml(ln.sub)}</small>
             </div>
@@ -3029,7 +3034,8 @@
     viewportEl.classList.remove('is-camera-gliding');
   }
 
-  let zoomNodes = [], zoomEdges = [], lastOpDetail = -1;
+  let zoomNodes = [], zoomEdges = [];
+  let opDetail = 1, opTarget = null, opFrame = 0;
   function cacheOpGeometry(layout) {
     const slots = new Map();
     zoomNodes = [...nodesLayer.querySelectorAll('.pu-zoom-op')].map(face => {
@@ -3055,15 +3061,32 @@
       const dx1 = shift(src, start), dx2 = shift(dst, end);
       if (dx1 || dx2) zoomEdges.push({el, start, end, dx1, dx2, path: el.getAttribute('d')});
     }
-    lastOpDetail = -1;
+    if (opTarget === null) opDetail = Math.round(state.scale * 100) >= 60 ? 1 : 0;
+    paintOpGeometry(opDetail);
     syncOpGeometry();
   }
 
   function syncOpGeometry() {
-    const t = Math.max(0, Math.min(1, (state.scale - .38) / (.595 - .38)));
-    const detail = t * t * (3 - 2 * t);
-    if (detail === lastOpDetail) return;
-    lastOpDetail = detail;
+    const target = Math.round(state.scale * 100) >= 60 ? 1 : 0;
+    if (target === opTarget) return;
+    opTarget = target;
+    cancelAnimationFrame(opFrame);
+    const from = opDetail;
+    if (reducedMotion.matches || from === target) {
+      paintOpGeometry(target);
+      return;
+    }
+    const start = performance.now();
+    function advance(now) {
+      const t = Math.min(1, (now - start) / 160);
+      paintOpGeometry(t === 1 ? target : from + (target - from) * t * t * (3 - 2 * t));
+      if (t < 1) opFrame = requestAnimationFrame(advance);
+    }
+    opFrame = requestAnimationFrame(advance);
+  }
+
+  function paintOpGeometry(detail) {
+    opDetail = detail;
     viewportEl.style.setProperty('--op-detail', detail);
     for (const {el, x, width, inset} of zoomNodes) {
       const pad = inset * (1 - detail);

@@ -269,21 +269,29 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
   assert.deepEqual(await camera(),prev);
   const midpoint=await op.boundingBox();
   await zoomPage.mouse.move(midpoint.x+midpoint.width/2,midpoint.y+midpoint.height/2);
-  let intermediate=false;
+  let checkedBelowThreshold=false;
   for (let n=0;n<16;n++){
     await zoomPage.mouse.wheel(0,-90);
-    await zoomPage.waitForTimeout(155);
+    await zoomPage.waitForTimeout(240);
     const sampleNow=await sample();
     assert.ok(sampleNow.edgeGap<1);
-    if(sampleNow.ratio>2.03 && sampleNow.opacity<1) intermediate=true;
+
     const pct=parseInt(await zoomPage.locator('#puZoomReadout').innerText());
     if(pct>=60) { assert.equal(sampleNow.opacity,1); break; }
+    assert.ok(Math.abs(sampleNow.ratio-2)<.02 && sampleNow.opacity===0);
+    if(pct>38) checkedBelowThreshold=true;
   }
   const full=await sample();
-  assert.ok(intermediate && full.ratio>compact.ratio && full.opacity===1 && full.edgeGap<1);
+  assert.ok(checkedBelowThreshold && full.ratio>compact.ratio && full.opacity===1 && full.edgeGap<1);
   assert.ok(await op.locator('strong').innerText());
   if(screenshots) await op.screenshot({path:path.join(screenshots,'pypto-pass-full-op.png')});
   print('OP zoom',{compact,full});
+  while(parseInt(await zoomPage.locator('#puZoomReadout').innerText())>=60){
+    await zoomPage.mouse.wheel(0,70);
+    await zoomPage.waitForTimeout(240);
+  }
+  const collapsed=await sample();
+  assert.ok(Math.abs(collapsed.ratio-2)<.02 && collapsed.opacity===0 && collapsed.edgeGap<1);
   await zoomPage.close();
   const mobile=await b.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   await mobile.goto(url);

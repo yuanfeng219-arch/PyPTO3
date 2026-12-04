@@ -1,6 +1,10 @@
 @import url("./unified-canvas.css?v=57");
 
 .pu-stage {
+  --op: #505050;
+  --op-mark-bg: #101010;
+  --core-aic: #ae9bfa;
+  --core-aiv: #78c5ed;
   --control-bottom: 20px;
   --drawer-size: clamp(170px, var(--ir-drawer-h, 290px), 46vh);
   --selection: #f4f4f5;
@@ -365,6 +369,7 @@
 /* Transfer terminals and scheduled work keep the graph's OP capsule exclusive to operators. */
 .pu-handoff-terminal,
 .pu-event-face {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -379,7 +384,6 @@
 .is-transfer .pu-event-face {
   color: #fff;
   background: #594822;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 .pu-channel-arrow, .pu-slot-stamp {
   display: grid;
@@ -401,11 +405,10 @@
 .pu-node.is-related:not([aria-pressed="true"]) .pu-handoff-terminal { background: #49443a; }
 
 .pu-schedule-event { position: absolute; z-index: 5; cursor: pointer; }
-.pu-event-face { background: #29292c; color: #e9e9ed; border-radius: 2px; }
+.pu-event-face { background: #29292c; color: #e9e9ed; border-radius: 0; }
 .is-transfer .pu-event-face { padding-left: 0; border-radius: 0; }
 .is-work .pu-event-face { padding-left: 0; }
-.is-work .pu-event-face strong { display: grid; place-items: center; align-self: stretch; flex: none; padding: 0 8px; background: #9a8cf6; color: #15151a; }
-.is-work.is-aiv .pu-event-face strong { background: #67d0ab; }
+.is-work .pu-event-face strong { display: grid; place-items: center; align-self: stretch; flex: none; padding: 0 8px; background: var(--tier-accent); color: #151515; }
 .pu-event-face strong { font-size: 14px; }
 .pu-event-face small { color: inherit; opacity: .84; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
 .pu-event-iteration { margin-left: auto; font-size: 11px; }
@@ -425,8 +428,13 @@
 
 .pu-mem-block { overflow: hidden; }
 .pu-mem-block > .ai-role-tensor { display: block; }
+.pu-mem-block::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit;
+  background: rgb(0 0 0 / 10%); pointer-events: none;
+}
 .pu-mem-block.is-logical { opacity: .74; }
 .pu-mem-block.is-overflow::after {
+  z-index: 3;
   content: "!";
   position: absolute;
   inset: 0 0 auto auto;
@@ -467,14 +475,20 @@
   left: calc(50% * (1 - var(--op-detail, 1)) + 24px * var(--op-detail, 1));
   transform: translate(-50%, -50%);
   width: calc(36px - 10px * var(--op-detail, 1)); height: calc(36px - 10px * var(--op-detail, 1));
-  padding: 4px; color: #fff; background: rgb(22 0 184 / var(--op-detail, 1));
+  padding: 4px; color: #eee; background: color-mix(in srgb, var(--op-mark-bg) calc(100% * var(--op-detail, 1)), transparent);
 }
 .pu-zoom-op.is-selected .op-mark { color: #111; background: transparent; }
 .pu-zoom-op.is-selected .op-mark img { filter: brightness(0); }
 .pu-zoom-op .pu-full-name { opacity: clamp(0, calc(var(--op-detail, 1) * 5 - 4), 1); }
 
 /* Group boundaries and control-flow tags are carried by their surfaces. */
-.scope-glyph, .kernel-glyph, .loop-region { border: 0; background: rgb(255 255 255 / 3%); }
+.scope-glyph, .kernel-glyph, .kernel-glyph.is-morphed-lane, .loop-region { border: 0; background: rgb(255 255 255 / 3%); }
+[data-node-id="kernel.aic"] { --core-color: var(--core-aic); }
+[data-node-id="kernel.aiv"] { --core-color: var(--core-aiv); }
+:is([data-node-id="kernel.aic"], [data-node-id="kernel.aiv"]) .kernel-glyph header em {
+  background: var(--core-color); color: #151515;
+}
+.pu-zoom-op:not(.is-selected) strong { color: #eee; }
 .pu-mem-band { border: 0; background: #19191b; }
 .pu-mem-band.is-summary-zone { background: transparent; }
 .pu-mem-band.is-summary-zone .pu-mem-band-head { background: #19191b; border-radius: 9px; }
@@ -530,10 +544,11 @@
 }
 .pu-mem-block svg text { display: none; }
 .pu-block-label {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 2; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   max-width: calc(100% - 8px); box-sizing: border-box; padding: 2px 5px;
-  border-radius: 3px; background: #29292c; color: #fff;
+  color: #fff;
   font: 600 var(--node-name-size)/1.1 var(--font-sans);
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none;
 }
-.pu-mem-block[aria-pressed="true"] .pu-block-label { background: #fff; color: #111; }
+
+.pu-mem-block[aria-pressed="true"] .pu-block-label { color: #111; }
