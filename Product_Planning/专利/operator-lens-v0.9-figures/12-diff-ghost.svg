@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="370" viewBox="0 0 1200 370" role="img">
+<title>切换工作项时的差异残影</title><desc>固定 mem_mat_14，由工作项 #0 切换到 #1 时的残影与差异列表。</desc>
+<defs>
+  <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f4f6f9"/><path d="M0 0V7" stroke="#748399" stroke-width="2"/></pattern>
+  <pattern id="rows" x="170" width="7.25" height="34" patternUnits="userSpaceOnUse"><path d="M7.25 0V34" stroke="#536073" stroke-width="0.8"/></pattern>
+</defs>
+<style>text{font:18px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#172335}.title{font-size:30px;font-weight:700}.head{font-size:20px;font-weight:700}.meta{font-size:17px;fill:#42536a}.small{font-size:16px;fill:#42536a}.tick{font-size:13px;fill:#42536a}.add{fill:#1f6b3a;font-weight:700}.del{fill:#9b2c2c;font-weight:700}</style>
+<rect width="1200" height="370" fill="#fff"/>
+<text x="36" y="48" class="title">切换工作项时的差异残影</text>
+<text x="36" y="81" class="meta">发明方案示意 · 锚点区间按逻辑行 0–128 绘制</text>
+<path d="M36 100H1164" fill="none" stroke="#354154" stroke-width="1.7"/>
+
+<text x="36" y="134" class="head">固定 mem_mat_14，由 #0（滑窗）切换到 #1（压缩）</text>
+<text x="36" y="174" class="small">#0 残影</text>
+<rect x="170" y="152" width="58" height="34" rx="3" fill="#233e67" fill-opacity="0.3" stroke="#233e67" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="228" y="152" width="870" height="34" rx="3" fill="url(#hatch)" fill-opacity="0.45" stroke="#536073" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="36" y="222" class="small">#1 当前</text>
+<rect x="170" y="200" width="14.5" height="34" fill="#233e67"/>
+<rect x="184.5" y="200" width="913.5" height="34" fill="url(#hatch)"/>
+<rect x="170" y="200" width="928" height="34" fill="url(#rows)" stroke="#536073" stroke-width="1.5"/>
+<text x="170" y="254" class="tick" text-anchor="middle">0</text>
+<text x="228" y="254" class="tick" text-anchor="middle">8</text>
+<text x="1098" y="254" class="tick" text-anchor="middle">128</text>
+<text x="36" y="288" class="small"><tspan class="del">− 消失</tspan>　成段有效 [0, 8) ×1　·　成段占位 [8, 128) ×1　　<tspan class="add">+ 新增</tspan>　逐行有效 ×2　·　逐行占位 ×126</text>
+<text x="36" y="316" class="small">归因：压缩分支条件成立（sb = 1），滑窗分支条件不成立　·　匹配键：语义操作 + 操作数角色 + 访问类型 + 方向</text>
+
+<text x="36" y="346" class="tick">虚线半透明为上一项残影，实线为当前项。有效行位置按模拟数据示意。</text>
+</svg>
