@@ -1,0 +1,10 @@
+{
+  "name": "pypto-local",
+  "interface": { "displayName": "PyPTO 本地插件" },
+  "plugins": [{
+    "name": "hardware-native-kit",
+    "source": { "source": "local", "path": "./Design/hardware-native-kit" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Developer Tools"
+  }]
+}
