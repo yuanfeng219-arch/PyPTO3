@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Operator Lens · 专利 Idea 评审材料 v1.0</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8fafc;
+    --surface-2: #f1f5f9;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+
+    --navy: #132544;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --teal: #0d9488;
+    --teal-soft: #f0fdfa;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --rose-soft: #fff1f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  body.overview-mode {
+    background: #eef2f6;
+    overflow-y: auto;
+    padding: 68px 36px 48px;
+  }
+
+  /* ===== Ultra-Slim Full-Width Top Navigation ===== */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 46px;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue);
+  }
+
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-pills::-webkit-scrollbar { display: none; }
+
+  .nav-pill {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .nav-pill:hover { background: var(--surface-2); color: var(--ink); }
+  .nav-pill.active { background: var(--navy); color: #fff; }
+
+  .nav-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--line-strong);
+    margin: 0 4px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .icon-btn:hover { border-color: var(--navy); color: var(--navy); background: var(--surface); }
+
+  /* ===== Full-Bleed Viewport Stage ===== */
+  .deck-stage {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  body.overview-mode .deck-stage {
+    width: 100%;
+    max-width: 1440px;
+    height: auto;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+    gap: 28px;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    padding: 64px 48px 26px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    display: flex;
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  body.overview-mode .slide {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    padding: 24px 28px 18px;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  body.overview-mode .slide:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.14);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Clean Editorial Header ===== */
+  .slide-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .head-left {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .mod-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .mod-tag.navy { background: var(--navy); color: #fff; }
+  .mod-tag.purple { background: var(--purple-soft); color: var(--purple); }
+  .mod-tag.green { background: var(--green-soft); color: var(--green); }
+  .mod-tag.amber { background: var(--amber-soft); color: var(--amber); }
+
+  .slide-title {
+    font-size: clamp(24px, 2.3vw, 34px);
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .head-note {
+    font-size: 13.5px;
+    color: var(--ink-3);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ===== Spacious Visual-First Body ===== */
+  .slide-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .hero-canvas {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .hero-canvas svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Minimal Pill Strip (Short Phrases Only) */
+  .pill-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .key-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .key-pill strong { color: var(--navy); font-weight: 800; }
+  .key-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--blue);
+  }
+  .key-dot.purple { background: var(--purple); }
+  .key-dot.green { background: var(--green); }
+  .key-dot.amber { background: var(--amber); }
+  .key-dot.teal { background: var(--teal); }
+  .key-dot.rose { background: var(--rose); }
+
+  /* ===== Slide Footer ===== */
+  .slide-foot {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  /* ===== Cover Layout (Full-Bleed) ===== */
+  .slide-cover {
+    background: radial-gradient(circle at 82% 24%, #eff6ff 0%, #ffffff 55%);
+    padding: 68px 64px 28px;
+  }
+
+  .cover-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .cover-title {
+    font-size: clamp(36px, 3.8vw, 56px);
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    margin: 18px 0 20px;
+  }
+  .cover-title .hl { color: var(--blue); }
+
+  .cover-sub {
+    font-size: clamp(16px, 1.35vw, 20px);
+    color: var(--ink-2);
+    line-height: 1.55;
+    margin-bottom: 30px;
+  }
+
+  .cover-agenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .agenda-chip {
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .agenda-chip span { color: var(--blue); margin-right: 6px; }
+
+  .cover-visual {
+    width: 100%;
+    height: 100%;
+    max-height: 680px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== Prior Art Single-Product Split & Matrix ===== */
+  .prior-single {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .prior-hero-img {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .prior-hero-img img {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .prior-hero-cap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+
+  .dim-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .dim-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--blue);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dim-card.purple { border-left-color: var(--purple); }
+  .dim-card.rose { border-left-color: var(--rose); }
+
+  .dim-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dim-card-title {
+    font-size: 16.5px;
+    font-weight: 900;
+    color: var(--navy);
+  }
+  .dim-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .dim-badge.partial { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+  .dim-badge.miss { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+
+  .dim-card p {
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .dim-card .gap-line {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--rose);
+  }
+
+  .matrix-wrap {
+    flex: 1;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+  }
+  .cmp-table th {
+    padding: 11px 10px;
+    border-bottom: 2px solid var(--line);
+    color: var(--ink-2);
+    font-weight: 800;
+    text-align: center;
+  }
+  .cmp-table th:first-child { text-align: left; }
+  .cmp-table th.ours {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 8px 8px 0 0;
+  }
+  .cmp-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--surface-2);
+    text-align: center;
+  }
+  .cmp-table td:first-child {
+    text-align: left;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cmp-table td.ours {
+    background: var(--blue-soft);
+  }
+  .m-y {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-size: 12px; font-weight: 800;
+  }
+  .m-p {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--amber-soft); color: var(--amber); font-size: 11px; font-weight: 800;
+    border: 1px solid #fde68a;
+  }
+  .m-n { color: #cbd5e1; font-weight: 800; font-size: 14px; }
+
+  /* ===== Slide 8 Live Demo + Concept Split ===== */
+  .demo-concept-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 2.35fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .live-frame-box {
+    background: #0f172a;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  }
+
+  .live-frame-bar {
+    height: 34px;
+    background: #1e293b;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .live-frame-bar .dots {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .live-frame-bar .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+  }
+  .live-frame-bar a {
+    color: #93c5fd;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .live-frame-bar a:hover { text-decoration: underline; }
+
+  .live-frame-box iframe {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border: 0;
+    background: #0b1220;
+  }
+
+  .concept-rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 6px 6px 10px;
+    min-height: 0;
+  }
+
+  .quad-header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .quad-kicker {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--blue);
+    margin-bottom: 5px;
+  }
+  .quad-formula {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .quad-formula span { color: var(--blue); }
+  .quad-sub {
+    margin-top: 5px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  .lvl-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 0;
+  }
+
+  .lvl-item {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .lvl-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    background: var(--blue-soft);
+    color: var(--blue);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .lvl-item.l2 .lvl-num { background: var(--purple-soft); color: var(--purple); }
+  .lvl-item.l3 .lvl-num { background: var(--rose-soft); color: var(--rose); }
+
+  .lvl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .lvl-head strong {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .lvl-tag {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  .lvl-item.l2 .lvl-tag { background: var(--purple-soft); color: var(--purple); }
+  .lvl-item.l3 .lvl-tag { background: var(--rose-soft); color: var(--rose); }
+
+  .lvl-line {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.48;
+  }
+  .lvl-line + .lvl-line {
+    margin-top: 4px;
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .lvl-pill-mini {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 5px;
+    vertical-align: 1px;
+  }
+  .lvl-pill-mini.demo { background: var(--surface-2); color: var(--ink-3); }
+  .lvl-pill-mini.patent { background: var(--blue-soft); color: var(--blue); }
+
+  .concept-tip {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+  .concept-tip strong { color: var(--ink-2); }
+
+  @media print {
+    #s8DemoPane { display: none !important; }
+    #s8ArchPane { display: flex !important; }
+  }
+
+  /* ===== Ultra-Minimal 1 Demo + 1 Idea Layout ===== */
+  .idea-one-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 36px;
+    align-items: center;
+  }
+
+  .idea-shot-box {
+    height: 100%;
+    min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .idea-shot-box img {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+    background: #0b1220;
+    border-radius: 10px;
+  }
+  .idea-shot-cap {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  .idea-one-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    padding-right: 12px;
+  }
+
+  .idea-index {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: var(--blue);
+  }
+  .idea-index.purple { color: var(--purple); }
+  .idea-index.green { color: var(--green); }
+
+  .idea-headline {
+    font-size: clamp(26px, 2.4vw, 34px);
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+
+  .idea-desc {
+    font-size: 17px;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+
+  .idea-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .idea-chip {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--navy);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  /* ===== Slide 5 Split: Big SVG + Real Prototype Shot ===== */
+  .dual-split {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .proto-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .proto-panel img {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .proto-label {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  /* ===== Interactive Demo Switch ===== */
+  .demo-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .demo-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .demo-btn.active { background: var(--blue); color: #fff; }
+
+  /* ===== Slide 10 Big Metrics ===== */
+  .metrics-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .metric-big {
+    font-size: clamp(38px, 3.6vw, 54px);
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: -0.03em;
+    margin: 10px 0 8px;
+  }
+  .metric-big span { color: var(--blue); }
+  .metric-card.green .metric-big span { color: var(--green); }
+  .metric-card.purple .metric-big span { color: var(--purple); }
+
+  .metric-chart {
+    flex: 1;
+    min-height: 150px;
+    margin-top: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ===== Bottom Right Floating Pager ===== */
+  .pager {
+    position: fixed;
+    bottom: 14px;
+    right: 28px;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 4px 10px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    font-size: 12.5px;
+  }
+  .pager button {
+    border: none;
+    background: var(--surface-2);
+    color: var(--navy);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .pager button:hover { background: var(--navy); color: #fff; }
+  .page-idx {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    min-width: 46px;
+    text-align: center;
+    color: var(--navy);
+  }
+  body.overview-mode .pager { display: none; }
+
+  @media print {
+    body { background: #fff; overflow: visible; }
+    .topbar, .pager, .demo-switch { display: none !important; }
+    .deck-stage { width: 100%; height: auto; }
+    .slide {
+      position: relative !important;
+      display: flex !important;
+      width: 100vw;
+      height: 100vh;
+      padding: 36px 44px 24px;
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Full-Width Slim Topbar -->
+<header class="topbar" role="navigation" aria-label="专利评审导航">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>Operator Lens 专利评审 v1.0</span>
+  </div>
+  <nav class="nav-pills" id="navPills">
+    <button class="nav-pill active" data-go="0">封面</button>
+    <span class="nav-sep"></span>
+    <button class="nav-pill" data-go="1">1. 产品背景</button>
+    <button class="nav-pill" data-go="2">1. 用户痛点</button>
+    <span class="nav-sep"></span>
+    <button class="nav-pill" data-go="3">2. HLS</button>
+    <button class="nav-pill" data-go="4">2. Nsight</button>
+    <button class="nav-pill" data-go="5">2. ROCprof</button>
+    <button class="nav-pill" data-go="6">2. 总对照</button>
+    <span class="nav-sep"></span>
+    <button class="nav-pill" data-go="7">3. 分层下钻联动</button>
+    <button class="nav-pill" data-go="8">3. 任务分支裁剪</button>
+    <button class="nav-pill" data-go="9">3. 跨Pass硬件映射</button>
+    <span class="nav-sep"></span>
+    <button class="nav-pill" data-go="10">4. 保护点</button>
+    <button class="nav-pill" data-go="11">5. 技术效果</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="icon-btn" id="btnOverview">总览 (O)</button>
+    <button class="icon-btn" id="btnPrint">导出 PDF</button>
+  </div>
+</header>
+
+<main class="deck-stage">
+
+  <!-- ==================== SLIDE 01: COVER ==================== -->
+  <section class="slide slide-cover active">
+    <div class="cover-grid">
+      <div>
+        <span class="mod-tag navy">高价值发明专利 Idea 评审 · 算子源码理解工具</span>
+        <h1 class="cover-title">
+          面向 AI 算子源码理解的<br />
+          <span class="hl">多维度联动映射</span>方法
+        </h1>
+        <p class="cover-sub">
+          在算子<strong>上板运行前</strong>，打通<strong>源码、计算逻辑、任务分配、片上硬件存储</strong>四层语义血缘，实现动态分支裁剪与跨维度双向关联定位。
+        </p>
+        <div class="cover-agenda">
+          <div class="agenda-chip"><span>01</span>发明背景</div>
+          <div class="agenda-chip"><span>02</span>现有技术</div>
+          <div class="agenda-chip"><span>03</span>技术方案</div>
+          <div class="agenda-chip"><span>04</span>技术保护点</div>
+          <div class="agenda-chip"><span>05</span>技术效果</div>
+        </div>
+      </div>
+
+      <div class="cover-visual">
+        <svg viewBox="0 0 700 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="cvHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2.2"/>
+            </pattern>
+            <marker id="cvArrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/>
+            </marker>
+          </defs>
+
+          <!-- Context Pill -->
+          <rect x="130" y="16" width="440" height="48" rx="24" fill="#132544"/>
+          <text x="350" y="46" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">源码 ⇄ 计算逻辑 ⇄ 任务分配 ⇄ 片上存储</text>
+
+          <path d="M240 64 L128 112" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M350 64 L350 112" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M460 64 L572 112" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+
+          <!-- View 1: Compute Graph (L1 -> L2) -->
+          <rect x="20" y="114" width="206" height="252" rx="16" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <rect x="20" y="114" width="206" height="40" rx="16" fill="#eff6ff"/>
+          <rect x="20" y="138" width="206" height="16" fill="#eff6ff"/>
+          <text x="123" y="140" text-anchor="middle" fill="#1d4ed8" font-size="14.5" font-weight="800">1. 计算图视图</text>
+          <rect x="44" y="168" width="158" height="28" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="123" y="186" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700">L1 整层 ↘ L2 Kernel</text>
+          <path d="M123 196 L123 216" stroke="#2563eb" stroke-width="2"/>
+          <rect x="64" y="216" width="118" height="30" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+          <text x="123" y="236" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">动态分支裁剪</text>
+          <path d="M98 246 L76 274" stroke="#2563eb" stroke-width="2.4"/>
+          <path d="M148 246 L170 274" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <rect x="38" y="274" width="76" height="30" rx="7" fill="#2563eb"/>
+          <text x="76" y="293" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">生效路径</text>
+          <rect x="132" y="274" width="76" height="30" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="170" y="293" text-anchor="middle" fill="#94a3b8" font-size="11.5">未走分支</text>
+          <text x="123" y="340" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">源码收窄 · 行内标签联动</text>
+
+          <!-- View 2: Task Assignment (4-step) -->
+          <rect x="247" y="114" width="206" height="252" rx="16" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+          <rect x="247" y="114" width="206" height="40" rx="16" fill="#f5f3ff"/>
+          <rect x="247" y="138" width="206" height="16" fill="#f5f3ff"/>
+          <text x="350" y="140" text-anchor="middle" fill="#6d28d9" font-size="14.5" font-weight="800">2. 任务分配视图</text>
+          <rect x="265" y="168" width="170" height="26" rx="7" fill="#f5f3ff" stroke="#ddd6fe"/>
+          <text x="350" y="185" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="800">生成 → 排序 → 分配 → 轮次</text>
+          <g transform="translate(265, 208)">
+            <rect x="0" y="0" width="29" height="22" rx="5" fill="#2563eb"/>
+            <rect x="35" y="0" width="29" height="22" rx="5" fill="#7c3aed"/>
+            <rect x="70" y="0" width="29" height="22" rx="5" fill="#2563eb"/>
+            <rect x="105" y="0" width="29" height="22" rx="5" fill="#2563eb"/>
+            <rect x="140" y="0" width="29" height="22" rx="5" fill="#7c3aed"/>
+            <rect x="0" y="29" width="29" height="22" rx="5" fill="#2563eb"/>
+            <rect x="35" y="29" width="29" height="22" rx="5" fill="#2563eb"/>
+            <rect x="70" y="29" width="29" height="22" rx="5" fill="#7c3aed"/>
+            <rect x="105" y="29" width="29" height="22" rx="5" fill="#2563eb"/>
+            <rect x="140" y="29" width="29" height="22" rx="5" fill="#e2e8f0"/>
+            <rect x="0" y="58" width="29" height="22" rx="5" fill="#e2e8f0"/>
+            <rect x="35" y="58" width="29" height="22" rx="5" fill="#e2e8f0"/>
+            <rect x="70" y="58" width="29" height="22" rx="5" fill="#e2e8f0"/>
+            <rect x="105" y="58" width="29" height="22" rx="5" fill="#e2e8f0"/>
+            <rect x="140" y="58" width="29" height="22" rx="5" fill="#e2e8f0"/>
+            <rect x="-4" y="-4" width="37" height="30" rx="7" stroke="#0f172a" stroke-width="2.4" fill="none"/>
+            <text x="14" y="15" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">#0</text>
+          </g>
+          <text x="350" y="340" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">点选任务 · 联动裁剪计算图</text>
+
+          <!-- View 3: On-chip Placement (Cross-Pass) -->
+          <rect x="474" y="114" width="206" height="252" rx="16" fill="#fff" stroke="#059669" stroke-width="2"/>
+          <rect x="474" y="114" width="206" height="40" rx="16" fill="#ecfdf5"/>
+          <rect x="474" y="138" width="206" height="16" fill="#ecfdf5"/>
+          <text x="577" y="140" text-anchor="middle" fill="#047857" font-size="14.5" font-weight="800">3. 存储落点视图</text>
+          <rect x="492" y="168" width="170" height="24" rx="6" fill="#f0fdfa" stroke="#0d9488"/>
+          <text x="577" y="184" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="800">Pass 36 片上静态底图</text>
+          <rect x="492" y="206" width="170" height="38" rx="7" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <rect x="495" y="209" width="44" height="32" rx="5" fill="#2563eb"/>
+          <rect x="539" y="209" width="120" height="32" rx="5" fill="url(#cvHatch)" opacity="0.7"/>
+          <text x="517" y="229" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">有效</text>
+          <text x="599" y="229" text-anchor="middle" fill="#334155" font-size="11" font-weight="700">对齐占位</text>
+          <rect x="492" y="256" width="170" height="36" rx="7" fill="#ecfdf5" stroke="#6ee7b7"/>
+          <text x="577" y="278" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="800">源码 ↔ 逻辑 ↔ 硬件三联动</text>
+          <text x="577" y="340" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">保持上下文 · 冻结局部刷新</text>
+
+          <!-- Bidirectional Loop -->
+          <path d="M 123 368 C 123 434, 577 434, 577 372" stroke="#2563eb" stroke-width="3" fill="none" marker-end="url(#cvArrB)" marker-start="url(#cvArrB)"/>
+          <rect x="190" y="408" width="320" height="34" rx="17" fill="#fff" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="350" y="430" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="800">无真机冷启动 · 跨编译 Pass 精准血缘映射</text>
+        </svg>
+      </div>
+    </div>
+    <footer class="slide-foot">
+      <span>交底书依据：operator_lens_v1_0.md · 体验设计团队提案</span>
+      <span>1 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 02: MODULE 1A - PRODUCT BACKGROUND ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag">1. 发明背景 · 产品背景</span>
+        <h2 class="slide-title">Agent 自动生成复杂 AI 算子，用户重心转向“快速理解与核验”</h2>
+      </div>
+      <span class="head-note">NPU / GPU 高性能算子开发范式演进</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="dual-split" style="grid-template-columns: 1.45fr 1fr; gap: 28px;">
+        <!-- Left: Clean Screenshot Placeholder -->
+        <div style="background: var(--surface); border: 2px dashed var(--line-strong); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 36px; text-align: center;">
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect x="6" y="10" width="44" height="36" rx="8" stroke="#94a3b8" stroke-width="2.2"/>
+            <circle cx="20" cy="23" r="4" stroke="#94a3b8" stroke-width="2.2"/>
+            <path d="M10 40 L23 28 L33 37 L40 31 L48 40" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div style="font-size: 18px; font-weight: 800; color: var(--navy);">真实案例截图占位区</div>
+          <div style="font-size: 14px; color: var(--ink-3); max-width: 380px; line-height: 1.6;">
+            待替换为真实 <strong>Coding Agent 生成 AI 算子代码</strong> 界面截图<br/>
+            （推荐 16:10 或 16:9 横版高清图）
+          </div>
+        </div>
+
+        <!-- Right: Ultra-Clean Minimal Visual -->
+        <div class="hero-canvas">
+          <svg viewBox="0 0 520 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="pbArr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/>
+              </marker>
+            </defs>
+
+            <!-- Top: Simple 2-Step Paradigm Shift -->
+            <text x="12" y="34" fill="#64748b" font-size="13.5" font-weight="800" letter-spacing="0.8">范式转移</text>
+            <rect x="12" y="52" width="210" height="86" rx="14" fill="#f8fafc" stroke="#dbe3ee" stroke-width="1.6"/>
+            <text x="117" y="88" text-anchor="middle" fill="#64748b" font-size="13" font-weight="700">过去</text>
+            <text x="117" y="116" text-anchor="middle" fill="#334155" font-size="18" font-weight="800">逐行手写代码</text>
+
+            <path d="M234 95 L278 95" stroke="#2563eb" stroke-width="3" marker-end="url(#pbArr2)"/>
+
+            <rect x="290" y="52" width="218" height="86" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="399" y="88" text-anchor="middle" fill="#2563eb" font-size="13" font-weight="800">现在</text>
+            <text x="399" y="116" text-anchor="middle" fill="#132544" font-size="18" font-weight="900">高频审查与核验</text>
+
+            <!-- Divider -->
+            <line x1="12" y1="176" x2="508" y2="176" stroke="#e2e8f0" stroke-width="1.5"/>
+
+            <!-- Bottom: Ultra-Simple 3-Step Vertical Flow -->
+            <text x="12" y="212" fill="#64748b" font-size="13.5" font-weight="800" letter-spacing="0.8">当前核心卡点</text>
+
+            <!-- Step 1 -->
+            <circle cx="38" cy="256" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="38" y="261" text-anchor="middle" fill="#2563eb" font-size="14" font-weight="900">1</text>
+            <text x="72" y="262" fill="#0f172a" font-size="18" font-weight="800">Agent 快速生成算子候选</text>
+
+            <line x1="38" y1="276" x2="38" y2="306" stroke="#cbd5e1" stroke-width="2"/>
+
+            <!-- Step 2 (Highlighted Bottleneck) -->
+            <rect x="12" y="308" width="496" height="68" rx="14" fill="#fff1f2" stroke="#fda4af" stroke-width="2"/>
+            <circle cx="38" cy="342" r="16" fill="#e11d48"/>
+            <text x="38" y="347" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">!</text>
+            <text x="72" y="338" fill="#be123c" font-size="17.5" font-weight="900">上板前难读懂源码的逻辑、分配与硬件落点</text>
+            <text x="72" y="361" fill="#9f1239" font-size="13" font-weight="600">读代码耗时长 · 必须等真机运行后才暴露问题</text>
+
+            <line x1="38" y1="380" x2="38" y2="404" stroke="#cbd5e1" stroke-width="2"/>
+
+            <!-- Step 3 -->
+            <circle cx="38" cy="424" r="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="38" y="429" text-anchor="middle" fill="#059669" font-size="14" font-weight="900">3</text>
+            <text x="72" y="430" fill="#0f172a" font-size="18" font-weight="800">确认验收 或 驱动下一轮修改</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 1 / 5 · 发明背景（1/2：产品背景与范式转移）</span>
+      <span>2 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 03: MODULE 1B - USER PAIN POINTS ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag">1. 发明背景 · 用户关键痛点</span>
+        <h2 class="slide-title">面对复杂 AI 算子源码，开发者卡在三大理解难题</h2>
+      </div>
+      <span class="head-note">计算逻辑难 · 数据分配难 · 硬件映射难</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="hero-canvas">
+        <svg viewBox="0 0 1320 475" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="ppHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="9" height="9" fill="#f8fafc"/>
+              <line x1="0" y1="0" x2="0" y2="9" stroke="#94a3b8" stroke-width="2.4"/>
+            </pattern>
+            <marker id="ppArrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 1 L10 5 L0 9 z" fill="#7c3aed"/>
+            </marker>
+          </defs>
+
+          <!-- ==================== COLUMN 1: COMPUTE LOGIC ==================== -->
+          <rect x="10" y="10" width="416" height="454" rx="18" fill="#ffffff" stroke="#dbe3ee" stroke-width="2"/>
+          <rect x="10" y="10" width="416" height="60" rx="18" fill="#eff6ff"/>
+          <rect x="10" y="50" width="416" height="20" fill="#eff6ff"/>
+          <circle cx="46" cy="40" r="16" fill="#2563eb"/>
+          <text x="46" y="45" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">1</text>
+          <text x="76" y="47" fill="#132544" font-size="21" font-weight="900">计算逻辑难懂</text>
+
+          <!-- Big Visual 1 -->
+          <rect x="30" y="90" width="376" height="236" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+          <!-- Tangled branch diagram -->
+          <rect x="128" y="112" width="180" height="38" rx="10" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+          <text x="218" y="136" text-anchor="middle" fill="#1d4ed8" font-size="14.5" font-weight="800">多层循环 + 动态 if-else</text>
+          <path d="M180 150 L108 200" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="5 4"/>
+          <path d="M218 150 L218 200" stroke="#2563eb" stroke-width="2.6" stroke-dasharray="5 4"/>
+          <path d="M256 150 L328 200" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="5 4"/>
+          <rect x="56" y="200" width="104" height="40" rx="10" fill="#dbeafe"/>
+          <text x="108" y="225" text-anchor="middle" fill="#1e40af" font-size="13.5" font-weight="800">滑窗分支</text>
+          <rect x="168" y="200" width="100" height="40" rx="10" fill="#ede9fe"/>
+          <text x="218" y="225" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="800">压缩分支</text>
+          <rect x="276" y="200" width="104" height="40" rx="10" fill="#e2e8f0"/>
+          <text x="328" y="225" text-anchor="middle" fill="#475569" font-size="13.5" font-weight="800">空块分支</text>
+          <rect x="78" y="264" width="280" height="42" rx="21" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+          <text x="218" y="290" text-anchor="middle" fill="#be123c" font-size="14.5" font-weight="900">? 静态源码全混在一起，不知走哪条</text>
+
+          <!-- Minimal Copy 1 -->
+          <text x="218" y="368" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800">分支依赖输入数据，人脑难动态推演</text>
+          <rect x="44" y="396" width="166" height="38" rx="19" fill="#eff6ff"/>
+          <text x="127" y="420" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="800">整层到 Kernel 跨度大</text>
+          <rect x="224" y="396" width="166" height="38" rx="19" fill="#eff6ff"/>
+          <text x="307" y="420" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="800">Agent 代码陌生难读</text>
+
+          <!-- ==================== COLUMN 2: DATA ALLOCATION ==================== -->
+          <rect x="452" y="10" width="416" height="454" rx="18" fill="#ffffff" stroke="#dbe3ee" stroke-width="2"/>
+          <rect x="452" y="10" width="416" height="60" rx="18" fill="#f5f3ff"/>
+          <rect x="452" y="50" width="416" height="20" fill="#f5f3ff"/>
+          <circle cx="488" cy="40" r="16" fill="#7c3aed"/>
+          <text x="488" y="45" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">2</text>
+          <text x="518" y="47" fill="#132544" font-size="21" font-weight="900">数据分配难懂</text>
+
+          <!-- Big Visual 2 -->
+          <rect x="472" y="90" width="376" height="236" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+          <rect x="492" y="126" width="136" height="122" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.8"/>
+          <text x="560" y="158" text-anchor="middle" fill="#64748b" font-size="13" font-weight="800">抽象下标公式</text>
+          <text x="560" y="192" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="700" font-family="monospace">q = lane+24*r</text>
+          <text x="560" y="222" text-anchor="middle" fill="#7c3aed" font-size="13.5" font-weight="700" font-family="monospace">id = order[q]</text>
+
+          <path d="M634 187 L680 187" stroke="#7c3aed" stroke-width="2.8" stroke-dasharray="5 3" marker-end="url(#ppArrP)"/>
+          <circle cx="656" cy="187" r="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+          <text x="656" y="192" text-anchor="middle" fill="#7c3aed" font-size="15" font-weight="900">?</text>
+
+          <rect x="688" y="126" width="142" height="122" rx="12" fill="#fff" stroke="#7c3aed" stroke-width="1.8"/>
+          <text x="759" y="154" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="800">多核任务网格</text>
+          <g transform="translate(702, 168)">
+            <rect x="0" y="0" width="24" height="20" rx="4" fill="#ddd6fe"/>
+            <rect x="30" y="0" width="24" height="20" rx="4" fill="#e2e8f0"/>
+            <rect x="60" y="0" width="24" height="20" rx="4" fill="#ddd6fe"/>
+            <rect x="90" y="0" width="24" height="20" rx="4" fill="#fef3c7" stroke="#d97706"/>
+            <rect x="0" y="28" width="24" height="20" rx="4" fill="#e2e8f0"/>
+            <rect x="30" y="28" width="24" height="20" rx="4" fill="#ddd6fe"/>
+            <rect x="60" y="28" width="24" height="20" rx="4" fill="#fee2e2" stroke="#e11d48"/>
+            <rect x="90" y="28" width="24" height="20" rx="4" fill="#e2e8f0"/>
+            <text x="72" y="42" text-anchor="middle" fill="#be123c" font-size="10.5" font-weight="900">边界</text>
+          </g>
+          <rect x="520" y="268" width="280" height="40" rx="20" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.6"/>
+          <text x="660" y="293" text-anchor="middle" fill="#6d28d9" font-size="14.5" font-weight="900">? 谁算哪块数据、边界在哪看不清</text>
+
+          <!-- Minimal Copy 2 -->
+          <text x="660" y="368" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800">下标公式抽象，多核派发规律看不见</text>
+          <rect x="486" y="396" width="166" height="38" rx="19" fill="#f5f3ff"/>
+          <text x="569" y="420" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="800">排队与轮次不直观</text>
+          <rect x="666" y="396" width="166" height="38" rx="19" fill="#f5f3ff"/>
+          <text x="749" y="420" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="800">极端边界靠盲抽</text>
+
+          <!-- ==================== COLUMN 3: HARDWARE MAPPING ==================== -->
+          <rect x="894" y="10" width="416" height="454" rx="18" fill="#ffffff" stroke="#dbe3ee" stroke-width="2"/>
+          <rect x="894" y="10" width="416" height="60" rx="18" fill="#fff1f2"/>
+          <rect x="894" y="50" width="416" height="20" fill="#fff1f2"/>
+          <circle cx="930" cy="40" r="16" fill="#e11d48"/>
+          <text x="930" y="45" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">3</text>
+          <text x="960" y="47" fill="#132544" font-size="21" font-weight="900">硬件映射难懂</text>
+
+          <!-- Big Visual 3 -->
+          <rect x="914" y="90" width="376" height="236" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+          <rect x="934" y="122" width="102" height="126" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.8"/>
+          <text x="985" y="164" text-anchor="middle" fill="#334155" font-size="15" font-weight="800">算子源码</text>
+          <text x="985" y="196" text-anchor="middle" fill="#64748b" font-size="13">逻辑搬运</text>
+          <text x="985" y="220" text-anchor="middle" fill="#64748b" font-size="13">多轮复用</text>
+
+          <line x1="1040" y1="185" x2="1096" y2="185" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="5 4"/>
+          <circle cx="1068" cy="185" r="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+          <text x="1068" y="190" text-anchor="middle" fill="#e11d48" font-size="15" font-weight="900">?</text>
+
+          <rect x="1102" y="122" width="170" height="126" rx="12" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+          <text x="1187" y="150" text-anchor="middle" fill="#be123c" font-size="14" font-weight="900">片上内存 L1 / UB</text>
+          <rect x="1116" y="164" width="34" height="34" rx="5" fill="#2563eb"/>
+          <rect x="1150" y="164" width="108" height="34" rx="5" fill="url(#ppHatch)" stroke="#cbd5e1"/>
+          <text x="1204" y="186" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="800">大量对齐占位</text>
+          <rect x="1116" y="208" width="142" height="28" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-dasharray="3 2"/>
+          <text x="1187" y="226" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="800">核间空同步易漏看</text>
+
+          <rect x="962" y="268" width="280" height="40" rx="20" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6"/>
+          <text x="1102" y="293" text-anchor="middle" fill="#be123c" font-size="14.5" font-weight="900">? 代码与芯片内存脱节，极易误判</text>
+
+          <!-- Minimal Copy 3 -->
+          <text x="1102" y="368" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800">代码与片上内存脱节，复用与占位难分</text>
+          <rect x="928" y="396" width="166" height="38" rx="19" fill="#fff1f2"/>
+          <text x="1011" y="420" text-anchor="middle" fill="#be123c" font-size="13.5" font-weight="800">多分支覆写同块内存</text>
+          <rect x="1108" y="396" width="166" height="38" rx="19" fill="#fff1f2"/>
+          <text x="1191" y="420" text-anchor="middle" fill="#be123c" font-size="13.5" font-weight="800">上板前看不见落点</text>
+        </svg>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 1 / 5 · 发明背景（2/2：开发者理解算子的三大难题）</span>
+      <span>3 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 04: MODULE 2A - AMD VITIS HLS ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag amber">2. 现有技术（1/4）· 静态编译双视图</span>
+        <h2 class="slide-title">AMD Vitis HLS：以静态变量为中心交叉定位，但缺乏动态实例视角</h2>
+      </div>
+      <span class="head-note">代表路线：综合后静态调度表 + 资源表双视图联动</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="prior-single">
+        <div class="prior-hero-img">
+          <img src="operator-lens-v0.8-figures/competitor-a-amd-hls.png" alt="AMD Vitis HLS Schedule Viewer" />
+          <div class="prior-hero-cap">
+            <span>AMD Vitis HLS Schedule Viewer（官方文档 UG1399）</span>
+            <span style="color:var(--ink-3)">操作调度视图 ↔ 存储调度视图</span>
+          </div>
+        </div>
+
+        <div class="dim-stack">
+          <div class="dim-card">
+            <div class="dim-card-head">
+              <span class="dim-card-title">1. 理解计算逻辑</span>
+              <span class="dim-badge partial">△ 仅静态全路径</span>
+            </div>
+            <p>提供操作控制步调度表，支持点击节点跳转高层源码。</p>
+            <div class="gap-line">局限：无整层→Kernel 分层下钻与源码收窄，互斥 if-else 分支混叠。</div>
+          </div>
+
+          <div class="dim-card purple">
+            <div class="dim-card-head">
+              <span class="dim-card-title">2. 理解数据分配</span>
+              <span class="dim-badge miss">✕ 缺失</span>
+            </div>
+            <p>交互锚点是静态变量/数组，无并行工作项与数据块派发视图。</p>
+            <div class="gap-line">局限：无法四步展开多核任务分配，也无法按具体任务裁剪分支。</div>
+          </div>
+
+          <div class="dim-card rose">
+            <div class="dim-card-head">
+              <span class="dim-card-title">3. 理解硬件映射</span>
+              <span class="dim-badge partial">△ 仅静态分配表</span>
+            </div>
+            <p>展示综合后的存储资源与端口占用，支持变量级交叉高亮。</p>
+            <div class="gap-line">局限：缺乏任务上下文，多分支复用同缓冲全混叠，不区分有效与占位。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 2 / 5 · 现有技术（1/4：AMD Vitis HLS）</span>
+      <span>4 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 05: MODULE 2B - NVIDIA NSIGHT ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag amber">2. 现有技术（2/4）· 运行态断点调试</span>
+        <h2 class="slide-title">NVIDIA Nsight：支持断点切线程查字节，但缺算子空间语义</h2>
+      </div>
+      <span class="head-note">代表路线：真机断点暂停 + Lanes 表格 + 原始内存窗口</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="prior-single">
+        <div class="prior-hero-img">
+          <img src="operator-lens-v0.8-figures/competitor-b-nvidia-lanes.png" alt="NVIDIA Nsight CUDA Debugger Lanes" />
+          <div class="prior-hero-cap">
+            <span>NVIDIA Nsight VSE CUDA Debugger（Lanes / Memory 视图）</span>
+            <span style="color:var(--ink-3)">真机断点暂停态线程切换</span>
+          </div>
+        </div>
+
+        <div class="dim-stack">
+          <div class="dim-card">
+            <div class="dim-card-head">
+              <span class="dim-card-title">1. 理解计算逻辑</span>
+              <span class="dim-badge partial">△ 依赖真机断点</span>
+            </div>
+            <p>程序在真实硬件暂停后，可查看当前线程停在哪行代码与寄存器值。</p>
+            <div class="gap-line">局限：强依赖上板运行，无法在代码生成后冷启动预演分支路径。</div>
+          </div>
+
+          <div class="dim-card purple">
+            <div class="dim-card-head">
+              <span class="dim-card-title">2. 理解数据分配</span>
+              <span class="dim-badge partial">△ 单点切线程</span>
+            </div>
+            <p>可在 Lanes 表格中手动切换不同活跃线程的焦点。</p>
+            <div class="gap-line">局限：无“生成→排序→分配→轮次”全局分配视角，也无法反查边界。</div>
+          </div>
+
+          <div class="dim-card rose">
+            <div class="dim-card-head">
+              <span class="dim-card-title">3. 理解硬件映射</span>
+              <span class="dim-badge miss">✕ 仅暂停字节值</span>
+            </div>
+            <p>内存观察窗口锁定地址后，仅显示暂停瞬间的原始十六进制数值。</p>
+            <div class="gap-line">局限：缺源码↔计算图↔片上存储的跨编译 Pass 语义映射与上下文联动。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 2 / 5 · 现有技术（2/4：NVIDIA Nsight CUDA Debugger）</span>
+      <span>5 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 06: MODULE 2C - AMD ROCPROF ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag amber">2. 现有技术（3/4）· 事后硬件轨迹分析</span>
+        <h2 class="slide-title">AMD ROCprof：面向事后性能瓶颈归因，非算子空间理解视图</h2>
+      </div>
+      <span class="head-note">代表路线：采集运行时 Trace + 逐条 ISA 指令流与延迟分析</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="prior-single">
+        <div class="prior-hero-img">
+          <img src="operator-lens-v0.8-figures/competitor-c-amd-rcv.png" alt="AMD ROCprof Compute Viewer" />
+          <div class="prior-hero-cap">
+            <span>AMD ROCprof Compute Viewer（硬件执行轨迹与 ISA 视图）</span>
+            <span style="color:var(--ink-3)">逐指令耗时与等待停顿分析</span>
+          </div>
+        </div>
+
+        <div class="dim-stack">
+          <div class="dim-card">
+            <div class="dim-card-head">
+              <span class="dim-card-title">1. 理解计算逻辑</span>
+              <span class="dim-badge partial">△ 事后 ISA 流水</span>
+            </div>
+            <p>解析真实硬件轨迹，在指令流中关联访存耗时与等待延迟。</p>
+            <div class="gap-line">局限：必须先编译上板采集 Trace，偏事后性能调优而非源码逻辑理解。</div>
+          </div>
+
+          <div class="dim-card purple">
+            <div class="dim-card-head">
+              <span class="dim-card-title">2. 理解数据分配</span>
+              <span class="dim-badge miss">✕ 缺失</span>
+            </div>
+            <p>主视图为线性时间轴与指令列表，无面向数据块的任务分配视图。</p>
+            <div class="gap-line">局限：无法展示多核任务分配演进，也无法按访存形态归类抽边界。</div>
+          </div>
+
+          <div class="dim-card rose">
+            <div class="dim-card-head">
+              <span class="dim-card-title">3. 理解硬件映射</span>
+              <span class="dim-badge miss">✕ 无片上底图</span>
+            </div>
+            <p>以指令执行时间为主轴，而非编译期静态分配的片上存储空间。</p>
+            <div class="gap-line">局限：无法在片上底图上跨维度保持任务上下文，无源码三处联动映射。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 2 / 5 · 现有技术（3/4：AMD ROCprof Compute Viewer）</span>
+      <span>6 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 07: MODULE 2D - PRIOR ART SUMMARY MATRIX ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag amber">2. 现有技术（4/4）· 能力总对照</span>
+        <h2 class="slide-title">三大痛点全景对照：切中 Vitis HLS 与 Triton-Viz 交叉空白</h2>
+      </div>
+      <span class="head-note">即便拼合现有两类最近邻工具，仍完整缺失六项关键能力</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="matrix-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th style="width:150px">对应痛点维度</th>
+              <th>核心算子理解能力核验项</th>
+              <th>Vitis HLS</th>
+              <th>Nsight</th>
+              <th>ROCprof</th>
+              <th>Triton-Viz</th>
+              <th>RenderDoc</th>
+              <th class="ours">本发明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="2" style="color:var(--blue);font-weight:900;background:var(--blue-soft);border-radius:8px 0 0 0;">1. 计算逻辑</td>
+              <td style="text-align:left;font-weight:700;color:var(--ink);">整层 → Kernel 分层下钻，同步收窄源码并带行内语义标签</td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td class="ours"><span class="m-y">✓</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:left;font-weight:700;color:var(--ink);">无须真机运行，按具体任务实例动态裁剪互斥 if-else 分支</td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-p">△</span></td>
+              <td><span class="m-p">△</span></td>
+              <td><span class="m-p">△</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td class="ours"><span class="m-y">✓</span></td>
+            </tr>
+            <tr>
+              <td rowspan="2" style="color:var(--purple);font-weight:900;background:var(--purple-soft);">2. 数据分配</td>
+              <td style="text-align:left;font-weight:700;color:var(--ink);">四步展开任务分配推导（生成 → 排序 → 分配 → 轮次）联动计算图</td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-p">△</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td class="ours"><span class="m-y">✓</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:left;font-weight:700;color:var(--ink);">支持由片上缓冲反向归类全量任务，自动抓取极端边界样本</td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td class="ours"><span class="m-y">✓</span></td>
+            </tr>
+            <tr>
+              <td rowspan="2" style="color:var(--rose);font-weight:900;background:var(--rose-soft);border-radius:0 0 0 8px;">3. 硬件映射</td>
+              <td style="text-align:left;font-weight:700;color:var(--ink);">跨编译 Pass 映射：源码行 ↔ 计算图 ↔ 片上存储三处同步高亮</td>
+              <td><span class="m-p">△</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td class="ours"><span class="m-y">✓</span></td>
+            </tr>
+            <tr>
+              <td style="text-align:left;font-weight:700;color:var(--ink);">跨维切换保持任务上下文，区分有效数据与对齐占位并支持原位对比</td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td><span class="m-n">✕</span></td>
+              <td class="ours"><span class="m-y">✓</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pill-strip">
+        <div class="key-pill"><span class="key-dot"></span><strong>Triton-Viz 边界</strong> 仅在全局逻辑张量画单层框，缺跨编译 Pass 片上底图与源码三处联动</div>
+        <div class="key-pill"><span class="key-dot amber"></span><strong>RenderDoc 边界</strong> 针对图形输出像素列线性事件流，无算子分层下钻与多核分配映射</div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 2 / 5 · 现有技术（4/4：全维度能力对比总结）</span>
+      <span>7 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 08: IDEA 1 - HIERARCHICAL DRILL-DOWN & SOURCE LINK ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag">3. 本发明技术方案（1/3）· 分层下钻与源码映射</span>
+        <h2 class="slide-title">整层到 Kernel 无缝下钻，源码行内语义与计算图双向关联</h2>
+      </div>
+      <div class="demo-switch" aria-label="切换实时原型">
+        <button class="demo-btn active" data-s8="lens">实时原型 (#lens)</button>
+        <button class="demo-btn" data-s8="agent">Agent 入口</button>
+      </div>
+    </div>
+
+    <div class="slide-body">
+      <div class="idea-one-grid">
+        <div class="live-frame-box" style="height:100%;">
+          <div class="live-frame-bar">
+            <div class="dots">
+              <span class="dot" style="background:#ef4444"></span>
+              <span class="dot" style="background:#f59e0b"></span>
+              <span class="dot" style="background:#10b981"></span>
+              <span id="s8FrameLabel" style="margin-left:8px;font-family:monospace;">Operator Lens 实时原型（双击 qk_pv 可下钻）</span>
+            </div>
+            <a id="s8OpenExt" href="../../Design/lab-tour-demo-v3/agent.html?highlights=0#lens" target="_blank" rel="noopener">↗ 新窗口打开</a>
+          </div>
+          <iframe id="s8DemoFrame" title="Operator Lens 实时交互原型" src="../../Design/lab-tour-demo-v3/agent.html?highlights=0#lens"></iframe>
+        </div>
+
+        <div class="idea-one-text">
+          <div class="idea-index">核心机制 01 · 分层聚焦与语义血缘绑定</div>
+          <div class="idea-headline">上板前即刻可见：<br/>整层下钻 Kernel，源码自动收窄</div>
+          <p class="idea-desc">
+            无需等待真机运行，先呈现整层算子数据流（L1），双击目标算子（如 <code>qk_pv</code>）无缝下钻进入 Kernel 内部（L2）。左侧源码自动收窄至对应函数，并叠加<strong>框架/硬件行内标签</strong>；通过编译语义血缘绑定，点击或悬停源码行与计算图节点即可实时双向定位。
+          </p>
+          <div class="idea-tag-row">
+            <span class="idea-chip">L1 整层 → L2 Kernel 下钻</span>
+            <span class="idea-chip">源码自动收窄 + 行内标签</span>
+            <span class="idea-chip">无真机冷启动可见</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 3 / 5 · 本发明技术方案（1/3：分层下钻与源码语义关联）</span>
+      <span>8 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 09: IDEA 2 - WORK-ITEM BRANCH PRUNING & 4-STEP ALLOCATION ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag purple">3. 本发明技术方案（2/3）· 任务上下文与动态分支裁剪</span>
+        <h2 class="slide-title">四步展开多核任务分配，点选具体任务自动裁剪未走分支</h2>
+      </div>
+    </div>
+
+    <div class="slide-body">
+      <div class="idea-one-grid">
+        <div class="idea-shot-box">
+          <img src="operator-lens-v0.8-figures/04-assignment.png" alt="Operator Lens 任务分配与计算图联动实拍" />
+          <div class="idea-shot-cap">
+            <span>Demo 实拍：Kernel 计算图 × 任务分配视图（24 Lane × 轮次）</span>
+            <span style="color:var(--purple)">结合轻量输入切片，点选具体任务实时裁剪计算图分支</span>
+          </div>
+        </div>
+
+        <div class="idea-one-text">
+          <div class="idea-index purple">核心机制 02 · 无真机任务级路径推导与联动</div>
+          <div class="idea-headline">打破静态图分支混叠，<br/>看清单个任务怎么分、走哪路</div>
+          <p class="idea-desc">
+            上方固定呈现 Kernel 计算图本体（可切模块 Kernel 依赖链），下方以<strong>生成 → 排序 → 分配 → 轮次</strong>四步展开多核数据分配。结合轻量输入切片，点选任意具体任务时，<strong>无需上板运行即可动态裁剪未执行的 if-else 分支</strong>，只高亮该任务的真实生效路径。
+          </p>
+          <div class="idea-tag-row">
+            <span class="idea-chip">四步展开多核任务分配</span>
+            <span class="idea-chip">无真机动态裁剪分支</span>
+            <span class="idea-chip">消除静态全路径混叠</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 3 / 5 · 本发明技术方案（2/3：任务上下文驱动的动态分支裁剪与分配联动）</span>
+      <span>9 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 10: IDEA 3 - CROSS-PASS HARDWARE MAPPING & CONTEXT RETENTION ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag green">3. 本发明技术方案（3/3）· 跨编译 Pass 硬件落点映射</span>
+        <h2 class="slide-title">保持任务上下文直连片上存储，三处联动并区分真数据与占位</h2>
+      </div>
+    </div>
+
+    <div class="slide-body">
+      <div class="idea-one-grid">
+        <div class="idea-shot-box">
+          <img src="operator-lens-v0.8-figures/06-placement.png" alt="Operator Lens 片上存储落点三处联动实拍" />
+          <div class="idea-shot-cap">
+            <span>Demo 实拍：源码摘录 × 计算图 × AIC/AIV 片上存储底图（Pass 36）</span>
+            <span style="color:var(--green)">跨维度切换保持当前任务上下文，三处同步高亮</span>
+          </div>
+        </div>
+
+        <div class="idea-one-text">
+          <div class="idea-index green">核心机制 03 · 跨 Pass 血缘映射与底图冻结刷新</div>
+          <div class="idea-headline">切换硬件视角不丢焦点，<br/>源码、逻辑、片上内存三处贯通</div>
+          <p class="idea-desc">
+            关联编译内存分配产物（如 Pass 36）绘制 AIC/AIV 片上静态底图；从任务分配切入硬件落点时<strong>自动保持当前任务上下文</strong>，悬停或点击源码行、计算图节点、片上区域任意一处即三处同步高亮。进一步<strong>区分真实有效数据与硬件对齐占位</strong>，并支持钉住复用缓冲原位对比不同任务及反查全量边界。
+          </p>
+          <div class="idea-tag-row">
+            <span class="idea-chip">跨 Pass 三处精准映射</span>
+            <span class="idea-chip">底图冻结局部增量刷新</span>
+            <span class="idea-chip">真数据 vs 占位区分 + 锚点归类</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 3 / 5 · 本发明技术方案（3/3：跨编译 Pass 硬件映射与上下文保持）</span>
+      <span>10 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 11: MODULE 4 - PATENT PROTECTION POINTS ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag navy">4. 本发明技术保护点</span>
+        <h2 class="slide-title">高价值发明专利布局：前端多维映射为独权，底层血缘与算子深水区为壁垒</h2>
+      </div>
+      <span class="head-note">界面 100% 可见易取证 · 跨 Pass 血缘与冷启动推导拉高创造性</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="hero-canvas">
+        <svg viewBox="0 0 1320 465" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tier 1: Independent Claim 1 -->
+          <rect x="12" y="10" width="1296" height="136" rx="18" fill="#132544"/>
+          <rect x="36" y="28" width="166" height="34" rx="17" fill="#2563eb"/>
+          <text x="119" y="50" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">独立权利要求 1</text>
+          <text x="220" y="51" fill="#fff" font-size="20" font-weight="900">面向 AI 算子源码理解的多维度联动映射方法（后端数据源中立）</text>
+
+          <g transform="translate(36, 78)">
+            <rect x="0" y="0" width="380" height="48" rx="10" fill="rgba(255,255,255,0.1)"/>
+            <text x="18" y="30" fill="#e2e8f0" font-size="14.5" font-weight="700">① 整层→Kernel 分层下钻 + 源码自动收窄联动</text>
+            <text x="396" y="31" fill="#60a5fa" font-size="20" font-weight="900">+</text>
+            <rect x="418" y="0" width="398" height="48" rx="10" fill="rgba(255,255,255,0.1)"/>
+            <text x="436" y="30" fill="#e2e8f0" font-size="14.5" font-weight="700">② 按具体任务上下文动态裁剪分支并联动分配</text>
+            <text x="832" y="31" fill="#60a5fa" font-size="20" font-weight="900">+</text>
+            <rect x="854" y="0" width="394" height="48" rx="10" fill="rgba(37,99,235,0.48)" stroke="#60a5fa" stroke-width="1.5"/>
+            <text x="872" y="30" fill="#fff" font-size="14.5" font-weight="800">③ 跨 Pass 映射片上存储，切维保上下文局部刷新</text>
+          </g>
+
+          <!-- Tier 2: Core Dependent Claims -->
+          <rect x="12" y="162" width="1296" height="150" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>
+          <text x="36" y="196" fill="#1e40af" font-size="16.5" font-weight="900">核心从属权利要求（补足创造性与技术性，构筑高护城河）</text>
+
+          <g transform="translate(36, 212)">
+            <rect x="0" y="0" width="298" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="16" y="24" fill="#1e3a8a" font-size="13.5" font-weight="800">权2：源码行内框架/硬件标签与三处高亮</text>
+            <rect x="316" y="0" width="298" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="332" y="24" fill="#1e3a8a" font-size="13.5" font-weight="800">权3：生成→排序→分配→轮次四步视图</text>
+            <rect x="632" y="0" width="298" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="648" y="24" fill="#1e3a8a" font-size="13.5" font-weight="800">权4：片上缓冲区分真实有效与对齐占位</text>
+            <rect x="948" y="0" width="300" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="964" y="24" fill="#1e3a8a" font-size="13.5" font-weight="800">权5：零字节核间同步独立轨道显式渲染</text>
+
+            <rect x="0" y="48" width="298" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="16" y="72" fill="#1e3a8a" font-size="13.5" font-weight="800">权6：固定片上缓冲锚点跨任务双轨对比</text>
+            <rect x="316" y="48" width="298" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="332" y="72" fill="#1e3a8a" font-size="13.5" font-weight="800">权7：点差异反向高亮计算图最小分叉点</text>
+            <rect x="632" y="48" width="298" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="648" y="72" fill="#1e3a8a" font-size="13.5" font-weight="800">权8：由缓冲反照全量任务归类抓边界</text>
+            <rect x="948" y="48" width="300" height="38" rx="10" fill="#fff" stroke="#bfdbfe"/>
+            <text x="964" y="72" fill="#1e3a8a" font-size="13.5" font-weight="800">权9：缺数据与未访问分离的防误导门控</text>
+          </g>
+
+          <!-- Tier 3: Algorithmic Fallback & Review Defense -->
+          <rect x="12" y="328" width="636" height="126" rx="16" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.8"/>
+          <text x="36" y="362" fill="#047857" font-size="16" font-weight="900">底层兜底从权（防极端审查退守防线）</text>
+          <text x="36" y="394" fill="#065f46" font-size="14" font-weight="700">• 无轨迹冷启动：输入切片部分求值 + 同构建跨 Pass 绑定合成</text>
+          <text x="36" y="424" fill="#065f46" font-size="14" font-weight="700">• 多源数据适配：兼容静态推导、模拟器与真机日志，防换源规避</text>
+
+          <rect x="668" y="328" width="640" height="126" rx="16" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.8"/>
+          <text x="692" y="362" fill="#92400e" font-size="16" font-weight="900">高价值发明专利审查抗辩要点</text>
+          <text x="692" y="394" fill="#78350f" font-size="14" font-weight="700">• 抗“常规 UI 拼凑”：具备无真机动态任务裁剪与跨 Pass 血缘映射</text>
+          <text x="692" y="424" fill="#78350f" font-size="14" font-weight="700">• 抗“纯信息展示”：冻结底图局部增量刷新 + 寻址步数 O(N)→O(K)</text>
+        </svg>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 4 / 5 · 本发明技术保护点（同步保护方法、装置、电子设备及存储介质）</span>
+      <span>11 / 12</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 12: MODULE 5 - TECHNICAL EFFECTS ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag green">5. 本发明的技术效果</span>
+        <h2 class="slide-title">客观系统级收益：上板前精准映射、底图冻结零重排、排查降维</h2>
+      </div>
+      <span class="head-note">兼顾开发者体验价值与专利局认可的客观技术效果</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="metrics-grid">
+        <!-- Effect 1 -->
+        <div class="metric-card">
+          <div>
+            <span class="mod-tag">冷启动即刻映射</span>
+            <div class="metric-big">上板前 <span>三处贯通</span></div>
+            <p style="font-size:15px;color:var(--ink-2);font-weight:600;line-height:1.55;">无需等待真机编译运行与轨迹采集，基于跨 Pass 血缘即刻打通源码行、动态分支与片上存储落点。</p>
+          </div>
+          <div class="metric-chart">
+            <svg viewBox="0 0 360 130" fill="none">
+              <rect x="10" y="18" width="96" height="38" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+              <text x="58" y="42" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="800">源码行</text>
+              <line x1="110" y1="37" x2="128" y2="37" stroke="#2563eb" stroke-width="2.5"/>
+              <rect x="130" y="18" width="100" height="38" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.8"/>
+              <text x="180" y="42" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="800">分支/分配</text>
+              <line x1="234" y1="37" x2="252" y2="37" stroke="#7c3aed" stroke-width="2.5"/>
+              <rect x="254" y="18" width="96" height="38" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+              <text x="302" y="42" text-anchor="middle" fill="#047857" font-size="13.5" font-weight="800">片上存储</text>
+              <text x="180" y="96" text-anchor="middle" fill="#334155" font-size="13.5" font-weight="800">无需真机轨迹 · 点击任意一处三处同步定位</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Effect 2 -->
+        <div class="metric-card green">
+          <div>
+            <span class="mod-tag green">渲染与寻址开销优化</span>
+            <div class="metric-big">零重排 <span>保上下文</span></div>
+            <p style="font-size:15px;color:var(--ink-2);font-weight:600;line-height:1.55;">分层下钻同步收窄源码，跨维切换保持当前任务上下文并冻结片上底图，仅局部增量重绘叠加层。</p>
+          </div>
+          <div class="metric-chart">
+            <svg viewBox="0 0 360 130" fill="none">
+              <text x="14" y="28" fill="#64748b" font-size="13" font-weight="700">传统工具：切任务重置视图 + 反复翻找</text>
+              <rect x="14" y="38" width="320" height="22" rx="6" fill="#e2e8f0"/>
+              <text x="14" y="88" fill="#047857" font-size="13.5" font-weight="800">本发明：冻结底图 + 局部脏区增量刷新</text>
+              <rect x="14" y="98" width="128" height="22" rx="6" fill="#059669"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Effect 3 -->
+        <div class="metric-card purple">
+          <div>
+            <span class="mod-tag purple">大规模边界排查降维</span>
+            <div class="metric-big">O(N) → <span>O(K)</span></div>
+            <p style="font-size:15px;color:var(--ink-2);font-weight:600;line-height:1.55;">结合片上缓冲锚点反向归类全量任务并自动抽取极值边界，将千级任务排查步数由遍历压缩至按类抽检。</p>
+          </div>
+          <div class="metric-chart">
+            <svg viewBox="0 0 360 130" fill="none">
+              <text x="14" y="28" fill="#64748b" font-size="13" font-weight="700">逐项盲抽（N = 1,280 项）</text>
+              <rect x="14" y="38" width="320" height="22" rx="6" fill="#e2e8f0"/>
+              <text x="14" y="88" fill="#6d28d9" font-size="13.5" font-weight="800">按片上锚点归类抽边界（K ≤ 6 类）</text>
+              <rect x="14" y="98" width="46" height="22" rx="6" fill="#7c3aed"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="pill-strip">
+        <div class="key-pill"><span class="key-dot"></span><strong>待确认 1</strong> 以“多维度联动映射 + 无真机跨 Pass 血缘”作为主权项骨架</div>
+        <div class="key-pill"><span class="key-dot purple"></span><strong>待确认 2</strong> 保留真数据/占位区分、锚点对比与反照归类为高壁垒从权</div>
+        <div class="key-pill"><span class="key-dot green"></span><strong>待确认 3</strong> 补充第 2 页真实 Agent 生成算子截图</div>
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 5 / 5 · 本发明的技术效果 · 按 ← / → 翻页 · O 总览 · 支持导出 PDF</span>
+      <span>12 / 12</span>
+    </footer>
+  </section>
+
+</main>
+
+<!-- Compact Floating Pager -->
+<div class="pager">
+  <button id="btnPrev" title="上一页 (←)">‹</button>
+  <span class="page-idx" id="pageIdx">1 / 12</span>
+  <button id="btnNext" title="下一页 (→)">›</button>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const navPills = Array.from(document.querySelectorAll('.nav-pill'));
+  const pageIdx = document.getElementById('pageIdx');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnOverview = document.getElementById('btnOverview');
+  const btnPrint = document.getElementById('btnPrint');
+
+  let current = 0;
+
+  function showSlide(index) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    navPills.forEach((p, i) => p.classList.toggle('active', i === current));
+    pageIdx.textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  navPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.body.classList.remove('overview-mode');
+      btnOverview.textContent = '总览 (O)';
+      showSlide(Number(pill.dataset.go));
+    });
+  });
+
+  slides.forEach((s, i) => {
+    s.addEventListener('click', () => {
+      if (document.body.classList.contains('overview-mode')) {
+        document.body.classList.remove('overview-mode');
+        btnOverview.textContent = '总览 (O)';
+        showSlide(i);
+      }
+    });
+  });
+
+  btnPrev.addEventListener('click', () => showSlide(current - 1));
+  btnNext.addEventListener('click', () => showSlide(current + 1));
+
+  btnOverview.addEventListener('click', () => {
+    const isOv = document.body.classList.toggle('overview-mode');
+    btnOverview.textContent = isOv ? '返回演示' : '总览 (O)';
+  });
+
+  btnPrint.addEventListener('click', () => {
+    document.body.classList.remove('overview-mode');
+    window.print();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      if (!document.body.classList.contains('overview-mode')) {
+        e.preventDefault();
+        showSlide(current + 1);
+      }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (!document.body.classList.contains('overview-mode')) {
+        e.preventDefault();
+        showSlide(current - 1);
+      }
+    } else if (e.key === 'Home') {
+      showSlide(0);
+    } else if (e.key === 'End') {
+      showSlide(slides.length - 1);
+    } else if (e.key.toLowerCase() === 'o') {
+      btnOverview.click();
+    }
+  });
+
+  // ===== Slide 08 Live Demo Switcher =====
+  const s8Btns = Array.from(document.querySelectorAll('[data-s8]'));
+  const s8DemoFrame = document.getElementById('s8DemoFrame');
+  const s8FrameLabel = document.getElementById('s8FrameLabel');
+  const s8OpenExt = document.getElementById('s8OpenExt');
+
+  s8Btns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const mode = btn.dataset.s8;
+      s8Btns.forEach(b => b.classList.toggle('active', b === btn));
+      const targetUrl = mode === 'lens'
+        ? '../../Design/lab-tour-demo-v3/agent.html?highlights=0#lens'
+        : '../../Design/lab-tour-demo-v3/agent.html?highlights=0';
+      const label = mode === 'lens'
+        ? 'Operator Lens 实时原型（双击 qk_pv 下钻）'
+        : 'Operator Agent 入口';
+      s8FrameLabel.textContent = label;
+      s8OpenExt.setAttribute('href', targetUrl);
+      s8DemoFrame.src = 'about:blank';
+      setTimeout(() => { s8DemoFrame.src = targetUrl; }, 20);
+    });
+  });
+
+  // ===== Slide 06 Interactive Split-Track Demo =====
+  const splitBtns = Array.from(document.querySelectorAll('[data-split]'));
+  const track1Cmp = document.getElementById('track1-cmp');
+  const track1Empty = document.getElementById('track1-empty');
+  const diffCmp = document.getElementById('diff-cmp');
+  const diffEmpty = document.getElementById('diff-empty');
+  const cfgGuardBox = document.getElementById('cfgGuardBox');
+  const cfgDivBox = document.getElementById('cfgDivBox');
+  const cfgDivExpr = document.getElementById('cfgDivExpr');
+  const cfgBubble0 = document.getElementById('cfgBubble0');
+  const cfgBubble1 = document.getElementById('cfgBubble1');
+  const cfgRightLeaf = document.getElementById('cfgRightLeaf');
+
+  splitBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const mode = btn.dataset.split;
+      splitBtns.forEach(b => b.classList.toggle('active', b === btn));
+      if (mode === 'cmp') {
+        track1Cmp.style.display = '';
+        track1Empty.style.display = 'none';
+        diffCmp.style.display = '';
+        diffEmpty.style.display = 'none';
+        cfgGuardBox.setAttribute('stroke', '#cbd5e1');
+        cfgGuardBox.setAttribute('stroke-width', '1.8');
+        cfgGuardBox.setAttribute('fill', '#f8fafc');
+        cfgDivBox.setAttribute('stroke', '#d97706');
+        cfgDivBox.setAttribute('stroke-width', '3.2');
+        cfgDivBox.setAttribute('fill', '#fffbeb');
+        cfgDivExpr.textContent = 'block_type == SLIDING ?';
+        cfgBubble0.textContent = '#0: 滑窗 (True)';
+        cfgBubble1.textContent = '#1: 压缩 (False)';
+        cfgRightLeaf.textContent = '走压缩分支（#1）';
+      } else {
+        track1Cmp.style.display = 'none';
+        track1Empty.style.display = '';
+        diffCmp.style.display = 'none';
+        diffEmpty.style.display = '';
+        cfgGuardBox.setAttribute('stroke', '#d97706');
+        cfgGuardBox.setAttribute('stroke-width', '3.2');
+        cfgGuardBox.setAttribute('fill', '#fffbeb');
+        cfgDivBox.setAttribute('stroke', '#cbd5e1');
+        cfgDivBox.setAttribute('stroke-width', '1.8');
+        cfgDivBox.setAttribute('fill', '#f8fafc');
+        cfgDivExpr.textContent = 'valid_block_mask[t, sb] > 0';
+        cfgBubble0.textContent = '#0: 非空 (mask=1)';
+        cfgBubble1.textContent = '#2: 空块 (mask=0)';
+        cfgRightLeaf.textContent = '走空块初始化（#2）';
+      }
+    });
+  });
+
+  // ===== Slide 07 Render Footprint Matrix Grid (24 cols x 12 rows) =====
+  const gridGroup = document.getElementById('footprintGrid');
+  if (gridGroup) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const cols = 24;
+    const rows = 12;
+    const cellW = 26;
+    const cellH = 22;
+    const gapX = 3.6;
+    const gapY = 3.8;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = c * (cellW + gapX);
+        const y = r * (cellH + gapY);
+        const rect = document.createElementNS(svgNS, 'rect');
+        rect.setAttribute('x', x);
+        rect.setAttribute('y', y);
+        rect.setAttribute('width', cellW);
+        rect.setAttribute('height', cellH);
+        rect.setAttribute('rx', 4);
+
+        if (r < 8) {
+          const isIndet = (r === 7 && c >= 18 && c <= 21);
+          const isSliding = ((r * 24 + c) % 3 === 0);
+          if (isIndet) {
+            rect.setAttribute('fill', '#fef3c7');
+            rect.setAttribute('stroke', '#d97706');
+            rect.setAttribute('stroke-dasharray', '2 1');
+          } else if (isSliding) {
+            rect.setAttribute('fill', '#2563eb');
+            gridGroup.appendChild(rect);
+            const tri = document.createElementNS(svgNS, 'polygon');
+            tri.setAttribute('points', `${x + cellW},${y} ${x + cellW},${y + cellH} ${x + cellW - 12},${y + cellH}`);
+            tri.setAttribute('fill', 'url(#s7Slash)');
+            gridGroup.appendChild(tri);
+            continue;
+          } else {
+            rect.setAttribute('fill', '#7c3aed');
+          }
+        } else {
+          rect.setAttribute('fill', '#e2e8f0');
+        }
+        gridGroup.appendChild(rect);
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>

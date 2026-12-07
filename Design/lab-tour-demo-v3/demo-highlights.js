@@ -34,10 +34,12 @@
   };
 
   const page = location.pathname.split('/').pop();
-  const embed = new URLSearchParams(location.search).get('embed');
+  const params = new URLSearchParams(location.search);
+  const embed = params.get('embed');
+  const hideHighlights = params.get('highlights') === '0';
   const embeddedLens = page === 'workbench.html' && embed === 'lens';
   const embeddedResult = page === 'result.html' && embed === 'agent' && window.parent !== window;
-  if (embeddedLens || embeddedResult || !highlights[page]) return;
+  if (hideHighlights || embeddedLens || embeddedResult || !highlights[page]) return;
 
   if (!document.querySelector('link[data-demo-highlights-style]')) {
     const stylesheet = document.createElement('link');

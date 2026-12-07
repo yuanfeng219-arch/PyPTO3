@@ -295,7 +295,8 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
   'use strict';
   const source = window.LENS_SOURCE.files['decode_sparse_attn_csa.py'].text.split('\n');
   const SRC = source.slice(197, 313).map((text, i) => [i + 198, text]);
-  const LENS_URL = 'lens.html';                // 下一页：Codex 内置浏览器式的标签页，里面打开 Operator Lens（workbench.html?embed=lens，默认 L1）
+  const HIDE_HL = new URLSearchParams(location.search).get('highlights') === '0';
+  const LENS_URL = HIDE_HL ? 'lens.html?highlights=0' : 'lens.html'; // 下一页：Codex 内置浏览器式的标签页，里面打开 Operator Lens（workbench.html?embed=lens，默认 L1）
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
   const main = $('main'), chat = $('chat'), scroll = $('scroll'), prompt = $('prompt'), send = $('send'), code = $('code'),
@@ -499,7 +500,8 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
     const boxRect = code0 && code0.getBoundingClientRect();
     const first = code0 && [...code0.querySelectorAll('.cl')].find(row => row.getBoundingClientRect().bottom > boxRect.top);
     const query = new URLSearchParams({ line: first ? first.dataset.line : '208', offset: first ? first.getBoundingClientRect().top - boxRect.top : 0, scrollX: code0 ? code0.scrollLeft : 0 }).toString();
-    const target = LENS_URL + '?' + query + '#from-agent';
+    const sep = LENS_URL.includes('?') ? '&' : '?';
+    const target = LENS_URL + sep + query + '#from-agent';
     if (!src) { location.href = target; return; }
     const r = src.getBoundingClientRect(), rail = main.querySelector('.ag-rail');
     const rr = rail && rail.offsetParent && getComputedStyle(rail).flexDirection === 'column' ? rail.getBoundingClientRect().right : 0;
@@ -507,7 +509,8 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
     if (lensSourceFlight) { lensSourceFlight.remove(); lensSourceFlight = null; lensSourceContent = null; }
     const fly = el('div', 'ag-fly');
     const preview = document.createElement('iframe');
-    preview.src = LENS_URL + '?transition=1&' + query + '#from-agent';
+    const pSep = LENS_URL.includes('?') ? '&' : '?';
+    preview.src = LENS_URL + pSep + 'transition=1&' + query + '#from-agent';
     preview.tabIndex = -1; preview.setAttribute('aria-hidden', 'true');
     preview.title = 'Operator Lens · qk_pv';
     preview.style.width = (innerWidth - rr) + 'px';
