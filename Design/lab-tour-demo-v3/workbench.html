@@ -37,10 +37,6 @@
     /* 各页签共用计算图高度；用户拖动分隔条后仍由行内变量接管。 */
     #viewKernel:not(.is-rules-only) { --l2-graph-height:41%; }
     body[data-level="1"] #hpStatusDim { display:none; }
-    body.source-in-flight #srcFile { visibility:hidden; }
-    body.source-reveal #srcFile { animation:source-reveal .32s ease both; }
-    @keyframes source-reveal { from { opacity:0; } to { opacity:1; } }
-    @media(prefers-reduced-motion:reduce) { body.source-reveal #srcFile { animation:none; } }
   </style>
   <script defer src="../lab-tour-demo-v3/vendor/liquid-glass-controls/liquid-glass.js?v=final-v2"></script>
 </head>

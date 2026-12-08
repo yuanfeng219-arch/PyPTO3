@@ -136,7 +136,7 @@ html.is-transition .lb-view iframe { transform:none; transition:none; }
   document.getElementById('back').addEventListener('click', () => backToAgent());
   document.querySelector('.lb-x').addEventListener('click', backToAgent);
   document.getElementById('reload').addEventListener('click', () => {
-    if (params.has('transition')) window.parent.postMessage({ type: 'lens:agent-source-dismissed' }, '*');
+    viewReady = false; sourceReady = false;
     load.classList.remove('is-done'); load.style.width = '0'; stage.classList.remove('is-ready');
     setTimeout(() => { load.style.width = '70%'; }, 30);
     view.contentWindow.location.reload();
@@ -145,30 +145,21 @@ html.is-transition .lb-view iframe { transform:none; transition:none; }
   const seg = [...document.querySelectorAll('.lb-seg button')], addr = document.getElementById('addr'), detBtn = document.getElementById('detail');
   detBtn.addEventListener('click', () => view.contentWindow.postMessage({ type: 'lens:detail' }, '*'));
   const AREA = 'operator-lens / deepseek_v4_flash_dspark / ';
-  let viewReady = false, sourceRevealed = false;
+  let viewReady = false, sourceReady = false;
   window.addEventListener('message', e => {
     if (e.source === window.parent && e.data && e.data.type === 'lens:agent-source' && params.has('transition')) {
       view.contentWindow.postMessage(e.data, '*');
       return;
     }
-    if (e.source === window.parent && e.data && e.data.type === 'lens:show-source' && params.has('transition')) {
-      sourceRevealed = true;
-      view.contentWindow.postMessage({ type: 'lens:show-source' }, '*');
-      return;
-    }
     if (e.source !== view.contentWindow) return;
     const d = e.data || {};
-    if ((d.type === 'lens:agent-source-dismissed' || d.type === 'lens:agent-source-scroll') && params.has('transition')) {
-      window.parent.postMessage(d, '*');
+    if (d.type === 'lens:source-ready' && params.has('transition')) {
+      sourceReady = true;
+      if (viewReady) window.parent.postMessage(d, '*');
       return;
     }
-    if (d.type === 'lens:source-shown' && params.has('transition')) {
+    if (d.type === 'lens:agent-source-ready' && params.has('transition')) {
       window.parent.postMessage(d, '*');
-      return;
-    }
-    if ((d.type === 'lens:source-bounds' || d.type === 'lens:agent-source-ready') && params.has('transition') && viewReady) {
-      const r = view.getBoundingClientRect();
-      window.parent.postMessage({ type: d.type, left: r.left + d.left, top: r.top + d.top, width: d.width, height: d.height, anchorX: d.anchorX, anchorY: d.anchorY }, '*');
       return;
     }
     if (d.type !== 'lens:level') return;
@@ -190,7 +181,7 @@ html.is-transition .lb-view iframe { transform:none; transition:none; }
     viewReady = true;
     if (params.has('transition')) reveal();
     view.contentWindow.postMessage({ type: 'lens:hello' }, '*');
-    if (sourceRevealed) view.contentWindow.postMessage({ type: 'lens:show-source' }, '*');
+    if (sourceReady) window.parent.postMessage({ type: 'lens:source-ready' }, '*');
     load.classList.add('is-done');
     setTimeout(reveal, 60);
     // 工作台里的离页链接（返回首页、编译并上板……）整页打开，不留在这个标签页里

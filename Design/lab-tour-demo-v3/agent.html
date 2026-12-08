@@ -158,18 +158,17 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
 .ag-lens-btn:focus-visible { box-shadow:0 0 0 2px var(--demo-focus); }
 .ag-lens-btn[aria-disabled="true"] { background:#262626; color:#6c6c6c; pointer-events:none; }
 /* 进入 Operator Lens 的转场：改动面板（复制一份）从原位放大成整块标签页区域，同时其余内容淡出；图标栏不动。
- * 展开时提前加载 Lens，代码和计算图随面板一起出现。 */
+ * 提前加载 Lens，面板到位后再显现源码和计算图。 */
 .ag-leaving .ag-side,.ag-leaving .ag-chat-pane,.ag-leaving .ag-diff,.ag-leaving .hp-status { opacity:0; transition:opacity .26s ease; }
 .ag-leaving .ag-chat-pane { transform:translateX(-12px); transition:opacity .26s ease, transform .4s cubic-bezier(.2,.7,.2,1); }
 .ag-fly { position:fixed; z-index:60; overflow:hidden; margin:0; background:var(--surface); border-radius:0; box-shadow:var(--demo-shadow-overlay);
   transition:left .8s cubic-bezier(.25,.65,.2,1), top .8s cubic-bezier(.25,.65,.2,1), width .8s cubic-bezier(.25,.65,.2,1), height .8s cubic-bezier(.25,.65,.2,1), box-shadow .8s ease; }
-.ag-fly > .ag-fly-copy { position:absolute; z-index:2; inset:0; display:flex; flex-direction:column; transition:opacity .45s ease .18s; }
-.ag-fly > iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--surface); }
-.ag-code-flight { position:fixed; z-index:61; box-sizing:border-box; margin:0; padding:0; overflow:hidden; pointer-events:none;
-  transition:left .8s cubic-bezier(.25,.65,.2,1), top .8s cubic-bezier(.25,.65,.2,1), width .8s cubic-bezier(.25,.65,.2,1), height .8s cubic-bezier(.25,.65,.2,1), opacity .32s ease; }
-.ag-code-flight-content { box-sizing:border-box; padding:8px 0 24px; transform-origin:0 0; transition:opacity .22s ease; }
+.ag-fly > .ag-fly-copy { position:absolute; z-index:2; inset:0; display:flex; flex-direction:column; transition:opacity .52s ease .28s; }
+.ag-fly > iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--surface); opacity:0; pointer-events:none; transition:opacity .24s ease; }
+.ag-fly.is-ready > iframe { opacity:1; pointer-events:auto; }
 .ag-fly.is-full { box-shadow:none; }
 .ag-fly.is-full > .ag-fly-copy { opacity:0; }
+.ag-fly.is-ready { transition:none; }
 .ag-file { display:flex; align-items:center; gap:8px; padding:0 14px 10px; color:var(--muted); font:12px var(--mono); }
 .ag-file svg { width:14px; height:14px; color:var(--dim); flex:none; }
 .ag-file .add { margin-left:auto; color:#a5e780; }
@@ -440,11 +439,10 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
   }
 
   /* 把预加载的 Lens 直接保留为最终页面，避免转场结束时再次加载。 */
-  let leaving = false, lensFrame = null, lensFly = null, lensSourceFlight = null, lensSourceContent = null;
+  let leaving = false, lensFrame = null, lensFly = null;
   function restoreAgent() {
     if (!lensFly) return;
     lensFly.hidden = true;
-    if (lensSourceFlight) lensSourceFlight.hidden = true;
     document.body.classList.remove('ag-leaving');
     leaving = false;
     if (phase === 'lens') {
@@ -457,23 +455,12 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
     if (!lensFly) return;
     if (e.state && e.state.agentLens) {
       lensFly.hidden = false; leaving = true;
-      if (lensSourceFlight) lensSourceFlight.hidden = false;
       document.body.classList.add('ag-leaving');
     } else restoreAgent();
   });
   window.addEventListener('message', e => {
     if (!lensFrame || e.source !== lensFrame.contentWindow || !e.data) return;
     if (e.data.type === 'lens:back') history.back();
-    else if (e.data.type === 'lens:agent-source-dismissed') {
-      if (lensSourceFlight) lensSourceFlight.remove();
-      lensSourceFlight = null; lensSourceContent = null;
-    } else if (e.data.type === 'lens:agent-source-scroll' && lensSourceContent) {
-      lensSourceContent.style.transform = 'translate(' + (-e.data.scrollLeft) + 'px,' + (-e.data.scrollTop) + 'px)';
-    } else if (e.data.type === 'lens:source-bounds' && lensSourceFlight) {
-      const rail = main.querySelector('.ag-rail');
-      const left = rail && rail.offsetParent && getComputedStyle(rail).flexDirection === 'column' ? rail.getBoundingClientRect().right : 0;
-      Object.assign(lensSourceFlight.style, { left: (left + e.data.left) + 'px', top: e.data.top + 'px', width: e.data.width + 'px', height: e.data.height + 'px' });
-    }
   });
   window.addEventListener('resize', () => {
     if (!lensFly || lensFly.hidden) return;
@@ -506,7 +493,6 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
     const r = src.getBoundingClientRect(), rail = main.querySelector('.ag-rail');
     const rr = rail && rail.offsetParent && getComputedStyle(rail).flexDirection === 'column' ? rail.getBoundingClientRect().right : 0;
     if (lensFly) { lensFly.remove(); lensFly = null; lensFrame = null; }
-    if (lensSourceFlight) { lensSourceFlight.remove(); lensSourceFlight = null; lensSourceContent = null; }
     const fly = el('div', 'ag-fly');
     const preview = document.createElement('iframe');
     const pSep = LENS_URL.includes('?') ? '&' : '?';
@@ -516,38 +502,28 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
     preview.style.width = (innerWidth - rr) + 'px';
     preview.style.height = innerHeight + 'px';
     fly.appendChild(preview);
-    if (src === panel) { const copy = panel.cloneNode(true); copy.removeAttribute('id'); copy.className = 'ag-fly-copy'; copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); fly.appendChild(copy); }
-    Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-    let movingCode = null, movingContent = null;
-    if (src === panel && code0) {
-      const code1 = fly.querySelector('.ag-code');
-      if (code1) code1.style.visibility = 'hidden';
-      movingCode = code0.cloneNode(true); movingCode.removeAttribute('id');
-      movingCode.classList.add('ag-code-flight'); movingCode.setAttribute('aria-hidden', 'true');
-      movingContent = el('div', 'ag-code-flight-content');
-      while (movingCode.firstChild) movingContent.appendChild(movingCode.firstChild);
-      movingContent.style.width = code0.scrollWidth + 'px';
-      movingContent.style.transform = 'translate(' + (-code0.scrollLeft) + 'px,' + (-code0.scrollTop) + 'px)';
-      movingCode.appendChild(movingContent);
-      Object.assign(movingCode.style, { left: boxRect.left + 'px', top: boxRect.top + 'px', width: boxRect.width + 'px', height: boxRect.height + 'px' });
-      document.body.appendChild(movingCode);
+    let copiedCode;
+    if (src === panel) {
+      const copy = panel.cloneNode(true);
+      copy.removeAttribute('id'); copy.className = 'ag-fly-copy'; copy.inert = true;
+      copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      fly.appendChild(copy);
+      copiedCode = copy.querySelector('.ag-code');
     }
-    let started = false, sourcePrepared = !code0, sourceRequested = false;
-    const fallback = setTimeout(() => { if (!started) { window.removeEventListener('message', moveSource); location.href = target; } }, 3000);
-    const moveSource = e => {
+    Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    let started = false, sourceRequested = false;
+    const fallback = setTimeout(() => { if (!started) { window.removeEventListener('message', onLensReady); location.href = target; } }, 3000);
+    const onLensReady = e => {
       const d = e.data || {};
       if (e.source !== preview.contentWindow || started) return;
-      if (d.type === 'lens:source-bounds' && !sourcePrepared) {
-        if (!sourceRequested) {
-          sourceRequested = true;
-          preview.contentWindow.postMessage({ type: 'lens:agent-source', html: code0.innerHTML, scrollTop: code0.scrollTop, scrollLeft: code0.scrollLeft }, '*');
-        }
+      if (d.type === 'lens:source-ready' && code0 && !sourceRequested) {
+        sourceRequested = true;
+        preview.contentWindow.postMessage({ type: 'lens:agent-source', html: code0.innerHTML, scrollTop: code0.scrollTop, scrollLeft: code0.scrollLeft }, '*');
         return;
       }
-      if (d.type === 'lens:agent-source-ready') sourcePrepared = true;
-      if (!sourcePrepared || (d.type !== 'lens:source-bounds' && d.type !== 'lens:agent-source-ready')) return;
+      if (d.type !== (code0 ? 'lens:agent-source-ready' : 'lens:source-ready')) return;
       started = true; clearTimeout(fallback);
-      window.removeEventListener('message', moveSource);
+      window.removeEventListener('message', onLensReady);
       let finished = false;
       const finishFlight = () => {
         if (finished) return;
@@ -557,12 +533,9 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
         lensFrame = preview; lensFly = fly;
         preview.removeAttribute('aria-hidden'); preview.removeAttribute('tabindex');
         fly.querySelector('.ag-fly-copy')?.remove();
+        fly.classList.add('is-ready');
         try { history.pushState({ agentLens: true }, '', target); }
         catch (_) { history.pushState({ agentLens: true }, '', '#lens'); }
-        // 保留同一个代码层，直到用户操作计算图；不在结束帧替换 DOM。
-        lensSourceFlight = movingCode; lensSourceContent = movingContent;
-        if (movingCode) movingCode.style.transition = 'none';
-        preview.contentWindow.postMessage({ type: 'lens:show-source' }, '*');
       };
       const onFlightEnd = event => {
         if (event.target === fly && event.propertyName === 'width') finishFlight();
@@ -574,11 +547,14 @@ button.ag-row:hover,button.ag-row:focus-visible { background:#202020; color:var(
       void fly.offsetWidth;
       fly.classList.add('is-full');
       Object.assign(fly.style, { left: rr + 'px', top: '0px', width: (innerWidth - rr) + 'px', height: innerHeight + 'px' });
-      if (movingCode) Object.assign(movingCode.style, { left: (rr + d.left) + 'px', top: d.top + 'px', width: d.width + 'px', height: d.height + 'px' });
       if (still) finishFlight();
     };
-    window.addEventListener('message', moveSource);
+    window.addEventListener('message', onLensReady);
     document.body.appendChild(fly);
+    if (copiedCode) {
+      copiedCode.scrollTop = code0.scrollTop;
+      copiedCode.scrollLeft = code0.scrollLeft;
+    }
   }
   $('lensBtn').addEventListener('click', e => { if ($('lensBtn').getAttribute('aria-disabled')) return; e.preventDefault(); goLens(); });
   window.addEventListener('pageshow', e => { if (e.persisted && !(history.state && history.state.agentLens)) restoreAgent(); });
