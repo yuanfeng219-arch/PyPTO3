@@ -954,9 +954,10 @@
     <button class="nav-pill" data-go="7">3. 分层下钻联动</button>
     <button class="nav-pill" data-go="8">3. 任务分支裁剪</button>
     <button class="nav-pill" data-go="9">3. 跨Pass硬件映射</button>
+    <button class="nav-pill" data-go="10">3. 底层技术架构</button>
     <span class="nav-sep"></span>
-    <button class="nav-pill" data-go="10">4. 保护点</button>
-    <button class="nav-pill" data-go="11">5. 技术效果</button>
+    <button class="nav-pill" data-go="11">4. 保护点</button>
+    <button class="nav-pill" data-go="12">5. 技术效果</button>
   </nav>
   <div class="topbar-right">
     <button class="icon-btn" id="btnOverview">总览 (O)</button>
@@ -1077,7 +1078,7 @@
     </div>
     <footer class="slide-foot">
       <span>交底书依据：operator_lens_v1_0.md · 体验设计团队提案</span>
-      <span>1 / 12</span>
+      <span>1 / 13</span>
     </footer>
   </section>
 
@@ -1161,7 +1162,7 @@
 
     <footer class="slide-foot">
       <span>模块 1 / 5 · 发明背景（1/2：产品背景与范式转移）</span>
-      <span>2 / 12</span>
+      <span>2 / 13</span>
     </footer>
   </section>
 
@@ -1304,7 +1305,7 @@
 
     <footer class="slide-foot">
       <span>模块 1 / 5 · 发明背景（2/2：开发者理解算子的三大难题）</span>
-      <span>3 / 12</span>
+      <span>3 / 13</span>
     </footer>
   </section>
 
@@ -1361,7 +1362,7 @@
 
     <footer class="slide-foot">
       <span>模块 2 / 5 · 现有技术（1/4：AMD Vitis HLS）</span>
-      <span>4 / 12</span>
+      <span>4 / 13</span>
     </footer>
   </section>
 
@@ -1418,7 +1419,7 @@
 
     <footer class="slide-foot">
       <span>模块 2 / 5 · 现有技术（2/4：NVIDIA Nsight CUDA Debugger）</span>
-      <span>5 / 12</span>
+      <span>5 / 13</span>
     </footer>
   </section>
 
@@ -1475,7 +1476,7 @@
 
     <footer class="slide-foot">
       <span>模块 2 / 5 · 现有技术（3/4：AMD ROCprof Compute Viewer）</span>
-      <span>6 / 12</span>
+      <span>6 / 13</span>
     </footer>
   </section>
 
@@ -1574,7 +1575,7 @@
 
     <footer class="slide-foot">
       <span>模块 2 / 5 · 现有技术（4/4：全维度能力对比总结）</span>
-      <span>7 / 12</span>
+      <span>7 / 13</span>
     </footer>
   </section>
 
@@ -1622,8 +1623,8 @@
     </div>
 
     <footer class="slide-foot">
-      <span>模块 3 / 5 · 本发明技术方案（1/3：分层下钻与源码语义关联）</span>
-      <span>8 / 12</span>
+      <span>模块 3 / 5 · 本发明技术方案（1/4：分层下钻与源码语义关联）</span>
+      <span>8 / 13</span>
     </footer>
   </section>
 
@@ -1662,8 +1663,8 @@
     </div>
 
     <footer class="slide-foot">
-      <span>模块 3 / 5 · 本发明技术方案（2/3：任务上下文驱动的动态分支裁剪与分配联动）</span>
-      <span>9 / 12</span>
+      <span>模块 3 / 5 · 本发明技术方案（2/4：任务上下文驱动的动态分支裁剪与分配联动）</span>
+      <span>9 / 13</span>
     </footer>
   </section>
 
@@ -1702,8 +1703,30 @@
     </div>
 
     <footer class="slide-foot">
-      <span>模块 3 / 5 · 本发明技术方案（3/3：跨编译 Pass 硬件映射与上下文保持）</span>
-      <span>10 / 12</span>
+      <span>模块 3 / 5 · 本发明技术方案（3/4：跨编译 Pass 硬件映射与上下文保持）</span>
+      <span>10 / 13</span>
+    </footer>
+  </section>
+
+  <!-- ==================== SLIDE 11: UNDERLYING TECHNICAL ARCHITECTURE ==================== -->
+  <section class="slide">
+    <div class="slide-head">
+      <div class="head-left">
+        <span class="mod-tag">3. 本发明技术方案（4/4）· 底层技术架构</span>
+        <h2 class="slide-title">系统底层架构：编译推导、四向空间索引与分层增量渲染流水线</h2>
+      </div>
+      <span class="head-note">四层解耦架构 · 支撑冷启动推导与毫秒级局部刷新</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="hero-canvas" style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;">
+        <img src="operator_lens_底层技术方案架构图.svg" alt="本发明底层技术方案架构图" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:10px;background:#fff;" />
+      </div>
+    </div>
+
+    <footer class="slide-foot">
+      <span>模块 3 / 5 · 本发明技术方案（4/4：底层技术架构与核心数据流）</span>
+      <span>11 / 13</span>
     </footer>
   </section>
 
@@ -1777,7 +1800,7 @@
 
     <footer class="slide-foot">
       <span>模块 4 / 5 · 本发明技术保护点（同步保护方法、装置、电子设备及存储介质）</span>
-      <span>11 / 12</span>
+      <span>12 / 13</span>
     </footer>
   </section>
 
@@ -1859,7 +1882,7 @@
 
     <footer class="slide-foot">
       <span>模块 5 / 5 · 本发明的技术效果 · 按 ← / → 翻页 · O 总览 · 支持导出 PDF</span>
-      <span>12 / 12</span>
+      <span>13 / 13</span>
     </footer>
   </section>
 
@@ -1868,7 +1891,7 @@
 <!-- Compact Floating Pager -->
 <div class="pager">
   <button id="btnPrev" title="上一页 (←)">‹</button>
-  <span class="page-idx" id="pageIdx">1 / 12</span>
+  <span class="page-idx" id="pageIdx">1 / 13</span>
   <button id="btnNext" title="下一页 (→)">›</button>
 </div>
 
