@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "Act 1 two manual beats, privacy, bounds dark 1440×900",
+    "Act 1 two manual beats, privacy, bounds light 1440×900",
+    "Act 1 two manual beats, privacy, bounds dark 1280×800",
+    "Act 1 two manual beats, privacy, bounds light 1280×800",
+    "Act 2 landscape: 5 × 740ms + 550ms, progressive axis/nodes/metrics and automatic alert",
+    "Act 2 swimlane: 5 × 740ms + 550ms, progressive axis/nodes/metrics and automatic alert",
+    "Act 2 bullseye-spiral: 5 × 740ms + 550ms, progressive axis/nodes/metrics and automatic alert",
+    "Act 2 bullseye-sectors: 5 × 740ms + 550ms, progressive axis/nodes/metrics and automatic alert",
+    "Act 3 decision → Act 4, 214.0 μs, v3, 6/6, streamlined Fork and radar isolation",
+    "Pending timers cancel on act, gate/compare view, inspector and audit modal",
+    "URL ?act=1..4 and immediate reduced-motion settlement"
+  ],
+  "errors": []
+}

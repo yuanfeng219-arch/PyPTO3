@@ -6,10 +6,47 @@
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=78" />
+  <link rel="stylesheet" href="./styles.css?v=80" />
 </head>
-<body>
+<body class="codex-intro">
   <div class="app-shell" id="appShell">
+
+    <main id="codexIntroStage" class="codex-intro-stage" aria-label="Codex 新建算子工作区">
+      <div class="codex-window-bar"><span class="codex-traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="codex-window-tools"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z M7 4v12"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></span></div>
+      <nav class="codex-icon-rail" aria-label="Codex 导航"><div><button type="button" aria-label="主页" class="is-active"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10 7-6 7 6v7h-5v-5H8v5H3z"/></svg></button><button type="button" aria-label="会话" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5h12v10H9l-4 3z M3 8H2v9h3"/></svg></button><button type="button" aria-label="任务清单" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4H4v14h12V4h-2 M7 3h6v3H7z m0 8 2 2 4-5"/></svg></button><button type="button" aria-label="自动化" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7 M10 6v4l3 2 M14 3h4v4"/></svg></button><button type="button" aria-label="更多" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h.01 M10 10h.01 M16 10h.01"/></svg></button><button type="button" aria-label="工作树" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4v12 M5 8h7a3 3 0 0 1 3 3v5 M3 2h4v4H3z M3 15h4v4H3z M13 15h4v4h-4z"/></svg></button><button type="button" aria-label="技能" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3z M12 3h5v5h-5z M3 12h5v5H3z M12 12h5v5h-5z"/></svg></button></div><div><button type="button" aria-label="下载更新" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4 M3 13v4h14v-4"/></svg></button><span class="codex-avatar" aria-label="PY 账户">PY</span></div></nav>
+      <aside class="codex-sidebar" aria-label="项目与最近会话">
+        <header><strong>Codex <small>⌄</small></strong><span><button type="button" aria-label="筛选项目" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14 M5 9h10 M8 13h4"/></svg></button><button type="button" aria-label="搜索会话" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 14l4 4 M15 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0"/></svg></button></span></header>
+        <button id="codexNewChatBtn" class="codex-new-chat" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4H4v13h13v-8 M8 12l1-4 6-6 3 3-6 6z"/></svg>新聊天</button>
+        <section><h2>项目</h2><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>pypto-kernels</span><small>⌄</small></button><button type="button" class="codex-context-item codex-project-thread">decode_sparse_attn_csa 新建</button><button type="button" class="codex-context-item codex-project-thread">flash_mla_prefill 核均衡</button><button type="button" class="codex-context-item codex-project-thread">rms_norm_fused 尾块优化</button><button type="button" class="codex-context-item codex-project-thread">moe_gating_topk 内存排布</button><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>ascend-910b2-bench</span></button><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>pto-compiler-pass</span></button><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>sparse-attn-eval</span></button></section>
+        <section><h2>最近</h2><button type="button" class="codex-context-item">排查 paged_attn 910B2 核间不均</button><button type="button" class="codex-context-item">核对 FP16 累加精度漂移</button><button type="button" class="codex-context-item">生成 qk_pv 24 核错峰排程</button><button type="button" class="codex-context-item">评估 Ring 复用 Workspace 上限</button><button type="button" class="codex-context-item">对比 FlashMLA 与 CSA 尾块开销</button><button type="button" class="codex-context-item">整理 910B2 UB 双缓冲规范</button><button type="button" class="codex-context-item">复现 [1,128] 小 Shape 延迟回退</button><button type="button" class="codex-context-item">导出多轮实验门禁核查报告</button></section>
+      </aside>
+      <div class="codex-main-stage">
+        <span class="codex-panel-icon" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z M13 4v12"/></svg></span>
+        <div class="codex-hero" id="codexIntroHero"><svg class="codex-cloud" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 47C7 45 5 30 14 24c-1-12 15-17 23-10 11-4 21 6 18 16 9 9 2 23-10 23-7 8-20 6-23-3z"/><path d="m23 27 5 8-5 8m11 0h10"/></svg><h1>我们要构建什么？</h1></div>
+        <div class="codex-conversation" id="codexIntroConversation" hidden aria-live="polite"><p class="codex-user-prompt"></p>
+          <section class="codex-reply" aria-label="Codex 结构化需求">
+            <p class="codex-lead">已识别目标硬件与需求，生成首版开发约束 <strong>v1</strong>。确认后将先从头写出初版算子并实测 <code>#0</code> 基线，随后在演进画布中逐轮优化。</p>
+            <div class="codex-contract" aria-label="约束 v1">
+              <header><div><strong>任务与约束</strong><span class="codex-version mono">v1</span></div><span>自动结构化</span></header>
+              <dl class="codex-constraint-grid">
+                <div><dt>目标算子</dt><dd><code>decode_sparse_attn_csa</code><small>从头实现 · FP16/BF16</small></dd></div>
+                <div><dt>目标硬件</dt><dd>Ascend 910B2 · 24 核组</dd></div>
+                <div><dt>主性能目标</dt><dd class="mono">[32, 4096] ≤ 220 μs</dd></div>
+                <div><dt>精度与内存</dt><dd>精度零回退 · 硬件内存不越界</dd></div>
+                <div><dt>泛化防回退</dt><dd>默认 ≤ +10%<small>未单独指定，沿用默认</small></dd></div>
+                <div><dt>探索预算</dt><dd>最多 30 轮</dd></div>
+              </dl>
+              <footer class="codex-launch-row"><button id="codexLaunchCanvasBtn" type="button">确认约束，打开演进画布 →</button><span>先生成初版并实测 #0 基线</span></footer>
+            </div>
+          </section>
+
+        </div>
+        <section id="codexIntroComposer" class="codex-intro-composer" aria-label="开发需求输入">
+          <div class="codex-composer-shelf"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12v10H4z M2 17h16"/></svg>此计算机</span><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg>pypto-kernels</span></div>
+          <form id="codexIntroForm"><textarea id="codexIntroInput" aria-label="补充约束或调整目标" placeholder="补充约束或调整目标..." rows="3">从头帮我写一个 decode_sparse_attn_csa 算子，跑在 Ascend 910B2 24 核上。主场景 [32, 4096] 端到端耗时压到 220 μs 以内，精度不能回退，最多自动探索 30 轮。</textarea><div class="codex-composer-toolbar"><span class="codex-approval"><span aria-hidden="true">+</span><span>帮我批准</span></span><span class="codex-model-tools"><span>GPT-5.4 中</span><span class="codex-mic" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M4 9v1a6 6 0 0 0 12 0V9 M10 16v3"/></svg></span><button id="codexSendBtn" type="submit" aria-label="发送需求"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5"/></svg></button></span></div></form>
+        </section>
+      </div>
+    </main>
     <!-- Top-Left Editorial Identity Group (Spatial Systems UI §3.2 & §4) -->
     <header class="editorial-identity" id="editorialIdentity" aria-label="算子身份与关键读数">
       <small class="ed-scope mono" id="edScopeLine">PYPTO · [32, 4096] · 910B2 · FP16/BF16</small>
@@ -101,7 +138,7 @@
           </svg>
         </main>
 
-        <!-- v62 · On-canvas simplified Evidence Card (Act 3 / Act 4) & In-Context Hold Alert Strip -->
+        <!-- v62 · On-canvas simplified Evidence Card (Act 2 / Act 3) & In-Context Hold Alert Strip -->
         <aside class="stage-evidence-card" id="stageEvidenceCard" role="region" aria-label="阶段诊断证据" hidden></aside>
         <button class="stage-alert-strip" id="stageAlertStrip" type="button" hidden></button>
 
@@ -190,11 +227,11 @@
 
     <!-- Ultra-quiet bottom-right Act switcher (v53) -->
     <aside class="act-switcher" id="actSwitcher" aria-label="故事阶段切换">
-      <button class="act-play-btn" id="playbackBtn" type="button" aria-label="播放故事回放" data-tip="播放 Act 1–5 故事快照">
+      <button class="act-play-btn" id="playbackBtn" type="button" aria-label="播放故事回放" data-tip="播放 Act 1–4 故事快照">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg>
       </button>
       <span class="act-label">Act</span>
-      <div class="seq-track" id="seqTrack" role="group" aria-label="故事阶段 Act 1–5"></div>
+      <div class="seq-track" id="seqTrack" role="group" aria-label="故事阶段 Act 1–4"></div>
     </aside>
 
     <!-- Floating Panel 1: Exception Audit & Decision Candidates (data-liquid-glass="panel") -->
@@ -432,7 +469,7 @@
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script defer src="./liquid-glass-controls/liquid-glass.js"></script>
-  <script src="./data.js?v=78"></script>
-  <script src="./app.js?v=78"></script>
+  <script src="./data.js?v=80"></script>
+  <script src="./app.js?v=80"></script>
 </body>
 </html>
