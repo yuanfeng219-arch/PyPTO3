@@ -61,12 +61,72 @@
       scene.dataset.stateExpanded=String([...expanded].some(id=>visibleModel.nodes.find(node=>node.id===id)?.composite?.subgraph?.stateEvolution));
       if(!layers.data)graph=global.PtoComputationVisibility.withoutData(graph,layoutOptions);
       Object.entries(layers).forEach(([key,value])=>{scene.dataset[`overlay${key[0].toUpperCase()+key.slice(1)}`]=String(value);});
+    // Collapsed stages can share several source-level dependencies. Keep every
+    // edge selectable, while one readable label represents each endpoint bundle.
+    if (adapter && document.body.classList.contains('csa-visual') && expanded.size === 0) {
+      const bundles = new Map();
+      graph.edges.forEach((edge, index) => {
+        const key = edge.s + '>' + edge.t;
+        if(!bundles.has(key)) bundles.set(key, []);
+        bundles.get(key).push({edge, index});
+      });
+      for(const bundle of bundles.values()){
+        const representative = bundle.find(({edge}) => edge.label === 'Compressed candidate read') || bundle[0];
+        bundle.forEach(({edge})=>{edge.originalLabel=edge.label;});
+        const source = graph.nodes.find(node => node.id === representative.edge.s);
+        const target = graph.nodes.find(node => node.id === representative.edge.t);
+        bundle.forEach(({edge,index}) => {
+          if(index !== representative.index) graph.edges[index] = {...edge, label:''};
+        });
+        const route = graph.edgeRoutes?.[representative.index];
+        if(route && source && target){
+          route.labelX = Math.max(source.x + source.w, target.x + target.w) + 24;
+          route.labelY = (source.y + source.h + target.y) / 2;
+          route.labelAnchor = 'start';
+          // A skip connection uses its own left-hand corridor.
+          if(target.y - source.y > 250){route.labelX = Math.min(source.x,target.x) - 35; route.labelAnchor = 'end';}
+        }
+        if(bundle.length > 1) graph.edges[representative.index] = {...representative.edge, label:representative.edge.label + ' · +' + (bundle.length - 1)};
+      }
+    }
     rendered = global.PtoStudioComputationGraph.renderScene(scene, graph, {
       view:'compute', expandedStages:expanded, synchronizations:true, compactNodes:!adapter, compactEdgeLabels:true, markerPrefix:'viz2-graph',
       cardHtml:node=>global.PtoStudioComputationGraph.cardHtml(node,model,layers),
     });
     nodes = rendered.placedNodes; nodeMap = new Map(nodes.map(node=>[node.id,node]));
-    edgeById = new Map(graph.edges.map(edge=>[edge.id,edge]));
+    if(adapter && document.body.classList.contains('csa-visual')){
+      // Every node and every already-placed label is an obstacle. Search outward
+      // from the original anchor on a left/right + up/down grid and lock the
+      // first strictly collision-free position, so no two visible labels overlap.
+      const occupied = nodes.map(node => ({x:node.x,y:node.y,width:node.w,height:node.h}));
+      const collides=box=>occupied.some(other=>box.x<other.x+other.width+6&&box.x+box.width+6>other.x&&box.y<other.y+other.height+6&&box.y+box.height+6>other.y);
+      const dxs=[0],dys=[0];
+      for(let r=1;r<=14;r++)dxs.push(r*70,-r*70);
+      for(let r=1;r<=10;r++)dys.push(r*24,-r*24);
+      const radius=Math.max(dxs.length,dys.length);
+      scene.querySelectorAll('[data-pypa-edge-label]').forEach(label => {
+        if(!(label.textContent||'').trim())return;
+        const x = Number(label.getAttribute('x')) || 0, y = Number(label.getAttribute('y')) || 0;
+        let placed=false;
+        for(let ring=1;ring<=radius&&!placed;ring++){
+          for(const dx of dxs){
+            if(Math.abs(dx)/70>ring-1)continue;
+            for(const dy of dys){
+              if(Math.abs(dy)/24>ring-1)continue;
+              label.setAttribute('x',String(x+dx));
+              label.setAttribute('y',String(y+dy));
+              const box=label.getBBox();
+              if(collides(box))continue;
+              occupied.push({x:box.x,y:box.y,width:box.width,height:box.height});placed=true;break;
+            }
+            if(placed)break;
+          }
+        }
+        // Extremely dense scenes: hide rather than tolerate an overlap.
+        if(!placed)label.style.display='none';
+      });
+    }
+    edgeById = new Map(graph.edges.map(edge=>[edge.id,edge.originalLabel ? {...edge,label:edge.originalLabel} : edge]));
     edgeLabels = new Map([...scene.querySelectorAll('[data-pypa-edge-label]')].map(label=>[label.dataset.pypaEdgeLabel,label]));
     // Labels live in viewport coordinates, independently of scene scale. At low
     // zoom, callouts avoid overlaps without changing the shared graph geometry.
@@ -172,7 +232,7 @@
       if(padding){
         const {top,right,bottom,left}=padding;
         const width=Math.max(120,viewport.clientWidth-left-right),height=Math.max(120,viewport.clientHeight-top-bottom);
-        const scale=Math.max(.01,Math.min(width/box.w,height/box.h,1));
+        const scale=Math.max(.01,Math.min(width/box.w,(adapter?.fitHeightRatio ? Math.min(height,viewport.clientHeight*adapter.fitHeightRatio) : height)/box.h,adapter?.fitHeightRatio ? 1.6 : 1));
         return {scale,x:left+(width-box.w*scale)/2-box.x*scale,y:top+(height-box.h*scale)/2-box.y*scale};
       }
       const scale=Math.max(.01,Math.min((viewport.clientWidth-80)/box.w,(viewport.clientHeight-112)/box.h,1));
@@ -278,7 +338,7 @@
         button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));
       });
       host.querySelectorAll('[data-viz2-graph-layer]').forEach(b=>{const enabled=layers[b.dataset.viz2GraphLayer];b.setAttribute('aria-pressed',String(enabled));b.classList.toggle('is-selected',enabled);});
-      const countKey=JSON.stringify([layoutKey,selection?.task,global.PtoPagedAttentionContext?.scenario]);if(countKey!==executionKey){executionKey=countKey;paintExecution();}
+      const countKey=JSON.stringify([layoutKey,selection?.task,global.PtoPagedAttentionContext?.scenario,adapter?.decorateKey?.()]);if(countKey!==executionKey){executionKey=countKey;paintExecution();}
       const objectKey=JSON.stringify(selection ? [selection.kind,selection.block,selection.task,selection.lane] : null);
       const changed=lastObjectKey!==undefined&&objectKey!==lastObjectKey;lastObjectKey=objectKey;
       if(!adapter&&changed&&!selection?.graphNodeId&&view.nodeId){onView({nodeId:null,inspectorOpen:false});return;}

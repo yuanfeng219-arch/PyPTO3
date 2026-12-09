@@ -492,6 +492,9 @@
       const candidates = route.labelAxis === 'x'
         ? [[0, 0], [0, 22], [0, -22], [0, 44], [0, -44], [0, 66], [0, -66]]
         : [[0, 0], [0, -42], [0, 42], [0, -88], [0, 88], [18, 0], [-18, 0]];
+      for (let step = 1; step <= edges.length + 8; step++) {
+        candidates.push([0, step * 26], [0, -step * 26], [step * 36, 0], [-step * 36, 0]);
+      }
       for (const [dx, dy] of candidates) {
         const x = route.labelX + dx;
         const y = route.labelY + dy;

@@ -97,14 +97,14 @@
   };
 
   const IV_TO_STORY = { 'ha-refute': 'refute', 'ha-gate': 'gate', 'ha-fork': 'fork' };
-  const STORY_TITLES = { refute: '停滞反证', gate: '边界告警复核', fork: '路线分岔' };
+  const STORY_TITLES = { refute: '反证转编排', gate: '收紧门禁', fork: '路线分岔' };
   const CHOICE_LABELS = {
-    'keep-incore': '保留 InCore 路线（未执行新实验 / 暂无新结果）',
-    'prune-dispatch': '剪枝停滞 InCore，转向 24 核 SPMD 错峰编排',
-    'ship-v1': '按 v1 放行 #10（保留既有边界风险）',
-    'tighten-v3': '收紧泛化 ≤ +2.0% 为 v3 硬门禁（回溯重判 #7/#10）',
-    'rollback-base': '回退 #3/#9 保守重搜（无新实验结果）',
-    'fork-fastpath': '保留 #10 收益，Fork t_dim≤4 直通 + Ring 复用',
+    'keep-incore': '继续单核微调',
+    'prune-dispatch': '转向 24 核错峰编排',
+    'ship-v1': '按 v1 放行 #10',
+    'tighten-v3': '收紧至 v3 门禁 (≤+2%)',
+    'rollback-base': '回退 #3/#9 重搜',
+    'fork-fastpath': '保留 24 核收益，派生小 Shape 快路径',
   };
 
   function freshStoryState(actNum) {
@@ -241,7 +241,7 @@
     const s = state.story[key];
     if (!s) return;
     if (state.act >= 4) {
-      showToast('Act5 为历史终态，请返回 Act4 重演后再改决策');
+      showToast('当前决策已生效');
       return;
     }
     s.viewed = true;
@@ -289,7 +289,7 @@
     stopPlayback();
     loadActSnapshot(actNum, { keepView: true });
     renderAll();
-    showToast(actNum === 3 ? '已进入 Act 4 · #10 边界告警与 Fork 决策' : actNum === 4 ? '已进入 Act 5 · #11 达成 214.0 μs（6/6 门禁通过）' : '已切换到故事阶段');
+    showToast(actNum === 3 ? '#10 边界退化待确认' : actNum === 4 ? '#11 达成 214.0 μs · 6/6 门禁通过' : '已切换探索阶段');
   }
 
   // ---------- Scenario Snapshots (Act 0 ~ Act 4) ----------
@@ -385,8 +385,8 @@
     }
     if (actNum >= 2) {
       state.auditEvents.push(state.story.refute.choice === 'prune-dispatch'
-        ? { ts: '14:14:20', kind: 'human', title: '◆ 已拍板：剪枝 InCore 并转编排派发', detail: 'Perf Lane 12慢/12快双峰反证，Agent 历史故事转场至 #10。' }
-        : { ts: '14:14:20', kind: 'system', title: '停滞告警待核查', detail: '#6/#8/#9 包络重叠、#9 极差 2.46×；尚未拍板，未执行新实验。' });
+        ? { ts: '14:14:20', kind: 'human', title: '◆ 已拍板：转向 24 核错峰编排', detail: 'Perf Lane 核间双峰反证，剪枝单核路线。' }
+        : { ts: '14:14:20', kind: 'system', title: '单核优化停滞', detail: '连续 3 轮停滞，核极差 2.46×，待确认转向。' });
     }
     if (actNum >= 3) {
       state.auditEvents.push(
@@ -1252,11 +1252,9 @@
   }
 
   // Continuous capability scores describe telemetry; gate dots retain contract verdicts.
-  // Keep this SVG alive across Inspector renders so interrupted morphs start at the
-  // currently drawn points, including rapid click / hover / pointer-leave sequences.
-  let inspectorRadarFrame = 0;
-  let inspectorRadarValues = null;
-  let inspectorRadarPreviewId = null;
+  // Only an explicit selection or a change to its evidence may rebuild the panel.
+  // Canvas hover, focus, layout and gestures never own inspector content.
+  let inspectorRenderedContext = null;
   const RADAR_AXES = [
     ['performance','性能'], ['hardware','硬件'], ['precision','精度'],
     ['generalization','泛化'], ['correctness','核均衡'], ['engineering','规范']
@@ -1385,65 +1383,46 @@
         ${RADAR_AXES.map((_,i)=>{const p=radarPoint(1,i);return `<line class="ins-radar-spoke" x1="176" y1="107" x2="${p[0]}" y2="${p[1]}"/>`;}).join('')}
         <polygon id="inspectorRadarBaseline" class="ins-radar-baseline"/>
         <polygon id="inspectorRadarCurrent" class="ins-radar-current"/>
-        ${RADAR_AXES.map(([,label],i)=>{const p=radarPoint(1.25,i);return `<g data-radar-axis="${i}" tabindex="0" role="img"><circle class="ins-radar-hit" r="12"/><circle class="ins-radar-dot" r="3.5"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle">${label}</text></g>`;}).join('')}
+        ${RADAR_AXES.map(([,label],i)=>{const p=radarPoint(1.25,i);return `<g data-radar-axis="${i}" role="img"><circle class="ins-radar-hit" r="12"/><circle class="ins-radar-dot" r="3.5"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle">${label}</text></g>`;}).join('')}
       </svg><div class="ins-radar-legend"><span><i class="baseline"></i>#0 基线</span><span id="inspectorRadarCurrentLabel"></span><span id="inspectorRadarPassCount"></span></div>
       <div class="ins-radar-status-key"><span><i class="pass"></i>通过</span><span><i class="fail"></i>未通过</span><span><i class="pending"></i>待核查</span><span>核均衡含正确性</span></div>`;
     return el;
   }
-  function updateInspectorRadar(previewId=null) {
-    if(!state.inspectorOpen || !$('inspectorRadarCurrent'))return;
-    inspectorRadarPreviewId=previewId;
-    const r=state.runs.find(r=>r.id===(previewId || state.selectedRunId));if(!r)return;
+  function updateInspectorRadar(r) {
     const profile=inspectorCapabilityProfile(r), base=state.runs.find(r=>r.id==='#0');
-    const preview=Boolean(previewId && previewId!==state.selectedRunId);
     const color=profile.statuses.includes('fail')?'var(--danger)':r.id==='#11'&&!profile.candidate?'var(--success)':'var(--primary)';
-    const block=$('inspectorRadar');block.style.setProperty('--radar-current',color);block.dataset.runId=r.id;block.dataset.preview=String(preview);
-    $('inspectorRadarTag').textContent=profile.candidate?`${preview?'预览':'当前'} ${r.id} · 待采样`:`${preview?'预览':'当前'} ${r.id}`;
-    $('inspectorRadarCurrentLabel').innerHTML=`<i class="current"></i>${escapeHtml(r.id)} ${preview?'预览':'当前'}`;
+    const block=$('inspectorRadar');block.style.setProperty('--radar-current',color);block.dataset.runId=r.id;
+    $('inspectorRadarTag').textContent=profile.candidate?`当前 ${r.id} · 待采样`:`当前 ${r.id}`;
+    $('inspectorRadarCurrentLabel').innerHTML=`<i class="current"></i>${escapeHtml(r.id)} 当前`;
     $('inspectorRadarPassCount').textContent=`${profile.statuses.filter(s=>s==='pass').length}/6 通过`;
     if(base)$('inspectorRadarBaseline').setAttribute('points',radarPoints(inspectorCapabilityProfile(base).values));
     const axes=[...block.querySelectorAll('[data-radar-axis]')];
     axes.forEach((g,i)=>{
       const status=profile.statuses[i], verdict=status==='pass'?'通过':status==='fail'?'未通过':'待核查';
       g.dataset.status=status;
-      g.dataset.tip=`${RADAR_AXES[i][1]} · ${verdict} · ${profile.candidate?'候选尚未采样':profile.metrics[i]} · ${Math.round(profile.values[i]*100)}/100`;
-      g.setAttribute('aria-label',g.dataset.tip);
+      const label=`${RADAR_AXES[i][1]} · ${verdict} · ${profile.candidate?'候选尚未采样':profile.metrics[i]} · ${Math.round(profile.values[i]*100)}/100`;
+      g.setAttribute('aria-label',label);
     });
-    cancelAnimationFrame(inspectorRadarFrame);
-    const from=inspectorRadarValues ? [...inspectorRadarValues] : [...profile.values];
-    const start=performance.now(), duration=prefersReducedMotion()?0:200;
-    function draw(now) {
-      if(!state.inspectorOpen)return;
-      const t=duration?Math.min(1,(now-start)/duration):1, ease=1-Math.pow(1-t,3);
-      inspectorRadarValues=from.map((v,i)=>v+(profile.values[i]-v)*ease);
-      $('inspectorRadarCurrent').setAttribute('points',radarPoints(inspectorRadarValues));
-      axes.forEach((g,i)=>{const p=radarPoint(inspectorRadarValues[i],i);g.querySelectorAll('circle').forEach(dot=>{dot.setAttribute('cx',p[0].toFixed(2));dot.setAttribute('cy',p[1].toFixed(2));});});
-      if(t<1)inspectorRadarFrame=requestAnimationFrame(draw);
-    }
-    draw(start);
-  }
-  function wireInspectorRadarPreview() {
-    const node=target=>target instanceof Element?target.closest('#scene .canvas-node[data-run-id]'):null;
-    const enter=e=>{const n=node(e.target),prev=node(e.relatedTarget);if(n&&n!==prev)updateInspectorRadar(n.dataset.runId);};
-    const leave=e=>{const n=node(e.target),next=node(e.relatedTarget);if(n&&n!==next&&inspectorRadarPreviewId===n.dataset.runId)updateInspectorRadar(next?.dataset.runId || null);};
-    document.addEventListener('pointerover',enter);document.addEventListener('pointerout',leave);
-    document.addEventListener('focusin',enter);document.addEventListener('focusout',leave);
-    window.addEventListener('blur',()=>updateInspectorRadar());
+    // Render the selected round synchronously: no preview or deferred morph can
+    // write stale geometry after the rest of the panel has changed.
+    $('inspectorRadarCurrent').setAttribute('points',radarPoints(profile.values));
+    axes.forEach((g,i)=>{const p=radarPoint(profile.values[i],i);g.querySelectorAll('circle').forEach(dot=>{dot.setAttribute('cx',p[0].toFixed(2));dot.setAttribute('cy',p[1].toFixed(2));});});
   }
 
   function renderInspectorPopover() {
     const pop = $('inspectorPanel');
-    pop.hidden = !state.inspectorOpen;
+    if (pop.hidden === state.inspectorOpen) pop.hidden = !state.inspectorOpen;
     $('inspectorToggle').setAttribute('aria-expanded', String(state.inspectorOpen));
-    if (!state.inspectorOpen) { cancelAnimationFrame(inspectorRadarFrame); inspectorRadarPreviewId=null; return; }
+    if (!state.inspectorOpen) { inspectorRenderedContext=null; return; }
     const r = state.runs.find(r=>r.id===state.selectedRunId) || state.runs[0];
     if (!r) return;
-    const ev = D.evaluateRun(r,state.contract);
     const lane = state.lanes.find(l=>l.id===r.laneId);
+    const context=JSON.stringify({run:r,contract:state.contract,lane,refutation:state.pendingRefutation,act:state.act});
+    if(inspectorRenderedContext===context)return;
+    inspectorRenderedContext=context;
+    const ev = D.evaluateRun(r,state.contract);
     const value = r.isRunning || r.p0Latency == null ? '未采样' : `${r.p0Latency.toFixed(1)} μs`;
     const src = r.sourceRef || {};
-    const retainedRadar = $('inspectorRadar');
-    if (retainedRadar) retainedRadar.remove();
     const isOom5 = r.id === '#5' && !r.buildOk;
     $('inspectorPanelContent').innerHTML = `<div class="fp-head"><div><small class="mono">实验 ${r.id} · 波次 ${r.round ?? 0}</small><h2 class="fp-title">${escapeHtml(r.shortLabel || r.title)}</h2></div><button class="text-action-btn" id="closeInsPopBtn">关闭</button></div>
       <p${isOom5 ? ' class="ins-summary-full"' : ''}>${escapeHtml(r.summary || r.title || '')}</p><p class="mono ins-route-line">${r.parentId ? r.parentId+' → '+r.id : '基线'} · ${D.AXIS_META[r.axis]?.name || '基线'}</p>${isOom5 ? '' : `<p class="lane-status">路径状态：${lane?.status==='pruned'?'已剪枝 · 停止后续探索，保留历史记录':lane?.status==='paused'?'已暂停':lane?.status==='archived'?'已归档':lane?.status==='converged'?'已收敛':'可继续核查'}</p>`}
@@ -1461,9 +1440,8 @@
         </div>
       </div>
       <div class="ins-actions-grid">${r.id === '#10' && state.act === 3 ? '<button class="btn" id="inspectGateAlert">查看报警原因（待核查）</button>' : ''}<button class="btn" id="openCandidateFork">派生分支</button><button class="btn" id="inspectCompare">加入对照</button><button class="btn" id="inspectBudget">调整预算</button>${lane?`<button class="btn" id="inspectPrune"  >${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}<button class="btn" id="inspectCode">编辑代码</button><button class="btn" id="inspectHandoff">复制调查上下文</button></div>`;
-    $('inspectorRadarSlot').replaceWith(retainedRadar || createInspectorRadar());
-    inspectorRadarPreviewId=null;
-    updateInspectorRadar();
+    $('inspectorRadarSlot').replaceWith(createInspectorRadar());
+    updateInspectorRadar(r);
     $('closeInsPopBtn').onclick=()=>{state.inspectorOpen=false;syncLandscapeSelection();renderInspectorPopover();};
     if ($('inspectGateAlert')) $('inspectGateAlert').onclick = () => openInterventionCard('ha-gate');
     $('inspectPerfLane').onclick=()=>openSingleToolModal('perf-lane');
@@ -1632,7 +1610,7 @@ return {data,memory,node};
     container.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{state.diffRunIds=ids.filter(id=>id!==b.dataset.remove);renderDiffView();});
     container.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{state.diffRunIds.push(b.dataset.add);renderDiffView();});
     $('compareDiffOnly').onchange=e=>{state.diffOnly=e.target.checked;container.querySelector('.cmp-workspace').classList.toggle('cmp-diff-only',state.diffOnly);};
-    container.querySelectorAll('[data-compare-tool]').forEach(b=>b.onclick=()=>{state.selectedRunId=b.dataset.run;openSingleToolModal(b.dataset.compareTool,available.find(r=>r.id===b.dataset.run));$('toolHypothesisText').textContent=b.dataset.run+' · '+$('toolHypothesisText').textContent;$('toolModalIframe').dataset.run=b.dataset.run;});
+    container.querySelectorAll('[data-compare-tool]').forEach(b=>b.onclick=()=>{state.selectedRunId=b.dataset.run;openSingleToolModal(b.dataset.compareTool,available.find(r=>r.id===b.dataset.run));const iframe=$('toolModalIframe');if(iframe)iframe.dataset.run=b.dataset.run;});
   }
 
   // ---------- VIEW 3: Acceptance Gate (Scenario A #11 vs Scenario D #10) ----------
@@ -2073,7 +2051,7 @@ return {data,memory,node};
     // Block 1 metadata
     let blockTitle = '4. 泛化 · 防回退红线收紧';
     let shiftReadout = `无硬拦截 → <strong>≤ +2.0%</strong>`;
-    let scopeChips = ['[1, 128] 小 Shape', '+64 尾块', '自动复检预警 → v3 硬门禁'];
+    let scopeChips = ['[1, 128] 小 Shape', '+64 尾块', '升级为 v3 硬门禁'];
 
     if (!isCanon) {
       if (a.p1MaxRegressionPct !== b.p1MaxRegressionPct) {
@@ -2131,21 +2109,21 @@ return {data,memory,node};
     const isProposed = state.act === 3 && state.story.gate.choice !== 'tighten-v3';
     const forkDone = state.act >= 4 || state.story.fork.choice === 'fork-fastpath';
     const footerLeftHtml = isProposed
-      ? `<span class="cc-ctx mono">拟议变更 · 尚未拍板；当前仍为 v1，#11 未生成</span>`
+      ? `<span class="cc-ctx mono">待确认 · 当前仍为 v1</span>`
       : isCanon
         ? (forkDone
           ? `<button type="button" class="cc-causal-btn" data-cc-run="#11" data-tip="定位并核查 #11 采纳实验">
               <span>后续触发：</span><span class="cc-causal-diamond">◆</span><span>Fork 快路径 →</span><strong class="mono">#11</strong><span class="cc-causal-pass">(6/6 通过)</span>
             </button>`
-          : `<span class="cc-ctx mono">v3 已生效 · Fork 尚未拍板，#11 为 Act5 历史结果</span>`)
-        : `<span class="cc-ctx mono">当前生效：${tr.toVersion} · 历史轮次已按新红线重判</span>`;
+          : `<span class="cc-ctx mono">v3 已生效 · 待选恢复方案</span>`)
+        : `<span class="cc-ctx mono">${tr.toVersion} 已生效 · 已重判历史实验</span>`;
 
     card.innerHTML = `
       <header class="cc-head">
         <div class="cc-head-left">
           <h2 class="cc-title" id="ccCardTitle">约束变更</h2>
           <span class="cc-ver-pill mono">${tr.fromVersion} → ${tr.toVersion}</span>
-          <span class="cc-ctx">${isProposed ? '拟议 · 待专家签核' : tr.contextLabel}</span>
+          <span class="cc-ctx">${isProposed ? '待确认' : tr.contextLabel}</span>
         </div>
         <button type="button" class="cc-close" id="closeContractChangeBtn" aria-label="关闭约束变更卡片" data-tip="关闭约束变更卡片 (Esc)">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
@@ -2183,7 +2161,7 @@ return {data,memory,node};
                 </button>
               `).join('')}
             </div>`
-          : `<div class="cc-impact-empty">已有实验均保持原判定状态，无需回溯失效。</div>`}
+          : `<div class="cc-impact-empty">已有实验判定无变化。</div>`}
       </div>
 
       <footer class="cc-foot">
@@ -2253,20 +2231,19 @@ return {data,memory,node};
         return `<rect x="${x}" y="${y}" width="4.2" height="${h}" rx="1" fill="var(--ss-text-muted)" opacity="0.34" stroke="var(--ss-text-secondary)" stroke-width="0.6" stroke-dasharray="2 2"/>`;
       }).join('');
 
-      return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="24 核组负载对比：#9 极差 2.46× 为已采集，#10 极差 1.08× 是后续历史记录；24 核 SPMD 是待拍板策略">
-        <text x="12" y="12" text-anchor="start" fill="var(--ss-anomaly)" font-size="10" font-weight="600">#9 · 极差 2.46×（已采集）</text>
-        <text x="384" y="12" text-anchor="end" fill="var(--ss-text-secondary)" font-size="9.5" font-weight="600">#10 1.08× · 后续历史记录</text>
+      return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="24 核组负载对比：#9 核极差 2.46 倍，转向 24 核错峰编排">
+        <text x="12" y="12" text-anchor="start" fill="var(--ss-anomaly)" font-size="10" font-weight="600">#9 · 核极差 2.46×</text>
+        <text x="384" y="12" text-anchor="end" fill="var(--ss-text-secondary)" font-size="9.5" font-weight="600">${state.story.refute.choice === 'prune-dispatch' || state.act >= 3 ? '#10 · 核极差 1.08×' : '目标 · 核间均衡'}</text>
         ${leftBars}
         <line x1="10" y1="${baseY}" x2="152" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
         <text x="45" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">CG 0–11</text>
         <text x="117" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">CG 12–23</text>
-        <text x="198" y="29" text-anchor="middle" fill="var(--intervention-ink)" font-size="9.5" font-weight="600" class="cc-lbl-cn">策略：24 核 SPMD 错峰（待拍板）</text>
+        <text x="198" y="29" text-anchor="middle" fill="var(--intervention-ink)" font-size="9.5" font-weight="600" class="cc-lbl-cn">24 核错峰编排</text>
         <line x1="164" y1="39" x2="225" y2="39" stroke="var(--intervention-ink)" stroke-width="1.6"/>
         <path d="M232,39 L224,35.2 L224,42.8 Z" fill="var(--intervention-ink)"/>
-        <text x="198" y="53" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">非已验证结果</text>
         ${rightBars}
         <line x1="242" y1="${baseY}" x2="384" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
-        <text x="313" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">#10 后续记录（示意）</text>
+        <text x="313" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">${state.story.refute.choice === 'prune-dispatch' || state.act >= 3 ? '#10 错峰后' : '预期均衡'}</text>
       </svg>`;
     }
 
@@ -2274,10 +2251,10 @@ return {data,memory,node};
       // 当前 v1 ≤+10% 有效；v3 ≤+2.0% 只是拟议红线，批准前不得称 #10 失效。
       const applied = state.story.gate.choice === 'tighten-v3';
       const bars = [
-        { label: '[1,128] 已采集', pct: 5.5, x: 12, warn: true },
-        { label: '+64 尾块 已采集', pct: 4.8, x: 106, warn: true },
-        { label: 'v1 现行 ≤+10%', pct: 10, x: 200, warn: false },
-        { label: applied ? 'v3 生效 ≤+2%' : 'v3 拟议 ≤+2%', pct: 2, x: 294, warn: false },
+        { label: '[1,128]', pct: 5.5, x: 12, warn: true },
+        { label: '+64 尾块', pct: 4.8, x: 106, warn: true },
+        { label: 'v1 ≤+10%', pct: 10, x: 200, warn: false },
+        { label: 'v3 ≤+2%', pct: 2, x: 294, warn: false },
       ];
       const inner = bars.map((b) => {
         const h = Math.round(b.pct / 10 * 36);
@@ -2287,9 +2264,9 @@ return {data,memory,node};
           <text x="${b.x + 21}" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">${b.label}</text>`;
       }).join('');
       const v1Y = (48 - 36).toFixed(1), v3Y = (48 - Math.round(2 / 10 * 36)).toFixed(1);
-      return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="已采集边界数据：小 Shape 加 5.5%、尾块加 4.8%；当前 v1 门禁 10% 有效，v3 2% 为拟议红线，未批准前不称失效">
-        <text x="12" y="11" text-anchor="start" fill="var(--ss-text-secondary)" font-size="10">已采集边界数据 · 非新跑 Canary</text>
-        <text x="384" y="11" text-anchor="end" fill="${applied ? 'var(--ss-anomaly)' : 'var(--ss-text-secondary)'}" font-size="9.5" font-weight="600">${applied ? 'v3 已生效 · 回溯重判' : 'v3 拟议 · 未生效'}</text>
+      return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="边界退化实测：小 Shape +5.5%，尾块 +4.8%，v1 门禁 10%，v3 门禁 2%">
+        <text x="12" y="11" text-anchor="start" fill="var(--ss-text-secondary)" font-size="10">边界退化实测</text>
+        <text x="384" y="11" text-anchor="end" fill="${applied ? 'var(--ss-anomaly)' : 'var(--ss-text-secondary)'}" font-size="9.5" font-weight="600">${applied ? 'v3 已生效 (≤+2%)' : '建议收紧至 v3'}</text>
         <line x1="8" y1="${v1Y}" x2="388" y2="${v1Y}" stroke="var(--ss-pass)" stroke-width="1" stroke-dasharray="3 3"/>
         <line x1="8" y1="${v3Y}" x2="388" y2="${v3Y}" stroke="${applied ? 'var(--ss-anomaly)' : 'var(--ss-text-muted)'}" stroke-width="1" stroke-dasharray="3 3"/>
         <line x1="8" y1="48" x2="388" y2="48" stroke="var(--ss-divider)" stroke-width="1"/>
@@ -2298,10 +2275,10 @@ return {data,memory,node};
     }
 
     // fork: #10 -> 拟定 #11 分支；#11 只在 Act5 作为历史结果出现。
-    return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="#10 分岔：大 Shape 保留 24 核错峰，小 Shape 拟定直通快路径与 Ring 复用；11 号尚未生成">
+    return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="#10 路线分岔：大 Shape 保留 24 核错峰，小 Shape 启用直通快路径与 Ring 复用">
       <rect x="6" y="18" width="122" height="36" rx="6" fill="${boxFill}" stroke="${anomStroke}" stroke-width="1.1"/>
       <text x="16" y="33" fill="var(--ss-text)" font-size="10" font-weight="600">#10 · 206.1 μs</text>
-      <text x="16" y="47" fill="var(--ss-anomaly)" font-size="9.5" font-weight="600">${state.story.gate.choice === 'tighten-v3' ? 'v3 回溯失效 +5.5%' : '边界风险 +5.5%（待拍板）'}</text>
+      <text x="16" y="47" fill="var(--ss-anomaly)" font-size="9.5" font-weight="600">${state.story.gate.choice === 'tighten-v3' ? 'v3 失效 (+5.5%)' : '小 Shape +5.5%'}</text>
 
       <line x1="128" y1="36" x2="147" y2="36" stroke="var(--intervention-ink)" stroke-width="1.4"/>
       <path d="M153,30 L159,36 L153,42 L147,36 Z" fill="var(--intervention-ink)"/>
@@ -2314,141 +2291,99 @@ return {data,memory,node};
       <path d="M159,36 C169,36 170,54 180,54" fill="none" stroke="var(--ss-pass)" stroke-width="1.5"/>
       <path d="M184,54 L178,51 L178,57 Z" fill="var(--ss-pass)"/>
       <rect x="186" y="42" width="204" height="24" rx="5" fill="${emFill}" stroke="${emStroke}" stroke-width="1.1"/>
-      <text x="196" y="57.5" fill="var(--ss-pass)" font-size="9.5" font-weight="600" class="cc-lbl-cn">t_dim ≤ 4 → 直通快路径 + Ring 复用（拟定）</text>
+      <text x="196" y="57.5" fill="var(--ss-pass)" font-size="9.5" font-weight="600" class="cc-lbl-cn">t_dim ≤ 4 → 直通快路径 + Ring 复用</text>
     </svg>`;
   }
 
-  // v59 · 完整聚焦决策卡：先“查看原因”（仅核查），再显式拍板，最后由阶段 CTA 推进。
+  // 聚焦介入卡：未确认时提供选择，确认后仅展示证据与结论。
   // 所有选项都写入 state.story；打开卡片或查看原因都不写 choice。
   function renderInterventionCard(id) {
     const key = IV_TO_STORY[id] || (['refute', 'gate', 'fork'].includes(id) ? id : 'refute');
     state.activeInterventionId = key;
     const card = $('interventionCard');
     if (!card) return;
-    const s = state.story[key];
-    const viewed = s.viewed;
-    const chosen = s.choice;
-    const historical = state.act >= 4;
-
+    const { viewed, choice: chosen } = state.story[key];
+    const hasDispatch = chosen === 'prune-dispatch' || state.act >= 3;
     const m = {
       refute: {
-        pill: '◆ 停滞反证', ctx: '#6 / #8 / #9 → #10',
-        title: '24 核组负载反证 · 待核查',
-        readout: '#9 核间极差 2.46× · #10 1.08× 为后续历史记录',
-        chips: ['#6/#8/#9 = 394.6 / 396.2 / 393.1 μs', 'Perf Lane 双峰', '1.08× 为 #10 后续历史记录'],
-        reason: '#6 / #8 / #9 三次 InCore 调优落在同一噪声包络，#9 核间极差 2.46×。Perf Lane 12 慢 / 12 快双峰提示分核同余碰撞；1.08× 来自后续 #10 的历史记录，批准前不得作为新测结果。',
+        pill: '◆ 反证转编排', ctx: '#9 → #10',
+        title: '单核调优停滞', readout: '#9 核极差 2.46×',
+        chips: hasDispatch ? ['3 轮停滞 ~395 μs', '核极差 2.46× → 1.08×'] : ['3 轮停滞 ~395 μs', '核极差 2.46×'],
+        reason: chosen === 'prune-dispatch'
+          ? '连续 3 轮单核优化停在 395 μs，核间极差 2.46×。已剪枝单核路线，改为 24 核错峰编排。'
+          : '连续 3 轮单核优化停在 395 μs，瓶颈在 24 核负载失衡（极差 2.46×），建议转向核间编排。',
         options: [
-          { id: 'keep-incore', num: '1', title: '维持 InCore 路径继续微调分块与双缓冲', meta: '不批准 · 无新实验' },
-          { id: 'prune-dispatch', num: '2', title: '剪枝停滞路径，转向 24 核 SPMD 错峰编排', meta: 'Agent 历史故事转场' },
+          { id: 'keep-incore', num: '1', title: '继续单核微调', meta: '保持现状' },
+          { id: 'prune-dispatch', num: '2', title: '转向 24 核错峰编排', meta: '推荐' },
         ],
       },
       gate: {
-        pill: '◆ 边界告警',
-        ctx: chosen === 'tighten-v3' ? '#10 · v3 已生效' : chosen === 'ship-v1' ? '#10 · 按 v1 放行' : '#10 · v1 有效',
-        title: '#10 边界退化复核 · 待核查',
-        readout: chosen === 'tighten-v3' ? 'v3 ≤+2.0% 硬门禁 · #10/#7 回溯失效' : '主 Shape 206.1 μs 达标 · [1,128] +5.5%',
-        chips: [chosen === 'tighten-v3' ? 'v3 生效 · ≤+2.0%' : 'v1 有效 · ≤+220 μs / ≤+10%', '[1,128] +5.5%', '+64 尾块 +4.8%'],
-        reason: 'Agent 复核的是已采集边界数据：[1,128] 退化 +5.5%、+64 尾块 +4.8%，不是新跑 Canary。主 Shape 206.1 μs 在 v1 ≤220 μs 目标内；查看原因仅核查，不会自动升级 v3。',
+        pill: '◆ 收紧门禁',
+        ctx: chosen === 'tighten-v3' ? '#10 · v3 生效' : chosen === 'ship-v1' ? '#10 · v1 放行' : '#10 · v1',
+        title: '边界退化告警', readout: '[1,128] +5.5% · 尾块 +4.8%',
+        chips: [chosen === 'tighten-v3' ? 'v3 ≤ +2.0%' : 'v1 ≤ +10%', '[1,128] +5.5%', '+64 尾块 +4.8%'],
+        reason: chosen === 'tighten-v3'
+          ? '#10 主场景达标，但小 Shape 退化 +5.5%。已将泛化门禁收紧至 +2.0%，回溯标为失效。'
+          : '#10 主场景 206.1 μs 达标，但小 Shape 退化 +5.5%、尾块 +4.8%，超出常规预期。',
         options: [
-          { id: 'ship-v1', num: '1', title: '按 v1 放行 #10，保留既有边界风险', meta: '不生成 #11' },
-          { id: 'tighten-v3', num: '2', title: '收紧泛化 ≤ +2.0% 为 v3 硬门禁，回溯重判 #7/#10 失效', meta: '解锁第二项决策' },
+          { id: 'ship-v1', num: '1', title: '按 v1 放行 #10', meta: '保留风险' },
+          { id: 'tighten-v3', num: '2', title: '收紧至 v3 门禁 (≤+2%)', meta: '推荐' },
         ],
       },
       fork: {
-        pill: '◆ 路线分岔', ctx: '#10 → #11 · v3 已生效',
-        title: 'v3 失效后的恢复路线 · 待拍板',
-        readout: '保留 24 核收益 · 小 Shape 快路径',
-        chips: ['v3 判 #10 失效 (+5.5%)', '增加分支维护 / 验证复杂度', '无需手写优化代码'],
-        reason: 'v3 生效后 #10 与 #7 被回溯重判失效。回退 #3/#9 保守重搜只有约 393~398 μs 的已有记录、没有新实验结果；Fork 方案由 Agent 历史执行 t_dim≤4 直通与 Ring 复用，代价是新增分支维护与验证复杂度。',
+        pill: '◆ 路线分岔', ctx: '#10 → #11',
+        title: 'v3 失效，需选恢复路线', readout: '保留 24 核或回退基线',
+        chips: ['保留 24 核收益', '新增快路径分支'],
+        reason: chosen === 'fork-fastpath'
+          ? '#10 因小 Shape 退化失效。已保留 24 核错峰收益，为小 Shape 派生直通快路径，由 Agent 自动验证。'
+          : 'v3 生效后 #10 失效。可回退 #3/#9 保守重搜，或保留 24 核收益并派生小 Shape 快路径。',
         options: [
-          { id: 'rollback-base', num: '1', title: '回退 #3/#9 保守重搜（低复杂度 / 约 393~398 μs 已有记录）', meta: '无新实验结果' },
-          { id: 'fork-fastpath', num: '2', title: '保留 #10 的 24 核收益，Fork 小 Shape 快路径 + Ring 复用', meta: 'Agent 自动执行' },
+          { id: 'rollback-base', num: '1', title: '回退 #3/#9 重搜', meta: '保守方案' },
+          { id: 'fork-fastpath', num: '2', title: '派生小 Shape 快路径', meta: '推荐' },
         ],
       },
     }[key];
-
-    // 标题/读数随“未查看 → 已看待拍板 → 已选”变化，避免已选后仍写“待核查”。
-    const stateWord = chosen ? '已选' : (viewed ? '已看待拍板' : '待核查');
-    m.title = `${{ refute: '停滞反证', gate: '边界告警', fork: '路线分岔' }[key]} · ${stateWord}`;
-    if (chosen) {
-      const chosenReadout = {
-        'keep-incore': '保留路线 · 未执行新实验',
-        'prune-dispatch': '已批准剪枝 · 转 24 核 SPMD',
-        'ship-v1': '按 v1 放行 · 边界风险保留',
-        'tighten-v3': 'v3 ≤+2.0% 硬门禁 · #10/#7 失效',
-        'rollback-base': '回退 #3/#9 · 无新结果',
-        'fork-fastpath': 'Fork 快路径 · 进入 Act5 查看 #11',
-      };
-      m.readout = chosenReadout[chosen] || m.readout;
-    }
-
-    const choiceNotes = {
-      'keep-incore': '已选：保留路线，未执行新实验 / 暂无新结果；#10 的 1.08× 仍为后续历史记录。',
-      'prune-dispatch': '已批准剪枝；24 核 SPMD 属于历史故事转场，点击“进入 Act4”后 #10 才作为历史记录出现。',
-      'ship-v1': '已选按 v1 放行：既有边界风险 [1,128] +5.5%、尾块 +4.8% 保留；未生成 #11，未显示 Fork 成功。',
-      'tighten-v3': '已选收紧：契约 / 历史 / 约束变更卡已同步 v3；#7 / #10 回溯失效，第二项决策已解锁。',
-      'rollback-base': '已选回退：#3/#9 约 393~398 μs 为已有记录，无新实验结果；未生成 #11，未显示 Fork 成功。',
-      'fork-fastpath': '已选 Fork：Agent 将执行 t_dim≤4 直通与 Ring 复用；进入 Act5 后展示 #11 历史结果。',
+    const outcomes = {
+      'keep-incore': ['保持单核优化', '未切换路线'],
+      'prune-dispatch': ['已转向核间编排', '剪枝单核 · 24 核错峰'],
+      'ship-v1': ['按 v1 放行', '保留边界风险'],
+      'tighten-v3': ['已收紧至 v3 门禁', '泛化 ≤ +2.0% · #10 失效'],
+      'rollback-base': ['已回退安全基线', '回退 #3 / #9'],
+      'fork-fastpath': ['已启用小 Shape 快路径', '保留 24 核 · 新增直通分支'],
     };
+    if (chosen && outcomes[chosen]) [m.title, m.readout] = outcomes[chosen];
 
-    let reasonHtml = `<button type="button" class="iv-reason-btn" id="ivRevealBtn" data-tip="仅展开证据与原因，不改变已选路线">查看${key === 'gate' ? '报警' : key === 'refute' ? '停滞' : '失效'}原因（仅核查，不批准）</button>`;
+    let reasonHtml = '<button type="button" class="iv-reason-btn" id="ivRevealBtn" data-tip="展开证据与原因">查看原因</button>';
     let decisionHtml = '';
-    let ctaHtml = '';
-    if (viewed) {
+    if (viewed || chosen) {
       reasonHtml = `<div class="cc-svg-wrap">${buildInterventionSvg(key)}</div>
         <p class="iv-reason-text">${escapeHtml(m.reason)}</p>
-        <div class="cc-scope-chips">${m.chips.map((c) => `<span class="cc-scope-chip mono">${escapeHtml(c)}</span>`).join('')}</div>
-        <div class="iv-view-note mono">已查看原因 · 尚未拍板的选项不会自动生效</div>`;
-      const optionsHtml = m.options.map((o) => {
-        const active = chosen === o.id;
-        return `<button type="button" class="iv-opt-row ${active ? 'is-selected' : ''}" data-iv-key="${key}" data-iv-choice="${o.id}" aria-pressed="${active}" ${historical ? 'disabled' : ''}>
+        <div class="cc-scope-chips">${m.chips.map((c) => `<span class="cc-scope-chip mono">${escapeHtml(c)}</span>`).join('')}</div>`;
+      if (!chosen) {
+        const optionsHtml = m.options.map((o) => `<button type="button" class="iv-opt-row" data-iv-key="${key}" data-iv-choice="${o.id}" aria-pressed="false">
           <span class="iv-opt-num mono">${o.num}</span>
           <span class="iv-opt-title">${escapeHtml(o.title)}</span>
-          <span class="iv-opt-right">${active ? '<span class="iv-signed-badge">✓ 已选</span>' : ''}<span class="iv-opt-meta">${escapeHtml(o.meta)}</span></span>
-        </button>`;
-      }).join('');
-      decisionHtml = `<div class="cc-block"><div class="cc-block-head"><span class="cc-block-title">策略分岔 · 专家拍板</span><span class="cc-ctx">${historical ? 'Act5 历史终态 · 决策已固化' : 'Agent 提案 · 人工签核'}</span></div>
-        <div class="iv-options">${optionsHtml}</div>
-        ${chosen ? `<div class="iv-choice-note mono">${escapeHtml(choiceNotes[chosen] || '')}</div>` : ''}
-      </div>`;
-      if (chosen) {
-        const btns = [];
-        if (historical) {
-          btns.push('<button type="button" class="iv-stage-btn" data-iv-action="goto-act3">返回 Act4 重演</button>');
-        } else {
-          btns.push('<button type="button" class="iv-ghost-btn" data-iv-action="reset">返回待核查</button>');
-          if (key === 'refute' && chosen === 'keep-incore') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="mainline">继续推荐主线：剪枝转编排 →</button>');
-          if (key === 'refute' && chosen === 'prune-dispatch') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="goto-act4">进入 Act4 →</button>');
-          if (key === 'gate' && chosen === 'ship-v1') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="mainline">继续推荐主线：收紧 v3 →</button>');
-          if (key === 'gate' && chosen === 'tighten-v3') {
-            btns.push('<button type="button" class="iv-ghost-btn" data-iv-action="open-cc">查看 v1→v3 约束变更</button>');
-            btns.push('<button type="button" class="iv-stage-btn" data-iv-action="open-fork">继续：路线分岔 →</button>');
-          }
-          if (key === 'fork' && chosen === 'rollback-base') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="mainline">继续推荐主线：Fork →</button>');
-          if (key === 'fork' && chosen === 'fork-fastpath') btns.push('<button type="button" class="iv-stage-btn" data-iv-action="goto-act5">继续进入 Act5 →</button>');
-        }
-        ctaHtml = `<div class="cc-block iv-cta-block"><div class="cc-block-head"><span class="cc-block-title">阶段动作</span><span class="cc-ctx">${historical ? '#11 为历史结果，决策已固化' : '专家签核后由 Agent 执行历史转场'}</span></div><div class="iv-cta-row">${btns.join('')}</div></div>`;
+          <span class="iv-opt-right"><span class="iv-opt-meta">${escapeHtml(o.meta)}</span></span>
+        </button>`).join('');
+        decisionHtml = `<div class="cc-block"><div class="cc-block-head"><span class="cc-block-title">选择方案</span><span class="cc-ctx">待确认</span></div>
+          <div class="iv-options">${optionsHtml}</div></div>`;
       }
     }
-
     const footTarget = key === 'fork' ? '#11' : '#10';
     const footRun = state.runs.find((r) => r.id === footTarget);
-    const footOutcome = footTarget === '#11'
-      ? '(214.0 μs · 6/6)'
-      : (key === 'gate' && chosen === 'tighten-v3' ? '原始 206.1 μs · v3 失效' : '原始 206.1 μs · v1 主场景达标');
-    const footLabel = key === 'fork' ? '收敛：' : (key === 'gate' && chosen ? '结论：' : '产出：');
-    const footMissing = key === 'refute' ? '#10 待进入 Act4 载入历史' : '未生成 #11 · Fork 尚未执行';
+    const footOutcome = key === 'fork' ? '(214.0 μs · 6/6)' : key === 'refute'
+      ? '(206.1 μs · 极差 1.08×)'
+      : chosen === 'tighten-v3' ? '(206.1 μs · v3 失效)' : '(206.1 μs · v1 达标)';
+    const footLabel = key === 'fork' ? '收敛' : key === 'gate' ? '结论' : '产出';
+    const footMissing = key === 'refute' ? '待执行核间编排' : '待生成快路径结果';
     const footerLeft = footRun
-      ? `<button type="button" class="cc-causal-btn" data-iv-action="focus-run" data-iv-run="${footTarget}" data-tip="关闭卡片并在检查器定位 ${footTarget}"><span>${footLabel}</span><strong class="mono">${footTarget}</strong><span class="iv-foot-outcome mono ${key === 'gate' && chosen === 'tighten-v3' ? 'is-fail' : ''}">${footOutcome}</span></button>`
+      ? `<button type="button" class="cc-causal-btn" data-iv-action="focus-run" data-iv-run="${footTarget}" data-tip="定位 ${footTarget}"><span>${footLabel}</span><strong class="mono">${footTarget}</strong><span class="iv-foot-outcome mono ${key === 'gate' && chosen === 'tighten-v3' ? 'is-fail' : ''}">${footOutcome}</span></button>`
       : `<span class="cc-ctx mono">${footMissing}</span>`;
     const footerRight = key === 'refute'
-      ? `<button type="button" class="cc-ledger-link" data-iv-action="perf-lane" data-tip="打开 #9 的 Device Perf Lane 核组反证视图">Perf Lane 反证 ↗</button>`
-      : key === 'gate'
-        ? `<button type="button" class="cc-ledger-link" data-iv-action="open-cc" data-tip="打开 v1→v3 约束变更卡片">约束变更 ↗</button>`
-        : footRun
-          ? `<button type="button" class="cc-ledger-link" data-iv-action="diff" data-tip="进入多轮对照并排对比 #10 与 #11">对照 #10 vs #11 ↗</button>`
-          : `<button type="button" class="cc-ledger-link" data-iv-action="open-cc" data-tip="打开 v1→v3 约束变更卡片">约束变更 ↗</button>`;
-
+      ? '<button type="button" class="cc-ledger-link" data-iv-action="perf-lane" data-tip="查看 #9 核间负载">Perf Lane ↗</button>'
+      : key === 'fork' && footRun
+        ? '<button type="button" class="cc-ledger-link" data-iv-action="diff" data-tip="对比 #10 与 #11">对照 #10 vs #11 ↗</button>'
+        : '<button type="button" class="cc-ledger-link" data-iv-action="open-cc" data-tip="查看 v1→v3 约束变更">约束变更 ↗</button>';
     card.innerHTML = `
       <header class="cc-head">
         <div class="cc-head-left">
@@ -2456,7 +2391,7 @@ return {data,memory,node};
           <span class="iv-pill">${m.pill}</span>
           <span class="cc-ctx mono">${m.ctx}</span>
         </div>
-        <button type="button" class="cc-close" id="closeInterventionBtn" aria-label="关闭专家介入卡片" data-tip="关闭专家介入卡片 (Esc)">
+        <button type="button" class="cc-close" id="closeInterventionBtn" aria-label="关闭" data-tip="关闭 (Esc)">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
         </button>
       </header>
@@ -2465,7 +2400,6 @@ return {data,memory,node};
         ${reasonHtml}
       </div>
       ${decisionHtml}
-      ${ctaHtml}
       <footer class="cc-foot">${footerLeft}${footerRight}</footer>
     `;
     const closeBtn = $('closeInterventionBtn');
@@ -2565,56 +2499,566 @@ return {data,memory,node};
   }
 
   function closeToolModal() {
-    $('toolModalBackdrop').hidden = true;
+    const backdrop = $('toolModalBackdrop');
+    if (backdrop) backdrop.hidden = true;
     const iframe = $('toolModalIframe');
-    if (iframe) {iframe.hidden=true;iframe.src = 'about:blank';}
+    if (iframe) {
+      iframe.hidden = true;
+      iframe.onload = null;
+      iframe.src = 'about:blank';
+      delete iframe.dataset.engine;
+      delete iframe.dataset.pendingCsaView;
+      delete iframe.dataset.loadedCsaView;
+      delete iframe.dataset.csaLoaded;
+    }
   }
 
+  function formatEvidenceAnchor(run) {
+    if (!run) return '#9 · qk_pv';
+    const isOom = run.id === '#5' || run.status === 'oom' || (typeof run.vecKB === 'number' && run.vecKB > (D.CASE_CONTRACT?.vecLimitKB || 192));
+    if (isOom) return `${run.id} · Vec UB`;
+    return `${run.id} · qk_pv`;
+  }
+
+  function resolveRunCodeSnippet(run) {
+    if (!run) return '';
+    if (run.codeSnippet) return run.codeSnippet;
+    const seen = new Set([run.id]);
+    let cur = run;
+    while (cur && cur.parentId && !seen.has(cur.parentId)) {
+      seen.add(cur.parentId);
+      cur = state.runs.find((r) => r.id === cur.parentId);
+      if (cur && cur.codeSnippet) return cur.codeSnippet;
+    }
+    const base = state.runs.find((r) => r.codeSnippet);
+    return base ? base.codeSnippet : '';
+  }
+
+  function renderSourceEvidencePane(run) {
+    const pane = $('sourceEvidencePane');
+    if (!pane || !run) return;
+    const ref = run.sourceRef || {};
+    const file = ref.file || 'kernels/attn/decode_sparse_attn_csa.py';
+    const linesStr = ref.lines || 'L114-L126';
+    const startLine = parseInt(String(linesStr).replace(/[^0-9]/g, ' ').trim().split(/\s+/)[0], 10) || 114;
+    const rev = ref.revision || D.CASE_CONTRACT?.revision || '910b2-a5c8e41d';
+    const snippet = resolveRunCodeSnippet(run) || '# 当前实验尚未绑定源码片段';
+    const codeRows = snippet.split('\n').map((line, idx) =>
+      `<div class="ed-src-line"><span class="ed-src-ln">${startLine + idx}</span><span>${escapeHtml(line)}</span></div>`
+    ).join('');
+    const isOom = run.id === '#5' || (typeof run.vecKB === 'number' && run.vecKB > 192);
+    const axisName = (D.AXIS_META && D.AXIS_META[run.axis] && D.AXIS_META[run.axis].name) || run.axis || '编排与派发';
+    const latencyStr = typeof run.p0Latency === 'number' ? `${run.p0Latency.toFixed(1)} μs` : (isOom ? '编译期静态拦截' : '待采样');
+    const vecStr = typeof run.vecKB === 'number' ? `${run.vecKB} KB / ${D.CASE_CONTRACT?.vecLimitKB || 192} KB` : '—';
+    pane.innerHTML = `
+      <div class="ed-src-wrap">
+        <div class="ed-src-head">
+          <div>
+            <span class="ed-src-kicker mono">FIXED-REVISION SOURCE ANCHOR · ${escapeHtml(rev)}</span>
+            <h2 class="ed-src-title">${escapeHtml(run.id)} · ${escapeHtml(run.shortLabel || run.title || '固定版本源码锚点')}</h2>
+          </div>
+          <div class="ed-src-meta-row mono">
+            <span class="ed-src-chip">${escapeHtml(axisName)}</span>
+            <span class="ed-src-chip${isOom ? ' is-warn' : ''}">Vec ${escapeHtml(vecStr)}</span>
+            <span class="ed-src-chip">${escapeHtml(latencyStr)}</span>
+          </div>
+        </div>
+        ${run.summary ? `<p class="ed-src-summary">${escapeHtml(run.summary)}</p>` : ''}
+        <div class="ed-src-card">
+          <div class="ed-src-card-bar mono">
+            <span>${escapeHtml(file)} : ${escapeHtml(linesStr)}</span>
+            <span>${escapeHtml(D.CASE_CONTRACT?.chip || 'Ascend 910B2')} · ${escapeHtml(D.CASE_CONTRACT?.shape || '[32, 4096]')}</span>
+          </div>
+          <pre class="ed-src-code">${codeRows}</pre>
+        </div>
+        <div class="ed-src-grid">
+          <div class="ed-src-fact"><span class="ed-src-fact-k">核函数与符号</span><span class="ed-src-fact-v mono">${escapeHtml(ref.symbol || 'decode_sparse_attn_csa / qk_pv')}</span></div>
+          <div class="ed-src-fact"><span class="ed-src-fact-k">源码版本</span><span class="ed-src-fact-v mono">${escapeHtml(rev)}</span></div>
+          <div class="ed-src-fact"><span class="ed-src-fact-k">证据等级</span><span class="ed-src-fact-v mono">${escapeHtml(run.evidenceTier || (isOom ? 'derived' : 'observed'))}</span></div>
+        </div>
+      </div>`;
+  }
+
+  // v68 · Fullscreen drill-down: bulletproof 3-tab Compute Explorer switcher (Graph · Assignment · Pipeline)
+  // with direct API -> postMessage(ack) -> src reload fallback across http://, file://, and stale caches.
+  // explicit Perf Lane / source-view entry points hide the switcher and show a quiet centered title.
   function openSingleToolModal(toolKey, scopeRun = null, opts = {}) {
-    const focusView = opts && opts.focusView ? opts.focusView : null;
-    const urls = {
-      'perf-lane': '../../PyPTO-Compute-Explorer-UI/perf-lane-slz/result.html',
-      'compute-explorer': focusView === 'assignment'
-        ? '../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment'
-        : '../../PyPTO-Compute-Explorer-UI/csa.html',
-    };
-    const key = ['compute-explorer','source-view'].includes(toolKey) ? toolKey : 'perf-lane';
+    const CSA_VIEWS = ['graph', 'assignment', 'pipeline'];
+    const focusView = opts && CSA_VIEWS.includes(opts.focusView) ? opts.focusView : null;
+    const initialKey = toolKey === 'compute-explorer'
+      ? (focusView || 'assignment')
+      : (['source-view', 'perf-lane', ...CSA_VIEWS].includes(toolKey) ? toolKey : 'assignment');
+
+    const run = scopeRun || state.runs.find((r) => r.id === state.selectedRunId) || state.runs[0];
     const iframe = $('toolModalIframe');
+    const standaloneLink = $('toolStandaloneLink');
+    const titleEl = $('toolModalTitle');
+    const dotEl = $('toolContextDot');
+    const switchEl = $('toolModalSwitch');
+    const modeTitleEl = $('toolModalModeTitle');
+
+    if (titleEl) titleEl.textContent = formatEvidenceAnchor(run);
+    if (dotEl) {
+      const isOom = run && (run.id === '#5' || run.status === 'oom' || (typeof run.vecKB === 'number' && run.vecKB > 192));
+      const isPass = run && run.id === '#11';
+      dotEl.className = 'ed-context-dot' + (isOom ? ' is-oom' : isPass ? ' is-pass' : '');
+    }
+
+    // Deck P9 hub-and-spoke state: Graph fills Track 1, Pipeline fills Track 2,
+    // Assignment leaves both tracks dark. Called on every tool change so clicks,
+    // drags, keyboard and iframe reloads all stay in sync.
+    function syncToolModalP9Slider(activeView) {
+      if (!switchEl) return;
+      const graphPath = switchEl.querySelector('.p9-morph-path[data-path="graph"]');
+      const pipelinePath = switchEl.querySelector('.p9-morph-path[data-path="pipeline"]');
+      const graphProgress = activeView === 'graph' ? 100 : 0;
+      const pipelineProgress = activeView === 'pipeline' ? 100 : 0;
+      if (graphPath) {
+        graphPath.style.setProperty('--progress', graphProgress + '%');
+        graphPath.dataset.active = graphProgress > 0 ? 'true' : 'false';
+        const track = graphPath.querySelector('.p9-morph-track');
+        if (track) {
+          track.setAttribute('aria-valuenow', String(graphProgress));
+          track.setAttribute('aria-valuetext', activeView === 'graph' ? 'Graph' : 'Assignment');
+        }
+      }
+      if (pipelinePath) {
+        pipelinePath.style.setProperty('--progress', pipelineProgress + '%');
+        pipelinePath.dataset.active = pipelineProgress > 0 ? 'true' : 'false';
+        const track = pipelinePath.querySelector('.p9-morph-track');
+        if (track) {
+          track.setAttribute('aria-valuenow', String(pipelineProgress));
+          track.setAttribute('aria-valuetext', activeView === 'pipeline' ? 'Pipeline' : 'Assignment');
+        }
+      }
+    }
 
     function setTool(k) {
-      document.querySelectorAll('#toolModalSwitch .cap-tab').forEach((b) => b.classList.toggle('is-active', b.dataset.tool === k));
-      const source=k==='source-view',run=scopeRun||state.runs.find(r=>r.id===state.selectedRunId)||state.runs[0];
-      $('sourceEvidencePane').hidden=!source;
-      if(source){$('sourceEvidencePane').innerHTML=`<h3>${escapeHtml(run.id)} · 固定版本源码锚点</h3><pre>${escapeHtml(run.codeSnippet||'尚未绑定源码')}</pre><p>${escapeHtml(JSON.stringify(run.sourceRef||{}))}</p>`;}
-      iframe.hidden=source;
-      iframe.onload = (!source && k === 'compute-explorer' && focusView === 'assignment')
-        ? () => { try { iframe.contentWindow?.PtoCsaExplorer?.open?.(); } catch (_) {} }
-        : null;
-      iframe.src=source?'about:blank':urls[k];
-      iframe.dataset.tool=k;
-      $('refuteWithEvidenceBtn').hidden=source;
-      $('toolHypothesisText').textContent = source ? '固定版本源码与推导依据' : k === 'perf-lane'
-        ? 'InCore 双缓冲未掩盖搬运（连续多轮集中在 InCore）'
-        : (focusView === 'assignment'
-          ? 'Compute Explorer · 核间 Assignment（SPMD 24 核任务分配）'
-          : 'Compute Explorer · Graph / Assignment / Pipeline 诊断视角');
+      syncToolModalP9Slider(k);
+      const isSource = k === 'source-view';
+      const isCsa = CSA_VIEWS.includes(k);
+
+      if (switchEl) switchEl.hidden = !isCsa;
+      if (modeTitleEl) {
+        modeTitleEl.hidden = isCsa;
+        if (!isCsa) {
+          modeTitleEl.textContent = isSource ? '源码锚点' : 'Device Perf Lane';
+        }
+      }
+
+      document.querySelectorAll('#toolModalSwitch .ed-tab').forEach((b) => {
+        const active = isCsa && b.dataset.tool === k;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+
+      if (standaloneLink) {
+        if (isSource) {
+          standaloneLink.hidden = true;
+        } else if (k === 'perf-lane') {
+          standaloneLink.hidden = false;
+          standaloneLink.href = '../../PyPTO-Compute-Explorer-UI/perf-lane-slz/result.html';
+        } else {
+          standaloneLink.hidden = false;
+          standaloneLink.href = `../../PyPTO-Compute-Explorer-UI/csa.html?view=${k}&v=78`;
+        }
+      }
+
+      $('sourceEvidencePane').hidden = !isSource;
+      if (isSource) {
+        renderSourceEvidencePane(run);
+        if (iframe.dataset.engine === 'perf-lane') {
+          iframe.onload = null;
+          iframe.src = 'about:blank';
+          delete iframe.dataset.engine;
+        }
+        iframe.hidden = true;
+        iframe.dataset.tool = 'source-view';
+        return;
+      }
+
+      iframe.hidden = false;
+      iframe.dataset.tool = k;
+
+      if (k === 'perf-lane') {
+        if (iframe.dataset.engine !== 'perf-lane') {
+          iframe.onload = null;
+          delete iframe.dataset.pendingCsaView;
+          delete iframe.dataset.loadedCsaView;
+          delete iframe.dataset.csaLoaded;
+          iframe.src = '../../PyPTO-Compute-Explorer-UI/perf-lane-slz/result.html';
+          iframe.dataset.engine = 'perf-lane';
+        }
+        return;
+      }
+
+      if (isCsa) {
+        const buildCsaUrl = (viewKey) => `../../PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&embed=1&v=78`;
+        const reloadCsaIframe = (viewKey) => {
+          delete iframe.dataset.csaLoaded;
+          iframe.dataset.loadedCsaView = viewKey;
+          iframe.src = buildCsaUrl(viewKey);
+        };
+        const switchCsaView = (viewKey) => {
+          // Path 1: Same-origin direct API call (instant, zero reload)
+          try {
+            const api = iframe.contentWindow && iframe.contentWindow.PtoCsaExplorer;
+            if (api && typeof api.setView === 'function') {
+              api.setView(viewKey);
+              iframe.dataset.loadedCsaView = viewKey;
+              return true;
+            }
+          } catch (_) {
+            // Cross-origin / file:// SecurityError — fall through to postMessage + src fallback
+          }
+          // Path 2: postMessage with fast ack; if unacked (e.g. stale cached iframe), cleanly reload src
+          try {
+            if (iframe.contentWindow && typeof iframe.contentWindow.postMessage === 'function') {
+              const reqId = `csa-view-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+              let acked = false;
+              const onAck = (ev) => {
+                if (ev.source === iframe.contentWindow && ev.data && ev.data.type === 'pto-csa-view-ack' && ev.data.requestId === reqId) {
+                  acked = true;
+                  iframe.dataset.loadedCsaView = viewKey;
+                  window.removeEventListener('message', onAck);
+                }
+              };
+              window.addEventListener('message', onAck);
+              iframe.contentWindow.postMessage({ type: 'pto-csa-set-view', view: viewKey, requestId: reqId }, '*');
+              window.setTimeout(() => {
+                window.removeEventListener('message', onAck);
+                if (!acked && iframe.dataset.engine === 'csa' && iframe.dataset.pendingCsaView === viewKey && iframe.dataset.loadedCsaView !== viewKey) {
+                  reloadCsaIframe(viewKey);
+                }
+              }, 140);
+              return true;
+            }
+          } catch (_) {}
+          // Path 3: Direct src fallback if postMessage itself is unavailable
+          reloadCsaIframe(viewKey);
+          return false;
+        };
+
+        iframe.dataset.pendingCsaView = k;
+        if (iframe.dataset.engine === 'csa') {
+          if (iframe.dataset.csaLoaded === '1') {
+            switchCsaView(k);
+          }
+          // If still loading, onload handler below will apply iframe.dataset.pendingCsaView
+          return;
+        }
+        delete iframe.dataset.csaLoaded;
+        iframe.onload = () => {
+          iframe.dataset.csaLoaded = '1';
+          const target = iframe.dataset.pendingCsaView || k;
+          if (target !== iframe.dataset.loadedCsaView) {
+            switchCsaView(target);
+          } else {
+            try {
+              const api = iframe.contentWindow && iframe.contentWindow.PtoCsaExplorer;
+              if (api && typeof api.setView === 'function') api.setView(target);
+            } catch (_) {}
+          }
+        };
+        iframe.dataset.loadedCsaView = k;
+        iframe.src = buildCsaUrl(k);
+        iframe.dataset.engine = 'csa';
+      }
+    }
+
+    function syncToolModalChromeOnly(viewKey) {
+      if (!CSA_VIEWS.includes(viewKey)) return;
+      document.querySelectorAll('#toolModalSwitch .ed-tab').forEach((b) => {
+        const active = b.dataset.tool === viewKey;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      if (standaloneLink) {
+        standaloneLink.hidden = false;
+        standaloneLink.href = `../../PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&v=78`;
+      }
+      iframe.dataset.tool = viewKey;
+      iframe.dataset.pendingCsaView = viewKey;
+      iframe.dataset.loadedCsaView = viewKey;
+    }
+
+    // openToolModal is called repeatedly: keep the freshest setter on the node
+    // and attach pointer / click / keyboard listeners exactly once.
+    if (switchEl) {
+      switchEl._p9SetTool = setTool;
+      switchEl._p9SyncChromeOnly = syncToolModalChromeOnly;
+      switchEl._p9SyncSlider = syncToolModalP9Slider;
+      if (!switchEl._p9Bound) {
+        switchEl._p9Bound = true;
+        const graphPath = switchEl.querySelector('.p9-morph-path[data-path="graph"]');
+        const pipelinePath = switchEl.querySelector('.p9-morph-path[data-path="pipeline"]');
+        let drag = null;
+        let settleRafId = 0;
+        const DRAG_THRESHOLD = 4;
+        const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+        const easeOutCubic = (p) => 1 - Math.pow(1 - clamp01(p), 3);
+        const setProgress = (path, value) => {
+          if (!path) return;
+          path.style.setProperty('--progress', value.toFixed(2) + '%');
+          path.dataset.active = value > 0.5 ? 'true' : 'false';
+        };
+        const cancelSliderSettle = () => {
+          if (settleRafId) {
+            cancelAnimationFrame(settleRafId);
+            settleRafId = 0;
+          }
+          graphPath?.removeAttribute('data-dragging');
+          pipelinePath?.removeAttribute('data-dragging');
+        };
+        const getCsaApi = () => {
+          try {
+            return iframe.dataset.engine === 'csa' && iframe.contentWindow && iframe.contentWindow.PtoCsaExplorer;
+          } catch (_) {
+            return null;
+          }
+        };
+        const postCsa = (payload) => {
+          try {
+            if (iframe.dataset.engine === 'csa' && iframe.contentWindow && typeof iframe.contentWindow.postMessage === 'function') {
+              iframe.contentWindow.postMessage(payload, '*');
+            }
+          } catch (_) {}
+        };
+        const csaInstantSwitch = (viewKey) => {
+          const api = getCsaApi();
+          if (api && typeof api.setView === 'function') {
+            api.setView(viewKey, { instant: true });
+          } else {
+            postCsa({ type: 'pto-csa-set-view', view: viewKey, instant: true });
+          }
+          switchEl._p9SyncChromeOnly?.(viewKey);
+        };
+        const csaScrubBegin = (fromView, toView) => {
+          const api = getCsaApi();
+          if (api && typeof api.beginViewScrub === 'function') {
+            return !!api.beginViewScrub(fromView, toView);
+          }
+          postCsa({ type: 'csa:scrub-begin', fromView, toView });
+          return true;
+        };
+        const csaScrubUpdate = (t) => {
+          const api = getCsaApi();
+          if (api && typeof api.updateViewScrub === 'function') {
+            api.updateViewScrub(t);
+            return;
+          }
+          postCsa({ type: 'csa:scrub-update', t });
+        };
+        const csaScrubEnd = (commitTargetView) => {
+          const api = getCsaApi();
+          if (api && typeof api.endViewScrub === 'function') {
+            api.endViewScrub(commitTargetView, { syncSlider: true });
+            return;
+          }
+          postCsa({ type: 'csa:scrub-end', commitTargetView });
+        };
+        const computePos = (entry, clientX) => {
+          const rect = entry.track.getBoundingClientRect();
+          if (!rect.width) return 0;
+          return clamp01((clientX - rect.left) / rect.width);
+        };
+        const updateTrackVisual = (entry, pos) => {
+          const prog = entry.view === 'graph' ? 1 - pos : pos;
+          setProgress(graphPath, entry.view === 'graph' ? prog * 100 : 0);
+          setProgress(pipelinePath, entry.view === 'pipeline' ? prog * 100 : 0);
+          entry.track.setAttribute('aria-valuenow', String(Math.round(prog * 100)));
+          return prog;
+        };
+        const posToMorphT = (fromView, toView, pos) => {
+          if (fromView === 'assignment' && toView === 'pipeline') return pos;
+          if (fromView === 'pipeline' && toView === 'assignment') return 1 - pos;
+          if (fromView === 'assignment' && toView === 'graph') return 1 - pos;
+          if (fromView === 'graph' && toView === 'assignment') return pos;
+          return pos;
+        };
+        const animateSliderSettle = (entry, fromProg, toProg, remainingDist, finalView) => {
+          cancelSliderSettle();
+          const duration = Math.max(140, Math.min(420, remainingDist * 460));
+          if (remainingDist < 0.002) {
+            switchEl._p9SyncSlider?.(finalView);
+            return;
+          }
+          entry.path.setAttribute('data-dragging', '');
+          const startTime = performance.now();
+          const step = (now) => {
+            const p = clamp01((now - startTime) / duration);
+            const curProg = fromProg + (toProg - fromProg) * easeOutCubic(p);
+            setProgress(graphPath, entry.view === 'graph' ? curProg * 100 : 0);
+            setProgress(pipelinePath, entry.view === 'pipeline' ? curProg * 100 : 0);
+            entry.track.setAttribute('aria-valuenow', String(Math.round(curProg * 100)));
+            if (p < 1) {
+              settleRafId = requestAnimationFrame(step);
+            } else {
+              settleRafId = 0;
+              entry.path.removeAttribute('data-dragging');
+              switchEl._p9SyncSlider?.(finalView);
+            }
+          };
+          settleRafId = requestAnimationFrame(step);
+        };
+        const startScrubForDrag = (d, pos) => {
+          cancelSliderSettle();
+          const entry = d.entry;
+          let fromView = CSA_VIEWS.includes(iframe.dataset.tool) ? iframe.dataset.tool : 'assignment';
+          if (entry.view === 'pipeline' && fromView === 'graph') {
+            csaInstantSwitch('assignment');
+            fromView = 'assignment';
+          } else if (entry.view === 'graph' && fromView === 'pipeline') {
+            csaInstantSwitch('assignment');
+            fromView = 'assignment';
+          }
+          const toView = entry.view === 'pipeline'
+            ? (fromView === 'pipeline' ? 'assignment' : 'pipeline')
+            : (fromView === 'graph' ? 'assignment' : 'graph');
+          d.fromView = fromView;
+          d.toView = toView;
+          d.scrubStarted = true;
+          entry.path.setAttribute('data-dragging', '');
+          d.morphActive = csaScrubBegin(fromView, toView);
+          const t = posToMorphT(fromView, toView, pos);
+          d.t = t;
+          d.prog = updateTrackVisual(entry, pos);
+          if (d.morphActive) csaScrubUpdate(t);
+        };
+        const onMove = (event) => {
+          if (!drag || event.pointerId !== drag.id) return;
+          const pos = computePos(drag.entry, event.clientX);
+          if (!drag.scrubStarted) {
+            if (Math.abs(event.clientX - drag.startX) < DRAG_THRESHOLD) return;
+            startScrubForDrag(drag, pos);
+            return;
+          }
+          drag.prog = updateTrackVisual(drag.entry, pos);
+          const t = posToMorphT(drag.fromView, drag.toView, pos);
+          drag.t = t;
+          if (drag.morphActive) csaScrubUpdate(t);
+        };
+        const release = () => {
+          if (!drag) return null;
+          const d = drag;
+          drag = null;
+          d.entry.path.removeAttribute('data-dragging');
+          iframe.style.pointerEvents = '';
+          try { if (d.entry.track.hasPointerCapture?.(d.id)) d.entry.track.releasePointerCapture(d.id); } catch (_) {}
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onCancel);
+          window.removeEventListener('blur', onBlur);
+          return d;
+        };
+        const onUp = (event) => {
+          if (!drag || event.pointerId !== drag.id) return;
+          const pos = computePos(drag.entry, event.clientX);
+          const d = release();
+          if (!d) return;
+          if (d.scrubStarted) {
+            const t = posToMorphT(d.fromView, d.toView, pos);
+            const finalView = t >= 0.5 ? d.toView : d.fromView;
+            const endT = finalView === d.toView ? 1 : 0;
+            const remainingDist = Math.abs(endT - t);
+            const curProg = d.entry.view === 'graph' ? 1 - pos : pos;
+            const finalProg = finalView === d.entry.view ? 1 : 0;
+            if (d.morphActive) {
+              csaScrubEnd(finalView);
+              switchEl._p9SyncChromeOnly?.(finalView);
+              animateSliderSettle(d.entry, curProg, finalProg, remainingDist, finalView);
+            } else {
+              switchEl._p9SetTool?.(finalView);
+            }
+            return;
+          }
+          // Short click (< 4px): snap to clicked half with unified auto-play Morph.
+          const target = d.entry.view === 'graph'
+            ? (pos <= 0.5 ? 'graph' : 'assignment')
+            : (pos >= 0.5 ? 'pipeline' : 'assignment');
+          if (target !== iframe.dataset.tool) switchEl._p9SetTool?.(target);
+          else switchEl._p9SyncSlider?.(CSA_VIEWS.includes(iframe.dataset.tool) ? iframe.dataset.tool : 'assignment');
+        };
+        const onCancel = (event) => {
+          if (!drag || (event && event.pointerId != null && event.pointerId !== drag.id)) return;
+          const d = release();
+          if (!d) return;
+          if (d.scrubStarted && d.morphActive) {
+            csaScrubEnd(d.fromView);
+            switchEl._p9SyncChromeOnly?.(d.fromView);
+            const finalProg = d.fromView === d.entry.view ? 1 : 0;
+            animateSliderSettle(d.entry, d.prog || 0, finalProg, Math.abs(d.t || 0), d.fromView);
+          } else {
+            const current = iframe.dataset.tool;
+            switchEl._p9SyncSlider?.(CSA_VIEWS.includes(current) ? current : 'assignment');
+          }
+        };
+        const onBlur = () => { if (drag) onCancel(); };
+        for (const entry of [
+          { view: 'graph', path: graphPath, track: graphPath && graphPath.querySelector('.p9-morph-track') },
+          { view: 'pipeline', path: pipelinePath, track: pipelinePath && pipelinePath.querySelector('.p9-morph-track') },
+        ]) {
+          if (!entry.path || !entry.track) continue;
+          entry.track.addEventListener('pointerdown', (event) => {
+            if (drag || event.button !== 0) return;
+            event.preventDefault();
+            cancelSliderSettle();
+            iframe.style.pointerEvents = 'none';
+            try { entry.track.setPointerCapture(event.pointerId); } catch (_) {}
+            drag = {
+              entry,
+              id: event.pointerId,
+              startX: event.clientX,
+              startY: event.clientY,
+              scrubStarted: false,
+              morphActive: false,
+              fromView: CSA_VIEWS.includes(iframe.dataset.tool) ? iframe.dataset.tool : 'assignment',
+              toView: entry.view,
+              t: 0,
+              prog: 0
+            };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onCancel);
+            window.addEventListener('blur', onBlur);
+          });
+          entry.track.addEventListener('keydown', (event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            const graph = entry.view === 'graph';
+            const target = event.key === 'Home' ? 'assignment'
+              : event.key === 'End' ? (graph ? 'graph' : 'pipeline')
+              : event.key === (graph ? 'ArrowLeft' : 'ArrowRight') ? entry.view
+              : 'assignment';
+            if (target !== iframe.dataset.tool) switchEl._p9SetTool?.(target);
+          });
+        }
+        switchEl.addEventListener('click', (event) => {
+          const tab = event.target.closest?.('.ed-tab[data-tool]');
+          if (tab && switchEl.contains(tab)) {
+            cancelSliderSettle();
+            switchEl._p9SetTool?.(tab.dataset.tool);
+          }
+        });
+      }
     }
 
     $('toolModalBackdrop').hidden = false;
-    setTool(key);
-    document.querySelectorAll('#toolModalSwitch .cap-tab').forEach((b) => { b.onclick = () => setTool(b.dataset.tool); });
+    setTool(initialKey);
 
     $('refuteWithEvidenceBtn').onclick = () => {
+      const activeTool = iframe.dataset.tool || initialKey;
       closeToolModal();
       state.pendingRefutation = {
-        sourceTool: iframe.dataset.tool==='compute-explorer'?'Compute Explorer':'Perf Lane',
+        sourceTool: activeTool === 'perf-lane' ? 'Perf Lane' : activeTool === 'source-view' ? '源码锚点' : 'Compute Explorer',
         refutedHypothesis: 'InCore 双缓冲未掩盖搬运',
         summaryMetrics: 'CG 0~11: 382μs vs CG 12~23: 153μs（核组极差 2.50×）',
       };
       state.activeView = 'canvas';
       state.selectedLaneId = null;
       state.inspectorOpen = true;
-      showToast('已带双峰实测返回画布，可在右侧浮层一键转向编排');
+      showToast('已采纳证据并返回画布，可在右侧检查器继续推进');
       renderAll();
     };
   }
@@ -3504,7 +3948,12 @@ return {data,memory,node};
     return (rL+rR)-Math.min(rL,rR)*WAVE_KISS_RATIO;
   }
   function computeLandscapeLayout(runs,b,metric,h) {
-    const maxRound=Math.max(7,...runs.map(r=>r.round??0));
+    // Round axis upper bound is derived from the actually visible runs, so it grows
+    // as experiments are introduced and never reserves phantom R6/R7 columns early.
+    const maxRound=Math.max(0,...runs.map(r=>r.round??0));
+    // Guard every downstream divisor: a single-baseline act (maxRound===0) still needs
+    // a stable, non-NaN column width, so normalise by at least 1 round.
+    const roundSpan=Math.max(1,maxRound+1);
     const measured=runs.map(r=>measure(r,metric)).filter(v=>v!=null);
     const target=metric==='vec'?state.contract.vecLimitKB:metric==='speedup'?482/activeTargetUs():activeTargetUs();
     // Extra domain headroom keeps the enlarged R6/R7 spheres off the top axis and #0/#5 off the bottom axis.
@@ -3626,7 +4075,7 @@ return {data,memory,node};
     const bandByRound=Object.fromEntries(bands.map(bd=>[bd.round,bd]));
     const x=round=>{
       const bd=bandByRound[round];
-      return bd?bd.centerX:b.left+(round+0.5)*totalW/(maxRound+1);
+      return bd?bd.centerX:b.left+(round+0.5)*totalW/roundSpan;
     };
 
     // 6. Same-wave X positioning: the parallel pair is centred in its band at a fixed
@@ -3650,7 +4099,7 @@ return {data,memory,node};
       });
     });
 
-    return {positions,maxRound,target,min,max,y,x,colStep:totalW/(maxRound+1),bands,bandByRound,xAxisY};
+    return {positions,maxRound,target,min,max,y,x,colStep:totalW/roundSpan,bands,bandByRound,xAxisY};
   }
   // Stagnation underlay (#6 / #8 / #9): an exact C1-continuous "organic capsule".
   // True semicircular end caps + cubic Beziers whose handles always share their
@@ -4094,7 +4543,7 @@ return {data,memory,node};
           </button>
         </header>
         <div class="ev-svg-wrap">${buildStageEvidenceSvg(2)}</div>
-        <p class="ev-cause">InCore 调优已触及天花板，24 核呈 12 慢 / 12 快双峰碰撞，瓶颈在核间分核而非单核计算。</p>
+        <p class="ev-cause">单核优化已触顶，24 核呈 12 慢 / 12 快失衡，瓶颈在核间分配。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
     } else {
@@ -4111,7 +4560,7 @@ return {data,memory,node};
           </button>
         </header>
         <div class="ev-svg-wrap">${buildStageEvidenceSvg(3)}</div>
-        <p class="ev-cause">24 核静态切分在小 batch 与尾块 shape 退化超限；收紧为 v3（≤ +2.0%）将令 #10 失效。</p>
+        <p class="ev-cause">24 核静态切分在小 Shape 和尾块退化超限，收紧至 v3 后 #10 失效。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
     }
@@ -4127,7 +4576,7 @@ return {data,memory,node};
         question: '#6 / #8 / #9 连续停滞，你想如何继续实验？',
         options: [
           { num: '1', label: '维持当前方向，不演进', selected: state.story.refute.choice === 'keep-incore' },
-          { num: '2', label: '当前优化方向剪枝，转向核间调度优化', selected: state.story.refute.choice === 'prune-dispatch' },
+          { num: '2', label: '当前优化方向剪枝，转向核间调度优化', recommended: true, selected: state.story.refute.choice === 'prune-dispatch' },
         ],
         placeholder: '填写其他优化方向...',
       };
@@ -4139,7 +4588,7 @@ return {data,memory,node};
         question: '#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？',
         options: [
           { num: '1', label: '回退 #3 / #9 保守重搜，放弃 #10 核间方案', selected: state.story.fork.choice === 'rollback-base' },
-          { num: '2', label: '保留 #10 24核收益，Fork t_dim≤4 快路径', selected: state.story.fork.choice === 'fork-fastpath' },
+          { num: '2', label: '保留 #10 24核收益，Fork t_dim≤4 快路径', recommended: true, selected: state.story.fork.choice === 'fork-fastpath' },
         ],
         placeholder: '填写其他优化方向...',
       };
@@ -4179,6 +4628,7 @@ return {data,memory,node};
       <button type="button" class="ads-opt ${o.selected ? 'is-selected' : ''}" data-ads-opt="${idx}">
         <span class="ads-keycap mono">${o.num}</span>
         <span class="ads-opt-label">${escapeHtml(o.label)}</span>
+        ${o.recommended ? '<span class="badge-pill badge-recommend ads-recommend">推荐</span>' : ''}
         <span class="ads-arrow" aria-hidden="true">→</span>
       </button>
     `).join('');
@@ -4277,7 +4727,7 @@ return {data,memory,node};
     if (!text) return;
     state.alertDockDraft = '';
     state.threadMessages.push({ role: 'user', ts: nowTs(), text });
-    state.threadMessages.push({ role: 'agent', ts: nowTs(), text: `已记录自定义方向：「${text}」。当前保持在 Act ${state.act + 1}，可继续核查或选择上方分支。` });
+    state.threadMessages.push({ role: 'agent', ts: nowTs(), text: `已记录：「${text}」，可继续查看证据或选择上方方案。` });
     state.auditEvents.push({ ts: nowTs(), kind: 'human', title: '专家补充方向', detail: text });
     state.alertDockFeedback = `已记录自定义方向：「${text}」`;
     renderComposerDock();
@@ -5193,13 +5643,16 @@ return {data,memory,node};
     const frame = bullseyeSafeFrame(w, h), cx = frame.cx, cy = frame.cy, R = frame.R;
     const radiusOf = us => R * us / 482, rTarget = radiusOf(activeTargetUs());
     const runs = state.runs, positions = {}, spokes = [], wedges = [];
-    const maxWave = Math.max(7, ...runs.map(r => r.round ?? 0));
+    // Axis spans only the rounds that are actually visible; a lone R0 baseline yields
+    // maxWave===0, so every angle/edge divisor is normalised by at least 1.
+    const maxWave = Math.max(0, ...runs.map(r => r.round ?? 0));
+    const waveSpan = Math.max(1, maxWave);
 
     if (spiral) {
       const byWave = {};
       runs.forEach(r => (byWave[r.round ?? 0] ||= []).push(r));
       Object.entries(byWave).forEach(([wk, list]) => {
-        const wave = Number(wk), base = -90 + (wave / maxWave) * 312;
+        const wave = Number(wk), base = -90 + (wave / waveSpan) * 312;
         const sorted = list.slice().sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
         sorted.forEach((r, i) => {
           let offset = 0;
@@ -5404,7 +5857,7 @@ return {data,memory,node};
       const isStatusDashed = r.isRunning || !numeric(r);
       const isPrimary = primaryEdgeSet.has(r.parentId + '>' + r.id);
       const isCrossSector = parentRun && (parentRun.id === '#0' || parentRun.axis !== r.axis);
-      const waveFrac = Math.min(1, Math.max(0, (r.round ?? 0) / maxWave));
+      const waveFrac = Math.min(1, Math.max(0, (r.round ?? 0) / waveSpan));
       let restW, restOp, restDash;
       if (spiral) {
         restW = isPrimary ? Math.round((1.4 + waveFrac * 1.0) * 10) / 10 : 1.1;
@@ -5535,9 +5988,11 @@ return {data,memory,node};
     const laneIds=['SPINE',...state.lanes.filter(l=>l.id!=='lane-host'||state.runs.some(r=>r.laneId===l.id&&r.seq>=12)).map(l=>l.id)];
     const rowH=Math.min(61,Math.max(40,(h-600)/Math.max(1,laneIds.length-1)));
     const lastY=top+(laneIds.length-1)*rowH,trackTop=lastY+49,zero=trackTop+99;
-    const maxRound=Math.max(7,...state.runs.map(r=>r.round??0));
-    const x=round=>left+(right-left)*round/maxRound,y=id=>top+laneIds.indexOf(id)*rowH;
-    const bandW=(right-left)/maxRound;
+    // Derive the axis from visible runs; Act 1 exposes only R0, so a lone baseline is
+    // centred in the track instead of dividing by zero or pinning to the far left.
+    const maxRound=Math.max(0,...state.runs.map(r=>r.round??0));
+    const x=round=>maxRound<=0?(left+right)/2:left+(right-left)*round/maxRound,y=id=>top+laneIds.indexOf(id)*rowH;
+    const bandW=maxRound<=0?(right-left):(right-left)/maxRound;
     const defs=svgEl('defs',{},root);
     ['promotion','rollback'].forEach((key,i)=>{const m=svgEl('marker',{id:'sw-'+key,viewBox:'0 0 8 8',refX:7,refY:4,markerWidth:6,markerHeight:6,orient:'auto'},defs);svgEl('path',{d:'M 0 0 L 8 4 L 0 8 Z',fill:i?C.regress:C.adopted},m);});
     for(let round=0;round<=maxRound;round++) {
@@ -5601,9 +6056,12 @@ return {data,memory,node};
       g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
     });
     const curtain=state.contractEpochX;
-    if(curtain!=null){
+    const curtainFrom=state.runs.find(r=>r.id==='#10'),curtainTo=state.runs.find(r=>r.id==='#11');
+    // Only draw the v1→v3 curtain once both endpoints exist, so Act 4 (no #11 yet) never
+    // projects the divider past the right edge of the round axis.
+    if(curtain!=null&&curtainFrom&&curtainTo){
       // Place v1→v3 curtain at 34% of #10→#11 span so ◆ Fork 快路径 sits cleanly to its right (68%).
-      const before=state.runs.find(r=>r.id==='#10')?.round??6,after=state.runs.find(r=>r.id==='#11')?.round??7;
+      const before=curtainFrom.round??6,after=curtainTo.round??7;
       const xx=x(before+(after-before)*0.34);
       [-2,2].forEach(dx=>stageLine(root,xx+dx,top-67,xx+dx,zero+28,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.7}));
       const swBadge=svgEl('g',{class:'sw-contract-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},root);
@@ -5749,60 +6207,41 @@ return {data,memory,node};
   }
   const AUDIT_DECISION_CARDS = [
     {
-      id: 'dec-orchestrate',
-      title: '停滞反证 · 24 核编排转向',
-      context: '#6–#9 → #10',
-      summary: 'InCore 调优停滞，Perf Lane 核间双峰反证触发 24 核 SPMD 错峰编排转向。',
-      chips: [
-        { text: '3 轮停滞 ~395μs', cls: 'is-warn' },
-        { text: '核极差 2.46×', cls: 'is-anomaly' },
-      ],
-      selectedOptionId: 'opt-pivot-24core',
-      statusNote: '已拍板 · Agent 自动执行 #10',
+      id: 'dec-orchestrate', title: '单核停滞 → 转核间编排', context: '#9 → #10',
+      summary: '3 轮单核优化停在 395 μs，核极差 2.46×，改为 24 核错峰编排。',
+      chips: [{ text: '3 轮停滞 ~395 μs', cls: 'is-warn' }, { text: '核极差 2.46×', cls: 'is-anomaly' }],
       options: [
-        { id: 'opt-pivot-24core', num: '1', label: '剪枝停滞 InCore，转向 24 核 SPMD 错峰编排', recommended: true },
-        { id: 'opt-stay-incore', num: '2', label: '维持 InCore 路径继续微调分块', recommended: false },
+        { id: 'opt-pivot-24core', num: '1', label: '转向 24 核错峰编排', recommended: true },
+        { id: 'opt-stay-incore', num: '2', label: '继续单核微调', recommended: false },
       ],
       links: [
-        { label: '查看介入卡片', action: 'open-iv-refute', cls: 'is-primary', tip: '打开 ◆ 反证转编排 图形决策卡片' },
-        { label: 'Perf Lane ↗', action: 'open-perf-lane-9', cls: '', tip: '打开 #9 Device Perf Lane 核组反证视图' },
+        { label: '详情', action: 'open-iv-refute', cls: 'is-primary', tip: '查看反证转编排' },
+        { label: 'Perf Lane ↗', action: 'open-perf-lane-9', cls: '', tip: '查看 #9 核间负载' },
       ],
     },
     {
-      id: 'dec-tighten-v3',
-      title: '#10 过拟合预警 → 收紧 v3 硬门禁',
-      context: '#10 冲线后 · 自动复检',
-      summary: '#10 主场景冲至 206.1 μs 后，Agent 自动复检边界数据检出小 Shape +5.5% / 尾块 +4.8% 过拟合。',
+      id: 'dec-tighten-v3', title: '边界退化 → 收紧 v3 门禁', context: '#10 复检',
+      summary: '主场景达标，但小 Shape +5.5%、尾块 +4.8%，收紧泛化门禁。',
       deltaVisual: true,
-      selectedOptionId: 'opt-tighten-v3',
-      statusNote: '已拍板 · v3 硬门禁生效',
       options: [
-        { id: 'opt-tighten-v3', num: '1', label: '将泛化退化 ≤ +2.0% 升级为 v3 硬门禁（回溯重判 #7/#10）', recommended: true },
-        { id: 'opt-ship-v1', num: '2', label: '忽略边界退化，按宽松 v1 直接放行 #10', recommended: false },
+        { id: 'opt-tighten-v3', num: '1', label: '收紧至 v3 门禁 (≤+2%)', recommended: true },
+        { id: 'opt-ship-v1', num: '2', label: '按 v1 放行 #10', recommended: false },
       ],
       links: [
-        { label: '查看 v1→v3 变更 ↗', action: 'open-v1v3-card', cls: 'is-blue', tip: '打开约束变更 v1→v3 图形卡片' },
+        { label: '详情', action: 'open-iv-gate', cls: 'is-primary', tip: '查看边界退化' },
+        { label: '约束变更 ↗', action: 'open-v1v3-card', cls: 'is-blue', tip: '查看 v1→v3 约束变更' },
       ],
     },
     {
-      id: 'dec-fork-fastpath',
-      title: '#10 失效后路线分岔 → 批准 Fork 快路径',
-      context: '#10 → #11',
-      summary: 'v3 判 #10 失效后，Agent 提出两条恢复策略供架构拍板（选定后由 Agent 自动实现与验证）。',
-      chips: [
-        { text: '保留 24 核收益', cls: 'is-purple' },
-        { text: '无需手写代码', cls: '' },
-        { text: '→ #11 · 6/6 PASS', cls: 'is-pass' },
-      ],
-      selectedOptionId: 'opt-fork-fastpath',
-      statusNote: '已拍板 · Agent 自动实现 #11',
+      id: 'dec-fork-fastpath', title: '#10 失效 → 派生快路径', context: '#10 → #11',
+      summary: '保留 24 核错峰收益，为小 Shape 新增直通快路径并复用 Ring。',
       options: [
-        { id: 'opt-fork-fastpath', num: '1', label: '保留 #10 24核收益，派生 t_dim≤4 快路径 + Ring 复用（→ #11）', recommended: true },
-        { id: 'opt-rollback-base', num: '2', label: '放弃 #10，回退 #3/#9 安全基线保守重搜', recommended: false },
+        { id: 'opt-fork-fastpath', num: '1', label: '派生小 Shape 快路径', recommended: true },
+        { id: 'opt-rollback-base', num: '2', label: '回退 #3/#9 重搜', recommended: false },
       ],
       links: [
-        { label: '查看 Fork 卡片', action: 'open-iv-fork', cls: 'is-primary', tip: '打开 ◆ Fork 快路径 图形决策卡片' },
-        { label: '对照 #10 vs #11 ↗', action: 'compare-10-11', cls: '', tip: '进入多轮对照并排对比 #10 与 #11' },
+        { label: '详情', action: 'open-iv-fork', cls: 'is-primary', tip: '查看快路径方案' },
+        { label: '对照 #10 vs #11 ↗', action: 'compare-10-11', cls: '', tip: '对比 #10 与 #11' },
       ],
     },
   ];
@@ -5824,47 +6263,35 @@ return {data,memory,node};
         || (key === 'refute' && state.act === 3)
         || (key === 'gate' && state.act <= 2)
         || (key === 'fork' && (state.act < 3 || state.story.gate.choice !== 'tighten-v3'));
-      let statusNote = '待核查 · 点击选项先打开原因卡（查看不等于批准）';
-      if (locked) {
-        statusNote = state.act >= 4 ? '历史终态 · 返回 Act4 重演'
-          : (key === 'refute' ? '上一步已完成 · 返回 Act3 重演'
-            : (key === 'fork' ? '需先收紧 v3 门禁' : '尚未进入 Act4'));
-      } else if (chosen) {
-        statusNote = {
-          refute: chosen === 'prune-dispatch' ? '已拍板 · 剪枝转 24 核 SPMD' : '已选 · 保留路线，未执行新实验',
-          gate: chosen === 'tighten-v3' ? '已拍板 · v3 硬门禁生效' : '已选 · 按 v1 放行，边界风险保留',
-          fork: chosen === 'fork-fastpath' ? '已拍板 · Agent 执行快路径' : '已选 · 回退保守重搜，无新结果',
-        }[key];
-      }
-      const links = [...(tpl.links || [])];
-      // Act<4 不得出现 #11 成功或进入不存在的 #11 对照。
-      if (state.act < 4) {
-        for (let i = links.length - 1; i >= 0; i -= 1) {
-          if (links[i].action === 'compare-10-11') links.splice(i, 1);
-        }
-      }
-      if (key === 'gate') links.unshift({ label: '查看报警原因', action: 'open-iv-gate', cls: 'is-primary', tip: '仅核查已采集边界数据，不会自动升级 v3' });
-      const chips = (tpl.chips || []).filter((ch) => !(state.act < 4 && /#11|6\/6/.test(ch.text)));
-      if (state.act < 4 && (key === 'fork' || key === 'gate')) chips.push({ text: '未产生新结果 · 无 #11', cls: 'is-warn' });
-      if (key === 'refute' && state.act === 3) links.push({ label: '返回 Act3 重演', action: 'goto-act2', cls: 'is-blue', tip: '回到 Act3 重新核查停滞反证' });
-      if (!locked && chosen === 'prune-dispatch') links.push({ label: '进入 Act4 →', action: 'goto-act4', cls: 'is-primary', tip: '由 Agent 执行历史故事转场' });
-      if (!locked && chosen === 'tighten-v3') links.push({ label: '路线分岔 →', action: 'open-iv-fork', cls: 'is-primary', tip: '进入第二项显式决策' });
-      if (!locked && chosen === 'fork-fastpath') links.push({ label: '继续进入 Act5 →', action: 'goto-act5', cls: 'is-primary', tip: '展示 #11 历史结果 214.0 μs / 6 门禁' });
-      if (state.act >= 4) links.push({ label: '返回 Act4 重演', action: 'goto-act3', cls: 'is-blue', tip: '回到 Act4 重新核查并拍板' });
-      return { ...tpl, key, selectedOptionId, statusNote, locked, links, chips };
+      const statusNotes = {
+        'prune-dispatch': '✓ 已转向 24 核错峰编排',
+        'keep-incore': '✓ 保持单核微调',
+        'tighten-v3': '✓ v3 硬门禁已生效',
+        'ship-v1': '✓ 按 v1 放行',
+        'fork-fastpath': state.act >= 4 ? '✓ 已派生快路径 · 收敛至 #11' : '✓ 已派生快路径',
+        'rollback-base': '✓ 已回退 #3/#9',
+      };
+      const statusNote = chosen ? statusNotes[chosen] : key === 'fork' && locked ? '需先确认门禁' : '待确认';
+      const links = (tpl.links || []).filter((link) => link.action !== 'compare-10-11' || state.act >= 4);
+      const chips = key === 'fork'
+        ? [{ text: '保留 24 核收益', cls: 'is-purple' }, state.act >= 4
+          ? { text: '→ #11 · 6/6 通过', cls: 'is-pass' } : { text: '新增快路径', cls: '' }]
+        : tpl.chips || [];
+      return { ...tpl, key, chosen: Boolean(chosen), selectedOptionId, statusNote, locked, links, chips };
     });
   }
 
   function renderDecisionCards() {
     const cards = getDecisionCards().filter((c) => state.act >= 3 || c.key === 'refute');
-    $('auditPanelSub').textContent = `${getPendingDecisionCount()} 项待核查 · 查看原因不等于批准`;
+    const pending = getPendingDecisionCount();
+    $('auditPanelSub').textContent = pending > 0 ? `${pending} 项待确认` : '已全部确认';
     $('auditCardsContainer').innerHTML = cards.map((c, i) => {
       const metricsHtml = c.deltaVisual
         ? `<div class="ad-metrics">
             <span class="ad-chip is-anomaly mono">[1,128] +5.5%</span>
             <span class="ad-chip is-anomaly mono">+64 尾块 +4.8%</span>
             <span class="ad-delta-sep mono">vs</span>
-            <span class="ad-chip is-pass mono">${state.story.gate.choice === 'tighten-v3' ? 'v3 生效 ≤ +2.0%' : 'v3 拟议 ≤ +2.0%'}</span>
+            <span class="ad-chip is-pass mono">v3 ≤ +2.0%</span>
           </div>`
         : `<div class="ad-metrics">
             ${(c.chips || []).map((ch) => `<span class="ad-chip ${ch.cls} mono">${escapeHtml(ch.text)}</span>`).join('')}
@@ -5880,16 +6307,12 @@ return {data,memory,node};
         </div>
         <p class="ad-summary">${escapeHtml(c.summary)}</p>
         ${metricsHtml}
-        <div class="ad-options" role="radiogroup" aria-label="${escapeHtml(c.title)}">
-          ${c.options.map((o) => {
-            const active = c.selectedOptionId === o.id;
-            return `<button type="button" class="ad-opt ${active ? 'is-selected' : ''}" role="radio" aria-checked="${active}" ${c.locked ? 'disabled' : ''} data-ad-card="${c.id}" data-ad-opt="${o.id}">
-              <span class="ad-opt-num mono">${o.num}</span>
-              <span class="ad-opt-label">${escapeHtml(o.label)}</span>
-              ${active ? `<span class="ad-opt-tag">${c.locked ? '历史记录' : (o.recommended ? '✓ 已拍板' : '已选')}</span>` : ''}
-            </button>`;
-          }).join('')}
-        </div>
+        ${!c.chosen && !c.locked ? `<div class="ad-options" role="radiogroup" aria-label="${escapeHtml(c.title)}">
+          ${c.options.map((o) => `<button type="button" class="ad-opt" role="radio" aria-checked="false" data-ad-card="${c.id}" data-ad-opt="${o.id}">
+            <span class="ad-opt-num mono">${o.num}</span>
+            <span class="ad-opt-label">${escapeHtml(o.label)}</span>
+          </button>`).join('')}
+        </div>` : ''}
         <div class="ad-links">
           <div class="ad-links-group">
             ${c.links.map((lk) => `<button type="button" class="ad-link-btn ${lk.cls}" data-ad-action="${lk.action}" data-tip="${escapeHtml(lk.tip)}">${escapeHtml(lk.label)}</button>`).join('')}
@@ -5905,7 +6328,7 @@ return {data,memory,node};
         if (!card || card.locked) return;
         if (!state.story[card.key].viewed) {
           openInterventionCard({ refute: 'ha-refute', gate: 'ha-gate', fork: 'ha-fork' }[card.key]);
-          showToast('先查看原因；查看不会改变路线');
+          showToast('请先查看原因');
           return;
         }
         const choice = CHOICE_BY_OPTION[btn.dataset.adOpt];
@@ -6073,11 +6496,10 @@ return {data,memory,node};
     const panel=(id,button)=>{const el=$(id);el.hidden=!el.hidden;$(button)?.setAttribute('aria-expanded',String(!el.hidden));};
     on('inspectorToggle','click',()=>{state.inspectorOpen=!state.inspectorOpen;syncLandscapeSelection();renderInspectorPopover();});
     wireInspectorOutsideDismiss();
-    wireInspectorRadarPreview();
     // v59 · 聚焦决策卡：查看原因、显式拍板、阶段 CTA 的单一事件入口。
     document.addEventListener('click', (e) => {
       const reveal = e.target.closest('#ivRevealBtn');
-      if (reveal) { markStoryViewed(state.activeInterventionId); renderInterventionCard(state.activeInterventionId); showToast('仅查看原因，未改变路线'); return; }
+      if (reveal) { markStoryViewed(state.activeInterventionId); renderInterventionCard(state.activeInterventionId); showToast('已展开原因'); return; }
       const choice = e.target.closest('[data-iv-choice]');
       if (choice) { setStoryChoice(choice.dataset.ivKey, choice.dataset.ivChoice); return; }
       const actBtn = e.target.closest('[data-iv-action]');
@@ -6139,12 +6561,21 @@ return {data,memory,node};
         if (e.key === '2') { e.preventDefault(); handleAlertDockOption(1); return; }
       }
       if(e.key!=='Escape')return;
+      if ($('toolModalBackdrop') && !$('toolModalBackdrop').hidden) {
+        closeToolModal();
+        return;
+      }
       if (dockOpen && !anyModalOpen) {
         state.alertDockDismissed = true;
         state.alertEvidenceOpen = false;
         renderAlertExperience();
       }
       closeToolModal();closeInterventionCard();closeContractChangeCard();document.querySelectorAll('.modal-backdrop,.floating-panel').forEach(el=>el.hidden=true);state.inspectorOpen=false;state.threadOpen=false;state.cdNlOpen=false;state.cdCubeOpen=false;closeBudgetPopover();closeSchemePickerMenu();renderComposerDock();closeStageMetricMenu();state.bullseyeGateFilter=null;if(state.contractDrawerOpen)renderContractDrawer();renderOpenStage();
+    });
+    window.addEventListener('message', (e) => {
+      if (e && e.data && e.data.type === 'csa-embed-escape' && $('toolModalBackdrop') && !$('toolModalBackdrop').hidden) {
+        closeToolModal();
+      }
     });
     wireStageGestures();
     // One tooltip owner; strip native titles on existing and newly rendered fragments.
@@ -6200,7 +6631,7 @@ return {data,memory,node};
       if (!start || !state.inspectorOpen) return;
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
       const t = start.target;
-      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
+      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('#schemePicker, #stageMetricPicker, #canvasLegend, #compareSelectionBar') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
       state.inspectorOpen = false;
       syncLandscapeSelection();
       renderInspectorPopover();
