@@ -5836,9 +5836,9 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
 .alert-dock-sheet {
   position: absolute;
   bottom: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  width: 100%;
+  left: -1px;
+  right: -1px;
+  width: auto;
   box-sizing: border-box;
   border-radius: 14px;
   background: rgba(20, 22, 26, 0.94);
@@ -6183,6 +6183,7 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
   color: var(--ss-text);
   overflow: hidden;
 }
+.stage-evidence-card.is-compile-evidence { width: 360px; }
 :root[data-theme="light"] .stage-evidence-card {
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
@@ -6962,3 +6963,135 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
 .evolution-alert-arriving #stageEvidenceCard,.evolution-alert-arriving #alertDockSheet,.evolution-alert-arriving .stage-stall-label { animation:evolution-alert-enter 320ms ease-out both; }
 @keyframes evolution-alert-enter { from { opacity:0; } to { opacity:1; } }
 @media (prefers-reduced-motion:reduce) { .evolution-alert-arriving #stageEvidenceCard,.evolution-alert-arriving #alertDockSheet,.evolution-alert-arriving .stage-stall-label { animation:none; } }
+
+/* ==========================================================================
+   v65 · 多轮对照 Band 1/2 redesign: two-tier outcome (latency + shared radar,
+   open column-aligned Multi-Shape band, monochrome 24-row horizontal core load,
+   compact Vec/Workspace meter. Strictly follows Spatial Systems UI restraint.
+   ========================================================================== */
+
+.cmp-workspace { padding-bottom:56px; }
+.cmp-workspace .cmp-controls { border-bottom:1px solid color-mix(in srgb,var(--ss-divider) 65%,transparent); min-height:46px; }
+
+/* Macro section kickers: quiet editorial eyebrow separating Part 1 (Overview) vs Part 2 (Per-Round Matrix) */
+.cmp-section-kicker { display:flex; align-items:baseline; justify-content:space-between; gap:16px; font-size:10.5px; letter-spacing:.03em; color:var(--ss-text-muted); margin-bottom:14px; }
+.cmp-section-kicker > span:first-child { color:var(--ss-text-secondary); font-weight:500; }
+
+/* ---------- Part 1 · Overview (Latency + Shared 6-Axis Radar) ---------- */
+.cmp-overview { padding:20px 0 40px; border-bottom:0; }
+.cmp-tier-top { display:grid; grid-template-columns:1.06fr 1fr; gap:44px; align-items:start; }
+.cmp-tier-col { min-width:0; }
+.cmp-tier-col + .cmp-tier-col { border-left:0; padding-left:0; }
+.cmp-tier-col svg { display:block; width:100%; height:auto; overflow:visible; }
+.cmp-tier-top .cmp-chart-label { font-size:12px; font-weight:500; color:var(--ss-text); margin-bottom:10px; }
+.cmp-tier-top .cmp-chart-label span { font-weight:400; color:var(--ss-text-muted); }
+
+/* shared 6-axis radar + legend */
+.cmp-radar-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,196px); gap:16px; align-items:center; max-width:540px; }
+.cmp-radar-stage { min-width:0; }
+.cmp-radar { display:block; width:100%; height:auto; max-width:292px; margin:0 auto; overflow:visible; }
+.cmp-radar .cmp-radar-grid { fill:none; stroke:color-mix(in srgb,var(--ss-divider) 75%,transparent); stroke-width:1; }
+.cmp-radar .cmp-radar-spoke { stroke:color-mix(in srgb,var(--ss-divider) 75%,transparent); stroke-width:1; }
+.cmp-workspace .cmp-radar .cmp-radar-axis { font:9.5px var(--ss-font-data); fill:var(--ss-text-muted); }
+.cmp-radar .cmp-radar-poly { transition:opacity .16s ease, stroke-width .16s ease; }
+.cmp-radar .cmp-radar-poly.is-active { stroke-width:2.5; }
+.cmp-radar .cmp-radar-poly.is-dim,
+.cmp-radar .cmp-radar-dot.is-dim,
+.cmp-radar .cmp-radar-fail.is-dim { opacity:.18; }
+.cmp-radar .cmp-radar-dot,
+.cmp-radar .cmp-radar-fail { transition:opacity .16s ease; pointer-events:none; }
+.cmp-legend { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.cmp-legend-row { display:grid; grid-template-columns:18px auto minmax(0,1fr); align-items:center; gap:7px; padding:5px 6px; border-radius:4px; outline:none; cursor:default; }
+.cmp-legend-row:hover,.cmp-legend-row:focus-visible { background:var(--ss-surface-hover); }
+.cmp-legend-swatch { width:16px; height:0; border-top:1.75px solid var(--run-color); }
+.cmp-legend-swatch.is-dashed { border-top-style:dashed; }
+.cmp-legend-id { display:inline-flex; align-items:center; gap:4px; font:11.5px var(--ss-font-data); font-weight:600; color:var(--ss-text); white-space:nowrap; }
+.cmp-legend-verdict { font-size:11px; color:var(--ss-text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cmp-legend-verdict.cmp-good { color:var(--ss-pass); }
+.cmp-legend-verdict.cmp-bad { color:var(--ss-anomaly); }
+
+/* ---------- Part 2 · Per-Round Matrix (Apple Compare whitespace grid, zero cage lines) ---------- */
+.cmp-matrix-wrap { position:relative; padding-top:4px; }
+.cmp-matrix-kicker { margin-bottom:6px; }
+.cmp-matrix-wrap .cmp-columns { gap:32px; }
+.cmp-matrix-wrap .cmp-columns > article,
+.cmp-matrix-wrap .cmp-columns > div { padding:0; border-left:0; }
+.cmp-matrix-wrap .cmp-columns > * + * { border-left:0; }
+
+/* Apple-style sculptural sticky round column header */
+.cmp-col-header { position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--ss-bg) 92%,transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--ss-divider); padding:10px 0 14px; }
+.cmp-col-head-cell { min-width:0; }
+.cmp-col-head-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.cmp-col-head-id { display:inline-flex; align-items:center; gap:8px; }
+.cmp-col-head-id .cmp-run-dot { width:6px; height:6px; border-radius:50%; flex:none; }
+.cmp-col-head-id strong { font:500 22px/1.05 var(--ss-font-data); letter-spacing:-.03em; color:var(--ss-text); }
+.cmp-col-head-lat { font:11px var(--ss-font-data); font-variant-numeric:tabular-nums; color:var(--ss-text-secondary); white-space:nowrap; }
+.cmp-col-head-lat em { font-style:normal; margin-left:5px; font-weight:600; }
+.cmp-col-head-lat em.cmp-good { color:var(--ss-pass); }
+.cmp-col-head-lat em.cmp-bad { color:var(--ss-anomaly); }
+.cmp-col-head-sub { margin-top:5px; padding-left:14px; font-size:11.5px; color:var(--ss-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Meso rhythm inside Part 2: generous top space (26px) vs tight title-to-data gap (10px), whisper dividers */
+.cmp-matrix-band { border-bottom:0; padding:26px 0 4px; }
+.cmp-matrix-band + .cmp-matrix-band { border-top:1px solid color-mix(in srgb,var(--ss-divider) 38%,transparent); margin-top:24px; }
+.cmp-matrix-band > header { margin-bottom:10px; }
+#view-diff .cmp-matrix-band h3 { font-size:11.5px; font-weight:500; color:var(--ss-text-secondary); letter-spacing:.01em; }
+.cmp-matrix-band .cmp-drawer { border-top:0; margin-top:14px; padding-top:0; }
+.cmp-core-meta { display:flex; justify-content:flex-end; font:10.5px var(--ss-font-data); margin-bottom:4px; min-height:15px; }
+
+/* ---------- Band 2a · Multi-Shape Regression (open hairline, zero row borders at rest) ---------- */
+.cmp-shape-col { min-width:0; }
+.cmp-shape-rows { display:flex; flex-direction:column; gap:2px; }
+.cmp-shape-row { display:grid; grid-template-columns:64px minmax(0,1fr) 46px; align-items:center; gap:8px; min-height:24px; padding:0 6px; margin:0 -6px; border-radius:4px; border-bottom:0; transition:background .12s ease, opacity .12s ease; }
+.cmp-shape-name { font:10.5px var(--ss-font-data); color:var(--ss-text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cmp-shape-row.is-violate .cmp-shape-name { color:var(--ss-text); }
+.cmp-shape-track { position:relative; height:3px; background:color-mix(in srgb,var(--ss-divider) 85%,transparent); }
+.cmp-shape-bar { position:absolute; top:0; height:100%; }
+.cmp-shape-bar.is-neutral { background:var(--ss-text-secondary); }
+.cmp-shape-bar.is-muted { background:var(--ss-text-muted); opacity:.7; }
+.cmp-shape-bar.is-bad { background:var(--ss-anomaly); height:4px; top:-0.5px; }
+.cmp-shape-zero { position:absolute; top:-3px; bottom:-3px; width:1px; background:var(--ss-text-muted); opacity:.45; }
+.cmp-shape-limit { position:absolute; top:-4px; bottom:-4px; width:1px; background:repeating-linear-gradient(to bottom,var(--ss-anomaly) 0 2px,transparent 2px 4px); opacity:.85; }
+.cmp-shape-val { font:10.5px var(--ss-font-data); font-variant-numeric:tabular-nums; color:var(--ss-text-muted); text-align:right; white-space:nowrap; }
+.cmp-shape-val.cmp-emph { color:var(--ss-text); }
+.cmp-shape-val.cmp-bad { color:var(--ss-anomaly); font-weight:600; }
+.cmp-diff-only .cmp-shape-row.cmp-identical { opacity:.36; }
+
+/* Cross-column horizontal comparison focus guide (appears cleanly on hover) */
+[data-band="shapes"].has-row-focus .cmp-shape-row:not(.is-row-focus) { opacity:.38; }
+[data-band="shapes"].has-row-focus .cmp-shape-row.is-row-focus { opacity:1; background:var(--ss-surface-hover); }
+[data-band="shapes"].has-row-focus .cmp-shape-row.is-row-focus .cmp-shape-name { color:var(--ss-text); }
+[data-band="hardware"].has-row-focus .cmp-memory:not(.is-row-focus) { opacity:.42; }
+[data-band="hardware"].has-row-focus .cmp-memory.is-row-focus { opacity:1; background:var(--ss-surface-hover); }
+
+/* ---------- Band 2b · 24-row monochrome horizontal core load + compact memory meter ---------- */
+.cmp-muted-ok { color:var(--ss-text-muted); }
+.cmp-core { padding:2px 0 10px; }
+.cmp-core svg { display:block; width:100%; max-width:240px; height:auto; min-height:0; }
+.cmp-workspace .cmp-core .cmp-core-grp { font:6.5px var(--ss-font-data); fill:var(--ss-text-muted); }
+.cmp-core-bracket { stroke:color-mix(in srgb,var(--ss-divider) 75%,transparent); stroke-width:1; }
+.cmp-core-mean { stroke:var(--ss-text-muted); stroke-width:1; stroke-dasharray:2 3; opacity:.4; }
+.cmp-memory { display:grid; grid-template-columns:58px 96px minmax(0,1fr); gap:10px; align-items:center; min-height:22px; padding:0 6px; margin:0 -6px; border-radius:4px; font-size:11px; transition:background .12s ease, opacity .12s ease; }
+.cmp-memory-label { color:var(--ss-text-secondary); white-space:nowrap; }
+.cmp-memory .cmp-capacity { position:relative; width:96px; max-width:96px; height:3px; background:color-mix(in srgb,var(--ss-divider) 85%,transparent); overflow:visible; }
+.cmp-memory .cmp-capacity i { display:block; height:100%; }
+.cmp-memory .cmp-capacity b { position:absolute; top:-3px; height:9px; width:1px; background:var(--ss-anomaly); opacity:.45; }
+.cmp-memory strong { font:10.5px var(--ss-font-data); font-variant-numeric:tabular-nums; color:var(--ss-text-secondary); font-weight:500; white-space:nowrap; text-align:left; }
+.cmp-memory strong.cmp-warn { color:var(--ss-warning); font-weight:600; }
+.cmp-memory strong.cmp-bad { color:var(--ss-anomaly); font-weight:600; }
+
+/* ---------- responsive ---------- */
+@media(max-width:1350px) {
+  .cmp-tier-top { gap:28px; }
+  .cmp-matrix-wrap .cmp-columns { gap:22px; }
+}
+@media(max-width:1079px) {
+  .cmp-tier-top { grid-template-columns:1fr; gap:24px; }
+}
+@media(max-width:640px) {
+  .cmp-radar-wrap { grid-template-columns:1fr; justify-items:center; gap:10px; }
+  .cmp-legend { width:100%; }
+}
+
+/* Full-screen tools own the lower-right controls while open. */
+body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }

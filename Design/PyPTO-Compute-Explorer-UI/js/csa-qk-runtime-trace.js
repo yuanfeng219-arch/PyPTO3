@@ -161,8 +161,13 @@
         'act3-invalid-zero-flow': true,
       },
     };
-    let runtimeSort = 'duration';
-    let staticSort = 'lane';
+    // Keep the open-canvas view intact when returning from a work item.
+    if (opts.viewState) {
+      Object.assign(state, opts.viewState.state, { expandedGroups: new Set(opts.viewState.state.expandedGroups) });
+    }
+    let runtimeSort = opts.viewState?.runtimeSort || 'duration';
+    let staticSort = opts.viewState?.staticSort || 'lane';
+    let restoredScroll = opts.viewState?.scrollTop ?? null;
     const logicalLaneOf = g => g?.workMix?.logicalLane ?? (((g?.group ?? 0) % 3) * 8 + Math.floor((g?.group ?? 0) / 3));
     const groupValidInfo = g => {
       const lane = logicalLaneOf(g);
@@ -1337,12 +1342,13 @@
         if (opts.diagSlot) opts.diagSlot.innerHTML = buildSpatialDiagHtml(rd) + (state.showOptPanel ? buildOptInspectorHtml(rd) : '');
       }
 
-      const prevScroll = host.querySelector('.csa-rt-rows')?.scrollTop ?? null;
+      const prevScroll = host.querySelector('.csa-rt-rows')?.scrollTop ?? restoredScroll;
+      restoredScroll = null;
       host.innerHTML =
         '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + (spatial ? ' is-spatial' : '') + (state.lens === 'static' ? ' is-static-lens' : '') + (!state.showStaticReference ? ' hide-static-reference' : '') + '" data-sort="' + state.sortBy + '">' +
           '<div class="csa-rt-main">' +
             (spatial ? buildSpatialCriticalPathHtml(rd) : buildStoryStripHtml(rd) + buildTopStripHtml(rd) + buildStepsHtml(rd, bounds)) +
-            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + '</div>' + buildSlowGroupHeading(rd) +
+            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + (state.selectedGroup != null ? '<button type="button" class="csa-rt-incore-entry" data-rt-open-instance="' + state.selectedGroup + '">G' + String(state.selectedGroup).padStart(2, '0') + ' · 进入核内 →</button>' : '') + '</div>' + buildSlowGroupHeading(rd) +
               '<div class="csa-rt-rows">' + buildRowsHtml(rd, bounds).replace(/\stitle="/g, ' data-rt-tip="') + '<div class="csa-rt-slow-enclosure" aria-hidden="true"></div>' + '</div>' +
               buildAxisHtml(rd, bounds) +
             '</div>' +
@@ -1522,8 +1528,9 @@
       }
       if (btn.dataset.rtOpenInstance != null) {
         const g = Number(btn.dataset.rtOpenInstance);
-        const ls = laneStats(g);
-        opts.onOpenInstance?.(g, ls?.firstValidId ?? null);
+        const lane = logicalLaneOf(rankData()?.groups.find(group => group.group === g));
+        const ls = laneStats(lane);
+        opts.onOpenInstance?.(lane, ls?.firstValidId ?? null, g);
         return;
       }
       if (btn.dataset.rtSource) {
@@ -1617,7 +1624,14 @@
       render();
     }
 
-    return { update };
+    return {
+      update,
+      getViewState: () => ({
+        state: { ...state, scenario: null, expandedGroups: [...state.expandedGroups], openPopover: null },
+        runtimeSort, staticSort,
+        scrollTop: host.querySelector('.csa-rt-rows')?.scrollTop ?? 0,
+      }),
+    };
   }
 
   global.PtoCsaQkRuntimeTrace = Object.freeze({ mount });

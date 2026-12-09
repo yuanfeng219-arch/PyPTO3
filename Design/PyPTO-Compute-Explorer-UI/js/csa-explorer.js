@@ -892,11 +892,7 @@
     if(normalized===state.analysisLens&&!state.peekStatic)return;
     state.analysisLens=normalized;
     state.peekStatic=false;
-    if(state.tab==='graph'&&normalized==='static'&&state.graphScale==='instances'){
-      state.graphScale='structure';
-      render();
-      return;
-    }
+    global.dispatchEvent(new CustomEvent('csa:tensor-lens'));
     applyLensToViews();
   }
   function setPeekStatic(active){
@@ -1470,6 +1466,14 @@
       }
       graphInstanceController.update(sc,state.focus?.workItemId);
       chrome();return;
+    }
+    if(state.tab==='graph'&&state.graphStage===qkPvId&&state.graphScale==='structure'){
+      root.querySelector('.csa-footer').hidden=true;
+      root.querySelector('.csa-inspector').hidden=true;
+      const templateHost=document.createElement('div');templateHost.className='csa-canonical-template-host';stage.append(templateHost);
+      const sc=qkController?.getScenario()||global.PtoCsaQkWork.deriveScenario({mode:'source',workload:global.PTO_CSA_QK_RUNTIME_TRACE?'trace':'mixed',position:8192,rank:state.rank});
+      semanticController=global.PtoCsaInstanceGraph.mount(templateHost,{template:true,onSource:qkSource,onOpenPipeline:()=>{state.tab='pipeline';state.pipelineStage=qkPvId;state.pipelineScale='instances';render();}});
+      semanticController.update(sc);chrome();return;
     }
     if(qkActive){
       ensureQkController(qkHost);

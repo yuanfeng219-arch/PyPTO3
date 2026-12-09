@@ -26,36 +26,43 @@
     clearTimeout(evolutionTimer);
     evolutionTimer = null;
   }
-  function evolutionSettled() { return state.act !== 1 || state.evolutionStep >= 6; }
+  function evolutionSettled() {
+    return ![1, 2].includes(state.act) || state.evolutionStep >= 4;
+  }
   function startEvolution() {
     cancelEvolution();
     const generation = evolutionGeneration;
+    const act = state.act;
+    const isPass = act === 1;
+    const rounds = isPass ? [0, 1, 2, 3, 3] : [3, 4, 5, 6, 6];
+    const last = rounds.length - 1;
     const source = state.runs.map(r => ({...r}));
     const sourceAudit = [...state.auditEvents];
     const sourceThread = [...state.threadMessages];
     function step(n) {
-      if (generation !== evolutionGeneration || state.act !== 1) return;
+      if (generation !== evolutionGeneration || state.act !== act) return;
       if (n && (state.activeView !== 'canvas' || state.inspectorOpen || document.querySelector('.modal-backdrop:not([hidden]),.floating-panel:not([hidden])'))) { cancelEvolution(); return; }
       state.evolutionStep = n;
-      document.body.classList.toggle('evolution-alert-arriving', n===6);
-      state.runs = source.filter(r => r.round <= Math.min(n,5));
-      state.alertEvidenceOpen = n === 6;
-      state.story.refute.viewed = n === 6;
+      const settled = n === last;
+      document.body.classList.toggle('evolution-alert-arriving', settled);
+      state.runs = source.filter(r => r.round <= rounds[n]);
+      state.alertEvidenceOpen = settled;
+      if (!isPass) state.story.refute.viewed = settled;
       const latest = [...state.runs].filter(r=>r.buildOk&&r.testsOk).sort((a,b)=>a.p0Latency-b.p0Latency)[0];
-      state.selectedRunId = latest?.id || '#0';
+      state.selectedRunId = isPass && settled ? '#5' : latest?.id || '#0';
       state.bullseyeFocusId = state.selectedRunId;
-      state.gateCandidateId = state.selectedRunId;
-      state.auditEvents = sourceAudit.filter(e=>n===6 || !/停滞|连续 3 轮/.test(e.title));
-      state.threadMessages = n===6 ? [...sourceThread] : [{role:'agent',ts:'14:02',text:n===0 ? '#0 基线已完成，开始逐轮探索。' : `Round ${n} 实验完成，继续探索下一轮。`}];
+      state.gateCandidateId = latest?.id || '#0';
+      state.auditEvents = sourceAudit.filter(e=>settled || !/停滞|连续 3 轮/.test(e.title));
+      state.threadMessages = settled ? [...sourceThread] : [{role:'agent',ts:'14:02',text:rounds[n]===0 ? '#0 基线已完成，开始逐轮探索。' : `Round ${rounds[n]} 实验完成，继续探索下一轮。`}];
       const incore = state.lanes.find(l=>l.id==='lane-incore');
-      if (incore) incore.status = n===6 ? 'plateau' : 'active';
+      if (incore) incore.status = settled && !isPass ? 'plateau' : 'active';
       landscapeReplayNeeded = n === 0;
-      landscapeMorphPending = n > 0 && n < 6;
+      landscapeMorphPending = n > 0 && !settled;
       renderAll();
-      if (n < 6) evolutionTimer = setTimeout(()=>step(n+1), n===5 ? 550 : 740);
+      if (n < last) evolutionTimer = setTimeout(()=>step(n+1), n===last-1 ? 550 : isPass ? 720 : 700);
       else evolutionTimer = null;
     }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) step(6);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) step(last);
     else step(0);
   }
   let introTransitionId = 0;
@@ -118,7 +125,7 @@
     // Active contract & draft on unified 目标与约束 page
     contract: cloneContract({ ...D.INITIAL_CONTRACT_V1, ...D.CONTRACT_V2_PATCH }),
     contractDraft: cloneContract({ ...D.INITIAL_CONTRACT_V1, ...D.CONTRACT_V2_PATCH }),
-    contractEpochX: 7.45,
+    contractEpochX: 7.34,
     contractHistory: [],
     contractTransitions: [],
     activeContractTransition: null,
@@ -192,21 +199,21 @@
   };
 
   function freshStoryState(actNum) {
-    if (actNum >= 3) {
+    if (actNum >= 4) {
       return {
         refute: { viewed: true, choice: 'prune-dispatch' },
         gate: { viewed: true, choice: 'tighten-v3' },
         fork: { viewed: true, choice: 'fork-fastpath' },
       };
     }
-    if (actNum === 2) {
+    if (actNum === 3) {
       return {
         refute: { viewed: true, choice: 'prune-dispatch' },
         gate: { viewed: true, choice: null },
         fork: { viewed: true, choice: null },
       };
     }
-    if (actNum === 1) {
+    if (actNum === 2) {
       return {
         refute: { viewed: true, choice: null },
         gate: { viewed: false, choice: null },
@@ -222,8 +229,9 @@
 
   function getPendingDecisionCount() {
     if (state.act === 0 || !evolutionSettled()) return 0;
-    if (state.act === 1) return state.story.refute.choice ? 0 : 1;
-    if (state.act === 2) {
+    if (state.act === 1) return state.passDecision ? 0 : 1;
+    if (state.act === 2) return state.story.refute.choice ? 0 : 1;
+    if (state.act === 3) {
       if (!state.story.gate.choice) return 1;
       return state.story.gate.choice === 'tighten-v3' && !state.story.fork.choice ? 1 : 0;
     }
@@ -251,7 +259,7 @@
     const merged = { ...D.INITIAL_CONTRACT_V1, ...D.CONTRACT_V2_PATCH };
     state.contract = cloneContract(merged);
     state.contractDraft = cloneContract(merged);
-    state.contractEpochX = 7.45;
+    state.contractEpochX = 7.34;
     state.contractHistory = [
       { version: 'v1', ts: '14:02:08', summary: '立项约束：Ascend 910B2 (24 CG)，主目标 ≥2.0×，小 Shape [1,128] 取默认 ≤10%。' },
       { version: 'v3', ts: '14:19:42', summary: '收紧约束：[1,128] 退化 ≤2.0%、精度裕度 ≥20%、Workspace ≤64KB；#10 / #7 标记为 v3 失效。' },
@@ -271,11 +279,11 @@
   }
 
   function syncStoryAnchors() {
-    const hasFork = state.act >= 3 || (state.act === 2 && state.story.gate.choice === 'tighten-v3');
+    const hasFork = state.act >= 4 || (state.act === 3 && state.story.gate.choice === 'tighten-v3');
     const at = state.humanAnchors.findIndex((a) => a.id === 'ha-fork');
     if (hasFork && at === -1) {
       state.humanAnchors.push({
-        id: 'ha-fork', x: 7.98, laneId: 'lane-fork', nearRunId: '#11', shortLabel: 'Fork 快路径',
+        id: 'ha-fork', x: 7.68, laneId: 'lane-fork', nearRunId: '#11', shortLabel: 'Fork 快路径',
         detail: '保留 #10 错峰分核，为 t_dim<=4 派生直通快路径并压缩 Workspace 至 32KB。', ts: '14:20:05',
       });
     } else if (!hasFork && at !== -1) {
@@ -284,23 +292,23 @@
   }
 
   function syncStoryLanes() {
-    const dispatchActive = state.act >= 2 || (state.act === 1 && state.story.refute.choice === 'prune-dispatch');
+    const dispatchActive = state.act >= 3 || (state.act === 2 && state.story.refute.choice === 'prune-dispatch');
     const di = state.lanes.findIndex((l) => l.id === 'lane-dispatch');
     if (!dispatchActive && di !== -1) state.lanes.splice(di, 1);
     if (dispatchActive && di === -1) {
       const base = D.BASE_LANES.find((l) => l.id === 'lane-dispatch');
       if (base) state.lanes.push({ ...base, status: 'running' });
     }
-    if (state.act === 1) {
+    if (state.act === 2) {
       const incore = state.lanes.find((l) => l.id === 'lane-incore');
       if (incore) incore.status = state.story.refute.choice === 'prune-dispatch' ? 'pruned' : 'plateau';
     }
-    const forkActive = state.act >= 3 || (state.act === 2 && state.story.fork.choice === 'fork-fastpath');
+    const forkActive = state.act >= 4 || (state.act === 3 && state.story.fork.choice === 'fork-fastpath');
     const fi = state.lanes.findIndex((l) => l.id === 'lane-fork');
     if (!forkActive && fi !== -1) state.lanes.splice(fi, 1);
     if (forkActive && fi === -1) {
       const base = D.BASE_LANES.find((l) => l.id === 'lane-fork');
-      if (base) state.lanes.push({ ...base, status: state.act >= 3 ? 'converged' : 'running' });
+      if (base) state.lanes.push({ ...base, status: state.act >= 4 ? 'converged' : 'running' });
     }
   }
 
@@ -324,7 +332,7 @@
   function setStoryChoice(key, choice) {
     const s = state.story[key];
     if (!s) return;
-    if (state.act >= 3) {
+    if (state.act >= 4) {
       showToast('当前决策已生效');
       return;
     }
@@ -354,7 +362,7 @@
 
   function resetStoryChoice(key) {
     const s = state.story[key];
-    if (!s || state.act >= 3) return;
+    if (!s || state.act >= 4) return;
     s.choice = null;
     if (key === 'gate') {
       applyV1Contract();
@@ -373,14 +381,15 @@
     stopPlayback();
     loadActSnapshot(actNum, { keepView: true });
     renderAll();
-    if (actNum !== 0) showToast(actNum === 2 ? '#10 边界退化待确认' : actNum === 3 ? '#11 达成 214.0 μs · 6/6 门禁通过' : '已切换探索阶段');
+    if (actNum !== 0) showToast(actNum === 3 ? '#10 边界退化待确认' : actNum === 4 ? '#11 达成 214.0 μs · 6/6 门禁通过' : '已切换探索阶段');
   }
 
-  // ---------- Scenario Snapshots (state.act 0..3 · Act 1–4) ----------
+  // ---------- Scenario Snapshots (state.act 0..4 · Act 1–5) ----------
   function loadActSnapshot(actNum, options = {}) {
     cancelEvolution();
     document.body.classList.remove('evolution-alert-arriving');
-    state.evolutionStep = actNum === 1 ? 0 : 6;
+    state.evolutionStep = [1, 2].includes(actNum) ? 0 : 6;
+    state.passDecision = actNum >= 2 ? 'ub-ban' : null;
     landscapeReplayNeeded = true;
     lastLandscapeSnapshot = null;
     introTransitionId += 1;
@@ -402,7 +411,7 @@
     if (actNum === 0 || options.keepView) state.activeView = 'canvas';
     state.story = freshStoryState(actNum);
     state.alertDockDismissed = false;
-    state.alertEvidenceOpen = (actNum === 1 || actNum === 2);
+    state.alertEvidenceOpen = (actNum === 3);
     state.alertHoldMode = false;
     state.alertDockFeedback = '';
     state.alertDockDraft = '';
@@ -427,27 +436,27 @@
     if (!options.keepInspector) state.inspectorOpen = false;
 
     // v59: Act 3（data-act=2）默认保持 v1，v3 只在专家收紧门禁后生效；Act 4 为历史终态。
-    if (actNum >= 3) applyV3Contract();
+    if (actNum >= 4) applyV3Contract();
     else applyV1Contract();
 
     state.lanes = D.BASE_LANES
-      .map((l) => ({ ...l, status: l.statusByAct[actNum] || 'hidden' }))
+      .map((l) => ({ ...l, status: l.statusByAct[Math.max(1, actNum - 1)] || 'hidden' }))
       .filter((l) => l.status !== 'hidden');
 
     state.runs = D.BASE_RUNS
-      .filter((r) => r.actIntro <= actNum || r.runningInAct === actNum)
-      .map((r) => ({ ...r, isRunning: r.runningInAct === actNum && r.actIntro > actNum }));
+      .filter((r) => r.actIntro <= Math.max(1, actNum - 1) || r.runningInAct === Math.max(1, actNum - 1))
+      .map((r) => ({ ...r, isRunning: r.runningInAct === Math.max(1, actNum - 1) && r.actIntro > Math.max(1, actNum - 1) }));
     // #11 是 Act 4 的历史结果；Act 3 未拍板 Fork 前不得出现，也不得伪装成新测。
-    if (actNum === 2) state.runs = state.runs.filter((r) => r.id !== '#11');
+    if (actNum === 3) state.runs = state.runs.filter((r) => r.id !== '#11');
     // Act 2（data-act=1）未拍板剪枝前不得出现 #10 运行中候选；拍板后也只是“进入 Act 3”加载历史。
-    if (actNum === 1) state.runs = state.runs.filter((r) => r.id !== '#10');
+    if (actNum === 2) state.runs = state.runs.filter((r) => r.id !== '#10');
     syncStoryLanes();
 
     state.humanAnchors = [];
-    if (actNum >= 1) {
+    if (actNum >= 3) {
       state.humanAnchors.push({
         id: 'ha-refute',
-        x: 5.98,
+        x: 6.52,
         laneId: 'lane-dispatch',
         nearRunId: '#10',
         shortLabel: '反证转编排',
@@ -458,17 +467,17 @@
     syncStoryAnchors();
 
     state.reflexionRules = [
-      { id: 'rx-1', source: '失败回退 (#5)', rule: '三级预取静态需求超案例 Vec 预算 +42KB（192KB 为案例预算，物理容量未核实），禁止同时驻留三份 FP32 得分 Tile。' },
+      { id: 'rx-1', source: 'Pass 编译观测 · #5 / P36', rule: 'UB 同时驻留不超过 2 槽位；三级预取静态需求 234 KB 超出 192 KB 案例预算 +42 KB。' },
       { id: 'rx-2', source: '失败回退 (#4)', rule: 'Acc 累加与 inverse-RoPE 禁止提前转 BF16，必须保持 FP32 后 rint 舍入。' },
     ];
-    if (actNum >= 1) {
+    if (actNum >= 2) {
       state.reflexionRules.unshift({
         id: 'rx-3',
         source: '手动反证',
         rule: '24 核组极差 >1.5× 时，停止在 InCore 微调预取，优先排查 pl.spmd 分核同余碰撞。',
       });
     }
-    if (actNum >= 3) {
+    if (actNum >= 4) {
       state.reflexionRules.unshift({
         id: 'rx-4',
         source: '约束变更 (v3)',
@@ -480,23 +489,23 @@
       { ts: '14:02:08', kind: 'contract', title: '约束 v1 立项生效', detail: '锁定 Ascend 910B2 指纹 910b2-cg24-a5c8e41d，预算上限 30 轮。' },
       { ts: '14:03:12', kind: 'system', title: '#0 基线实测完成', detail: '[32,4096] 482.0μs，Roofline 34.2%，24 核组极差 2.50×。' },
     ];
-    if (actNum >= 1) {
+    if (actNum >= 2) {
       state.auditEvents.push(
         { ts: '14:06:44', kind: 'success', title: '#3 成为当前最优 (398.0μs)', detail: 'InCore 双缓冲预取降延迟 -17.4%。' },
         { ts: '14:11:09', kind: 'system', title: '连续 3 轮集中在 InCore 且无新收益', detail: '#6→#8→#9 耗时 395→396→393μs，核组极差仍 2.46×；#4/#5 失败回退。' }
       );
     }
-    if (actNum >= 1) {
+    if (actNum >= 2) {
       state.auditEvents.push(state.story.refute.choice === 'prune-dispatch'
         ? { ts: '14:14:20', kind: 'human', title: '◆ 已拍板：转向 24 核错峰编排', detail: 'Perf Lane 核间双峰反证，剪枝单核路线。' }
         : { ts: '14:14:20', kind: 'system', title: '单核优化停滞', detail: '连续 3 轮停滞，核极差 2.46×，待确认转向。' });
     }
-    if (actNum >= 2) {
+    if (actNum >= 3) {
       state.auditEvents.push(
         { ts: '14:17:52', kind: 'contract', title: '#10 存在风险挂起 (206.1μs)', detail: '主 Shape -57.2%，但 [1,128] 退化 +5.5%、精度裕度 17%。' }
       );
     }
-    if (actNum >= 3) {
+    if (actNum >= 4) {
       state.auditEvents.push(
         { ts: '14:19:42', kind: 'contract', title: '约束变更 v1 → v3 生效', detail: '锁定 [1,128] ≤2.0% 与裕度 ≥20%，#10 标记为 v3 失效。' },
         { ts: '14:20:05', kind: 'human', title: '◆ 从 #10 Fork 小 Shape 快路径', detail: '保留错峰分核，压缩 Workspace 至 32KB。' },
@@ -504,15 +513,17 @@
       );
     }
 
+    if (actNum >= 2) state.auditEvents.splice(2, 0, {ts:'14:08:20',kind:'human',title:'已沉淀 UB 内存禁区（≤2 槽位）',detail:'Pass 编译观测 · #5 / P36：234 KB 超出 192 KB 预算 +42 KB，编译拦截；继续演进。'});
+
     state.threadMessages = [
       { role: 'system', ts: '14:02', text: `已锁定 ${state.contract.chip} · 指纹 ${state.contract.fingerprint} · 约束 ${state.contract.version}` },
     ];
-    if (actNum === 1) {
+    if (actNum === 2) {
       state.threadMessages.push(
         { role: 'agent', ts: '14:11', text: '#6 / #8 / #9 耗时 394.6 / 396.2 / 393.1 μs，#9 核间极差 2.46×。停滞告警待核查。' },
         { role: 'agent', ts: '14:12', text: '请先在「核查候选」查看反证原因；1.08× 是 #10 后续历史结果，批准前不作为新测结果。' }
       );
-    } else if (actNum === 2) {
+    } else if (actNum === 3) {
       state.threadMessages.push(
         { role: 'agent', ts: '14:18', text: 'v1 有效：#10 主 Shape 206.1 μs 已达 ≤220 μs。边界告警待核查。' },
         { role: 'agent', ts: '14:18', text: 'Agent 复核已采集边界数据：[1,128] +5.5%、+64 尾块 +4.8%（非新跑 Canary）。查看原因仅核查，不会自动升级 v3。' }
@@ -523,11 +534,11 @@
       );
     }
 
-    if (actNum === 1) {
+    if (actNum === 2) {
       state.selectedRunId = '#9';
       state.bullseyeFocusId = '#9';
       state.gateCandidateId = '#3';
-    } else if (actNum === 2) {
+    } else if (actNum === 3) {
       state.selectedRunId = '#10';
       state.bullseyeFocusId = '#10';
       state.gateCandidateId = '#10';
@@ -548,7 +559,14 @@
     if (!options.keepView) {
       state.activeView = options.defaultView || 'canvas';
     }
-    if (actNum === 1) startEvolution();
+    if (actNum === 1) {
+      state.runs = state.runs.filter(r => r.round <= 3);
+      state.humanAnchors = [];
+      state.reflexionRules = state.reflexionRules.filter(r => r.id !== 'rx-1');
+      state.threadMessages = [{role:'agent',ts:'14:08',text:'#5 三级预取在 P36 分配内存地址阶段超出 UB 预算 42 KB，编译已拦截。'}];
+      state.auditEvents = state.auditEvents.filter(e => !/#11|停滞|连续 3 轮/.test(e.title));
+    }
+    if ([1, 2].includes(actNum)) startEvolution();
   }
 
   // ---------- Computed Helpers ----------
@@ -661,6 +679,7 @@
     if(state.activeView==='contract'){state.activeView='canvas';state.contractDrawerOpen=true;}
     document.documentElement.dataset.theme = state.theme;
     document.body.classList.toggle('codex-intro', state.act === 0);
+    document.body.classList.toggle('pass-intercept-act', state.act === 1);
     $('codexIntroStage').hidden = state.act !== 0;
     const canvas = state.activeView === 'canvas';
     $('canvasWorkbench').hidden = !canvas;
@@ -708,35 +727,36 @@
     $('themeToggleBtn').setAttribute('aria-label',state.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题');
     const best = getIncumbentBestRun();
     // v59: Act 3 的读数聚焦当前 #10（主场景 206.1 μs），不回退到停滞阶段的最优值。
-    const act4Run = state.act === 2 ? state.runs.find((r) => r.id === '#10') : null;
+    const act4Run = state.act === 3 ? state.runs.find((r) => r.id === '#10') : null;
     const focalRun = act4Run || best;
-    const evolutionLatency = state.act===1 && state.evolutionStep<6 ? [482,436,398,395,395,393.1][state.evolutionStep] : null;
     $('edScopeLine').textContent = `PYPTO · [32, 4096] · 910B2 · FP16/BF16`;
-    $('edFocalLatency').textContent = focalRun ? (evolutionLatency ?? focalRun.p0Latency).toFixed(1)+' μs' : '待采样';
+    $('edFocalLatency').textContent = focalRun ? focalRun.p0Latency.toFixed(1)+' μs' : '待采样';
     if (act4Run) {
       const tightened = state.story.gate.choice === 'tighten-v3' || state.contract.version !== 'v1';
       $('edFocalSpeedup').textContent = tightened ? '主场景达标 · 边界失效' : '主场景达标 · 边界告警';
       $('edFocalClock').textContent = `当前 #10 · ${state.contract.version}`;
     } else {
-      $('edFocalSpeedup').textContent = best ? `↗ ${(482/(evolutionLatency ?? best.p0Latency)).toFixed(2)}×` : '待采样';
+      $('edFocalSpeedup').textContent = best ? `↗ ${(482/best.p0Latency).toFixed(2)}×` : '待采样';
       $('edFocalClock').textContent = `基线 482.0 μs`;
     }
     $('subviewContractBadge').textContent = state.contract.version;
     $('badgeGateDot').className = 'tab-status-dot';
     const ACT_TIPS = [
       'Act 1 · Codex 从头编写算子',
-      'Act 2 · 自动逐轮演进与停滞决策',
-      'Act 3 · 边界告警与 Fork 决策',
-      'Act 4 · 收敛验收',
+      'Act 2 · 编译期内存拦截与 Pass 编译观测',
+      'Act 3 · 继续演进与停滞决策',
+      'Act 4 · 边界告警与 Fork 决策',
+      'Act 5 · 收敛验收',
     ];
     $('seqTrack').innerHTML = ACT_TIPS.map((tip, i) => {
-      const ds = i === 1 ? (state.story.refute.choice ? 'decided' : 'pending')
-        : i === 2 ? (getPendingDecisionCount() ? 'pending' : 'decided')
-        : i === 3 ? 'decided' : '';
+      const ds = i === 1 ? (state.passDecision ? 'decided' : 'pending')
+        : i === 2 ? (state.story.refute.choice ? 'decided' : 'pending')
+        : i === 3 ? (state.story.fork.choice ? 'decided' : 'pending')
+        : i === 4 ? 'decided' : '';
       return `<button class="seq-step-btn ${state.act===i?'is-active':''}" type="button" data-act="${i}" data-decision="${ds}" aria-current="${state.act===i?'step':'false'}" data-tip="${tip}">${i+1}</button>`;
     }).join('');
     $('playbackBtn').setAttribute('aria-label', state.isPlaying?'暂停故事回放':'播放故事回放');
-    $('playbackBtn').setAttribute('data-tip', state.isPlaying?'暂停故事回放':'播放 Act 1–4 故事快照');
+    $('playbackBtn').setAttribute('data-tip', state.isPlaying?'暂停故事回放':'播放 Act 1–5 故事快照');
     $('playbackBtn').innerHTML = state.isPlaying ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg>';
     $('auditBadge').textContent = String(getPendingDecisionCount());
     renderStageBudget();
@@ -1401,7 +1421,7 @@
       `静态 Vec ${fmt(r.vecKB)} / ${vecLimit} KB · WS ${fmt(r.workspaceKB)}/${wsLimit} KB${ringReuse?' · Ring 复用':''}`,
       r.precisionMarginPct==null?'精度对拍未执行（编译阶段拦截）':`Golden 相对误差 ${r.maxRelErr || '未采集'} · 裕度 ${r.precisionMarginPct}% / ≥${c.minPrecisionMarginPct}% · rtol ${c.rtol}`,
       !hasGen?'泛化指标未执行（编译阶段拦截）':`[1,128] ${signed(r.p1RegressionPct)} · 尾块 ${signed(r.tailRegressionPct)} · 上限 +${maxReg}%`,
-      candidate || !Number.isFinite(r.coreSkew)?'核均衡指标未执行（未上板）':`24 核负载偏斜 ${r.coreSkew}× · 正确性${statuses[4]==='pass'?'通过':statuses[4]==='fail'?'未通过':'待核查'}`,
+      candidate || !Number.isFinite(r.coreSkew)?'核均衡指标未执行（未上板）':`核间负载不均 ${r.coreSkew}× · 正确性${statuses[4]==='pass'?'通过':statuses[4]==='fail'?'未通过':'待核查'}`,
       !r.buildOk?'编译阶段拦截 · 对拍 / 核均衡 / 多 Shape 覆盖均未执行':`编译${candidate?'待核查':'通过'} · 对拍${candidate?'待核查':r.testsOk?'通过':'未通过'} · PyPTO 规范${candidate?'待核查':r.topologyOk?'通过':'未通过'} · 多 Shape 覆盖${hasGen?'已记录':'待采集'}`
     ];
     return {values,statuses,metrics,ev,candidate};
@@ -1542,15 +1562,17 @@
       <div class="ins-evidence-tools">
         <span class="ins-evidence-label">证据深潜</span>
         <div class="ins-evidence-btns">
+          <button class="btn ins-tool-btn" id="inspectPassInspector" type="button">Pass 编译观测 ↗</button>
           <button class="btn ins-tool-btn" id="inspectPerfLane" type="button" data-tip="打开 Device Perf Lane 核查 ${r.id} 的 24 核组执行时间线">Perf Lane ↗</button>
           <button class="btn ins-tool-btn" id="inspectComputeExplorer" type="button" data-tip="打开 Compute Explorer 核查 ${r.id} 的 Graph / Assignment / Pipeline">Compute Explorer ↗</button>
         </div>
       </div>
-      <div class="ins-actions-grid">${r.id === '#10' && state.act === 2 ? '<button class="btn" id="inspectGateAlert">查看报警原因（待核查）</button>' : ''}<button class="btn" id="openCandidateFork">派生分支</button><button class="btn" id="inspectCompare">加入对照</button><button class="btn" id="inspectBudget">调整预算</button>${lane?`<button class="btn" id="inspectPrune"  >${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}<button class="btn" id="inspectCode">编辑代码</button><button class="btn" id="inspectHandoff">复制调查上下文</button></div>`;
+      <div class="ins-actions-grid">${r.id === '#10' && state.act === 3 ? '<button class="btn" id="inspectGateAlert">查看报警原因（待核查）</button>' : ''}<button class="btn" id="openCandidateFork">派生分支</button><button class="btn" id="inspectCompare">加入对照</button><button class="btn" id="inspectBudget">调整预算</button>${lane?`<button class="btn" id="inspectPrune"  >${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}<button class="btn" id="inspectCode">编辑代码</button><button class="btn" id="inspectHandoff">复制调查上下文</button></div>`;
     $('inspectorRadarSlot').replaceWith(createInspectorRadar());
     updateInspectorRadar(r);
     $('closeInsPopBtn').onclick=()=>{state.inspectorOpen=false;syncLandscapeSelection();renderInspectorPopover();};
     if ($('inspectGateAlert')) $('inspectGateAlert').onclick = () => openInterventionCard('ha-gate');
+    $('inspectPassInspector').onclick=()=>openSingleToolModal('pass-inspector');
     $('inspectPerfLane').onclick=()=>openSingleToolModal('perf-lane');
     $('inspectComputeExplorer').onclick=()=>openSingleToolModal('compute-explorer');
     $('openCandidateFork').onclick=()=>openForkModal(r.id,r.axis);
@@ -1679,39 +1701,211 @@ return {data,memory,node};
     const same=fn=>new Set(cols.map(r=>JSON.stringify(fn(r)))).size===1;
     const fade=fn=>same(fn)?' cmp-identical':' cmp-different';
     const value=v=>Number.isFinite(v)?v:'—';
-    // v50: 1 SVG unit === 1 CSS pixel. Width is measured from the live container;
-    // height is intrinsic so the browser never rescales fonts or hairlines.
+    // v65: 1 SVG unit === 1 CSS pixel; widths measured from the live two-tier grid.
     const svg=(w,h,b,label)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}">${b}</svg>`;
     const text=(x,y,s,cl='',anchor='start')=>`<text x="${x}" y="${y}" fill="var(--ss-text-secondary)" class="${cl}" text-anchor="${anchor}">${escapeHtml(s)}</text>`;
     const line=(x,y,x2,y2,cl='')=>`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="var(--ss-text-muted)" stroke-width="1" class="${cl}"/>`;
-    const compact=window.innerWidth<=1350, single=window.innerWidth<1200;
-    const innerWidth=container.clientWidth, gap=compact?14:22;
-    const latencyWidth=single?innerWidth:(innerWidth-gap)*(compact?1/2.1:1.04/2.04);
-    const shapeWidth=single?innerWidth:innerWidth-gap-latencyWidth-(compact?14:22);
-    // v50: 7px precision bars, 1px min-max whiskers, single-line baseline label.
-    const rowH=26,topY=22,plotH=cols.length*rowH;
-    const x=v=>78+Math.min(520,Math.max(0,v))/520*(latencyWidth-256);
-    const latency=contractHatch('cmpTargetHatch')+`<rect x="78" y="${topY}" width="${Math.max(0,x(target)-78)}" height="${plotH}" fill="url(#cmpTargetHatch)"/>`+[0,220,520].map(v=>line(x(v),topY,x(v),topY+plotH,'cmp-grid')+text(x(v),topY-6,v+' μs','','middle')).join('')+line(x(target),topY,x(target),topY+plotH,'cmp-threshold')+cols.map((r,i)=>{
-      const y=topY+14+i*rowH,range=r.latencyRangeUs,delta=r.p0Latency&&base.p0Latency?((r.p0Latency/base.p0Latency-1)*100).toFixed(1):null;
-      return `<g class="${fade(r=>r.p0Latency)}" data-tip="${r.id} · min–max ${range?range.join('–')+' μs':'尚无样本'} · 基准 ${base.id}"><circle cx="6" cy="${y}" r="3" fill="${compareRunColor(r)}"/>${text(16,y+4,r.id+(r.id===base.id?' 基准':''),'cmp-run-label')}${r.p0Latency?`<rect x="78" y="${y-3.5}" width="${Math.max(0,x(r.p0Latency)-78)}" height="7" rx="1" class="${ev(r).overall==='pass'?'cmp-good-fill':'cmp-neutral-fill'}"/>`+(range?line(x(range[0]),y,x(range[1]),y,'cmp-envelope cmp-stem')+line(x(range[0]),y-5,x(range[0]),y+5,'cmp-stem')+line(x(range[1]),y-5,x(range[1]),y+5,'cmp-stem'):''):''}${text(latencyWidth-150,y+4,value(r.p0Latency)+' μs')}${text(latencyWidth-8,y+4,delta===null?'待采集':r.id===base.id?'基准':(delta>0?'+':'')+delta+'%','','end')}</g>`;
+
+    // ---------- Band 1 geometry: two tiers (latency + radar, then scenario cards) ----------
+    const rawWidth=container.clientWidth||1100;
+    const singleColumn=window.innerWidth<1080;
+    const upperGap=window.innerWidth<=1350?14:22;
+    const leftW=singleColumn?rawWidth:Math.round((rawWidth-upperGap)*0.52);
+
+    // ---------- Band 1 · 端到端延迟 horizontal bars ----------
+    const rowH=30, topY=24, plotH=cols.length*rowH;
+    const latPadL=78, latReserve=Math.min(190,Math.max(150,Math.round(leftW*0.30)));
+    const latPlotW=Math.max(120,leftW-latPadL-latReserve);
+    const LAT_MAX=540;
+    const lx=v=>latPadL+Math.min(LAT_MAX,Math.max(0,v))/LAT_MAX*latPlotW;
+    const latency=contractHatch('cmpTargetHatch')
+      +`<rect x="${latPadL}" y="${topY}" width="${Math.max(0,lx(target)-latPadL)}" height="${plotH}" fill="url(#cmpTargetHatch)"/>`
+      +[0,220,520].map(v=>line(lx(v),topY,lx(v),topY+plotH,'cmp-grid')+text(lx(v),topY-6,v+' μs','','middle')).join('')
+      +line(lx(target),topY,lx(target),topY+plotH,'cmp-threshold')
+      +cols.map((r,i)=>{
+        const y=topY+14+i*rowH,range=r.latencyRangeUs,delta=r.p0Latency&&base.p0Latency?((r.p0Latency/base.p0Latency-1)*100).toFixed(1):null;
+        return `<g class="${fade(r=>r.p0Latency)}" data-tip="${r.id} · min–max ${range?range.join('–')+' μs':'尚无样本'} · 基准 ${base.id}"><circle cx="6" cy="${y}" r="3" fill="${compareRunColor(r)}"/>${text(16,y+4,r.id+(r.id===base.id?' 基准':''),'cmp-run-label')}${r.p0Latency?`<rect x="${latPadL}" y="${y-3.5}" width="${Math.max(0,lx(r.p0Latency)-latPadL)}" height="7" rx="1.5" class="${ev(r).overall==='pass'?'cmp-good-fill':'cmp-neutral-fill'}"/>`+(range?line(lx(range[0]),y,lx(range[1]),y,'cmp-envelope cmp-stem')+line(lx(range[0]),y-5,lx(range[0]),y+5,'cmp-stem')+line(lx(range[1]),y-5,lx(range[1]),y+5,'cmp-stem'):''):''}${text(leftW-latReserve+10,y+4,Number.isFinite(r.p0Latency)?r.p0Latency+' μs':'待采集')}${text(leftW-8,y+4,delta===null?'待采集':r.id===base.id?'基准':(delta>0?'+':'')+delta+'%','','end')}</g>`;
+      }).join('');
+
+    // ---------- Band 1 · shared 6-axis radar (reuse inspector RADAR_AXES + profile) ----------
+    const ordered=[...cols].sort((a,b)=>(a.id===base.id?-1:b.id===base.id?1:0));
+    // Spatial Systems UI restraint: #0 baseline is dashed muted gray, #3 neutral light gray,
+    // #10 anomaly coral only to expose the generalization failure, #11 pass green.
+    const isNeutralBase=r=>r.id==='#0';
+    const runStroke=r=>{
+      if(isNeutralBase(r))return 'var(--ss-text-muted)';
+      const e=ev(r);
+      if(Number.isFinite(r.p1RegressionPct)&&r.p1RegressionPct>reg)return 'var(--ss-anomaly)';
+      if(e.overall==='pass')return 'var(--ss-pass)';
+      return 'var(--ss-text-secondary)';
+    };
+    const runFillOpacity=r=>isNeutralBase(r)?0.02:ev(r).overall==='pass'?0.08:0.04;
+    const radarPolys=ordered.map(r=>{
+      const prof=inspectorCapabilityProfile(r), neutral=isNeutralBase(r), color=runStroke(r);
+      return `<polygon class="cmp-radar-poly${neutral?' is-baseline':''}" data-run="${r.id}" points="${radarPoints(prof.values)}" fill="${color}" fill-opacity="${runFillOpacity(r)}" stroke="${color}" stroke-width="${neutral?1.15:1.5}"${neutral?' stroke-dasharray="4 3"':''}/>`;
     }).join('');
-    const shapes=[['[32,4096] 主场景',r=>r.p0Latency&&base.p0Latency?(r.p0Latency/base.p0Latency-1)*100:null],['[1,128] 小 Shape',r=>r.p1RegressionPct],['+64 尾块',r=>r.tailRegressionPct],['[16,2048]',r=>r.p0MidLatency&&base.p0MidLatency?(r.p0MidLatency/base.p0MidLatency-1)*100:null]];
-    // Wide negative side supports actual baseline-relative main/mid latency deltas.
-    const gx=v=>170+(Math.max(-8,Math.min(8,v))+8)/16*(shapeWidth-270), gh=cols.length*17+22;
-    const gen=contractHatch('cmpGenHatch')+`<rect x="170" y="25" width="${gx(reg)-170}" height="${gh*4}" fill="url(#cmpGenHatch)"/>`+[-8,-4,0,reg,8].map(v=>line(gx(v),25,gx(v),gh*4+25,v===reg?'cmp-reg-limit':v===0?'cmp-zero':'cmp-grid')+text(gx(v),14,(v>0?'+':'')+v+'%','','middle')).join('')+shapes.map(([label,fn],si)=>`<g class="${fade(fn)}">${text(2,36+si*gh,label)}${cols.map((r,i)=>{const v=fn(r),y=44+si*gh+i*18,bad=(si===1||si===2)&&v>reg;return `<g data-tip="${r.id} · ${label} · ${v==null?'待采集':v.toFixed(1)+'%'} · ${si===0||si===3?'相对 '+base.id:'相对固定 Shape 基线'}">${text(147,y+3,r.id,'cmp-shape-run','end')}${v==null?'':line(gx(0),y,gx(v),y,(bad?'cmp-bad-stroke':'')+' cmp-stem')+(bad?`<path d="M${gx(v)} ${y-4}l4 4-4 4-4-4Z" class="cmp-bad-fill"/>`:`<circle cx="${gx(v)}" cy="${y}" r="3.5" class="cmp-good-fill"/>`)+text(shapeWidth-6,y+3,(bad?'◆ ':v< -8?'← ':'')+(v>0?'+':'')+v.toFixed(1)+'%',bad?'cmp-bad':'','end')}</g>`;}).join('')}</g>`).join('');
+    const radarDots=ordered.map(r=>{
+      const prof=inspectorCapabilityProfile(r), neutral=isNeutralBase(r), color=runStroke(r);
+      return prof.values.map((v,i)=>{
+        const p=radarPoint(v,i), fail=prof.statuses[i]==='fail'&&!neutral;
+        if(fail)return `<g class="cmp-radar-fail" data-run="${r.id}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="none" stroke="var(--ss-anomaly)" stroke-width="1.35"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="var(--ss-anomaly)"/></g>`;
+        return `<circle class="cmp-radar-dot" data-run="${r.id}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${neutral?1.6:2}" fill="${color}" opacity="${neutral?0.55:0.9}"/>`;
+      }).join('');
+    }).join('');
+    const radarGrid=[1/3,2/3,1].map(v=>`<polygon class="cmp-radar-grid" points="${radarPoints(Array(6).fill(v))}"/>`).join('')
+      +RADAR_AXES.map((_,i)=>{const p=radarPoint(1,i);return `<line class="cmp-radar-spoke" x1="176" y1="107" x2="${p[0]}" y2="${p[1]}"/>`;}).join('')
+      +RADAR_AXES.map(([,label],i)=>{const p=radarPoint(1.27,i);return `<text class="cmp-radar-axis" x="${p[0].toFixed(1)}" y="${(p[1]+3.5).toFixed(1)}" text-anchor="middle">${label}</text>`;}).join('');
+    const radarSvg=`<svg class="cmp-radar" viewBox="0 0 352 214" role="img" aria-label="六项门禁对照雷达">${radarGrid}${radarPolys}${radarDots}</svg>`;
+    const verdictOf=r=>{
+      if(r.isRunning)return {t:'待采集',c:''};
+      const e=ev(r);
+      if(Number.isFinite(r.p1RegressionPct)&&r.p1RegressionPct>reg)return {t:`泛化 +${r.p1RegressionPct}% 越界`,c:'cmp-bad'};
+      if(e.overall==='pass')return {t:'6/6 全通过',c:'cmp-good'};
+      if(e.overall==='progress')return {t:`未达 ${Math.round(target)} μs`,c:''};
+      return {t:e.badge||'待核查',c:''};
+    };
+    const legend=cols.map(r=>{
+      const isBase=r.id===base.id, neutral=isNeutralBase(r), color=runStroke(r), vd=verdictOf(r);
+      return `<div class="cmp-legend-row" tabindex="0" data-legend-run="${r.id}" style="--run-color:${color}" aria-label="${r.id} ${escapeHtml(vd.t)}"><span class="cmp-legend-swatch${neutral?' is-dashed':''}"></span><span class="cmp-legend-id">${r.id}${isBase?'<small class="cmp-baseline-tag">基准</small>':''}</span><span class="cmp-legend-verdict ${vd.c}">${escapeHtml(vd.t)}</span></div>`;
+    }).join('');
+
+    // ---------- Unified Apple-style per-round column header (above Shapes / Hardware / Structure) ----------
+    const colHeaderHtml=cols.map(r=>{
+      const isBase=r.id===base.id, vd=verdictOf(r);
+      const latTxt=Number.isFinite(r.p0Latency)?`${r.p0Latency} μs`:'待采集';
+      const statCls=vd.c==='cmp-bad'?'cmp-bad':vd.c==='cmp-good'?'cmp-good':'';
+      const statTxt=vd.c==='cmp-bad'?'越界':vd.c==='cmp-good'?'6/6 通过':'';
+      return `<div class="cmp-col-head-cell" data-run="${r.id}">`
+        +`<div class="cmp-col-head-top"><span class="cmp-col-head-id"><i class="cmp-run-dot" style="background:${compareRunColor(r)}" aria-hidden="true"></i><strong>${r.id}</strong>${isBase?'<small class="cmp-baseline-tag">基准</small>':''}</span><span class="cmp-col-head-lat">${latTxt}${statTxt?` <em class="${statCls}">${statTxt}</em>`:''}</span></div>`
+        +`<div class="cmp-col-head-sub">${escapeHtml(compareRunTitle(r))}</div>`
+        +`</div>`;
+    }).join('');
+
+    // ---------- Band 2 · 多 Shape 退化 (aligned column-for-column with runs, no repeated round names!) ----------
+    // Open hairline layout: zero boxed cards, neutral monochrome scale by default,
+    // anomaly coral strictly reserved for real regressions exceeding +reg%.
+    const scenarios=[
+      {key:'shape-0',name:'[32,4096]',sub:'主场景',kind:'speed',fn:r=>r.p0Latency&&base.p0Latency?(r.p0Latency/base.p0Latency-1)*100:null},
+      {key:'shape-1',name:'[1,128]',sub:'小 Shape',kind:'regress',fn:r=>r.p1RegressionPct},
+      {key:'shape-2',name:'+64 尾块',sub:'边界',kind:'regress',fn:r=>r.tailRegressionPct},
+      {key:'shape-3',name:'[16,2048]',sub:'中场景',kind:'speed',fn:r=>r.p0MidLatency&&base.p0MidLatency?(r.p0MidLatency/base.p0MidLatency-1)*100:null}
+    ];
+    const SPEED_MAX=65, REG_MIN=-4, REG_MAX=8;
+    const posReg=v=>(Math.max(REG_MIN,Math.min(REG_MAX,v))-REG_MIN)/(REG_MAX-REG_MIN)*100;
+    const zeroPct=posReg(0), limitPct=posReg(reg);
+    const shapeRunColumn=r=>{
+      const rows=scenarios.map(scn=>{
+        const regress=scn.kind==='regress';
+        const v=scn.fn(r), has=Number.isFinite(v), violate=regress&&has&&v>reg;
+        let bar='', txt='—', valCls='';
+        if(has){
+          txt=(v>0?'+':'')+v.toFixed(1)+'%';
+          if(regress){
+            const pv=posReg(v), leftPct=Math.min(zeroPct,pv), widthPct=Math.max(v===0?0:2,Math.abs(pv-zeroPct));
+            const barCls=violate?'is-bad':'is-neutral';
+            if(widthPct>0)bar=`<i class="cmp-shape-bar ${barCls}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></i>`;
+          }else if(v!==0){
+            const widthPct=Math.min(100,Math.abs(v)/SPEED_MAX*100);
+            const barCls=v>0?'is-muted':'is-neutral';
+            bar=`<i class="cmp-shape-bar ${barCls}" style="left:0%;width:${widthPct.toFixed(1)}%"></i>`;
+          }
+          valCls=violate?'cmp-bad':(v<=-15?'cmp-emph':'');
+        }
+        return `<div class="cmp-shape-row${violate?' is-violate':''}${fade(x=>scn.fn(x))}" data-row-key="${scn.key}" data-tip="${r.id} · ${scn.name} ${scn.sub} · ${has?txt:'待采集'} · ${regress?'相对固定 Shape 基线（红线 +'+reg.toFixed(1)+'%）':'相对 '+base.id}">`
+          +`<span class="cmp-shape-name">${scn.name}</span>`
+          +`<span class="cmp-shape-track">${regress?`<b class="cmp-shape-zero" style="left:${zeroPct.toFixed(1)}%"></b><b class="cmp-shape-limit" style="left:${limitPct.toFixed(1)}%"></b>`:`<b class="cmp-shape-zero" style="left:0%"></b>`}${bar}</span>`
+          +`<span class="cmp-shape-val ${valCls}">${txt}</span>`
+          +`</div>`;
+      }).join('');
+      return `<article class="cmp-shape-col"><div class="cmp-shape-rows">${rows}</div></article>`;
+    };
+    const shapeColsHtml=cols.map(shapeRunColumn).join('');
+
+    // ---------- Band 3 · 24-row horizontal core load (monochrome hairline) + compact memory meter ----------
+    const coreChart=r=>{
+      if(r.isRunning)return svg(240,104,`<text x="120" y="56" fill="var(--ss-text-muted)" text-anchor="middle" style="font-size:10px">等待设备采集</text>`,'24 核负载条图');
+      const skew=r.coreSkew;
+      if(!Number.isFinite(skew))return svg(240,104,`<text x="120" y="56" fill="var(--ss-text-muted)" text-anchor="middle" style="font-size:10px">未获得设备采样</text>`,'24 核负载条图');
+      const flat=skew<1.5;
+      const loads=Array.from({length:24},(_,i)=>flat?78+(i*7%9)-4:i<12?90+(i*3%7):Math.round(93/(skew||2.46))+(i%3)-1);
+      const maxLoad=Math.max(...loads,1),mean=loads.reduce((a,b)=>a+b,0)/24;
+      const x0=46,maxLen=240-46-8;
+      const yOf=i=>6+i*3.8+(i>=12?4:0);
+      const meanX=x0+Math.min(1,mean/maxLoad)*maxLen;
+      // Spatial Systems UI monochrome hierarchy: value encoded via length + neutral luminance,
+      // never flooding 24 rows with solid warning/green paint.
+      const bars=loads.map((v,i)=>{
+        const w=Math.max(2,Math.min(1,v/maxLoad)*maxLen);
+        const fill=flat?'var(--ss-text-secondary)':(i<12?'var(--ss-text)':'var(--ss-text-muted)');
+        const op=flat?0.62:(i<12?0.78:0.34);
+        return `<rect x="${x0}" y="${yOf(i).toFixed(1)}" width="${w.toFixed(1)}" height="2" rx="0.5" fill="${fill}" opacity="${op}"/>`;
+      }).join('');
+      const g1=(yOf(0)+yOf(11)+2)/2,g2=(yOf(12)+yOf(23)+2)/2;
+      const body=`<line class="cmp-core-mean" x1="${meanX.toFixed(1)}" y1="2" x2="${meanX.toFixed(1)}" y2="101"/>`
+        +`<line class="cmp-core-bracket" x1="39" y1="${yOf(0).toFixed(1)}" x2="39" y2="${(yOf(11)+2).toFixed(1)}"/>`
+        +`<line class="cmp-core-bracket" x1="39" y1="${yOf(12).toFixed(1)}" x2="39" y2="${(yOf(23)+2).toFixed(1)}"/>`
+        +`<text class="cmp-core-grp" x="0" y="${(g1+2.5).toFixed(1)}">CG 0–11</text>`
+        +`<text class="cmp-core-grp" x="0" y="${(g2+2.5).toFixed(1)}">CG 12–23</text>`
+        +bars;
+      return svg(240,104,body,'24 核负载条图');
+    };
+    const memory=(r,key,label,limit)=>{
+      const n=r[key],bad=Number.isFinite(n)&&n>limit,near=Number.isFinite(n)&&!bad&&n>=limit*0.9;
+      const fill=Number.isFinite(n)?Math.min(100,n/limit*100):0;
+      const color=bad?'var(--ss-anomaly)':near?'var(--ss-warning)':'var(--ss-text-secondary)';
+      const cls=bad?'cmp-bad':near?'cmp-warn':'';
+      return `<div class="cmp-memory${fade(r=>r[key])}" data-row-key="mem-${key}" data-tip="${r.id} · ${label} ${value(n)} / ${limit} KB · 较 ${base.id} ${n==null||base[key]==null?'待采集':(n-base[key]>0?'+':'')+(n-base[key])+'KB'}"><span class="cmp-memory-label">${label}</span><div class="cmp-capacity"><i style="width:${fill.toFixed(1)}%;background:${color}"></i><b style="left:90%"></b></div><strong class="${cls}">${Number.isFinite(n)?n+' / '+limit+' KB':'待采集'}</strong></div>`;
+    };
+
     const params=r=>[r.id==='#11'?'t_dim≤4':Number(r.id.slice(1))>=10?'spmd(24)':'12 核活跃',r.id==='#2'||r.id==='#11'?'Ring 复用':r.id==='#4'?'Acc FP16':'Acc FP32','WS '+value(r.workspaceKB)+'KB'];
-    const memory=(r,key,label,limit)=>{const n=r[key],bad=n>limit,near=n>=limit*.9;return `<div class="cmp-memory${fade(r=>r[key])}" data-tip="${r.id} · ${label} ${value(n)} / ${limit} KB · 较 ${base.id} ${n==null||base[key]==null?'待采集':(n-base[key]>0?'+':'')+(n-base[key])+'KB'}"><span>${label} <small>(${limit} KB)</small></span><div class="cmp-capacity"><i style="width:${n==null?0:Math.min(100,n/(limit*1.25)*100)}%;background:${bad?'var(--ss-anomaly)':near?'var(--ss-warning)':'var(--ss-text-secondary)'}"></i><b style="left:80%"></b></div><strong class="${bad?'cmp-bad':''}">${value(n)}KB${bad?' !':''}</strong></div>`;};
     container.innerHTML=`<div class="cmp-workspace ${state.diffOnly!==false?'cmp-diff-only':''}" style="--compare-count:${cols.length}">
       <div class="cmp-controls"><span class="cmp-controls-label">对比轮次</span>${cols.map(r=>`<span class="cmp-chip ${r.id===base.id?'is-baseline':''}" style="--run-color:${compareRunColor(r)}"><button class="cmp-chip-id" data-baseline="${r.id}" aria-pressed="${r.id===base.id}" data-tip="${r.id===base.id?'当前对比基准':'点击设为对比基准'}"><i aria-hidden="true"></i><b>${r.id}</b></button>${r.id===base.id?'<small class="cmp-chip-base">基准</small>':''}${cols.length>2?`<button class="cmp-chip-x" data-remove="${r.id}" data-tip="移除 ${r.id}" aria-label="移除 ${r.id}">×</button>`:''}</span>`).join('')}<span class="cmp-controls-sep" aria-hidden="true"></span><details class="cmp-picker"><summary>+ 添加</summary><div>${available.map(r=>`<button data-add="${r.id}" ${ids.includes(r.id)||cols.length>=4?'disabled':''}>${r.id} · ${escapeHtml(r.shortLabel||r.title||'候选')}</button>`).join('')}</div></details><button class="cmp-text-ctl" data-preset="#0,#3,#10,#11" data-tip="关键里程碑 (#0·#3·#10·#11)">里程碑</button><button class="cmp-text-ctl" data-preset="#10,#11" data-tip="终局取舍 (#10 vs #11)">#10 vs #11</button><label class="cmp-toggle"><input id="compareDiffOnly" type="checkbox" ${state.diffOnly!==false?'checked':''}/>仅高亮差异项</label></div>
-      <section class="cmp-band" data-band="outcome"><header><h3>胜负与取舍</h3><span>目标 ≤${target} μs · 泛化 ≤+${reg.toFixed(1)}% · ${c.version}</span></header><div class="cmp-outcome"><div><div class="cmp-chart-label">端到端延迟 <span>— min–max 包络 · Δ vs ${base.id}</span></div>${svg(latencyWidth,topY+plotH+6,latency,'延迟与样本包络')}<div class="cmp-gate-head"><span>六项门禁</span>${D.GATE_LABELS.map((l,i)=>`<small class="${fade(r=>ev(r).dims[D.GATE_KEYS[i]])}">${i+1}. ${l}</small>`).join('')}<span>判定</span></div>${cols.map(r=>`<div class="cmp-gates">${compareRunIdentity(r,r.id===base.id)}${D.GATE_KEYS.map((k,i)=>{const s=ev(r).dims[k];return `<button class="cmp-dot ${s}${fade(r=>ev(r).dims[k])}" aria-label="${r.id} ${D.GATE_LABELS[i]} ${s}" data-tip="${r.id} · ${i+1}. ${D.GATE_LABELS[i]} · ${s} · ${escapeHtml(({hardware:'Vec '+value(r.vecKB)+' / '+c.vecLimitKB+'KB',correctness:'编译 '+(r.buildOk?'通过':'未通过')+' · 测试 '+(r.testsOk?'通过':'未通过'),precision:'精度裕度 '+value(r.precisionMarginPct)+'% / ≥'+c.minPrecisionMarginPct+'%',generalization:'小 Shape '+value(r.p1RegressionPct)+'% · 尾块 '+value(r.tailRegressionPct)+'% / ≤'+reg+'%',performance:'延迟 '+value(r.p0Latency)+' / '+target+'μs · WS '+value(r.workspaceKB)+' / '+c.maxWorkspaceKB+'KB',engineering:'拓扑与规范 '+(r.topologyOk?'通过':'待核查')})[k])}">${s==='fail'?'×':s==='pending'?'·':''}</button>`;}).join('')}<span class="${ev(r).overall==='pass'?'cmp-good':r.p1RegressionPct>reg?'cmp-bad':''}">${r.p1RegressionPct>reg?'◆ 泛化 +'+r.p1RegressionPct+'%':ev(r).overall==='pass'?'✓ 6/6 采纳':r.isRunning?'待采集':ev(r).badge}</span></div>`).join('')}</div><div><div class="cmp-chart-label">多 Shape 退化 <span>零轴对照 · ◆ 越界 · ← 轴外</span></div>${svg(shapeWidth,gh*4+22,gen,'多 Shape 零轴泛化对照')}</div></div></section>
-      <section class="cmp-band" data-band="hardware"><header><h3>瓶颈转移与硬件水位</h3><span>24 核负载 · Vec / Workspace</span></header><div class="cmp-columns">${cols.map(r=>{const skew=r.coreSkew,flat=skew<1.5,loads=Array.from({length:24},(_,i)=>flat?78+(i*7%9)-4:i<12?90+(i*3%7):Math.round(93/(skew||2.46))+(i%3)-1);return `<article><div class="cmp-run-head"><strong>${compareRunIdentity(r)}<span class="cmp-strategy">${escapeHtml(compareRunTitle(r))}</span></strong><span class="${flat?'cmp-good':'cmp-warn'}${fade(r=>r.coreSkew)}">${skew?skew.toFixed(2)+'× '+(flat?'均衡':'偏斜'):'待采集'}</span></div><div class="cmp-core${fade(r=>r.coreSkew)}" data-tip="${r.id} · Core 0..23 归一化轮廓（依极差推导）· min ${Math.min(...loads)}% / max ${Math.max(...loads)}% · 极差 ${value(skew)}× · ${flat?'24':'12'} AIC / ${flat?'48':'24'} AIV 活跃映射">${svg(220,38,r.isRunning?text(110,24,'等待设备采集','','middle'):loads.map((v,i)=>`<rect x="${50+i*5}" y="${34-v*.32}" width="3" height="${v*.32}" rx="1" class="${flat?'cmp-good-fill':'cmp-neutral-fill'}"/>`).join(''),'24 核负载轮廓')}<small>Core 0 — 11 — 23</small></div>${memory(r,'vecKB','Vec',c.vecLimitKB)}${memory(r,'workspaceKB','Workspace',c.maxWorkspaceKB)}</article>`;}).join('')}</div><details class="cmp-drawer"><summary>原始 Counter 明细 ▾</summary><p class="evidence-note">场景记录 · 原始字段单位待核验；未采集项保留为空</p><div class="cmp-columns">${cols.map(r=>`<div><strong>${r.id}</strong>${[['MTE2 Stall','mte2'],['MTE3','mte3'],['AIV Time','aiv_time'],['Core Skew','core_skew'],['Vec Conflict','vec_resc_cflt'],['ICache Miss','icache_miss'],['Vector Util',null],['Cube Util',null],['L2 Hit Rate',null],['Scalar Wait',null],['Sync Barrier',null]].map(([l,k])=>`<div class="cmp-counter${fade(r=>r.counters?.[k])}"><span>${l}</span><span>${value(r.counters?.[k])}</span></div>`).join('')}</div>`).join('')}</div></details></section>
-      <section class="cmp-band" data-band="structure"><header><h3>结构改动微图</h3><span>Tensor → OP → Core · 中性几何</span></header><div class="cmp-columns">${cols.map(r=>`<article><div class="cmp-run-head"><strong>${compareRunIdentity(r)}<span class="cmp-strategy">${escapeHtml(compareRunTitle(r))}</span></strong></div><div class="${fade(r=>params(r).slice(0,2))}">${compareSchematic(r)}</div><div class="cmp-params">${params(r).map((p,i)=>`<span class="${fade(r=>params(r)[i])}">${escapeHtml(p)}</span>`).join('')}</div><div class="cmp-tools"><button data-compare-tool="perf-lane" data-run="${r.id}">Perf Lane ↗</button><button data-compare-tool="compute-explorer" data-run="${r.id}">Compute Explorer ↗</button></div></article>`).join('')}</div><details class="cmp-drawer"><summary>查看源码 Diff ▾</summary><p class="evidence-note">固定版本结构变更 · ${base.id} → ${cols.filter(r=>r.id!==base.id).map(r=>r.id).join(' / ')}</p>${cols.filter(r=>r.id!==base.id).map(r=>`<h4>${r.id} · ${escapeHtml(r.shortLabel||r.title||'候选')}</h4><pre class="cmp-source">${escapeHtml('- '+(base.codeSnippet||base.summary||'无绑定源码')+'\n+ '+(r.codeSnippet||r.summary||'尚未绑定源码'))}</pre>`).join('')}<details><summary>完整 PyPTO 变更依据</summary>${D.CODE_DIFF_HUNKS.map(h=>`<h4>${escapeHtml(h.title)}</h4><pre class="cmp-source">${h.lines.map(l=>escapeHtml((l.type==='add'?'+ ':l.type==='del'?'- ':'  ')+l.text)).join('\n')}</pre>`).join('')}</details></details></section>
+      <section class="cmp-overview" data-band="outcome"><div class="cmp-section-kicker"><span>总览 · 胜负与取舍</span><span>目标 ≤${target} μs · 泛化 ≤+${reg.toFixed(1)}% · ${c.version}</span></div><div class="cmp-tier-top"><div class="cmp-tier-col cmp-tier-latency"><div class="cmp-chart-label">端到端延迟 <span>min–max 包络 · Δ vs ${base.id}</span></div>${svg(leftW,topY+plotH+6,latency,'延迟与样本包络')}</div><div class="cmp-tier-col cmp-tier-gates"><div class="cmp-chart-label">六项门禁对照 <span>性能 · 硬件 · 精度 · 泛化 · 核均衡 · 规范</span></div><div class="cmp-radar-wrap"><div class="cmp-radar-stage">${radarSvg}</div><div class="cmp-legend">${legend}</div></div></div></div></section>
+      <div class="cmp-matrix-wrap">
+        <div class="cmp-section-kicker cmp-matrix-kicker"><span>分轮次细项对照</span><span>${cols.length} 轮并排 · 悬停同行横向联动</span></div>
+        <div class="cmp-col-header" role="row" aria-label="对比轮次列标题"><div class="cmp-columns">${colHeaderHtml}</div></div>
+        <section class="cmp-band cmp-matrix-band" data-band="shapes"><header><h3>多 Shape 退化</h3><span>边界红线 +${reg.toFixed(1)}%</span></header><div class="cmp-columns">${shapeColsHtml}</div></section>
+        <section class="cmp-band cmp-matrix-band" data-band="hardware"><header><h3>核间负载与内存占用</h3><span>24 核 · 片上内存</span></header><div class="cmp-columns">${cols.map(r=>{const skew=r.coreSkew,flat=Number.isFinite(skew)&&skew<1.5;return `<article><div class="cmp-core-meta"><span class="${flat?'cmp-muted-ok':'cmp-warn'}${fade(r=>r.coreSkew)}">${Number.isFinite(skew)?(flat?'核间均衡 ':'核间不均 ')+skew.toFixed(2)+'×':'待采集'}</span></div><div class="cmp-core${fade(r=>r.coreSkew)}" data-tip="${r.id} · Core 0..23 归一化负载轮廓 · ${flat?'24 AIC / 48 AIV 均衡映射':'CG 0–11 与 CG 12–23 核组不均 '+value(skew)+'×'}">${coreChart(r)}</div>${memory(r,'vecKB','Vec',c.vecLimitKB)}${memory(r,'workspaceKB','Workspace',c.maxWorkspaceKB)}</article>`;}).join('')}</div><details class="cmp-drawer"><summary>原始 Counter 明细 ▾</summary><p class="evidence-note">场景记录 · 原始字段单位待核验；未采集项保留为空</p><div class="cmp-columns">${cols.map(r=>`<div><strong>${r.id}</strong>${[['MTE2 Stall','mte2'],['MTE3','mte3'],['AIV Time','aiv_time'],['Core Skew','core_skew'],['Vec Conflict','vec_resc_cflt'],['ICache Miss','icache_miss'],['Vector Util',null],['Cube Util',null],['L2 Hit Rate',null],['Scalar Wait',null],['Sync Barrier',null]].map(([l,k])=>`<div class="cmp-counter${fade(r=>r.counters?.[k])}"><span>${l}</span><span>${value(r.counters?.[k])}</span></div>`).join('')}</div>`).join('')}</div></details></section>
+        <section class="cmp-band cmp-matrix-band" data-band="structure"><header><h3>结构改动微图</h3><span>Tensor → OP → Core · 中性几何</span></header><div class="cmp-columns">${cols.map(r=>`<article><div class="${fade(r=>params(r).slice(0,2))}">${compareSchematic(r)}</div><div class="cmp-params">${params(r).map((p,i)=>`<span class="${fade(r=>params(r)[i])}">${escapeHtml(p)}</span>`).join('')}</div><div class="cmp-tools"><button data-compare-tool="pass-inspector" data-run="${r.id}">Pass 观测 ↗</button><button data-compare-tool="perf-lane" data-run="${r.id}">Perf Lane ↗</button><button data-compare-tool="compute-explorer" data-run="${r.id}">Compute Explorer ↗</button></div></article>`).join('')}</div><details class="cmp-drawer"><summary>查看源码 Diff ▾</summary><p class="evidence-note">固定版本结构变更 · ${base.id} → ${cols.filter(r=>r.id!==base.id).map(r=>r.id).join(' / ')}</p>${cols.filter(r=>r.id!==base.id).map(r=>`<h4>${r.id} · ${escapeHtml(r.shortLabel||r.title||'候选')}</h4><pre class="cmp-source">${escapeHtml('- '+(base.codeSnippet||base.summary||'无绑定源码')+'\n+ '+(r.codeSnippet||r.summary||'尚未绑定源码'))}</pre>`).join('')}<details><summary>完整 PyPTO 变更依据</summary>${D.CODE_DIFF_HUNKS.map(h=>`<h4>${escapeHtml(h.title)}</h4><pre class="cmp-source">${h.lines.map(l=>escapeHtml((l.type==='add'?'+ ':l.type==='del'?'- ':'  ')+l.text)).join('\n')}</pre>`).join('')}</details></details></section>
+      </div>
       <p class="evidence-note">data.js 场景记录 · 负载轮廓依核组极差推导；原始逐核采集与源码映射待核验。</p></div>`;
     // v50: verify each structural schematic keeps the exact 340/132 aspect ratio.
     requestAnimationFrame(()=>container.querySelectorAll('.cmp-schematic').forEach(s=>{
       const box=s.getBoundingClientRect();
       if(box.height)s.dataset.aspectDelta=Math.abs(box.width/box.height-340/132).toFixed(3);
     }));
+    // Radar ↔ legend focus/hover linkage: thicken the active round, dim the rest.
+    const setRadarHighlight=(rid,on)=>{
+      const radar=container.querySelector('.cmp-radar');
+      if(!radar)return;
+      radar.querySelectorAll('.cmp-radar-poly,.cmp-radar-dot,.cmp-radar-fail').forEach(el=>{
+        const match=el.getAttribute('data-run')===rid;
+        el.classList.toggle('is-dim',on&&!match);
+        el.classList.toggle('is-active',on&&match);
+      });
+    };
+    container.querySelectorAll('.cmp-legend-row').forEach(row=>{
+      const rid=row.dataset.legendRun;
+      row.addEventListener('mouseenter',()=>setRadarHighlight(rid,true));
+      row.addEventListener('mouseleave',()=>setRadarHighlight(rid,false));
+      row.addEventListener('focus',()=>setRadarHighlight(rid,true));
+      row.addEventListener('blur',()=>setRadarHighlight(rid,false));
+    });
+    // Cross-column horizontal row guide: hovering a shape or memory row highlights
+    // the exact same metric row horizontally across all compared rounds.
+    const setRowHighlight=(key,on)=>{
+      const scope=key.startsWith('shape-')?container.querySelector('[data-band="shapes"]'):container.querySelector('[data-band="hardware"]');
+      if(!scope)return;
+      scope.classList.toggle('has-row-focus',on);
+      scope.querySelectorAll('[data-row-key]').forEach(el=>{
+        el.classList.toggle('is-row-focus',on&&el.dataset.rowKey===key);
+      });
+    };
+    container.querySelectorAll('[data-row-key]').forEach(row=>{
+      const key=row.dataset.rowKey;
+      row.addEventListener('mouseenter',()=>setRowHighlight(key,true));
+      row.addEventListener('mouseleave',()=>setRowHighlight(key,false));
+    });
     container.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{state.diffRunIds=b.dataset.preset.split(',');state.diffBaseline=state.diffRunIds[0];renderDiffView();});
     container.querySelectorAll('[data-baseline]').forEach(b=>b.onclick=()=>{state.diffBaseline=b.dataset.baseline;renderDiffView();});
     container.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{state.diffRunIds=ids.filter(id=>id!==b.dataset.remove);renderDiffView();});
@@ -1961,11 +2155,11 @@ return {data,memory,node};
       lane.budgetMode = 'boost';
     }
     if (!state.humanAnchors.some((a) => a.id === 'ha-refute')) {
-      state.humanAnchors.push({ id: 'ha-refute', x: 5.98, laneId: 'lane-dispatch', nearRunId: '#10', shortLabel: '反证转编排', detail: '剪枝停滞路径并转向编排与分核派发。', ts: nowTs() });
+      state.humanAnchors.push({ id: 'ha-refute', x: 6.52, laneId: 'lane-dispatch', nearRunId: '#10', shortLabel: '反证转编排', detail: '剪枝停滞路径并转向编排与分核派发。', ts: nowTs() });
     }
     if (!state.runs.some(r=>r.id==='#10')) {
       state.runs.push({...D.BASE_RUNS.find(r=>r.id==='#10'),isRunning:false});
-      state.act=Math.max(2,state.act);
+      state.act=Math.max(3,state.act);
       showToast('已载入 #10 历史回放记录，当前未触发设备执行');
     }
   }
@@ -2040,7 +2234,7 @@ return {data,memory,node};
 
       // v59: #11 是 Act 4 历史结果；Act<4 不画未来点，避免回退时也看到 Fork 成功。
       const markers = [
-        ...(state.act >= 3 ? [{ id: '#11', pct: -1.8, lblX: 22, anchor: 'start' }] : []),
+        ...(state.act >= 4 ? [{ id: '#11', pct: -1.8, lblX: 22, anchor: 'start' }] : []),
         { id: '#7', pct: 4.2, lblX: 236, anchor: 'end' },
         { id: '#10', pct: 5.5, lblX: 300, anchor: 'end' },
       ];
@@ -2214,8 +2408,8 @@ return {data,memory,node};
 
     // Block 3 footer
     // v59: 拟议态不显示 #11 成功；Fork 未拍板前只说明其为 Act 4 历史结果。
-    const isProposed = state.act === 2 && state.story.gate.choice !== 'tighten-v3';
-    const forkDone = state.act >= 3 || state.story.fork.choice === 'fork-fastpath';
+    const isProposed = state.act === 3 && state.story.gate.choice !== 'tighten-v3';
+    const forkDone = state.act >= 4 || state.story.fork.choice === 'fork-fastpath';
     const footerLeftHtml = isProposed
       ? `<span class="cc-ctx mono">待确认 · 当前仍为 v1</span>`
       : isCanon
@@ -2342,7 +2536,7 @@ return {data,memory,node};
 
       return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="24 核组负载对比：#9 核极差 2.46 倍，转向 24 核错峰编排">
         <text x="12" y="12" text-anchor="start" fill="var(--ss-anomaly)" font-size="10" font-weight="600">#9 · 核极差 2.46×</text>
-        <text x="384" y="12" text-anchor="end" fill="var(--ss-text-secondary)" font-size="9.5" font-weight="600">${state.story.refute.choice === 'prune-dispatch' || state.act >= 2 ? '#10 · 核极差 1.08×' : '目标 · 核间均衡'}</text>
+        <text x="384" y="12" text-anchor="end" fill="var(--ss-text-secondary)" font-size="9.5" font-weight="600">${state.story.refute.choice === 'prune-dispatch' || state.act >= 3 ? '#10 · 核极差 1.08×' : '目标 · 核间均衡'}</text>
         ${leftBars}
         <line x1="10" y1="${baseY}" x2="152" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
         <text x="45" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">CG 0–11</text>
@@ -2352,7 +2546,7 @@ return {data,memory,node};
         <path d="M232,39 L224,35.2 L224,42.8 Z" fill="var(--intervention-ink)"/>
         ${rightBars}
         <line x1="242" y1="${baseY}" x2="384" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
-        <text x="313" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">${state.story.refute.choice === 'prune-dispatch' || state.act >= 2 ? '#10 错峰后' : '预期均衡'}</text>
+        <text x="313" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">${state.story.refute.choice === 'prune-dispatch' || state.act >= 3 ? '#10 错峰后' : '预期均衡'}</text>
       </svg>`;
     }
 
@@ -2412,7 +2606,7 @@ return {data,memory,node};
     const card = $('interventionCard');
     if (!card) return;
     const { viewed, choice: chosen } = state.story[key];
-    const hasDispatch = chosen === 'prune-dispatch' || state.act >= 2;
+    const hasDispatch = chosen === 'prune-dispatch' || state.act >= 3;
     const m = {
       refute: {
         pill: '◆ 反证转编排', ctx: '#9 → #10',
@@ -2519,7 +2713,7 @@ return {data,memory,node};
     cancelEvolution();
     const key = IV_TO_STORY[id] || (['refute', 'gate', 'fork'].includes(id) ? id : 'refute');
     // v60: Act 2 & Act 3 use the unified Bottom Dock Approval Sheet + on-canvas Evidence Card (no Stage-1 center modal).
-    if (state.act === 1 && evolutionSettled() && key === 'refute') {
+    if (state.act === 2 && evolutionSettled() && key === 'refute') {
       state.activeView = 'canvas';
       state.story.refute.viewed = true;
       state.alertDockDismissed = false;
@@ -2529,7 +2723,7 @@ return {data,memory,node};
       renderAll();
       return;
     }
-    if (state.act === 2 && (key === 'gate' || key === 'fork')) {
+    if (state.act === 3 && (key === 'gate' || key === 'fork')) {
       state.activeView = 'canvas';
       state.story.gate.viewed = true;
       state.alertDockDismissed = false;
@@ -2700,7 +2894,7 @@ return {data,memory,node};
     const focusView = opts && CSA_VIEWS.includes(opts.focusView) ? opts.focusView : null;
     const initialKey = toolKey === 'compute-explorer'
       ? (focusView || 'assignment')
-      : (['source-view', 'perf-lane', ...CSA_VIEWS].includes(toolKey) ? toolKey : 'assignment');
+      : (['pass-inspector', 'source-view', 'perf-lane', ...CSA_VIEWS].includes(toolKey) ? toolKey : 'assignment');
 
     const run = scopeRun || state.runs.find((r) => r.id === state.selectedRunId) || state.runs[0];
     const iframe = $('toolModalIframe');
@@ -2710,7 +2904,8 @@ return {data,memory,node};
     const switchEl = $('toolModalSwitch');
     const modeTitleEl = $('toolModalModeTitle');
 
-    if (titleEl) titleEl.textContent = formatEvidenceAnchor(run);
+    if (titleEl) titleEl.textContent = toolKey === 'pass-inspector' ? `${run?.id || ''} · ${run?.id === '#5' ? 'P36 内存地址分配' : run?.id === '#11' ? 'P36 内存复用' : 'Pass 编译观测'}` : formatEvidenceAnchor(run);
+    $('refuteWithEvidenceBtn').textContent = toolKey === 'pass-inspector' ? state.act === 1 && run?.id === '#5' ? '沉淀禁区并继续' : '返回画布' : '采纳证据并继续';
     if (dotEl) {
       const isOom = run && (run.id === '#5' || run.status === 'oom' || (typeof run.vecKB === 'number' && run.vecKB > 192));
       const isPass = run && run.id === '#11';
@@ -2755,7 +2950,7 @@ return {data,memory,node};
       if (modeTitleEl) {
         modeTitleEl.hidden = isCsa;
         if (!isCsa) {
-          modeTitleEl.textContent = isSource ? '源码锚点' : 'Device Perf Lane';
+          modeTitleEl.textContent = k === 'pass-inspector' ? 'Pass 编译观测 · qk_pv' : isSource ? '源码锚点' : 'Device Perf Lane';
         }
       }
 
@@ -2768,6 +2963,9 @@ return {data,memory,node};
       if (standaloneLink) {
         if (isSource) {
           standaloneLink.hidden = true;
+        } else if (k === 'pass-inspector') {
+          standaloneLink.hidden = false;
+          standaloneLink.href = '../../pass-object-inspector/pass-unified-optimized.html';
         } else if (k === 'perf-lane') {
           standaloneLink.hidden = false;
           standaloneLink.href = '../../PyPTO-Compute-Explorer-UI/perf-lane-slz/result.html';
@@ -2793,6 +2991,15 @@ return {data,memory,node};
       iframe.hidden = false;
       iframe.dataset.tool = k;
 
+      if (k === 'pass-inspector') {
+        iframe.onload = null;
+        delete iframe.dataset.pendingCsaView;
+        delete iframe.dataset.loadedCsaView;
+        delete iframe.dataset.csaLoaded;
+        iframe.src = '../../pass-object-inspector/pass-unified-optimized.html';
+        iframe.dataset.engine = 'pass-inspector';
+        return;
+      }
       if (k === 'perf-lane') {
         if (iframe.dataset.engine !== 'perf-lane') {
           iframe.onload = null;
@@ -3163,6 +3370,10 @@ return {data,memory,node};
     $('refuteWithEvidenceBtn').onclick = () => {
       const activeTool = iframe.dataset.tool || initialKey;
       closeToolModal();
+      if (activeTool === 'pass-inspector') {
+        if (state.act === 1 && run?.id === '#5') handleAlertDockOption(1);
+        return;
+      }
       state.pendingRefutation = {
         sourceTool: activeTool === 'perf-lane' ? 'Perf Lane' : activeTool === 'source-view' ? '源码锚点' : 'Compute Explorer',
         refutedHypothesis: 'InCore 双缓冲未掩盖搬运',
@@ -3271,13 +3482,13 @@ return {data,memory,node};
   function togglePlayback() {
     if (state.isPlaying) { stopPlayback(); return; }
     state.isPlaying = true;
-    let cur = state.act >= 3 ? 0 : state.act;
+    let cur = state.act >= 4 ? 0 : state.act;
     loadActSnapshot(cur, { defaultView: 'canvas' });
     renderAll();
-    showToast('开始演进回放：Act 1 → Act 4');
+    showToast('开始演进回放：Act 1 → Act 5');
     state.playbackTimer = setInterval(() => {
       cur += 1;
-      if (cur > 3) { stopPlayback(); showToast('演进完成：#11 已通过 v3 全部 6 项门禁'); return; }
+      if (cur > 4) { stopPlayback(); showToast('演进完成：#11 已通过 v3 全部 6 项门禁'); return; }
       loadActSnapshot(cur, { defaultView: 'canvas' });
       renderAll();
     }, 5200);
@@ -3918,18 +4129,23 @@ return {data,memory,node};
         const ax=a.curCx+(onPath?sign*(a.curR+3):0);
         const bx=b.curCx-(onPath?sign*(b.curR+8):0);
         const midX=(ax+bx)/2;
-        // Anchor #10 -> #11 Fork 快路径 at t=0.68 (clearly right of v1→v3 curtain, pointing to #11);
-        // keep other interventions at t=0.50.
-        const t=(m.toId==='#11' && m.fromId==='#10')?0.64:0.5;
+        // Keep the Fork on the exposed #10 → #11 saddle and the other decision at t=0.50.
+        let t=0.5;
+        if(m.toId==='#11' && m.fromId==='#10'){
+          // Place the Fork on the exposed saddle between both bubble rims.
+          // Solve the curve parameter, rather than moving x independently of y.
+          const saddleX=(a.curCx+a.curR+b.curCx-b.curR)/2;
+          let lo=0,hi=1;
+          for(let i=0;i<24;i++){
+            const q=(lo+hi)/2,u=1-q;
+            const xx=u*u*u*ax+3*u*u*q*midX+3*u*q*q*midX+q*q*q*bx;
+            if(xx<saddleX)lo=q;else hi=q;
+          }
+          t=(lo+hi)/2;
+        }
         const mt=1-t;
         let mx=mt*mt*mt*ax + 3*mt*mt*t*midX + 3*mt*t*t*midX + t*t*t*bx;
         const my=mt*mt*mt*a.curCy + 3*mt*mt*t*a.curCy + 3*mt*t*t*b.curCy + t*t*t*b.curCy;
-        if(m.toId==='#11' && m.fromId==='#10'){
-          const minX=(eng.curtainRef&&eng.curtainRef.curtainX!=null)?eng.curtainRef.curtainX+16:-Infinity;
-          const maxX=b.curCx-b.curR-6;
-          if(maxX>minX)mx=Math.max(minX,Math.min(maxX,mx));
-          else mx=Math.max(minX,mx);
-        }
         m.diamond.setAttribute('d',`M ${mx.toFixed(2)} ${(my-7).toFixed(2)} l 7 7 -7 7 -7 -7 Z`);
         m.hit.setAttribute('cx',mx.toFixed(2));m.hit.setAttribute('cy',my.toFixed(2));
         m.drop.setAttribute('x1',mx.toFixed(2));m.drop.setAttribute('x2',mx.toFixed(2));
@@ -4050,13 +4266,13 @@ return {data,memory,node};
   const WAVE_BELOW_LIFT=20;        // raise #5 off the axis so the kiss replaces the old gap
   const WAVE_SINGLE_WEIGHT=1.0;    // single-column wave base weight
   const WAVE_PARALLEL_WEIGHT=1.48; // 2-column wave weight (within 1.42–1.55)
-  // Explicit horizontal slots for the three parallel rounds. #5 is a compile-time
-  // OOM and parks BELOW the two live slots, dead-centred inside the Round 3 band.
-  // #7 left / #6 right keeps the yellow #6→#8→#9 pillow free of a red sibling.
+  // Round 3 separates #7 (left) from the intercepted #5 (right). After the UB ban,
+  // #6 → #8 → #9 each occupy their own single-column round (4 → 5 → 6).
   const WAVE_SLOT={
     '#1':0, '#2':1,             // Round 1
     '#3':0, '#4':1,             // Round 2
-    '#7':0, '#6':1, '#5':'below' // Round 3
+    '#7':0, '#5':1,             // Round 3
+    '#6':0, '#8':0, '#9':0, '#10':0, '#11':0 // Rounds 4–8
   };
   function waveSlotOf(r,fallbackIndex){
     return Object.prototype.hasOwnProperty.call(WAVE_SLOT,r.id)?WAVE_SLOT[r.id]:(fallbackIndex%2);
@@ -4100,7 +4316,7 @@ return {data,memory,node};
           const parent=runs.find(t=>t.id===r.parentId), pv=parent?measure(parent,metric):null;
           posY=pv!=null?y(pv):(b.top+b.bottom)/2;
         }
-        if(WAVE_SLOT[r.id]==='below'){
+        if(WAVE_SLOT[r.id]==='below' || r.id==='#5'){
           posY=xAxisY-radius-WAVE_BAND_EDGE_PAD-2-WAVE_BELOW_LIFT;
         }else{
           posY=Math.max(b.top+radius+6,Math.min(b.bottom-radius-6,posY));
@@ -4134,6 +4350,7 @@ return {data,memory,node};
         let need=info.slotCount===2
           ? (rL+rR)*1.70+8
           : 2*Math.max(rL,rR)+2*WAVE_BAND_EDGE_PAD;
+        if(info.round===3 && info.slotCount===2) need=2*(rL+rR)+100;
         info.below.forEach(o=>{
           const ro=radiusOf[o.id], yo=positions[o.id].cy;
           need=Math.max(need,2*(ro+WAVE_BAND_EDGE_PAD)); // centred OOM fully inside band
@@ -4199,12 +4416,12 @@ return {data,memory,node};
 
     // 6. Same-wave X positioning: the parallel pair is centred in its band at a fixed
     //    sculptural kiss distance (10–13px overlap), so full-lush bubbles stay framed
-    //    and every #ID / μs number is dead-centre with zero clipped digits. #5 parks
-    //    dead-centre below the pair for its gentle rim kiss with #7 / #4.
+    //    and every #ID / μs number stays clear. Round 3 leaves a full horizontal
+    //    gap between #7 and #5, with #5 retaining its compile-intercept Y position.
     bands.forEach(bd=>{
       const info=waveInfo[bd.round];
       const centreDist=info.slotCount===2
-        ? wavePairCentreDist(info.slotRadii[0],info.slotRadii[1]) : 0;
+        ? (info.round===3 ? info.slotRadii[0]+info.slotRadii[1]+90 : wavePairCentreDist(info.slotRadii[0],info.slotRadii[1])) : 0;
       info.horiz.forEach(r=>{
         const p=positions[r.id], s=info.slots[r.id];
         if(info.slotCount===2 && s===0) p.cx=p.bubbleX=bd.centerX-centreDist/2;
@@ -4403,7 +4620,7 @@ return {data,memory,node};
     const divider = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.12)';
     const passInk = isLight ? '#059669' : '#34d399';
 
-    if (actNum === 1) {
+    if (actNum === 2) {
       // Act 2 Stage 3B: ONLY #9's 24 cores (CG 0–11 congested slow vs CG 12–23 idle fast). ZERO #10!
       const W = 360, H = 68, baseY = 50;
       const heights = [36, 35, 37, 34, 36, 35, 36, 34, 37, 35, 36, 35, 14, 15, 13, 15, 14, 14, 15, 13, 14, 15, 14, 13];
@@ -4453,6 +4670,9 @@ return {data,memory,node};
   function positionStageEvidenceCard() {
     const card = $('stageEvidenceCard');
     const pane = $('canvasStagePane');
+    document.querySelectorAll('.landscape-callout[data-run-id="#7"]').forEach(n => {
+      n.style.display = state.act === 1 && card && !card.hidden ? 'none' : '';
+    });
     if (!card || !pane || card.hidden) return;
     const pb = pane.getBoundingClientRect();
     const cardW = card.offsetWidth || 400;
@@ -4478,7 +4698,7 @@ return {data,memory,node};
       return Math.min(Math.max(16, rawX), maxX);
     };
 
-    const targetIds = state.act === 1 ? ['#6', '#8', '#9'] : ['#10'];
+    const targetIds = state.act === 1 ? ['#5'] : state.act === 2 ? ['#6', '#8', '#9'] : ['#10'];
     const nodes = [...document.querySelectorAll('#scene .canvas-node')].filter((n) =>
       targetIds.some((id) => n.dataset.runId === id || n.getAttribute('aria-label')?.startsWith(id + ' '))
     );
@@ -4493,7 +4713,7 @@ return {data,memory,node};
 
     let minLeft = Infinity, maxRight = -Infinity, minTop = Infinity, maxBottom = -Infinity;
     nodes.forEach((n) => {
-      const r = n.getBoundingClientRect();
+      const r = (n.querySelector('.bubble-disc, .bs-disc, circle') || n).getBoundingClientRect();
       if (!r.width || !r.height) return;
       minLeft = Math.min(minLeft, r.left - pb.left);
       maxRight = Math.max(maxRight, r.right - pb.left);
@@ -4516,7 +4736,13 @@ return {data,memory,node};
     const centerX = (minLeft + maxRight) / 2;
     let x, y;
     if (state.act === 1) {
-      // Act 2: Anchor cleanly ABOVE the amber stall label ("停滞 · #6 / #8 / #9 样本包络重叠") and hold alert strip with 16px breathing room.
+      y = Math.max(minTopY, minTop - cardH - 20);
+      const sibling = document.querySelector('#scene .canvas-node[data-run-id="#7"]');
+      const siblingRect = sibling?.querySelector('.bubble-disc, .bs-disc, circle')?.getBoundingClientRect();
+      const siblingRight = state.canvasScheme === 'landscape' && siblingRect ? siblingRect.right - pb.left + 20 : 16;
+      x = clampX(Math.max(centerX - cardW / 2, siblingRight), y);
+    } else if (state.act === 2) {
+      // Anchor cleanly ABOVE the amber stall label ("停滞 · #6 / #8 / #9 样本包络重叠") and hold alert strip with 16px breathing room.
       let anchorTop = stallRect ? Math.min(minTop, stallRect.top) : minTop;
       const stripEl = $('stageAlertStrip');
       if (stripEl && !stripEl.hidden) {
@@ -4554,6 +4780,26 @@ return {data,memory,node};
         x = clampX(centerX - cardW / 2, y);
       }
     }
+    // Resolve against actual bubbles, not SVG groups whose hidden hover labels
+    // and long callouts can extend hundreds of pixels beyond the target.
+    const obstacles = [...document.querySelectorAll('#scene .canvas-node, .editorial-identity, #topActions, #schemePicker')].map(n => {
+      const r = (n.querySelector('.bubble-disc, .bs-disc, circle') || n).getBoundingClientRect();
+      return {left:r.left-pb.left, right:r.right-pb.left, top:r.top-pb.top, bottom:r.bottom-pb.top};
+    });
+    const clear = (cx, cy) => cy >= minTopY && cy + cardH <= maxBottomY &&
+      !obstacles.some(r => cx < r.right+15 && cx+cardW > r.left-15 && cy < r.bottom+15 && cy+cardH > r.top-15);
+    if (!clear(x, y)) {
+      const preferred = {x, y};
+      const xs = [x, centerX-cardW/2, minLeft-cardW-22, maxRight+22, 16, pb.width-cardW-16];
+      const ys = [y, minTopY, maxBottomY-cardH, minTop-cardH-16, maxBottom+18];
+      obstacles.forEach(r => { xs.push(r.left-cardW-16, r.right+16); ys.push(r.top-cardH-16, r.bottom+16); });
+      const candidates = xs.flatMap(rawX => ys.map(rawY => {
+        const cy = Math.round(Math.max(minTopY, Math.min(rawY, maxBottomY-cardH)));
+        return {x:Math.round(clampX(rawX, cy)), y:cy};
+      })).filter(p => clear(p.x, p.y));
+      candidates.sort((a,b) => Math.hypot(a.x-preferred.x,a.y-preferred.y)-Math.hypot(b.x-preferred.x,b.y-preferred.y));
+      if (candidates.length) ({x,y}=candidates[0]);
+    }
     card.style.left = `${Math.round(x)}px`;
     card.style.top = `${Math.round(y)}px`;
   }
@@ -4566,7 +4812,7 @@ return {data,memory,node};
     const stripW = strip.offsetWidth || 92;
     const stripH = strip.offsetHeight || 22;
 
-    if (state.act === 1) {
+    if (state.act === 2) {
       const stallEl = document.querySelector('#scene .stage-stall-label');
       const sr = stallEl ? stallEl.getBoundingClientRect() : null;
       if (sr && sr.width > 0 && sr.height > 0 && getComputedStyle(stallEl).opacity !== '0') {
@@ -4597,7 +4843,7 @@ return {data,memory,node};
           return;
         }
       }
-    } else if (state.act === 2) {
+    } else if (state.act === 3) {
       const n10 = [...document.querySelectorAll('#scene .canvas-node')].find((n) => n.dataset.runId === '#10');
       const r10 = n10 ? n10.getBoundingClientRect() : null;
       if (r10 && r10.width > 0 && r10.height > 0) {
@@ -4618,8 +4864,8 @@ return {data,memory,node};
   function renderStageAlertStrip() {
     const strip = $('stageAlertStrip');
     if (!strip) return;
-    const showAct3 = state.activeView === 'canvas' && state.act === 1 && state.alertHoldMode;
-    const showAct4 = state.activeView === 'canvas' && state.act === 2 && state.alertHoldMode;
+    const showAct3 = state.activeView === 'canvas' && state.act === 2 && state.alertHoldMode;
+    const showAct4 = state.activeView === 'canvas' && state.act === 3 && state.alertHoldMode;
     if (!showAct3 && !showAct4) {
       strip.hidden = true;
       return;
@@ -4639,8 +4885,20 @@ return {data,memory,node};
   function renderStageEvidenceCard() {
     const card = $('stageEvidenceCard');
     if (!card) return;
-    const isAct3 = state.activeView === 'canvas' && state.act === 1 && state.alertEvidenceOpen;
-    const isAct4 = state.activeView === 'canvas' && state.act === 2 && state.alertEvidenceOpen;
+    card.classList.toggle('is-compile-evidence', state.act === 1);
+    document.querySelectorAll('.landscape-callout[data-run-id="#7"]').forEach(n => {
+      n.style.display = state.act === 1 && state.alertEvidenceOpen ? 'none' : '';
+    });
+    if (state.activeView === 'canvas' && state.act === 1 && state.alertEvidenceOpen) {
+      card.innerHTML = `<header class="ev-head"><h3 class="ev-title">编译期 UB 越界拦截</h3><span class="ev-metric mono">#5 · +42 KB</span><button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
+        <div class="ev-svg-wrap"><svg width="100%" height="56" viewBox="0 0 400 70" role="img" aria-label="Vec 需求 234 KB，超过 192 KB 预算 42 KB"><text x="10" y="13" fill="var(--ss-text-secondary)" font-size="10">Vec 需求 234 KB</text><text x="292" y="13" text-anchor="middle" fill="var(--ss-coral, #ed907e)" font-size="10">192 KB 预算上限</text><rect x="10" y="27" width="282" height="16" fill="var(--ss-text-secondary)" opacity=".5"/><rect x="292" y="27" width="62" height="16" fill="var(--ss-coral, #ed907e)"/><path d="M292 20V53" stroke="var(--ss-coral, #ed907e)" stroke-dasharray="3 3"/><path d="M10 53H354" stroke="var(--ss-text-muted)" stroke-width=".5"/><text x="354" y="65" text-anchor="end" fill="var(--ss-coral, #ed907e)" font-size="10">+42 KB · 编译拦截</text></svg></div>
+        <p class="ev-cause">三级预取在 P36 分配内存地址阶段超出 192 KB 预算 +42 KB，未上板即被编译拦截。</p>
+        <footer class="ev-foot"><a class="ev-card-link" href="../../pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector">在 Pass 编译观测排查 P36 内存分配 ↗</a></footer>`;
+      card.hidden = false;
+      return;
+    }
+    const isAct3 = state.activeView === 'canvas' && state.act === 2 && state.alertEvidenceOpen;
+    const isAct4 = state.activeView === 'canvas' && state.act === 3 && state.alertEvidenceOpen;
     if (!isAct3 && !isAct4) {
       card.hidden = true;
       card.innerHTML = '';
@@ -4661,7 +4919,7 @@ return {data,memory,node};
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
           </button>
         </header>
-        <div class="ev-svg-wrap">${buildStageEvidenceSvg(1)}</div>
+        <div class="ev-svg-wrap">${buildStageEvidenceSvg(2)}</div>
         <p class="ev-cause">单核优化已触顶，24 核呈 12 慢 / 12 快失衡，瓶颈在核间分配。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
@@ -4678,7 +4936,7 @@ return {data,memory,node};
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
           </button>
         </header>
-        <div class="ev-svg-wrap">${buildStageEvidenceSvg(2)}</div>
+        <div class="ev-svg-wrap">${buildStageEvidenceSvg(3)}</div>
         <p class="ev-cause">24 核静态切分在小 Shape 和尾块退化超限，收紧至 v3 后 #10 失效。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
@@ -4689,6 +4947,9 @@ return {data,memory,node};
   function getAlertDockConfig() {
     if (state.activeView !== 'canvas' || !evolutionSettled()) return null;
     if (state.act === 1) {
+      return {stage:'alert',reopenLabel:'#5 编译期内存越界 · 展开诊断与决策', question:'#5 编译期内存越界被拦截，你想如何处理？',options:[{num:'1',label:'保持三级预取思路，尝试调小分块继续',selected:state.passDecision==='smaller-tile'},{num:'2',label:'沉淀 UB 内存禁区（≤2 槽位），继续演进',recommended:true,selected:false}],placeholder:'填写其他优化方向...'};
+    }
+    if (state.act === 2) {
       return {
         stage: 'alert',
         reopenLabel: '#9 停滞告警 · 展开诊断与决策',
@@ -4700,7 +4961,7 @@ return {data,memory,node};
         placeholder: '填写其他优化方向...',
       };
     }
-    if (state.act === 2) {
+    if (state.act === 3) {
       return {
         stage: 'alert',
         reopenLabel: '#10 边界告警 · 展开诊断与决策',
@@ -4794,6 +5055,17 @@ return {data,memory,node};
 
   function handleAlertDockOption(idx) {
     if (state.act === 1) {
+      state.passDecision = idx === 1 ? 'ub-ban' : 'smaller-tile';
+      if (idx === 1) {
+        state.reflexionRules.unshift({id:'rx-1',source:'Pass 编译观测 · #5 / P36',rule:'UB 同时驻留不超过 2 槽位；禁止三级预取超出 192 KB 预算。'});
+        goToStoryAct(2);
+      } else {
+        state.alertDockFeedback = '已记录：保持三级预取思路，尝试调小分块。';
+        renderAlertExperience();
+      }
+      return;
+    }
+    if (state.act === 2) {
       if (idx === 0) {
         state.story.refute.choice = 'keep-incore';
         state.alertDockDismissed = true;
@@ -4810,12 +5082,12 @@ return {data,memory,node};
           title: '专家拍板 · 停滞反证',
           detail: '剪枝停滞 InCore，转向 24 核 SPMD 错峰编排',
         });
-        goToStoryAct(2);
+        goToStoryAct(3);
       }
       return;
     }
 
-    if (state.act === 2) {
+    if (state.act === 3) {
       if (idx === 0) {
         applyGateDecision('tighten-v3');
         state.story.gate.choice = 'tighten-v3';
@@ -4836,7 +5108,7 @@ return {data,memory,node};
           title: '专家拍板 · 边界收紧与路线分岔',
           detail: '收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径',
         });
-        goToStoryAct(3);
+        goToStoryAct(4);
       }
     }
   }
@@ -4883,7 +5155,9 @@ return {data,memory,node};
     const left=w<700?62:(state.contractDrawerOpen?84:118);
     const right=w-(w<1000?146:w<1360?228:290);
     const top=w<700?196:212;
-    const bottom=Math.max(352,h-(h<840?248:262));
+    // Reserve the decision sheet's vertical band instead of moving it off the dock.
+    const decisionAct=state.act>=1 && state.act<=3;
+    const bottom=Math.max(352,h-(decisionAct?(h<840?420:430):(h<840?248:262)));
     return {left,right,top,bottom};
   }
   function drawLandscape(root,w,h) {
@@ -5178,10 +5452,15 @@ return {data,memory,node};
     const gateBottom = gate && !gate.hidden ? gate.getBoundingClientRect().bottom : 112;
     const dockTop = dock ? dock.getBoundingClientRect().top : h - 136;
     const topSafe = Math.max(122, Math.min(gateBottom, 138));
-    const bottomSafe = Math.min(h - 30, dockTop - 16);
+    const decisionAct = state.act >= 1 && state.act <= 3;
+    // Keep the complete dial, including failed-run bubbles outside its rim,
+    // above the decision sheet and leave lateral space for anchored evidence.
+    const bottomSafe = Math.min(h - 30, dockTop - (decisionAct ? 205 : 16));
     const safeH = Math.max(240, bottomSafe - topSafe);
     const cy = (topSafe + bottomSafe) / 2;
-    const R = Math.max(120, Math.min(w * 0.34, safeH * 0.455, w / 2 - 118));
+    const R = decisionAct
+      ? Math.max(90, Math.min(w * 0.25, (safeH - 144) / 2))
+      : Math.max(120, Math.min(w * 0.34, safeH * 0.455, w / 2 - 118));
     return { cx: w * 0.5, cy, R, topSafe, bottomSafe };
   }
   function bullseyeArrowKind(r) {
@@ -5229,7 +5508,9 @@ return {data,memory,node};
   // Exact midpoint of the quadratic edge curve: (P0 + 2*Control + P2) / 4.
   function bullseyeEdgeMidpoint(eng, a, b) {
     const { qx, qy } = bullseyeEdgeControl(eng, a, b);
-    return { x: (a.curCx + 2 * qx + b.curCx) / 4, y: (a.curCy + 2 * qy + b.curCy) / 4, qx, qy };
+    const dx=b.curCx-qx,dy=b.curCy-qy,len=Math.hypot(dx,dy)||1;
+    const ex=b.curCx-dx/len*(Math.max(0,b.curR)+4),ey=b.curCy-dy/len*(Math.max(0,b.curR)+4);
+    return { x: (a.curCx + 2 * qx + ex) / 4, y: (a.curCy + 2 * qy + ey) / 4, qx, qy };
   }
   function buildBullseyeStallPillow(cx, cy, pts, dialR) {
     if (pts.length < 2) return null;
@@ -5653,12 +5934,6 @@ return {data,memory,node};
         const mid = bullseyeEdgeMidpoint(eng, a, b);
         const dir = radialUnit(mid.x-eng.cx,mid.y-eng.cy);
         let mx=mid.x,my=mid.y;
-        if(!eng.isSpiral){
-          // Two clear sides of the core, outside all live node discs including hover expansion.
-          const fork=m.toId==='#11';
-          mx=fork?eng.cx-84:eng.cx+90;
-          my=fork?eng.cy+4:eng.cy+28;
-        }
         const size=eng.isSpiral?6:7;
         m.diamond.setAttribute('d', `M ${mx} ${my-size} l ${size} ${size} ${-size} ${size} ${-size} ${-size} Z`);
         m.hit.setAttribute('cx',mx);m.hit.setAttribute('cy',my);
@@ -6135,7 +6410,7 @@ return {data,memory,node};
       }
     });
     state.runs.forEach(r=>{stagePositions[r.id]={x:x(r.round??0),y:y(laneIds.includes(r.laneId)?r.laneId:'SPINE')};});
-    // #5 and #6 share a wave and branch; separate their capsules without shifting wave x.
+    // Keep any user-created same-round, same-lane capsules distinct without shifting round x.
     const collisionCounts={};
     state.runs.forEach(r=>{const key=r.laneId+':'+r.round;(collisionCounts[key]??=[]).push(r);});
     Object.values(collisionCounts).forEach(rs=>{if(rs.length>1)rs.forEach((r,i)=>stagePositions[r.id].y+=(i-(rs.length-1)/2)*46);});
@@ -6162,7 +6437,11 @@ return {data,memory,node};
     state.humanAnchors.forEach(a=>{
       const near=state.runs.find(r=>r.id===a.nearRunId);if(!near)return;
       const isFork=a.nearRunId==='#11';
-      const xx=x((near.round??0)-(isFork?.32:.48)),yy=y(laneIds.includes(a.laneId)?a.laneId:'SPINE');
+      const from=stagePositions[near.parentId],to=stagePositions[near.id];
+      if(!from||!to)return;
+      const t=isFork?.68:.52,u=1-t,mid=(from.x+to.x)/2;
+      const xx=u*u*u*from.x+3*u*u*t*mid+3*u*t*t*mid+t*t*t*to.x;
+      const yy=u*u*u*from.y+3*u*u*t*from.y+3*u*t*t*to.y+t*t*t*to.y;
       const g=svgEl('g',{class:'sw-human-mark','data-intervention-id':a.id,role:'button',tabindex:0,'data-tip':'点击查看专家介入决策','aria-label':`专家介入 ${a.shortLabel}`},root);
       stageLine(g,xx,yy+10,xx,zero+25,{stroke:'var(--intervention-ink)','stroke-dasharray':'2 5',opacity:.45,'pointer-events':'none'});
       svgEl('circle',{cx:xx,cy:yy,r:13,fill:'transparent','pointer-events':'all'},g);
@@ -6181,7 +6460,7 @@ return {data,memory,node};
     // projects the divider past the right edge of the round axis.
     if(curtain!=null&&curtainFrom&&curtainTo){
       // Place v1→v3 curtain at 34% of #10→#11 span so ◆ Fork 快路径 sits cleanly to its right (68%).
-      const before=curtainFrom.round??6,after=curtainTo.round??7;
+      const before=curtainFrom.round??7,after=curtainTo.round??8;
       const xx=x(before+(after-before)*0.34);
       [-2,2].forEach(dx=>stageLine(root,xx+dx,top-67,xx+dx,zero+28,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.7}));
       const swBadge=svgEl('g',{class:'sw-contract-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},root);
@@ -6213,7 +6492,11 @@ return {data,memory,node};
     const ty=v=>trackTop+45-(482-v)/276*45;
     stageText(root,34,trackTop+13,'最优耗时',{'font-family':'inherit','font-size':11,fill:C.text});
     stageText(root,34,trackTop+28,'μs · 历史最优',{'font-size':9});
-    const stepRuns=['#0','#3','#10','#11'].map(id=>state.runs.find(r=>r.id===id&&numeric(r))).filter(Boolean);
+    const stepRuns=[];
+    for(let round=0;round<=maxRound;round++){
+      const best=state.runs.filter(r=>r.round<=round&&numeric(r)&&['pass','progress'].includes(D.evaluateRun(r,state.contract).overall)).sort((a,b)=>a.p0Latency-b.p0Latency)[0];
+      if(best&&stepRuns.at(-1)?.id!==best.id)stepRuns.push(best);
+    }
     let path='';stepRuns.forEach((r,i)=>{const xx=x(r.round),yy=ty(r.p0Latency);path+=i?` H ${xx} V ${yy}`:`M ${xx} ${yy}`;});
     if(stepRuns.length){path+=` H ${right}`;svgEl('path',{d:path+` V ${trackTop+52} H ${left} Z`,fill:C.normal,opacity:.065},root);svgEl('path',{d:path,fill:'none',stroke:C.text,'stroke-width':1.7,class:'sw-latency-step'},root);}
     const draftTarget=activeTargetUs();
@@ -6380,22 +6663,22 @@ return {data,memory,node};
       const s = state.story[key];
       const chosen = s.choice;
       const selectedOptionId = Object.keys(CHOICE_BY_OPTION).find((o) => CHOICE_BY_OPTION[o] === chosen) || null;
-      const locked = state.act >= 3
-        || (key === 'refute' && state.act === 2)
-        || (key === 'gate' && state.act <= 1)
-        || (key === 'fork' && (state.act < 2 || state.story.gate.choice !== 'tighten-v3'));
+      const locked = state.act >= 4
+        || (key === 'refute' && state.act === 3)
+        || (key === 'gate' && state.act <= 2)
+        || (key === 'fork' && (state.act < 3 || state.story.gate.choice !== 'tighten-v3'));
       const statusNotes = {
         'prune-dispatch': '✓ 已转向 24 核错峰编排',
         'keep-incore': '✓ 保持单核微调',
         'tighten-v3': '✓ v3 硬门禁已生效',
         'ship-v1': '✓ 按 v1 放行',
-        'fork-fastpath': state.act >= 3 ? '✓ 已派生快路径 · 收敛至 #11' : '✓ 已派生快路径',
+        'fork-fastpath': state.act >= 4 ? '✓ 已派生快路径 · 收敛至 #11' : '✓ 已派生快路径',
         'rollback-base': '✓ 已回退 #3/#9',
       };
       const statusNote = chosen ? statusNotes[chosen] : key === 'fork' && locked ? '需先确认门禁' : '待确认';
-      const links = (tpl.links || []).filter((link) => link.action !== 'compare-10-11' || state.act >= 3);
+      const links = (tpl.links || []).filter((link) => link.action !== 'compare-10-11' || state.act >= 4);
       const chips = key === 'fork'
-        ? [{ text: '保留 24 核收益', cls: 'is-purple' }, state.act >= 3
+        ? [{ text: '保留 24 核收益', cls: 'is-purple' }, state.act >= 4
           ? { text: '→ #11 · 6/6 通过', cls: 'is-pass' } : { text: '新增快路径', cls: '' }]
         : tpl.chips || [];
       return { ...tpl, key, chosen: Boolean(chosen), selectedOptionId, statusNote, locked, links, chips };
@@ -6403,7 +6686,7 @@ return {data,memory,node};
   }
 
   function renderDecisionCards() {
-    const cards = getDecisionCards().filter((c) => state.act >= 2 || c.key === 'refute');
+    const cards = getDecisionCards().filter((c) => state.act >= 3 || c.key === 'refute');
     const pending = getPendingDecisionCount();
     $('auditPanelSub').textContent = pending > 0 ? `${pending} 项待确认` : '已全部确认';
     $('auditCardsContainer').innerHTML = cards.map((c, i) => {
@@ -6482,15 +6765,15 @@ return {data,memory,node};
         } else if (act === 'goto-boundary') {
           $('auditPanel').hidden = true;
           $('auditToggle').setAttribute('aria-expanded', 'false');
-          goToStoryAct(2);
+          goToStoryAct(3);
         } else if (act === 'goto-converged') {
           $('auditPanel').hidden = true;
           $('auditToggle').setAttribute('aria-expanded', 'false');
-          goToStoryAct(3);
+          goToStoryAct(4);
         } else if (act === 'goto-stagnation') {
           $('auditPanel').hidden = true;
           $('auditToggle').setAttribute('aria-expanded', 'false');
-          goToStoryAct(1);
+          goToStoryAct(2);
         }
       };
     });
@@ -6535,7 +6818,7 @@ return {data,memory,node};
     on('alertReopenPill','click',()=>{
       state.alertDockDismissed = false;
       state.alertHoldMode = false;
-      if (state.act === 1 || state.act === 2) {
+      if ([1, 2, 3].includes(state.act)) {
         state.alertEvidenceOpen = true;
       }
       renderAlertExperience();
@@ -6581,6 +6864,10 @@ return {data,memory,node};
       if (act === 'close') {
         state.alertEvidenceOpen = false;
         renderAlertExperience();
+      } else if (act === 'open-pass-inspector') {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        openSingleToolModal('pass-inspector', state.runs.find(r => r.id === '#5'));
       } else if (act === 'open-compute-assignment') {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
@@ -6630,8 +6917,8 @@ return {data,memory,node};
           if (next) setStoryChoice(key, next);
           break;
         }
-        case 'goto-boundary': goToStoryAct(2); closeInterventionCard(); break;
-        case 'goto-converged': goToStoryAct(3); closeInterventionCard(); break;
+        case 'goto-boundary': goToStoryAct(3); closeInterventionCard(); break;
+        case 'goto-converged': goToStoryAct(4); closeInterventionCard(); break;
         case 'open-cc': closeInterventionCard(); openContractChangeCard(getCanonicalV1V3Transition()); break;
         case 'open-fork': openInterventionCard('ha-fork'); break;
         case 'perf-lane': {
@@ -6789,6 +7076,6 @@ return {data,memory,node};
   // ---------- Boot ----------
   wireStaticEvents();
   const requestedAct = Number(new URLSearchParams(location.search).get('act'));
-  loadActSnapshot(Number.isInteger(requestedAct) && requestedAct >= 1 && requestedAct <= 4 ? requestedAct - 1 : 0, { defaultView: 'canvas' });
+  loadActSnapshot(Number.isInteger(requestedAct) && requestedAct >= 1 && requestedAct <= 5 ? requestedAct - 1 : 0, { defaultView: 'canvas' });
   renderAll();
 })();

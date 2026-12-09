@@ -1,0 +1,382 @@
+[
+  {
+    "embedded": false,
+    "viewport": [
+      1440,
+      900
+    ],
+    "geometry": {
+      "x": 24,
+      "y": 72,
+      "right": 167.03125,
+      "bottom": 100,
+      "headerBottom": 56,
+      "buttons": [
+        {
+          "x": 27,
+          "right": 97.453125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        },
+        {
+          "x": 99.453125,
+          "right": 164.03125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        }
+      ]
+    },
+    "signatures": [
+      {
+        "scope": "sparse/attention/qk-pv",
+        "structureBytes": 26497,
+        "instanceBytes": 42273,
+        "nodes": 51
+      },
+      {
+        "scope": "all",
+        "structureBytes": 20643,
+        "instanceBytes": 42273,
+        "nodes": 51
+      }
+    ],
+    "parityResults": [
+      {
+        "branch": "valid-window",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-window",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "flow",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "tiers",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": false,
+    "viewport": [
+      1280,
+      800
+    ],
+    "geometry": {
+      "x": 24,
+      "y": 72,
+      "right": 167.03125,
+      "bottom": 100,
+      "headerBottom": 56,
+      "buttons": [
+        {
+          "x": 27,
+          "right": 97.453125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        },
+        {
+          "x": 99.453125,
+          "right": 164.03125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        }
+      ]
+    },
+    "signatures": [
+      {
+        "scope": "sparse/attention/qk-pv",
+        "structureBytes": 26496,
+        "instanceBytes": 42273,
+        "nodes": 51
+      },
+      {
+        "scope": "all",
+        "structureBytes": 20630,
+        "instanceBytes": 42273,
+        "nodes": 51
+      }
+    ],
+    "parityResults": [
+      {
+        "branch": "valid-window",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-window",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "flow",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "tiers",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "geometry": {
+      "x": 24,
+      "y": 72,
+      "right": 167.03125,
+      "bottom": 100,
+      "headerBottom": 56,
+      "buttons": [
+        {
+          "x": 27,
+          "right": 97.453125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        },
+        {
+          "x": 99.453125,
+          "right": 164.03125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        }
+      ]
+    },
+    "signatures": [
+      {
+        "scope": "sparse/attention/qk-pv",
+        "structureBytes": 26497,
+        "instanceBytes": 42273,
+        "nodes": 51
+      },
+      {
+        "scope": "all",
+        "structureBytes": 20643,
+        "instanceBytes": 42273,
+        "nodes": 51
+      }
+    ],
+    "parityResults": [
+      {
+        "branch": "valid-window",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-window",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "flow",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "tiers",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1280,
+      800
+    ],
+    "geometry": {
+      "x": 24,
+      "y": 72,
+      "right": 167.03125,
+      "bottom": 100,
+      "headerBottom": 56,
+      "buttons": [
+        {
+          "x": 27,
+          "right": 97.453125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        },
+        {
+          "x": 99.453125,
+          "right": 164.03125,
+          "y": 75,
+          "bottom": 97,
+          "hit": true
+        }
+      ]
+    },
+    "signatures": [
+      {
+        "scope": "sparse/attention/qk-pv",
+        "structureBytes": 26496,
+        "instanceBytes": 42273,
+        "nodes": 51
+      },
+      {
+        "scope": "all",
+        "structureBytes": 20630,
+        "instanceBytes": 42273,
+        "nodes": 51
+      }
+    ],
+    "parityResults": [
+      {
+        "branch": "valid-window",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-window",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "flow",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "valid-cmp",
+        "layout": "tiers",
+        "nodes": 25,
+        "edges": 28,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "flow",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      },
+      {
+        "branch": "invalid",
+        "layout": "tiers",
+        "nodes": 5,
+        "edges": 4,
+        "parity": true,
+        "overlap": 0
+      }
+    ],
+    "errors": []
+  }
+]
