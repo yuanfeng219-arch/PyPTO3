@@ -246,7 +246,7 @@
     if (document.body.classList.contains('csa-visual') && target.closest('.viz2-tabs,.viz2-header,.csa-t2-strip,.csa-ctx-popover,.csa-rank-popover,.csa-settings-popover,.csa-t2-more-popover')) { hide(); return; }
     if (!target.closest('.viz2,.csa-explorer,.ai-usage')) return;
     hide();
-    const domainObject = target.closest('.kf-pa-map__viewport,.viz2-graph-viewport,.viz2-anatomy-svg,.viz2-intra-svg,.viz2-pipeline-viewport,.csa-qk-canvas-viewport,.csa-qp-stage,.csa-qp-map-viewport');
+    const domainObject = target.closest('.kf-pa-map__viewport,.viz2-graph-viewport,.viz2-anatomy-svg,.viz2-intra-svg,.viz2-pipeline-viewport,.csa-qk-canvas-viewport,.csa-qp-stage,.csa-qp-map-viewport,.csa-cp-strip,.csa-rt-shell');
     if (domainObject) return;
     const label = target.textContent.trim() || target.getAttribute('aria-label') || '';
     const layerHelp = {

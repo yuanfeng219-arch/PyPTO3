@@ -189,6 +189,7 @@
   function create(host, options = {}) {
     const onSource = options.onSource || (() => {}), onSelection = options.onSelection || (() => {}), onContext = options.onContext || (() => {});
     const onSelectAct = options.onSelectAct || (() => {}), onOpenPipeline = options.onOpenPipeline || (() => {}), onOpenGraph = options.onOpenGraph || (() => {});
+    const onViewModeChange = options.onViewModeChange || (() => {});
     const hasRuntimeTrace = () => !!global.PTO_CSA_QK_RUNTIME_TRACE?.ranks;
     const SPEEDS = [0.25, 0.5, 1, 2];
     const state = {mode:options.mode || 'source', workload:hasRuntimeTrace() ? 'trace' : 'mixed', position:8192, rank:options.rank ?? 0,
@@ -196,6 +197,7 @@
       scale:1, panX:0, panY:0, manualCamera:false, advanced:false, overrides:new Map(),
       colorBy:hasRuntimeTrace() ? 'kv-type' : 'validity', // 'validity' | 'kv-type'
       orderPolicy:'source', // 'source' | 'balanced'
+      viewMode:options.viewMode === 'static' ? 'static' : 'runtime', // 'runtime' | 'static'
       activeAct:options.activeAct || null};
     if(options.selection?.type==='request'||options.selection?.type==='query')state.requestIndex=options.selection.requestIndex;
     else if(options.selection?.type==='item')state.requestIndex=Math.floor(options.selection.id/(SPARSE_BLOCKS*TOKENS_PER_REQUEST));
@@ -321,7 +323,7 @@
         const cell=source?(visualUI?12:8):70;
         d.blocks.forEach(block=>block.entries.forEach(entry=>{const x=44+(block.index%cols)*laneW,y=98+Math.floor(block.index/cols)*laneH;
           const cellCol=source?entry.iteration%9:entry.iteration%3,cellRow=source?Math.floor(entry.iteration/9):Math.floor(entry.iteration/3);
-          positions.set(entry.id,{x:x+(source&&visualUI?22:7)+cellCol*(source?(visualUI?14.5:10):92),y:y+(source?(visualUI?44:52):40)+cellRow*(source?(visualUI?14.5:28):92),w:cell,h:cell});}));
+          positions.set(entry.id,{x:x+(source&&visualUI?14:7)+cellCol*(source?(visualUI?15.5:10):92),y:y+(source?(visualUI?44:52):40)+cellRow*(source?(visualUI?14.5:28):92),w:cell,h:cell});}));
       }
       return positions;
     }
@@ -450,25 +452,43 @@
           validBox+colHtml+rowLabels.join('')+cutHtml+brackets;
       }
       const cols=source?(visualUI?8:12):4,laneW=source?(visualUI?164:110):320,laneH=source?(visualUI?168:240):540;
+      const isStatic=state.viewMode==='static';
       const maxWeight=Math.max(1,...d.blocks.map(b=>b.sb0Count+b.cmpCount*5));
+      const meanWeight=d.blocks.reduce((a,b)=>a+b.sb0Count+b.cmpCount*5,0)/Math.max(1,d.blocks.length);
+      const maxValid=Math.max(1,...d.blocks.map(b=>b.validCount));
+      const meanValid=d.blocks.reduce((a,b)=>a+b.validCount,0)/Math.max(1,d.blocks.length);
       return d.blocks.map(block=>{const x=44+(block.index%cols)*laneW,y=98+Math.floor(block.index/cols)*laneH;
         const pg=physicalGroupOf(block.index);
-        const tierCls=showType&&state.orderPolicy==='source'?(block.cmpCount>=15?' is-tier-slow':' is-tier-fast'):'';
+        const tierCls=!isStatic&&showType&&state.orderPolicy==='source'?(block.cmpCount>=15?' is-tier-slow':' is-tier-fast'):'';
         const countText=block.validCount+' valid';
-        const physTag=showPhys?'<text class="csa-qk-canvas-phys" x="'+(x+laneW-14)+'" y="'+(y+18)+'" text-anchor="end">核组 '+String(pg).padStart(2,'0')+'</text>':'';
-        const iterAxis=source&&visualUI?Array.from({length:6},(_,r)=>'<text class="csa-qk-lane-it" x="'+(x+18)+'" y="'+(y+53+r*14.5)+'" text-anchor="end">'+(r*9)+'</text>').join(''):'';
+        const physTag='<text class="csa-qk-canvas-phys" x="'+(x+laneW-14)+'" y="'+(y+18)+'" text-anchor="end">G'+String(pg).padStart(2,'0')+'</text>';
+        const iterAxis='';
         let weightStrip='';
-        if(source&&visualUI&&showType){
-          const trackW=96, sbW=(block.sb0Count/maxWeight)*trackW, cmpW=(block.cmpCount*5/maxWeight)*trackW;
+        if(source&&visualUI&&isStatic){
+          const trackW=82;
+          const barW=Math.max(2,(block.validCount/maxValid)*(trackW*0.84));
+          weightStrip=
+            '<rect class="csa-qk-lane-wtrack" x="'+(x+10)+'" y="'+(y+142)+'" width="'+trackW+'" height="3" rx="1.5"/>'+
+            '<g class="csa-qk-lane-sc-bar" data-morph-lane="'+block.index+'" data-morph-role="lane-sc-bar" data-morph-sb-ratio="0" data-morph-mode="static">'+
+              '<rect class="csa-qk-lane-wstatic" x="'+(x+10)+'" y="'+(y+142)+'" width="'+barW.toFixed(1)+'" height="3" rx="1.5"/>'+
+            '</g>'+
+            '<text class="csa-qk-lane-wdur is-static-tag" x="'+(x+laneW-14)+'" y="'+(y+146)+'" text-anchor="end">等权 '+block.validCount+' 块</text>';
+        }else if(source&&visualUI&&showType){
+          const trackW=92, sbW=(block.sb0Count/maxWeight)*trackW, cmpW=(block.cmpCount*5/maxWeight)*trackW;
+          const staticTickW=Math.min(trackW,Math.max(2,((block.validCount/meanValid)*meanWeight/maxWeight)*trackW));
+          const sbRatio=block.sb0Count/Math.max(1,block.sb0Count+block.cmpCount*5);
           const dur=laneDurUs(d,block.index);
           const durLbl=dur?(dur.measured?Math.round(dur.us)+' µs':'~'+Math.round(dur.us)+' µs'):'';
           weightStrip=
-            '<rect class="csa-qk-lane-wtrack" x="'+(x+10)+'" y="'+(y+141)+'" width="'+trackW+'" height="4" rx="2"/>'+
-            (sbW>0.4?'<rect class="csa-qk-lane-wsb0" x="'+(x+10)+'" y="'+(y+141)+'" width="'+sbW.toFixed(1)+'" height="4" rx="2"/>':'')+
-            (cmpW>0.4?'<rect class="csa-qk-lane-wcmp" x="'+(x+10+sbW).toFixed(1)+'" y="'+(y+141)+'" width="'+cmpW.toFixed(1)+'" height="4" rx="2"/>':'')+
+            '<rect class="csa-qk-lane-wtrack" x="'+(x+10)+'" y="'+(y+142)+'" width="'+trackW+'" height="3" rx="1.5"/>'+
+            '<g class="csa-qk-lane-sc-bar" data-morph-lane="'+block.index+'" data-morph-role="lane-sc-bar" data-morph-sb-ratio="'+sbRatio.toFixed(4)+'" data-morph-mode="runtime">'+
+              (sbW>0.4?'<rect class="csa-qk-lane-wsb0" x="'+(x+10)+'" y="'+(y+142)+'" width="'+sbW.toFixed(1)+'" height="3" rx="1.5"/>':'')+
+              (cmpW>0.4?'<rect class="csa-qk-lane-wcmp" x="'+(x+10+sbW).toFixed(1)+'" y="'+(y+142)+'" width="'+cmpW.toFixed(1)+'" height="3" rx="1.5"/>':'')+
+            '</g>'+
+            '<line class="csa-qk-lane-wstatic-tick" x1="'+(x+10+staticTickW).toFixed(1)+'" y1="'+(y+139)+'" x2="'+(x+10+staticTickW).toFixed(1)+'" y2="'+(y+148)+'"/>'+
             '<text class="csa-qk-lane-wdur" x="'+(x+laneW-14)+'" y="'+(y+146)+'" text-anchor="end">'+durLbl+'</text>';
         }
-        return '<g class="csa-qk-canvas-lane'+tierCls+'" data-qk-lane="'+block.index+'" role="button" tabindex="0" aria-label="Lane '+block.index+(showPhys?' 核组 '+String(pg).padStart(2,'0'):'')+' · '+block.validCount+' valid"><rect x="'+x+'" y="'+y+'" width="'+(laneW-8)+'" height="'+(laneH-12)+'" rx="5" vector-effect="non-scaling-stroke"/><text x="'+(x+10)+'" y="'+(y+18)+'">Lane '+String(block.index).padStart(2,'0')+'</text>'+physTag+'<text class="csa-qk-canvas-count" x="'+(x+10)+'" y="'+(y+34)+'">'+countText+'</text>'+iterAxis+weightStrip+'</g>';}).join('');
+        return '<g class="csa-qk-canvas-lane'+tierCls+'" data-qk-lane="'+block.index+'" data-qk-valid-count="'+block.validCount+'" data-qk-slot-count="'+block.entries.length+'" data-qk-pg="'+pg+'" role="button" tabindex="0" aria-label="Lane '+String(block.index).padStart(2,'0')+' · G'+String(pg).padStart(2,'0')+' · '+block.validCount+' valid / '+block.entries.length+' slots"><rect x="'+x+'" y="'+y+'" width="'+(laneW-8)+'" height="'+(laneH-12)+'" rx="4" vector-effect="non-scaling-stroke"/><text x="'+(x+10)+'" y="'+(y+18)+'">Lane '+String(block.index).padStart(2,'0')+'</text>'+physTag+'<text class="csa-qk-canvas-count" data-morph-lane="'+block.index+'" data-morph-role="lane-count" data-morph-count="'+block.validCount+'" x="'+(x+10)+'" y="'+(y+34)+'">'+countText+'</text>'+iterAxis+weightStrip+'</g>';}).join('');
     }
     function overlay(d,positions,layout=state.layout){
       const source=state.mode==='source', s=state.selection;
@@ -725,27 +745,64 @@
       }else if(block){title='SPMD Lane '+String(block.index).padStart(2,'0');
         const bMeta=d.blocks[block.index], pg=physicalGroupOf(block.index), g=rd?.groups?.find(x=>x.group===pg), wm=g?.workMix;
         const onTrace=hasRuntimeTrace()&&state.workload==='trace';
-        facts=[
-          ['Rank / 场景','Rank '+state.rank+' · '+(onTrace?'Runtime 实测输入':state.workload)],
-          ['入队策略',state.orderPolicy==='balanced'?'优化：先 CMP 后 SB0（bit-exact）':'源码：行主序（易触发奇偶偏斜）'],
-          ['Lane 奇偶',block.index%2===0?'偶数 Lane（只踩偶数 qk_order 下标）':'奇数 Lane（只踩奇数 qk_order 下标）'],
-          ['分配总量',block.entries.length+' 项（'+block.validCount+' V / '+block.invalidCount+' I）'],
-          ['有效块拆解',bMeta.sb0Count+' SB0 滑窗 (~8 µs) + '+bMeta.cmpCount+' CMP 压缩 (~39 µs)'],
-          ...(onTrace&&g?[['物理核组映射','Group '+String(pg).padStart(2,'0')+'（3 线程步长落核）'],['关联实测时序','AIC '+g.aic.durUs.toFixed(1)+' µs · 队尾写零 +'+g.aiv0TailUs.toFixed(1)+' µs ('+(wm?wm.invalidZeroMiB.toFixed(2)+' MiB':'')+')']]:[]),
-          ['Queue 步长','qk_order['+(block.entries[0]?.queuePosition??0)+'] → ['+(block.entries.at(-1)?.queuePosition??0)+'] (step 24)']
-        ];
-        formula='queuePosition = laneId + iteration × '+d.blockCount+'\n'+block.entries.map(e=>'it '+e.iteration+' → qk_order['+e.queuePosition+'] = '+e.id).join('\n');
-        crossLinks='<div class="csa-qk-cross-actions">'+
-          '<button type="button" class="btn btn-sm csa-rt-cta-primary" data-qk-open-pipeline="'+pg+'">在 Pipeline 查看 Group '+String(pg).padStart(2,'0')+' 实测时间轴 →</button>'+
-          '<button type="button" class="btn btn-ghost btn-sm" data-qk-open-graph="sparse/attention/qk-pv/selected" data-qk-act-ctx="act2-qk-pv-parity">对照 SB0 / CMP 访存分支代价（Graph）→</button>'+
-        '</div>';
-      }else{const item=d.byId.get(selection.id);if(!item)return '';const info=itemDetails(d,item.id), pg=physicalGroupOf(info.block);title='Work Item '+item.id;
-        facts=[['Rank / Scenario',item.rank+' / '+item.scenarioId],['Request / Query',item.requestIndex+' / Q'+item.token],['Position',item.positionId],['Sparse Block','SB'+item.sparseBlock],['KV 路径',item.sparseBlock===0?'SB0 · 滑窗连续 DMA (~8 µs)':'CMP · 128× 标量 Gather (~39 µs)'],['有效索引',item.validKvCount],['Validity',item.valid?'valid':'invalid（写零 128 KB）'],['qk_order 位置',info.queuePosition],['Lane / 物理核组','Lane '+info.block+' → 核组 '+String(pg).padStart(2,'0')+' (it '+info.iteration+')']];
-        formula='workItemId = '+item.token+' × 5 + '+item.sparseBlock+' = '+item.id+'\nqueuePosition = '+info.queuePosition+'\nlane = '+info.queuePosition+' % '+d.blockCount+' = '+info.block+'\niteration = floor('+info.queuePosition+' / '+d.blockCount+') = '+info.iteration;
-        crossLinks='<div class="csa-qk-cross-actions">'+
-          '<button type="button" class="btn btn-sm csa-rt-cta-primary" data-qk-open-pipeline="'+pg+'">在 Pipeline 查看 Group '+String(pg).padStart(2,'0')+' 实测时间轴 →</button>'+
-          '<button type="button" class="btn btn-ghost btn-sm" data-qk-open-graph="'+(item.valid?(item.sparseBlock===0?'sparse/attention/qk-pv/window':'sparse/attention/qk-pv/selected'):'sparse/attention/qk-pv/invalid-block')+'">在 Graph 查看对应执行路径 →</button>'+
-        '</div>';
+        if(state.viewMode==='static'){
+          const minV=Math.min(...d.blocks.map(b=>b.validCount)), maxV=Math.max(...d.blocks.map(b=>b.validCount));
+          facts=[
+            ['观察视角','Static · 源码等权分配（无实测代价）'],
+            ['分配总量',block.entries.length+' 槽位（'+block.validCount+' valid / '+block.invalidCount+' invalid）'],
+            ['等权极差',maxV+' vs '+minV+' valid（'+(maxV/Math.max(1,minV)).toFixed(2)+'× 表面均衡）'],
+            ['物理核组映射','G'+String(pg).padStart(2,'0')+'（3 线程步长落核 · pg = (lane%8)*3 + floor(lane/8)）'],
+            ['运行时信息','块代价差（SB0 ~8µs vs CMP ~38µs）需在 Runtime 查看'],
+            ['Queue 步长','qk_order['+(block.entries[0]?.queuePosition??0)+'] → ['+(block.entries.at(-1)?.queuePosition??0)+'] (step 24)']
+          ];
+          formula='queuePosition = '+block.index+' + iteration × '+d.blockCount+'\n'+block.entries.slice(0,12).map(e=>'it '+e.iteration+' → qk_order['+e.queuePosition+'] = W#'+e.id).join('\n')+'\n… 共 '+block.entries.length+' 槽位（'+block.validCount+' valid）';
+          crossLinks='<div class="csa-qk-cross-actions">'+
+            '<button type="button" class="btn btn-sm csa-rt-cta-primary" data-qk-open-pipeline="'+pg+'">在 Pipeline 查看 G'+String(pg).padStart(2,'0')+' →</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-qk-open-graph="sparse/attention/qk-pv">在 Graph 查看 qk_pv 拓扑 →</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-qk-view-mode="runtime">切到 Runtime 查看实测双峰 →</button>'+
+          '</div>';
+        }else{
+          facts=[
+            ['Rank / 场景','Rank '+state.rank+' · '+(onTrace?'Runtime 实测输入':state.workload)],
+            ['入队策略',state.orderPolicy==='balanced'?'优化：先 CMP 后 SB0（bit-exact）':'源码：行主序（易触发奇偶偏斜）'],
+            ['Lane 奇偶',block.index%2===0?'偶数 Lane（只踩偶数 qk_order 下标）':'奇数 Lane（只踩奇数 qk_order 下标）'],
+            ['分配总量',block.entries.length+' 项（'+block.validCount+' V / '+block.invalidCount+' I）'],
+            ['有效块拆解',bMeta.sb0Count+' SB0 滑窗 (~8 µs) + '+bMeta.cmpCount+' CMP 压缩 (~39 µs)'],
+            ...(onTrace&&g?[['物理核组映射','Group '+String(pg).padStart(2,'0')+'（3 线程步长落核）'],['关联实测时序','AIC '+g.aic.durUs.toFixed(1)+' µs · 队尾写零 +'+g.aiv0TailUs.toFixed(1)+' µs ('+(wm?wm.invalidZeroMiB.toFixed(2)+' MiB':'')+')']]:[]),
+            ['Queue 步长','qk_order['+(block.entries[0]?.queuePosition??0)+'] → ['+(block.entries.at(-1)?.queuePosition??0)+'] (step 24)']
+          ];
+          formula='queuePosition = laneId + iteration × '+d.blockCount+'\n'+block.entries.map(e=>'it '+e.iteration+' → qk_order['+e.queuePosition+'] = '+e.id).join('\n');
+          crossLinks='<div class="csa-qk-cross-actions">'+
+            '<button type="button" class="btn btn-sm csa-rt-cta-primary" data-qk-open-pipeline="'+pg+'">在 Pipeline 查看 Group '+String(pg).padStart(2,'0')+' 实测时间轴 →</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-qk-open-graph="sparse/attention/qk-pv/selected" data-qk-act-ctx="act2-qk-pv-parity">对照 SB0 / CMP 访存分支代价（Graph）→</button>'+
+          '</div>';
+        }
+      }else{const item=d.byId.get(selection.id);if(!item)return '';const info=itemDetails(d,item.id), pg=physicalGroupOf(info.block);
+        if(state.viewMode==='static'){
+          title='Work Item '+item.id;
+          facts=[
+            ['观察视角','Static · 等权有效计数（无实测代价）'],
+            ['Request / Query','R'+item.requestIndex+' / Q'+item.token],
+            ['Sparse Block','SB'+item.sparseBlock],
+            ['Validity',item.valid?'valid（等权 1 块）':'invalid（队尾无效槽）'],
+            ['qk_order 位置',info.queuePosition],
+            ['Lane / 物理核组','Lane '+String(info.block).padStart(2,'0')+' → G'+String(pg).padStart(2,'0')+' (it '+info.iteration+')']
+          ];
+          formula='workItemId = '+item.token+' × 5 + '+item.sparseBlock+' = '+item.id+'\nqueuePosition = '+info.queuePosition+'\nlane = '+info.queuePosition+' % '+d.blockCount+' = '+info.block+'\niteration = floor('+info.queuePosition+' / '+d.blockCount+') = '+info.iteration;
+          crossLinks='<div class="csa-qk-cross-actions">'+
+            '<button type="button" class="btn btn-sm csa-rt-cta-primary" data-qk-open-pipeline="'+pg+'">在 Pipeline 查看 G'+String(pg).padStart(2,'0')+' →</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-qk-open-graph="'+(item.valid?(item.sparseBlock===0?'sparse/attention/qk-pv/window':'sparse/attention/qk-pv/selected'):'sparse/attention/qk-pv/invalid-block')+'">在 Graph 查看执行路径 →</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-qk-view-mode="runtime">切到 Runtime 查看实测代价 →</button>'+
+          '</div>';
+        }else{
+          title='Work Item '+item.id;
+          facts=[['Rank / Scenario',item.rank+' / '+item.scenarioId],['Request / Query',item.requestIndex+' / Q'+item.token],['Position',item.positionId],['Sparse Block','SB'+item.sparseBlock],['KV 路径',item.sparseBlock===0?'SB0 · 滑窗连续 DMA (~8 µs)':'CMP · 128× 标量 Gather (~39 µs)'],['有效索引',item.validKvCount],['Validity',item.valid?'valid':'invalid（写零 128 KB）'],['qk_order 位置',info.queuePosition],['Lane / 物理核组','Lane '+info.block+' → 核组 '+String(pg).padStart(2,'0')+' (it '+info.iteration+')']];
+          formula='workItemId = '+item.token+' × 5 + '+item.sparseBlock+' = '+item.id+'\nqueuePosition = '+info.queuePosition+'\nlane = '+info.queuePosition+' % '+d.blockCount+' = '+info.block+'\niteration = floor('+info.queuePosition+' / '+d.blockCount+') = '+info.iteration;
+          crossLinks='<div class="csa-qk-cross-actions">'+
+            '<button type="button" class="btn btn-sm csa-rt-cta-primary" data-qk-open-pipeline="'+pg+'">在 Pipeline 查看 Group '+String(pg).padStart(2,'0')+' 实测时间轴 →</button>'+
+            '<button type="button" class="btn btn-ghost btn-sm" data-qk-open-graph="'+(item.valid?(item.sparseBlock===0?'sparse/attention/qk-pv/window':'sparse/attention/qk-pv/selected'):'sparse/attention/qk-pv/invalid-block')+'">在 Graph 查看对应执行路径 →</button>'+
+          '</div>';
+        }
       }
       const path=selection.type==='item'?(d.byId.get(selection.id).valid?'KV Gather → QK Matmul → Scale / Bias / Softmax → PV Matmul → Save m/l/o':'invalid 分支 → 写入中性 m/l/o（每块写零 128 KB）；不进行 QK / PV 计算'):'';
       return '<aside class="csa-qk-drawer" aria-label="当前计算对象详情"><div class="csa-qk-drawer-head"><h2>'+esc(title)+'</h2><button type="button" data-qk-close aria-label="关闭详情">×</button></div><dl>'+facts.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+crossLinks+
@@ -755,6 +812,10 @@
         (selection.type==='item'?'<details><summary>Advanced Simulation · 手动覆盖</summary><p>仅用于观察规则变化，不代表 Indexer 真实输出。SB0 固定有效。</p><button type="button" data-qk-advanced>'+(state.advanced?'关闭手动覆盖':'启用手动覆盖')+'</button>'+(state.advanced&&d.byId.get(selection.id).sparseBlock!==0?'<button type="button" data-qk-toggle="'+selection.id+'">切换当前 Work Item 有效性</button><button type="button" data-qk-reset>清除覆盖</button>':'')+'</details>':'')+'</aside>';
     }
     function buildGuideCopy(d){
+      if(state.viewMode==='static'){
+        const minV=Math.min(...d.blocks.map(b=>b.validCount)), maxV=Math.max(...d.blocks.map(b=>b.validCount));
+        return '<b>Static 等权分配</b> · 1,280 项按 <code>mod 24</code> 分配（L00–07: 54 槽，L08–23: 53 槽）· 有效块 <b>'+minV+'–'+maxV+' valid</b>（'+(maxV/Math.max(1,minV)).toFixed(2)+'× 表面均衡），无实测代价';
+      }
       const s=state.selection, phase=state.phase, layout=state.layout;
       if(layout==='flatten')return '<b>40×32 展开矩阵</b> · 每行 = 1 Request (8 Query × 5 SB)，无效灰块将移至队尾';
       if(layout==='stride24')return '<b>24×54 步长折行</b> · 每列 = 1 颗 AI Core（下标 = Lane + 轮次 × 24），按列领活';
@@ -799,31 +860,36 @@
         '<div class="csa-t2-more-telemetry">'+(count/SPARSE_BLOCKS)+' Queries · '+d.validCount+'V / '+(count-d.validCount)+'I · '+d.blockCount+' Lanes</div>';
     }
     function buildVisualTier2Html(d){
-      const s=state.selection, showType=state.colorBy==='kv-type';
-      const isOverview=!s, isReq=s?.type==='request'||s?.type==='query', isLane=s?.type==='block';
-      const inlineHtml=buildVisualInlineSlotHtml(d);
-      const legendHtml=showType
-        ? '<span class="csa-t2-legend" data-qk-t2-legend><span><i class="is-sb0"></i>SB0</span><span><i class="is-cmp"></i>CMP</span><span><i class="is-invalid"></i>invalid</span></span>'
-        : '<span class="csa-t2-legend" data-qk-t2-legend><span><i class="is-valid"></i>valid</span><span><i class="is-invalid"></i>invalid</span></span>';
+      const isStatic=state.viewMode==='static';
+      const showType=state.colorBy==='kv-type';
+      const legendHtml=isStatic
+        ? '<span class="csa-t2-legend" data-qk-t2-legend><span><i class="is-static"></i>valid (等权)</span><span><i class="is-invalid"></i>invalid</span></span>'
+        : showType
+          ? '<span class="csa-t2-legend" data-qk-t2-legend><span><i class="is-sb0"></i>SB0</span><span><i class="is-cmp"></i>CMP</span><span><i class="is-invalid"></i>invalid</span></span>'
+          : '<span class="csa-t2-legend" data-qk-t2-legend><span><i class="is-valid"></i>有效</span><span><i class="is-invalid"></i>无效</span></span>';
+      const isPeeking=!!global.PtoCsaExplorer?.getState?.()?.peekStatic;
+      const peekBtnHtml=(!isStatic||isPeeking)
+        ? '<button type="button" class="csa-peek-btn'+(isPeeking?' is-peeking':'')+'" data-csa-peek-static aria-pressed="'+isPeeking+'" title="按住临时对比 Static 等权视图（松开即恢复 Runtime）">按住看 Static</button>'
+        : '';
+      const runtimeControlsHtml=isStatic ? '' : (
+        '<div class="csa-t2-seg" role="group" aria-label="调度顺序">'+
+          '<button type="button" class="csa-t2-btn'+(state.orderPolicy==='source'?' is-selected':'')+'" data-qk-order="source" aria-pressed="'+(state.orderPolicy==='source')+'">源码行主序</button>'+
+          '<button type="button" class="csa-t2-btn'+(state.orderPolicy==='balanced'?' is-selected':'')+'" data-qk-order="balanced" aria-pressed="'+(state.orderPolicy==='balanced')+'">先CMP后SB0</button>'+
+        '</div>'+
+        '<div class="csa-t2-seg" role="group" aria-label="着色维度">'+
+          '<button type="button" class="csa-t2-btn'+(showType?' is-selected':'')+'" data-qk-color="kv-type" aria-pressed="'+showType+'">块类型</button>'+
+          '<button type="button" class="csa-t2-btn'+(!showType?' is-selected':'')+'" data-qk-color="validity" aria-pressed="'+(!showType)+'">有效/无效</button>'+
+        '</div>'
+      );
       return '<div class="csa-qk-scenario csa-t2-strip" role="toolbar" aria-label="Assignment 视图控制">'+
         '<div class="csa-t2-sk-slot" data-qk-sk-slot></div>'+
         '<div class="csa-t2-left">'+
-          '<div class="csa-t2-seg" role="group" aria-label="调度顺序">'+
-            '<button type="button" class="csa-t2-btn'+(state.orderPolicy==='source'?' is-selected':'')+'" data-qk-order="source" aria-pressed="'+(state.orderPolicy==='source')+'">源码行主序</button>'+
-            '<button type="button" class="csa-t2-btn'+(state.orderPolicy==='balanced'?' is-selected':'')+'" data-qk-order="balanced" aria-pressed="'+(state.orderPolicy==='balanced')+'">先CMP后SB0</button>'+
+          '<div class="csa-t2-seg" role="group" aria-label="观察视角">'+
+            '<button type="button" class="csa-t2-btn'+(!isStatic?' is-selected':'')+'" data-qk-view-mode="runtime" aria-pressed="'+(!isStatic)+'">Runtime</button>'+
+            '<button type="button" class="csa-t2-btn'+(isStatic?' is-selected':'')+'" data-qk-view-mode="static" aria-pressed="'+isStatic+'">Static</button>'+
           '</div>'+
-          '<div class="csa-t2-seg" role="group" aria-label="着色维度">'+
-            '<button type="button" class="csa-t2-btn'+(showType?' is-selected':'')+'" data-qk-color="kv-type" aria-pressed="'+showType+'">块类型</button>'+
-            '<button type="button" class="csa-t2-btn'+(!showType?' is-selected':'')+'" data-qk-color="validity" aria-pressed="'+(!showType)+'">有效/无效</button>'+
-          '</div>'+
-        '</div>'+
-        '<div class="csa-t2-mid">'+
-          '<div class="csa-t2-seg" role="group" aria-label="聚焦视角">'+
-            '<button type="button" class="csa-t2-btn'+(isOverview?' is-selected':'')+'" data-qk-trace-mode="all" aria-pressed="'+isOverview+'">全景</button>'+
-            '<button type="button" class="csa-t2-btn'+(isReq?' is-selected':'')+'" data-qk-trace-mode="request" aria-pressed="'+isReq+'">Request</button>'+
-            '<button type="button" class="csa-t2-btn'+(isLane?' is-selected':'')+'" data-qk-trace-mode="lane" aria-pressed="'+isLane+'">AI Core</button>'+
-          '</div>'+
-          '<div class="csa-t2-inline-slot" data-qk-inline-slot'+(inlineHtml?'':' hidden')+'>'+inlineHtml+'</div>'+
+          peekBtnHtml+
+          runtimeControlsHtml+
         '</div>'+
         '<div class="csa-t2-right">'+
           legendHtml+
@@ -868,7 +934,8 @@
           '<span class="csa-qk-scenario-count">'+(count/SPARSE_BLOCKS)+' Queries · '+d.validCount+' V / '+(count-d.validCount)+' I · '+d.blockCount+' Lanes'+(state.workload==='trace'?'（同步自 Runtime）':'')+'</span></div>';
         topChromeHtml=scenarioBar+buildTraceStripHtml(d);
       }
-      return '<div class="csa-qk-canvas-shell'+(showType?' is-color-type':'')+'">'+topChromeHtml+
+      const isStatic=state.viewMode==='static';
+      return '<div class="csa-qk-canvas-shell'+(isStatic?' is-static-mode':(showType?' is-color-type':''))+'">'+topChromeHtml+
         '<div class="csa-qk-canvas-head"><div><h2 data-qk-title>'+PHASE_LABELS[state.phase]+'</h2><p data-qk-subtitle>'+subtitle(d)+'</p></div><div class="csa-qk-canvas-controls"><button type="button" class="btn btn-ghost btn-sm" data-qk-play>播放</button><button type="button" class="btn btn-ghost btn-sm" data-qk-replay>重播</button><div class="segmented-control segmented-control-muted">'+PHASES.map(p=>'<button type="button" class="btn btn-sm'+(state.phase===p?' is-selected':'')+'" data-qk-phase="'+p+'" aria-pressed="'+(state.phase===p)+'">'+({generation:'Generation',ordering:'Ordering',assignment:'Assignment'}[p])+'</button>').join('')+'</div>'+speedHtml+loopHtml+'</div></div>'+
         '<div class="csa-qk-canvas-viewport" tabindex="0" role="group" aria-label="QK/PV Work Assignment 画布"><svg viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid meet"><g data-qk-scene><g data-qk-backdrop-from></g><g data-qk-backdrop-to>'+backdrop(d,state.layout)+'</g><g data-qk-flex-frame></g><g data-qk-trails></g><g data-qk-items>'+itemMarkup(d,positions)+'</g><g data-qk-overlay>'+overlay(d,positions,state.layout)+'</g></g></svg><div class="csa-qk-tooltip" data-qk-tooltip hidden></div></div>'+
         '<footer class="csa-qk-canvas-footer"><span data-qk-summary>'+summary(d)+'</span>'+legendHtml+'<span>空间分配视图 · 执行时序请切至 Pipeline</span><div class="csa-qk-zoom"><button type="button" class="btn btn-ghost btn-sm" data-qk-zoom="0.8" aria-label="缩小">−</button><output data-qk-scale>'+Math.round(state.scale*100)+'%</output><button type="button" class="btn btn-ghost btn-sm" data-qk-zoom="1.25" aria-label="放大">＋</button><button type="button" class="btn btn-ghost btn-sm" data-qk-fit>适应</button></div></footer>'+inspector(d)+'</div>';
@@ -955,7 +1022,7 @@
       host.querySelector('.csa-qk-drawer')?.remove();if(state.inspectorOpen&&s)host.querySelector('.csa-qk-canvas-shell')?.insertAdjacentHTML('beforeend',inspector(d));
       if(!opts.skipCamera){if(locate)focusCamera(d,!!opts.animateCamera);else camera(!!opts.animateCamera);}
     }
-    function render(){const d=derive();host.innerHTML=shell(d);syncItemCache(d);refreshSelection(d,!!state.selection,{skipBackdrop:true});}
+    function render(){const d=derive();host.innerHTML=shell(d);syncItemCache(d);refreshSelection(d,!!state.selection,{skipBackdrop:true});if(visualUI)host.dispatchEvent(new CustomEvent('csa-view-change',{bubbles:true}));}
     // 单一 rAF 时钟 Morph 引擎（对齐 Paged Attention）：
     // - 0%–22% 旧壳平滑淡出，0%–100% 1,280 格按语义成组插值 SVG transform（零 width/height 重排、零 viewBox 抖动），78%–100% 新壳与编号浮现接住
     // - flex-narrow / flex-widen：模拟真实 CSS Flexbox 容器宽度收缩(40→24)/展开(24→40)，最右侧格子顺势换行向下流动
@@ -1158,6 +1225,7 @@
       clearBridge();
       state.activeAct=actId||null;
       if(actId&&hasRuntimeTrace()){
+        state.viewMode='runtime';
         state.workload='trace';
         state.overrides.clear();
         if(actId==='act2-qk-pv-parity'){state.phase='assignment';state.layout='assignment';state.colorBy='kv-type';state.orderPolicy='source';}
@@ -1225,8 +1293,9 @@
     function changeContext(){stop();state.selection=null;state.inspectorOpen=false;state.requestIndex=0;state.overrides.clear();state.layout=state.phase;state.scale=1;state.panX=state.panY=0;state.manualCamera=false;onContext({rank:state.rank,scenarioId:scenarioId()});render();}
     // 外部（Pipeline 的 Rank 下拉）切 Rank：走同一条 changeContext，保证 Scenario / Focus / 选择一起重算
     function setRank(rank){if(rank==null||rank===state.rank)return;state.rank=rank;changeContext();}
-    function setWorkload(workload){if(!workload||workload===state.workload)return;state.workload=workload;changeContext();}
-    function setPosition(pos){const n=Number(pos);if(!Number.isFinite(n)||n===state.position)return;state.position=n;changeContext();}
+    function setWorkload(workload){if(!workload)return;const changed=workload!==state.workload||state.viewMode!=='runtime';if(!changed)return;state.viewMode='runtime';state.workload=workload;changeContext();}
+    function setPosition(pos){const n=Number(pos);if(!Number.isFinite(n))return;const changed=n!==state.position||state.viewMode!=='runtime';if(!changed)return;state.viewMode='runtime';state.position=n;changeContext();}
+    function setViewMode(mode, opts = {}){const next=mode==='static'?'static':'runtime';if(next===state.viewMode)return;stop();state.viewMode=next;render();if(!opts.silent)onViewModeChange(next);}
     function closeMorePopover(){
       const pop=host.querySelector('[data-qk-more-popover]'), btn=host.querySelector('[data-qk-more-toggle]');
       if(pop&&!pop.hidden){pop.hidden=true;btn?.setAttribute('aria-expanded','false');}
@@ -1250,6 +1319,7 @@
         return;
       }
       if(b.closest('[data-qk-more-popover]'))closeMorePopover();
+      if(b.dataset.qkViewMode){setViewMode(b.dataset.qkViewMode);return;}
       if(b.dataset.qkColor){const next=b.dataset.qkColor;if(next!==state.colorBy){state.colorBy=next;render();}return;}
       if(b.dataset.qkOrder){stop();morphOrder(b.dataset.qkOrder);return;}
       if(b.dataset.qkOpenPipeline!=null){const raw=b.dataset.qkOpenPipeline;const lane=raw===''?null:Number(raw);onOpenPipeline({actId:state.activeAct,lane,rank:state.rank});return;}
@@ -1312,7 +1382,7 @@
     });
     host.addEventListener('keydown',event=>{if(event.key==='Escape'&&state.selection){select(null);}else if(event.key==='Enter'&&event.target.dataset.qkItem!=null)select({type:'item',id:Number(event.target.dataset.qkItem)});else if(event.key==='Enter'&&event.target.dataset.qkQuery!=null){const tokenIndex=Number(event.target.dataset.qkQuery);select({type:'query',tokenIndex,requestIndex:Math.floor(tokenIndex/TOKENS_PER_REQUEST)});}else if(event.key==='Enter'&&event.target.dataset.qkOrderCol!=null){select({type:'block',block:Number(event.target.dataset.qkOrderCol)},{openDrawer:false});}else if(event.key==='Enter'&&event.target.dataset.qkRequestGroup!=null){select({type:'request',requestIndex:Number(event.target.dataset.qkRequestGroup)},{openDrawer:false});}else if(event.key==='Enter'&&event.target.dataset.qkLane!=null)select({type:'block',block:Number(event.target.dataset.qkLane)});else if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(event.key)&&event.target.dataset.qkQuery!=null){event.preventDefault();const tokenIndex=Math.max(0,Math.min(derive().items.length/SPARSE_BLOCKS-1,Number(event.target.dataset.qkQuery)+(event.key==='ArrowRight'||event.key==='ArrowDown'?1:-1)));select({type:'query',tokenIndex,requestIndex:Math.floor(tokenIndex/TOKENS_PER_REQUEST)});host.querySelector('[data-qk-query="'+tokenIndex+'"]').focus();}else if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(event.key)&&event.target.dataset.qkItem!=null){event.preventDefault();const step=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:event.key==='ArrowDown'?5:-5;const id=Math.max(0,Math.min(derive().items.length-1,Number(event.target.dataset.qkItem)+step));select({type:'item',id});host.querySelector('[data-qk-item="'+id+'"]').focus();}});
     host.addEventListener('wheel',event=>{if(!event.target.closest('.csa-qk-canvas-viewport'))return;event.preventDefault();stop();state.manualCamera=true;state.scale=Math.max(.7,Math.min(4,state.scale*Math.exp(-event.deltaY*.001)));camera();},{passive:false});
-    host.addEventListener('pointerover',event=>{const item=event.target.closest('[data-qk-item]'),lane=event.target.closest('[data-qk-lane],[data-qk-order-col]');if(!visualUI&&state.playing&&(item||lane))stop();const tooltip=host.querySelector('[data-qk-tooltip]');if(!tooltip||(!item&&!lane))return;const d=derive();if(item){const data=d.byId.get(Number(item.dataset.qkItem)),info=itemDetails(d,data.id);const base='Work Item '+data.id+' · R'+data.requestIndex+' Q'+data.token+' / SB'+data.sparseBlock+(data.valid?(data.sparseBlock===0?' (SB0 滑窗 ~8µs)':' (CMP 压缩 ~40µs)'):' (invalid)');if(state.layout==='generation'||state.layout==='flatten')tooltip.textContent=base+' → 目标 qk_order['+info.queuePosition+']';else if(state.layout==='ordering')tooltip.textContent=base+' · 排序下标 qk_order['+info.queuePosition+']';else tooltip.textContent=base+' · qk_order['+info.queuePosition+'] · Lane '+info.block+' / 第 '+info.iteration+' 轮';}else{const lIdx=Number(lane.dataset.qkLane??lane.dataset.qkOrderCol);const b=d.blocks[lIdx],pg=physicalGroupOf(b.index);tooltip.textContent='Lane '+String(b.index).padStart(2,'0')+(hasRuntimeTrace()&&state.workload==='trace'?' · 核组 '+String(pg).padStart(2,'0'):'')+' · qk_order['+b.index+', '+(b.index+d.blockCount)+', …] · '+b.validCount+' valid';}tooltip.hidden=false;});
+    host.addEventListener('pointerover',event=>{const item=event.target.closest('[data-qk-item]'),lane=event.target.closest('[data-qk-lane],[data-qk-order-col]');if(!visualUI&&state.playing&&(item||lane))stop();const tooltip=host.querySelector('[data-qk-tooltip]');if(!tooltip||(!item&&!lane))return;const d=derive();const isStatic=state.viewMode==='static';if(item){const data=d.byId.get(Number(item.dataset.qkItem)),info=itemDetails(d,data.id),pg=physicalGroupOf(info.block);if(isStatic){tooltip.textContent='Work Item '+data.id+' · Q'+data.token+' / SB'+data.sparseBlock+' ('+(data.valid?'valid · 等权':'invalid')+') · Lane '+String(info.block).padStart(2,'0')+' · G'+String(pg).padStart(2,'0')+' / it '+info.iteration;}else{const base='Work Item '+data.id+' · R'+data.requestIndex+' Q'+data.token+' / SB'+data.sparseBlock+(data.valid?(data.sparseBlock===0?' (SB0 滑窗 ~8µs)':' (CMP 压缩 ~40µs)'):' (invalid)');if(state.layout==='generation'||state.layout==='flatten')tooltip.textContent=base+' → 目标 qk_order['+info.queuePosition+']';else if(state.layout==='ordering')tooltip.textContent=base+' · 排序下标 qk_order['+info.queuePosition+']';else tooltip.textContent=base+' · qk_order['+info.queuePosition+'] · Lane '+info.block+' / 第 '+info.iteration+' 轮';}}else{const lIdx=Number(lane.dataset.qkLane??lane.dataset.qkOrderCol);const b=d.blocks[lIdx],pg=physicalGroupOf(b.index);if(isStatic){tooltip.textContent='Lane '+String(b.index).padStart(2,'0')+' · G'+String(pg).padStart(2,'0')+' · '+b.validCount+' valid / '+b.entries.length+' slots（等权模型）';}else{tooltip.textContent='Lane '+String(b.index).padStart(2,'0')+' · G'+String(pg).padStart(2,'0')+' · qk_order['+b.index+', '+(b.index+d.blockCount)+', …] · '+b.validCount+' valid';}}if(item){const info=itemDetails(d,Number(item.dataset.qkItem));const slot=info.iteration;tooltip.textContent='Slot #'+slot+' · Row '+Math.floor(slot/9)+' Col '+(slot%9)+' · '+tooltip.textContent;}tooltip.hidden=false;});
     host.addEventListener('pointerout',event=>{if(event.target.closest('[data-qk-item],[data-qk-lane],[data-qk-order-col]')&&!event.relatedTarget?.closest?.('[data-qk-item],[data-qk-lane],[data-qk-order-col]')){const tooltip=host.querySelector('[data-qk-tooltip]');if(tooltip)tooltip.hidden=true;}});
     host.addEventListener('pointerdown',event=>{if(event.button!==0||!event.target.closest('.csa-qk-canvas-viewport')||event.target.closest('[data-qk-item],[data-qk-lane],[data-qk-order-col],[data-qk-request-group]'))return;drag={x:event.clientX,y:event.clientY,panX:state.panX,panY:state.panY};});
     host.addEventListener('pointermove',event=>{const viewport=host.querySelector('.csa-qk-canvas-viewport'),tooltip=host.querySelector('[data-qk-tooltip]');if(tooltip&&!tooltip.hidden&&viewport){const r=viewport.getBoundingClientRect();tooltip.style.left=Math.min(r.width-240,event.clientX-r.left+12)+'px';tooltip.style.top=Math.max(8,event.clientY-r.top-32)+'px';}if(!drag||!viewport)return;const r=viewport.getBoundingClientRect(),fit=fitBox();state.manualCamera=true;state.panX=drag.panX+(event.clientX-drag.x)*(fit.w/state.scale)/r.width;state.panY=drag.panY+(event.clientY-drag.y)*(fit.h/state.scale)/r.height;camera();});
@@ -1320,7 +1390,7 @@
     render();
     if(global.ResizeObserver)new global.ResizeObserver(()=>{if(!host.hidden){if(state.selection&&!state.manualCamera)focusCamera(derive());else camera();}}).observe(host);
     function syncRuntimeInput(){if(!hasRuntimeTrace()||state.workload==='trace')return derive();state.workload='trace';state.overrides.clear();onContext({rank:state.rank,scenarioId:scenarioId()});render();return derive();}
-    return {render,pause:()=>{stop();if(trailTimer){global.clearTimeout(trailTimer);trailTimer=null;}if(cameraFrame)cancelAnimationFrame(cameraFrame);},setSelection:selection=>{if(JSON.stringify(selection)===JSON.stringify(state.selection))return;state.selection=selection?{...selection}:null;state.inspectorOpen=!!selection;if(selection?.type==='request'||selection?.type==='query')state.requestIndex=selection.requestIndex;else if(selection?.type==='item')state.requestIndex=Math.floor(selection.id/(SPARSE_BLOCKS*TOKENS_PER_REQUEST));refreshSelection(derive());},setStoryAct,syncRuntimeInput,getState:()=>({mode:state.mode,workload:state.workload,position:state.position,rank:state.rank,requestIndex:state.requestIndex,phase:state.phase,layout:state.layout,speed:state.speed,colorBy:state.colorBy,orderPolicy:state.orderPolicy,activeAct:state.activeAct,selection:state.selection?{...state.selection}:null,inspectorOpen:state.inspectorOpen}),getScenario:derive,setRank,setWorkload,setPosition};
+    return {render,pause:()=>{stop();if(trailTimer){global.clearTimeout(trailTimer);trailTimer=null;}if(cameraFrame)cancelAnimationFrame(cameraFrame);},setSelection:selection=>{if(JSON.stringify(selection)===JSON.stringify(state.selection))return;state.selection=selection?{...selection}:null;state.inspectorOpen=!!selection;if(selection?.type==='request'||selection?.type==='query')state.requestIndex=selection.requestIndex;else if(selection?.type==='item')state.requestIndex=Math.floor(selection.id/(SPARSE_BLOCKS*TOKENS_PER_REQUEST));refreshSelection(derive());},setStoryAct,syncRuntimeInput,setViewMode,getState:()=>({mode:state.mode,viewMode:state.viewMode,workload:state.workload,position:state.position,rank:state.rank,requestIndex:state.requestIndex,phase:state.phase,layout:state.layout,speed:state.speed,colorBy:state.colorBy,orderPolicy:state.orderPolicy,activeAct:state.activeAct,selection:state.selection?{...state.selection}:null,inspectorOpen:state.inspectorOpen}),getScenario:derive,setRank,setWorkload,setPosition};
   }
 
   global.PtoCsaQkWork = Object.freeze({
