@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'screenshots' / 'inspector-isolation'
+OUT = ROOT / 'screenshots' / 'six-act-inspector-isolation'
 OUT.mkdir(exist_ok=True)
-URL = os.environ.get('FULL_STORY_URL', 'http://127.0.0.1:4173/Design/full-stroy/v2/')
+URL = os.environ.get('FULL_STORY_URL', 'http://127.0.0.1:4173/Design/full-stroy/v2/?act=4')
 MODES = ['landscape', 'bullseye-spiral', 'bullseye-sectors', 'swimlane']
 SNAPSHOT = """() => {
  const panel=document.querySelector('#inspectorPanel'), svg=document.querySelector('#inspectorRadarSvg');
@@ -190,7 +190,8 @@ with sync_playwright() as p:
     page.locator('#inspectComputeExplorer').click()
     assert page.locator('#toolModalBackdrop').is_visible()
     page.locator('#closeToolModalBtn').click()
-    page.locator('[data-act="2"]').click()
+    page.locator('[data-act="1"]').click()
+    page.wait_for_timeout(4500)
     if not page.locator('#alertDockSheet').is_visible():
         page.locator('#alertReopenPill').click()
     assert page.locator('#alertDockSheet .ads-recommend').count()==1
@@ -199,12 +200,12 @@ with sync_playwright() as p:
     assert badge.inner_text()=='推荐'
     assert badge.evaluate('(e)=>e.scrollWidth<=e.clientWidth')
     page.mouse.move(800,100)
-    page.screenshot(path=str(ROOT/'screenshots'/'stagnation-option-2-recommended.png'))
-    page.locator('[data-act="3"]').click()
-    assert page.locator('#alertDockSheet .ads-recommend').count()==0
+    page.screenshot(path=str(OUT/'stagnation-option-2-recommended.png'))
+    page.locator('[data-act="2"]').click()
+    assert page.locator('#alertDockSheet .ads-recommend').count()==1
     assert not errors, errors
     report={'url':URL,'engine':browser.version,'checks':checks,'mode_switch_identity':True,
-            'recommendation_badge_only_stagnation_option_2':True,'canvas_hover_preserved':True,'panel_controls':True,'console_and_page_errors':errors,
+            'recommendation_badge_both_alerts_option_2':True,'canvas_hover_preserved':True,'panel_controls':True,'console_and_page_errors':errors,
             'gesture_note':'Actual drag is marquee selection; current v2 implements no pan or wheel zoom. Wheel/control-wheel inputs were tested without adding zoom behavior.'}
     (OUT/'verification.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(report,ensure_ascii=False,indent=2))
