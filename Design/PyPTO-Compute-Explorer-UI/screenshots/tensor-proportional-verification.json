@@ -1,0 +1,111 @@
+{
+  "suites": {
+    "tensor": {
+      "runs": 4,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          800
+        ],
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          800
+        ]
+      ],
+      "errors": 0
+    },
+    "graph": {
+      "runs": 4,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          800
+        ],
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          800
+        ]
+      ],
+      "errors": 0
+    },
+    "pipeline": {
+      "runs": 4,
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          800
+        ],
+        [
+          1440,
+          900
+        ],
+        [
+          1280,
+          800
+        ]
+      ],
+      "errors": 0
+    }
+  },
+  "pipelineAlignment": [
+    {
+      "start": 0,
+      "mean": 0,
+      "rowY": 0,
+      "cp": 0
+    },
+    {
+      "start": 0,
+      "mean": 0,
+      "rowY": 0,
+      "cp": 0
+    },
+    {
+      "start": 0,
+      "mean": 0,
+      "rowY": 0,
+      "cp": 0
+    },
+    {
+      "start": 0,
+      "mean": 0,
+      "rowY": 0,
+      "cp": 0
+    }
+  ],
+  "screenshots": [
+    "/Users/songchenfei/Documents/pypto项目/PyPTO3/Design/PyPTO-Compute-Explorer-UI/screenshots/tensor/tensor-proportional-query-1440.png",
+    "/Users/songchenfei/Documents/pypto项目/PyPTO3/Design/PyPTO-Compute-Explorer-UI/screenshots/tensor/tensor-proportional-partial-1440.png",
+    "/Users/songchenfei/Documents/pypto项目/PyPTO3/Design/PyPTO-Compute-Explorer-UI/screenshots/tensor/tensor-proportional-bias-1440.png",
+    "/Users/songchenfei/Documents/pypto项目/PyPTO3/Design/PyPTO-Compute-Explorer-UI/screenshots/tensor/tensor-proportional-kv-1440.png"
+  ],
+  "visualInspection": "All four screenshots inspected; proportional heights and tile labels fit without overlap.",
+  "extraAssertions": [
+    "all 13 transforms",
+    "HB1 query and H48–63 partial",
+    "inactive slice no output lines",
+    "bidirectional coordinates",
+    "Data Dump trace bounds",
+    "flight edge counts and exact start/end cell centers"
+  ]
+}

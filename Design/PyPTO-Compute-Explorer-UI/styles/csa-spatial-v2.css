@@ -2961,3 +2961,31 @@ body.csa-visual .csa-rt-shell:not([data-sort="duration"]) .csa-rt-slow-enclosure
 body.csa-visual .csa-diag-diff-content .csa-rt-diff-code,
 body.csa-visual .csa-diag-diff-content pre,
 body.csa-visual .csa-diag-diff-content code {white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;}
+
+/* Pipeline drill-down stays on the canvas; the group inspector remains retired. */
+body.csa-visual .csa-rt-inline-sort {display:flex; align-items:center; gap:24px;}
+body.csa-visual .csa-rt-incore-entry {height:28px; padding:0 10px; border:0; border-radius:6px; background:rgba(255,255,255,.06); color:#d4d6da; font:12px/1 system-ui; cursor:pointer;}
+body.csa-visual .csa-rt-incore-entry:hover {background:rgba(255,255,255,.12);}
+body.csa-visual .csa-rt-incore-entry:focus-visible {outline:1px solid #d4d6da; outline-offset:3px;}
+body.csa-visual .csa-qk-pipeline-host[data-level="item"] .csa-qp-unit-nav {position:absolute; top:16px; left:24px; right:24px; bottom:auto; width:auto; max-width:none; justify-content:flex-start;}
+body.csa-visual .csa-qk-pipeline-host[data-level="item"] [data-qp-back] {position:static; order:-1;}
+
+/* Graph scale is a canvas control, independent of the single-row header.
+   v77 retired the enclosing toolbar; keep its other legacy controls retired. */
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar,
+html[data-csa-embed="1"] body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar {
+  display:flex !important;
+  top:72px !important;
+  left:24px !important;
+  right:auto !important;
+  width:max-content !important;
+  height:28px !important;
+  min-height:28px !important;
+  padding:0 !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > :not([data-csa-graph-scale-bar]) {
+  display:none !important;
+}
+body.csa-visual .csa-explorer [data-csa-graph-scale-bar][hidden] {
+  display:none !important;
+}

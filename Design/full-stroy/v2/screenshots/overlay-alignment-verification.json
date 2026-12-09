@@ -1,0 +1,3029 @@
+{
+  "checks": [
+    {
+      "act": 2,
+      "mode": "landscape",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 900,
+        "top": 122,
+        "right": 1260,
+        "bottom": 308,
+        "width": 360,
+        "height": 186,
+        "centerX": 1080
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#5",
+        "left": 969.9500122070312,
+        "top": 327.5999755859375,
+        "right": 1035.3499755859375,
+        "bottom": 392.9999694824219,
+        "width": 65.39996337890625,
+        "height": 65.39999389648438,
+        "centerX": 1002.6499938964844
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 177,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 19.5999755859375
+    },
+    {
+      "act": 2,
+      "mode": "landscape",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 985,
+        "top": 218,
+        "right": 1345,
+        "bottom": 404,
+        "width": 360,
+        "height": 186,
+        "centerX": 1165
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 1054.6199951171875,
+        "top": 423.5999755859375,
+        "right": 1120.02001953125,
+        "bottom": 488.9999694824219,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 1087.3200073242188
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 174.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 19.5999755859375
+    },
+    {
+      "act": 2,
+      "mode": "landscape",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 1123,
+        "top": 218,
+        "right": 1483,
+        "bottom": 404,
+        "width": 360,
+        "height": 186,
+        "centerX": 1303
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#5",
+        "left": 1192.85009765625,
+        "top": 423.5999755859375,
+        "right": 1258.2501220703125,
+        "bottom": 488.9999694824219,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 1225.5501098632812
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 174.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 19.5999755859375
+    },
+    {
+      "act": 2,
+      "mode": "landscape",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 985,
+        "top": 218,
+        "right": 1345,
+        "bottom": 404,
+        "width": 360,
+        "height": 186,
+        "centerX": 1165
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 1054.6199951171875,
+        "top": 423.5999755859375,
+        "right": 1120.02001953125,
+        "bottom": 488.9999694824219,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 1087.3200073242188
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 174.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 19.5999755859375
+    },
+    {
+      "act": 2,
+      "mode": "swimlane",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 904,
+        "top": 110,
+        "right": 1264,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 1084
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#5",
+        "left": 1171,
+        "top": 313,
+        "right": 1233,
+        "bottom": 355,
+        "width": 62,
+        "height": 42,
+        "centerX": 1202
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 189,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 17
+    },
+    {
+      "act": 2,
+      "mode": "swimlane",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 1064,
+        "top": 110,
+        "right": 1424,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 1244
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 1331,
+        "top": 313,
+        "right": 1393,
+        "bottom": 355,
+        "width": 62,
+        "height": 42,
+        "centerX": 1362
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 282.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 17
+    },
+    {
+      "act": 2,
+      "mode": "swimlane",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 1224,
+        "top": 110,
+        "right": 1584,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 1404
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#5",
+        "left": 1491,
+        "top": 313,
+        "right": 1553,
+        "bottom": 355,
+        "width": 62,
+        "height": 42,
+        "centerX": 1522
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 282.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 17
+    },
+    {
+      "act": 2,
+      "mode": "swimlane",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 1064,
+        "top": 110,
+        "right": 1424,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 1244
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 1331,
+        "top": 313,
+        "right": 1393,
+        "bottom": 355,
+        "width": 62,
+        "height": 42,
+        "centerX": 1362
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 282.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 17
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 146,
+        "top": 110,
+        "right": 506,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 326
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#5",
+        "left": 522,
+        "top": 220.32000732421875,
+        "right": 566,
+        "bottom": 264.32000732421875,
+        "width": 44,
+        "height": 44,
+        "centerX": 544
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 189,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 16
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 186,
+        "top": 110,
+        "right": 546,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 366
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 561.9199829101562,
+        "top": 242.989990234375,
+        "right": 605.9199829101562,
+        "bottom": 286.989990234375,
+        "width": 44,
+        "height": 44,
+        "centerX": 583.9199829101562
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 282.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 15.91998291015625
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 266,
+        "top": 110,
+        "right": 626,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 446
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#5",
+        "left": 641.9199829101562,
+        "top": 242.989990234375,
+        "right": 685.9199829101562,
+        "bottom": 286.989990234375,
+        "width": 44,
+        "height": 44,
+        "centerX": 663.9199829101562
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 282.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 15.91998291015625
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 186,
+        "top": 110,
+        "right": 546,
+        "bottom": 296,
+        "width": 360,
+        "height": 186,
+        "centerX": 366
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 561.9199829101562,
+        "top": 242.989990234375,
+        "right": 605.9199829101562,
+        "bottom": 286.989990234375,
+        "width": 44,
+        "height": 44,
+        "centerX": 583.9199829101562
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 282.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 15.91998291015625
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 726,
+        "top": 78,
+        "right": 1086,
+        "bottom": 264,
+        "width": 360,
+        "height": 186,
+        "centerX": 906
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#5",
+        "left": 689.989990234375,
+        "top": 363.79998779296875,
+        "right": 733.989990234375,
+        "bottom": 407.79998779296875,
+        "width": 44,
+        "height": 44,
+        "centerX": 711.989990234375
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 221,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 99.79998779296875
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 833,
+        "top": 125,
+        "right": 1193,
+        "bottom": 311,
+        "width": 360,
+        "height": 186,
+        "centerX": 1013
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 800.0399780273438,
+        "top": 446.3599853515625,
+        "right": 844.0399780273438,
+        "bottom": 490.3599853515625,
+        "width": 44,
+        "height": 44,
+        "centerX": 822.0399780273438
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 267.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 135.3599853515625
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 913,
+        "top": 125,
+        "right": 1273,
+        "bottom": 311,
+        "width": 360,
+        "height": 186,
+        "centerX": 1093
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#5",
+        "left": 880.0399780273438,
+        "top": 446.3599853515625,
+        "right": 924.0399780273438,
+        "bottom": 490.3599853515625,
+        "width": 44,
+        "height": 44,
+        "centerX": 902.0399780273438
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 267.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 135.3599853515625
+    },
+    {
+      "act": 2,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 833,
+        "top": 125,
+        "right": 1193,
+        "bottom": 311,
+        "width": 360,
+        "height": 186,
+        "centerX": 1013
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#5",
+        "left": 800.0399780273438,
+        "top": 446.3599853515625,
+        "right": 844.0399780273438,
+        "bottom": 490.3599853515625,
+        "width": 44,
+        "height": 44,
+        "centerX": 822.0399780273438
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 267.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 135.3599853515625
+    },
+    {
+      "act": 3,
+      "mode": "landscape",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 699,
+        "top": 72,
+        "right": 1099,
+        "bottom": 251.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 899
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#9",
+        "left": 954.199951171875,
+        "top": 281.20001220703125,
+        "right": 1047,
+        "bottom": 374,
+        "width": 92.800048828125,
+        "height": 92.79998779296875,
+        "centerX": 1000.5999755859375
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 233.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 29.70001220703125
+    },
+    {
+      "act": 3,
+      "mode": "landscape",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 777,
+        "top": 104,
+        "right": 1177,
+        "bottom": 283.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 977
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 1046.0399169921875,
+        "top": 346.19000244140625,
+        "right": 1138.8399658203125,
+        "bottom": 438.989990234375,
+        "width": 92.800048828125,
+        "height": 92.79998779296875,
+        "centerX": 1092.43994140625
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 295,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 62.69000244140625
+    },
+    {
+      "act": 3,
+      "mode": "landscape",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 903,
+        "top": 104,
+        "right": 1303,
+        "bottom": 283.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 1103
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#9",
+        "left": 1194.5499267578125,
+        "top": 346.19000244140625,
+        "right": 1287.3499755859375,
+        "bottom": 438.989990234375,
+        "width": 92.800048828125,
+        "height": 92.79998779296875,
+        "centerX": 1240.949951171875
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 295,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 62.69000244140625
+    },
+    {
+      "act": 3,
+      "mode": "landscape",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 777,
+        "top": 104,
+        "right": 1177,
+        "bottom": 283.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 977
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 1046.0399169921875,
+        "top": 346.19000244140625,
+        "right": 1138.8399658203125,
+        "bottom": 438.989990234375,
+        "width": 92.800048828125,
+        "height": 92.79998779296875,
+        "centerX": 1092.43994140625
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 295,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 62.69000244140625
+    },
+    {
+      "act": 3,
+      "mode": "swimlane",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 758,
+        "top": 81,
+        "right": 1158,
+        "bottom": 260.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 958
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#9",
+        "left": 1166.4000244140625,
+        "top": 313,
+        "right": 1237.5999755859375,
+        "bottom": 337,
+        "width": 71.199951171875,
+        "height": 24,
+        "centerX": 1202
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 224.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 53.16775724211851
+    },
+    {
+      "act": 3,
+      "mode": "swimlane",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 918,
+        "top": 81,
+        "right": 1318,
+        "bottom": 260.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 1118
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 1326.4000244140625,
+        "top": 313,
+        "right": 1397.5999755859375,
+        "bottom": 337,
+        "width": 71.199951171875,
+        "height": 24,
+        "centerX": 1362
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 318,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 53.16775724211851
+    },
+    {
+      "act": 3,
+      "mode": "swimlane",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 1078,
+        "top": 81,
+        "right": 1478,
+        "bottom": 260.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 1278
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#9",
+        "left": 1486.4000244140625,
+        "top": 313,
+        "right": 1557.5999755859375,
+        "bottom": 337,
+        "width": 71.199951171875,
+        "height": 24,
+        "centerX": 1522
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 318,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 53.16775724211851
+    },
+    {
+      "act": 3,
+      "mode": "swimlane",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 918,
+        "top": 81,
+        "right": 1318,
+        "bottom": 260.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 1118
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 1326.4000244140625,
+        "top": 313,
+        "right": 1397.5999755859375,
+        "bottom": 337,
+        "width": 71.199951171875,
+        "height": 24,
+        "centerX": 1362
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 318,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 53.16775724211851
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 125,
+        "top": 110,
+        "right": 525,
+        "bottom": 289.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 325
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#9",
+        "left": 555.8500366210938,
+        "top": 221.2899932861328,
+        "right": 615.050048828125,
+        "bottom": 280.489990234375,
+        "width": 59.20001220703125,
+        "height": 59.19999694824219,
+        "centerX": 585.4500427246094
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 195.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 30.85003662109375
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 192,
+        "top": 110,
+        "right": 592,
+        "bottom": 289.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 392
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 607.52001953125,
+        "top": 242.51998901367188,
+        "right": 666.7200317382812,
+        "bottom": 301.7200012207031,
+        "width": 59.20001220703125,
+        "height": 59.20001220703125,
+        "centerX": 637.1200256347656
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 289,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 15.52001953125
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 272,
+        "top": 110,
+        "right": 672,
+        "bottom": 289.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 472
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#9",
+        "left": 687.52001953125,
+        "top": 242.51998901367188,
+        "right": 746.7200317382812,
+        "bottom": 301.7200012207031,
+        "width": 59.20001220703125,
+        "height": 59.20001220703125,
+        "centerX": 717.1200256347656
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 289,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 15.52001953125
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 192,
+        "top": 110,
+        "right": 592,
+        "bottom": 289.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 392
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 607.52001953125,
+        "top": 242.51998901367188,
+        "right": 666.7200317382812,
+        "bottom": 301.7200012207031,
+        "width": 59.20001220703125,
+        "height": 59.20001220703125,
+        "centerX": 637.1200256347656
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 289,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 15.52001953125
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 122,
+        "top": 133,
+        "right": 522,
+        "bottom": 312.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 322
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#9",
+        "left": 579.3200073242188,
+        "top": 336.8899841308594,
+        "right": 638.52001953125,
+        "bottom": 396.0899963378906,
+        "width": 59.20001220703125,
+        "height": 59.20001220703125,
+        "centerX": 608.9200134277344
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 172.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 62.29329470779389
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 182,
+        "top": 138,
+        "right": 582,
+        "bottom": 317.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 382
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 643.1700439453125,
+        "top": 418.17999267578125,
+        "right": 702.3700561523438,
+        "bottom": 477.3800048828125,
+        "width": 59.20001220703125,
+        "height": 59.20001220703125,
+        "centerX": 672.7700500488281
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 261,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 117.80592175891172
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 262,
+        "top": 138,
+        "right": 662,
+        "bottom": 317.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 462
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#9",
+        "left": 723.1700439453125,
+        "top": 418.17999267578125,
+        "right": 782.3700561523438,
+        "bottom": 477.3800048828125,
+        "width": 59.20001220703125,
+        "height": 59.20001220703125,
+        "centerX": 752.7700500488281
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 261,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 117.80592175891172
+    },
+    {
+      "act": 3,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 182,
+        "top": 138,
+        "right": 582,
+        "bottom": 317.5,
+        "width": 400,
+        "height": 179.5,
+        "centerX": 382
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#9",
+        "left": 643.1700439453125,
+        "top": 418.17999267578125,
+        "right": 702.3700561523438,
+        "bottom": 477.3800048828125,
+        "width": 59.20001220703125,
+        "height": 59.20001220703125,
+        "centerX": 672.7700500488281
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 261,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 117.80592175891172
+    },
+    {
+      "act": 4,
+      "mode": "landscape",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 425,
+        "top": 72,
+        "right": 825,
+        "bottom": 274,
+        "width": 400,
+        "height": 202,
+        "centerX": 625
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#10",
+        "left": 943.5999755859375,
+        "top": 221.9499969482422,
+        "right": 1047,
+        "bottom": 325.3500061035156,
+        "width": 103.4000244140625,
+        "height": 103.40000915527344,
+        "centerX": 995.2999877929688
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 211,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 118.5999755859375
+    },
+    {
+      "act": 4,
+      "mode": "landscape",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 620,
+        "top": 84,
+        "right": 1020,
+        "bottom": 286,
+        "width": 400,
+        "height": 202,
+        "centerX": 820
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 1041.60009765625,
+        "top": 254.97999572753906,
+        "right": 1145.0001220703125,
+        "bottom": 358.3800048828125,
+        "width": 103.4000244140625,
+        "height": 103.40000915527344,
+        "centerX": 1093.3001098632812
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 292.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 21.60009765625
+    },
+    {
+      "act": 4,
+      "mode": "landscape",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 776,
+        "top": 84,
+        "right": 1176,
+        "bottom": 286,
+        "width": 400,
+        "height": 202,
+        "centerX": 976
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#10",
+        "left": 1197.9200439453125,
+        "top": 254.97999572753906,
+        "right": 1301.320068359375,
+        "bottom": 358.3800048828125,
+        "width": 103.4000244140625,
+        "height": 103.40000915527344,
+        "centerX": 1249.6200561523438
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 292.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 21.9200439453125
+    },
+    {
+      "act": 4,
+      "mode": "landscape",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 620,
+        "top": 84,
+        "right": 1020,
+        "bottom": 286,
+        "width": 400,
+        "height": 202,
+        "centerX": 820
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 1041.60009765625,
+        "top": 254.97999572753906,
+        "right": 1145.0001220703125,
+        "bottom": 358.3800048828125,
+        "width": 103.4000244140625,
+        "height": 103.40000915527344,
+        "centerX": 1093.3001098632812
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 292.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 21.60009765625
+    },
+    {
+      "act": 4,
+      "mode": "swimlane",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 758,
+        "top": 95,
+        "right": 1158,
+        "bottom": 297,
+        "width": 400,
+        "height": 202,
+        "centerX": 958
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#10",
+        "left": 1163.199951171875,
+        "top": 435,
+        "right": 1240.800048828125,
+        "bottom": 459,
+        "width": 77.60009765625,
+        "height": 24,
+        "centerX": 1202
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 188,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 138.09793442405243
+    },
+    {
+      "act": 4,
+      "mode": "swimlane",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 918,
+        "top": 95,
+        "right": 1318,
+        "bottom": 297,
+        "width": 400,
+        "height": 202,
+        "centerX": 1118
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 1323.199951171875,
+        "top": 435,
+        "right": 1400.800048828125,
+        "bottom": 459,
+        "width": 77.60009765625,
+        "height": 24,
+        "centerX": 1362
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 281.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 138.09793442405243
+    },
+    {
+      "act": 4,
+      "mode": "swimlane",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 1078,
+        "top": 95,
+        "right": 1478,
+        "bottom": 297,
+        "width": 400,
+        "height": 202,
+        "centerX": 1278
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#10",
+        "left": 1483.199951171875,
+        "top": 435,
+        "right": 1560.800048828125,
+        "bottom": 459,
+        "width": 77.60009765625,
+        "height": 24,
+        "centerX": 1522
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 281.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 138.09793442405243
+    },
+    {
+      "act": 4,
+      "mode": "swimlane",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 918,
+        "top": 95,
+        "right": 1318,
+        "bottom": 297,
+        "width": 400,
+        "height": 202,
+        "centerX": 1118
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 1323.199951171875,
+        "top": 435,
+        "right": 1400.800048828125,
+        "bottom": 459,
+        "width": 77.60009765625,
+        "height": 24,
+        "centerX": 1362
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 281.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 138.09793442405243
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 121,
+        "top": 129,
+        "right": 521,
+        "bottom": 331,
+        "width": 400,
+        "height": 202,
+        "centerX": 321
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#10",
+        "left": 578.7000122070312,
+        "top": 241.5500030517578,
+        "right": 644.1000366210938,
+        "bottom": 306.95001220703125,
+        "width": 65.4000244140625,
+        "height": 65.40000915527344,
+        "centerX": 611.4000244140625
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 154,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 57.70001220703125
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 163,
+        "top": 192,
+        "right": 563,
+        "bottom": 394,
+        "width": 400,
+        "height": 202,
+        "centerX": 363
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 643.8499755859375,
+        "top": 274.91998291015625,
+        "right": 709.25,
+        "bottom": 340.3199768066406,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 676.5499877929688
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 184.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 80.8499755859375
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 243,
+        "top": 192,
+        "right": 643,
+        "bottom": 394,
+        "width": 400,
+        "height": 202,
+        "centerX": 443
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#10",
+        "left": 723.8499755859375,
+        "top": 274.91998291015625,
+        "right": 789.25,
+        "bottom": 340.3199768066406,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 756.5499877929688
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 184.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 80.8499755859375
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-spiral",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 163,
+        "top": 192,
+        "right": 563,
+        "bottom": 394,
+        "width": 400,
+        "height": 202,
+        "centerX": 363
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 643.8499755859375,
+        "top": 274.91998291015625,
+        "right": 709.25,
+        "bottom": 340.3199768066406,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 676.5499877929688
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 184.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 80.8499755859375
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1280,
+        800
+      ],
+      "sheet": {
+        "left": 330,
+        "top": 485,
+        "right": 950,
+        "bottom": 660,
+        "width": 620,
+        "height": 175,
+        "centerX": 640
+      },
+      "dock": {
+        "left": 330,
+        "top": 667,
+        "right": 950,
+        "bottom": 780,
+        "width": 620,
+        "height": 113,
+        "centerX": 640
+      },
+      "card": {
+        "left": 128,
+        "top": 201,
+        "right": 528,
+        "bottom": 403,
+        "width": 400,
+        "height": 202,
+        "centerX": 328
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1280,
+        "bottom": 800,
+        "width": 1280,
+        "height": 800,
+        "centerX": 640
+      },
+      "target": {
+        "id": "#10",
+        "left": 593.6300048828125,
+        "top": 231.3199920654297,
+        "right": 659.030029296875,
+        "bottom": 296.7200012207031,
+        "width": 65.4000244140625,
+        "height": 65.40000915527344,
+        "centerX": 626.3300170898438
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 82,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 65.6300048828125
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 169,
+        "top": 249,
+        "right": 569,
+        "bottom": 451,
+        "width": 400,
+        "height": 202,
+        "centerX": 369
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 666.5399780273438,
+        "top": 259.3899841308594,
+        "right": 731.9400024414062,
+        "bottom": 324.78997802734375,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 699.239990234375
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 127.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 97.53997802734375
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1600,
+        900
+      ],
+      "sheet": {
+        "left": 460,
+        "top": 578.5,
+        "right": 1140,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 800
+      },
+      "dock": {
+        "left": 460,
+        "top": 760.5,
+        "right": 1140,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 800
+      },
+      "card": {
+        "left": 249,
+        "top": 249,
+        "right": 649,
+        "bottom": 451,
+        "width": 400,
+        "height": 202,
+        "centerX": 449
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1600,
+        "bottom": 900,
+        "width": 1600,
+        "height": 900,
+        "centerX": 800
+      },
+      "target": {
+        "id": "#10",
+        "left": 746.5399780273438,
+        "top": 259.3899841308594,
+        "right": 811.9400024414062,
+        "bottom": 324.78997802734375,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 779.239990234375
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 127.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 97.53997802734375
+    },
+    {
+      "act": 4,
+      "mode": "bullseye-sectors",
+      "viewport": [
+        1440,
+        900
+      ],
+      "sheet": {
+        "left": 380,
+        "top": 578.5,
+        "right": 1060,
+        "bottom": 753.5,
+        "width": 680,
+        "height": 175,
+        "centerX": 720
+      },
+      "dock": {
+        "left": 380,
+        "top": 760.5,
+        "right": 1060,
+        "bottom": 880,
+        "width": 680,
+        "height": 119.5,
+        "centerX": 720
+      },
+      "card": {
+        "left": 169,
+        "top": 249,
+        "right": 569,
+        "bottom": 451,
+        "width": 400,
+        "height": 202,
+        "centerX": 369
+      },
+      "pane": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1440,
+        "height": 900,
+        "centerX": 720
+      },
+      "target": {
+        "id": "#10",
+        "left": 666.5399780273438,
+        "top": 259.3899841308594,
+        "right": 731.9400024414062,
+        "bottom": 324.78997802734375,
+        "width": 65.4000244140625,
+        "height": 65.39999389648438,
+        "centerX": 699.239990234375
+      },
+      "centerDelta": 0,
+      "widthDelta": 0,
+      "dockGap": 7,
+      "cardSheetGap": 127.5,
+      "cardHits": [],
+      "sheetHits": [],
+      "controlHits": [],
+      "axisSheetHits": [],
+      "anchorGap": 97.53997802734375
+    }
+  ],
+  "errors": []
+}

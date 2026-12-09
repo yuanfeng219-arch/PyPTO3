@@ -1,0 +1,130 @@
+[
+  {
+    "embedded": false,
+    "viewport": [
+      1440,
+      900
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 186,
+        "width": 1392,
+        "height": 315.28125,
+        "top": 186,
+        "right": 1416,
+        "bottom": 501.28125,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 501.265625,
+        "width": 1392,
+        "height": 382.734375,
+        "top": 501.265625,
+        "right": 1416,
+        "bottom": 884,
+        "left": 24
+      }
+    },
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  },
+  {
+    "embedded": false,
+    "viewport": [
+      1280,
+      800
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 186,
+        "width": 1232,
+        "height": 267.28125,
+        "top": 186,
+        "right": 1256,
+        "bottom": 453.28125,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 453.265625,
+        "width": 1232,
+        "height": 330.734375,
+        "top": 453.265625,
+        "right": 1256,
+        "bottom": 784,
+        "left": 24
+      }
+    },
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 190,
+        "width": 1392,
+        "height": 313.375,
+        "top": 190,
+        "right": 1416,
+        "bottom": 503.375,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 503.359375,
+        "width": 1392,
+        "height": 380.640625,
+        "top": 503.359375,
+        "right": 1416,
+        "bottom": 884,
+        "left": 24
+      }
+    },
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1280,
+      800
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 190,
+        "width": 1232,
+        "height": 265.375,
+        "top": 190,
+        "right": 1256,
+        "bottom": 455.375,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 455.359375,
+        "width": 1232,
+        "height": 328.640625,
+        "top": 455.359375,
+        "right": 1256,
+        "bottom": 784,
+        "left": 24
+      }
+    },
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  }
+]

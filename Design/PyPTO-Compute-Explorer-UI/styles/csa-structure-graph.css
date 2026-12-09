@@ -1,0 +1,19 @@
+/* Scoped to Structure: no Instance or shared Tensor Stage rules. */
+.csa-canonical-template .viz2-instance-viewport{background:#101113}
+.csa-canonical-template .viz2-instance-toolbar{min-height:38px}
+.csa-canonical-template [data-csa-ig-summary]{font-size:12px;color:#b4bac4}
+.csa-structure-node{position:absolute;display:block;padding:0;border:0;background:none;color:#eceef1;cursor:pointer;isolation:isolate;font-family:inherit}
+.csa-structure-node>svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.csa-structure-node .ai-role-tensor{height:64px}
+.csa-structure-node .data-tile{opacity:.42}
+.csa-structure-node .ai-role-tensor text{fill:#ecf0f6;stroke:#26344a;stroke-width:2px}
+.csa-structure-node[data-canonical-symbol="qk_scores"] .ai-role-tensor text{fill:#fff4da;stroke:#59451e}
+.csa-structure-node .csa-structure-op>g>rect{fill:#3b3d40;stroke:#767a80;stroke-width:1}
+.csa-structure-op-echo{position:absolute;inset:0;border:1px solid #7b7f85;border-radius:24px;background:#62656a;z-index:-1;pointer-events:none}
+.csa-structure-repeat{position:absolute;right:-8px;top:-12px;padding:2px 7px;border-radius:6px;background:#dce7ac;color:#20251b;font-size:15px;font-weight:650;line-height:22px}
+.csa-structure-edges{position:absolute;inset:0;overflow:visible;pointer-events:none}
+.csa-structure-data-edges>path{fill:none;stroke:#808691;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.csa-canonical-template .has-focus .csa-structure-node:not(.is-related):not([aria-pressed="true"]){opacity:.35}
+.csa-structure-node:hover,.csa-structure-node:focus-visible,.csa-structure-node[aria-pressed="true"]{outline:2px solid #e1e6ed;outline-offset:5px;border-radius:8px}
+.csa-structure-node[data-canonical-role="OP"]:is(:hover,:focus-visible,[aria-pressed="true"]){border-radius:24px}
+.csa-structure-data-edges>path.is-related{stroke:#e8ebf0;opacity:1;stroke-width:2}

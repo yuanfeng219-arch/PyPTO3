@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'screenshots' / 'six-act-intervention-copy'
 OUT.mkdir(exist_ok=True)
-URL = 'http://127.0.0.1:4173/Design/full-stroy/v2/?act=4'
+URL = 'http://127.0.0.1:4173/Design/full-stroy/v2/?act=5'
 BANNED = re.compile(r'策略分岔|阶段动作|返回 Act|历史终态|历史故事转场|后续历史记录|非已验证结果|（拟定）|尚未拍板的选项不会自动生效|进入 Act|Act\s*[1-5]|重演|查看原因不等于批准|未产生新结果')
 errors, checks = [], []
 with sync_playwright() as p:
@@ -36,9 +36,9 @@ with sync_playwright() as p:
         page.wait_for_timeout(150)
         page.screenshot(path=str(OUT / (name + '.png')))
 
-    # Keep legacy fixture names; map their historical stages to the four-act story.
+    # Keep legacy fixture names; map their historical stages to the five-act story.
     def act(n):
-        page.locator(f'[data-act="{ {4:2,3:1,1:1}[n] }"]').click()
+        page.locator(f'[data-act="{ {4:3,3:2,1:1}[n] }"]').click()
         page.wait_for_timeout(4500 if n==3 else 350)
 
     # Actual diamond clicks exercise the normal historical routing.
@@ -100,6 +100,8 @@ with sync_playwright() as p:
 
     act(3)
     clean('#alertDockSheet','act3-dock')
+    assert page.locator('#scene .canvas-node').count()==10
+    assert page.locator('.landscape-x-tick').all_text_contents()[-1]=='Round 6'
     assert page.locator('#alertDockSheet .ads-recommend').count() == 1
     assert page.locator('[data-ads-opt="0"] .ads-recommend').count() == 0
     assert page.locator('[data-ads-opt="1"] .ads-recommend').inner_text() == '推荐'

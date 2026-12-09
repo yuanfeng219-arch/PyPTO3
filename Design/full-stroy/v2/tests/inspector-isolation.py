@@ -8,7 +8,7 @@ from PIL import Image, ImageChops
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'screenshots' / 'six-act-inspector-isolation'
 OUT.mkdir(exist_ok=True)
-URL = os.environ.get('FULL_STORY_URL', 'http://127.0.0.1:4173/Design/full-stroy/v2/?act=4')
+URL = os.environ.get('FULL_STORY_URL', 'http://127.0.0.1:4173/Design/full-stroy/v2/?act=5')
 MODES = ['landscape', 'bullseye-spiral', 'bullseye-sectors', 'swimlane']
 SNAPSHOT = """() => {
  const panel=document.querySelector('#inspectorPanel'), svg=document.querySelector('#inspectorRadarSvg');
@@ -60,6 +60,8 @@ with sync_playwright() as p:
     page.locator('#confirmForkBtn').click()
     page.wait_for_timeout(500)
     assert node(page, '#12').count() == 1
+    assert page.locator('.landscape-x-tick').all_text_contents()[-1]=='Round 9'
+    assert node(page, '#12').is_visible()
     for scheme in MODES:
         mode(page, scheme)
         for selected in ['#11', '#5', '#12']:
@@ -190,7 +192,7 @@ with sync_playwright() as p:
     page.locator('#inspectComputeExplorer').click()
     assert page.locator('#toolModalBackdrop').is_visible()
     page.locator('#closeToolModalBtn').click()
-    page.locator('[data-act="1"]').click()
+    page.locator('[data-act="2"]').click()
     page.wait_for_timeout(4500)
     if not page.locator('#alertDockSheet').is_visible():
         page.locator('#alertReopenPill').click()
@@ -201,7 +203,7 @@ with sync_playwright() as p:
     assert badge.evaluate('(e)=>e.scrollWidth<=e.clientWidth')
     page.mouse.move(800,100)
     page.screenshot(path=str(OUT/'stagnation-option-2-recommended.png'))
-    page.locator('[data-act="2"]').click()
+    page.locator('[data-act="3"]').click()
     assert page.locator('#alertDockSheet .ads-recommend').count()==1
     assert not errors, errors
     report={'url':URL,'engine':browser.version,'checks':checks,'mode_switch_identity':True,

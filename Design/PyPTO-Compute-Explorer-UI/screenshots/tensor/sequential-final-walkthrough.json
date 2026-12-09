@@ -1,0 +1,10 @@
+{
+  "errors": [],
+  "autoplayProgress": "11.37",
+  "partialCurves": 1,
+  "pipeline": [
+    "qk_q_tile · A",
+    "qk_kv · B (b_trans=True)",
+    "qk_raw"
+  ]
+}

@@ -1023,7 +1023,7 @@
       if (!layout || !viewport.clientWidth || !viewport.clientHeight) return;
       const sx = (viewport.clientWidth - 28) / layout.width;
       const sy = (viewport.clientHeight - 28) / layout.height;
-      const s = Math.max(0.35, Math.min(1.15, Math.min(sx, sy)));
+      const s = Math.max(0.12, Math.min(1.15, Math.min(sx, sy)));
       cam = {
         scale: s,
         x: Math.max(12, Math.round((viewport.clientWidth - layout.width * s) / 2)),
@@ -1032,13 +1032,18 @@
       applyCamera();
     }
 
+    const tensorStage=global.PtoCsaTensorStage.mount(host.querySelector('.viz2-pipeline-instance'), {
+      onClose(){selection=null;scene.querySelectorAll('.is-selected').forEach(e=>e.classList.remove('is-selected'));},onResize:fit,
+    });
     function syncInspector() {
-      if (!selection || !layout || !currentItem) {
-        inspector.hidden = true;
-        return;
+      inspector.hidden=true;
+      let block=selection?.kind==='block'?layout?.blocks.find(b=>b.uid===selection.uid):null;
+      if(selection?.kind==='sync'){
+        const edge=layout?.syncEdges.find(e=>e.id===selection.id),meta=edge&&EVENT_META[edge.event];
+        if(meta)block={uid:`${edge.event.toLowerCase()}:${edge.id}`,title:meta.name,sourceLine:meta.lineSet,detail:meta.debugTip,slot:edge.slot};
       }
-      inspector.innerHTML = inspectorHtml(selection, layout, currentItem, currentDetail);
-      inspector.hidden = false;
+      scene.querySelectorAll('[data-csa-pi-uid]').forEach(e=>e.classList.toggle('tensor-anchor',e.dataset.csaPiUid===block?.uid));
+      if(block)tensorStage.open(block,currentItem);else tensorStage.close();
     }
 
     function redraw(refit = false) {
@@ -1050,6 +1055,7 @@
       scene.style.width = `${layout.width}px`;
       scene.style.height = `${layout.height}px`;
       scene.innerHTML = renderSvg(layout, layers, selection);
+      global.PtoCsaTensorLoops.decorate(scene,layout.blocks);
       syncInspector();
       if (refit) requestAnimationFrame(fit);
       else applyCamera();
@@ -1105,6 +1111,7 @@
         redraw(false);
         return;
       }
+      if(event.target.closest('.viz2-pi-viewport')&&!event.target.closest('[data-tensor-loop]')){selection=null;tensorStage.close();}
       const syncEl = event.target.closest('[data-csa-pi-sync]');
       if (syncEl) {
         const id = syncEl.dataset.csaPiSync;

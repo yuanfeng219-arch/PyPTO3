@@ -1,0 +1,46 @@
+{
+  "errors": [],
+  "cases": [
+    {
+      "id": "qk-raw-hb0",
+      "names": [
+        "qk_q_tile · A",
+        "qk_kv · B (b_trans=True)",
+        "qk_raw"
+      ],
+      "inside": true
+    },
+    {
+      "id": "q-in",
+      "names": [
+        "q_flat",
+        "qk_q_tile · HB0",
+        "qk_q_tile · HB1"
+      ],
+      "inside": true
+    },
+    {
+      "id": "partial-write-hb0",
+      "names": [
+        "qk_oi",
+        "qk_mi",
+        "qk_li",
+        "sparse_blk_oi · H0–15",
+        "sparse_blk_oi · H16–31",
+        "sparse_blk_mi · H0–15",
+        "sparse_blk_mi · H16–31",
+        "sparse_blk_li · H0–15",
+        "sparse_blk_li · H16–31"
+      ],
+      "inside": true
+    },
+    {
+      "id": "qk-mi-hb0",
+      "names": [
+        "qk_scores",
+        "qk_mi"
+      ],
+      "inside": true
+    }
+  ]
+}

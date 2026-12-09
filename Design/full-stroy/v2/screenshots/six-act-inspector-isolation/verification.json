@@ -1,5 +1,5 @@
 {
-  "url": "http://127.0.0.1:4173/Design/full-stroy/v2/?act=4",
+  "url": "http://127.0.0.1:4173/Design/full-stroy/v2/?act=5",
   "engine": "148.0.7778.96",
   "checks": [
     {
@@ -51,11 +51,12 @@
       "real_hovers": [
         "#0",
         "#3",
-        "#5",
         "#8",
         "#12"
       ],
-      "covered_nodes_synthetic_events": []
+      "covered_nodes_synthetic_events": [
+        "#5"
+      ]
     },
     {
       "mode": "bullseye-spiral",
@@ -64,11 +65,12 @@
       "real_hovers": [
         "#0",
         "#3",
-        "#5",
         "#8",
         "#12"
       ],
-      "covered_nodes_synthetic_events": []
+      "covered_nodes_synthetic_events": [
+        "#5"
+      ]
     },
     {
       "mode": "bullseye-spiral",
@@ -77,11 +79,12 @@
       "real_hovers": [
         "#0",
         "#3",
-        "#5",
         "#8",
         "#12"
       ],
-      "covered_nodes_synthetic_events": []
+      "covered_nodes_synthetic_events": [
+        "#5"
+      ]
     },
     {
       "mode": "bullseye-sectors",

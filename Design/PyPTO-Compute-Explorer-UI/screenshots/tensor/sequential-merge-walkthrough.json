@@ -1,0 +1,33 @@
+{
+  "errors": [],
+  "cases": [
+    {
+      "width": 1440,
+      "names": [
+        "sparse_blk_oi · SB0–4",
+        "sparse_blk_mi · SB0–4",
+        "sparse_blk_li · SB0–4",
+        "attn_sink · H_TILE",
+        "rope_cos_il · 当前 token",
+        "rope_sin_signed · 当前 token",
+        "rope_swap_idx",
+        "n_full_bf16 → o_packed_heads · 当前 H_TILE"
+      ],
+      "visible": true
+    },
+    {
+      "width": 1280,
+      "names": [
+        "sparse_blk_oi · SB0–4",
+        "sparse_blk_mi · SB0–4",
+        "sparse_blk_li · SB0–4",
+        "attn_sink · H_TILE",
+        "rope_cos_il · 当前 token",
+        "rope_sin_signed · 当前 token",
+        "rope_swap_idx",
+        "n_full_bf16 → o_packed_heads · 当前 H_TILE"
+      ],
+      "visible": true
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+/* The stage inherits the existing open canvas, shared button primitives and tokens. */
+.csa-tensor-stage{position:absolute;inset:48% 0 0;z-index:5;border-top:1px solid var(--border-strong,rgba(255,255,255,.16));color:var(--foreground,#ddd);background:var(--background,#101010);text-align:left;animation:tensor-stage-in .32s ease-out}
+.csa-tensor-stage[hidden]{display:none}.viz2-instance-graph,.viz2-pipeline-instance{position:relative}
+.has-tensor-stage .viz2-instance-viewport,.has-tensor-stage .viz2-pi-viewport{bottom:52%!important;height:auto!important;transition:bottom .36s cubic-bezier(.16,1,.3,1)}
+.tensor-stage-header{height:68px;padding:10px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border-subtle,rgba(255,255,255,.06))}.tensor-stage-identity{min-width:0;flex:1}.tensor-stage-identity>b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tensor-specs{display:flex;gap:12px;margin-top:6px;white-space:nowrap;font-size:10px;color:var(--foreground-secondary,#aaa)}.tensor-specs span{font-variant-numeric:tabular-nums}.tensor-stage-header nav{display:flex;gap:3px;flex-shrink:0}
+.csa-tensor-stage button{font:inherit;font-size:12px;color:var(--foreground-secondary,#aaa);background:transparent;border:1px solid transparent;border-radius:4px;padding:6px 9px;cursor:pointer}.csa-tensor-stage button:hover,.csa-tensor-stage button[aria-pressed=true]{color:var(--foreground,#eee);background:var(--surface-3,#262626)}.csa-tensor-stage button:focus-visible,.tensor-tile:focus-visible{outline:1px solid var(--foreground,#eee);outline-offset:2px}.tensor-stage-header nav button[aria-pressed=true]{border-color:var(--border-strong,#444)}.tensor-stage-body{height:calc(100% - 68px);position:relative;overflow:auto;padding:8px 24px 12px}.tensor-transform{height:100%;min-height:190px;display:grid;grid-template-columns:auto 190px auto;justify-content:center;align-items:center;gap:24px;position:relative}.tensor-volume{min-width:0;position:relative;z-index:2}.tensor-volume-title{display:flex;justify-content:space-between;gap:10px;padding:0 22px;font-size:13px}.tensor-volume-title span{color:var(--foreground-secondary,#aaa);font-size:11px}.tensor-volume svg{width:100%;height:clamp(150px,21vh,230px);display:block}.tensor-volume>small{display:flex;justify-content:space-between;font-size:10px;color:var(--foreground-secondary,#aaa);padding:0 22px}.tensor-tile{cursor:pointer}.tensor-tile rect{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.22);transition:fill .18s,stroke .18s}.tensor-tile text{fill:#aaa;font-size:9px;pointer-events:none;font-variant-numeric:tabular-nums}.tensor-tile.is-pad rect{fill:transparent;stroke-dasharray:3 3;stroke:rgba(255,255,255,.15)}.tensor-tile.is-pad text{fill:#888;font-size:8px}.tensor-tile.is-corresponding rect{fill:rgba(156,182,209,.3);stroke:#d1dfec}.tensor-tile.is-corresponding text{fill:#fff}.tensor-axis{fill:#aaa;font-size:10px}.tensor-choreography{display:flex;align-items:center;flex-direction:column;gap:12px;z-index:2}.tensor-choreography>b{font-size:14px}.tensor-choreography>small{color:#aaa;font-size:11px}.tensor-transform-arrow{font-size:30px;color:#aaa}.tensor-choreography button{border:1px solid var(--border-strong,#444)}.tensor-choreography input{width:150px;accent-color:#b9c7d5;height:3px}.tensor-progress-label{font-size:10px;color:#aaa}.tensor-correspondence{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.15}.tensor-correspondence.is-active{opacity:.45}.tensor-correspondence path{fill:none;stroke:#a7bacd;stroke-width:1;stroke-dasharray:3 6}.tensor-correspondence rect{fill:#c0d5e8}.tensor-source{position:absolute;inset:0 0 0 45%;z-index:8;background:var(--background,#101010);border-left:1px solid var(--border-strong,#444);padding:18px;overflow:auto}.tensor-source>b{font:12px ui-monospace,monospace;color:#b9c7d5}.tensor-source pre{font:12px/1.7 ui-monospace,monospace}.tensor-source pre span{display:block;color:#888;white-space:pre}.tensor-source .is-line{color:#eee;background:rgba(255,255,255,.06)}.tensor-static-state{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}.tensor-static-state b{font-size:16px;font-weight:500}.tensor-static-state p{font-size:13px;color:#aaa;margin:0}.tensor-static-state button{border-color:var(--border-strong,#444);margin-top:8px}.tensor-dump{height:100%;display:grid;grid-template-columns:minmax(250px,30%) minmax(0,1fr);gap:42px;padding:7px 22px}.tensor-slice-controls{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:12px}.tensor-slice-controls>b{font-size:14px;font-weight:500}.tensor-slice-controls>svg{width:180px;height:80px;color:#a7bacd}.tensor-dump-modes{display:flex;gap:4px}.tensor-data-origin{font-size:11px;color:#aaa}.tensor-matrix-zone{min-width:0;display:flex;flex-direction:column;gap:8px}.tensor-stats{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}.tensor-stats span{display:flex;flex-direction:column;gap:5px}.tensor-stats small{color:#aaa;font-size:9px}.tensor-stats b{font-size:12px;font-weight:500}.tensor-value-readout{font:10px ui-monospace,monospace;white-space:nowrap;min-height:15px;color:#bacbda}.tensor-heatmap{display:grid;grid-template-columns:repeat(8,minmax(48px,1fr));grid-template-rows:repeat(8,minmax(22px,1fr));gap:4px;flex:1;min-height:220px;max-height:330px}.tensor-heatmap button{display:flex;align-items:center;justify-content:center;padding:2px 6px;white-space:nowrap;min-width:0;background:rgba(145,170,195,var(--cell-alpha));font:11px ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#d4e0eb;border-radius:2px}.tensor-heatmap button:hover{outline:1px solid #c4d8eb;background:rgba(145,170,195,.5)}.tensor-stats .is-anomaly,.tensor-heatmap .is-anomaly{color:#f6a290}.tensor-anchor{outline:1px solid #d1dfec!important}.tensor-anchor:after{content:'';position:absolute;left:50%;top:100%;height:1500px;width:1px;background:rgba(210,225,240,.3);pointer-events:none}.tensor-loop-repeat{opacity:.51!important;transition:opacity .18s}.tensor-loop-focus{opacity:1!important}.tensor-loop-bracket{position:absolute;border-top:1px solid rgba(255,255,255,.17);height:15px;color:#aaa;font:10px ui-monospace,monospace;cursor:pointer;z-index:3;white-space:nowrap;pointer-events:auto}.tensor-loop-bracket:before,.tensor-loop-bracket:after{position:absolute;content:'';top:0;width:1px;height:5px;background:rgba(255,255,255,.2)}.tensor-loop-bracket:before{left:0}.tensor-loop-bracket:after{right:0}.tensor-loop-bracket span{position:absolute;top:-14px;left:6px}.csa-memory-toggle{display:flex;gap:3px;margin-right:12px}.csa-memory-toggle button{font-size:11px;padding:4px 9px;border:1px solid transparent;border-radius:4px;background:transparent;color:#aaa;cursor:pointer}.csa-memory-toggle button[aria-pressed=true]{background:var(--surface-3,#262626);color:#eee}.csa-memory-tier-label{position:absolute;top:8px;font-size:15px;font-weight:500;color:#bbb}.csa-memory-divider{position:absolute;top:42px;bottom:18px;width:1px;background:rgba(255,255,255,.05)}.csa-memory-edge-label{fill:#aaa;font-size:10px}
+@keyframes tensor-stage-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1300px){.tensor-specs{gap:6px;font-size:9px}.tensor-transform{grid-template-columns:auto 170px auto;gap:16px}.tensor-stage-header{gap:6px;padding-inline:16px}.tensor-stage-header nav button{font-size:11px;padding:6px}.tensor-dump{gap:24px;padding:4px 6px}.tensor-heatmap{min-height:210px;gap:3px}.tensor-stage-body{padding-inline:16px}.tensor-volume-title{font-size:12px;padding-inline:14px}.tensor-stats{gap:8px}}
+@media(prefers-reduced-motion:reduce){.csa-tensor-stage,.tensor-loop-repeat,.has-tensor-stage .viz2-instance-viewport,.has-tensor-stage .viz2-pi-viewport{animation:none;transition:none}}
+.has-tensor-stage .viz2-instance-viewport{position:absolute!important;top:38px!important;bottom:52%!important;height:auto!important;width:100%}.has-tensor-stage .viz2-pi-viewport{position:absolute!important;top:74px!important;bottom:52%!important;height:auto!important;width:100%}
+@media(max-height:850px){.tensor-heatmap{min-height:176px;gap:3px}.tensor-slice-controls{gap:5px}.tensor-slice-controls>svg{height:58px}.tensor-stage-header{height:62px}.tensor-stage-body{height:calc(100% - 62px)}.tensor-transform{min-height:170px}.tensor-volume svg{height:160px}.tensor-stats b{font-size:11px}}
+.viz2-instance-toolbar__left{min-width:0}.viz2-instance-toolbar [data-csa-ig-summary]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:80px;flex:1}.csa-memory-toggle{flex-shrink:0}.viz2-instance-toolbar__left [data-csa-ig-preset],.viz2-instance-toolbar__left [data-csa-ig-open-pipeline]{flex-shrink:0}.is-memory-layout .viz2-instance-edges path[data-csa-edge-idx]{opacity:.2}.is-memory-layout .viz2-instance-edges path.is-related{opacity:.8}
+.viz2-instance-graph>.viz2-instance-viewport{position:absolute!important;top:38px!important;bottom:0;height:auto!important;width:100%;transition:bottom .36s cubic-bezier(.16,1,.3,1)}
+.viz2-instance-scene,.viz2-pi-scene{transition:transform .32s cubic-bezier(.16,1,.3,1)}
+@media(prefers-reduced-motion:reduce){.viz2-instance-scene,.viz2-pi-scene,.viz2-instance-graph>.viz2-instance-viewport{transition:none}}
+.has-tensor-loop-hover [data-tensor-loop]:not(.tensor-loop-focus){opacity:.32!important}
+
+/* Shared tile pitch preserves slice height and centers each true grid. */
+.tensor-tile.is-inactive{opacity:.3}.tensor-tile.is-inactive.is-corresponding{opacity:.65}
+.tensor-axis{font-size:9px}
+.tensor-volume-title b{font-weight:500}.tensor-volume>small{gap:8px;flex-wrap:wrap}.tensor-volume>small span{white-space:nowrap}
+
+/* The qk_pv template and instances share node shapes and readable source symbols. */
+.csa-canonical-template-host{position:absolute;inset:0}
+.csa-canonical-template-host .viz2-instance-graph{height:100%}
+.csa-graph-instance-host .viz2-instance-node[data-role="activation"],.csa-canonical-template-host .viz2-instance-node[data-role="activation"]{border-left-width:1px;border-radius:4px;background:var(--surface-2)}
+.csa-graph-instance-host .viz2-instance-node[data-role="operation"],.csa-canonical-template-host .viz2-instance-node[data-role="operation"]{border-radius:24px}
+.csa-graph-instance-host .viz2-inst-unit,.csa-canonical-template-host .viz2-inst-unit{position:absolute;right:10px;bottom:5px;font-size:8px;padding:0 3px}
+.csa-graph-instance-host .viz2-inst-head b,.csa-canonical-template-host .viz2-inst-head b{font-size:12px}
+.csa-graph-instance-host .viz2-instance-node[data-role="operation"] small,.csa-canonical-template-host .viz2-instance-node[data-role="operation"] small{max-width:calc(100% - 65px)}
+.csa-graph-instance-host .viz2-instance-band__header,.csa-canonical-template-host .viz2-instance-band__header{flex-wrap:nowrap;white-space:nowrap;gap:8px}
+.csa-graph-instance-host .viz2-instance-band[data-band-kind="shared"] .viz2-instance-band__ticks{display:none}
+.csa-graph-instance-host .viz2-instance-band[data-band-kind="shared"] .viz2-instance-band__header{font-size:10px}
+.csa-graph-instance-host .viz2-instance-node small,.csa-canonical-template-host .viz2-instance-node small{font-size:9px;letter-spacing:0}
+body.csa-visual .csa-workspace .csa-stage:has(.csa-canonical-template-host){position:relative!important}
+body.csa-visual .csa-workspace .csa-canonical-template-host{inset:148px 24px 16px}
+.csa-graph-instance-host .viz2-instance-band[data-band-kind="shared"] .viz2-instance-band__header{display:block}
+.csa-graph-instance-host .viz2-instance-band[data-band-kind="shared"] .viz2-instance-band__header strong{font-size:11px;display:block;margin-bottom:4px}
+
+/* Intrinsic grids share one pixel ruler; neither side stretches to fill its column. */
+.tensor-transform{height:100%;min-height:190px;grid-template-columns:auto 190px auto;justify-content:center;gap:24px}
+.tensor-volume{width:max(210px,var(--tensor-grid-width));max-width:100%;align-self:center}
+.tensor-volume-title{padding:0;flex-wrap:wrap;justify-content:center;gap:4px 10px;text-align:center;min-height:32px;align-content:center}
+.tensor-volume-title b{overflow-wrap:anywhere}
+.tensor-grid-zone{display:flex;align-items:center;justify-content:center;min-height:120px;margin:8px 0}
+.tensor-volume svg.tensor-grid{width:auto;height:auto;max-width:none;flex:none;overflow:visible}
+.tensor-volume .tensor-axis{color:#aaa;line-height:1.5;text-align:center;font-size:10px}
+.tensor-volume>small{padding:0;justify-content:center;text-align:center;line-height:1.5;margin-top:4px}
+.tensor-choreography{gap:9px;text-align:center}.tensor-choreography>small{line-height:1.5}
+@media(max-width:1300px){.tensor-transform{grid-template-columns:auto 170px auto;gap:16px}.tensor-volume{width:max(180px,var(--tensor-grid-width))}}
+
+.tensor-grid-zone{height:var(--tensor-pair-height);min-height:0}
+.tensor-volume-title{height:32px;min-height:32px}
+.tensor-volume .tensor-axis{min-height:30px;display:flex;align-items:center;justify-content:center}
+.tensor-volume>small{min-height:36px;align-content:flex-start}
+.tensor-choreography>b,.tensor-choreography>small{background:var(--background,#101010);padding:2px 4px}
+
+/* Sequential dependency tracing; every operand keeps the shared 44×24 ruler. */
+.tensor-operands{display:flex;flex-direction:column;gap:14px;align-items:center;align-self:center;position:relative;z-index:2}
+.tensor-operands .tensor-volume{align-self:center}
+.tensor-operands .tensor-volume-title{height:auto;min-height:20px;font-size:11px}
+.tensor-operands .tensor-grid-zone{height:auto;margin:5px 0}
+.tensor-operands .tensor-axis{min-height:16px;font-size:10px}
+.tensor-transform:has(.tensor-operands){height:auto;min-height:100%;padding-block:4px;align-items:center}
+.tensor-transform .tensor-correspondence{z-index:3;opacity:1;overflow:visible}
+.tensor-correspondence [data-tensor-hover] path{opacity:.28;stroke-dasharray:3 6}
+.tensor-correspondence [data-tensor-arcs] path{stroke:#c0d5e8;stroke-width:1.4;fill:none}
+.tensor-tile.is-complete rect{fill:rgba(156,182,209,.22)}
+.tensor-tile.is-current rect,.tensor-tile.is-feeding rect{fill:rgba(156,182,209,.38);stroke:#d1dfec}
+.tensor-correspondence [data-tensor-arcs] path{stroke-dasharray:1}
+.has-multiple-tensors .csa-tensor-stage{top:40%}
+.has-tensor-stage.has-multiple-tensors .viz2-instance-viewport,.has-tensor-stage.has-multiple-tensors .viz2-pi-viewport{bottom:60%!important}
+.tensor-operands[data-count="6"]{display:grid;grid-template-columns:auto auto}
+.tensor-operands[data-mode="merge"]{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.tensor-operands[data-mode="merge"] .tensor-volume:first-child{grid-column:1/-1}
+.tensor-operands[data-mode="merge"] .tensor-volume:not(:first-child){width:auto;min-width:0}
+.tensor-choreography{z-index:4}
+@media(max-width:1300px){.tensor-transform:has([data-count="6"]){grid-template-columns:auto 110px auto;gap:12px}}
+.tensor-operands[data-mode="neutral"][data-side="output"][data-count="3"]{display:grid;grid-template-columns:auto auto}
+.tensor-operands[data-mode="neutral"][data-side="output"] .tensor-volume:first-child{grid-column:1/-1}
+@media(max-height:850px){.has-multiple-tensors .csa-tensor-stage{top:32%}.has-tensor-stage.has-multiple-tensors .viz2-instance-viewport,.has-tensor-stage.has-multiple-tensors .viz2-pi-viewport{bottom:68%!important}}
+.has-multiple-tensors:has(.tensor-operands[data-mode="merge"]) .csa-tensor-stage{top:24%}
+.has-tensor-stage.has-multiple-tensors:has(.tensor-operands[data-mode="merge"]) .viz2-instance-viewport,.has-tensor-stage.has-multiple-tensors:has(.tensor-operands[data-mode="merge"]) .viz2-pi-viewport{bottom:76%!important}
+@media(max-height:850px){.has-multiple-tensors:has(.tensor-operands[data-mode="merge"]) .csa-tensor-stage{top:16%}.has-tensor-stage.has-multiple-tensors:has(.tensor-operands[data-mode="merge"]) .viz2-instance-viewport,.has-tensor-stage.has-multiple-tensors:has(.tensor-operands[data-mode="merge"]) .viz2-pi-viewport{bottom:84%!important}}
