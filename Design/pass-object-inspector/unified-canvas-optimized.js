@@ -448,6 +448,10 @@
     const hasGather = gatherIds.length > 0;
     const hasTasks = visibleIds.has('task.plan') || visibleIds.has('task.qk-pv');
 
+    const withBand = state.showMemBand || state.showDpBand;
+    const kernelTop = withBand ? 38 : 62;
+    const loopTop = withBand ? 34 : 58;
+    const guardTop = withBand ? 54 : 62; // Includes the Tensor domain label above the first row.
     let cursorY = 48;
 
     // External GM inputs sit cleanly OUTSIDE INCORE SCOPE on the left
@@ -465,17 +469,17 @@
 
     // Account for nested headers inside AIC & AIV so headers NEVER overlap each other or nodes
     const aicNestTop =
-      (visibleIds.has('kernel.aic') ? 62 : 0) +
-      (visibleIds.has('region.aic.iter') ? 58 : 0) +
-      (visibleIds.has('region.aic.guard') ? 62 : 0);
+      (visibleIds.has('kernel.aic') ? kernelTop : 0) +
+      (visibleIds.has('region.aic.iter') ? loopTop : 0) +
+      (visibleIds.has('region.aic.guard') ? guardTop : 0);
     const aicNestBot =
       (visibleIds.has('kernel.aic') ? 16 : 0) +
       (visibleIds.has('region.aic.iter') ? 12 : 0) +
       (visibleIds.has('region.aic.guard') ? 14 : 0);
     const aivNestTop =
-      (visibleIds.has('kernel.aiv') ? 62 : 0) +
-      (visibleIds.has('region.aiv.iter') ? 58 : 0) +
-      (visibleIds.has('region.aiv.guard') ? 62 : 0);
+      (visibleIds.has('kernel.aiv') ? kernelTop : 0) +
+      (visibleIds.has('region.aiv.iter') ? loopTop : 0) +
+      (visibleIds.has('region.aiv.guard') ? guardTop : 0);
 
     let gatherBottomY = null;
     if (hasGather) {
@@ -512,15 +516,15 @@
     // Tight, balanced vertical baselines with exact clearance for nested headers & gather bus corridor
     const aicCenterY =
       hasGather && hasSplit
-        ? gatherBottomY + 116
+        ? gatherBottomY + (withBand ? 82 : 116)
         : hasGather
           ? Math.max(cursorY + 48, gatherBottomY + 112)
           : cursorY + Math.max(44, aicNestTop) + 36;
-    const aicApproxBottom = aicCenterY + 56 + aicNestBot;
+    const aicApproxBottom = aicCenterY + (withBand ? 14 : 56) + aicNestBot;
     const aivBranchCenterY = hasSplit
       ? aicApproxBottom + 16 + aivNestTop + 32
-      : aicCenterY + 176;
-    const aivMainCenterY = aivBranchCenterY + 144;
+      : aicCenterY + (withBand ? 116 : 176);
+    const aivMainCenterY = aivBranchCenterY + (withBand ? 88 : 144);
 
     const place = (id, x, centerY) => {
       if (!visibleIds.has(id)) return 0;
@@ -603,7 +607,7 @@
 
     let aicInner = aicMembers;
     if (visibleIds.has('region.aic.guard')) {
-      const b = boundsOf(aicInner, pos, size, { left: 16, right: 16, top: 62, bottom: 20 });
+      const b = boundsOf(aicInner, pos, size, { left: 16, right: 16, top: guardTop, bottom: withBand ? 10 : 20 });
       if (b) {
         pos.set('region.aic.guard', { x: b.x, y: b.y });
         size.set('region.aic.guard', { width: b.width, height: b.height });
@@ -611,7 +615,7 @@
       }
     }
     if (visibleIds.has('region.aic.iter')) {
-      const b = boundsOf(aicInner, pos, size, { left: 14, right: 14, top: 58, bottom: 18 });
+      const b = boundsOf(aicInner, pos, size, { left: 14, right: 14, top: loopTop, bottom: withBand ? 8 : 18 });
       if (b) {
         pos.set('region.aic.iter', { x: b.x, y: b.y });
         size.set('region.aic.iter', { width: b.width, height: b.height });
@@ -619,7 +623,7 @@
       }
     }
     if (visibleIds.has('kernel.aic')) {
-      const b = boundsOf(aicInner, pos, size, { left: 18, right: 18, top: 62, bottom: 20 });
+      const b = boundsOf(aicInner, pos, size, { left: 18, right: 18, top: kernelTop, bottom: withBand ? 10 : 20 });
       if (b) {
         pos.set('kernel.aic', { x: b.x, y: b.y });
         size.set('kernel.aic', { width: b.width, height: b.height });
@@ -628,7 +632,7 @@
 
     let aivInner = aivMembers;
     if (visibleIds.has('region.aiv.guard')) {
-      const b = boundsOf(aivInner, pos, size, { left: 16, right: 16, top: 62, bottom: 20 });
+      const b = boundsOf(aivInner, pos, size, { left: 16, right: 16, top: guardTop, bottom: withBand ? 10 : 20 });
       if (b) {
         pos.set('region.aiv.guard', { x: b.x, y: b.y });
         size.set('region.aiv.guard', { width: b.width, height: b.height });
@@ -636,7 +640,7 @@
       }
     }
     if (visibleIds.has('region.aiv.iter')) {
-      const b = boundsOf(aivInner, pos, size, { left: 14, right: 14, top: 58, bottom: 18 });
+      const b = boundsOf(aivInner, pos, size, { left: 14, right: 14, top: loopTop, bottom: withBand ? 8 : 18 });
       if (b) {
         pos.set('region.aiv.iter', { x: b.x, y: b.y });
         size.set('region.aiv.iter', { width: b.width, height: b.height });
@@ -644,7 +648,7 @@
       }
     }
     if (visibleIds.has('kernel.aiv')) {
-      const b = boundsOf(aivInner, pos, size, { left: 18, right: 18, top: 62, bottom: 20 });
+      const b = boundsOf(aivInner, pos, size, { left: 18, right: 18, top: kernelTop, bottom: withBand ? 10 : 20 });
       if (b) {
         pos.set('kernel.aiv', { x: b.x, y: b.y });
         size.set('kernel.aiv', { width: b.width, height: b.height });
@@ -687,7 +691,7 @@
     ].filter((id) => pos.has(id) && !externalScopeIds.has(id));
 
     if (visibleIds.has('region.guard')) {
-      const b = boundsOf(coreBodyIds, pos, size, { left: 20, right: 20, top: 62, bottom: 18 });
+      const b = boundsOf(coreBodyIds, pos, size, { left: 20, right: 20, top: guardTop, bottom: withBand ? 10 : 18 });
       if (b) {
         pos.set('region.guard', { x: b.x, y: b.y });
         size.set('region.guard', { width: b.width, height: b.height });
@@ -696,7 +700,7 @@
 
     if (visibleIds.has('region.iter')) {
       const wrapIds = visibleIds.has('region.guard') ? ['region.guard'] : coreBodyIds;
-      const b = boundsOf(wrapIds, pos, size, { left: 20, right: 20, top: 62, bottom: 16 });
+      const b = boundsOf(wrapIds, pos, size, { left: 20, right: 20, top: withBand ? loopTop : 62, bottom: withBand ? 8 : 16 });
       if (b) {
         pos.set('region.iter', { x: b.x, y: b.y });
         size.set('region.iter', { width: b.width, height: b.height });
@@ -715,7 +719,7 @@
           !id.startsWith('isa.') &&
           !externalScopeIds.has(id)
       );
-      const b = boundsOf(scopeChildren, pos, size, { left: 22, right: 22, top: 54, bottom: 22 });
+      const b = boundsOf(scopeChildren, pos, size, { left: 22, right: 22, top: withBand ? 40 : 54, bottom: withBand ? 12 : 22 });
       if (b) {
         pos.set('scope.qk-pv', { x: b.x, y: b.y });
         size.set('scope.qk-pv', { width: b.width, height: b.height });
@@ -2497,6 +2501,7 @@
     lastDomain = domain;
     lastLayout = layout;
 
+    stageEl.classList.toggle('has-bottom-band', state.showMemBand || state.showDpBand);
     stageEl.classList.toggle('is-morph-active', isMorphActive);
     if (morphToggled) {
       stageEl.classList.add('is-morphing');
@@ -3066,18 +3071,18 @@
       const dx1 = shift(src, start), dx2 = shift(dst, end);
       if (dx1 || dx2) zoomEdges.push({el, start, end, dx1, dx2, path: el.getAttribute('d')});
     }
-    if (opTarget === null) opDetail = Math.round(state.scale * 100) >= 60 ? 1 : 0;
     paintOpGeometry(opDetail);
     syncOpGeometry();
   }
 
   function syncOpGeometry() {
-    const target = Math.round(state.scale * 100) >= 60 ? 1 : 0;
+    const target = Math.round(state.scale * 100) >= 40 ? 1 : 0;
     if (target === opTarget) return;
+    const firstRender = opTarget === null;
     opTarget = target;
     cancelAnimationFrame(opFrame);
     const from = opDetail;
-    if (reducedMotion.matches || from === target) {
+    if (firstRender || reducedMotion.matches || from === target) {
       paintOpGeometry(target);
       return;
     }

@@ -507,6 +507,8 @@
 .scope-glyph header, .pu-mem-band-head { border: 0; }
 .scope-glyph header > span, .pu-mem-badge, .pu-mem-expand-btn { border: 0; background: #353538; }
 .loop-region { border-radius: 9px; }
+.has-bottom-band .kernel-glyph header { height: 34px; }
+.has-bottom-band .loop-region header { top: 4px; }
 .loop-region header { top: 13px; left: 18px; gap: 13px; }
 .loop-region .ctrl-badge { border: 0; padding: 4px 9px; }
 .pu-mem-tier, .pu-dp-lane { border-bottom: 0; }
@@ -545,7 +547,8 @@
 }
 
 /* Full-detail object names and supporting facts share one type scale. */
-.pu-viewport { --node-name-size: 15px; --node-detail-size: 12px; }
+/* Let the browser rasterize text and SVG at the settled camera scale. */
+.pu-viewport { will-change: auto; --node-name-size: 15px; --node-detail-size: 12px; }
 .pu-viewport :is(.pu-node strong, .loop-region header > span:last-child,
   .memory-glyph header > span, .pu-event-face strong, .pu-block-label) {
   font-size: var(--node-name-size);
