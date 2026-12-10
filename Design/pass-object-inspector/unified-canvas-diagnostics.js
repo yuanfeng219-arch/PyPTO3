@@ -3083,31 +3083,7 @@
         }
       }
       diagOverlayLayer.innerHTML = parts.join('');
-      if (swimlaneCardEl) {
-    swimlaneCardEl.addEventListener('click', (e) => {
-      if (e.target.closest('[data-sw-trace]')) {
-        e.stopPropagation();
-        state.passIndex = 11;
-        state.sim.castPopoverOpen = true;
-        state.sim.castStep = 'compare';
-        selectObject('op.qk');
-        buildPassRail();
-        render(false);
-        return;
-      }
-      if (e.target.closest('[data-sw-repro]')) {
-        e.stopPropagation();
-        state.passIndex = 11;
-        state.sim.implicitCast = true;
-        state.sim.castPopoverOpen = false;
-        selectObject('op.qk');
-        buildPassRail();
-        render(false);
-      }
-    });
-  }
-
-  if (castPopoverHost) {
+      if (castPopoverHost) {
         const showPop = Boolean(diag && diag.triggered && diag.id === 'frontend-cast' && state.sim.castPopoverOpen);
         castPopoverHost.classList.toggle('is-open', showPop);
         castPopoverHost.innerHTML = showPop ? renderCastDataPopover() : '';
@@ -5218,8 +5194,10 @@
     try {
       const [graph, passes] = await Promise.all(['graph.json', 'passes.json'].map(async (file) => {
         try {
-          const response = await fetch(`${DATA_BASE}/${file}`);
-          if (response.ok) return response.json();
+          if (window.location.protocol !== 'file:') {
+            const response = await fetch(`${DATA_BASE}/${file}`);
+            if (response.ok) return await response.json();
+          }
         } catch (_) {}
         const key = file.replace('.json', '');
         if (window.__PASS_UNIFIED_DATA__ && window.__PASS_UNIFIED_DATA__[key]) {

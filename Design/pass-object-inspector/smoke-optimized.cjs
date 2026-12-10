@@ -338,5 +338,18 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
   assert.ok(links.some(link=>link.endsWith('pass-unified-optimized.html')));
   assert.ok(links.some(link=>link.endsWith('pass-unified.html')));
   console.log('Error recovery, original and launcher passed');
+
+  assert.ok(links.some(link => link.endsWith('pass-unified-diagnostics.html')));
+  await page.goto(base + 'pass-unified-diagnostics.html');
+  await page.locator('[data-node-id="op.qk"]').waitFor();
+  assert.equal(await page.locator('#focusPassNum').innerText(), 'P36');
+  assert.equal(await page.locator('#puDataFailure').isHidden(), true);
+  assert.equal(await page.locator('[data-diag-case]').count(), 5);
+  const castWarning = page.locator('[data-diag-case="frontend-cast"]');
+  await castWarning.click();
+  assert.equal(await page.locator('#focusPassNum').innerText(), 'P11');
+  await page.locator('[data-diag-fix]').click();
+  assert.match(await castWarning.innerText(), /已修复/);
+  console.log('Diagnostics startup and repair passed');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
