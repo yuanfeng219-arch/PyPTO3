@@ -1,0 +1,769 @@
+{
+  "errors": [],
+  "cases": [
+    {
+      "id": "qk-raw-hb0",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "qk_q_tile · A",
+          "shape": "32×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_kv · B (b_trans=True)",
+          "shape": "128×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_raw",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 20,
+      "button": "播放"
+    },
+    {
+      "id": "qk-oi-hb0",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "qk_exp_bf16 · A",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_kv · B",
+          "shape": "128×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_oi",
+          "shape": "32×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 4,
+      "button": "播放"
+    },
+    {
+      "id": "q-in",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "q_flat",
+          "shape": "64×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_q_tile · HB0",
+          "shape": "32×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_q_tile · HB1",
+          "shape": "32×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 1,
+      "button": "播放"
+    },
+    {
+      "id": "partial-write-hb0",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "qk_oi",
+          "shape": "32×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_mi",
+          "shape": "32×1",
+          "side": "input",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_li",
+          "shape": "32×1",
+          "side": "input",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_oi · H0",
+          "shape": "16×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_oi · H1",
+          "shape": "16×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_mi · H0",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_mi · H1",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_li · H0",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_li · H1",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 1,
+      "button": "播放"
+    },
+    {
+      "id": "bias-in",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "sparse_bias",
+          "shape": "1×128",
+          "side": "input",
+          "cell": [
+            44,
+            1.5
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_bias broadcast",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 1,
+      "button": "播放"
+    },
+    {
+      "id": "qk-mi-hb0",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "qk_scores",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_mi",
+          "shape": "32×1",
+          "side": "output",
+          "cell": [
+            2.75,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 5,
+      "button": "播放"
+    },
+    {
+      "id": "qk-li-hb0",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "qk_exp",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_li",
+          "shape": "32×1",
+          "side": "output",
+          "cell": [
+            2.75,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 5,
+      "button": "播放"
+    },
+    {
+      "id": "qk-exp-hb0",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "qk_scores",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_mi",
+          "shape": "32×1",
+          "side": "input",
+          "cell": [
+            2.75,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_exp",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 2,
+      "button": "播放"
+    },
+    {
+      "id": "score-hb0",
+      "width": 1440,
+      "operands": [
+        {
+          "name": "qk_raw",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_bias_row",
+          "shape": "1×128",
+          "side": "input",
+          "cell": [
+            44,
+            1.5
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_scores",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 2,
+      "button": "播放"
+    },
+    {
+      "id": "qk-raw-hb0",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "qk_q_tile · A",
+          "shape": "32×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_kv · B (b_trans=True)",
+          "shape": "128×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_raw",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 20,
+      "button": "播放"
+    },
+    {
+      "id": "qk-oi-hb0",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "qk_exp_bf16 · A",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_kv · B",
+          "shape": "128×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_oi",
+          "shape": "32×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 4,
+      "button": "播放"
+    },
+    {
+      "id": "q-in",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "q_flat",
+          "shape": "64×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_q_tile · HB0",
+          "shape": "32×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_q_tile · HB1",
+          "shape": "32×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 1,
+      "button": "播放"
+    },
+    {
+      "id": "partial-write-hb0",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "qk_oi",
+          "shape": "32×512",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_mi",
+          "shape": "32×1",
+          "side": "input",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_li",
+          "shape": "32×1",
+          "side": "input",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_oi · H0",
+          "shape": "16×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_oi · H1",
+          "shape": "16×512",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_mi · H0",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_mi · H1",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_li · H0",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_blk_li · H1",
+          "shape": "16×1",
+          "side": "output",
+          "cell": [
+            0.6875,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 1,
+      "button": "播放"
+    },
+    {
+      "id": "bias-in",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "sparse_bias",
+          "shape": "1×128",
+          "side": "input",
+          "cell": [
+            44,
+            1.5
+          ],
+          "inside": true
+        },
+        {
+          "name": "sparse_bias broadcast",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 1,
+      "button": "播放"
+    },
+    {
+      "id": "qk-mi-hb0",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "qk_scores",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_mi",
+          "shape": "32×1",
+          "side": "output",
+          "cell": [
+            2.75,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 5,
+      "button": "播放"
+    },
+    {
+      "id": "qk-li-hb0",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "qk_exp",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_li",
+          "shape": "32×1",
+          "side": "output",
+          "cell": [
+            2.75,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 5,
+      "button": "播放"
+    },
+    {
+      "id": "qk-exp-hb0",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "qk_scores",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_mi",
+          "shape": "32×1",
+          "side": "input",
+          "cell": [
+            2.75,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_exp",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 2,
+      "button": "播放"
+    },
+    {
+      "id": "score-hb0",
+      "width": 1280,
+      "operands": [
+        {
+          "name": "qk_raw",
+          "shape": "32×128",
+          "side": "input",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_bias_row",
+          "shape": "1×128",
+          "side": "input",
+          "cell": [
+            44,
+            1.5
+          ],
+          "inside": true
+        },
+        {
+          "name": "qk_scores",
+          "shape": "32×128",
+          "side": "output",
+          "cell": [
+            44,
+            24
+          ],
+          "inside": true
+        }
+      ],
+      "arcs": 2,
+      "button": "播放"
+    }
+  ],
+  "playback": {
+    "autoplay": "暂停",
+    "end": "100",
+    "endButton": "重播",
+    "stillEnd": "100",
+    "pause": "22.69",
+    "stillPause": "22.69",
+    "switchAutoplay": "暂停",
+    "switchedNames": [
+      "qk_exp_bf16 · A",
+      "qk_kv · B",
+      "qk_oi"
+    ]
+  },
+  "staticBoundary": "Static 模式仅含静态形状与形变推导，无实测数值\n\n切至 Runtime 查看 Data Dump\n\n切至 Runtime 查看实测数值",
+  "pipeline": [
+    "qk_q_tile · A",
+    "qk_kv · B (b_trans=True)",
+    "Scores"
+  ]
+}

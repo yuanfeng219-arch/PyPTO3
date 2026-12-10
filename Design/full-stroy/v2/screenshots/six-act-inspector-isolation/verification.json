@@ -1,0 +1,177 @@
+{
+  "url": "http://127.0.0.1:4173/Design/full-stroy/v2/?act=5",
+  "engine": "148.0.7778.96",
+  "checks": [
+    {
+      "mode": "landscape",
+      "selected": "#11",
+      "exact_identity_assertions": 68,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#12"
+      ]
+    },
+    {
+      "mode": "landscape",
+      "selected": "#5",
+      "exact_identity_assertions": 68,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#12"
+      ]
+    },
+    {
+      "mode": "landscape",
+      "selected": "#12",
+      "exact_identity_assertions": 68,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#12"
+      ]
+    },
+    {
+      "mode": "bullseye-spiral",
+      "selected": "#11",
+      "exact_identity_assertions": 63,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#8",
+        "#12"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#5"
+      ]
+    },
+    {
+      "mode": "bullseye-spiral",
+      "selected": "#5",
+      "exact_identity_assertions": 63,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#8",
+        "#12"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#5"
+      ]
+    },
+    {
+      "mode": "bullseye-spiral",
+      "selected": "#12",
+      "exact_identity_assertions": 63,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#8",
+        "#12"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#5"
+      ]
+    },
+    {
+      "mode": "bullseye-sectors",
+      "selected": "#11",
+      "exact_identity_assertions": 68,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8",
+        "#12"
+      ],
+      "covered_nodes_synthetic_events": []
+    },
+    {
+      "mode": "bullseye-sectors",
+      "selected": "#5",
+      "exact_identity_assertions": 68,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8",
+        "#12"
+      ],
+      "covered_nodes_synthetic_events": []
+    },
+    {
+      "mode": "bullseye-sectors",
+      "selected": "#12",
+      "exact_identity_assertions": 68,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8",
+        "#12"
+      ],
+      "covered_nodes_synthetic_events": []
+    },
+    {
+      "mode": "swimlane",
+      "selected": "#11",
+      "exact_identity_assertions": 63,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#12"
+      ]
+    },
+    {
+      "mode": "swimlane",
+      "selected": "#5",
+      "exact_identity_assertions": 63,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#12"
+      ]
+    },
+    {
+      "mode": "swimlane",
+      "selected": "#12",
+      "exact_identity_assertions": 63,
+      "real_hovers": [
+        "#0",
+        "#3",
+        "#5",
+        "#8"
+      ],
+      "covered_nodes_synthetic_events": [
+        "#12"
+      ]
+    }
+  ],
+  "mode_switch_identity": true,
+  "recommendation_badge_both_alerts_option_2": true,
+  "canvas_hover_preserved": true,
+  "panel_controls": true,
+  "console_and_page_errors": [],
+  "gesture_note": "Actual drag is marquee selection; current v2 implements no pan or wheel zoom. Wheel/control-wheel inputs were tested without adding zoom behavior."
+}

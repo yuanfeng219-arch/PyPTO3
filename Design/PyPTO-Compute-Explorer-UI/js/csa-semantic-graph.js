@@ -118,7 +118,7 @@
     op('window','Window KV Read','SB0 滑窗路径：从 Original Cache 按页边界做 2 次连续多行 DMA（拟合 ~7.8–8.4 µs/块）。',A(229,262),['cache','plan','default']),
     op('selected','Compressed KV Read','SB1–4 压缩路径：对 128 行逐行标量查 cmp_block_table + 单行 Gather（拟合 ~36.9–40.3 µs/块，比 SB0 慢 4.4–5.1×）。',A(263,276),['cache','plan','default']),
     data('qk-kv','qk_kv','Window 与 Compressed 两条条件路径填充同一个 L1 KV Tile。',A(224,276),['ATTN_K_TILE','HEAD_DIM'],'BF16',{symbol:'qk_kv',storage:'L1',consumers:['qk','pv']}),
-    op('q-view','Q Tile view','从 BF16 Q heads 取 QK_M_TILE 行视图。',A(203,284),['q','default']),
+    op('q-view','Q Tile Slice','从 BF16 Q heads 取 QK_M_TILE 行视图。',A(203,284),['q','default']),
     data('qk-q-tile','qk_q_tile','Q heads 的 BF16 Tensor View。',A(284,284),['QK_M_TILE','HEAD_DIM'],'BF16',{symbol:'qk_q_tile',role:'input-view',producer:'q-view',consumers:['qk']}),
     op('qk','QK Matmul','Q Tile 与同一个 KV Tile 转置相乘，得到 FP32 原始分数。',A(285,285)),
     data('qk-raw','qk_raw','QK Matmul 的 FP32 块分数。',A(285,285),['QK_M_TILE','ATTN_K_TILE'],'FP32',{symbol:'qk_raw',producer:'qk',consumers:['score']}),
@@ -130,12 +130,12 @@
     data('qk-exp','qk_exp','块内未归一化 FP32 指数权重。',A(293,293),['QK_M_TILE','ATTN_K_TILE'],'FP32',{symbol:'qk_exp',producer:'exp',consumers:['row-sum','cast']}),
     op('row-sum','Row Sum','逐行求未归一化指数权重之和。',A(294,294)),
     data('qk-li','qk_li','当前块的逐行指数和。',A(294,294),['QK_M_TILE',1],'FP32',{symbol:'qk_li',producer:'row-sum',consumers:['partial-write']}),
-    op('cast','BF16 cast','将未归一化指数权重舍入为 BF16。',A(295,295)),
+    op('cast','BF16 Cast','将未归一化指数权重舍入为 BF16。',A(295,295)),
     data('qk-exp-bf16','qk_exp_bf16','未进行最终归一化的块内指数权重，不是最终 Probability。',A(295,295),['QK_M_TILE','ATTN_K_TILE'],'BF16',{symbol:'qk_exp_bf16',producer:'cast',consumers:['pv']}),
     op('pv','PV Matmul','BF16 指数权重与同一个 qk_kv 相乘，输出 FP32 块 partial。',A(296,296)),
     data('qk-oi','qk_oi','PV Matmul 的未合并 FP32 块输出。',A(296,296),['QK_M_TILE','HEAD_DIM'],'FP32',{symbol:'qk_oi',producer:'pv',consumers:['partial-write']}),
-    op('invalid-block','Invalid Block neutral','无效块跳过 QK/PV，但因 valid_block_mask 未传给下游 Merge，AIV 0 仍需为 53–54% 无效块白写 mi=-3e38、li=0、oi=0（84.4–87.1 MiB 写零）。',A(305,313)),
-    op('partial-write','H_TILE partial stores','按 H_TILE 切片写入父图现有 sparse_blk_mi / li / oi；无效块写中性值。',A(297,313),['mi','li','oi','invalid','default'],['mi','li','oi']),
+    op('invalid-block','Invalid Block Neutral','无效块跳过 QK/PV，但因 valid_block_mask 未传给下游 Merge，AIV 0 仍需为 53–54% 无效块白写 mi=-3e38、li=0、oi=0（84.4–87.1 MiB 写零）。',A(305,313)),
+    op('partial-write','H_TILE Partial Store','按 H_TILE 切片写入父图现有 sparse_blk_mi / li / oi；无效块写中性值。',A(297,313),['mi','li','oi','invalid','default'],['mi','li','oi']),
     op('rope','Inverse RoPE metadata','独立生成后续合并使用的 RoPE 元数据和 rope_tid。',A(315,346))
   ],[
     ['window-indices','plan','window validity'],['position-ids','plan','compressed bound'],['plan','cmp-sparse-indices','candidate slots'],['plan','valid-block-mask','block validity'],['plan','sparse-bias','additive bias'],
@@ -148,11 +148,33 @@
   ],{q:m('q-view','q'),original:m('window','cache'),compressed:m('selected','cache'),positions:m('plan','positions'),ready:m('dispatch','ready','control')},{mi:m('partial-write','mi'),li:m('partial-write','li'),oi:m('partial-write','oi'),rope:m('rope'),qk_tid:m('dispatch','tid','control'),rope_tid:m('rope','default','control')});
   // qk_plan and rope_cs remain siblings of the qk_pv SPMD scope. Move the
   // existing block computation nodes without inventing dependencies.
-  const qkScope=new Set(['dispatch','window','selected','qk-kv','q-view','qk-q-tile','qk','qk-raw','score','qk-scores','row-max','qk-mi','exp','qk-exp','row-sum','qk-li','cast','qk-exp-bf16','pv','qk-oi','invalid-block','partial-write']);
+  const qkScope=new Set(['sparse-bias','dispatch','window','selected','qk-kv','q-view','qk-q-tile','qk','qk-raw','score','qk-scores','row-max','qk-mi','exp','qk-exp','row-sum','qk-li','cast','qk-exp-bf16','pv','qk-oi','invalid-block','partial-write']);
   const attentionGraph=attention.composite.subgraph;
   const inside=attentionGraph.nodes.filter(node=>qkScope.has(node.id));
   const outside=attentionGraph.nodes.filter(node=>!qkScope.has(node.id));
   const internalEdges=attentionGraph.edges.filter(edge=>qkScope.has(edge.s)&&qkScope.has(edge.t));
+  // One source-level vocabulary drives both the template and its HB instances.
+  const extraTensor=(id,name,shape,dtype,space,line)=>data(id,name,name,A(line,line),shape,dtype,{symbol:name,storage:space});
+  inside.push(extraTensor('q-flat','q_flat',[64,512],'BF16','GM',221),
+    extraTensor('ori-kv-flat','ori_kv_flat',[128,512],'BF16','GM',221),
+    extraTensor('cmp-kv-flat','cmp_kv_flat',[128,512],'BF16','GM',221),
+    extraTensor('sparse-blk-oi','sparse_blk_oi',[16,512],'FP32','GM',304),
+    extraTensor('sparse-blk-mi','sparse_blk_mi',[16,1],'FP32','GM',302),
+    extraTensor('sparse-blk-li','sparse_blk_li',[16,1],'FP32','GM',303),
+    extraTensor('qk-oi-zero','qk_oi_zero',[16,512],'FP32','UB',306));
+  const storage={'qk-q-tile':'L1 / A1','qk-kv':'L1','qk-raw':'L0C','qk-scores':'UB','qk-mi':'UB','qk-exp':'UB','qk-li':'UB','qk-exp-bf16':'UB','qk-oi':'L0C'};
+  for(const n of inside)if(n.data){
+    n.data.shape.allocated=n.data.shape.allocated.map(v=>({QK_M_TILE:32,HEAD_DIM:512,ATTN_K_TILE:128}[v]??v));
+    if(n.id==='sparse-bias'){n.data.shape.allocated=[1,128];delete n.data.producer;}
+    if(storage[n.id]){n.data.storage={space:storage[n.id]};n.provenance.push({kind:'resolved',origin:'CSA source-level storage',fields:['data.storage']});}
+  }
+  const canonicalLink=(s,t,label='')=>E(s,t,label,'data',s==='partial-write'?t.replace('sparse-blk-',''):'default');
+  internalEdges.push(canonicalLink('q-flat','q-view'),canonicalLink('ori-kv-flat','window'),canonicalLink('cmp-kv-flat','selected'),
+    ...['oi','mi','li'].map(k=>canonicalLink('partial-write','sparse-blk-'+k)),
+    canonicalLink('invalid-block','qk-oi-zero'),canonicalLink('qk-oi-zero','sparse-blk-oi'),...['mi','li'].map(k=>canonicalLink('invalid-block','sparse-blk-'+k)));
+  // Invalid writes neutral outputs directly; it never executes the valid partial-store op.
+  for(let i=internalEdges.length-1;i>=0;i--)if(internalEdges[i].s==='invalid-block'&&internalEdges[i].t==='partial-write')internalEdges.splice(i,1);
+  global.PtoCsaCanonicalQk={nodes:inside.filter(n=>n.id!=='dispatch'),edges:internalEdges.filter(e=>e.s!=='dispatch'&&e.t!=='dispatch')};
   const outerEdges=attentionGraph.edges.filter(edge=>!qkScope.has(edge.s)&&!qkScope.has(edge.t));
   const boundaryEdges=attentionGraph.edges.filter(edge=>qkScope.has(edge.s)!==qkScope.has(edge.t));
   const qkInputs={},qkOutputs={};

@@ -1,0 +1,18 @@
+{
+  "checks": [
+    "Act 1 two manual beats, privacy, bounds dark 1440×900",
+    "Act 1 two manual beats, privacy, bounds light 1440×900",
+    "Act 1 two manual beats, privacy, bounds dark 1280×800",
+    "Act 1 two manual beats, privacy, bounds light 1280×800",
+    "Act 2 landscape: 3 × 720ms + 550ms, R0 → Round 3, 7 exact runs, no #6, automatic UB intercept",
+    "Act 2 swimlane: 3 × 720ms + 550ms, R0 → Round 3, 7 exact runs, no #6, automatic UB intercept",
+    "Act 2 bullseye-spiral: 3 × 720ms + 550ms, R0 → Round 3, 7 exact runs, no #6, automatic UB intercept",
+    "Act 2 bullseye-sectors: 3 × 720ms + 550ms, R0 → Round 3, 7 exact runs, no #6, automatic UB intercept",
+    "Pass iframe HTTP 200 with qk_pv / P36; back preserves Act 2; modal commit → Act 3: 3 × 700ms + 550ms",
+    "Act 4 Round 7 #10 → Act 5 Round 8 #11, 214.0 μs, v3, 6/6, streamlined Fork and radar isolation",
+    "Compare: 0px cross-band column misalignment, zero cage borders, 184 / 192 KB, live Pass entry",
+    "Pending timers cancel on act, gate/compare view, inspector and audit modal",
+    "URL ?act=1..5 and immediate reduced-motion settlement for both animated acts"
+  ],
+  "errors": []
+}

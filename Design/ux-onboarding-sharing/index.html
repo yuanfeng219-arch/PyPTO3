@@ -310,7 +310,7 @@
     .slide.is-closing-art {
       background-color: #0C0E14;
       background-image:
-        linear-gradient(120deg, rgba(12, 14, 20, 0.96) 22%, rgba(12, 14, 20, 0.84) 64%, rgba(12, 14, 20, 0.48) 100%),
+        linear-gradient(120deg, rgba(12, 14, 20, 0.96) 24%, rgba(12, 14, 20, 0.88) 66%, rgba(12, 14, 20, 0.68) 100%),
         url("assets/cover-bg.jpg");
       background-size: cover;
       background-position: center;
@@ -6938,6 +6938,622 @@
       font-weight: 760;
     }
 
+    /* =====================================================================
+       P19 - P24 REFACTORED: OPEN EDITORIAL LIGHT STYLE (ALIGNED WITH P14-P18)
+       ===================================================================== */
+
+    /* P19: Prompt Spec Terminal (Left) + Open Unboxed Audit & Skill Matrix (Right) */
+    .p19s-split {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 2.6cqw;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .p19s-left {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 0.85cqh;
+    }
+    .p19s-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7cqw;
+      flex-shrink: 0;
+    }
+    .p19s-seg-pills {
+      display: inline-flex;
+      padding: 0.28cqh;
+      border-radius: 999px;
+      background: #E8ECF3;
+      border: 1px solid #D7DDE9;
+      gap: 0.25cqw;
+    }
+    .p19s-seg-pills .seg-pill {
+      padding: 0.44cqh 0.92cqw;
+      font-size: 0.75cqw;
+      font-weight: 660;
+      color: #596475;
+    }
+    .p19s-seg-pills .seg-pill.is-active {
+      background: #151B26;
+      color: #DCF752;
+      box-shadow: 0 4px 10px rgba(21, 27, 38, 0.16);
+    }
+    .p19s-seg-pills .seg-pill.is-active.is-bad {
+      background: #F0734D;
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(240, 115, 77, 0.24);
+    }
+    .p19s-copy-btn {
+      border: 1px solid #D5DCE8;
+      background: #FFFFFF;
+      color: #364152;
+      border-radius: 999px;
+      padding: 0.42cqh 0.88cqw;
+      font-family: var(--font-mono);
+      font-size: 0.71cqw;
+      font-weight: 660;
+      transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+    .p19s-copy-btn:hover {
+      border-color: #4A44C6;
+      color: #4A44C6;
+      transform: translateY(-1px);
+    }
+    .p19s-terminal {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 0.95cqw;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1A1E2A 0%, #131620 100%);
+      border: 1px solid #2A3042;
+      box-shadow: 0 18px 36px rgba(21, 27, 38, 0.14);
+    }
+    .p19s-term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65cqh 1.05cqw;
+      background: #202535;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .p19s-term-dots {
+      display: inline-flex;
+      gap: 0.34cqw;
+    }
+    .p19s-term-dots i {
+      width: 0.44cqw;
+      height: 0.44cqw;
+      border-radius: 50%;
+      background: #464E63;
+      display: block;
+    }
+    .p19s-term-bar span {
+      font-family: var(--font-mono);
+      font-size: 0.66cqw;
+      color: #9DA6B8;
+    }
+    .p19s-terminal .code-panel {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 1.35cqh 1.35cqw;
+      font-size: 0.76cqw;
+      line-height: 1.56;
+    }
+    .p19s-terminal .hl-coral { color: #FF9472; font-weight: 620; }
+
+    .p19s-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.6cqh;
+      min-height: 0;
+    }
+    .p19s-audit-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9cqh;
+    }
+    .p19s-audit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6cqw;
+    }
+    .p19s-audit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35cqw;
+      padding: 0.2cqh 0.62cqw;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.68cqw;
+      font-weight: 720;
+    }
+    .p19s-audit-pill.is-pass {
+      background: rgba(220, 247, 82, 0.45);
+      color: #355E00;
+    }
+    .p19s-audit-pill.is-fail {
+      background: #FDECE7;
+      color: #C2411D;
+    }
+    .p19s-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.72cqh;
+    }
+    .p19s-check-row {
+      display: grid;
+      grid-template-columns: 1.35cqw 1fr;
+      gap: 0.6cqw;
+      align-items: start;
+      font-size: 0.79cqw;
+      line-height: 1.46;
+      color: #596475;
+    }
+    .p19s-check-row strong {
+      color: #151B26;
+      font-weight: 700;
+    }
+    .p19s-check-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.3cqw;
+      height: 1.3cqw;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7cqw;
+      font-weight: 800;
+      margin-top: 0.08cqh;
+    }
+    .p19s-check-icon.is-pass {
+      background: rgba(155, 184, 22, 0.2);
+      color: #355E00;
+    }
+    .p19s-check-icon.is-fail {
+      background: rgba(240, 115, 77, 0.16);
+      color: #C2411D;
+    }
+
+    .p19s-skill-block {
+      padding-top: 1.4cqh;
+      border-top: 1.5px solid #DDE3EE;
+      display: flex;
+      flex-direction: column;
+      gap: 0.78cqh;
+    }
+    .p19s-skill-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.56cqh;
+    }
+    .p19s-skill-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: 0.75cqw;
+      padding: 0.36cqh 0;
+      border-bottom: 1px dashed rgba(139, 149, 165, 0.24);
+    }
+    .p19s-skill-row:last-child { border-bottom: 0; }
+    .p19s-skill-name {
+      font-family: var(--font-mono);
+      font-size: 0.72cqw;
+      font-weight: 720;
+      color: #151B26;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42cqw;
+      white-space: nowrap;
+    }
+    .p19s-skill-dot {
+      width: 0.44cqw;
+      height: 0.44cqw;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .p19s-skill-desc {
+      font-size: 0.74cqw;
+      color: #596475;
+      line-height: 1.38;
+      text-align: right;
+    }
+
+    /* P19 (Morph): Graphic-First Stage (62% Left Visual + 38% Right Icon-Led Demand Cards) */
+    .p20s-layout {
+      display: grid;
+      grid-template-columns: 1.48fr 0.88fr;
+      gap: 2.4cqw;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .p20s-stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9cqh;
+      height: 100%;
+      min-height: 0;
+      justify-content: center;
+    }
+    .p20s-stage-col .morph-stage {
+      flex: 1;
+      max-height: 62cqh;
+      border-radius: 1.15cqw;
+    }
+    .p20s-caption-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.0cqw;
+      padding: 0.15cqh 0.2cqw 0;
+    }
+    .p20s-caption-bar .morph-caption {
+      text-align: left;
+      font-size: 0.8cqw;
+      line-height: 1.42;
+    }
+    .p19g-demands {
+      display: flex;
+      flex-direction: column;
+      gap: 1.45cqh;
+      justify-content: center;
+    }
+    .p19g-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 3.1cqw 1fr;
+      gap: 1.05cqw;
+      align-items: center;
+      padding: 1.55cqh 1.35cqw;
+      border-radius: 1.0cqw;
+      background: #FFFFFF;
+      border: 1px solid #E2E7F0;
+      border-left: 3.5px solid var(--c-accent, #5850D6);
+      box-shadow: 0 10px 24px rgba(21, 27, 38, 0.045);
+    }
+    .p19g-icon {
+      width: 3.1cqw;
+      height: 3.1cqw;
+      border-radius: 0.8cqw;
+      background: var(--c-tint, #ECEBFC);
+      color: var(--c-fg, #4A44C6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .p19g-icon svg {
+      width: 1.5cqw;
+      height: 1.5cqw;
+    }
+    .p19g-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32cqh;
+      min-width: 0;
+    }
+    .p19g-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5cqw;
+    }
+    .p19g-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.64cqw;
+      font-weight: 740;
+      letter-spacing: 0.08em;
+      color: var(--c-fg, #4A44C6);
+    }
+    .p19g-title {
+      font-size: 1.16cqw;
+      font-weight: 760;
+      color: #151B26;
+      letter-spacing: -0.015em;
+      line-height: 1.24;
+    }
+    .p19g-sub {
+      font-size: 0.78cqw;
+      color: #596475;
+      line-height: 1.4;
+    }
+
+    /* P20: 3 Graphic Product Design Principles (1-to-1 Mapped to P19 Shifts) */
+    .p20m-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.85cqw;
+      width: 100%;
+      flex: 1;
+      max-height: 60cqh;
+      align-items: stretch;
+    }
+    .p20m-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.4cqh;
+      padding: 1.7cqh 1.45cqw 1.55cqh;
+      border-radius: 1.05cqw;
+      background: #FFFFFF;
+      border: 1px solid #E1E6F0;
+      border-top: 3.5px solid var(--m-accent, #5850D6);
+      box-shadow: 0 12px 28px rgba(21, 27, 38, 0.048);
+    }
+    .p20m-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45cqh;
+    }
+    .p20m-echo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4cqw;
+      align-self: flex-start;
+      padding: 0.2cqh 0.6cqw;
+      border-radius: 999px;
+      background: var(--m-tint, #ECEBFC);
+      color: var(--m-fg, #4A44C6);
+      font-family: var(--font-mono);
+      font-size: 0.65cqw;
+      font-weight: 720;
+    }
+    .p20m-title {
+      margin: 0.15cqh 0 0;
+      font-size: 1.28cqw;
+      font-weight: 760;
+      color: #151B26;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+    .p20m-viz {
+      width: 100%;
+      border-radius: 0.85cqw;
+      background: #F7F9FC;
+      border: 1px solid #E6EBF3;
+      padding: 0.9cqh 0.8cqw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .p20m-viz svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .p20m-desc {
+      margin: 0;
+      font-size: 0.8cqw;
+      line-height: 1.52;
+      color: #596475;
+    }
+    .p20m-desc strong {
+      color: #151B26;
+      font-weight: 700;
+    }
+    .p20m-foot {
+      padding-top: 1.0cqh;
+      border-top: 1px solid #E6EBF3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6cqw;
+      font-family: var(--font-mono);
+      font-size: 0.68cqw;
+      color: #6B7485;
+    }
+
+    /* P22: Boxless Editorial Postmortem Stream (Replaces 9-Box Grid) */
+    .p22s-header-row {
+      display: grid;
+      grid-template-columns: 1.05fr 0.92fr 1.15fr;
+      gap: 2.4cqw;
+      padding: 0 0.2cqw 0.75cqh;
+      border-bottom: 1.5px solid #D8DFE9;
+    }
+    .p22s-stream {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: center;
+    }
+    .p22s-row {
+      display: grid;
+      grid-template-columns: 1.05fr 0.92fr 1.15fr;
+      gap: 2.4cqw;
+      align-items: center;
+      padding: 1.85cqh 0.2cqw;
+      border-bottom: 1px solid #E3E8F0;
+    }
+    .p22s-row:last-child { border-bottom: 0; }
+    .p22s-fail {
+      display: grid;
+      grid-template-columns: 2.5cqw 1fr;
+      gap: 0.85cqw;
+      align-items: start;
+    }
+    .p22s-num {
+      font-family: var(--font-mono);
+      font-size: 1.55cqw;
+      font-weight: 820;
+      line-height: 1;
+      color: #F0734D;
+    }
+    .p22s-fail h4,
+    .p22s-cause h4 {
+      margin: 0 0 0.32cqh;
+      font-size: 0.96cqw;
+      font-weight: 740;
+      color: #151B26;
+      line-height: 1.28;
+    }
+    .p22s-fail p,
+    .p22s-cause p {
+      margin: 0;
+      font-size: 0.77cqw;
+      line-height: 1.5;
+      color: #596475;
+    }
+    .p22s-cause {
+      position: relative;
+      padding-left: 1.35cqw;
+      border-left: 1.5px dashed #D0D7E5;
+    }
+    .p22s-cause h4 {
+      font-size: 0.9cqw;
+      font-weight: 680;
+      color: #364152;
+    }
+    .p22s-guard {
+      padding: 1.15cqh 1.25cqw;
+      border-radius: 0.85cqw;
+      background: linear-gradient(145deg, #1D2231 0%, #141824 100%);
+      border-left: 3.5px solid #DCF752;
+      box-shadow: 0 10px 22px rgba(21, 27, 38, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.32cqh;
+    }
+    .p22s-guard-tag {
+      font-family: var(--font-mono);
+      font-size: 0.64cqw;
+      font-weight: 740;
+      letter-spacing: 0.06em;
+      color: #DCF752;
+    }
+    .p22s-guard h4 {
+      margin: 0;
+      font-size: 0.92cqw;
+      font-weight: 720;
+      color: #FFFFFF;
+      line-height: 1.3;
+    }
+    .p22s-guard p {
+      margin: 0;
+      font-size: 0.74cqw;
+      line-height: 1.46;
+      color: #B8C0CE;
+    }
+    .p22s-guard code {
+      color: #DCF752;
+      font-family: var(--font-mono);
+      font-size: 0.71cqw;
+    }
+
+    /* P23: Rising Waterline Editorial Composition (Part 03 Climax) */
+    .p23s-stage {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3.4cqh;
+      flex: 1;
+      min-height: 0;
+    }
+    .p23s-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.2cqw;
+      align-items: stretch;
+    }
+    .p23s-pillar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2.6cqh;
+      min-height: 36cqh;
+      padding: 2.2cqh 1.7cqw 1.9cqh;
+      border-radius: 1.0cqw;
+      border-top: 3px solid var(--p-accent, #8F8CF2);
+      background: linear-gradient(180deg, var(--p-tint, rgba(143, 140, 242, 0.1)) 0%, rgba(255, 255, 255, 0.92) 64%, rgba(255, 255, 255, 0.55) 100%);
+      overflow: hidden;
+    }
+    .p23s-pillar-bgnum {
+      position: absolute;
+      right: 1.0cqw;
+      top: 0.6cqh;
+      font-family: var(--font-mono);
+      font-size: 4.2cqw;
+      font-weight: 850;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      color: var(--p-accent, #8F8CF2);
+      opacity: 0.14;
+      pointer-events: none;
+    }
+    .p23s-pillar h3 {
+      margin: 0.75cqh 0 0;
+      font-size: 1.38cqw;
+      font-weight: 760;
+      color: #151B26;
+      letter-spacing: -0.02em;
+    }
+    .p23s-pillar p {
+      margin: 0.75cqh 0 0;
+      font-size: 0.84cqw;
+      line-height: 1.58;
+      color: #525D70;
+    }
+    .p23s-waterline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85cqh;
+      padding-top: 1.35cqh;
+      border-top: 2px dashed rgba(240, 115, 77, 0.68);
+    }
+    .p23s-water-badge {
+      position: absolute;
+      left: 0;
+      top: -1.15cqh;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4cqw;
+      padding: 0.22cqh 0.72cqw;
+      border-radius: 999px;
+      background: #FFF2ED;
+      border: 1px solid rgba(240, 115, 77, 0.4);
+      font-family: var(--font-mono);
+      font-size: 0.68cqw;
+      font-weight: 750;
+      color: #C2411D;
+    }
+    .p23s-submerged {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.0cqw;
+    }
+    .p23s-sub-chip {
+      padding: 0.85cqh 0.95cqw;
+      border-radius: 0.65cqw;
+      background: rgba(21, 27, 38, 0.045);
+      border: 1px solid rgba(21, 27, 38, 0.08);
+      font-size: 0.76cqw;
+      color: #6B7485;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4cqw;
+    }
+    .p23s-sub-chip span:last-child {
+      font-family: var(--font-mono);
+      font-size: 0.64cqw;
+      color: #8B95A5;
+    }
+
     /* Toast */
     .copy-toast {
       position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-16px);
@@ -9467,16 +10083,17 @@
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="10 2 18 6.5 18 13.5 10 18 2 13.5 2 6.5 10 2"/><path d="M2 6.5L10 11L18 6.5M10 11V18"/></svg>
               <span>02 · 设计与验证</span>
             </span>
+            <span class="p14-eyebrow-sub">产品范式演进 · 协作关系变化与新需求</span>
           </div>
           <h2>开发者 × Toolkit × Agent：协作重构与产品新需求</h2>
         </div>
 
         <div class="slide-body" style="justify-content: center;">
-          <div class="p20s-layout" id="p19MorphLayout" data-phase="before">
+          <div class="p20s-layout">
             <!-- Left: Hero Interactive Before -> After Collaboration Morph Stage -->
             <div class="p20s-stage-col">
               <div class="morph-stage" id="morphStage" data-morph="before" role="button" tabindex="0" aria-label="点击切换 Before 与 After 形变动画">
-                <svg class="morph-svg" viewBox="0 0 880 500">
+                <svg class="morph-svg" viewBox="0 0 880 436">
                   <defs>
                     <filter id="morphShadow" x="-25%" y="-25%" width="150%" height="150%">
                       <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#151B26" flood-opacity="0.09"/>
@@ -9484,38 +10101,23 @@
                     <marker id="morphArrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                       <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#596475" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                     </marker>
-                    <marker id="morphSpokeHead" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-                      <path d="M 1.5 2 L 8 5 L 1.5 8" fill="none" stroke="#8F8CF2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                    </marker>
                   </defs>
 
-                  <circle class="morph-ring" cx="440" cy="250" r="182"/>
-                  <circle class="morph-ring-pulse" cx="440" cy="250" r="196"/>
+                  <circle class="morph-ring" cx="440" cy="218" r="148"/>
+                  <circle class="morph-ring-pulse" cx="440" cy="218" r="160"/>
 
-                  <!-- BEFORE: Balanced Separated Vertical & Horizontal Lines -->
                   <g class="morph-arrows">
-                    <line x1="338" y1="218" x2="338" y2="282" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"/>
-                    <line x1="372" y1="250" x2="472" y2="250" stroke="#9AA3B5" stroke-width="1.8" stroke-linecap="round"/>
-                  </g>
+                    <line x1="286" y1="186" x2="286" y2="250" stroke="#8B95A5" stroke-width="1.8" stroke-linecap="round"/>
+                    <rect x="250" y="206" width="72" height="24" rx="12" fill="#FFFFFF" stroke="#DCE1EA" stroke-width="1.2"/>
+                    <text x="286" y="222" text-anchor="middle" fill="#596475" font-size="10.5" font-weight="600">人工调用</text>
 
-                  <!-- AFTER: Radial Spokes From Center (算子开发) Outward to 3 Expanded Circles + Relationship Labels -->
-                  <g class="morph-after-edges">
-                    <!-- Radial Spokes: 算子开发 -> 开发者 / Agent / Toolkit -->
-                    <line x1="440" y1="180" x2="440" y2="136" stroke="#8F8CF2" stroke-opacity="0.82" stroke-width="1.8" stroke-linecap="round" marker-end="url(#morphSpokeHead)"/>
-                    <line x1="379.4" y1="285" x2="341.3" y2="307" stroke="#8F8CF2" stroke-opacity="0.82" stroke-width="1.8" stroke-linecap="round" marker-end="url(#morphSpokeHead)"/>
-                    <line x1="500.6" y1="285" x2="538.7" y2="307" stroke="#8F8CF2" stroke-opacity="0.82" stroke-width="1.8" stroke-linecap="round" marker-end="url(#morphSpokeHead)"/>
+                    <line x1="352" y1="145" x2="518" y2="195" stroke="#596475" stroke-width="1.8" stroke-linecap="round" marker-end="url(#morphArrowHead)"/>
+                    <rect x="400" y="148" width="74" height="22" rx="11" fill="#FFFFFF" stroke="#E2E6ED" stroke-width="1"/>
+                    <text x="437" y="162.5" text-anchor="middle" fill="#596475" font-size="10" font-weight="600">编写 · 排障</text>
 
-                    <!-- Arc 1 (Left): Developer <-> Agent -->
-                    <rect x="220" y="147" width="124" height="24" rx="4" fill="#F6F7F9" stroke="none"/>
-                    <text x="282" y="163" text-anchor="middle" fill="#4E5A6D" font-size="11.5" font-weight="600">意图委托 · 过程核验</text>
-
-                    <!-- Arc 2 (Bottom): Agent <-> Toolkit -->
-                    <rect x="366" y="420" width="148" height="24" rx="4" fill="#F6F7F9" stroke="none"/>
-                    <text x="440" y="436" text-anchor="middle" fill="#4E5A6D" font-size="11.5" font-weight="600">CLI / MCP 调取 · 读诊断</text>
-
-                    <!-- Arc 3 (Right): Toolkit -> Developer -->
-                    <rect x="536" y="147" width="124" height="24" rx="4" fill="#F6F7F9" stroke="none"/>
-                    <text x="598" y="163" text-anchor="middle" fill="#4E5A6D" font-size="11.5" font-weight="600">可视化呈证 · 辅助拍板</text>
+                    <line x1="352" y1="291" x2="518" y2="241" stroke="#596475" stroke-width="1.8" stroke-linecap="round" marker-end="url(#morphArrowHead)"/>
+                    <rect x="400" y="266" width="74" height="22" rx="11" fill="#FFFFFF" stroke="#E2E6ED" stroke-width="1"/>
+                    <text x="437" y="280.5" text-anchor="middle" fill="#596475" font-size="10" font-weight="600">编译 · 测量</text>
                   </g>
 
                   <g class="morph-node node-op">
@@ -9568,7 +10170,7 @@
               </div>
             </div>
 
-            <!-- Right: 3 Developer New Demands on PyPTO Toolkit -->
+            <!-- Right: 3 Empathetic Real-World Shifts Brought by AI -->
             <div class="p19g-demands">
               <div class="p19g-card" style="--c-accent:#9877EA; --c-tint:#F3ECFD; --c-fg:#6E44B0;">
                 <div class="p19g-icon">
@@ -9576,36 +10178,39 @@
                 </div>
                 <div class="p19g-body">
                   <div class="p19g-top">
-                    <span class="p19g-kicker">01 · 看得懂、敢验收</span>
+                    <span class="p19g-kicker">01 · 认知负债</span>
+                    <span class="p14-role-chip" style="background:#F3ECFD; color:#6E44B0;">呼应 /lens</span>
                   </div>
-                  <div class="p19g-title">验证 Agent 产出的算子</div>
-                  <div class="p19g-sub">源码、计算图与硬件落点直白呈现，敢审敢放行</div>
+                  <div class="p19g-title">写得越快，越看不懂、不敢合</div>
+                  <div class="p19g-sub">代码不再逐行手敲，从“怎么写”变成“怎么看懂并敢验收”</div>
                 </div>
               </div>
 
               <div class="p19g-card" style="--c-accent:#5850D6; --c-tint:#ECEBFC; --c-fg:#4A44C6;">
                 <div class="p19g-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/><path d="M8 9.5l2 1.5-2 1.5M13 12.5h3"/></svg>
                 </div>
                 <div class="p19g-body">
                   <div class="p19g-top">
-                    <span class="p19g-kicker">02 · 穿黑盒、快定界</span>
+                    <span class="p19g-kicker">02 · 用户变了</span>
+                    <span class="p14-role-chip" style="background:#ECEBFC; color:#4A44C6;">PR #587 / #967</span>
                   </div>
-                  <div class="p19g-title">自动降噪并定位瓶颈根因</div>
-                  <div class="p19g-sub">穿透多核泳道与编译 Pass，不再靠经验翻日志</div>
+                  <div class="p19g-title">工具的“第一操作者”正在变成 Agent</div>
+                  <div class="p19g-sub">查日志、跑调优由 Agent 接管，工具须给 Agent 调、帮人拍板</div>
                 </div>
               </div>
 
               <div class="p19g-card" style="--c-accent:#9BB816; --c-tint:rgba(220,247,82,0.42); --c-fg:#355E00;">
                 <div class="p19g-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/><path d="M8 9.5l2 1.5-2 1.5M13 12.5h3"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
                 </div>
                 <div class="p19g-body">
                   <div class="p19g-top">
-                    <span class="p19g-kicker">03 · 人机双栖协同</span>
+                    <span class="p19g-kicker">03 · 信任焦虑</span>
+                    <span class="p14-role-chip" style="background:rgba(220,247,82,0.52); color:#355E00;">低容错刚需</span>
                   </div>
-                  <div class="p19g-title">既给人看证据，也给 Agent 调用</div>
-                  <div class="p19g-sub">底层 CLI / MCP 供 Agent 调优，表层呈证给人拍板</div>
+                  <div class="p19g-title">最怕的不是不会，是“自作聪明”</div>
+                  <div class="p19g-sub">一次盲改烧掉几十分钟算力，“透明、可叫停”远比全自动重要</div>
                 </div>
               </div>
             </div>
@@ -9615,305 +10220,314 @@
       </section>
 
       <!-- =========================================================
-           P20 · SECTION TRANSITION: FROM PRODUCT CASES TO UX × AGENT WORKFLOW
+           P20 · STAGE 02 (5/5 · METHODOLOGY): 3 GRAPHIC PRODUCT DESIGN PRINCIPLES
            ========================================================= -->
-      <section class="slide is-dark" data-time="0.5 min" data-title="篇章过渡：回到 UX 自身，我们如何与 Agent 协同，沉淀可复用设计资产？" style="--page-accent: var(--accent-compute);">
-        <div class="stage-footer-title" style="display:none;" aria-hidden="true"></div>
+      <section class="slide" data-slide-key="p21trust" data-time="3 min" data-title="方法论收束：Agent 时代复杂 toD 产品的三条核心设计法则" style="--page-accent: var(--accent-uncover-deep);">
+        <div class="stage-chrome-top">
+          <span class="chrome-crumb">产品方法论 · 三条核心法则</span>
+          <span class="chrome-eyebrow">STAGE 02-E · METHODOLOGY · 3 PRODUCT DESIGN PRINCIPLES</span>
+        </div>
 
-        <div class="slide-body" style="justify-content: center; align-items: center; text-align: center;">
-          <h1 style="font-size: 3.15cqw; line-height: 1.4; letter-spacing: -0.02em; color: #F5F7FA; margin: 0; max-width: 74cqw;">
-            产品解法背后，回到 UX 自身：<br>
-            <em style="color: var(--accent-compute); font-style: normal;">我们如何与 Agent 协同，沉淀可复用设计资产？</em>
-          </h1>
+        <div class="slide-head" style="margin-top: 0; margin-bottom: 1.5cqh; gap: 0.65cqh;">
+          <div class="p14-eyebrow-row">
+            <span class="p14-anchor-pill is-stage2">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="10 2 18 6.5 18 13.5 10 18 2 13.5 2 6.5 10 2"/><path d="M2 6.5L10 11L18 6.5M10 11V18"/></svg>
+              <span>02 · 设计与验证</span>
+            </span>
+            <span class="p14-eyebrow-sub">产品方法论 · 回应 P19 三大变化的设计法则</span>
+          </div>
+          <h2>Agent 时代复杂 toD 产品设计的三条核心法则</h2>
+        </div>
+
+        <div class="slide-body" style="justify-content: center;">
+          <div class="p20m-grid">
+            <!-- Principle 01 -> Echoes P19 Shift 01 -->
+            <div class="p20m-card" style="--m-accent:#9877EA; --m-tint:#F3ECFD; --m-fg:#6E44B0;">
+              <div class="p20m-head">
+                <span class="p20m-echo">01 · 回应“写得越快，越不敢合”</span>
+                <h3 class="p20m-title">让黑盒“看得见”</h3>
+              </div>
+
+              <div class="p20m-viz">
+                <svg viewBox="0 0 280 124">
+                  <!-- Left: Generated Code -->
+                  <rect x="6" y="16" width="96" height="92" rx="10" fill="#181C26"/>
+                  <text x="18" y="34" fill="#9BA5B8" font-family="var(--font-mono)" font-size="8.5">AGENT CODE</text>
+                  <rect x="18" y="44" width="54" height="6" rx="3" fill="#3B4256"/>
+                  <rect x="18" y="57" width="72" height="16" rx="4" fill="rgba(196,155,242,0.25)" stroke="#C49BF2" stroke-width="1"/>
+                  <text x="24" y="68" fill="#E8D8FC" font-family="var(--font-mono)" font-size="8.5" font-weight="700">L42 qk_pv</text>
+                  <rect x="18" y="81" width="62" height="6" rx="3" fill="#3B4256"/>
+                  <rect x="18" y="93" width="44" height="6" rx="3" fill="#3B4256"/>
+
+                  <!-- Center: Bidirectional Linkage -->
+                  <path d="M 106 65 L 154 65" stroke="#9877EA" stroke-width="2" stroke-dasharray="4 3"/>
+                  <circle cx="130" cy="65" r="11" fill="#F3ECFD" stroke="#9877EA" stroke-width="1.5"/>
+                  <text x="130" y="68.5" text-anchor="middle" fill="#6E44B0" font-family="var(--font-mono)" font-size="10" font-weight="800">↔</text>
+
+                  <!-- Right: Object Graph / Silicon Mapping -->
+                  <rect x="158" y="16" width="116" height="92" rx="10" fill="#FFFFFF" stroke="#D8D2F8" stroke-width="1.4"/>
+                  <text x="170" y="34" fill="#6E44B0" font-family="var(--font-mono)" font-size="8.5" font-weight="700">OBJECT GRAPH</text>
+                  <rect x="170" y="44" width="42" height="24" rx="6" fill="#F3ECFD" stroke="#9877EA" stroke-width="1.2"/>
+                  <text x="191" y="59" text-anchor="middle" fill="#6E44B0" font-family="var(--font-mono)" font-size="8.5" font-weight="700">Q Tile</text>
+                  <rect x="220" y="44" width="42" height="24" rx="6" fill="#ECEBFC" stroke="#8F8CF2" stroke-width="1.2"/>
+                  <text x="241" y="59" text-anchor="middle" fill="#4A44C6" font-family="var(--font-mono)" font-size="8.5" font-weight="700">UB 核</text>
+                  <rect x="170" y="76" width="92" height="20" rx="6" fill="#F6F7FB" stroke="#DDE3EE" stroke-width="1"/>
+                  <text x="216" y="89" text-anchor="middle" fill="#596475" font-size="8.5" font-weight="600">点击双向定位源码</text>
+                </svg>
+              </div>
+
+              <p class="p20m-desc">把 Agent 生成代码与编译器黑盒翻译为<strong>可交互的对象与跨层血缘</strong>，让研发一眼看懂、当场敢验收。</p>
+
+              <div class="p20m-foot">
+                <span>案例印证</span>
+                <span style="color:#6E44B0; font-weight:700;">P17 Pass 透视 · P18 /lens</span>
+              </div>
+            </div>
+
+            <!-- Principle 02 -> Echoes P19 Shift 02 -->
+            <div class="p20m-card" style="--m-accent:#5850D6; --m-tint:#ECEBFC; --m-fg:#4A44C6;">
+              <div class="p20m-head">
+                <span class="p20m-echo">02 · 回应“第一操作者变成 Agent”</span>
+                <h3 class="p20m-title">让工具“双端可读”</h3>
+              </div>
+
+              <div class="p20m-viz">
+                <svg viewBox="0 0 280 124">
+                  <!-- Left: Shared Data Core -->
+                  <rect x="6" y="34" width="84" height="56" rx="10" fill="#ECEBFC" stroke="#8F8CF2" stroke-width="1.4"/>
+                  <text x="48" y="57" text-anchor="middle" fill="#4A44C6" font-family="var(--font-mono)" font-size="8.5" font-weight="750">TRACE / IR</text>
+                  <text x="48" y="74" text-anchor="middle" fill="#151B26" font-size="10.5" font-weight="720">同一事实底座</text>
+
+                  <!-- Branch Curves -->
+                  <path d="M 90 54 C 114 54, 114 34, 138 34" fill="none" stroke="#5850D6" stroke-width="2"/>
+                  <path d="M 90 70 C 114 70, 114 90, 138 90" fill="none" stroke="#151B26" stroke-width="2"/>
+
+                  <!-- Top Right: Human View -->
+                  <rect x="140" y="14" width="134" height="42" rx="9" fill="#FFFFFF" stroke="#8F8CF2" stroke-width="1.3"/>
+                  <text x="152" y="31" fill="#4A44C6" font-family="var(--font-mono)" font-size="8" font-weight="750">FOR HUMAN · 视觉定界</text>
+                  <text x="152" y="46" fill="#151B26" font-size="10" font-weight="700">90/10 降噪 · 3s 刺破慢卡</text>
+
+                  <!-- Bottom Right: Agent View -->
+                  <rect x="140" y="68" width="134" height="42" rx="9" fill="#181C26"/>
+                  <text x="152" y="85" fill="#DCF752" font-family="var(--font-mono)" font-size="8" font-weight="750">FOR AGENT · 语义接口</text>
+                  <text x="152" y="100" fill="#E2E7F0" font-size="10" font-weight="650">结构化指标 · 稳定可调用</text>
+                </svg>
+              </div>
+
+              <p class="p20m-desc">工具不再只给人堆叠按钮菜单：<strong>底层暴露清晰语义供 Agent 调用</strong>，前端做极致降噪帮人一眼拍板。</p>
+
+              <div class="p20m-foot">
+                <span>案例印证</span>
+                <span style="color:#4A44C6; font-weight:700;">P16 16 卡性能调优闭环</span>
+              </div>
+            </div>
+
+            <!-- Principle 03 -> Echoes P19 Shift 03 -->
+            <div class="p20m-card" style="--m-accent:#9BB816; --m-tint:rgba(220,247,82,0.45); --m-fg:#355E00;">
+              <div class="p20m-head">
+                <span class="p20m-echo">03 · 回应“最怕 AI 自作聪明”</span>
+                <h3 class="p20m-title">让改码“可控可叫停”</h3>
+              </div>
+
+              <div class="p20m-viz">
+                <svg viewBox="0 0 280 124">
+                  <!-- Left: Deterministic Gate -->
+                  <rect x="6" y="34" width="76" height="56" rx="10" fill="#181C26" stroke="#DCF752" stroke-width="1.8"/>
+                  <text x="44" y="56" text-anchor="middle" fill="#DCF752" font-family="var(--font-mono)" font-size="8.5" font-weight="800">GATE</text>
+                  <text x="44" y="73" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="720">证据定权限</text>
+
+                  <!-- Dual Branches -->
+                  <path d="M 82 52 C 106 52, 106 34, 128 34" fill="none" stroke="#7C9A0E" stroke-width="2"/>
+                  <path d="M 82 72 C 106 72, 106 90, 128 90" fill="none" stroke="#E55C34" stroke-width="2" stroke-dasharray="4 3"/>
+
+                  <!-- Top Right: Pass -> Diff Review -->
+                  <rect x="130" y="14" width="144" height="42" rx="9" fill="#F8FDE2" stroke="#9BB816" stroke-width="1.3"/>
+                  <text x="142" y="31" fill="#355E00" font-family="var(--font-mono)" font-size="8" font-weight="750">✓ 证据充分 · 放行改码</text>
+                  <text x="142" y="46" fill="#151B26" font-size="10" font-weight="700">审阅 Diff 拍板 + 一键回退</text>
+
+                  <!-- Bottom Right: Fail -> Lock Write -->
+                  <rect x="130" y="68" width="144" height="42" rx="9" fill="#FFF6F3" stroke="#F0734D" stroke-width="1.3"/>
+                  <text x="142" y="85" fill="#C2411D" font-family="var(--font-mono)" font-size="8" font-weight="750">✕ 证据不足 · 锁死源码</text>
+                  <text x="142" y="100" fill="#151B26" font-size="10" font-weight="700">自动降级为只读日志补采</text>
+                </svg>
+              </div>
+
+              <p class="p20m-desc">在低容错芯片排障中用<strong>确定性证据动态控制写权限</strong>——证据足审阅 Diff，证据缺自动熔断防盲改。</p>
+
+              <div class="p20m-foot">
+                <span>交互演示 ③</span>
+                <button class="dw-demo-btn" type="button" data-proto="trust" style="padding:0.34cqh 0.85cqw; font-size:0.7cqw;">打开信任原型 ↗</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="stage-page-no">20 / 24</div>
       </section>
 
       <!-- =========================================================
-           P21 · STAGE 03 (1/3 · HUMAN-AGENT COLLABORATION): FOCUS · UNCOVER · INTERVENE 3-DIAMOND MODEL
+           P21 · STAGE 03 (3/4 · UX TEAM SUMMARY): AGENT-READY DESIGN SYSTEM & SKILLS
            ========================================================= -->
-      <section class="slide" data-slide-key="p21paradigm" data-time="3 min" data-title="人机协同方法 · 聚焦问题，理解证据，介入并验证" style="--page-accent: var(--accent-green-light);">
+      <section class="slide" data-slide-key="prompt" data-time="3 min" data-title="体验团队沉淀 · 用结构化 Prompt 与 Skill 矩阵锁住质量基线" style="--page-accent: var(--accent-green-light);">
         <div class="stage-chrome-top">
-          <span class="chrome-crumb">第三部分 · 人机协同方法</span>
-          <span class="chrome-eyebrow">STAGE 03-A · HUMAN–AGENT COLLABORATION · THREE-DIAMOND MODEL</span>
+          <span class="chrome-crumb">体验团队总结 · 设计系统 AI 化</span>
+          <span class="chrome-eyebrow">STAGE 03-C · UX TEAM SUMMARY · PROMPT SPEC × SKILLS MATRIX</span>
         </div>
 
-        <div class="slide-head">
+        <div class="slide-head" style="margin-top: 0; margin-bottom: 1.5cqh; gap: 0.65cqh;">
           <div class="p14-eyebrow-row">
-            <span class="p14-anchor-pill is-stage3" id="p21BadgePill">
+            <span class="p14-anchor-pill is-stage3">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="10" x2="16" y2="10"/><path d="M 11 5 L 16.5 10 L 11 15"/></svg>
-              <span id="p21BadgeText">03 · 人机协同方法</span>
+              <span>03 · 沉淀与复用</span>
             </span>
-            <div class="p21-mode-tabs" id="p21ModeTabs" role="tablist" aria-label="三钻模型展开切换">
-              <button type="button" class="p21-mode-btn is-active" data-p21-tab="overview">三钻总览</button>
-              <button type="button" class="p21-mode-btn" data-p21-tab="focus">Focus · 聚焦</button>
-              <button type="button" class="p21-mode-btn" data-p21-tab="uncover">Uncover · 理解</button>
-              <button type="button" class="p21-mode-btn" data-p21-tab="intervene">Intervene · 介入</button>
-            </div>
+            <span class="p14-eyebrow-sub">体验团队总结 · 设计规范 AI 化（按 T 键切正/反例）</span>
           </div>
-          <h2 id="p21Heading">聚焦问题，理解证据，介入并验证</h2>
-          <p class="p21-subline" id="p21Subline">人明确判断与行动，Agent 组织证据并执行；阶段成果持续传递，必要时返回核查。（点击任意菱形展开详情）</p>
+          <h2>体验团队沉淀 · 用结构化 Prompt 与 Skill 矩阵锁住质量基线</h2>
         </div>
 
-        <div class="slide-body" style="justify-content: stretch;">
-          <div class="p21d-stage" id="p21Stage" data-p21-mode="overview">
-            <!-- Mode 0: Three-Diamond Overview SVG -->
-            <div class="p21d-overview">
-              <svg class="p21d-svg" viewBox="0 0 1360 540" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Focus、Uncover、Intervene 三钻人机协同方法及返回核查闭环">
-                <defs>
-                  <!-- Rounded Diamond Clip Paths -->
-                  <clipPath id="p21Clip1">
-                    <path d="M 272 28 Q 290 10 308 28 L 462 182 Q 480 200 462 218 L 308 372 Q 290 390 272 372 L 118 218 Q 100 200 118 182 Z"/>
-                  </clipPath>
-                  <clipPath id="p21Clip2">
-                    <path d="M 662 28 Q 680 10 698 28 L 852 182 Q 870 200 852 218 L 698 372 Q 680 390 662 372 L 508 218 Q 490 200 508 182 Z"/>
-                  </clipPath>
-                  <clipPath id="p21Clip3">
-                    <path d="M 1052 28 Q 1070 10 1088 28 L 1242 182 Q 1260 200 1242 218 L 1088 372 Q 1070 390 1052 372 L 898 218 Q 880 200 898 182 Z"/>
-                  </clipPath>
-                  <!-- Dashed Loop Arrowhead -->
-                  <marker id="p21Arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                    <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#8C95A6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                  </marker>
-                </defs>
-
-                <!-- Outer Continuous Contour Guide Line -->
-                <path d="M 52 200 L 92 200 L 270 22 Q 290 2 310 22 L 485 197 L 660 22 Q 680 2 700 22 L 875 197 L 1050 22 Q 1070 2 1090 22 L 1268 200 L 1308 200" stroke="#C7CDD8" stroke-width="1.5" fill="none"/>
-
-                <!-- === DIAMOND 1: FOCUS (Purple #C19CF0) === -->
-                <g class="p21d-hit" data-p21-target="focus" role="button" tabindex="0" aria-label="展开 Focus 聚焦详情">
-                  <g clip-path="url(#p21Clip1)">
-                    <rect x="95" y="10" width="390" height="190" fill="rgba(193, 156, 240, 0.24)"/>
-                    <rect x="95" y="200" width="390" height="190" fill="rgba(193, 156, 240, 0.44)"/>
-                  </g>
-                  <!-- Human Icon (Top) -->
-                  <g transform="translate(290, 88)">
-                    <circle cx="0" cy="-7" r="6" fill="#181C26"/>
-                    <path d="M -11 10 C -11 2 -6 -1 0 -1 C 6 -1 11 2 11 10 Z" fill="#181C26"/>
-                  </g>
-                  <text x="290" y="136" text-anchor="middle" fill="#3B4454" font-size="16" font-weight="550">表达意图 · 限定范围</text>
-                  <!-- Center Title: Focus -->
-                  <g transform="translate(230, 191)">
-                    <path d="M 0 6 L 0 0 L 6 0 M 14 0 L 20 0 L 20 6 M 20 14 L 20 20 L 14 20 M 6 20 L 0 20 L 0 14" stroke="#181C26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="10" y1="6" x2="10" y2="14" stroke="#181C26" stroke-width="1.8" stroke-linecap="round"/>
-                    <line x1="6" y1="10" x2="14" y2="10" stroke="#181C26" stroke-width="1.8" stroke-linecap="round"/>
-                  </g>
-                  <text x="266" y="208" fill="#151B26" font-family="var(--font-mono)" font-size="25" font-weight="750">Focus</text>
-                  <!-- Bottom: Agent -->
-                  <text x="290" y="266" text-anchor="middle" fill="#3B4454" font-size="16" font-weight="550">匹配知识 · 检索候选证据</text>
-                  <g transform="translate(290, 316)">
-                    <circle cx="0" cy="0" r="14" fill="#181C26"/>
-                    <line x1="-4.5" y1="-4.5" x2="-4.5" y2="4.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="4.5" y1="-4.5" x2="4.5" y2="4.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                  </g>
-                </g>
-
-                <!-- Connector X #1 -->
-                <g transform="translate(485, 200)">
-                  <circle cx="0" cy="0" r="14" fill="#F8F9FB"/>
-                  <line x1="-7" y1="-7" x2="7" y2="7" stroke="#556072" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="7" y1="-7" x2="-7" y2="7" stroke="#556072" stroke-width="2" stroke-linecap="round"/>
-                </g>
-
-                <!-- === DIAMOND 2: UNCOVER (Indigo #9189ED) === -->
-                <g class="p21d-hit" data-p21-target="uncover" role="button" tabindex="0" aria-label="展开 Uncover 理解详情">
-                  <g clip-path="url(#p21Clip2)">
-                    <rect x="485" y="10" width="390" height="190" fill="rgba(145, 137, 237, 0.24)"/>
-                    <rect x="485" y="200" width="390" height="190" fill="rgba(145, 137, 237, 0.44)"/>
-                  </g>
-                  <!-- Agent Icon (Top — Role Alternation) -->
-                  <g transform="translate(680, 88)">
-                    <circle cx="0" cy="0" r="14" fill="#181C26"/>
-                    <line x1="-4.5" y1="-4.5" x2="-4.5" y2="4.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="4.5" y1="-4.5" x2="4.5" y2="4.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                  </g>
-                  <text x="680" y="136" text-anchor="middle" fill="#3B4454" font-size="16" font-weight="550">追踪映射 · 组织视图与假设</text>
-                  <!-- Center Title: Uncover -->
-                  <g transform="translate(604, 191)">
-                    <circle cx="10" cy="3" r="3" stroke="#181C26" stroke-width="1.9"/>
-                    <circle cx="3" cy="16" r="3" stroke="#181C26" stroke-width="1.9"/>
-                    <circle cx="17" cy="16" r="3" stroke="#181C26" stroke-width="1.9"/>
-                    <line x1="8.5" y1="5.8" x2="4.5" y2="13.2" stroke="#181C26" stroke-width="1.8"/>
-                    <line x1="11.5" y1="5.8" x2="15.5" y2="13.2" stroke="#181C26" stroke-width="1.8"/>
-                    <line x1="6" y1="16" x2="14" y2="16" stroke="#181C26" stroke-width="1.8"/>
-                  </g>
-                  <text x="638" y="208" fill="#151B26" font-family="var(--font-mono)" font-size="25" font-weight="750">Uncover</text>
-                  <!-- Bottom: Human -->
-                  <text x="680" y="266" text-anchor="middle" fill="#3B4454" font-size="16" font-weight="550">比较关系 · 核查解释</text>
-                  <g transform="translate(680, 316)">
-                    <circle cx="0" cy="-7" r="6" fill="#181C26"/>
-                    <path d="M -11 10 C -11 2 -6 -1 0 -1 C 6 -1 11 2 11 10 Z" fill="#181C26"/>
-                  </g>
-                </g>
-
-                <!-- Connector X #2 -->
-                <g transform="translate(875, 200)">
-                  <circle cx="0" cy="0" r="14" fill="#F8F9FB"/>
-                  <line x1="-7" y1="-7" x2="7" y2="7" stroke="#556072" stroke-width="2" stroke-linecap="round"/>
-                  <line x1="7" y1="-7" x2="-7" y2="7" stroke="#556072" stroke-width="2" stroke-linecap="round"/>
-                </g>
-
-                <!-- === DIAMOND 3: INTERVENE (Lime #D9F550) === -->
-                <g class="p21d-hit" data-p21-target="intervene" role="button" tabindex="0" aria-label="展开 Intervene 介入详情">
-                  <g clip-path="url(#p21Clip3)">
-                    <rect x="875" y="10" width="390" height="190" fill="rgba(217, 245, 80, 0.30)"/>
-                    <rect x="875" y="200" width="390" height="190" fill="rgba(217, 245, 80, 0.56)"/>
-                  </g>
-                  <!-- Human Icon (Top) -->
-                  <g transform="translate(1070, 88)">
-                    <circle cx="0" cy="-7" r="6" fill="#181C26"/>
-                    <path d="M -11 10 C -11 2 -6 -1 0 -1 C 6 -1 11 2 11 10 Z" fill="#181C26"/>
-                  </g>
-                  <text x="1070" y="136" text-anchor="middle" fill="#3B4454" font-size="16" font-weight="550">调整条件 · 决定下一步</text>
-                  <!-- Center Title: Intervene -->
-                  <g transform="translate(974, 191)">
-                    <line x1="1" y1="10" x2="18" y2="10" stroke="#181C26" stroke-width="2.1" stroke-linecap="round"/>
-                    <path d="M 12 4 L 18.5 10 L 12 16" stroke="#181C26" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                  </g>
-                  <text x="1008" y="208" fill="#151B26" font-family="var(--font-mono)" font-size="25" font-weight="750">Intervene</text>
-                  <!-- Bottom: Agent -->
-                  <text x="1070" y="266" text-anchor="middle" fill="#3B4454" font-size="16" font-weight="550">继承上下文 · 执行与验证</text>
-                  <g transform="translate(1070, 316)">
-                    <circle cx="0" cy="0" r="14" fill="#181C26"/>
-                    <line x1="-4.5" y1="-4.5" x2="-4.5" y2="4.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                    <line x1="4.5" y1="-4.5" x2="4.5" y2="4.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-                  </g>
-                </g>
-
-                <!-- === STAGE OUTPUTS === -->
-                <text x="290" y="420" text-anchor="middle" fill="#151B26" font-size="19" font-weight="760">调查任务</text>
-                <text x="290" y="446" text-anchor="middle" fill="#6B7485" font-size="14">判断问题 · 对象与范围 · 候选证据</text>
-
-                <text x="680" y="420" text-anchor="middle" fill="#151B26" font-size="19" font-weight="760">证据支持的判断</text>
-                <text x="680" y="446" text-anchor="middle" fill="#6B7485" font-size="14">关系与解释 · 依据 · 待核查疑点</text>
-
-                <text x="1070" y="420" text-anchor="middle" fill="#151B26" font-size="19" font-weight="760">行动与复核记录</text>
-                <text x="1070" y="446" text-anchor="middle" fill="#6B7485" font-size="14">执行结果 · 验证结论 · 保留上下文</text>
-
-                <!-- === DASHED RETURN VERIFICATION LOOPS === -->
-                <path d="M 655 462 L 655 486 L 290 486 L 290 462" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="5 5" fill="none" marker-end="url(#p21Arrow)"/>
-                <rect x="372" y="472" width="206" height="28" rx="6" fill="#F1F3F7"/>
-                <text x="475" y="491" text-anchor="middle" fill="#5A6475" font-size="13.5" font-weight="550">调查范围不对 / 证据不足</text>
-
-                <path d="M 1070 462 L 1070 520 L 680 520 L 680 464" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="5 5" fill="none" marker-end="url(#p21Arrow)"/>
-                <rect x="760" y="506" width="224" height="28" rx="6" fill="#F1F3F7"/>
-                <text x="872" y="525" text-anchor="middle" fill="#5A6475" font-size="13.5" font-weight="550">验证不符合预期 / 返回核查</text>
-              </svg>
+        <div class="slide-body" style="justify-content: flex-start;">
+          <div class="p19s-split">
+            <!-- Left: Segmented Switcher + Dark Terminal Prompt Card -->
+            <div class="p19s-left">
+              <div class="p19s-toolbar">
+                <div class="p19s-seg-pills" id="promptSeg">
+                  <button class="seg-pill is-active" type="button" data-mode="good">正例 · 四段式结构化 Prompt</button>
+                  <button class="seg-pill is-bad" type="button" data-mode="bad">反例 · 宽泛形容词描述</button>
+                </div>
+                <button class="p19s-copy-btn" type="button" id="btnCopyPrompt">复制模板 ↗</button>
+              </div>
+              <div class="p19s-terminal">
+                <div class="p19s-term-bar">
+                  <span class="p19s-term-dots"><i></i><i></i><i></i></span>
+                  <span>PROMPT SPEC · ISSUE #1723 CP-01 试算台</span>
+                </div>
+                <div id="promptCodeWrap" style="flex:1; display:flex; min-height:0;"></div>
+              </div>
             </div>
 
-            <!-- Mode 1-3: Single Diamond Expanded Detail View (populated dynamically by JS) -->
-            <div class="p21d-detail" id="p21Detail"></div>
+            <!-- Right: Unboxed Audit Checklist + Real Repo .agents/skills/ Matrix -->
+            <div class="p19s-right">
+              <div class="p19s-audit-block" id="promptMetricsWrap"></div>
+
+              <div class="p19s-skill-block">
+                <div class="p19s-audit-head">
+                  <span class="mono-label" style="color: #4A44C6;">REAL REPO INFRA · 本仓真实运转的 5 套 SKILL</span>
+                  <span class="p14-role-chip" style="background: rgba(220,247,82,0.52); color: #355E00;">.agents/skills/</span>
+                </div>
+                <div class="p19s-skill-list">
+                  <div class="p19s-skill-row">
+                    <span class="p19s-skill-name"><i class="p19s-skill-dot" style="background:#9BB816;"></i>ai-infra-investigation</span>
+                    <span class="p19s-skill-desc">总路由：领域建模 → 呈现契约 → 验收</span>
+                  </div>
+                  <div class="p19s-skill-row">
+                    <span class="p19s-skill-name"><i class="p19s-skill-dot" style="background:#5850D6;"></i>operator-mapping-investigation</span>
+                    <span class="p19s-skill-desc">源码索引 / 分块 / 线性地址证据核查</span>
+                  </div>
+                  <div class="p19s-skill-row">
+                    <span class="p19s-skill-name"><i class="p19s-skill-dot" style="background:#8F8CF2;"></i>observability-design-style</span>
+                    <span class="p19s-skill-desc">呈现语义契约与证据工作台模式</span>
+                  </div>
+                  <div class="p19s-skill-row">
+                    <span class="p19s-skill-name"><i class="p19s-skill-dot" style="background:#F0734D;"></i>ai-infra-glyphs</span>
+                    <span class="p19s-skill-desc">正式图元库 + validate 脚本防样式漂移</span>
+                  </div>
+                  <div class="p19s-skill-row">
+                    <span class="p19s-skill-name"><i class="p19s-skill-dot" style="background:#C49BF2;"></i>design-spatial-systems-ui</span>
+                    <span class="p19s-skill-desc">空间系统 UI 规范与 90/10 降噪交互</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="stage-page-no">21 / 24</div>
       </section>
 
       <!-- =========================================================
-           P22 · STAGE 03 (2/3 · DESIGN ASSETS / SKILL): AGENT HARNESS × DESIGN SKILLS / MCP
+           P22 · STAGE 03 (4/4 · UX PRACTICE): REAL POSTMORTEM -> HARD GUARDRAILS
            ========================================================= -->
-      <section class="slide" data-slide-key="p22assets" data-time="3 min" data-title="从案例到资产 · 让 Agent 复用设计判断" style="--page-accent: var(--accent-green-light);">
+      <section class="slide" data-slide-key="p22postmortem" data-time="2 min" data-title="实战复盘 · 3 次真实翻车如何沉淀为团队硬门禁" style="--page-accent: var(--accent-green-light);">
         <div class="stage-chrome-top">
-          <span class="chrome-crumb">第三部分 · 落地实现与设计资产</span>
-          <span class="chrome-eyebrow">STAGE 03-B · DESIGN ASSETS / SKILL · AGENT HARNESS × MCP</span>
+          <span class="chrome-crumb">UX 作业沉淀 · 踩坑到门禁</span>
+          <span class="chrome-eyebrow">STAGE 03-D · FROM REAL FAILURES TO PERMANENT GUARDRAILS</span>
         </div>
 
-        <div class="slide-head">
+        <div class="slide-head" style="margin-top: 0; margin-bottom: 1.5cqh; gap: 0.65cqh;">
           <div class="p14-eyebrow-row">
             <span class="p14-anchor-pill is-stage3">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="10" x2="16" y2="10"/><path d="M 11 5 L 16.5 10 L 11 15"/></svg>
-              <span>03 · 资产与落地</span>
+              <span>03 · 沉淀与复用</span>
             </span>
+            <span class="p14-eyebrow-sub">体验团队总结 · 真实翻车沉淀为团队硬门禁</span>
           </div>
-          <h2>从案例到资产：让 Agent 复用设计判断</h2>
-          <p class="p21-subline">沉淀对象语义、关系 Pattern 与交互框架，通过 Design Skill 与自动校验门禁完成选择、组装与核查。</p>
+          <h2>实战复盘 · 3 次真实翻车如何沉淀为团队硬门禁</h2>
         </div>
 
         <div class="slide-body" style="justify-content: center;">
-          <div class="p22h-wrap">
-            <!-- Outer Layer: Agent Harness -->
-            <div class="p22h-outer">
-              <div class="p22h-band-head">
-                <span class="p22h-band-title">Agent Harness</span>
-                <span class="p22h-band-sub">规划调查、调用工具、组织证据与执行验证</span>
-              </div>
+          <div class="p22s-header-row">
+            <span class="mono-label" style="color:#C2411D;">01 · 真实翻车现场</span>
+            <span class="mono-label" style="color:#6B7485;">02 · 深层根因剖析</span>
+            <span class="mono-label" style="color:#355E00;">03 · 固化为机器可执行门禁</span>
+          </div>
 
-              <div class="p22h-pipe">
-                <div class="p22h-pill">
-                  <strong>任务规划</strong>
-                  <span>Plan Mode · 先审骨架再展开</span>
-                </div>
-                <div class="p22h-pill">
-                  <strong>工具采证</strong>
-                  <span>脱敏真样本 · 严禁编造参数</span>
-                </div>
-                <div class="p22h-pill">
-                  <strong>判断与介入</strong>
-                  <span>证据直连 · 保留人工否决权</span>
-                </div>
-                <div class="p22h-pill">
-                  <strong>执行验证</strong>
-                  <span>真屏走查 · 关键态回归核查</span>
+          <div class="p22s-stream">
+            <!-- Row 1 -->
+            <div class="p22s-row">
+              <div class="p22s-fail">
+                <span class="p22s-num">01</span>
+                <div>
+                  <h4>评审现场失信：编造字段与“192 KB”假设</h4>
+                  <p>早期让 Agent 自行补齐示例数据，生成不存在的 KPI 与过期内存上限，评审会上被专家一眼拆穿。</p>
                 </div>
               </div>
-
-              <!-- Nested Inner Layer: Design Skills / MCP -->
-              <div class="p22h-inner">
-                <div class="p22h-band-head">
-                  <span class="p22h-band-title" style="color:#2D4F00;">Design Skills / MCP</span>
-                  <span class="p22h-band-sub" style="color:#45601A;">在需要表达证据的节点，选择、组装并核查视图</span>
-                </div>
-
-                <div class="p22h-pipe">
-                  <div class="p22h-pill">
-                    <strong>证据与问题</strong>
-                    <span>ai-infra-investigation</span>
-                  </div>
-                  <div class="p22h-pill is-focus">
-                    <strong>选择设计资产</strong>
-                    <span>按场景匹配图元与模式</span>
-                  </div>
-                  <div class="p22h-pill">
-                    <strong>组装交互视图</strong>
-                    <span>design-spatial-systems-ui</span>
-                  </div>
-                  <div class="p22h-pill">
-                    <strong>核查表达</strong>
-                    <span>validate_approved_glyphs</span>
-                  </div>
-                </div>
-
-                <!-- 3 Lime Asset Pillars -->
-                <div class="p22h-assets">
-                  <div class="p22h-asset">
-                    <div class="p22h-asset-top">
-                      <strong>图元</strong>
-                      <span class="p22h-asset-tag">ai-infra-glyphs</span>
-                    </div>
-                    <p>稳定对象语义 · 禁硬编码与样式漂移，自动脚本校验</p>
-                  </div>
-
-                  <div class="p22h-asset">
-                    <div class="p22h-asset-top">
-                      <strong>Pattern</strong>
-                      <span class="p22h-asset-tag">observability-design-style</span>
-                    </div>
-                    <p>复用关系表达 · 90/10 视觉降噪与跨层证据契约</p>
-                  </div>
-
-                  <div class="p22h-asset">
-                    <div class="p22h-asset-top">
-                      <strong>交互框架</strong>
-                      <span class="p22h-asset-tag">spatial-systems-ui</span>
-                    </div>
-                    <p>组织调查与核查 · 无限画布、原位下钻与真屏验收</p>
-                  </div>
-                </div>
+              <div class="p22s-cause">
+                <h4>模型倾向“流畅补全”而非承认未知</h4>
+                <p>只要不锁死输入样本与缺省表达，Agent 一定会用看似合理的假数据填满版面。</p>
+              </div>
+              <div class="p22s-guard">
+                <span class="p22s-guard-tag">GUARDRAIL 01 · 证据契约</span>
+                <h4>脱敏真样本 + 缺失显式标“待补采”</h4>
+                <p>写入 <code>ai-infra-investigation</code>：严禁编造参数，数字与机制必附仓内路径或 Issue 号。</p>
               </div>
             </div>
 
-            <div class="p22h-foot">
-              <span><strong>REAL REPO ASSETS</strong> · .agents/skills/（5 套协作 Skill）+ AGENTS.md 协作门禁</span>
-              <span>团队铁律：同类手工纠偏 &gt; 2 次 → 立即沉淀为资产与自动校验</span>
+            <!-- Row 2 -->
+            <div class="p22s-row">
+              <div class="p22s-fail">
+                <span class="p22s-num">02</span>
+                <div>
+                  <h4>机器级样式漂移：满屏霓虹渐变</h4>
+                  <p>不同原型里同一个 Tensor / OP 图元各画各的，高饱和发光卡片彻底淹没真正的异常告警。</p>
+                </div>
+              </div>
+              <div class="p22s-cause">
+                <h4>规范只活在 Figma 里，Agent 读不到</h4>
+                <p>缺少机器可读约束，AI 只会按公网审美高速制造风格碎片（Design Drift at Machine Speed）。</p>
+              </div>
+              <div class="p22s-guard">
+                <span class="p22s-guard-tag">GUARDRAIL 02 · 正式图元 + 自动校验</span>
+                <h4>语义 Token + <code>ai-infra-glyphs</code> 强约束</h4>
+                <p>沉淀正式图元库与 <code>validate_approved_glyphs.py</code>，禁硬编码色值，强制 90/10 降噪。</p>
+              </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="p22s-row">
+              <div class="p22s-fail">
+                <span class="p22s-num">03</span>
+                <div>
+                  <h4>纸面交付塌房：代码自述“完好”，真屏溢出</h4>
+                  <p>Agent 输出长段 HTML 后宣称布局正常，浏览器打开却出现窄屏错位、卡片截断与按钮失灵。</p>
+                </div>
+              </div>
+              <div class="p22s-cause">
+                <h4>单轮贪大跳过骨架，且零渲染验收</h4>
+                <p>单轮一次生成数百行带逻辑代码，返工代价极高，纯看源码根本发现不了像素级重叠。</p>
+              </div>
+              <div class="p22s-guard">
+                <span class="p22s-guard-tag">GUARDRAIL 03 · PLAN MODE + 真屏走查</span>
+                <h4>先审骨架再灌数据 + 浏览器实测关键态</h4>
+                <p>写入仓内 <code>AGENTS.md</code>：分步推进，交付前必在真实浏览器走查默认 / 悬停 / 报错 / 窄屏态。</p>
+              </div>
             </div>
           </div>
         </div>
@@ -9921,94 +10535,63 @@
       </section>
 
       <!-- =========================================================
-           P23 · STAGE 03 (3/3 · ROLE & CAPABILITY SHIFT): RISING WATERLINE MODEL
+           P23 · PART 03: NEW CAPABILITY FOCUS (RISING WATERLINE COMPOSITION)
            ========================================================= -->
       <section class="slide" data-slide-key="p23focus" data-time="3 min" data-title="第三部分 · 面向 Agent 时代：UX 的三项核心能力重心" style="--page-accent: var(--accent-focus-deep);">
         <div class="stage-chrome-top">
-          <span class="chrome-crumb">第三部分 · 角色与能力重心演进</span>
-          <span class="chrome-eyebrow">STAGE 03-C · FROM PIXEL EXECUTOR TO EXPERIENCE ARCHITECT &amp; CURATOR</span>
+          <span class="chrome-crumb">第三部分 · 能力重心演进</span>
+          <span class="chrome-eyebrow">PART 03 · UX CAPABILITY FOCUS</span>
         </div>
 
-        <div class="slide-head">
-          <div class="p14-eyebrow-row">
-            <span class="p14-anchor-pill is-stage3">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="10" x2="16" y2="10"/><path d="M 11 5 L 16.5 10 L 11 15"/></svg>
-              <span>03 · 能力演进</span>
-            </span>
-          </div>
+        <div class="slide-head" style="margin-bottom: 1.5cqh;">
           <h2>面向 Agent 时代：UX 的三项核心能力重心</h2>
-          <p class="p21-subline">呼应 P11 新变化：当执行层自动化水位线持续上移，UX 从“像素执行者”跃迁为“体验架构师与系统策展人”。</p>
+          <p class="slide-sub">呼应第一部分的新变化：当单点界面与临时脚本持续自动化，UX 的核心价值全面向水位线之上迁移。</p>
         </div>
 
-        <div class="slide-body" style="justify-content: stretch;">
-          <div class="p23n-stage">
-            <!-- Above the Waterline: 3 Sculptural Open Pillars (Aligned with Focus / Uncover / Intervene) -->
-            <div class="p23n-pillars">
-              <div class="p23n-pillar" style="--p-accent:#A682EC; --p-tint:rgba(193,156,240,0.18);">
-                <span class="p23n-bgnum">01</span>
+        <div class="slide-body" style="justify-content: center;">
+          <div class="p23s-stage">
+            <!-- Above the Waterline: 3 Sculptural Open Pillars -->
+            <div class="p23s-pillars">
+              <div class="p23s-pillar" style="--p-accent:#A682EC; --p-tint:rgba(196,155,242,0.16);">
+                <span class="p23s-pillar-bgnum">01</span>
                 <div>
-                  <span class="mono-label" style="color:#6E44B0;">FOCUS · 问题与对象定义</span>
-                  <h3>问题定义与意图架构</h3>
-                  <p>穿透多类专家的局部切面，先明确判断问题与统一对象底座，再框定人机协同边界。</p>
-                  <ul class="p23n-bullets">
-                    <li>抽象跨层统一对象（源码 / IR / 硅片）</li>
-                    <li>定义上下文范围与人工介入关卡</li>
-                  </ul>
+                  <span class="mono-label" style="color:#6E44B0;">FOCUS 01 · 深水区定义</span>
+                  <h3>问题定义与对象抽象</h3>
+                  <p>穿透五类专家的局部技术切面，把编译黑盒、算子图与芯片物理约束抽象为跨层贯通的统一对象底座。</p>
                 </div>
-                <div class="p23n-shift-foot">
-                  <span>重心迁移</span>
-                  <strong>画静态页面 → 定对象与边界</strong>
-                </div>
+                <span class="p14-role-chip" style="align-self:flex-start; background:#EFE6FA; color:#6E44B0;">对象模型先于页面布局</span>
               </div>
 
-              <div class="p23n-pillar" style="--p-accent:#6B63E8; --p-tint:rgba(145,137,237,0.16);">
-                <span class="p23n-bgnum">02</span>
+              <div class="p23s-pillar" style="--p-accent:#6B63E8; --p-tint:rgba(143,140,242,0.14);">
+                <span class="p23s-pillar-bgnum">02</span>
                 <div>
-                  <span class="mono-label" style="color:#4A44C6;">UNCOVER · 认知与表达上限</span>
-                  <h3>认知减负与品味裁决</h3>
-                  <p>在 AI 高速生成海量方案的时代，用克制降噪与证据可读性守住专业产品的体验上限。</p>
-                  <ul class="p23n-bullets">
-                    <li>选择最小充分表达，保持跨尺度对象连续</li>
-                    <li>以可执行评测与真屏核查替代“凭感觉”</li>
-                  </ul>
+                  <span class="mono-label" style="color:#4A44C6;">FOCUS 02 · 质量上限</span>
+                  <h3>审美标准与克制判断</h3>
+                  <p>在高密高风险排障中做减法，用 90/10 视觉降噪、跨层因果清晰度与五步信任协议决定产品体验上限。</p>
                 </div>
-                <div class="p23n-shift-foot">
-                  <span>重心迁移</span>
-                  <strong>堆叠视觉样式 → 克制与可核查</strong>
-                </div>
+                <span class="p14-role-chip" style="align-self:flex-start; background:#ECEBFC; color:#4A44C6;">可采信 · 克制降噪</span>
               </div>
 
-              <div class="p23n-pillar" style="--p-accent:#9BB816; --p-tint:rgba(217,245,80,0.24);">
-                <span class="p23n-bgnum">03</span>
+              <div class="p23s-pillar" style="--p-accent:#9BB816; --p-tint:rgba(220,247,82,0.22);">
+                <span class="p23s-pillar-bgnum">03</span>
                 <div>
-                  <span class="mono-label" style="color:#355E00;">INTERVENE · 资产与系统复利</span>
-                  <h3>资产沉淀与 Skill 编排</h3>
-                  <p>把单次探索中的设计判断转化为机器可读的图元、Pattern 与 Skill，让 Agent 稳定复用。</p>
-                  <ul class="p23n-bullets">
-                    <li>设计系统 AI 化：图元库 / Token / MCP</li>
-                    <li>高频纠偏固化为团队 Skill 与自动门禁</li>
-                  </ul>
+                  <span class="mono-label" style="color:#355E00;">FOCUS 03 · 系统复利</span>
+                  <h3>跨界共识与 Skill 沉淀</h3>
+                  <p>把单次项目探索、正式图元库与高频手工纠偏固化为 AI 可读的 Prompt 契约、Skill 矩阵与自动门禁。</p>
                 </div>
-                <div class="p23n-shift-foot">
-                  <span>重心迁移</span>
-                  <strong>单次手工交付 → 团队资产复利</strong>
-                </div>
+                <span class="p14-role-chip" style="align-self:flex-start; background:rgba(220,247,82,0.55); color:#355E00;">单次探索 → 团队资产</span>
               </div>
             </div>
 
             <!-- Rising Automation Waterline + Submerged Commodities -->
-            <div class="p23n-waterline">
-              <div class="p23n-water-head">
-                <span class="p23n-water-badge">▲ RISING AUTOMATION WATERLINE · 执行层自动化水位线持续上移</span>
-                <span class="p23n-water-note">执行层由 AI 接管 · 策略层与裁决层成为 UX 护城河</span>
-              </div>
+            <div class="p23s-waterline">
+              <span class="p23s-water-badge">▲ RISING AUTOMATION WATERLINE · 持续上移的自动化水位线</span>
               <div class="p23s-submerged">
                 <div class="p23s-sub-chip"><span>常规中后台页面排版</span><span>AUTO</span></div>
                 <div class="p23s-sub-chip"><span>单点临时可视化脚本</span><span>AUTO</span></div>
                 <div class="p23s-sub-chip"><span>标准组件列表拼装</span><span>AUTO</span></div>
                 <div class="p23s-sub-chip"><span>常规前端样板代码</span><span>AUTO</span></div>
               </div>
-              <p class="p23n-takeaway">从「传统视觉组织与呈现」转向「复杂系统的认知与决策辅助」——<em>把设计判断沉淀为系统资产</em>的 UX，将主导下一代智能体验。</p>
             </div>
           </div>
         </div>
@@ -10034,7 +10617,7 @@
             <div class="hcol is-accent">
               <span class="mono-label" style="color:var(--accent-compute);">KEY TAKEAWAYS · 三阶段主线</span>
               <h3>回顾核心实践</h3>
-              <p>01 理解与定界：读源码建白皮书，原型驱动靶向调研验证<br>02 设计与验证：三大核心案例 · 三方协作范式重构<br>03 方法与演进：三钻人机协同 · Design Skills 资产化 · 能力重心</p>
+              <p>01 理解与定界：读源码建白皮书，挖 Issue 带草图破调研<br>02 设计与验证：三大案例 · 三方协作范式 · 五步信任协议<br>03 沉淀与复用：Prompt 契约 · 5 套 Skill 矩阵 · 团队硬门禁</p>
             </div>
             <div class="hcol" style="border-top: 2.5px solid var(--accent-focus);">
               <span class="mono-label" style="color:var(--accent-focus);">TOPIC 01 · 切入硬核业务</span>
@@ -10235,38 +10818,38 @@
       },
       {
         text: [
-          "【口播】看完 P16 性能调优、P17 Pass 编译可视化和 P18 /lens 算子理解三个案例，我们把镜头拉高，抽象一下 Agent 进入算子开发后，产品关系与设计需求发生的本质跃迁。",
-          "【口播·连续按两次 →】过去是人与工具单向作用于算子开发；Agent 加入后，三方围绕算子开发形成闭环。图形左移后看右侧的三条本质变化：第一，交互重心从‘辅助编写’转向‘辅助理解与核验’；第二，信息表达从‘平面数据堆砌’升维到‘空间对象与因果透视’；第三，工具服务边界从‘单向服务人’重构为‘人 × Agent 双栖协同’。"
+          "【口播】紧接 P18 的 /lens 案例，我们把镜头拉高，看看 Agent 进来之后，开发者、Toolkit 和 Agent 三者之间的协作关系发生了什么根本变化。",
+          "【口播·按 → 键触发形变】过去是开发者和 Toolkit 单向作用于算子开发；现在 Agent 加入后，三方围绕算子开发形成了全新闭环。这种变化带来了三个最真实、也最戳心的体验痛点：第一，写得越快，越看不懂、不敢合——代码不再是人逐行敲出来的，理解与敢不敢验收成了新焦虑；第二，工具的第一操作者正在变成 Agent，查日志、跑调优都交给 Agent 去做，工具必须既好给 Agent 调，又能帮人一眼拍板；第三，在芯片排障这种低容错场景里，人最怕的不是 AI 不会，而是它编个理由自作聪明直接改坏代码——透明、可叫停，远比全自动更重要。"
         ],
-        tip: "先居中展示 Before → 按 → 居中形变为三方闭环 → 再按 → 图形左移展开右侧三条结构跃迁（本页 2 分钟）。"
+        tip: "先在 Before 态停顿，按 → 触发形变后，带着真实体感讲完右边 3 条变化，顺势引出下一页五步信任协议（本页 2 分钟）。"
       },
       {
         text: [
-          "【口播】到这里，产品侧的三个实战案例以及开发者对工具的新诉求已经全部展开。",
-          "【口播】接下来停顿两秒，我们把视角从‘产品怎么变’拉回到 UX 自身：这些高复杂度的方案背后，设计师究竟是如何与 Agent 协同作业，并把一次次设计判断沉淀成团队可复用资产的？下面进入第三部分。"
+          "【口播】面对 P19 总结的这三个真实变化，我们把前面 P16–P18 的实践进一步收束，提炼出 Agent 时代复杂 toD 产品设计的三条核心法则，与上一页一一对应：",
+          "【口播】第一，回应“写得越快越不敢合”——让黑盒看得见，用双向联动的对象视图把生成代码和编译黑盒翻译清楚；第二，回应“第一操作者变成 Agent”——让工具双端可读，同一份事实底座既给 Agent 暴露稳定语义，又给人做 90/10 视觉降噪；第三，回应“最怕 AI 自作聪明”——让改码可控可叫停，证据足才放行审阅 Diff，证据缺直接锁死写权限降级为只读补采。"
         ],
-        tip: "本页呼应 P12 做 30 秒节奏停顿与视角切换，利落转入 P21 人机协同方法与 P22 资产沉淀（本页 0.5 分钟）。"
+        tip: "指着三列图示依次呼应 P19 三大变化，并点击第 3 张卡片底部的《打开信任原型 ↗》演示 ③，完成产品侧全部收束（本页 3 分钟）。"
       },
       {
         text: [
-          "【口播】产品侧案例收束后，最后三页我们回到体验团队的方法论与能力演进。首先看人机协同的核心模型——Focus、Uncover、Intervene 三钻闭环：",
-          "【口播】人负责明确判断与行动，Agent 负责组织证据并执行，两者在三个阶段交替主导：Focus 阶段人定意图与范围、Agent 检索候选证据，产出调查任务；Uncover 阶段 Agent 追踪映射与假设、人比较关系并核查解释，产出证据支持的判断；Intervene 阶段人调整条件、Agent 继承上下文执行验证。一旦证据不足或验证不符预期，沿下方虚线闭环返回核查。"
+          "【口播】产品侧的设计探索、协作变化与方法论解法讲完了。接下来最后两页，我们正式转场回到体验团队自身的思考与总结：前面展示的这么多高密度交互原型，为什么能跨人跨页保持克制一致？答案是把设计规范变成 AI 可读、可校验的基础设施。",
+          "【口播】左边是四段式结构化 Prompt（按 T 键切反例，右边四项验收立刻全红），右下角是我们本仓库真实运转的 5 套协作 Skill 矩阵——设计规范不再只是静态文档，而是 Agent 每次干活前必读、干完必验的机器护栏。"
         ],
-        tip: "图形主导讲清三钻模型中‘人’与‘Agent’的交替分工及虚线闭环；点击任意菱形或按 → 键可依次展开 Focus / Uncover / Intervene 放大视图与四列拆解（本页 3 分钟）。"
+        tip: "明确做‘产品侧 → 体验团队自身总结’的转场：按 T 键切换正反例展示四项 ✓/✕ 对照，指向右下角 .agents/skills/ 矩阵（本页 3 分钟）。"
       },
       {
         text: [
-          "【口播】有了人机协同方法，怎么让 Agent 在日常工作中稳定复用设计判断，而不是每次重头踩坑？答案是把案例沉淀为机器可读的设计资产。",
-          "【口播】外层是 Agent Harness 的执行主线（任务规划 → 工具采证 → 判断与介入 → 执行验证），而在需要表达证据的节点，内层自动调用 Design Skills 与 MCP：围绕‘图元（稳定对象语义）、Pattern（复用关系表达）、交互框架（组织调查与核查）’三类资产进行选择、组装与自动校验。我们的铁律是：同类手工纠偏超过 2 次，立刻沉淀为 Skill 和门禁。"
+          "【口播】这套 UX 规范体系并不是拍脑袋写出来的，最后用一页真实翻车复盘收束第二部分：第一，Agent 编造字段和 192 KB 假设被专家拆穿，逼出了证据契约；第二，多页协作满屏霓虹渐变，逼出了正式图元库与校验脚本；第三，代码自述布局完好、真屏打开重叠溢出，逼出了 Plan Mode 分步确认和浏览器真屏走查。",
+          "【口播】我们的经验法则很简单：同类手工纠偏超过 2 次，立刻写入 AGENTS.md 或 Skill，让每一次踩坑变成整个团队的复利护栏。"
         ],
-        tip: "从外层 Agent Harness 讲到内层 Design Skills / MCP，最后落到下方三张亮青黄资产卡与仓库真实 Skill（本页 3 分钟）。"
+        tip: "带点真实感讲完 3 次翻车 → 根因 → 机器门禁的演化，利落切入第三部分能力重心演进（本页 2 分钟）。"
       },
       {
         text: [
-          "【口播】最后呼应 P11 的新变化：当执行层自动化水位线持续上移，常规排版和单点脚本不断由 AI 接管，UX 的三项核心能力重心也精准对应前面的 Focus、Uncover、Intervene：",
-          "【口播】第一，问题定义与意图架构；第二，认知减负与品味裁决；第三，资产沉淀与 Skill 编排。从传统视觉组织与呈现，转向复杂系统的认知与决策辅助——把设计判断沉淀为系统资产的 UX，将主导下一代智能体验。"
+          "【口播】回到第一部分 P11 提到的那个新变化：当开发者也能用 Agent 快速生成临时可视化网页，UX 的能力重心正在全面向水位线之上迁移：",
+          "【口播】下方虚线水位线不断抬升，常规排版和单点临时脚本持续自动化；而在水位线之上，UX 真正的发力点聚焦在三根支柱——深水区的问题定义与统一对象抽象、用 90/10 降噪与信任协议决定的质量上限、以及把单次探索沉淀为团队可复用 Skill 的系统复利能力。"
         ],
-        tip: "用 Focus / Uncover / Intervene 三色呼应水上三柱与水下自动化水位线，利落收尾进入 P24 Q&A（本页 3 分钟）。"
+        tip: "首尾呼应 P11 的新变化，把视角落在‘水上三柱 vs 水下自动化’的清晰判断上（本页 3 分钟）。"
       },
       {
         text: [

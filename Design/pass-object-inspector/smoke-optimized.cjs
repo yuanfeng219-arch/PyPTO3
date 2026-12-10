@@ -242,6 +242,7 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
   while(parseInt(await zoomPage.locator('#puZoomReadout').innerText())>37){
     await zoomPage.mouse.wheel(0,90); await zoomPage.waitForTimeout(75);
   }
+  await zoomPage.waitForFunction(()=>document.querySelector('#puViewport').style.getPropertyValue('--op-detail')==='0');
   const compact=await sample();
   print('OP Fit',{zoom:await zoomPage.locator('#puZoomReadout').innerText(),...compact});
   assert.ok(Math.abs(compact.ratio-2)<.02 && compact.opacity===0 && compact.iconOffset<1 && compact.edgeGap<1);
@@ -268,23 +269,23 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
   const midpoint=await op.boundingBox();
   await zoomPage.mouse.move(midpoint.x+midpoint.width/2,midpoint.y+midpoint.height/2);
   let checkedBelowThreshold=false;
-  for (let n=0;n<16;n++){
-    await zoomPage.mouse.wheel(0,-90);
+  for (let n=0;n<40;n++){
+    await zoomPage.mouse.wheel(0,-12);
     await zoomPage.waitForTimeout(240);
     const sampleNow=await sample();
     assert.ok(sampleNow.edgeGap<1);
 
     const pct=parseInt(await zoomPage.locator('#puZoomReadout').innerText());
-    if(pct>=60) { assert.equal(sampleNow.opacity,1); break; }
+    if(pct>=40) { assert.equal(sampleNow.opacity,1); break; }
     assert.ok(Math.abs(sampleNow.ratio-2)<.02 && sampleNow.opacity===0);
-    if(pct>38) checkedBelowThreshold=true;
+    checkedBelowThreshold=true;
   }
   const full=await sample();
   assert.ok(checkedBelowThreshold && full.ratio>compact.ratio && full.opacity===1 && full.edgeGap<1);
   assert.ok(await op.locator('strong').innerText());
   if(screenshots) await op.screenshot({path:path.join(screenshots,'pypto-pass-full-op.png')});
   print('OP zoom',{compact,full});
-  while(parseInt(await zoomPage.locator('#puZoomReadout').innerText())>=60){
+  while(parseInt(await zoomPage.locator('#puZoomReadout').innerText())>=40){
     await zoomPage.mouse.wheel(0,70);
     await zoomPage.waitForTimeout(240);
   }

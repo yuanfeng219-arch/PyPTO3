@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820" fill="none">
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif; }
+      .font-mono { font-family: Consolas, Monaco, "JetBrains Mono", monospace; }
+    </style>
+    <pattern id="padHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="9" height="9" fill="#f8fafc"/>
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#94a3b8" stroke-width="2.4"/>
+    </pattern>
+    <marker id="arrNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#132544"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrBiBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/>
+    </marker>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Clean White Background -->
+  <rect width="1440" height="820" fill="#ffffff"/>
+
+  <!-- ==================== HEADER ==================== -->
+  <rect x="36" y="24" width="1368" height="78" rx="16" fill="#132544"/>
+  <rect x="58" y="42" width="128" height="28" rx="14" fill="#2563eb"/>
+  <text x="122" y="61" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" class="font-sans">发明技术方案总图</text>
+  <text x="204" y="62" fill="#ffffff" font-size="23" font-weight="900" class="font-sans">面向 AI 算子源码理解的多维度联动映射方法</text>
+  <text x="204" y="88" fill="#93c5fd" font-size="13.5" font-weight="600" class="font-sans">上板运行前，打通「源码行 ↔ 计算逻辑 ↔ 多核任务分配 ↔ 片上硬件存储」四层语义血缘，支持分层下钻与锚点反查</text>
+
+  <!-- ==================== COLUMN 1: MULTI-SOURCE INPUT (LEFT) ==================== -->
+  <rect x="36" y="122" width="272" height="584" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="7 5"/>
+  <text x="56" y="156" fill="#64748b" font-size="12" font-weight="800" letter-spacing="0.8" class="font-sans">INPUT · 后端数据源中立</text>
+  <text x="56" y="182" fill="#0f172a" font-size="18.5" font-weight="900" class="font-sans">多源数据输入层</text>
+
+  <!-- Input 1 -->
+  <rect x="54" y="206" width="236" height="148" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <rect x="70" y="222" width="92" height="24" rx="12" fill="#eff6ff"/>
+  <text x="116" y="238" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800" class="font-sans">优选冷启动</text>
+  <text x="70" y="268" fill="#0f172a" font-size="15.5" font-weight="800" class="font-sans">算子源码 + 轻量切片</text>
+  <text x="70" y="294" fill="#475569" font-size="12.5" class="font-sans">• 算子源码 / 中间表示（IR）</text>
+  <text x="70" y="316" fill="#475569" font-size="12.5" class="font-sans">• 模拟输入切片 / 参考快照</text>
+  <text x="70" y="338" fill="#2563eb" font-size="12" font-weight="700" class="font-sans">无需上板，静态推导分支</text>
+
+  <!-- Input 2 -->
+  <rect x="54" y="370" width="236" height="134" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" filter="url(#cardShadow)"/>
+  <rect x="70" y="386" width="110" height="24" rx="12" fill="#ecfdf5"/>
+  <text x="125" y="402" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="800" class="font-sans">编译期静态产物</text>
+  <text x="70" y="432" fill="#0f172a" font-size="15.5" font-weight="800" class="font-sans">片上存储分配与血缘</text>
+  <text x="70" y="458" fill="#475569" font-size="12.5" class="font-sans">• Pass 36 L1/UB 布局地址</text>
+  <text x="70" y="480" fill="#475569" font-size="12.5" class="font-sans">• 源码行 ↔ 硬件缓冲血缘表</text>
+
+  <!-- Input 3 -->
+  <rect x="54" y="520" width="236" height="114" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" filter="url(#cardShadow)"/>
+  <rect x="70" y="536" width="126" height="24" rx="12" fill="#f1f5f9"/>
+  <text x="133" y="552" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="800" class="font-sans">兼容扩展（防规避）</text>
+  <text x="70" y="582" fill="#0f172a" font-size="15.5" font-weight="800" class="font-sans">模拟器 / 真机日志</text>
+  <text x="70" y="608" fill="#475569" font-size="12.5" class="font-sans">统一转换为标准实例访问数据</text>
+
+  <!-- Bottom note inside Col 1 -->
+  <rect x="54" y="650" width="236" height="38" rx="9" fill="#e2e8f0"/>
+  <text x="172" y="674" text-anchor="middle" fill="#334155" font-size="12" font-weight="800" class="font-sans">竞品换后端数据源仍落入保护</text>
+
+  <!-- Arrow Col 1 -> Col 2 -->
+  <path d="M312 414 L348 414" stroke="#132544" stroke-width="3" marker-end="url(#arrNavy)"/>
+
+  <!-- ==================== COLUMN 2: CORE MULTI-DIMENSIONAL MAPPING (CENTER) ==================== -->
+  <rect x="356" y="122" width="712" height="584" rx="16" fill="#f8fafc" stroke="#2563eb" stroke-width="2.2"/>
+  <rect x="356" y="122" width="712" height="46" rx="16" fill="#eff6ff"/>
+  <rect x="356" y="152" width="712" height="16" fill="#eff6ff"/>
+  <text x="380" y="151" fill="#1d4ed8" font-size="16.5" font-weight="900" class="font-sans">核心保护区：多维度联动映射工作区（独立权利要求 1 主线）</text>
+  <rect x="888" y="132" width="160" height="26" rx="13" fill="#2563eb"/>
+  <text x="968" y="149" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" class="font-sans">前端 100% 界面可见</text>
+
+  <!-- STEP 1: L1 -> L2 Drill-down & Source Sync -->
+  <rect x="378" y="186" width="668" height="140" rx="14" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <circle cx="408" cy="216" r="15" fill="#2563eb"/>
+  <text x="408" y="221" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" class="font-sans">1</text>
+  <text x="434" y="222" fill="#132544" font-size="16.5" font-weight="900" class="font-sans">整层 → Kernel 分层下钻 + 源码自动收窄与行内语义联动</text>
+
+  <!-- Visual inside Step 1 -->
+  <rect x="402" y="242" width="184" height="68" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="494" y="268" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="800" class="font-sans">L1 整层计算图</text>
+  <text x="494" y="292" text-anchor="middle" fill="#475569" font-size="12" class="font-sans">宏观数据流 · 双击目标算子</text>
+
+  <path d="M590 276 L628 276" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arrBlue)"/>
+  <text x="609" y="266" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="800" class="font-sans">下钻</text>
+
+  <rect x="634" y="242" width="184" height="68" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="726" y="268" text-anchor="middle" fill="#132544" font-size="13.5" font-weight="900" class="font-sans">L2 Kernel 计算图</text>
+  <text x="726" y="292" text-anchor="middle" fill="#1e40af" font-size="12" class="font-sans">固定为参照本体 / 模块链</text>
+
+  <path d="M824 276 L854 276" stroke="#2563eb" stroke-width="2.2" marker-start="url(#arrBiBlue)" marker-end="url(#arrBiBlue)"/>
+
+  <rect x="860" y="242" width="166" height="68" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="943" y="268" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="800" class="font-sans">源码自动收窄</text>
+  <text x="943" y="292" text-anchor="middle" fill="#64748b" font-size="12" class="font-sans">叠加框架/硬件行内标签</text>
+
+  <!-- Down Arrow 1 -> 2 -->
+  <path d="M712 328 L712 350" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#arrPurple)"/>
+
+  <!-- STEP 2: Work-Item Context & Dynamic Branch Pruning -->
+  <rect x="378" y="356" width="668" height="140" rx="14" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <circle cx="408" cy="386" r="15" fill="#7c3aed"/>
+  <text x="408" y="391" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" class="font-sans">2</text>
+  <text x="434" y="392" fill="#132544" font-size="16.5" font-weight="900" class="font-sans">任务上下文驱动：四步展开多核分配 + 无真机动态裁剪 if-else 分支</text>
+
+  <!-- Visual inside Step 2 -->
+  <rect x="402" y="412" width="318" height="68" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="561" y="436" text-anchor="middle" fill="#6d28d9" font-size="13.5" font-weight="900" class="font-sans">任务分配四步展开（告别手算下标）</text>
+  <text x="561" y="462" text-anchor="middle" fill="#4c1d95" font-size="12.5" font-weight="700" class="font-sans">① 生成 → ② 排序 → ③ 分配 → ④ 通道轮次</text>
+
+  <path d="M726 446 L768 446" stroke="#7c3aed" stroke-width="2.6" marker-end="url(#arrPurple)"/>
+  <text x="747" y="436" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="800" class="font-sans">选任务</text>
+
+  <rect x="774" y="412" width="252" height="68" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="900" y="436" text-anchor="middle" fill="#132544" font-size="13.5" font-weight="900" class="font-sans">自动裁剪未走分支（破静态混叠）</text>
+  <text x="900" y="462" text-anchor="middle" fill="#6d28d9" font-size="12" font-weight="700" class="font-sans">计算图仅高亮该任务的实际生效路径</text>
+
+  <!-- Down Arrow 2 -> 3 -->
+  <path d="M712 498 L712 520" stroke="#059669" stroke-width="2.6" marker-end="url(#arrGreen)"/>
+
+  <!-- STEP 3: Cross-Pass Hardware Mapping & Layered Memory Glyph -->
+  <rect x="378" y="526" width="668" height="162" rx="14" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <circle cx="408" cy="556" r="15" fill="#059669"/>
+  <text x="408" y="561" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" class="font-sans">3</text>
+  <text x="434" y="562" fill="#132544" font-size="16.5" font-weight="900" class="font-sans">跨编译 Pass 片上存储三处映射（保持任务上下文 · 冻结底图局部刷新）</text>
+
+  <!-- Left Mini Box: 3-way sync -->
+  <rect x="402" y="582" width="222" height="88" rx="10" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="513" y="608" text-anchor="middle" fill="#047857" font-size="13.5" font-weight="900" class="font-sans">三处实时双向高亮</text>
+  <text x="513" y="634" text-anchor="middle" fill="#065f46" font-size="13" font-weight="700" class="font-sans">源码行 ↔ 计算图 ↔ 片上缓冲</text>
+  <text x="513" y="656" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="700" class="font-sans">切硬件视角不丢当前任务焦点</text>
+
+  <!-- Right Mini Box: Layered Memory Glyph -->
+  <rect x="640" y="582" width="386" height="88" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+  <!-- Sync Rail -->
+  <rect x="652" y="590" width="362" height="18" rx="4" fill="#f0fdfa" stroke="#0d9488"/>
+  <text x="833" y="603" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="800" class="font-sans">边缘独立同步轨：AIC → AIV 空同步 [0,0] 单独显式点亮</text>
+  <!-- Dual Envelope -->
+  <rect x="652" y="614" width="256" height="46" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  <rect x="656" y="618" width="76" height="38" rx="4" fill="#2563eb"/>
+  <text x="694" y="641" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800" class="font-sans">实色=真数据</text>
+  <rect x="735" y="618" width="169" height="38" rx="4" fill="url(#padHatch)" stroke="#cbd5e1"/>
+  <text x="819" y="641" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="800" class="font-sans">斜线=硬件对齐占位</text>
+  <!-- Indeterminate Gate -->
+  <rect x="916" y="614" width="98" height="46" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 2"/>
+  <text x="965" y="634" text-anchor="middle" fill="#b45309" font-size="12" font-weight="900" class="font-sans">? 缺数据</text>
+  <text x="965" y="651" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700" class="font-sans">严禁伪装未访问</text>
+
+  <!-- Arrow Col 2 -> Col 3 -->
+  <path d="M1072 414 L1108 414" stroke="#2563eb" stroke-width="3" marker-end="url(#arrBlue)"/>
+
+  <!-- ==================== COLUMN 3: ADVANCED DEFENSE & AGENT LOOP (RIGHT) ==================== -->
+  <rect x="1116" y="122" width="288" height="584" rx="16" fill="#132544"/>
+  <rect x="1136" y="140" width="166" height="26" rx="13" fill="#059669"/>
+  <text x="1219" y="157" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" class="font-sans">高壁垒从权 · 深化机制</text>
+  <text x="1136" y="192" fill="#ffffff" font-size="18.5" font-weight="900" class="font-sans">片上锚点反查与闭环</text>
+
+  <!-- Adv 1 -->
+  <rect x="1134" y="212" width="252" height="140" rx="12" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)"/>
+  <text x="1152" y="242" fill="#93c5fd" font-size="14.5" font-weight="900" class="font-sans">A. 钉住内存 · 双轨原位对比</text>
+  <text x="1152" y="268" fill="#e2e8f0" font-size="12.5" class="font-sans">• 冻结复用缓冲底图，切任务不漂移</text>
+  <text x="1152" y="292" fill="#e2e8f0" font-size="12.5" class="font-sans">• 上下双轨比对，离散写入自动折叠</text>
+  <text x="1152" y="316" fill="#fde047" font-size="12.5" font-weight="700" class="font-sans">• 点差异 → 直达代码最小 if 分叉</text>
+
+  <!-- Adv 2 -->
+  <rect x="1134" y="368" width="252" height="148" rx="12" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)"/>
+  <text x="1152" y="398" fill="#6ee7b7" font-size="14.5" font-weight="900" class="font-sans">B. 反照全量 · 归类抓边界</text>
+  <text x="1152" y="424" fill="#e2e8f0" font-size="12.5" class="font-sans">• 由片上缓冲反查全部 1,280 任务</text>
+  <text x="1152" y="448" fill="#e2e8f0" font-size="12.5" class="font-sans">• 按访问模式自动归并成 3~4 类</text>
+  <text x="1152" y="472" fill="#fde047" font-size="12.5" font-weight="700" class="font-sans">• 自动挑出最小/最大边界一键回钻</text>
+  <text x="1152" y="496" fill="#94a3b8" font-size="11.5" class="font-sans">（排查复杂度 O(N) → O(K)）</text>
+
+  <!-- Adv 3 -->
+  <rect x="1134" y="532" width="252" height="154" rx="12" fill="rgba(37,99,235,0.32)" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="1152" y="562" fill="#ffffff" font-size="14.5" font-weight="900" class="font-sans">C. Agent 修改与回归闭环</text>
+  <text x="1152" y="588" fill="#e2e8f0" font-size="12.5" class="font-sans">• 异常图元一键打包上下文芯片</text>
+  <text x="1152" y="612" fill="#e2e8f0" font-size="12.5" class="font-sans">• 自动带齐坐标、区间、分叉行号</text>
+  <text x="1152" y="636" fill="#e2e8f0" font-size="12.5" class="font-sans">• 新构建按血缘自动找回锚点重放</text>
+  <text x="1152" y="662" fill="#fde047" font-size="12" font-weight="700" class="font-sans">（映射歧义时显式报警，绝不误绑）</text>
+
+  <!-- ==================== BOTTOM: TECHNICAL EFFECTS BAR ==================== -->
+  <rect x="36" y="726" width="1368" height="72" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="54" y="744" width="110" height="36" rx="10" fill="#132544"/>
+  <text x="109" y="767" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="900" class="font-sans">客观技术效果</text>
+
+  <circle cx="196" cy="762" r="5" fill="#2563eb"/>
+  <text x="210" y="767" fill="#0f172a" font-size="14.5" font-weight="800" class="font-sans">上板前即刻打通四层映射，无需等真机跑日志</text>
+
+  <circle cx="578" cy="762" r="5" fill="#059669"/>
+  <text x="592" y="767" fill="#0f172a" font-size="14.5" font-weight="800" class="font-sans">冻结底图局部刷新，切视角不失焦、零全画布重排</text>
+
+  <circle cx="998" cy="762" r="5" fill="#7c3aed"/>
+  <text x="1012" y="767" fill="#0f172a" font-size="14.5" font-weight="800" class="font-sans">拆清占位防误判，千项边界排查由 O(N) 降至 O(K)</text>
+</svg>

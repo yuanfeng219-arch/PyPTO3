@@ -99,61 +99,164 @@ body.csa-visual .csa-explorer > .viz2-header .pto-ide-frame__pane-title {
   width: 224px;
 }
 
-/* Center Tabs — SOLE solid-white active pill on the entire screen */
+/* Center Tabs — Three-perspective slider (pure monochrome AI_Infra neutral chrome) */
 body.csa-visual .csa-explorer > .viz2-tabs {
   position: fixed !important;
-  top: 9px !important;
+  top: 0 !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   z-index: 31 !important;
   padding: 0 !important;
-  min-height: 34px !important;
-  height: 34px !important;
+  min-height: 52px !important;
+  height: 52px !important;
   display: flex !important;
   align-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
   pointer-events: auto !important;
 }
 body.csa-visual .csa-explorer > .viz2-tabs .tab-control,
 body.csa-visual .csa-explorer > .viz2-tabs .tab-control[data-liquid-glass="control"] {
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 3px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  border-radius: 999px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 2px !important;
+  gap: 10px !important;
   box-sizing: border-box !important;
 }
 body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item {
-  height: 26px !important;
-  min-height: 26px !important;
-  padding: 0 13px !important;
-  border-radius: 999px !important;
-  font-size: 12.5px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 5px !important;
+  border-radius: 0 !important;
+  font-size: 13.5px !important;
   font-weight: 500 !important;
-  color: rgba(255, 255, 255, 0.60) !important;
+  color: rgba(255, 255, 255, 0.44) !important;
   background: transparent !important;
   border: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
   gap: 6px !important;
-  transition: color 140ms ease, background 140ms ease !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  transition: color 140ms ease !important;
 }
 body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item:hover {
-  color: rgba(255, 255, 255, 0.92) !important;
+  color: rgba(255, 255, 255, 0.78) !important;
+  opacity: 1 !important;
 }
-body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item.is-selected {
-  background: #f4f5f7 !important;
-  color: #111318 !important;
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item.is-selected,
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item.is-active,
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item[aria-selected="true"] {
+  color: #f4f5f7 !important;
   font-weight: 600 !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.30) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
 }
-body.csa-visual .csa-explorer > .viz2-tabs .viz2-tab-icon {
+body.csa-visual .csa-explorer > .viz2-tabs .tab-control-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.52) !important;
+  outline-offset: 2px !important;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-view-icon {
   width: 15px !important;
   height: 15px !important;
+  flex: none !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 3.2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* Monochrome hub-and-spoke morph tracks */
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path {
+  --progress: 0%;
+  --position: var(--progress);
+  display: grid;
+  align-content: center;
+  align-items: center;
+  justify-items: stretch;
+  width: 84px;
+  text-align: center;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path[data-path="graph"] {
+  --position: calc(100% - var(--progress));
+  --thumb-inset: 4px;
+  --track-fill: linear-gradient(90deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18));
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path[data-path="pipeline"] {
+  --position: var(--progress);
+  --thumb-inset: -4px;
+  --track-fill: linear-gradient(90deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.34));
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-track {
+  position: relative;
+  height: 22px;
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+  outline: none !important;
+  box-shadow: none !important;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-track::before,
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-track::after {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-track::before {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+/* Monochrome fill spans the track; only its visible mask changes with --progress. */
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-track::after {
+  background: var(--track-fill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  clip-path: inset(0 calc(100% - var(--progress)) 0 0 round 4px);
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path[data-path="graph"] .p9-morph-track::after {
+  clip-path: inset(0 0 0 calc(100% - var(--progress)) round 4px);
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-thumb {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: clamp(4px, calc(var(--position) + var(--thumb-inset)), calc(100% - 4px));
+  width: 2px;
+  height: 10px;
+  border: 0;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.32);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path[data-active="true"] .p9-morph-thumb,
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path[data-dragging] .p9-morph-thumb {
+  background: #ffffff;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path:not([data-dragging]) .p9-morph-track::after,
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path:not([data-dragging]) .p9-morph-thumb {
+  transition: clip-path 180ms cubic-bezier(0.2, 0.8, 0.2, 1), left 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease;
+}
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path[data-dragging] .p9-morph-track::after,
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-path[data-dragging] .p9-morph-thumb { transition: none; }
+body.csa-visual .csa-explorer > .viz2-tabs .p9-morph-track:focus-visible .p9-morph-thumb {
+  outline: 1px solid rgb(255 255 255 / 65%);
+  outline-offset: 2px;
 }
 
 /* Right Header Controls: Rank 0 ∨ + ⚙ */
@@ -831,6 +934,7 @@ body.csa-visual .csa-t2-inline-slot .explorer-dropdown-trigger:hover {
 .csa-t2-legend i.is-cmp { background: #f06e62; }
 .csa-t2-legend i.is-valid { background: #80b7f7; }
 .csa-t2-legend i.is-invalid { background: #555a64; }
+.csa-t2-legend i.is-static { background: #5b8fc9; }
 
 body.csa-visual .csa-qk-canvas-footer > .csa-qk-legend {
   display: none !important;
@@ -1722,6 +1826,40 @@ body.csa-visual .csa-rt-micro-telemetry i {
   opacity: 0.4;
 }
 
+/* Custom hover tooltip for [data-rt-tip] triggers (no native title). */
+.csa-rt-hover-tip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(17, 19, 24, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  color: #e5e7eb;
+  white-space: nowrap;
+  font: 400 11.5px/1.35 var(--font-sans, system-ui, sans-serif);
+  letter-spacing: 0.01em;
+}
+.csa-rt-hover-tip[hidden] {
+  display: none;
+}
+.csa-rt-group-badge {
+  cursor: help;
+  border-radius: 3px;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+.csa-rt-group-badge:hover,
+.csa-rt-group-badge:focus-visible {
+  color: #f8fafc;
+  background: rgba(148, 163, 184, 0.14);
+}
+body.csa-visual .csa-rt-micro-telemetry .csa-rt-group-stride-note {
+  color: rgba(203, 213, 225, 0.68);
+}
+
 /* Whisper-Quiet 1-Line Guide Strip for Pipeline (OFF by default, shown when 讲解模式 ON) */
 body.csa-visual .csa-rt-guide-strip {
   display: none;
@@ -1965,4 +2103,889 @@ body.csa-visual .viz2-graph-footer .kf-pa-map__tools button {
 body.csa-visual .viz2-graph-footer .kf-pa-map__tools button:hover {
   background: rgba(255, 255, 255, 0.08) !important;
   color: #ffffff !important;
+}
+
+/* ==========================================================================
+   13. Additive Lean Evidence Mode (?embed=1 via html[data-csa-embed="1"])
+       Standalone csa.html (without ?embed=1) remains 100% untouched.
+   ========================================================================== */
+html[data-csa-embed="1"],
+html[data-csa-embed="1"] body.csa-visual,
+html[data-csa-embed="1"] body.csa-visual .csa-explorer {
+  background: #0d0f12 !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-explorer {
+  padding-top: 0 !important;
+}
+
+/* Hide Tier-1 Global Bar, Stage › Kernel dock, and Assignment SK slot — keep the bottom playback bar */
+html[data-csa-embed="1"] body.csa-visual .csa-explorer > .viz2-header,
+html[data-csa-embed="1"] body.csa-visual .csa-explorer > .viz2-tabs,
+html[data-csa-embed="1"] body.csa-visual .csa-sk-dock,
+html[data-csa-embed="1"] body.csa-visual .csa-t2-sk-slot {
+  display: none !important;
+}
+
+/* Assignment bottom playback bar: bottom-left, clear of the 24-core grid and the zoom pill */
+html[data-csa-embed="1"] body.csa-visual .csa-qk-canvas-head {
+  bottom: 16px !important;
+  left: 20px !important;
+}
+
+/* Assignment (?view=assignment&embed=1): float only essential diagnostic controls at top: 8px */
+html[data-csa-embed="1"] body.csa-visual .csa-t2-strip.csa-qk-scenario {
+  top: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 24px !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-t2-strip [aria-label="着色维度"],
+html[data-csa-embed="1"] body.csa-visual .csa-t2-strip .csa-t2-more-wrap {
+  display: none !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-qk-canvas-viewport {
+  top: 48px !important;
+  bottom: 62px !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-qk-drawer {
+  top: 52px !important;
+  max-height: calc(100vh - 110px) !important;
+}
+
+/* Pipeline (?view=pipeline&embed=1): single floating bar at top: 8px + reclaimed vertical height */
+html[data-csa-embed="1"] body.csa-visual .csa-qk-pipeline-host {
+  margin-top: 48px !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-qk-pipeline-host > .csa-qp-shell > .csa-qp-context {
+  top: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 24px !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-stage-host.csa-kvsp-host {
+  inset: 48px 0 0 0 !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-kvsp-host > .csa-sv-shell > header.csa-sv-header,
+html[data-csa-embed="1"] body.csa-visual .csa-cmp-pipeline-shell > .csa-qp-context {
+  top: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 24px !important;
+}
+
+/* Graph (?view=graph&embed=1): single floating bar at top: 8px + open graph canvas */
+html[data-csa-embed="1"] body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar {
+  top: 8px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 24px !important;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-graph-instance-host,
+html[data-csa-embed="1"] body.csa-visual .csa-stage-host:not(.csa-kvsp-host) {
+  margin-top: 48px !important;
+}
+html[data-csa-embed="1"] body.csa-visual .viz2-graph-inspector {
+  top: 52px !important;
+  max-height: calc(100vh - 110px) !important;
+}
+
+/* ==========================================================================
+   14. Minimal perf-lane / critical-path-swimlane Overhaul & Unified Static ↔ Runtime (v69)
+   ========================================================================== */
+body.csa-visual .csa-qk-host[hidden],
+body.csa-visual .csa-qk-pipeline-host[hidden],
+body.csa-visual .csa-workspace[hidden],
+body.csa-visual .csa-stage-host[hidden],
+body.csa-visual .csa-graph-instance-host[hidden],
+body.csa-visual .csa-explorer:not([data-active-tab="assignment"]):not([data-csa-scrubbing="1"]) .csa-qk-host,
+body.csa-visual .csa-explorer:not([data-active-tab="assignment"]):not([data-csa-scrubbing="1"]) .csa-qk-scenario,
+body.csa-visual .csa-explorer:not([data-active-tab="assignment"]):not([data-csa-scrubbing="1"]) .csa-qk-canvas-head,
+body.csa-visual .csa-explorer:not([data-active-tab="pipeline"]):not([data-csa-scrubbing="1"]) .csa-qk-pipeline-host,
+body.csa-visual .csa-explorer:not([data-active-tab="pipeline"]):not([data-csa-scrubbing="1"]) .csa-qp-runtime-host {
+  display: none !important;
+}
+body.csa-visual .csa-explorer[data-csa-scrubbing="1"] [data-scrub-layer] {
+  pointer-events: none !important;
+}
+
+/* --- Hold-to-Peek Instant Comparison Button (按住看 Static) --- */
+.csa-peek-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.62);
+  font: 500 11px/1 var(--font-sans, system-ui, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.csa-peek-btn:hover {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.04);
+  color: #eef2f7;
+}
+.csa-peek-btn.is-peeking,
+.csa-peek-btn:active {
+  border-color: rgba(125, 168, 224, 0.55);
+  background: rgba(75, 116, 168, 0.24);
+  color: #dbeafe;
+}
+.csa-peek-btn[hidden] {
+  display: none !important;
+}
+.csa-graph-lens-bar {
+  margin-left: 6px;
+}
+
+/* --- Assignment: De-Noised Calm Cards & Ground-Truth Static ↔ Runtime --- */
+.csa-qk-canvas-lane > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane > rect:first-of-type,
+.csa-qk-canvas-lane.is-tier-slow > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane.is-tier-slow > rect:first-of-type,
+.csa-qk-canvas-lane.is-tier-fast > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane.is-tier-fast > rect:first-of-type {
+  fill: rgba(255, 255, 255, 0.014) !important;
+  stroke: rgba(255, 255, 255, 0.08) !important;
+  stroke-width: 1 !important;
+}
+.csa-qk-canvas-lane:hover > rect:first-of-type,
+.csa-qk-canvas-lane.is-selected > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane:hover > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane.is-selected > rect:first-of-type {
+  fill: rgba(255, 255, 255, 0.032) !important;
+  stroke: rgba(255, 255, 255, 0.28) !important;
+}
+.csa-qk-canvas-lane .csa-qk-canvas-phys,
+body.csa-visual .csa-qk-canvas-lane .csa-qk-canvas-phys,
+.csa-qk-canvas-lane.is-tier-slow .csa-qk-canvas-phys,
+.csa-qk-canvas-lane.is-tier-fast .csa-qk-canvas-phys {
+  fill: #7c8594 !important;
+  font-size: 9.5px;
+}
+.csa-qk-canvas-lane .csa-qk-canvas-count,
+body.csa-visual .csa-qk-canvas-lane .csa-qk-canvas-count {
+  fill: #8892a2 !important;
+  font-size: 9.5px;
+}
+
+/* Flat 2px crisp cells: restrained perf-lane palette (zero neon glare) */
+.csa-qk-canvas-shell.is-color-type .csa-qk-canvas-item.is-sb0 rect,
+body.csa-visual .csa-qk-canvas-shell.is-color-type .csa-qk-canvas-item.is-sb0 rect {
+  fill: #3d9a86 !important;
+  fill-opacity: 0.92;
+  stroke: none !important;
+}
+.csa-qk-canvas-shell.is-color-type .csa-qk-canvas-item.is-cmp rect,
+body.csa-visual .csa-qk-canvas-shell.is-color-type .csa-qk-canvas-item.is-cmp rect {
+  fill: #e05c4f !important;
+  fill-opacity: 0.92;
+  stroke: none !important;
+}
+.csa-qk-canvas-shell.is-color-type .csa-qk-canvas-item.is-invalid rect,
+body.csa-visual .csa-qk-canvas-shell.is-color-type .csa-qk-canvas-item.is-invalid rect,
+.csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-invalid rect,
+body.csa-visual .csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-invalid rect {
+  fill: #23262c !important;
+  fill-opacity: 1 !important;
+  stroke: none !important;
+}
+.csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-valid rect,
+body.csa-visual .csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-valid rect {
+  fill: #4b74a8 !important;
+  fill-opacity: 0.94 !important;
+  stroke: none !important;
+}
+.csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-valid:hover rect,
+body.csa-visual .csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-valid:hover rect {
+  fill: #648ec4 !important;
+}
+.csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-selected rect,
+body.csa-visual .csa-qk-canvas-shell.is-static-mode .csa-qk-canvas-item.is-selected rect {
+  fill: #7cb3f5 !important;
+  stroke: #e8c85c !important;
+  stroke-width: 1.6 !important;
+}
+
+/* Bottom minimal 3px flat bars + Static baseline hairline tick */
+.csa-qk-lane-wtrack { fill: rgba(255, 255, 255, 0.06) !important; }
+.csa-qk-lane-wsb0 { fill: #3d9a86 !important; }
+.csa-qk-lane-wcmp { fill: #e05c4f !important; }
+.csa-qk-lane-wstatic { fill: #4b74a8 !important; stroke: none !important; pointer-events: none; }
+.csa-qk-lane-wstatic-tick {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.csa-qk-lane-wdur { fill: #8f9aa8 !important; font-size: 8.5px !important; }
+.csa-qk-canvas-lane.is-tier-slow .csa-qk-lane-wdur { fill: #f08074 !important; }
+.csa-qk-canvas-lane.is-tier-fast .csa-qk-lane-wdur { fill: #8f9aa8 !important; }
+.csa-qk-lane-wdur.is-static-tag { fill: #8a97ab !important; }
+.csa-t2-legend i.is-sb0 { background: #3d9a86 !important; }
+.csa-t2-legend i.is-cmp { background: #e05c4f !important; }
+.csa-t2-legend i.is-static { background: #4b74a8 !important; }
+.csa-t2-legend i.is-invalid { background: #2d313a !important; }
+
+/* --- Pipeline: Unified Minimal 24-Row Horizontal Bars (perf-lane / critical-path-swimlane) --- */
+body.csa-visual .csa-rt-axis,
+body.csa-visual .csa-rt-row {
+  grid-template-columns: 98px minmax(0, 1fr) 140px !important;
+}
+body.csa-visual .csa-rt-rows {
+  gap: 2px;
+  padding: 4px 10px 8px;
+}
+body.csa-visual .csa-rt-row.is-single-track {
+  padding: 4px 6px;
+  min-height: 22px;
+  border-radius: 3px;
+  border-bottom-color: rgba(255, 255, 255, 0.024);
+}
+body.csa-visual .csa-rt-row.is-expanded-tracks {
+  padding: 6px 6px;
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+}
+body.csa-visual .csa-rt-row.is-selected {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(147, 197, 253, 0.36);
+}
+body.csa-visual .csa-rt-dot-tier {
+  width: 4px;
+  height: 4px;
+}
+body.csa-visual .csa-rt-dot-tier.is-slow { background: #e05c4f; }
+body.csa-visual .csa-rt-dot-tier.is-fast { background: #7c8694; opacity: 0.7; }
+
+body.csa-visual .csa-rt-single-lane {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.022);
+}
+body.csa-visual .csa-rt-end-overlay.is-single-overlay {
+  inset: -3px 0 -3px 0;
+}
+
+/* Flat, de-noised execution bars (zero candy-cane stripes) */
+body.csa-visual .csa-rt-bar {
+  border-radius: 2px;
+}
+body.csa-visual .csa-rt-bar.is-plan { background: #d9534f; }
+body.csa-visual .csa-rt-bar.is-qk-fast { background: #7c8694; }
+body.csa-visual .csa-rt-bar.is-qk-slow { background: #e05c4f; }
+body.csa-visual .csa-rt-bar.is-qk-fast-sub { background: #66707e; }
+body.csa-visual .csa-rt-bar.is-qk-slow-sub { background: #c74e42; }
+body.csa-visual .csa-rt-bar.is-static-bar { background: #4b74a8; }
+body.csa-visual .csa-rt-bar.is-aiv0-tail {
+  background: #c98a3a !important;
+  border-left: 1px solid #111317;
+}
+body.csa-visual .csa-rt-bar.is-msetup-hairline {
+  top: 4px;
+  bottom: 4px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 0;
+  border-radius: 1px;
+}
+body.csa-visual .csa-rt-bar.is-msetup {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+}
+body.csa-visual .csa-rt-bar.is-mkern {
+  background: #4a9b82;
+}
+
+/* Overlaid Static equal-weight reference line & per-row tick */
+body.csa-visual .csa-rt-static-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed rgba(147, 197, 253, 0.48);
+}
+body.csa-visual .csa-rt-static-flag {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: rgba(147, 197, 253, 0.85);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 2;
+}
+body.csa-visual .csa-rt-static-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.56);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Crisp right-aligned tabular readouts */
+body.csa-visual .csa-rt-stat-main.is-fast { color: #9aa3b2; font-weight: 400; }
+body.csa-visual .csa-rt-stat-main.is-slow { color: #f08074; font-weight: 500; }
+body.csa-visual .csa-rt-stat-main.is-static-val { color: #cbd5e1; font-weight: 500; }
+body.csa-visual .csa-rt-stat-slot {
+  font-size: 10px;
+  color: #6e7785;
+  min-width: 34px;
+  text-align: right;
+}
+body.csa-visual .csa-rt-stat-mix {
+  padding: 0 !important;
+  background: transparent !important;
+  color: #7c8594 !important;
+  min-width: 48px;
+}
+body.csa-visual .csa-rt-stat-mix.is-slow { color: #b57b75 !important; }
+body.csa-visual .csa-rt-stat-mix.is-fast { color: #7c8594 !important; }
+
+/* Keep critical path strip height stable in Static lens (zero layout shift on Hold-to-Peek) */
+body.csa-visual .csa-rt-shell.is-static-lens .csa-rt-cp-strip {
+  opacity: 0.42;
+  transition: opacity 140ms ease;
+}
+
+/* Micro-bar legend swatches */
+body.csa-visual .csa-rt-legend i.is-qk-fast { background: #7c8694; }
+body.csa-visual .csa-rt-legend i.is-qk-slow { background: #e05c4f; }
+body.csa-visual .csa-rt-legend i.is-aiv0-tail { background: #c98a3a !important; }
+body.csa-visual .csa-rt-legend i.is-mkern { background: #4a9b82; }
+body.csa-visual .csa-rt-legend i.is-static-bar { background: #4b74a8; }
+body.csa-visual .csa-rt-legend i.is-static-ref {
+  width: 10px;
+  height: 0;
+  border-top: 1.5px dashed rgba(147, 197, 253, 0.75);
+  background: transparent !important;
+  vertical-align: middle;
+}
+
+/* v73 · Precision task rulers on an open, centered Pipeline canvas. */
+body.csa-visual .csa-qp-runtime-host {
+  inset: 98px 0 12px !important;
+  background: #0d0f12 !important;
+}
+body.csa-visual .csa-rt-shell.is-spatial {
+  flex: 0 1 1140px;
+  width: calc(100% - 64px);
+  max-width: 1140px;
+  margin: 0 auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.csa-visual .csa-rt-main { min-width: 0; }
+body.csa-visual .csa-rt-cp-strip {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+body.csa-visual .csa-rt-shell.is-static-lens .csa-rt-cp-strip,
+body.csa-visual .csa-rt-cp-strip[hidden] { visibility: hidden; opacity: 0; pointer-events: none; }
+body.csa-visual .csa-rt-shell.is-spatial .csa-rt-board {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-top: 12px;
+}
+body.csa-visual .csa-rt-row,
+body.csa-visual .csa-rt-axis {
+  grid-template-columns: 92px minmax(0, 1fr) 72px !important;
+  gap: 12px;
+  box-sizing: border-box;
+}
+body.csa-visual .csa-rt-rows {
+  flex: 0 1 auto;
+  gap: 2px;
+  padding: 4px 0 8px;
+}
+body.csa-visual .csa-rt-row.is-single-track {
+  flex: none;
+  min-height: 22px;
+  padding: 3px 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+}
+body.csa-visual .csa-rt-row:hover { background: rgba(255,255,255,.025); }
+body.csa-visual .csa-rt-row.is-selected { border-color: transparent; }
+body.csa-visual .csa-rt-dot-tier { display: none; }
+body.csa-visual .csa-rt-single-lane {
+  height: 14px;
+  background: transparent;
+  border-radius: 0;
+}
+body.csa-visual .csa-rt-task-ruler {
+  display: block;
+  overflow: visible;
+  color: #7c8594;
+  pointer-events: none;
+}
+body.csa-visual .csa-rt-task-ruler.is-slow { color: #e85947; }
+body.csa-visual .csa-rt-task-ruler.is-static { color: #7895b8; }
+.csa-rt-task-ruler line { fill: none; stroke: currentColor; }
+.csa-rt-task-baseline { stroke-width: 1.5px; }
+.csa-rt-task-tick { stroke-width: 1px; shape-rendering: crispEdges; }
+.csa-rt-task-ruler .csa-rt-slot-ghost { stroke: rgba(255,255,255,.08); stroke-width: 1px; }
+.csa-rt-task-ruler .csa-rt-plan-hairline { stroke: #e85947; stroke-width: 2px; }
+.csa-rt-task-ruler .csa-rt-wait-hairline { stroke: rgba(255,255,255,.12); stroke-width: 1px; stroke-dasharray: 1 3; }
+.csa-rt-task-ruler .csa-rt-merge-hairline { stroke: rgba(110,198,166,.65); stroke-width: 1.5px; }
+.csa-rt-task-ruler .csa-rt-zero-hairline { stroke: #c98a3a; stroke-width: 1.5px; }
+body.csa-visual .csa-rt-static-line { border-left: 1px dotted rgba(148,178,214,.36); }
+body.csa-visual .csa-rt-plan-line { border-left: 1px dotted rgba(232,89,71,.30); }
+body.csa-visual .csa-rt-end-line { display: none; }
+body.csa-visual .csa-rt-static-tick {
+  top: 7px;
+  bottom: auto;
+  height: 5px;
+  width: 1px;
+  background: rgba(148,178,214,.55);
+}
+body.csa-visual .csa-rt-axis {
+  flex: none;
+  min-height: 54px;
+  padding: 10px 1px 16px;
+  background: transparent;
+  border: 0;
+  font-weight: 400;
+}
+body.csa-visual .csa-rt-axis-track { margin-left: 0; height: 24px; }
+body.csa-visual .csa-rt-axis-track > .csa-rt-axis-tick { top: 7px; font-size: 10px; }
+body.csa-visual .csa-rt-axis-tick::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 1px;
+  height: 5px;
+  background: #65707e;
+}
+body.csa-visual .csa-rt-axis-tick:first-child::before { left: 0; }
+body.csa-visual .csa-rt-axis-track > .csa-rt-plan-note {
+  top: 24px;
+  font-size: 9px;
+  color: #8e7976;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+body.csa-visual .csa-rt-col-stat { min-width: 0; gap: 8px; font-variant-numeric: tabular-nums; }
+body.csa-visual .csa-rt-stat-count { font: 10px/1 var(--font-mono, monospace); color: #8c96a5; white-space: nowrap; }
+body.csa-visual .csa-rt-stat-main.is-slow { color: #e85947; font-weight: 400; }
+body.csa-visual .csa-rt-stat-main.is-static-val { color: #a3b4c9; }
+body.csa-visual .csa-rt-shell.has-inspector .csa-rt-micro-bar { flex-wrap: wrap; gap: 5px; }
+body.csa-visual .csa-rt-micro-telemetry { flex-wrap: wrap; white-space: normal; line-height: 1.5; }
+body.csa-visual .csa-rt-legend { flex-wrap: wrap; }
+body.csa-visual .csa-rt-shell.has-inspector .csa-rt-row,
+body.csa-visual .csa-rt-shell.has-inspector .csa-rt-axis { grid-template-columns: 92px minmax(0, 1fr) 68px !important; gap: 10px; }
+body.csa-visual .csa-rt-shell.has-inspector .csa-rt-guide-strip { white-space: normal; }
+@media (max-width: 900px) {
+  body.csa-visual .csa-rt-shell.is-spatial { width: calc(100% - 32px); }
+  body.csa-visual .csa-rt-shell.has-inspector { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+
+/* Monochrome task traces; violet is reserved for the grouped finding. */
+body.csa-visual .csa-rt-task-ruler,
+body.csa-visual .csa-rt-task-ruler.is-slow,
+body.csa-visual .csa-rt-task-ruler.is-fast,
+body.csa-visual .csa-rt-task-ruler.is-static { color: #8f98a8; }
+.csa-rt-task-ruler .csa-rt-plan-hairline { stroke: rgba(165,174,190,.45); }
+.csa-rt-task-ruler .csa-rt-merge-hairline { stroke: rgba(165,174,190,.40); }
+body.csa-visual .csa-rt-stat-main.is-fast,
+body.csa-visual .csa-rt-stat-main.is-slow,
+body.csa-visual .csa-rt-stat-main.is-static-val { color: #a3acba; font-weight: 400; }
+body.csa-visual .csa-rt-stat-mix.is-slow,
+body.csa-visual .csa-rt-stat-mix.is-fast { color: #7c8594 !important; }
+body.csa-visual .csa-rt-plan-line { border-color: rgba(165,174,190,.24); }
+body.csa-visual .csa-rt-axis-track > .csa-rt-plan-note { color: #858d9c; }
+body.csa-visual .csa-rt-static-line { border-color: rgba(165,174,190,.30); }
+body.csa-visual .csa-rt-static-tick { background: rgba(165,174,190,.45); }
+body.csa-visual .csa-rt-row.is-single-track { min-height: 20px; padding: 2px 0; }
+body.csa-visual .csa-rt-rows { position: relative; isolation: isolate; }
+body.csa-visual .csa-rt-slow-enclosure {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(139,124,255,.10);
+  border: 1px solid rgba(167,152,255,.68);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+body.csa-visual .csa-rt-slow-heading {
+  flex: none;
+  min-height: 62px;
+  padding: 0 0 5px 100px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+body.csa-visual .csa-rt-slow-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  height: 31px;
+  padding: 0 13px 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: .7px solid rgba(255,255,255,.45);
+  background: linear-gradient(135deg,#8b7dff,#7464f2);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.30), 0 2px 4px rgba(0,0,0,.12);
+  font: 500 13px/1 var(--font-mono,monospace);
+  color: #fff;
+}
+body.csa-visual .csa-rt-imbalance-icon {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.45);
+}
+body.csa-visual .csa-rt-imbalance-icon svg { width: 16px; height: 16px; }
+body.csa-visual .csa-rt-slow-caption {
+  width: max-content;
+  max-width: calc(100% - 12px);
+  margin-top: 3px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 6px;
+  background: rgba(16,18,22,.90);
+  color: #c8c8c8;
+  font: 12px/1.2 var(--font-mono,monospace);
+  white-space: nowrap;
+}
+body.csa-visual .csa-rt-legend i.is-task-ruler {
+  width: 12px;
+  height: 1.5px;
+  border-radius: 0;
+  background: #8f98a8;
+}
+body.csa-visual .csa-rt-legend i.is-static-ref { border-color: rgba(165,174,190,.45); }
+body.csa-visual .csa-rt-shell.has-inspector .csa-rt-slow-heading { padding-left: 102px; }
+html[data-csa-embed="1"] body.csa-visual .csa-qp-runtime-host {
+  inset: 50px 0 12px !important;
+}
+
+/* v74 · Hardware detail shares the overview's neutral, continuous hairlines. */
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-sublane {
+  height: 12px;
+}
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-lane-bg {
+  height: 12px;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+}
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-bar {
+  top: 5px;
+  bottom: auto;
+  height: 1.5px;
+  border: 0;
+  border-radius: 0;
+  background: #8f98a8;
+  box-shadow: none;
+  filter: none;
+}
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-bar.is-plan {
+  background: rgba(165,174,190,.45);
+}
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-bar.is-mkern {
+  background: rgba(165,174,190,.40);
+}
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-bar.is-msetup {
+  top: 5px;
+  height: 0;
+  border-top: 1px dotted rgba(255,255,255,.12);
+  background: transparent;
+}
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-bar.is-aiv1,
+body.csa-visual .csa-rt-row.is-expanded-tracks .csa-rt-bar.is-aiv1.is-hatched {
+  border: 0;
+  background: #8f98a8;
+}
+body.csa-visual .csa-cp-cue i.is-ctx {
+  background: rgba(165,174,190,.45);
+}
+body.csa-visual .csa-rt-inspector .csa-rt-dot {
+  background: #8f98a8;
+  border-color: #8f98a8;
+}
+body.csa-visual .csa-rt-inspector .csa-rt-tier {
+  color: #a5aeba;
+  background: rgba(165,174,190,.08);
+  border-color: rgba(165,174,190,.22);
+}
+
+/* v75 · S/C-proportioned lane hairlines, minimal stat rail, shared-object morph. */
+body.csa-visual .csa-rt-col-stat {
+  justify-content: flex-end;
+  text-align: right;
+}
+body.csa-visual .csa-rt-stat-tasks {
+  font: 11px/1 var(--font-mono, monospace);
+  color: #8c96a5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.csa-visual .csa-rt-axis .csa-rt-col-id {
+  white-space: nowrap;
+  overflow: visible;
+}
+body.csa-visual .csa-rt-legend i.is-sc-sb0 {
+  width: 12px;
+  height: 3px;
+  border-radius: 999px;
+  background: #3d9a86;
+}
+body.csa-visual .csa-rt-legend i.is-sc-cmp {
+  width: 12px;
+  height: 3px;
+  border-radius: 999px;
+  background: #e05c4f;
+}
+body.csa-visual .csa-rt-legend i.is-static-bar {
+  width: 12px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #8f98a8;
+}
+
+/* Primary qk_pv hairline: an HTML element for exact rounded S/C segmentation. */
+.csa-rt-single-lane {
+  position: relative;
+  height: 14px;
+}
+.csa-rt-sc-bar {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 2.5px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  pointer-events: none;
+  z-index: 2;
+}
+.csa-rt-sc-bar.is-static { background: #8f98a8; }
+.csa-rt-sc-seg {
+  height: 100%;
+  display: block;
+  flex: none;
+}
+.csa-rt-sc-seg.is-sb0 { background: #3d9a86; }
+.csa-rt-sc-seg.is-cmp { background: #e05c4f; }
+
+/* Top-level flight layer for Assignment <-> Pipeline shared objects. */
+.csa-morph-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+.csa-morph-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  will-change: transform, width, height, opacity;
+}
+.csa-morph-sc-bar {
+  height: 2.5px;
+  background: #8f98a8;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+.csa-morph-sc-bar.is-static { background: #8f98a8; }
+.csa-morph-sc-bar .is-sb0,
+.csa-morph-sc-bar .is-cmp {
+  height: 100%;
+  display: block;
+  flex: none;
+}
+.csa-morph-sc-bar .is-sb0 { background: #3d9a86; }
+.csa-morph-sc-bar .is-cmp { background: #e05c4f; }
+.csa-morph-count {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  font: 11px/1 var(--font-mono, monospace);
+  color: #8c96a5;
+  font-variant-numeric: tabular-nums;
+}
+.csa-morph-count-num { display: inline-block; }
+.csa-morph-count-suffix {
+  position: relative;
+  display: inline-block;
+  min-width: 30px;
+  height: 1em;
+}
+.csa-morph-count-suffix > span {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+/* v77 · An open stage, one stable header, and flow-independent findings. */
+body.csa-visual .csa-explorer > .viz2-header { height:56px !important; min-height:56px !important; padding:0 24px !important; }
+body.csa-visual .csa-explorer > .viz2-header .pto-ide-frame__pane-title { font-size:13px !important; }
+body.csa-visual .csa-explorer > .viz2-tabs {height:56px !important; min-height:56px !important;}
+body.csa-visual .csa-hdr-right {position:fixed; right:24px; top:10px; height:36px; gap:10px; margin:0;}
+body.csa-visual .csa-case-wrap,
+body.csa-visual .csa-sk-dock,
+body.csa-visual .csa-toolbar,
+body.csa-visual .csa-t2-strip,
+body.csa-visual .csa-qp-context,
+body.csa-visual .csa-peek-btn,
+body.csa-visual [data-csa-peek-static],
+body.csa-visual .csa-rt-guide-strip,
+body.csa-visual .csa-rt-micro-telemetry,
+body.csa-visual .csa-qk-guide-strip {display:none !important;}
+body.csa-visual .viz2-header > .csa-sk-group {position:absolute; left:218px; top:14px; width:238px; height:28px; padding:0; background:transparent; border:0;}
+body.csa-visual .csa-sk-group > .csa-sk-item:first-child,
+body.csa-visual .csa-sk-group > .csa-sk-chev {display:none;}
+body.csa-visual .csa-sk-group .csa-sk-btn {border:0; padding:0 5px; color:#92969e;}
+body.csa-visual .csa-sk-group .csa-sk-val {font:11px/1.3 var(--font-sans,system-ui); color:#92969e; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+body.csa-visual .csa-global-lens {display:flex; align-items:center; height:28px; padding:2px; border:0; border-radius:8px; background:rgba(255,255,255,.045);}
+body.csa-visual .csa-global-lens button {width:56px; height:24px; padding:0; border:0; border-radius:6px; background:transparent; color:#868b94; cursor:pointer; font:11px/1 system-ui;}
+body.csa-visual .csa-global-lens button.is-selected {background:rgba(255,255,255,.13); color:#ececec;}
+body.csa-visual .csa-global-rank {width:76px; height:30px; padding:0 7px; background:transparent; border:0; font-size:11px;}
+body.csa-visual .csa-global-settings-btn {position:relative; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.05); border:0;}
+body.csa-visual .csa-global-settings-btn:hover {background:rgba(255,255,255,.10);}
+body.csa-visual .csa-global-diag i {position:absolute; right:5px; top:5px; width:3px; height:3px; border-radius:50%; background:#a79aff;}
+body.csa-visual .csa-hdr-popover {background:rgba(28,30,34,.88); backdrop-filter:blur(20px); border:0; box-shadow:0 14px 40px rgba(0,0,0,.32);}
+body.csa-visual .csa-pop-row {border:0; font-size:12px; line-height:1.5;}
+body.csa-visual .csa-view-help {color:#a6abb4; font:12px/1.6 system-ui; margin:10px;}
+body.csa-visual .p9-morph-track::before,body.csa-visual .p9-morph-track::after {border:0 !important;}
+body.csa-visual .csa-qp-runtime-host {inset:76px 0 12px !important;}
+body.csa-visual .csa-rt-shell.is-spatial {flex:1 1 auto; width:calc(100% - 96px); max-width:none; margin:0 48px; display:flex;}
+body.csa-visual .csa-rt-cp-strip {max-width:none; width:100%; flex:none;}
+body.csa-visual .csa-rt-shell.is-static-lens .csa-rt-cp-strip,
+body.csa-visual .csa-rt-cp-strip[hidden] {display:block !important; opacity:0; visibility:hidden; pointer-events:none;}
+body.csa-visual .csa-rt-shell.is-spatial .csa-rt-board {position:relative; padding-top:82px; padding-bottom:12px;}
+body.csa-visual .csa-rt-slow-heading {position:absolute; top:8px; left:310px; height:64px; min-height:0; padding:0 !important;}
+body.csa-visual .csa-rt-shell.is-static-lens .csa-rt-slow-heading,
+body.csa-visual .csa-rt-shell.is-static-lens .csa-rt-slow-enclosure {opacity:0; visibility:hidden; pointer-events:none;}
+body.csa-visual .csa-rt-slow-caption {border:0; background:transparent; padding-left:0; font-size:11px; color:#96949e;}
+body.csa-visual .csa-rt-slow-pill {height:28px; font:500 12px/1 system-ui; border:0; background:rgba(139,124,255,.24); color:#c7beff; box-shadow:none;}
+body.csa-visual .csa-rt-inline-sort {position:absolute; top:22px; left:0;}
+body.csa-visual .csa-rt-inline-sort .csa-t2-seg {display:flex; gap:17px; padding:0; background:transparent; border:0;}
+body.csa-visual .csa-rt-inline-sort .csa-t2-btn {height:24px; padding:0; border:0; background:transparent; color:#6f737a; font:12px/1 system-ui; box-shadow:none;}
+body.csa-visual .csa-rt-inline-sort .csa-t2-btn.is-selected {color:#ececec; background:transparent;}
+body.csa-visual .csa-rt-inline-sort .csa-t2-btn:hover {color:#b5b9c0;}
+body.csa-visual .csa-rt-main {width:100%;}
+body.csa-visual .csa-rt-row.is-selected {background:rgba(255,255,255,.035);}
+body.csa-visual .csa-rt-legend {font-size:10px; gap:18px;}
+body.csa-visual .csa-rt-micro-bar {border:0; padding:5px 0; background:transparent;}
+body.csa-visual .csa-qk-canvas-lane > rect:first-of-type {fill:rgba(255,255,255,.018) !important; stroke:transparent !important;}
+body.csa-visual .csa-qk-canvas-lane:hover > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane.is-selected > rect:first-of-type {fill:rgba(255,255,255,.045) !important; stroke:transparent !important;}
+body.csa-visual .csa-qk-card {border:1px solid transparent; background:rgba(255,255,255,.018);}
+body.csa-visual .csa-qk-host {inset:56px 0 0 !important;}
+body.csa-visual .csa-workspace {padding-top:0 !important;}
+body.csa-visual .viz2-graph-layer-menu {display:none !important;}
+body.csa-visual .kf-pa-map__tools {background:transparent !important; border:0 !important; box-shadow:none !important;}
+/* Runtime-only hot nodes in the scoped qk_pv graph. Outline + glow never
+   enter the box model, so Runtime <-> Static keeps an exact 0px geometry.
+   The 4px outline reads ~1.1px at the ~27% Fit scale — clearly visible. */
+body.csa-visual .viz2-graph-scene [data-pypa-node][data-csa-rt-hot] {
+  --csa-rt-hot-rgb: 224, 92, 79; /* default: selected */
+  outline: 4px solid rgba(var(--csa-rt-hot-rgb), .92);
+  outline-offset: 1px;
+  box-shadow:
+    0 0 0 3px rgba(var(--csa-rt-hot-rgb), .18),
+    0 0 14px 2px rgba(var(--csa-rt-hot-rgb), .30),
+    0 0 26px 6px rgba(var(--csa-rt-hot-rgb), .10);
+}
+/* selected — warm red/orange #e05c4f */
+body.csa-visual .viz2-graph-scene [data-pypa-node="selected"][data-csa-rt-hot] {
+  --csa-rt-hot-rgb: 224, 92, 79;
+}
+/* window — teal/green #3d9a86 */
+body.csa-visual .viz2-graph-scene [data-pypa-node="window"][data-csa-rt-hot] {
+  --csa-rt-hot-rgb: 61, 154, 134;
+}
+/* invalid-block — amber/purple #a79aff */
+body.csa-visual .viz2-graph-scene [data-pypa-node="invalid-block"][data-csa-rt-hot] {
+  --csa-rt-hot-rgb: 167, 154, 255;
+}
+html[data-csa-embed="1"] body.csa-visual .csa-explorer > .viz2-header {display:flex !important; top:0 !important;}
+html[data-csa-embed="1"] body.csa-visual .viz2-header > :not(.csa-hdr-right) {display:none !important;}
+html[data-csa-embed="1"] body.csa-visual .csa-hdr-right {right:24px; top:8px;}
+html[data-csa-embed="1"] body.csa-visual .csa-rank-wrap {display:none;}
+html[data-csa-embed="1"] body.csa-visual .csa-qp-runtime-host {inset:58px 0 12px !important;}
+html[data-csa-embed="1"] body.csa-visual .csa-qk-host {inset:42px 0 0 !important;}
+/* Override the earlier view-specific Tier 2 rules at their owning scope. */
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar,
+body.csa-visual .csa-explorer .csa-t2-strip.csa-qk-scenario,
+body.csa-visual .csa-explorer .csa-qk-pipeline-host .csa-qp-context,
+body.csa-visual .csa-explorer .viz2-graph-footer .viz2-graph-layer-menu {display:none !important;}
+body.csa-visual .csa-explorer .viz2-graph-footer .kf-pa-map__tools {background:transparent !important; border:0 !important; box-shadow:none !important;}
+body.csa-visual .csa-rt-inline-sort .csa-t2-btn.is-selected {background:transparent !important; border:0 !important; box-shadow:none !important;}
+body.csa-visual .csa-rt-shell.is-static-lens .csa-rt-cp-strip {display:flex !important;}
+body.csa-visual .csa-qk-canvas-lane.is-tier-slow > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane.is-tier-fast > rect:first-of-type {stroke:transparent !important; fill:rgba(255,255,255,.018) !important;}
+body.csa-visual .csa-qk-canvas-lane.is-tier-slow:hover > rect:first-of-type,
+body.csa-visual .csa-qk-canvas-lane.is-tier-fast:hover > rect:first-of-type {stroke:transparent !important; fill:rgba(255,255,255,.045) !important;}
+body.csa-visual .csa-rt-shell.hide-static-reference .csa-rt-static-line,
+body.csa-visual .csa-rt-shell.hide-static-reference .csa-rt-static-tick {visibility:hidden;}
+body.csa-visual .csa-rt-row.is-expanded-tracks {border-color:transparent !important; padding-left:0; padding-right:0;}
+body.csa-visual .csa-rt-row.is-static-row.is-expanded-tracks .csa-rt-single-lane {height:auto;}
+body.csa-visual .csa-settings-popover {max-height:calc(100vh - 76px); overflow:auto; width:340px;}
+body.csa-visual .csa-diag-diff-content {display:block; position:static; width:auto; background:transparent; border:0; font:12px/1.5 system-ui;}
+body.csa-visual .csa-diag-diff-content pre {white-space:pre-wrap; overflow-wrap:anywhere; font-size:10px;}
+body.csa-visual .csa-pop-row:has(small) {display:block;}
+body.csa-visual .csa-pop-row small {white-space:normal; font:11px/1.6 system-ui; color:#969ba5;}
+/* Fixed item footprints prevent the selected font weight moving the slider. */
+body.csa-visual .csa-explorer > .viz2-tabs [data-csa-tab] {flex:none !important; justify-content:center !important; box-sizing:border-box !important;}
+body.csa-visual .csa-explorer > .viz2-tabs [data-csa-tab="graph"] {width:76px !important;}
+body.csa-visual .csa-explorer > .viz2-tabs [data-csa-tab="assignment"] {width:110px !important;}
+body.csa-visual .csa-explorer > .viz2-tabs [data-csa-tab="pipeline"] {width:86px !important;}
+body.csa-visual .csa-rt-shell:not([data-sort="duration"]) .csa-rt-slow-heading,
+body.csa-visual .csa-rt-shell:not([data-sort="duration"]) .csa-rt-slow-enclosure {opacity:0; visibility:hidden; pointer-events:none;}
+body.csa-visual .csa-diag-diff-content .csa-rt-diff-code,
+body.csa-visual .csa-diag-diff-content pre,
+body.csa-visual .csa-diag-diff-content code {white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;}
+
+/* Pipeline drill-down stays on the canvas; the group inspector remains retired. */
+body.csa-visual .csa-rt-inline-sort {display:flex; align-items:center; gap:24px;}
+body.csa-visual .csa-rt-incore-entry {height:28px; padding:0 10px; border:0; border-radius:6px; background:rgba(255,255,255,.06); color:#d4d6da; font:12px/1 system-ui; cursor:pointer;}
+body.csa-visual .csa-rt-incore-entry:hover {background:rgba(255,255,255,.12);}
+body.csa-visual .csa-rt-incore-entry:focus-visible {outline:1px solid #d4d6da; outline-offset:3px;}
+body.csa-visual .csa-qk-pipeline-host[data-level="item"] .csa-qp-unit-nav {position:absolute; top:16px; left:24px; right:24px; bottom:auto; width:auto; max-width:none; justify-content:flex-start;}
+body.csa-visual .csa-qk-pipeline-host[data-level="item"] [data-qp-back] {position:static; order:-1;}
+
+/* Graph scale is a canvas control, independent of the single-row header.
+   v77 retired the enclosing toolbar; keep its other legacy controls retired. */
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar,
+html[data-csa-embed="1"] body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar {
+  display:flex !important;
+  top:72px !important;
+  left:24px !important;
+  right:auto !important;
+  width:max-content !important;
+  height:28px !important;
+  min-height:28px !important;
+  padding:0 !important;
+}
+body.csa-visual .csa-explorer[data-active-tab="graph"] > .csa-toolbar > :not([data-csa-graph-scale-bar]) {
+  display:none !important;
+}
+body.csa-visual .csa-explorer [data-csa-graph-scale-bar][hidden] {
+  display:none !important;
 }

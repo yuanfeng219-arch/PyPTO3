@@ -87,12 +87,68 @@
     const opts = options || {};
     const isSpatialVisual = () => !!global.document?.body?.classList?.contains('csa-visual');
     const CHEVRON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+    // Single floating tooltip reused for every [data-rt-tip] trigger (no native title).
+    let hoverTip = null;
+    function getHoverTip() {
+      if (!hoverTip || !hoverTip.isConnected) {
+        hoverTip = document.createElement('div');
+        hoverTip.className = 'csa-rt-hover-tip';
+        hoverTip.setAttribute('role', 'tooltip');
+        hoverTip.hidden = true;
+        document.body.appendChild(hoverTip);
+      }
+      return hoverTip;
+    }
+    function hideHoverTip() {
+      if (hoverTip) hoverTip.hidden = true;
+    }
+    function showHoverTip(target) {
+      const text = target.getAttribute('data-rt-tip');
+      if (!text) return;
+      const tip = getHoverTip();
+      tip.textContent = text;
+      tip.hidden = false;
+      const tr = target.getBoundingClientRect();
+      const box = tip.getBoundingClientRect();
+      const left = Math.max(8, Math.min(window.innerWidth - box.width - 8, tr.left + (tr.width - box.width) / 2));
+      const above = tr.top - box.height - 6;
+      tip.style.left = left + 'px';
+      tip.style.top = (above >= 8 ? above : tr.bottom + 6) + 'px';
+    }
+    const tipTrigger = node => node?.closest?.('[data-rt-tip]');
+    const onTipOver = event => {
+      const t = tipTrigger(event.target);
+      if (t) showHoverTip(t);
+    };
+    const onTipOut = event => {
+      const t = tipTrigger(event.target);
+      if (t && !t.contains(event.relatedTarget)) { hideHoverTip(); const next = tipTrigger(event.relatedTarget); if (next) showHoverTip(next); }
+    };
+    const onTipFocusIn = event => {
+      const t = tipTrigger(event.target);
+      if (t) showHoverTip(t);
+    };
+    const onTipFocusOut = () => hideHoverTip();
+    [host, opts.row2Slot].forEach(el => {
+      if (!el) return;
+      el.addEventListener('pointerover', onTipOver);
+      el.addEventListener('pointerout', onTipOut);
+      el.addEventListener('focusin', onTipFocusIn);
+      el.addEventListener('focusout', onTipFocusOut);
+      el.addEventListener('click', hideHoverTip);
+    });
+    host.addEventListener('scroll', hideHoverTip, true);
     let state = {
       rank: 0,
       scenario: null,
-      selectedGroup: null, // null = no group selected; click any group to open Group inspector
+      lens: 'runtime', // 'runtime' | 'static'
+      showStaticReference: true,
+      selectedGroup: null, // null = no group selected; click any group to open Group inspector & expand inline 3-track detail
+      expandedGroups: new Set(),
+      expandAllTracks: false,
       selectedAct: null, // null | 'act1-qk-plan-barrier' | 'act2-qk-pv-parity' | 'act3-invalid-zero-flow'
-      sortBy: 'group', // 'group' | 'duration'
+      sortBy: 'duration', // 'lane' | 'group' | 'duration'
       showPlan: true,
       showAiv1Idle: false, // secondary compiler white-box signal (off by default to focus on 3-act chain)
       showMerge: true,
@@ -104,6 +160,21 @@
         'act2-qk-pv-parity': true,
         'act3-invalid-zero-flow': true,
       },
+    };
+    // Keep the open-canvas view intact when returning from a work item.
+    if (opts.viewState) {
+      Object.assign(state, opts.viewState.state, { expandedGroups: new Set(opts.viewState.state.expandedGroups) });
+    }
+    let runtimeSort = opts.viewState?.runtimeSort || 'duration';
+    let staticSort = opts.viewState?.staticSort || 'lane';
+    let restoredScroll = opts.viewState?.scrollTop ?? null;
+    const logicalLaneOf = g => g?.workMix?.logicalLane ?? (((g?.group ?? 0) % 3) * 8 + Math.floor((g?.group ?? 0) / 3));
+    const groupValidInfo = g => {
+      const lane = logicalLaneOf(g);
+      const blk = state.scenario?.blocks?.[lane];
+      const valid = blk ? blk.validCount : (g?.workMix?.valid ?? 25);
+      const slots = blk ? blk.entries.length : (lane < 8 ? 54 : 53);
+      return { lane, valid, slots, invalid: Math.max(0, slots - valid) };
     };
 
     function rootData() {
@@ -150,8 +221,14 @@
 
     function orderedGroups(rd) {
       const list = rd.groups.slice();
-      if (state.sortBy === 'duration') {
-        list.sort((a, b) => (b.aiv0.endUs - b.aic.startUs) - (a.aiv0.endUs - a.aic.startUs));
+      if (state.sortBy === 'lane') {
+        list.sort((a, b) => logicalLaneOf(a) - logicalLaneOf(b));
+      } else if (state.sortBy === 'duration') {
+        if (state.lens === 'static') {
+          list.sort((a, b) => groupValidInfo(b).valid - groupValidInfo(a).valid || logicalLaneOf(a) - logicalLaneOf(b));
+        } else {
+          list.sort((a, b) => b.aic.durUs - a.aic.durUs || logicalLaneOf(a) - logicalLaneOf(b));
+        }
       } else {
         list.sort((a, b) => a.group - b.group);
       }
@@ -237,7 +314,6 @@
           '<div class="csa-rt-legend" aria-label="泳道图例">' +
             (state.showPlan && c?.qkPlan ? '<span><i class="is-plan"></i>qk_plan (1核)</span>' : '') +
             '<span><i class="is-aic"></i>qk_pv 计算 (C / V0)</span>' +
-            '<span><i class="is-aiv0-tail"></i>无效写零拖尾</span>' +
             (state.showAiv1Idle ? '<span><i class="is-aiv1 is-hatched"></i>AIV 1 空握手</span>' : '') +
             (state.showMerge ? '<span><i class="is-msetup"></i>Merge 等待 (Setup)</span><span><i class="is-mkern"></i>Merge 计算</span>' : '') +
           '</div>' +
@@ -293,66 +369,167 @@
       return html;
     }
 
+    function staticMetrics(rd) {
+      const infos = rd.groups.map(g => groupValidInfo(g));
+      const minValid = Math.min(...infos.map(x => x.valid));
+      const maxValid = Math.max(...infos.map(x => x.valid));
+      const meanValid = infos.reduce((a, x) => a + x.valid, 0) / Math.max(1, infos.length);
+      const qkStartUs = Math.min(...rd.groups.map(g => g.aic.startUs));
+      const meanAicUs = rd.groups.reduce((a, g) => a + g.aic.durUs, 0) / Math.max(1, rd.groups.length);
+      const staticMax = Math.max(1, ...infos.map(x => x.slots));
+      return { minValid, maxValid, meanValid, qkStartUs, meanAicUs, staticMax };
+    }
+
+    // Both lenses share time-space anchors. Only the unit between them changes.
+    function sharedStaticScale(rd, bounds) {
+      const sm=staticMetrics(rd);
+      const startUs=Math.max(bounds.originUs,bounds.plan?.endUs??sm.qkStartUs);
+      const start=(startUs-bounds.originUs)/bounds.spanUs*100;
+      const mean=(sm.qkStartUs+sm.meanAicUs-bounds.originUs)/bounds.spanUs*100;
+      return {start,mean,at:value=>start+(value/sm.meanValid)*(mean-start)};
+    }
+
     function buildAxisHtml(rd, bounds) {
-      const { originUs, spanUs, plan } = bounds;
-      const step = spanUs > 1100 ? 250 : spanUs > 850 ? 200 : 150;
-      const planEndPct = state.showPlan && plan ? ((plan.endUs - originUs) / spanUs) * 100 : null;
-      const qkEndPct = ((rd.qkEndUs - originUs) / spanUs) * 100;
-      const mergeEndPct = state.showMerge ? ((rd.mergeEndUs - originUs) / spanUs) * 100 : null;
-      const ticks = [];
-      for (let t = 0; t <= bounds.rawSpanUs + 0.01; t += step) {
-        const pct = (t / spanUs) * 100;
-        const hitsPlan = planEndPct != null && pct > planEndPct - 4 && pct < planEndPct + 14;
-        const hitsQk = Math.abs(pct - qkEndPct) < 8;
-        const hitsMerge = mergeEndPct != null && pct > mergeEndPct - 8;
-        if (t > 0 && (hitsPlan || hitsQk || hitsMerge)) continue;
-        ticks.push('<span style="left:' + pct.toFixed(2) + '%">' + t.toFixed(0) + ' µs</span>');
+      const isStatic = state.lens === 'static';
+      const max = isStatic ? staticMetrics(rd).staticMax : bounds.spanUs;
+      const scale = sharedStaticScale(rd,bounds);
+      const values = isStatic ? [0, 5, 10, 15, 20, 25] : [0, 250, 500, 750, 1000, Math.round(bounds.rawSpanUs)];
+      const ticks = [...new Set(values)].filter(v => v <= max).map(v =>
+        '<span class="csa-rt-axis-tick" style="left:' + (isStatic ? scale.at(v) : v / max * 100).toFixed(4) + '%">' + v + (isStatic ? (v === 25 ? ' 任务' : '') : ' µs') + '</span>'
+      ).join('');
+      const plan = bounds.plan;
+      const annotations = !isStatic && state.showPlan && plan
+        ? '<span class="csa-rt-plan-note" style="left:' + ((plan.endUs - bounds.originUs) / max * 100).toFixed(4) + '%">qk_plan ' + Math.round(plan.durUs) + ' µs</span>' : '';
+      return '<div class="csa-rt-axis' + (isStatic ? ' is-static' : '') + '">' +
+        '<div class="csa-rt-col-id">' + (state.sortBy !== 'group' ? 'Lane · Group' : 'Group · Lane') + '</div>' +
+        '<div class="csa-rt-axis-track">' + ticks + annotations + '</div>' +
+        '<div class="csa-rt-col-stat">tasks</div></div>';
+    }
+
+    // The SVG keeps only neutral auxiliary hairlines; the primary qk_pv trace is an
+    // HTML element so its S/C proportions can be segmented and FLIP-sampled precisely.
+    // S/C weights mirror the Assignment card in csa-qk-work.js backdrop() exactly.
+    function buildTaskRuler(g, rd, bounds, isStatic) {
+      const info = groupValidInfo(g);
+      const sm = staticMetrics(rd);
+      const pct = time => (time - bounds.originUs) / bounds.spanUs * 100;
+      const block = state.scenario?.blocks?.[info.lane];
+      const sb0Count = block ? block.sb0Count : (g.workMix?.sb0 ?? 0);
+      const cmpCount = block ? block.cmpCount : (g.workMix?.cmp ?? 0);
+      const sbWeight = sb0Count;
+      const cmpWeight = cmpCount * 5;
+      const totalWeight = Math.max(1, sbWeight + cmpWeight);
+      const sbRatio = sbWeight / totalWeight;
+      const cmpRatio = 1 - sbRatio;
+      // y=7 is the exact vertical center of the 14px lane container.
+      const line = (x1, x2, cls) =>
+        '<line class="' + cls + '" x1="' + x1.toFixed(6) + '%" x2="' + x2.toFixed(6) + '%" y1="7" y2="7" vector-effect="non-scaling-stroke"/>';
+      let svg = '<svg class="csa-rt-task-ruler' + (isStatic ? ' is-static' : g.tier === 'slow' ? ' is-slow' : ' is-fast') + '" width="100%" height="14" aria-hidden="true">';
+      let bar;
+      if (isStatic) {
+        const scale=sharedStaticScale(rd,bounds);
+        const end=scale.at(info.valid);
+        svg += line(end, Math.min(100,scale.at(info.slots)), 'csa-rt-slot-ghost');
+        bar = '<span class="csa-rt-sc-bar is-static" data-morph-lane="' + info.lane + '" data-morph-role="lane-sc-bar" data-morph-sb-ratio="0" data-morph-mode="static" style="left:' + scale.start.toFixed(4) + '%;width:' + (end-scale.start).toFixed(4) + '%"></span>';
+      } else {
+        const start = pct(g.aic.startUs);
+        const end = pct(g.aiv0.endUs);
+        const width = Math.max(0.4, end - start);
+        const plan = bounds.plan;
+        if (state.showPlan && plan && g.group === plan.group) svg += line(pct(plan.startUs), pct(plan.endUs), 'csa-rt-plan-hairline');
+        if (state.showMerge) {
+          const m = g.merge0;
+          const kernelStart = Math.min(m.endUs, m.startUs + m.setupUs);
+          svg += line(end, pct(kernelStart), 'csa-rt-wait-hairline');
+          svg += line(pct(kernelStart), pct(m.endUs), 'csa-rt-merge-hairline');
+        }
+        bar = '<span class="csa-rt-sc-bar is-runtime" data-morph-lane="' + info.lane + '" data-morph-role="lane-sc-bar" data-morph-sb-ratio="' + sbRatio.toFixed(4) + '" data-morph-mode="runtime" style="left:' + start.toFixed(4) + '%;width:' + width.toFixed(4) + '%">' +
+          '<span class="csa-rt-sc-seg is-sb0" style="width:' + (sbRatio * 100).toFixed(3) + '%"></span>' +
+          '<span class="csa-rt-sc-seg is-cmp" style="width:' + (cmpRatio * 100).toFixed(3) + '%"></span>' +
+        '</span>';
       }
-      const planDurLabel = plan ? Math.round(plan.endUs - originUs) : 0;
-      return (
-        '<div class="csa-rt-axis">' +
-          '<div class="csa-rt-col-id">Group</div>' +
-          '<div class="csa-rt-axis-track">' +
-            ticks.join('') +
-            (planEndPct != null ? '<span class="csa-rt-plan-flag" style="left:' + planEndPct.toFixed(2) + '%" title="qk_plan 单核串行屏障：仅 1 颗 AIV 运行，其余 71/72 核空转至 ' + planDurLabel + ' µs">单核串行 ' + planDurLabel + ' µs</span>' : '') +
-            '<span class="csa-rt-end-flag" style="left:' + qkEndPct.toFixed(2) + '%" title="qk_pv 最慢 AIV 0（含写零尾）完成时刻，下游 Merge 在此释放等待">qk_pv 结束 ' + Math.round(rd.qkEndUs - originUs) + ' µs</span>' +
-            (mergeEndPct != null ? '<span class="csa-rt-merge-flag" style="left:' + mergeEndPct.toFixed(2) + '%" title="整条三步链路完成时刻">' + Math.round(rd.mergeEndUs - originUs) + ' µs</span>' : '') +
-          '</div>' +
-          '<div class="csa-rt-col-stat" title="实测 AIC 耗时与有效块构成 V = S(SB0滑窗) + C(CMP压缩)">AIC · V(S+C)</div>' +
-        '</div>'
-      );
+      return svg + '</svg>' + bar;
     }
 
     function buildRowsHtml(rd, bounds) {
-      const { originUs, spanUs, plan } = bounds;
-      const planEndPct = state.showPlan && plan ? ((plan.endUs - originUs) / spanUs) * 100 : null;
-      const qkEndPct = ((rd.qkEndUs - originUs) / spanUs) * 100;
       const groups = orderedGroups(rd);
+      const sm = staticMetrics(rd);
+      const isStatic = state.lens === 'static';
+
+      if (isStatic) {
+        const scale=sharedStaticScale(rd,bounds);
+        const meanPct=scale.mean;
+        return groups.map(g => {
+          const isSel = g.group === state.selectedGroup;
+          const isExpanded = state.expandAllTracks || state.expandedGroups.has(g.group);
+          const info = groupValidInfo(g);
+          const gStr = 'G' + String(g.group).padStart(2, '0');
+          const lStr = 'L' + String(info.lane).padStart(2, '0');
+          const primaryId = state.sortBy !== 'group' ? lStr : gStr;
+          const secondaryId = state.sortBy !== 'group' ? gStr : lStr;
+          const groupTip = '物理核组 ' + gStr + ' ← 逻辑 ' + lStr + ' · 运行时 3 线程按步长 3 派发映射';
+          const idHtml = state.sortBy !== 'group'
+            ? '<strong>' + primaryId + '</strong><small><span class="csa-rt-group-badge" data-rt-tip="' + esc(groupTip) + '">' + secondaryId + '</span></small>'
+            : '<strong class="csa-rt-group-badge" data-rt-tip="' + esc(groupTip) + '">' + primaryId + '</strong><small>' + secondaryId + '</small>';
+          const rowLabel = gStr + ' · ' + lStr + ' · Static 等权 ' + info.valid + ' valid / ' + info.slots + ' slots';
+          return (
+            '<button type="button" class="csa-rt-row is-static-row' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + (isSel ? ' is-selected' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
+              '<div class="csa-rt-col-id">' +
+                idHtml +
+              '</div>' +
+              '<div class="csa-rt-track' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + '">' +
+                '<div class="csa-rt-end-overlay is-single-overlay" aria-hidden="true">' +
+                  '<span class="csa-rt-plan-line" data-rt-qk-start style="left:' + scale.start.toFixed(4) + '%"></span>' +
+                  '<span class="csa-rt-static-line" style="left:' + meanPct.toFixed(4) + '%"></span>' +
+                '</div>' +
+                (isExpanded ? ['C','V0','V1'].map(label => '<div class="csa-rt-sublane"><span class="csa-rt-subtag">' + label + '</span><div class="csa-rt-lane-bg"><span class="csa-rt-bar" style="left:' + scale.start.toFixed(4) + '%;width:' + (scale.at(info.valid)-scale.start).toFixed(4) + '%"></span></div></div>').join('') : '<div class="csa-rt-single-lane">' + buildTaskRuler(g, rd, bounds, true) + '</div>') +
+              '</div>' +
+              '<div class="csa-rt-col-stat">' +
+                '<span class="csa-rt-stat-tasks is-static-val" data-morph-lane="' + info.lane + '" data-morph-role="lane-count" data-morph-count="' + info.valid + '">' + info.valid + ' tasks</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      const { originUs, spanUs, plan } = bounds;
+      const sharedScale=sharedStaticScale(rd,bounds);
+      const planEndPct=sharedScale.start;
+      const staticMeanEndPct=sharedScale.mean;
+      const qkEndPct = ((rd.qkEndUs - originUs) / spanUs) * 100;
 
       const act = state.selectedAct;
       const planDim = (state.highlightStep && state.highlightStep !== 'csa_slots_build_valid_qk_plan') || (act && act !== 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
       const qkDim = (state.highlightStep && state.highlightStep !== 'qk_pv') || (act === 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
       const aicDim = qkDim || (act === 'act3-invalid-zero-flow' ? ' is-dimmed' : '');
-      const tailEmph = act === 'act3-invalid-zero-flow' ? ' is-emph' : '';
       const mergeDim = (state.highlightStep && state.highlightStep !== 'csa_merge_pack_publish') || (act === 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
 
       return groups.map(g => {
         const isSel = g.group === state.selectedGroup;
+        const isExpanded = state.expandAllTracks || state.expandedGroups.has(g.group);
         const isSlow = g.tier === 'slow';
         const isPlanOwner = state.showPlan && plan && g.group === plan.group;
         const isPlanV0 = isPlanOwner && plan.core === g.aiv0.core;
         const isPlanV1 = isPlanOwner && plan.core === g.aiv1.core;
         const wm = g.workMix || null;
+        const info = groupValidInfo(g);
+        const gStr = 'G' + String(g.group).padStart(2, '0');
+        const lStr = 'L' + String(info.lane).padStart(2, '0');
+        const primaryId = state.sortBy !== 'group' ? lStr : gStr;
+        const secondaryId = state.sortBy !== 'group' ? gStr : lStr;
+        const groupTip = '物理核组 ' + gStr + ' ← 逻辑 ' + lStr + ' · 运行时 3 线程按步长 3 派发映射';
+        const idHtml = state.sortBy !== 'group'
+          ? '<strong>' + primaryId + '</strong><small><span class="csa-rt-group-badge" data-rt-tip="' + esc(groupTip) + '">' + secondaryId + '</span>' + (isPlanOwner ? ' · Plan' : '') + '</small>'
+          : '<strong class="csa-rt-group-badge" data-rt-tip="' + esc(groupTip) + '">' + primaryId + '</strong><small>' + secondaryId + (isPlanOwner ? ' · Plan' : '') + '</small>';
 
-        const aiv0TailStart = Math.max(g.aiv0.startUs, g.aic.endUs);
-        const hasTail = g.aiv0.endUs > aiv0TailStart + 2;
-        const tailTip = 'AIV 0 队尾无效块写零：+' + g.aiv0TailUs.toFixed(1) + ' µs' + (wm ? '（' + wm.invalid + ' 个无效块 · ' + wm.invalidZeroMiB.toFixed(2) + ' MiB 写零）' : '');
+        const rowStaticEndUs = g.aic.startUs + (info.valid / Math.max(1, sm.meanValid)) * sm.meanAicUs;
+        const rowStaticPct = Math.max(0, Math.min(100, ((rowStaticEndUs - originUs) / spanUs) * 100));
 
-        const mergeBar = m => {
+        const mergeBar = (m, isSingle) => {
           if (!state.showMerge) return '';
           const setupEnd = Math.min(m.endUs, m.startUs + m.setupUs);
           const setupPart = m.setupUs > 1
-            ? '<span class="csa-rt-bar is-msetup' + mergeDim + '" style="' + barStyle(m.startUs, setupEnd, originUs, spanUs) + '" title="Merge 等待 (Setup)：' + m.setupUs.toFixed(1) + ' µs（等待 qk_pv 慢组释放依赖）"></span>'
+            ? '<span class="csa-rt-bar ' + (isSingle ? 'is-msetup-hairline' : 'is-msetup') + mergeDim + '" style="' + barStyle(m.startUs, setupEnd, originUs, spanUs) + '" title="Merge 等待 (Setup)：' + m.setupUs.toFixed(1) + ' µs（等待 qk_pv 慢组释放依赖）"></span>'
             : '';
           const kernPart = '<span class="csa-rt-bar is-mkern' + mergeDim + (act === 'act3-invalid-zero-flow' ? ' is-emph' : '') + '" style="' + barStyle(setupEnd, m.endUs, originUs, spanUs) + '" title="Merge 计算：' + m.kernelUs.toFixed(1) + ' µs（其中 66–68% 压缩块循环为无效零块）"></span>';
           return setupPart + kernPart;
@@ -362,35 +539,20 @@
           ? '<span class="csa-rt-bar is-plan' + planDim + (act === 'act1-qk-plan-barrier' ? ' is-emph' : '') + '" style="' + barStyle(plan.startUs, plan.endUs, originUs, spanUs) + '" title="csa_slots_build_valid_qk_plan · ' + plan.coreName + ' · ' + plan.durUs.toFixed(1) + ' µs（单核串行屏障，其余 71/72 核空转）"></span>'
           : '';
 
-        const mixText = wm
-          ? '<span class="csa-rt-stat-mix ' + (isSlow ? 'is-slow' : 'is-fast') + '" title="有效项总数 ' + wm.valid + ' V = ' + wm.sb0 + ' 个滑窗 SB0 (~8 µs) + ' + wm.cmp + ' 个压缩 CMP (~39 µs)；另含 ' + wm.invalid + ' 个无效块">' + wm.valid + 'V (' + wm.sb0 + 'S+' + wm.cmp + 'C)</span>'
-          : '<span class="csa-rt-stat-sub">+' + g.aiv0TailUs.toFixed(0) + '</span>';
+        const rowLabel = lStr + ' · ' + info.valid + ' 任务' + (wm ? ' · ' + wm.sb0 + ' SB0 + ' + wm.cmp + ' CMP' : '') + ' · ' + g.aic.durUs.toFixed(0) + ' µs';
 
-        const rowLabel = 'Group ' + String(g.group).padStart(2, '0') + ' · AIC ' + g.aic.durUs.toFixed(1) + ' µs · AIV 0 ' + g.aiv0.durUs.toFixed(1) + ' µs（写零尾 +' + g.aiv0TailUs.toFixed(1) + ' µs）' + (wm ? ' · ' + wm.sb0 + ' SB0 / ' + wm.cmp + ' CMP / ' + wm.invalid + ' Invalid' : '');
-
-        return (
-          '<button type="button" class="csa-rt-row' + (isSel ? ' is-selected' : '') + (isSlow ? ' is-slow' : ' is-fast') + (isPlanOwner && act === 'act1-qk-plan-barrier' ? ' is-plan-focus' : '') + '" data-rt-group="' + g.group + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
-            '<div class="csa-rt-col-id">' +
-              '<span class="csa-rt-dot-tier ' + (isSlow ? 'is-slow' : 'is-fast') + '" aria-hidden="true"></span>' +
-              '<strong>G' + String(g.group).padStart(2, '0') + '</strong>' +
-              '<small>' + (isPlanOwner ? 'Plan·C' + g.aic.core : 'C' + g.aic.core) + '</small>' +
-            '</div>' +
-            '<div class="csa-rt-track">' +
-              '<div class="csa-rt-end-overlay" aria-hidden="true">' +
-                (planEndPct != null ? '<span class="csa-rt-plan-line" style="left:' + planEndPct.toFixed(2) + '%"></span>' : '') +
-                '<span class="csa-rt-end-line" style="left:' + qkEndPct.toFixed(2) + '%"></span>' +
-              '</div>' +
+        const trackBodyHtml = isExpanded
+          ? (
               '<div class="csa-rt-sublane">' +
                 '<span class="csa-rt-subtag">C</span>' +
-                '<div class="csa-rt-lane-bg"><span class="csa-rt-bar is-aic' + aicDim + '" style="' + barStyle(g.aic.startUs, g.aic.endUs, originUs, spanUs) + '" title="AIC · C' + g.aic.core + ' · ' + g.aic.durUs.toFixed(1) + ' µs"></span></div>' +
+                '<div class="csa-rt-lane-bg"><span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow' : 'is-qk-fast') + aicDim + '" style="' + barStyle(g.aic.startUs, g.aic.endUs, originUs, spanUs) + '" title="AIC · C' + g.aic.core + ' · ' + g.aic.durUs.toFixed(1) + ' µs"></span></div>' +
               '</div>' +
               '<div class="csa-rt-sublane">' +
                 '<span class="csa-rt-subtag">V0</span>' +
                 '<div class="csa-rt-lane-bg">' +
                   planBarHtml(isPlanV0) +
-                  '<span class="csa-rt-bar is-aiv0' + aicDim + '" style="' + barStyle(g.aiv0.startUs, Math.min(g.aiv0.endUs, aiv0TailStart), originUs, spanUs) + '" title="AIV 0 · V' + g.aiv0.core + ' · 有效块 Softmax"></span>' +
-                  (hasTail ? '<span class="csa-rt-bar is-aiv0-tail' + qkDim + tailEmph + '" style="' + barStyle(aiv0TailStart, g.aiv0.endUs, originUs, spanUs) + '" title="' + esc(tailTip) + '"></span>' : '') +
-                  mergeBar(g.merge0) +
+                  '<span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow-sub' : 'is-qk-fast-sub') + aicDim + '" style="' + barStyle(g.aiv0.startUs, g.aiv0.endUs, originUs, spanUs) + '" title="AIV 0 · V' + g.aiv0.core + ' · qk_pv 执行"></span>' +
+                  mergeBar(g.merge0, false) +
                 '</div>' +
               '</div>' +
               '<div class="csa-rt-sublane">' +
@@ -398,13 +560,34 @@
                 '<div class="csa-rt-lane-bg">' +
                   planBarHtml(isPlanV1) +
                   '<span class="csa-rt-bar is-aiv1' + (state.showAiv1Idle ? ' is-hatched' : '') + aicDim + '" style="' + barStyle(g.aiv1.startUs, g.aiv1.endUs, originUs, spanUs) + '" title="AIV 1 · V' + g.aiv1.core + ' · valid_shape=[0,0] 管道握手"></span>' +
-                  mergeBar(g.merge1) +
+                  mergeBar(g.merge1, false) +
                 '</div>' +
+              '</div>'
+            )
+          : (
+              '<div class="csa-rt-single-lane">' +
+                buildTaskRuler(g, rd, bounds, false) +
+                '<span class="csa-rt-static-tick" style="left:' + rowStaticPct.toFixed(2) + '%"></span>' +
+              '</div>'
+
+            );
+
+        return (
+          '<button type="button" class="csa-rt-row' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + (isSel ? ' is-selected' : '') + (isSlow ? ' is-slow' : ' is-fast') + (isPlanOwner && act === 'act1-qk-plan-barrier' ? ' is-plan-focus' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
+            '<div class="csa-rt-col-id">' +
+              '<span class="csa-rt-dot-tier ' + (isSlow ? 'is-slow' : 'is-fast') + '" aria-hidden="true"></span>' +
+              idHtml +
+            '</div>' +
+            '<div class="csa-rt-track' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + '">' +
+              '<div class="csa-rt-end-overlay' + (isExpanded ? '' : ' is-single-overlay') + '" aria-hidden="true">' +
+                (planEndPct != null ? '<span class="csa-rt-plan-line" data-rt-qk-start style="left:' + planEndPct.toFixed(4) + '%"></span>' : '') +
+                '<span class="csa-rt-static-line" style="left:' + staticMeanEndPct.toFixed(4) + '%"></span>' +
+                '<span class="csa-rt-end-line" style="left:' + qkEndPct.toFixed(2) + '%"></span>' +
               '</div>' +
+              trackBodyHtml +
             '</div>' +
             '<div class="csa-rt-col-stat">' +
-              '<span class="csa-rt-stat-main">' + g.aic.durUs.toFixed(0) + ' µs</span>' +
-              mixText +
+              '<span class="csa-rt-stat-tasks" data-morph-lane="' + info.lane + '" data-morph-role="lane-count" data-morph-count="' + info.valid + '">' + info.valid + ' tasks</span>' +
             '</div>' +
           '</button>'
         );
@@ -550,7 +733,7 @@
                 '<thead><tr><th>核</th><th>时长</th><th>主因</th></tr></thead>' +
                 '<tbody>' +
                   '<tr><td><i class="csa-rt-dot is-aic"></i>AIC · C' + g.aic.core + '</td><td>' + fmtUs(g.aic.durUs) + '</td><td>' + (wm ? wm.sb0 + ' SB0 + ' + wm.cmp + ' CMP' : 'QK / PV') + '</td></tr>' +
-                  '<tr><td><i class="csa-rt-dot is-aiv0"></i>AIV 0 · V' + g.aiv0.core + '</td><td>' + fmtUs(g.aiv0.durUs) + '</td><td class="is-accent">' + fmtSigned(g.aiv0TailUs) + ' 写零尾</td></tr>' +
+                  '<tr><td><i class="csa-rt-dot is-aiv0"></i>AIV 0 · V' + g.aiv0.core + '</td><td>' + fmtUs(g.aiv0.durUs) + '</td><td>qk_pv 执行</td></tr>' +
                   '<tr><td><i class="csa-rt-dot is-aiv1"></i>AIV 1 · V' + g.aiv1.core + '</td><td>' + fmtUs(g.aiv1.durUs) + '</td><td>0-row 握手</td></tr>' +
                 '</tbody>' +
               '</table>' +
@@ -581,7 +764,7 @@
               '</dl>' +
               '<p class="csa-rt-note">' + (isSlow
                 ? '尾组吃满重压缩块决定全链路尾线；释放依赖后下游 Merge 零空等直接开始计算。'
-                : '早于慢组 ' + Math.max(0, rd.qkEndUs - g.aiv0.endUs).toFixed(0) + ' µs 结束，队尾 12 组同时写零拖尾 +' + g.aiv0TailUs.toFixed(0) + ' µs，随后在 Merge 干等慢组。') + '</p>' +
+                : '早于慢组 ' + Math.max(0, rd.qkEndUs - g.aiv0.endUs).toFixed(0) + ' µs 结束，随后在 Merge 等待慢组释放依赖。') + '</p>' +
             '</section>' +
             '<div class="csa-rt-actions">' +
               '<button type="button" class="btn btn-sm csa-rt-cta-primary" data-rt-open-assignment="act2-qk-pv-parity" data-rt-assign-lane="' + (wm ? wm.logicalLane : g.group) + '">在 Assignment 中看 Lane ' + String(wm ? wm.logicalLane : g.group).padStart(2, '0') + ' 构成 →</button>' +
@@ -701,9 +884,20 @@
       );
     }
 
+    function buildSpatialSortHtml() {
+      return (
+        '<div class="csa-t2-seg" role="group" aria-label="泳道排序">' +
+          '<button type="button" class="csa-t2-btn' + (state.sortBy === 'duration' ? ' is-selected' : '') + '" data-rt-sort="duration" aria-pressed="' + (state.sortBy === 'duration') + '">耗时降序</button>' +
+          '<button type="button" class="csa-t2-btn' + (state.sortBy === 'lane' ? ' is-selected' : '') + '" data-rt-sort="lane" aria-pressed="' + (state.sortBy === 'lane') + '">Lane 序</button>' +
+          '<button type="button" class="csa-t2-btn' + (state.sortBy === 'group' ? ' is-selected' : '') + '" data-rt-sort="group" aria-pressed="' + (state.sortBy === 'group') + '" data-rt-tip="按物理核组 G00–G23 排列 · 运行时 3 线程步长 3 派发（L01 → G03）">核组序</button>' +
+        '</div>'
+      );
+    }
+
     function buildSpatialRow2Html(rd) {
       const c = rd.chain;
-      const activeLayers = (c?.qkPlan && state.showPlan ? 1 : 0) + (state.showMerge ? 1 : 0) + (state.showAiv1Idle ? 1 : 0);
+      const isStatic = state.lens === 'static';
+      const activeLayers = (c?.qkPlan && state.showPlan ? 1 : 0) + (state.showMerge ? 1 : 0) + (state.showAiv1Idle ? 1 : 0) + (state.expandAllTracks ? 1 : 0);
       const layersOpen = state.openPopover === 'layers';
       const layerRow = (key, title, desc, on) =>
         '<button type="button" class="csa-pop-switch-row" data-rt-toggle="' + key + '" role="switch" aria-checked="' + on + '">' +
@@ -712,21 +906,26 @@
         '</button>';
 
       return (
-        '<div class="csa-t2-seg" role="group" aria-label="核组排序">' +
-          '<button type="button" class="csa-t2-btn' + (state.sortBy === 'group' ? ' is-selected' : '') + '" data-rt-sort="group" aria-pressed="' + (state.sortBy === 'group') + '">Group 序</button>' +
-          '<button type="button" class="csa-t2-btn' + (state.sortBy === 'duration' ? ' is-selected' : '') + '" data-rt-sort="duration" aria-pressed="' + (state.sortBy === 'duration') + '">耗时降序</button>' +
-        '</div>' +
         '<div class="csa-rt-pop-wrap">' +
           '<button type="button" class="csa-t2-more-btn" data-rt-pop-toggle="layers" aria-haspopup="menu" aria-expanded="' + layersOpen + '">' +
-            '<span>图层 (' + activeLayers + ')</span>' + CHEVRON +
+            '<span>图层' + (isStatic ? '' : ' (' + activeLayers + ')') + '</span>' + CHEVRON +
           '</button>' +
           '<div class="csa-hdr-popover csa-rt-layers-popover" data-rt-popover="layers" role="menu"' + (layersOpen ? '' : ' hidden') + '>' +
-            '<div class="csa-pop-heading">泳道叠加图层</div>' +
-            '<div class="csa-pop-section">' +
-              (c?.qkPlan ? layerRow('plan', '入口 qk_plan', '1 AIV 单核串行屏障', state.showPlan) : '') +
-              layerRow('merge', '下游 Merge', '48 AIV Setup 等待与计算', state.showMerge) +
-              layerRow('aiv1', 'AIV 1 握手', '编译白盒空壳信号', state.showAiv1Idle) +
-            '</div>' +
+            (!isStatic ? (
+              '<div class="csa-pop-heading">泳道叠加图层</div>' +
+              '<div class="csa-pop-section">' +
+                layerRow('reference', 'Static 等权预期参考线', '显示等权任务的预期位置', state.showStaticReference) +
+                layerRow('tracks', '展开核内三轨 (C/V0/V1)', '同时展开全部 24 核组的核内子轨', state.expandAllTracks) +
+                (c?.qkPlan ? layerRow('plan', '入口 qk_plan', '1 AIV 单核串行屏障', state.showPlan) : '') +
+                layerRow('merge', '下游 Merge', '48 AIV Setup 等待与计算', state.showMerge) +
+                layerRow('aiv1', 'AIV 1 握手', '编译白盒空壳信号', state.showAiv1Idle) +
+              '</div>' +
+              '<div class="csa-pop-divider"></div>'
+            ) : '') +
+            '<button type="button" class="csa-pop-action-row" data-rt-open-lane="0">' +
+              '<span>24×54 迭代矩阵 (Lane Map)</span>' +
+              '<span class="csa-pop-action-arrow" aria-hidden="true">→</span>' +
+            '</button>' +
           '</div>' +
         '</div>'
       );
@@ -795,7 +994,7 @@
       const cp = PERF_LANE_CRITICAL_PATH[String(state.rank)] || PERF_LANE_CRITICAL_PATH['0'];
       if (!cp || !cp.steps?.length) return '';
       return (
-        '<div class="csa-rt-cp-strip" role="region" aria-label="关键路径（当前 qk_pv 与上下游上下文）">' +
+        '<div class="csa-rt-cp-strip csa-cp-strip"' + ' role="region" aria-label="关键路径（当前 qk_pv 与上下游上下文）">' +
           '<div class="csa-cp-head">' +
             '<h2 class="csa-cp-h2">' +
               '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" aria-hidden="true">' +
@@ -901,8 +1100,8 @@
           textFill = '#ffffff';
           fontWeight = '600';
         } else if (isCtx) {
-          fill = 'rgba(59, 130, 246, 0.30)';
-          textFill = '#bfdbfe';
+          fill = 'rgba(165, 174, 190, 0.18)';
+          textFill = '#a5aeba';
           fontWeight = '500';
         }
 
@@ -1060,29 +1259,57 @@
       }
     }
 
-    function buildSpatialMicroBarHtml(rd) {
-      const s = rd.summary;
-      const c = rd.chain;
-      const tailUs = c ? c.breakdown.qkAiv0TailUs.toFixed(0) : s.aiv0TailMeanUs.toFixed(0);
-      return (
-        '<div class="csa-rt-micro-bar">' +
-          '<div class="csa-rt-legend" aria-label="泳道图例">' +
-            (state.showPlan && c?.qkPlan ? '<span><i class="is-plan"></i>qk_plan</span>' : '') +
-            '<span><i class="is-aic"></i>qk_pv</span>' +
-            '<span><i class="is-aiv0-tail"></i>无效写零</span>' +
-            (state.showAiv1Idle ? '<span><i class="is-aiv1 is-hatched"></i>AIV 1 握手</span>' : '') +
-            (state.showMerge ? '<span><i class="is-msetup"></i>Merge 等待</span><span><i class="is-mkern"></i>Merge 计算</span>' : '') +
-          '</div>' +
-          '<div class="csa-rt-micro-telemetry">' +
-            '<b>' + s.aicMaxMinRatio.toFixed(2) + '×</b> 极差' +
-            '<i>·</i>写零尾 <b>+' + tailUs + ' µs</b>' +
-            (state.showMerge ? '<i>·</i>Merge 等待 <b>' + s.mergeSetupTotalPct.toFixed(1) + '%</b>' : '') +
-          '</div>' +
-        '</div>'
-      );
+    function buildSpatialMicroBarHtml() {
+      const items = state.lens === 'static'
+        ? '<span><i class="is-task-ruler"></i>有效任务</span><span><i class="is-static-ref"></i>等权均值</span>'
+        : '<span><i class="is-sc-sb0"></i>S (SB0)</span><span><i class="is-sc-cmp"></i>C (CMP)</span><span><i class="is-static-ref"></i>Static 预期</span>';
+      return '<div class="csa-rt-micro-bar"><div class="csa-rt-legend">' + items + '</div></div>';
+    }
+
+    function hasSlowEnclosure() {
+      return state.lens === 'runtime' && state.sortBy === 'duration';
+    }
+
+    function buildSlowGroupHeading(rd) {
+      const max = Math.max(...rd.groups.map(g => g.aic.durUs));
+      const min = Math.min(...rd.groups.map(g => g.aic.durUs));
+      const slow = rd.groups.filter(g => g.tier === 'slow').length;
+      return '<div class="csa-rt-slow-heading"><div class="csa-rt-slow-pill">' +
+        '<span class="csa-rt-imbalance-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h10M4 12h16M4 19h6"/></svg></span>核间负载不均</div>' +
+        '<div class="csa-rt-slow-caption">' + slow + ' 慢组 / ' + (rd.groups.length - slow) + ' 快组 · 极差 ' + (max / min).toFixed(2) + '×（' + max.toFixed(0) + ' µs vs ' + min.toFixed(0) + ' µs）</div></div>';
+    }
+
+    function drawSlowEnclosure() {
+      const rows = host.querySelector('.csa-rt-rows');
+      const contour = rows?.querySelector('.csa-rt-slow-enclosure');
+      if (!contour || !hasSlowEnclosure()) return;
+      const slow = [...rows.querySelectorAll('.csa-rt-row.is-slow')];
+      if (!slow.length) return;
+      const base = rows.getBoundingClientRect();
+      const track = slow[0].querySelector('.csa-rt-track').getBoundingClientRect();
+      const first = slow[0].getBoundingClientRect();
+      const last = slow[slow.length - 1].getBoundingClientRect();
+      const rd = rankData(), bounds = windowBounds(rd);
+      const groups = rd.groups.filter(g => g.tier === 'slow');
+      const start = Math.min(...groups.map(g => g.aic.startUs));
+      const end = Math.max(...groups.map(g => g.aiv0.endUs));
+      Object.assign(contour.style, {
+        left: (track.left - base.left + (start - bounds.originUs) / bounds.spanUs * track.width - 5) + 'px',
+        top: (first.top - base.top + rows.scrollTop) + 'px',
+        width: ((end - start) / bounds.spanUs * track.width + 10) + 'px',
+        height: (last.bottom - first.top) + 'px'
+      });
     }
 
     function buildSpatialGuideStripHtml(rd) {
+      if (state.lens === 'static') {
+        const sm = staticMetrics(rd);
+        return (
+          '<div class="csa-rt-guide-strip" aria-live="polite">' +
+            'Static 等权模型 · 24 核有效任务 <b>' + sm.minValid + '–' + sm.maxValid + ' 任务</b>（<b>' + (sm.maxValid / Math.max(1, sm.minValid)).toFixed(2) + '×</b>）· 切回 Runtime 查看实测 2.20× 双峰' +
+          '</div>'
+        );
+      }
       const s = rd.summary;
       const c = rd.chain;
       const spanUs = c ? c.chainSpanUs.toFixed(0) : Math.round(rd.mergeEndUs - rd.windowOriginUs);
@@ -1094,7 +1321,11 @@
       );
     }
 
+    let animateNextExpansion = false;
     function render() {
+      const previousRows = animateNextExpansion ? new Map([...host.querySelectorAll('.csa-rt-row')].map(row=>[row.dataset.rtGroup,row.getBoundingClientRect()])) : null;
+      animateNextExpansion = false;
+      hideHoverTip();
       const rd = rankData();
       if (!rd) {
         host.innerHTML = '<div class="csa-rt-empty">未找到 qk_pv 实测泳道数据。</div>';
@@ -1102,27 +1333,24 @@
       }
       const bounds = windowBounds(rd);
       const act = currentAct();
-      const inspectorHtml = state.showOptPanel
-        ? buildOptInspectorHtml(rd)
-        : (state.selectedGroup != null
-          ? buildGroupInspectorHtml(rd)
-          : (act ? buildActInspectorHtml(rd, act) : ''));
+      const inspectorHtml = '';
       const hasInspector = Boolean(inspectorHtml);
       const spatial = isSpatialVisual() && (opts.row2Slot || opts.diagSlot);
 
       if (spatial) {
         if (opts.row2Slot) opts.row2Slot.innerHTML = buildSpatialRow2Html(rd);
-        if (opts.diagSlot) opts.diagSlot.innerHTML = buildSpatialDiagHtml(rd);
+        if (opts.diagSlot) opts.diagSlot.innerHTML = buildSpatialDiagHtml(rd) + (state.showOptPanel ? buildOptInspectorHtml(rd) : '');
       }
 
-      const prevScroll = host.querySelector('.csa-rt-rows')?.scrollTop ?? null;
+      const prevScroll = host.querySelector('.csa-rt-rows')?.scrollTop ?? restoredScroll;
+      restoredScroll = null;
       host.innerHTML =
-        '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + (spatial ? ' is-spatial' : '') + '">' +
+        '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + (spatial ? ' is-spatial' : '') + (state.lens === 'static' ? ' is-static-lens' : '') + (!state.showStaticReference ? ' hide-static-reference' : '') + '" data-sort="' + state.sortBy + '">' +
           '<div class="csa-rt-main">' +
             (spatial ? buildSpatialCriticalPathHtml(rd) : buildStoryStripHtml(rd) + buildTopStripHtml(rd) + buildStepsHtml(rd, bounds)) +
-            '<div class="csa-rt-board">' +
+            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + (state.selectedGroup != null ? '<button type="button" class="csa-rt-incore-entry" data-rt-open-instance="' + state.selectedGroup + '">G' + String(state.selectedGroup).padStart(2, '0') + ' · 进入核内 →</button>' : '') + '</div>' + buildSlowGroupHeading(rd) +
+              '<div class="csa-rt-rows">' + buildRowsHtml(rd, bounds).replace(/\stitle="/g, ' data-rt-tip="') + '<div class="csa-rt-slow-enclosure" aria-hidden="true"></div>' + '</div>' +
               buildAxisHtml(rd, bounds) +
-              '<div class="csa-rt-rows">' + buildRowsHtml(rd, bounds) + '</div>' +
             '</div>' +
             (spatial ? buildSpatialMicroBarHtml(rd) + buildSpatialGuideStripHtml(rd) : '') +
           '</div>' +
@@ -1130,6 +1358,13 @@
         '</div>';
       if (spatial) {
         drawSpatialCriticalPathSvg();
+        drawSlowEnclosure();
+      }
+      if(previousRows && !global.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        host.querySelectorAll('.csa-rt-row').forEach(row=>{
+          const before=previousRows.get(row.dataset.rtGroup),after=row.getBoundingClientRect();
+          if(before && before.top!==after.top)row.animate([{transform:'translateY('+(before.top-after.top)+'px)'},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+        });
       }
       if (prevScroll != null) {
         const rowsEl = host.querySelector('.csa-rt-rows');
@@ -1218,6 +1453,7 @@
           } else if (nextAct === 'act2-qk-pv-parity') {
             state.showMerge = true;
             state.sortBy = 'duration';
+            runtimeSort = 'duration';
             state.highlightStep = null;
           } else if (nextAct === 'act3-invalid-zero-flow') {
             state.showMerge = true;
@@ -1236,14 +1472,21 @@
       }
       if (btn.dataset.rtSort) {
         state.sortBy = btn.dataset.rtSort;
+        if (state.lens === 'static') staticSort = state.sortBy;
+        else runtimeSort = state.sortBy;
         render();
         return;
       }
       if (btn.dataset.rtToggle) {
         const key = btn.dataset.rtToggle;
-        if (key === 'plan') {
+        if (key === 'reference') {
+          state.showStaticReference = !state.showStaticReference;
+        } else if (key === 'tracks') {
+          state.expandAllTracks = !state.expandAllTracks;
+        } else if (key === 'plan') {
           state.showPlan = !state.showPlan;
           if (!state.showPlan && state.highlightStep === 'csa_slots_build_valid_qk_plan') state.highlightStep = null;
+
         } else if (key === 'aiv1') {
           state.showAiv1Idle = !state.showAiv1Idle;
         } else if (key === 'merge') {
@@ -1254,9 +1497,14 @@
         return;
       }
       if (btn.dataset.rtGroup != null) {
+        animateNextExpansion = true;
         const clicked = Number(btn.dataset.rtGroup);
-        state.selectedGroup = state.selectedGroup === clicked ? null : clicked;
-        if (state.selectedGroup != null) {
+        const closing = state.selectedGroup === clicked;
+        state.selectedGroup = closing ? null : clicked;
+        if (closing) {
+          state.expandedGroups.delete(clicked);
+        } else {
+          state.expandedGroups.add(clicked);
           state.selectedAct = null;
           state.showOptPanel = false;
         }
@@ -1280,8 +1528,9 @@
       }
       if (btn.dataset.rtOpenInstance != null) {
         const g = Number(btn.dataset.rtOpenInstance);
-        const ls = laneStats(g);
-        opts.onOpenInstance?.(g, ls?.firstValidId ?? null);
+        const lane = logicalLaneOf(rankData()?.groups.find(group => group.group === g));
+        const ls = laneStats(lane);
+        opts.onOpenInstance?.(lane, ls?.firstValidId ?? null, g);
         return;
       }
       if (btn.dataset.rtSource) {
@@ -1319,6 +1568,7 @@
           cpResizeRaf = requestAnimationFrame(() => {
             cpResizeRaf = 0;
             drawSpatialCriticalPathSvg();
+        drawSlowEnclosure();
           });
         }
       })
@@ -1329,6 +1579,9 @@
       if (!host.isConnected) {
         document.removeEventListener('pointerdown', onDocPointerDown);
         document.removeEventListener('keydown', onDocKeyDown);
+        hideHoverTip();
+        hoverTip?.remove();
+        hoverTip = null;
         return;
       }
       if (!state.openPopover) return;
@@ -1355,6 +1608,10 @@
       const rankChanged = next.rank != null && next.rank !== state.rank;
       if (next.rank != null) state.rank = next.rank;
       if (next.scenario) state.scenario = next.scenario;
+      if (next.lens === 'static' || next.lens === 'runtime') {
+        state.lens = next.lens;
+        state.sortBy = state.lens === 'static' ? staticSort : runtimeSort;
+      }
       if (next.selectedAct !== undefined) {
         state.selectedAct = next.selectedAct || null;
       }
@@ -1362,11 +1619,19 @@
         state.selectedGroup = next.selectedGroup != null && next.selectedGroup >= 0 && next.selectedGroup <= 23 ? next.selectedGroup : null;
       } else if (rankChanged) {
         state.selectedGroup = null;
+        state.expandedGroups.clear();
       }
       render();
     }
 
-    return { update };
+    return {
+      update,
+      getViewState: () => ({
+        state: { ...state, scenario: null, expandedGroups: [...state.expandedGroups], openPopover: null },
+        runtimeSort, staticSort,
+        scrollTop: host.querySelector('.csa-rt-rows')?.scrollTop ?? 0,
+      }),
+    };
   }
 
   global.PtoCsaQkRuntimeTrace = Object.freeze({ mount });

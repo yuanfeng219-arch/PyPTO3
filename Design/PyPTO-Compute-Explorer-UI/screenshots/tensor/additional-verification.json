@@ -1,0 +1,8 @@
+{
+  "presets": "3 presets × 2 layouts passed",
+  "reducedMotion": "100% without animated movement",
+  "staticRuntimeAction": "same Tensor, same Data Dump tab",
+  "nonFiniteImport": "NANS 1 / INFS 1",
+  "emptyCanvasDismissal": "passed",
+  "errors": []
+}

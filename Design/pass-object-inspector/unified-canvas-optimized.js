@@ -2489,6 +2489,7 @@
     lastDomain = domain;
     lastLayout = layout;
 
+    stageEl.classList.toggle('has-bottom-band', state.showMemBand || state.showDpBand);
     stageEl.classList.toggle('is-morph-active', isMorphActive);
     if (morphToggled) {
       stageEl.classList.add('is-morphing');
@@ -3057,18 +3058,18 @@
       const dx1 = shift(src, start), dx2 = shift(dst, end);
       if (dx1 || dx2) zoomEdges.push({el, start, end, dx1, dx2, path: el.getAttribute('d')});
     }
-    if (opTarget === null) opDetail = Math.round(state.scale * 100) >= 60 ? 1 : 0;
     paintOpGeometry(opDetail);
     syncOpGeometry();
   }
 
   function syncOpGeometry() {
-    const target = Math.round(state.scale * 100) >= 60 ? 1 : 0;
+    const target = Math.round(state.scale * 100) >= 40 ? 1 : 0;
     if (target === opTarget) return;
+    const firstRender = opTarget === null;
     opTarget = target;
     cancelAnimationFrame(opFrame);
     const from = opDetail;
-    if (reducedMotion.matches || from === target) {
+    if (firstRender || reducedMotion.matches || from === target) {
       paintOpGeometry(target);
       return;
     }

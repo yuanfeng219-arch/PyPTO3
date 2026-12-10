@@ -41,6 +41,8 @@ SOFTWARE.
 // Screen-space slab approximation. Separate transmitted face and compressed
 // sidewall rays; both sample the live DOM backdrop. No WebGL or fixed tint.
 function renderB(el,v,id,r){
+ // A queued resize may outlive a control's contents being replaced.
+ if(!el.isConnected||!el.querySelector('.liquid-b-shine'))return;
  const w=Math.round(el.clientWidth),h=Math.round(el.clientHeight),ss=3;
  const W=w*ss,H=h*ss,scale=Math.max(128,h*1.5),c=document.createElement('canvas');c.width=W;c.height=H;
  const ctx=c.getContext('2d'),face=ctx.createImageData(W,H),rim=ctx.createImageData(W,H),mask=ctx.createImageData(W,H),light=ctx.createImageData(W,H);
@@ -168,7 +170,7 @@ function refresh(){
   const visible=rect.width>0&&rect.height>0&&css.visibility!=='hidden';
   const radius=Math.min(parseFloat(css.borderTopLeftRadius)||0,rect.width/2,rect.height/2);
   const record=instances.get(element);
-  if(record&&(!visible||record.preset!==preset||record.radius!==radius))remove(element);
+  if(record&&(!visible||record.preset!==preset||record.radius!==radius||(preset!=='panel'&&!element.querySelector('.liquid-b-shine'))))remove(element);
   if(!visible||!presets[preset]||instances.has(element))continue;
   const styles=properties.map(name=>[name,element.style.getPropertyValue(name),element.style.getPropertyPriority(name)]);
   const glass=createLiquidGlass(element,{...presets[preset],borderRadius:radius});
