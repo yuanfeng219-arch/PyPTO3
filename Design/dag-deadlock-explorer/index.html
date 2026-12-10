@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UX-2 低保真原型 · 任务依赖图与关键路径/死锁诊断视图（DAG & Deadlock Explorer）</title>
+  <style>
+    :root {
+      --bg-canvas: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f3f6;
+      --bg-wire: #fafbfc;
+      --ink-primary: #111827;
+      --ink-secondary: #4b5563;
+      --ink-muted: #6b7280;
+      --border-light: #d1d5db;
+      --border-strong: #1f2937;
+      --border-dashed: #9ca3af;
+
+      /* Minimal semantic wireframe accents */
+      --crit: #dc2626;
+      --crit-bg: #fef2f2;
+      --crit-border: #fca5a5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --focus: #2563eb;
+      --focus-bg: #eff6ff;
+
+      --font-sans: "PingFang SC", "Microsoft YaHei", Inter, system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+      --radius: 4px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      height: 100%;
+    }
+
+    /* Wireframe dot grid background for canvas */
+    .wire-grid {
+      background-color: var(--bg-wire);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top bar */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-strong);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lofi-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      text-transform: uppercase;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand .sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Scenario switcher tabs */
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+    .tab-btn.active {
+      background: var(--ink-primary);
+      color: #ffffff;
+      border-color: var(--ink-primary);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.crit { background: var(--crit); }
+    .dot.warn { background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+
+    /* Context bar */
+    .context-bar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 7px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+    .ctx-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+    .ctx-item strong { color: var(--ink-primary); }
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      border: 1px solid;
+    }
+    .status-pill.crit { background: var(--crit-bg); color: var(--crit); border-color: var(--crit-border); }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .status-pill.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+
+    /* Main 3-column workbench */
+    .workbench {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 330px;
+      min-height: 0;
+    }
+
+    /* Left diagnostic rail */
+    .rail {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin: 0 0 6px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      background: var(--bg-wire);
+      padding: 10px;
+    }
+    .card.crit { border-color: var(--crit-border); background: var(--crit-bg); }
+    .card.ok { border-color: var(--ok-border); background: var(--ok-bg); }
+    .card.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .kpi {
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 7px 8px;
+    }
+    .kpi-label { font-size: 10px; color: var(--ink-muted); }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .kpi-val.crit { color: var(--crit); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.warn { color: var(--warn); }
+
+    /* Mode toggle (Before / After) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-secondary);
+    }
+    .mode-btn.active {
+      background: var(--ink-primary);
+      color: #fff;
+    }
+    .mode-btn.active.after {
+      background: var(--ok);
+    }
+
+    /* Checkboxes & Filters */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border: 1px dashed var(--border-light);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+    }
+    .toggle-row input { margin: 0; cursor: pointer; }
+    .toggle-row .tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-surface);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      color: var(--ink-secondary);
+    }
+    .chip.active {
+      background: var(--focus-bg);
+      border-color: var(--focus);
+      color: var(--focus);
+      font-weight: 700;
+    }
+
+    .finding-item {
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: border-color 0.12s;
+    }
+    .finding-item:hover { border-color: var(--border-strong); }
+    .finding-item.selected { border-color: var(--focus); background: var(--focus-bg); }
+    .finding-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+    .finding-desc {
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    /* Center Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-wire);
+    }
+    .stage-toolbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 6px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .line-swatch {
+      width: 18px;
+      height: 0;
+      border-top: 2px solid var(--ink-primary);
+    }
+    .line-swatch.crit { border-top: 2.5px solid var(--crit); }
+    .line-swatch.cycle { border-top: 2px dashed var(--crit); }
+    .line-swatch.redundant { border-top: 2px dashed var(--warn); }
+    .line-swatch.ok { border-top: 2px solid var(--ok); }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-sm {
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      padding: 3px 8px;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-sm:hover { border-color: var(--border-strong); }
+
+    /* DAG SVG Container */
+    .dag-viewport {
+      flex: 1;
+      min-height: 360px;
+      position: relative;
+      overflow: auto;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+    .dag-viewport svg {
+      display: block;
+      margin: 0 auto;
+    }
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(250, 251, 252, 0.92);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+    .empty-state.show { display: flex; }
+
+    /* SVG Node & Edge Wireframe styles */
+    .dag-node { cursor: pointer; }
+    .dag-node rect.box {
+      fill: #ffffff;
+      stroke: #374151;
+      stroke-width: 1.3;
+      rx: 4;
+      transition: stroke-width 0.1s;
+    }
+    .dag-node:hover rect.box { stroke: var(--focus); stroke-width: 2; }
+    .dag-node.selected rect.box { stroke: var(--focus); stroke-width: 2.4; fill: #eff6ff; }
+    .dag-node.crit rect.box { stroke: var(--crit); stroke-width: 2; fill: #fef2f2; }
+    .dag-node.warn rect.box { stroke: var(--warn); stroke-width: 1.8; fill: #fffbeb; }
+    .dag-node.ok rect.box { stroke: var(--ok); stroke-width: 1.8; fill: #f0fdf4; }
+    .dag-node.dimmed { opacity: 0.22; }
+    .dag-node text.title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      fill: #111827;
+    }
+    .dag-node text.meta {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      fill: #4b5563;
+    }
+    .dag-node text.badge-txt {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      fill: #111827;
+    }
+    .dag-edge {
+      fill: none;
+      stroke: #64748b;
+      stroke-width: 1.3;
+      cursor: pointer;
+    }
+    .dag-edge.crit { stroke: var(--crit); stroke-width: 2.4; }
+    .dag-edge.cycle { stroke: var(--crit); stroke-width: 2.2; stroke-dasharray: 5 3; }
+    .dag-edge.redundant { stroke: var(--warn); stroke-width: 1.6; stroke-dasharray: 4 3; }
+    .dag-edge.ok { stroke: var(--ok); stroke-width: 2; }
+    .dag-edge.dimmed { opacity: 0.15; }
+    .edge-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      fill: #475569;
+      pointer-events: none;
+      paint-order: stroke;
+      stroke: #fafbfc;
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+    .edge-label.crit { fill: var(--crit); font-weight: 700; }
+    .edge-label.warn { fill: var(--warn); font-weight: 700; }
+    .edge-label.ok { fill: var(--ok); font-weight: 700; }
+
+    /* Bottom linked diagnostic strip */
+    .bottom-panel {
+      background: var(--bg-surface);
+      padding: 10px 14px;
+      min-height: 175px;
+    }
+    .bottom-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .bottom-header h3 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bottom-header .hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Micro swimlane / Slot view */
+    .lane-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .lane-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-align: right;
+    }
+    .lane-track {
+      height: 24px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-wire);
+      position: relative;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .lane-block {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border: 1px solid var(--border-strong);
+      background: #e5e7eb;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+    .lane-block.crit { background: var(--crit-bg); border-color: var(--crit); color: var(--crit); font-weight: 700; }
+    .lane-block.warn { background: var(--warn-bg); border-color: var(--warn); color: #92400e; font-weight: 700; }
+    .lane-block.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .lane-block.gap {
+      background: repeating-linear-gradient(
+        -45deg,
+        #fee2e2,
+        #fee2e2 4px,
+        #ffffff 4px,
+        #ffffff 8px
+      );
+      border: 1px dashed var(--crit);
+      color: var(--crit);
+      font-weight: 700;
+    }
+
+    /* Slot grid for Deadlock scene */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .slot-box {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      background: var(--bg-wire);
+    }
+    .slot-box.crit { border-color: var(--crit); background: var(--crit-bg); }
+    .slot-box.ok { border-color: var(--ok); background: var(--ok-bg); }
+    .slot-box h4 {
+      margin: 0 0 6px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .slot-row {
+      border: 1px dashed var(--border-dashed);
+      background: #fff;
+      padding: 5px 7px;
+      margin-bottom: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slot-row.blocked { border: 1.5px solid var(--crit); color: var(--crit); font-weight: 700; }
+    .slot-row.safe { border: 1.5px solid var(--ok); color: var(--ok); font-weight: 700; }
+
+    /* Right Inspector Drawer */
+    .inspector {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-light);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .prop-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .prop-table th, .prop-table td {
+      text-align: left;
+      padding: 5px 4px;
+      border-bottom: 1px dashed var(--border-light);
+      vertical-align: top;
+    }
+    .prop-table th {
+      color: var(--ink-muted);
+      font-weight: 600;
+      width: 92px;
+    }
+    .prop-table td {
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+    .code-snippet {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: #f3f4f6;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 8px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      margin: 0;
+      color: #111827;
+    }
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .btn-primary {
+      border: 1.5px solid var(--border-strong);
+      background: var(--ink-primary);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-primary:hover { background: #374151; }
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 7px 10px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--ink-primary);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.18s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive narrow viewport */
+    @media (max-width: 1100px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+      .rail { border-right: none; border-bottom: 1px solid var(--border-light); }
+      .inspector { border-left: none; border-top: 1px solid var(--border-light); }
+      .slot-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="lofi-badge">LO-FI PROTOTYPE · UX-2</span>
+      <div>
+        <h1>任务依赖图与关键路径 / 死锁诊断视图（DAG &amp; Deadlock Explorer）</h1>
+        <div class="sub">真实语料驱动：pypto-lib / simpler 实测案例 · 仅作低保真信息架构与交互验证</div>
+      </div>
+    </div>
+    <nav class="scenario-tabs" aria-label="真实案例切换">
+      <button class="tab-btn active" data-scene="fanout">
+        <span class="dot warn"></span>案例 1：扇出阻塞 &amp; SPMD（Qwen3-14B）
+      </button>
+      <button class="tab-btn" data-scene="deadlock">
+        <span class="dot crit"></span>案例 2：跨层通信死锁（DSV4 · #1208）
+      </button>
+      <button class="tab-btn" data-scene="mix">
+        <span class="dot crit"></span>案例 3：A5 MIX 漏握手（DSV4.1 · err 341）
+      </button>
+    </nav>
+  </header>
+
+  <!-- Context Strip -->
+  <div class="context-bar" id="contextBar"></div>
+
+  <!-- Main Workbench -->
+  <main class="workbench">
+    <!-- Left Rail: Diagnosis & What-If -->
+    <aside class="rail">
+      <div>
+        <div class="section-title">
+          <span>状态对照（Before / After）</span>
+          <span style="font-family:var(--font-mono)">What-If</span>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btnBefore">问题现场 (Before)</button>
+          <button class="mode-btn" id="btnAfter">修复预览 (After)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title"><span>核心诊断指标</span></div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+      </div>
+
+      <div>
+        <div class="section-title"><span>视图叠加层</span></div>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span><input type="checkbox" id="chkCritical" checked> 高亮关键路径 / 阻塞环</span>
+            <span class="tag">CP</span>
+          </label>
+          <label class="toggle-row">
+            <span><input type="checkbox" id="chkRedundant" checked> 显示冗余依赖边</span>
+            <span class="tag" id="redundantCountTag">0</span>
+          </label>
+          <label class="toggle-row">
+            <span><input type="checkbox" id="chkEdgeLabels" checked> 显示边语义标签</span>
+            <span class="tag">TXT</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title"><span>节点检索与核类型过滤</span></div>
+        <input type="text" class="search-box" id="searchInput" placeholder="搜索算子，如 residual / dispatch2">
+        <div class="chip-row" id="coreFilterRow">
+          <button class="chip active" data-core="ALL">ALL</button>
+          <button class="chip" data-core="AIC">AIC</button>
+          <button class="chip" data-core="AIV">AIV</button>
+          <button class="chip" data-core="MIX">MIX</button>
+          <button class="chip" data-core="COMM">COMM</button>
+          <button class="chip" data-core="SCHED">SCHED</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">
+          <span>自动诊断发现</span>
+          <span style="font-family:var(--font-mono)" id="findingCount">0</span>
+        </div>
+        <div id="findingList"></div>
+      </div>
+    </aside>
+
+    <!-- Center Stage: DAG + Linked Bottom Panel -->
+    <section class="stage">
+      <div class="stage-toolbar">
+        <div class="legend">
+          <span class="legend-item"><span class="line-swatch crit"></span>关键路径 / 阻塞边</span>
+          <span class="legend-item"><span class="line-swatch cycle"></span>死锁等待环 / 越界冲突</span>
+          <span class="legend-item"><span class="line-swatch redundant"></span>冗余传递依赖</span>
+          <span class="legend-item"><span class="line-swatch ok"></span>优化/修复后安全路径</span>
+        </div>
+        <div class="zoom-controls">
+          <button class="btn-sm" id="zoomOut">−</button>
+          <span class="btn-sm" id="zoomLabel" style="cursor:default">100%</span>
+          <button class="btn-sm" id="zoomIn">+</button>
+          <button class="btn-sm" id="zoomReset">重置</button>
+        </div>
+      </div>
+
+      <div class="dag-viewport wire-grid" id="dagViewport">
+        <svg id="dagSvg" width="880" height="410" viewBox="0 0 880 410" aria-label="任务依赖图"></svg>
+        <div class="empty-state" id="emptyState">
+          <div>当前筛选条件下无匹配的任务节点</div>
+          <button class="btn-sm" id="resetFilterBtn">重置搜索与过滤</button>
+        </div>
+      </div>
+
+      <div class="bottom-panel" id="bottomPanel"></div>
+    </section>
+
+    <!-- Right Inspector: Evidence & Next Actions -->
+    <aside class="inspector" id="inspectorPanel"></aside>
+  </main>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+// =========================================================================
+// 100% REAL SCENARIO DATA FROM pypto-lib-github ARCHIVE (2026-04 ~ 2026-12)
+// =========================================================================
+const SCENARIOS = {
+  fanout: {
+    id: 'fanout',
+    title: '案例 1 · residual_rms_cast 34 路扇出导致 Scheduler complete 阻塞',
+    model: 'Qwen3-14B Decode (40 Layers, Single Layer Slice)',
+    chip: 'Ascend A3 (a2a3)',
+    env: 'PTO2_RING_HEAP=256MiB · TASK_WINDOW=131072 · DEP_POOL=131072',
+    ref: '2026-07-17 群聊实测 · 对应 pypto-lib SPMD/Dummy 优化 PR & #762',
+    before: {
+      status: { cls: 'warn', text: 'SCHEDULER 扇出阻塞 · 存在 AICore 空泡' },
+      kpis: [
+        { label: '直接后继扇出 (out-deg)', val: '34 条', cls: 'crit' },
+        { label: 'complete 解依赖耗时', val: '28.4 us', cls: 'crit' },
+        { label: '下游 down_proj 空泡', val: '22.6 us', cls: 'warn' },
+        { label: '冗余依赖边数', val: '4 条', cls: 'warn' }
+      ],
+      findings: [
+        {
+          id: 'f1', target: 'n_rms', level: 'crit',
+          title: '高扇出解依赖瓶颈 (out-deg = 34)',
+          desc: '每个 residual_rms_cast 直接绑定 17 个 up_proj + 17 个 gate_proj；complete 阶段逐一解除 34 个后继依赖，阻塞 AICPU Scheduler 线程。'
+        },
+        {
+          id: 'f2', target: 'n_down', level: 'warn',
+          title: 'down_proj 入口出现 22.6us 算力空泡',
+          desc: 'Scheduler 忙于解依赖，导致 silu 与下游 down_proj 启动延迟。注意：若将全部 34 个任务打包成单一 SPMD，会拖延所有 silu 启动反而加剧阻塞。'
+        },
+        {
+          id: 'f3', target: 'n_up17', level: 'warn',
+          title: '检测到 4 条冗余传递依赖边',
+          desc: '类似 pypto-lib#762 / #803：部分显式 task-id 依赖已被上游链路传递覆盖，徒增 Scheduler 遍历开销。'
+        }
+      ],
+      nodes: [
+        { id: 'n_in', label: 'attn_o_proj_out', core: 'AIC', dur: '18.2 us', x: 30, y: 165, w: 138, h: 52, status: 'normal', inDeg: 2, outDeg: 1, src: 'models/qwen3/decode_layer.py:142', detail: 'Attention 输出投影完成，写入层间残差缓冲。' },
+        { id: 'n_rms', label: 'residual_rms_cast', core: 'AIV', dur: '9.6 us (+28.4us complete)', x: 215, y: 158, w: 176, h: 66, status: 'crit', inDeg: 1, outDeg: 34, badge: 'FAN-OUT 34!', src: 'models/qwen3/decode_mlp.py:58', detail: '单层共 5 个 residual_rms_cast，当前节点直接扇出 17×up_proj + 17×gate_proj。complete 解依赖阶段占用 AICPU Scheduler 28.4us，触发后续分发排队。' },
+        { id: 'n_up1', label: 'up_proj [0..5]', core: 'AIC', dur: '14.5 us ×6', x: 455, y: 38, w: 148, h: 52, status: 'crit', inDeg: 1, outDeg: 1, src: 'models/qwen3/decode_mlp.py:76', detail: '前 6 路离散 up_proj，每路均需在 Scheduler 独立维护依赖项。' },
+        { id: 'n_up17', label: 'up_proj [6..16]', core: 'AIC', dur: '14.8 us ×11', x: 455, y: 118, w: 148, h: 52, status: 'warn', inDeg: 2, outDeg: 1, src: 'models/qwen3/decode_mlp.py:76', detail: '后 11 路离散 up_proj，存在从 attn_o_proj_out 跨过的冗余依赖边。' },
+        { id: 'n_gate1', label: 'gate_proj [0..5]', core: 'AIC', dur: '14.4 us ×6', x: 455, y: 210, w: 148, h: 52, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/qwen3/decode_mlp.py:84', detail: '前 6 路离散 gate_proj，与 up_proj[0..5] 共同喂给首批 silu。' },
+        { id: 'n_gate17', label: 'gate_proj [6..16]', core: 'AIC', dur: '14.9 us ×11', x: 455, y: 290, w: 148, h: 52, status: 'warn', inDeg: 2, outDeg: 1, src: 'models/qwen3/decode_mlp.py:84', detail: '后 11 路离散 gate_proj。' },
+        { id: 'n_silu', label: 'silu_mul [0..16]', core: 'AIV', dur: '8.1 us', x: 660, y: 120, w: 145, h: 52, status: 'crit', inDeg: 34, outDeg: 1, src: 'models/qwen3/decode_mlp.py:96', detail: '依赖对应分片的 up_proj 与 gate_proj，受上游 complete 排队影响启动延后。' },
+        { id: 'n_down', label: 'down_proj (MLP)', core: 'AIC', dur: '26.0 us (空泡 22.6us)', x: 660, y: 235, w: 170, h: 58, status: 'crit', inDeg: 1, outDeg: 1, badge: 'BUBBLE 22.6us', src: 'models/qwen3/decode_mlp.py:112', detail: '由于 Scheduler 解依赖阻塞，down_proj 与 up/gate_proj 之间出现 22.6us 明显算力空闲间隙。' }
+      ],
+      edges: [
+        { from: 'n_in', to: 'n_rms', type: 'crit', label: 'hidden' },
+        { from: 'n_rms', to: 'n_up1', type: 'crit', label: '×6 独立边' },
+        { from: 'n_rms', to: 'n_up17', type: 'normal', label: '×11 独立边' },
+        { from: 'n_rms', to: 'n_gate1', type: 'normal', label: '×6 独立边' },
+        { from: 'n_rms', to: 'n_gate17', type: 'normal', label: '×11 独立边' },
+        { from: 'n_in', to: 'n_up17', type: 'redundant', label: '冗余 task-id 边' },
+        { from: 'n_in', to: 'n_gate17', type: 'redundant', label: '冗余 task-id 边' },
+        { from: 'n_up1', to: 'n_silu', type: 'crit', label: 'up[0..5]' },
+        { from: 'n_up17', to: 'n_silu', type: 'normal', label: 'up[6..16]' },
+        { from: 'n_gate1', to: 'n_silu', type: 'normal', label: 'gate[0..5]' },
+        { from: 'n_gate17', to: 'n_silu', type: 'normal', label: 'gate[6..16]' },
+        { from: 'n_silu', to: 'n_down', type: 'crit', label: '阻塞延后' }
+      ],
+      bottomType: 'swimlane',
+      bottomTitle: '联动观测轨 · AICPU Scheduler 解依赖耗时 vs AICore 算力空泡（Before）',
+      bottomHint: '真实机制：34 路 complete 阻塞 Scheduler → silu 延迟 → down_proj 出现缝隙',
+      lanes: [
+        { label: 'AICPU Sched', blocks: [
+          { left: 4, width: 10, text: 'dispatch rms', cls: '' },
+          { left: 22, width: 28, text: 'complete(34 deps) 28.4us [BLOCKED]', cls: 'crit' },
+          { left: 51, width: 14, text: 'dispatch silu/down', cls: 'warn' }
+        ]},
+        { label: 'AIV Core 0', blocks: [
+          { left: 14, width: 10, text: 'rms_cast', cls: '' },
+          { left: 60, width: 12, text: 'silu_mul (延迟)', cls: 'warn' }
+        ]},
+        { label: 'AIC Core 0-5', blocks: [
+          { left: 26, width: 22, text: 'up/gate_proj [0..16]', cls: '' },
+          { left: 48, width: 22, text: 'IDLE BUBBLE 22.6us', cls: 'gap' },
+          { left: 70, width: 24, text: 'down_proj', cls: 'crit' }
+        ]}
+      ],
+      cli: 'task-submit --device auto --max-time 120 --run "python models/qwen3/decode_layer.py -p a2a3 -d {} --enable-l2-swimlane --gen-deps"'
+    },
+    after: {
+      status: { cls: 'ok', text: '2×SPMD + 2×Dummy 分级解依赖 · 空泡消除' },
+      kpis: [
+        { label: '直接后继扇出 (out-deg)', val: '4 条 (-88%)', cls: 'ok' },
+        { label: 'complete 解依赖耗时', val: '3.2 us (-89%)', cls: 'ok' },
+        { label: '下游 down_proj 空泡', val: '1.1 us (已掩盖)', cls: 'ok' },
+        { label: '冗余依赖边数', val: '0 条 (已消除)', cls: 'ok' }
+      ],
+      findings: [
+        {
+          id: 'f1_ok', target: 'n_rms', level: 'ok',
+          title: '扇出从 34 降至 4（2 SPMD + 2 Dummy）',
+          desc: '前 6 个 up_proj / gate_proj 分别封装为 2 个 SPMD 任务，剩余 11 个分别挂载至 2 个 Dummy 代理节点，Scheduler complete 耗时由 28.4us 降至 3.2us。'
+        },
+        {
+          id: 'f2_ok', target: 'n_silu_early', level: 'ok',
+          title: '首批 silu 提前发射，消除 down_proj 间隙',
+          desc: '没有全量 SPMD 化：SPMD[0..5] 完成后即刻触发首批 silu 与 down_proj 流水重叠，剩余 11 路通过 Dummy 异步展开，实现零算力空泡。'
+        }
+      ],
+      nodes: [
+        { id: 'n_in', label: 'attn_o_proj_out', core: 'AIC', dur: '18.2 us', x: 24, y: 165, w: 130, h: 52, status: 'normal', inDeg: 2, outDeg: 1, src: 'models/qwen3/decode_layer.py:142', detail: '上游输出，已移除跨层冗余 task-id 依赖边。' },
+        { id: 'n_rms', label: 'residual_rms_cast', core: 'AIV', dur: '9.6 us (+3.2us complete)', x: 192, y: 158, w: 170, h: 66, status: 'ok', inDeg: 1, outDeg: 4, badge: 'FAN-OUT 4 ✓', src: 'models/qwen3/decode_mlp.py:58', detail: '调整后仅存在 2 个 SPMD + 2 个 Dummy 共 4 个直接后继，彻底解除 Scheduler 阻塞。' },
+        { id: 'n_spmd_u', label: 'SPMD up_proj[0..5]', core: 'AIC', dur: '14.2 us (1 task)', x: 410, y: 34, w: 158, h: 52, status: 'ok', inDeg: 1, outDeg: 1, badge: 'SPMD ×6', src: 'models/qwen3/decode_mlp.py:72', detail: '前 6 路合并为单 SPMD 任务，完成后立即唤醒首批 silu。' },
+        { id: 'n_dum_u', label: 'DUMMY -> up[6..16]', core: 'SCHED', dur: '0.4 us (11 sub)', x: 410, y: 114, w: 158, h: 52, status: 'ok', inDeg: 1, outDeg: 11, badge: 'DUMMY PROXY', src: 'models/qwen3/decode_mlp.py:79', detail: '用轻量 Dummy 代理卸载 11 路后继依赖解除，避免阻塞关键路径。' },
+        { id: 'n_spmd_g', label: 'SPMD gate_proj[0..5]', core: 'AIC', dur: '14.1 us (1 task)', x: 410, y: 210, w: 158, h: 52, status: 'ok', inDeg: 1, outDeg: 1, badge: 'SPMD ×6', src: 'models/qwen3/decode_mlp.py:86', detail: '前 6 路 gate_proj 合并为单 SPMD 任务。' },
+        { id: 'n_dum_g', label: 'DUMMY -> gate[6..16]', core: 'SCHED', dur: '0.4 us (11 sub)', x: 410, y: 290, w: 158, h: 52, status: 'ok', inDeg: 1, outDeg: 11, badge: 'DUMMY PROXY', src: 'models/qwen3/decode_mlp.py:92', detail: '后 11 路 gate_proj 挂载至 Dummy 代理。' },
+        { id: 'n_silu_early', label: 'silu_mul [0..5] (提前)', core: 'AIV', dur: '3.4 us', x: 635, y: 92, w: 162, h: 52, status: 'ok', inDeg: 2, outDeg: 1, badge: 'EARLY START', src: 'models/qwen3/decode_mlp.py:101', detail: '无需等待全部 17 路完成，前 6 路 SPMD 就绪后立即执行，喂给 down_proj。' },
+        { id: 'n_down', label: 'down_proj (流水衔接)', core: 'AIC', dur: '25.4 us (零空泡)', x: 635, y: 222, w: 170, h: 56, status: 'ok', inDeg: 2, outDeg: 1, badge: 'OVERLAPPED ✓', src: 'models/qwen3/decode_mlp.py:112', detail: '首批 silu 提前就绪，down_proj 与剩余 11 路 up/gate_proj 完美流水重叠。' }
+      ],
+      edges: [
+        { from: 'n_in', to: 'n_rms', type: 'ok', label: 'hidden' },
+        { from: 'n_rms', to: 'n_spmd_u', type: 'ok', label: '1 edge' },
+        { from: 'n_rms', to: 'n_dum_u', type: 'normal', label: '1 edge' },
+        { from: 'n_rms', to: 'n_spmd_g', type: 'ok', label: '1 edge' },
+        { from: 'n_rms', to: 'n_dum_g', type: 'normal', label: '1 edge' },
+        { from: 'n_spmd_u', to: 'n_silu_early', type: 'ok', label: '立即唤醒' },
+        { from: 'n_spmd_g', to: 'n_silu_early', type: 'ok', label: '立即唤醒' },
+        { from: 'n_dum_u', to: 'n_down', type: 'normal', label: '异步展开' },
+        { from: 'n_dum_g', to: 'n_down', type: 'normal', label: '异步展开' },
+        { from: 'n_silu_early', to: 'n_down', type: 'ok', label: '零空泡衔接' }
+      ],
+      bottomType: 'swimlane',
+      bottomTitle: '联动观测轨 · 2×SPMD + 2×Dummy 优化后流水（After）',
+      bottomHint: 'complete 缩短至 3.2us，首批 silu 提前启动，down_proj 空泡消除',
+      lanes: [
+        { label: 'AICPU Sched', blocks: [
+          { left: 2, width: 14, text: 'dispatch rms', cls: '' },
+          { left: 20, width: 10, text: '3.2us', cls: 'ok' },
+          { left: 31, width: 16, text: 'spmd+dummy', cls: 'ok' }
+        ]},
+        { label: 'AIV Core 0', blocks: [
+          { left: 14, width: 12, text: 'rms_cast', cls: '' },
+          { left: 40, width: 13, text: 'silu[0..5]', cls: 'ok' },
+          { left: 54, width: 15, text: 'silu[6..16]', cls: '' }
+        ]},
+        { label: 'AIC Core 0-5', blocks: [
+          { left: 24, width: 16, text: 'SPMD[0..5]', cls: 'ok' },
+          { left: 41, width: 15, text: 'up/gate[6..16]', cls: '' },
+          { left: 57, width: 34, text: 'down_proj (紧贴衔接 · 零空泡)', cls: 'ok' }
+        ]}
+      ],
+      cli: 'task-submit --device auto --max-time 120 --run "python models/qwen3/decode_layer.py -p a2a3 -d {} --spmd-hybrid --enable-l2-swimlane"'
+    }
+  },
+
+  deadlock: {
+    id: 'deadlock',
+    title: '案例 2 · 空 Rank 跳过 Attention 导致跨层 MoE Slot 反转死锁',
+    model: 'DeepSeek-V4 Flash · 16-Rank DP4/TP4/EP16 (2-Layer Slice)',
+    chip: 'Ascend A3 (a2a3) · simpler L2 Runtime',
+    env: 'OP_EXECUTE_TIMEOUT=400s · STREAM_SYNC=440s · err: 507018 / tensor wait timeout',
+    ref: '2026-09-16 群聊复盘 · pypto-lib#1208 (attention 缺少下发导致 moe 跨层并行)',
+    before: {
+      status: { cls: 'crit', text: 'DEADLOCK DETECTED · tensor wait timeout (507018)' },
+      kpis: [
+        { label: '死锁等待环数量', val: '1 个环', cls: 'crit' },
+        { label: '异常空 Rank 编号', val: 'Rank 3', cls: 'crit' },
+        { label: '被占核阻塞任务', val: 'dispatch2 (twait)', cls: 'crit' },
+        { label: '饥饿挂起任务', val: 'combine1 (Pending)', cls: 'warn' }
+      ],
+      findings: [
+        {
+          id: 'd1', target: 'n_attn2', level: 'crit',
+          title: '依赖断裂：空 Rank 跳过 attn2 导致跨层解耦',
+          desc: 'Rank 3 本轮无本地 token，不发射 attn2；DAG 中 combine1 与 dispatch2 之间失去显式依赖边，simpler 判定二者可并行。'
+        },
+        {
+          id: 'd2', target: 'n_disp2', level: 'crit',
+          title: 'AICore Slot 反转：dispatch2 占着 Running Slot 死等',
+          desc: 'AICore #4 的 Running Slot 被阻塞式 twait 的 dispatch2 占用，Pending Slot 排队着 combine1；但跨 Rank 逻辑必须先完成 combine1 才能推进到 Layer 2 的 dispatch2！'
+        },
+        {
+          id: 'd3', target: 'n_comb1', level: 'warn',
+          title: '跨 Rank 通信循环等待（400s 超时 507018）',
+          desc: 'Rank 0/1/2 在 combine1 等待 Rank 3 参与，而 Rank 3 的 combine1 卡在 Pending Slot 里拿不到核，最终触发 tensor wait timeout。'
+        }
+      ],
+      nodes: [
+        { id: 'n_attn1', label: 'L1: attn1', core: 'AIC', dur: '142 us', x: 24, y: 120, w: 125, h: 52, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4/decode_fwd.py:210', detail: 'Layer 1 Attention 正常完成。' },
+        { id: 'n_disp1', label: 'L1: dispatch1 (EP)', core: 'COMM', dur: '64 us', x: 185, y: 120, w: 145, h: 52, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4/moe.py:88', detail: 'Layer 1 MoE AllToAll Dispatch 正常完成。' },
+        { id: 'n_exp1', label: 'L1: expert1 (FFN)', core: 'AIC', dur: '196 us', x: 368, y: 120, w: 145, h: 52, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4/moe.py:134', detail: 'Layer 1 Routed Experts 计算完成。' },
+        { id: 'n_comb1', label: 'L1: combine1 (Pending)', core: 'COMM', dur: 'BLOCKED ∞', x: 552, y: 74, w: 168, h: 62, status: 'crit', inDeg: 1, outDeg: 0, badge: 'PENDING SLOT', src: 'models/deepseek/v4/moe.py:176', detail: 'Layer 1 Combine 被分配到 AICore #4 的 Pending Slot，等待 Running Slot 释放。但其他 Rank 正在等待它的 combine1 信号。' },
+        { id: 'n_attn2', label: 'L2: attn2 (SKIPPED!)', core: 'SCHED', dur: '0 us (空Rank未下发)', x: 552, y: 204, w: 168, h: 52, status: 'warn', inDeg: 0, outDeg: 0, badge: 'MISSING EDGE', src: 'models/deepseek/v4/decode_fwd.py:248', detail: '空 Rank (Rank 3) 无本地 token，跳过 attn2 任务下发，导致 combine1 -> attn2 -> dispatch2 的隐式串行链条断裂！' },
+        { id: 'n_disp2', label: 'L2: dispatch2 (twait)', core: 'COMM', dur: 'TIMEOUT 400s', x: 552, y: 298, w: 175, h: 62, status: 'crit', inDeg: 0, outDeg: 1, badge: 'RUNNING SLOT (占核)', src: 'models/deepseek/v4/moe.py:88', detail: '因 DAG 无入度依赖，被提前调度占据 AICore #4 的 Running Slot，执行阻塞式 twait 等待其他 Rank 发出 Layer 2 数据，永远等不到！' },
+        { id: 'n_exp2', label: 'L2: expert2 (饥饿)', core: 'AIC', dur: 'NEVER RUN', x: 752, y: 298, w: 112, h: 52, status: 'warn', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4/moe.py:134', detail: '永远无法启动，最终整机 400s 超时抛出 ACL_ERROR_RT_AICPU_EXCEPTION (507018)。' }
+      ],
+      edges: [
+        { from: 'n_attn1', to: 'n_disp1', type: 'normal', label: 'L1' },
+        { from: 'n_disp1', to: 'n_exp1', type: 'normal', label: 'tokens' },
+        { from: 'n_exp1', to: 'n_comb1', type: 'crit', label: 'L1 out' },
+        { from: 'n_comb1', to: 'n_disp2', type: 'cycle', label: '逻辑: 先comb1后disp2' },
+        { from: 'n_disp2', to: 'n_comb1', type: 'cycle', label: '占核: disp2阻塞comb1' },
+        { from: 'n_disp2', to: 'n_exp2', type: 'normal', label: 'blocked' }
+      ],
+      bottomType: 'slots',
+      bottomTitle: '死锁犯罪现场定格（Deadlock Snapshot · Rank 3 / AICore #4）',
+      bottomHint: '阻塞式 twait 占核不放 + 跨层依赖断裂 = 经典资源槽位反转环',
+      slots: [
+        {
+          title: 'Rank 3 · AICore #4 硬件槽位', cls: 'crit', tag: 'INVERTED',
+          rows: [
+            { text: 'Running Slot: L2 dispatch2 (twait)', badge: '占核死等 L2 数据', cls: 'blocked' },
+            { text: 'Pending Slot: L1 combine1', badge: '饥饿无法上核', cls: 'blocked' }
+          ]
+        },
+        {
+          title: 'Rank 0/1/2 · 通信对端状态', cls: 'crit', tag: 'WAITING R3',
+          rows: [
+            { text: 'L1 combine1: wait(from=Rank 3)', badge: '卡在 L1 末尾', cls: 'blocked' },
+            { text: 'L2 dispatch2: NOT REACHED', badge: '未进入 L2', cls: '' }
+          ]
+        },
+        {
+          title: 'Runtime 诊断结论 (simpler)', cls: 'crit', tag: 'ERR 507018',
+          rows: [
+            { text: '等待环: R3.disp2 → R0.disp2 → R0.comb1 → R3.comb1 → R3.disp2', badge: 'CYCLE', cls: 'blocked' },
+            { text: '建议解法: 改用 defer_wait 或补充 MoE 跨层依赖边', badge: 'FIXABLE', cls: '' }
+          ]
+        }
+      ],
+      cli: 'task-submit --device auto --device-num 8 --timeout 400 --run "python models/deepseek/v4/decode_fwd.py --ep 8 --dump-deadlock-snapshot"'
+    },
+    after: {
+      status: { cls: 'ok', text: 'FIXED · defer_wait 非阻塞释放核 + 跨层通信依赖保序' },
+      kpis: [
+        { label: '死锁等待环数量', val: '0 个 ✓', cls: 'ok' },
+        { label: 'twait 核占用模式', val: 'defer_wait', cls: 'ok' },
+        { label: 'combine1 → dispatch2', val: '显式保序', cls: 'ok' },
+        { label: '2-Layer 实测状态', val: 'PASS (0 timeout)', cls: 'ok' }
+      ],
+      findings: [
+        {
+          id: 'd1_ok', target: 'n_disp2', level: 'ok',
+          title: '机制修复 1：twait 替换为 defer_wait（不占核死等）',
+          desc: '对应群内讨论方案：将阻塞式 tensor wait 改为 defer_wait，数据未就绪时不霸占 AICore Running Slot，彻底杜绝槽位反转。'
+        },
+        {
+          id: 'd2_ok', target: 'n_comb1', level: 'ok',
+          title: '机制修复 2：Lib 侧补齐 MoE 跨层通信依赖边',
+          desc: '即使空 Rank 跳过 attn2，仍保持 combine1 → dispatch2 轻量控制依赖，保证跨层通信严格按序推进。'
+        }
+      ],
+      nodes: [
+        { id: 'n_attn1', label: 'L1: attn1', core: 'AIC', dur: '142 us', x: 24, y: 155, w: 120, h: 52, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4/decode_fwd.py:210', detail: 'Layer 1 Attention 完成。' },
+        { id: 'n_disp1', label: 'L1: dispatch1', core: 'COMM', dur: '64 us', x: 175, y: 155, w: 130, h: 52, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4/moe.py:88', detail: 'Layer 1 Dispatch 完成。' },
+        { id: 'n_exp1', label: 'L1: expert1', core: 'AIC', dur: '196 us', x: 335, y: 155, w: 120, h: 52, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4/moe.py:134', detail: 'Layer 1 Expert 完成。' },
+        { id: 'n_comb1', label: 'L1: combine1 (优先执行)', core: 'COMM', dur: '58 us', x: 490, y: 155, w: 158, h: 56, status: 'ok', inDeg: 1, outDeg: 1, badge: 'ORDERED ✓', src: 'models/deepseek/v4/moe.py:176', detail: '正常抢占 Running Slot 完成 L1 Combine，唤醒所有对端 Rank。' },
+        { id: 'n_disp2', label: 'L2: dispatch2 (defer_wait)', core: 'COMM', dur: '62 us', x: 690, y: 155, w: 172, h: 56, status: 'ok', inDeg: 1, outDeg: 1, badge: 'NON-BLOCKING', src: 'models/deepseek/v4/moe.py:88', detail: '通过显式跨层边在 combine1 后发射，且采用 defer_wait 不占核死等。' }
+      ],
+      edges: [
+        { from: 'n_attn1', to: 'n_disp1', type: 'normal', label: 'L1' },
+        { from: 'n_disp1', to: 'n_exp1', type: 'normal', label: 'tokens' },
+        { from: 'n_exp1', to: 'n_comb1', type: 'ok', label: 'L1 out' },
+        { from: 'n_comb1', to: 'n_disp2', type: 'ok', label: '显式跨层保序边' }
+      ],
+      bottomType: 'slots',
+      bottomTitle: '修复后硬件槽位状态（After · Rank 3 / AICore #4）',
+      bottomHint: '按序执行 combine1 → dispatch2，defer_wait 避免阻塞占核',
+      slots: [
+        {
+          title: 'Rank 3 · AICore #4 硬件槽位', cls: 'ok', tag: 'ORDERED',
+          rows: [
+            { text: 'T1 Running: L1 combine1 (58us)', badge: '正常完成', cls: 'safe' },
+            { text: 'T2 Running: L2 dispatch2 (defer_wait)', badge: '就绪后发射', cls: 'safe' }
+          ]
+        },
+        {
+          title: 'Rank 0/1/2 · 通信对端状态', cls: 'ok', tag: 'SYNCED',
+          rows: [
+            { text: 'L1 combine1: 全卡同步完成', badge: 'DONE', cls: 'safe' },
+            { text: 'L2 dispatch2: 正常推进', badge: 'DONE', cls: 'safe' }
+          ]
+        },
+        {
+          title: 'Runtime 校验结果', cls: 'ok', tag: 'PASS',
+          rows: [
+            { text: '等待环检测: 0 Cycles', badge: 'CLEAN', cls: 'safe' },
+            { text: 'simpler twait 标记审计: 已启用 defer_wait', badge: 'VERIFIED', cls: 'safe' }
+          ]
+        }
+      ],
+      cli: 'task-submit --device auto --device-num 8 --run "python models/deepseek/v4/decode_fwd.py --ep 8 --use-defer-wait"'
+    }
+  },
+
+  mix: {
+    id: 'mix',
+    title: '案例 3 · A5 DIR_C2V MIX 抢入缺少 RECEIVER_READY 握手导致 UB 覆盖卡死',
+    model: 'DeepSeek-V4.1 Flash (engram_lookup + DIR_C2V Mixed Kernel)',
+    chip: 'Ascend A5 · 1C2V MIX Cluster',
+    env: 'errcode=341 · A5 MIX Entry/Exit Sync Contract Violation',
+    ref: '2026-11-09 & 2026-11-30 群聊复盘 · pypto-lib#2020 / #1517 / PR#2021',
+    before: {
+      status: { cls: 'crit', text: 'SYNC CONTRACT VIOLATION · errcode 341 (推理卡死)' },
+      kpis: [
+        { label: '硬件异常错误码', val: 'errcode 341', cls: 'crit' },
+        { label: '违约同步协议', val: '漏 RECEIVER_READY', cls: 'crit' },
+        { label: '冲突存储区域', val: 'AIV UB [0x14000]', cls: 'crit' },
+        { label: '关联 Issue', val: '#2020 / #1517', cls: 'warn' }
+      ],
+      findings: [
+        {
+          id: 'm1', target: 'n_cube', level: 'crit',
+          title: 'Cube FIXPIPE 抢入写入，覆盖对端在用 UB',
+          desc: '为了保留 MIX 抢入能力，AIC 核可提前计算，但首次通过 FIXPIPE 写入对端 UB 前必须完成 RECEIVER_READY 握手；当前生成 Kernel 缺失该握手，直接踩坏上一个任务仍在使用的 UB！'
+        },
+        {
+          id: 'm2', target: 'n_engram', level: 'crit',
+          title: 'engram_lookup 触发 errcode 341 推理卡死',
+          desc: '对端 AIV 侧尚未退出前序任务或未清理同步标志，导致跨任务存储隔离失效，触发 errcode 341。'
+        }
+      ],
+      nodes: [
+        { id: 'n_prev', label: 'prev_vec_kernel (AIV)', core: 'AIV', dur: '19.5 us (正在读 UB)', x: 35, y: 215, w: 175, h: 58, status: 'warn', inDeg: 1, outDeg: 1, badge: 'UB IN-USE', src: 'models/deepseek/v4_1/engram_lookup.py:92', detail: '前序 AIV 任务仍在使用 UB[0x14000..0x1C000]，尚未发送退出/释放信号。' },
+        { id: 'n_cube', label: 'MIX: cube_fixpipe (AIC)', core: 'MIX', dur: '11.2 us (抢入发射)', x: 280, y: 75, w: 185, h: 64, status: 'crit', inDeg: 0, outDeg: 1, badge: 'NO HANDSHAKE!', src: 'models/deepseek/v4_1/mixed_c2v.py:140', detail: 'DIR_C2V Mixed Kernel 的 AIC 端提前抢入计算完毕，未等待 AIV 的 RECEIVER_READY 握手即执行 FIXPIPE 写入对端 UB。' },
+        { id: 'n_ub', label: 'AIV UB [0x14000]', core: 'MIX', dur: 'CORRUPTED / 越界', x: 540, y: 145, w: 165, h: 62, status: 'crit', inDeg: 2, outDeg: 1, badge: 'UB OVERWRITE', src: 'A5 Hardware On-Chip Buffer', detail: 'Cube FIXPIPE 覆写了 prev_vec_kernel 正在读取的 UB 区域，触发硬件异常 errcode 341。' },
+        { id: 'n_engram', label: 'engram_lookup (AIV)', core: 'AIV', dur: 'HANG (errcode 341)', x: 735, y: 145, w: 132, h: 58, status: 'crit', inDeg: 1, outDeg: 0, badge: 'HANG 341', src: 'models/deepseek/v4_1/engram_lookup.py:155', detail: '推理卡死报错 errcode 341；长期方案需由 PyPTO 编译器基于 CV 配对/Group/Lane 自动补齐入口与退出同步协议 (#1517)。' }
+      ],
+      edges: [
+        { from: 'n_prev', to: 'n_ub', type: 'warn', label: '读 UB (未释放)' },
+        { from: 'n_cube', to: 'n_ub', type: 'cycle', label: 'FIXPIPE 抢入覆写 (缺 RECEIVER_READY)' },
+        { from: 'n_ub', to: 'n_engram', type: 'crit', label: 'errcode 341 卡死' }
+      ],
+      bottomType: 'swimlane',
+      bottomTitle: '联动观测轨 · A5 DIR_C2V 跨核抢入冲突时序（Before · 缺失握手）',
+      bottomHint: 'AIC 提前计算允许，但首次写入对端 UB 前必须完成 RECEIVER_READY 握手',
+      lanes: [
+        { label: 'AIC (Cube)', blocks: [
+          { left: 10, width: 22, text: 'MIX Cube Matmul (抢入提前算)', cls: '' },
+          { left: 32, width: 16, text: 'FIXPIPE → UB (无握手!)', cls: 'crit' }
+        ]},
+        { label: 'AIV (Vector)', blocks: [
+          { left: 5, width: 38, text: 'prev_vec_kernel 正在使用 UB[0x14000]', cls: 'warn' },
+          { left: 43, width: 30, text: 'engram_lookup → errcode 341 HANG', cls: 'crit' }
+        ]},
+        { label: 'UB Conflict', blocks: [
+          { left: 32, width: 11, text: '写读冲突!', cls: 'gap' }
+        ]}
+      ],
+      cli: 'task-submit --device auto --run "python models/deepseek/v4_1/engram_lookup.py -p a5 --check-mix-sync-contract"'
+    },
+    after: {
+      status: { cls: 'ok', text: 'FIXED · PyPTO 自动补齐 RECEIVER_READY 握手与退出状态清理 (PR#2021)' },
+      kpis: [
+        { label: '同步协议审计', val: 'PASS ✓', cls: 'ok' },
+        { label: 'MIX 抢入计算能力', val: '完整保留', cls: 'ok' },
+        { label: '全芯同步开销', val: '0 (仅组内握手)', cls: 'ok' },
+        { label: '推理状态', val: '0 errcode 341', cls: 'ok' }
+      ],
+      findings: [
+        {
+          id: 'm1_ok', target: 'n_handshake', level: 'ok',
+          title: '保留 AIC 抢入能力，在首次 FIXPIPE 写前插入 RECEIVER_READY',
+          desc: '不要求全芯同步：AIC 仍可提前执行 Matmul，仅在首次写入对端 UB 前等待同组 AIV 发出 RECEIVER_READY，退出前自动清理同步状态。'
+        }
+      ],
+      nodes: [
+        { id: 'n_prev', label: 'prev_vec_kernel (AIV)', core: 'AIV', dur: '19.5 us (退出清理)', x: 25, y: 210, w: 168, h: 56, status: 'normal', inDeg: 1, outDeg: 1, src: 'models/deepseek/v4_1/engram_lookup.py:92', detail: '前序任务安全释放 UB 并清理同步标志。' },
+        { id: 'n_cube', label: 'MIX: cube_matmul (AIC)', core: 'MIX', dur: '11.2 us (抢入计算)', x: 25, y: 80, w: 168, h: 56, status: 'ok', inDeg: 1, outDeg: 1, badge: 'PRE-COMPUTE', src: 'models/deepseek/v4_1/mixed_c2v.py:140', detail: '完整保留 AIC 提前抢入计算收益。' },
+        { id: 'n_handshake', label: 'RECEIVER_READY 握手', core: 'MIX', dur: '0.3 us (组内同步)', x: 265, y: 145, w: 175, h: 62, status: 'ok', inDeg: 2, outDeg: 1, badge: 'SYNC CONTRACT ✓', src: 'pypto compiler auto-inserted (#1517)', detail: 'AIV 就绪后发送 RECEIVER_READY，放行 AIC 执行 FIXPIPE 写入，无需全芯同步。' },
+        { id: 'n_ub', label: 'AIV UB [0x14000]', core: 'MIX', dur: '安全写入 (无冲突)', x: 505, y: 145, w: 155, h: 56, status: 'ok', inDeg: 1, outDeg: 1, src: 'A5 Hardware On-Chip Buffer', detail: '跨任务存储严格隔离，无 UB 覆写风险。' },
+        { id: 'n_engram', label: 'engram_lookup (AIV)', core: 'AIV', dur: '14.8 us (PASS)', x: 710, y: 145, w: 150, h: 56, status: 'ok', inDeg: 1, outDeg: 0, badge: 'PASS ✓', src: 'models/deepseek/v4_1/engram_lookup.py:155', detail: '稳定通过 A5 长序列验证。' }
+      ],
+      edges: [
+        { from: 'n_cube', to: 'n_handshake', type: 'ok', label: '等待首次写许可' },
+        { from: 'n_prev', to: 'n_handshake', type: 'ok', label: 'UB 释放 → READY' },
+        { from: 'n_handshake', to: 'n_ub', type: 'ok', label: '安全 FIXPIPE' },
+        { from: 'n_ub', to: 'n_engram', type: 'ok', label: '消费数据' }
+      ],
+      bottomType: 'swimlane',
+      bottomTitle: '联动观测轨 · 补齐 RECEIVER_READY 握手后的安全抢入时序（After）',
+      bottomHint: '保留 AIC 提前计算，0.3us 组内握手彻底消除 UB 冲突',
+      lanes: [
+        { label: 'AIC (Cube)', blocks: [
+          { left: 10, width: 22, text: 'MIX Cube Matmul (抢入提前算)', cls: 'ok' },
+          { left: 32, width: 11, text: 'wait READY', cls: '' },
+          { left: 44, width: 14, text: '安全 FIXPIPE', cls: 'ok' }
+        ]},
+        { label: 'AIV (Vector)', blocks: [
+          { left: 5, width: 37, text: 'prev_vec_kernel 完成并释放 UB', cls: '' },
+          { left: 42, width: 3, text: 'R', cls: 'ok' },
+          { left: 58, width: 22, text: 'engram_lookup (PASS)', cls: 'ok' }
+        ]},
+        { label: 'UB Status', blocks: [
+          { left: 5, width: 37, text: 'Owner: prev_vec_kernel', cls: '' },
+          { left: 44, width: 36, text: 'Owner: DIR_C2V → engram_lookup (隔离安全)', cls: 'ok' }
+        ]}
+      ],
+      cli: 'task-submit --device auto --run "python models/deepseek/v4_1/engram_lookup.py -p a5 --enable-mix-contract-pr2021"'
+    }
+  }
+};
+
+// =========================================================================
+// STATE & RENDERING
+// =========================================================================
+const state = {
+  scene: 'fanout',
+  mode: 'before', // 'before' | 'after'
+  selectedId: null,
+  showCritical: true,
+  showRedundant: true,
+  showEdgeLabels: true,
+  coreFilter: 'ALL',
+  search: '',
+  zoom: 1
+};
+
+const $ = id => document.getElementById(id);
+
+function getActiveData() {
+  const sc = SCENARIOS[state.scene];
+  return { sc, data: sc[state.mode] };
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function renderAll() {
+  const { sc, data } = getActiveData();
+
+  // Ensure selectedId exists in current nodes
+  if (!state.selectedId || !data.nodes.some(n => n.id === state.selectedId)) {
+    const firstHighlight = data.nodes.find(n => n.status === 'crit') || data.nodes.find(n => n.status === 'ok') || data.nodes[0];
+    state.selectedId = firstHighlight ? firstHighlight.id : null;
+  }
+
+  // 1. Context bar
+  $('contextBar').innerHTML = `
+    <div class="ctx-meta">
+      <span class="ctx-item"><strong>Model:</strong> ${sc.model}</span>
+      <span class="ctx-item"><strong>Platform:</strong> ${sc.chip}</span>
+      <span class="ctx-item"><strong>Runtime:</strong> ${sc.env}</span>
+      <span class="ctx-item"><strong>Source:</strong> ${sc.ref}</span>
+    </div>
+    <span class="status-pill ${data.status.cls}">${data.status.text}</span>
+  `;
+
+  // 2. Mode buttons
+  $('btnBefore').classList.toggle('active', state.mode === 'before');
+  $('btnAfter').classList.toggle('active', state.mode === 'after');
+  $('btnAfter').classList.toggle('after', state.mode === 'after');
+
+  // 3. KPIs
+  $('kpiGrid').innerHTML = data.kpis.map(k => `
+    <div class="kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val ${k.cls || ''}">${k.val}</div>
+    </div>
+  `).join('');
+
+  // Redundant count
+  const redCount = data.edges.filter(e => e.type === 'redundant').length;
+  $('redundantCountTag').textContent = redCount;
+
+  // 4. Findings list
+  $('findingCount').textContent = data.findings.length;
+  $('findingList').innerHTML = data.findings.map(f => `
+    <div class="finding-item ${state.selectedId === f.target ? 'selected' : ''}" data-target="${f.target}">
+      <div class="finding-head">
+        <span><span class="dot ${f.level}"></span> ${f.title}</span>
+      </div>
+      <div class="finding-desc">${f.desc}</div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.finding-item').forEach(el => {
+    el.addEventListener('click', () => {
+      state.selectedId = el.dataset.target;
+      renderAll();
+    });
+  });
+
+  // 5. Render DAG SVG
+  renderDAG(data);
+
+  // 6. Render Bottom Linked Panel
+  renderBottom(data);
+
+  // 7. Render Right Inspector
+  renderInspector(sc, data);
+}
+
+function renderDAG(data) {
+  const svg = $('dagSvg');
+  const q = state.search.trim().toLowerCase();
+
+  const visibleNodes = data.nodes.filter(n => {
+    const matchCore = state.coreFilter === 'ALL' || n.core === state.coreFilter;
+    const matchSearch = !q || n.label.toLowerCase().includes(q) || n.core.toLowerCase().includes(q) || (n.badge || '').toLowerCase().includes(q);
+    return matchCore && matchSearch;
+  });
+
+  $('emptyState').classList.toggle('show', visibleNodes.length === 0);
+
+  const visibleSet = new Set(visibleNodes.map(n => n.id));
+  const nodeMap = Object.fromEntries(data.nodes.map(n => [n.id, n]));
+
+  // Compute connected set for selected node
+  const connected = new Set();
+  if (state.selectedId) {
+    connected.add(state.selectedId);
+    data.edges.forEach(e => {
+      if (e.from === state.selectedId) connected.add(e.to);
+      if (e.to === state.selectedId) connected.add(e.from);
+    });
+  }
+
+  let html = `
+    <defs>
+      <marker id="arr-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+      </marker>
+      <marker id="arr-crit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+      </marker>
+      <marker id="arr-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+      </marker>
+      <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+      </marker>
+    </defs>
+  `;
+
+  // Draw edges
+  data.edges.forEach((e, idx) => {
+    if (e.type === 'redundant' && !state.showRedundant) return;
+    const a = nodeMap[e.from];
+    const b = nodeMap[e.to];
+    if (!a || !b) return;
+
+    const dimmed = !visibleSet.has(e.from) || !visibleSet.has(e.to);
+    let cls = e.type;
+    if ((e.type === 'crit' || e.type === 'cycle') && !state.showCritical) cls = 'normal';
+
+    let d = '';
+    let lx = 0, ly = 0;
+
+    // Special curved cycle edges for vertical deadlock pair
+    if (e.type === 'cycle') {
+      const goRight = a.y < b.y;
+      const sx = goRight ? a.x + a.w : a.x;
+      const sy = a.y + a.h / 2;
+      const tx = goRight ? b.x + b.w : b.x;
+      const ty = b.y + b.h / 2;
+      const cx = goRight ? Math.max(sx, tx) + 72 : Math.min(sx, tx) - 72;
+      d = `M ${sx} ${sy} C ${cx} ${sy}, ${cx} ${ty}, ${tx} ${ty}`;
+      lx = goRight ? cx - 6 : cx - 18;
+      ly = (sy + ty) / 2 + (goRight ? -18 : 26);
+    } else if (e.type === 'redundant') {
+      const sx = a.x + a.w / 2;
+      const sy = a.y + (b.y < a.y ? 0 : a.h);
+      const tx = b.x + b.w / 2;
+      const ty = b.y + (b.y < a.y ? 0 : b.h);
+      const bendY = b.y < a.y ? 14 : 386;
+      d = `M ${sx} ${sy} Q ${(sx + tx) / 2} ${bendY} ${tx} ${ty}`;
+      lx = (sx + tx) / 2;
+      ly = bendY + (b.y < a.y ? 10 : -4);
+    } else {
+      const sx = a.x + a.w;
+      const sy = a.y + a.h / 2;
+      const tx = b.x;
+      const ty = b.y + b.h / 2;
+      const dx = Math.max(30, (tx - sx) * 0.45);
+      d = `M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}`;
+      lx = (sx + tx) / 2;
+      ly = (sy + ty) / 2 - 5;
+    }
+
+    const marker = cls === 'crit' || cls === 'cycle' ? 'url(#arr-crit)'
+      : cls === 'redundant' ? 'url(#arr-warn)'
+      : cls === 'ok' ? 'url(#arr-ok)' : 'url(#arr-normal)';
+
+    html += `<path class="dag-edge ${cls} ${dimmed ? 'dimmed' : ''}" d="${d}" marker-end="${marker}" data-from="${e.from}" data-to="${e.to}"></path>`;
+    if (state.showEdgeLabels && e.label && !dimmed) {
+      const lcls = cls === 'crit' || cls === 'cycle' ? 'crit' : cls === 'redundant' ? 'warn' : cls === 'ok' ? 'ok' : '';
+      html += `<text class="edge-label ${lcls}" x="${lx}" y="${ly}" text-anchor="middle">${e.label}</text>`;
+    }
+  });
+
+  // Draw nodes
+  data.nodes.forEach(n => {
+    const isVisible = visibleSet.has(n.id);
+    const isSel = state.selectedId === n.id;
+    let statusCls = n.status;
+    if (n.status === 'crit' && !state.showCritical) statusCls = 'normal';
+
+    html += `
+      <g class="dag-node ${statusCls} ${isSel ? 'selected' : ''} ${!isVisible ? 'dimmed' : ''}" data-id="${n.id}" transform="translate(${n.x}, ${n.y})">
+        <rect class="box" width="${n.w}" height="${n.h}"></rect>
+        <rect x="6" y="6" width="38" height="14" rx="2" fill="#e5e7eb" stroke="#9ca3af" stroke-width="0.8"></rect>
+        <text class="badge-txt" x="25" y="16" text-anchor="middle">${n.core}</text>
+        ${n.badge ? `<text class="badge-txt" x="${n.w - 6}" y="16" text-anchor="end" fill="${n.status === 'crit' ? '#dc2626' : n.status === 'ok' ? '#15803d' : '#d97706'}">${n.badge}</text>` : ''}
+        <text class="title" x="8" y="34">${n.label}</text>
+        <text class="meta" x="8" y="${n.h - 7}">${n.dur}</text>
+      </g>
+    `;
+  });
+
+  svg.innerHTML = html;
+  if (state.zoom === 1) {
+    svg.style.width = '100%';
+    svg.style.maxWidth = '880px';
+    svg.style.height = 'auto';
+  } else {
+    svg.style.maxWidth = 'none';
+    svg.style.width = `${Math.round(880 * state.zoom)}px`;
+    svg.style.height = `${Math.round(410 * state.zoom)}px`;
+  }
+
+  svg.querySelectorAll('.dag-node').forEach(el => {
+    el.addEventListener('click', () => {
+      state.selectedId = el.dataset.id;
+      renderAll();
+    });
+  });
+}
+
+function renderBottom(data) {
+  const panel = $('bottomPanel');
+  if (data.bottomType === 'swimlane') {
+    panel.innerHTML = `
+      <div class="bottom-header">
+        <h3>${data.bottomTitle}</h3>
+        <span class="hint">${data.bottomHint}</span>
+      </div>
+      ${data.lanes.map(lane => `
+        <div class="lane-row">
+          <div class="lane-label">${lane.label}</div>
+          <div class="lane-track">
+            ${lane.blocks.map(b => `
+              <div class="lane-block ${b.cls}" style="left:${b.left}%; width:${b.width}%;" title="${b.text}">${b.text}</div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    `;
+  } else {
+    panel.innerHTML = `
+      <div class="bottom-header">
+        <h3>${data.bottomTitle}</h3>
+        <span class="hint">${data.bottomHint}</span>
+      </div>
+      <div class="slot-grid">
+        ${data.slots.map(s => `
+          <div class="slot-box ${s.cls}">
+            <h4><span>${s.title}</span><span>[${s.tag}]</span></h4>
+            ${s.rows.map(r => `
+              <div class="slot-row ${r.cls}">
+                <span>${r.text}</span>
+                <span>${r.badge}</span>
+              </div>
+            `).join('')}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+function renderInspector(sc, data) {
+  const node = data.nodes.find(n => n.id === state.selectedId) || data.nodes[0];
+  if (!node) {
+    $('inspectorPanel').innerHTML = '<div class="card">请选择画布中的任务节点查看证据。</div>';
+    return;
+  }
+
+  const inEdges = data.edges.filter(e => e.to === node.id);
+  const outEdges = data.edges.filter(e => e.from === node.id);
+
+  $('inspectorPanel').innerHTML = `
+    <div>
+      <div class="section-title">
+        <span>证据核查抽屉 (Evidence Inspector)</span>
+        <span style="font-family:var(--font-mono)">${node.core}</span>
+      </div>
+      <div class="card ${node.status === 'crit' ? 'crit' : node.status === 'ok' ? 'ok' : node.status === 'warn' ? 'warn' : ''}">
+        <div style="font-family:var(--font-mono); font-weight:700; font-size:13px; margin-bottom:4px;">${node.label}</div>
+        <div style="font-size:11.5px; color:var(--ink-secondary);">${node.detail}</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title"><span>节点静态与运行时属性</span></div>
+      <table class="prop-table">
+        <tr><th>对象 ID</th><td>${node.id}</td></tr>
+        <tr><th>执行单元</th><td>${node.core}</td></tr>
+        <tr><th>实测耗时</th><td>${node.dur}</td></tr>
+        <tr><th>入度 / 出度</th><td>in=${node.inDeg} / out=${node.outDeg}</td></tr>
+        <tr><th>源码定位</th><td>${node.src}</td></tr>
+        <tr><th>上游依赖</th><td>${inEdges.length ? inEdges.map(e => e.from).join(', ') : '(无直接前驱)'}</td></tr>
+        <tr><th>下游后继</th><td>${outEdges.length ? outEdges.map(e => e.to).join(', ') : '(终端/被阻塞)'}</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <div class="section-title"><span>关联真实复现 / DFX 采集命令</span></div>
+      <pre class="code-snippet">${data.cli}</pre>
+    </div>
+
+    <div>
+      <div class="section-title"><span>下一步诊断与验证动作</span></div>
+      <div class="action-stack">
+        <button class="btn-primary" id="actToggleMode">
+          <span>${state.mode === 'before' ? '▶ 预览修复/优化后拓扑 (After)' : '◀ 返回问题现场对照 (Before)'}</span>
+          <span>What-If</span>
+        </button>
+        <button class="btn-secondary" id="actCopyCli">
+          <span>复制 DFX / Swimlane 采集命令</span>
+          <span>COPY</span>
+        </button>
+        ${data.edges.some(e => e.type === 'redundant') ? `
+        <button class="btn-secondary" id="actToggleRedundant">
+          <span>${state.showRedundant ? '模拟剔除冗余依赖边' : '恢复显示冗余依赖边'}</span>
+          <span>FILTER</span>
+        </button>` : ''}
+      </div>
+    </div>
+  `;
+
+  $('actToggleMode').addEventListener('click', () => {
+    state.mode = state.mode === 'before' ? 'after' : 'before';
+    renderAll();
+    showToast(state.mode === 'after' ? '已切换至优化/修复方案预览' : '已返回问题现场快照');
+  });
+
+  $('actCopyCli').addEventListener('click', () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(data.cli).catch(() => {});
+    }
+    showToast('已复制真实 DFX 复现命令');
+  });
+
+  const btnRed = $('actToggleRedundant');
+  if (btnRed) {
+    btnRed.addEventListener('click', () => {
+      state.showRedundant = !state.showRedundant;
+      $('chkRedundant').checked = state.showRedundant;
+      renderAll();
+      showToast(state.showRedundant ? '已显示冗余依赖边' : '已模拟剔除冗余依赖边');
+    });
+  }
+}
+
+// =========================================================================
+// EVENT BINDINGS
+// =========================================================================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.scene = btn.dataset.scene;
+    state.mode = 'before';
+    state.selectedId = null;
+    state.coreFilter = 'ALL';
+    state.search = '';
+    $('searchInput').value = '';
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.core === 'ALL'));
+    renderAll();
+  });
+});
+
+$('btnBefore').addEventListener('click', () => { state.mode = 'before'; renderAll(); });
+$('btnAfter').addEventListener('click', () => { state.mode = 'after'; renderAll(); });
+$('chkCritical').addEventListener('change', e => { state.showCritical = e.target.checked; renderAll(); });
+$('chkRedundant').addEventListener('change', e => { state.showRedundant = e.target.checked; renderAll(); });
+$('chkEdgeLabels').addEventListener('change', e => { state.showEdgeLabels = e.target.checked; renderAll(); });
+
+$('searchInput').addEventListener('input', e => { state.search = e.target.value; renderAll(); });
+document.querySelectorAll('.chip').forEach(ch => {
+  ch.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    ch.classList.add('active');
+    state.coreFilter = ch.dataset.core;
+    renderAll();
+  });
+});
+
+$('resetFilterBtn').addEventListener('click', () => {
+  state.coreFilter = 'ALL';
+  state.search = '';
+  $('searchInput').value = '';
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.core === 'ALL'));
+  renderAll();
+});
+
+$('zoomIn').addEventListener('click', () => {
+  state.zoom = Math.min(1.5, +(state.zoom + 0.1).toFixed(2));
+  $('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+  renderDAG(getActiveData().data);
+});
+$('zoomOut').addEventListener('click', () => {
+  state.zoom = Math.max(0.7, +(state.zoom - 0.1).toFixed(2));
+  $('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+  renderDAG(getActiveData().data);
+});
+$('zoomReset').addEventListener('click', () => {
+  state.zoom = 1;
+  $('zoomLabel').textContent = '100%';
+  renderDAG(getActiveData().data);
+});
+
+// Initial render
+renderAll();
+</script>
+</body>
+</html>

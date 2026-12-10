@@ -753,6 +753,18 @@
     // 新增或更新 Design Demo 时，在此数组维护其 updatedAt（YYYY-MM-DD）。
     const sourceDemos = [
       {
+        title: "Code ↔ IR ↔ Memory Inspector · UX-3 透视工作台",
+        subtitle: "Python DSL 源码溯源 + 片上/Ring Heap 内存冲突与 32B 校验 + GM→L1→L0→UB 数据搬运拓扑",
+        category: "开发工具",
+        status: "新增",
+        version: "07 / UX-3 Inspector",
+        updatedAt: "2026-12-10",
+        description: "基于 06 编译诊断版迭代升级的 UX-3 完整工作台：100% 保留原版 5 类编译诊断、跨核流水、Task 编排与 PTO-ISA 视图；新增 Python DSL (.py) 源码联动溯源与 for.range 串行退化诊断，增强内存水位带（UB 踩内存重叠区、32B Stride 警告与 PTO2_RING_HEAP 运行时轨），并新增 GM→L1→L0→UB 数据搬运路径与冗余写回/重复量化诊断。",
+        href: "Design/pass-object-inspector/pass-unified-ux3.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["UX-3", "Python DSL", "IR Diff", "Memory Overlap", "32B Stride", "Ring Heap", "Data Movement"]
+      },
+      {
         title: "Pass 编译诊断 · 错误与预警列表",
         subtitle: "右侧错误与预警列表 + 5 类典型编译问题定位 · P11 数据块变化与源码修复",
         category: "开发工具",
@@ -776,7 +788,8 @@
         variants: [
           { label: "原版", href: "Design/pass-object-inspector/pass-unified.html" },
           { label: "高保真", href: "Design/pass-object-inspector/pass-unified-optimized.html" },
-          { label: "错误与预警版", href: "Design/pass-object-inspector/pass-unified-diagnostics.html" }
+          { label: "错误与预警版", href: "Design/pass-object-inspector/pass-unified-diagnostics.html" },
+          { label: "UX-3 透视版", href: "Design/pass-object-inspector/pass-unified-ux3.html" }
         ],
         preview: "Design/assets/launch-previews/pass-atlas.png",
         tags: ["Unified Canvas", "CSA Pass Field", "Zero Tabs", "Dataflow", "Memory", "IR Diff"]
@@ -1060,6 +1073,22 @@
           "Profiling",
           "CSA",
           "Swimlane"
+        ]
+      },
+      {
+        "title": "DAG & Deadlock Explorer · 任务依赖与死锁诊断（低保真）",
+        "subtitle": "UX-2 · Critical Path · SPMD · Deadlock Snapshot",
+        "category": "内存与性能",
+        "status": "新增",
+        "version": "01 / Lo-Fi",
+        "updatedAt": "2026-12-10",
+        "description": "基于 pypto-lib 真实群聊案例的低保真交互原型：覆盖 Qwen3 34路扇出阻塞、DSV4 跨层通信死锁 (#1208) 与 A5 MIX 漏握手 (errcode 341)，支持 Before/After 对照与证据抽屉核查。",
+        "href": "Design/dag-deadlock-explorer/index.html",
+        "tags": [
+          "DAG",
+          "Deadlock",
+          "Critical Path",
+          "Lo-Fi"
         ]
       },
       {
