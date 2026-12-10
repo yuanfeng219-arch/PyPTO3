@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PyPTO Monitor · Mock Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-muted: #f8fafb;
+      --border: #d8dee4;
+      --border-strong: #b8c2cc;
+      --text: #18212a;
+      --muted: #66727e;
+      --green: #16835b;
+      --teal: #0f807c;
+      --blue: #2869a6;
+      --amber: #b06b16;
+      --red: #b83a3a;
+      --grid: #e7ebef;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-width: 320px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    button, table { font: inherit; }
+
+    .topbar {
+      min-height: 64px;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: #202830;
+      color: #ffffff;
+      border-bottom: 3px solid var(--green);
+    }
+
+    .brand-block, .topbar-actions, .panel-header, .section-title, .legend {
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-block { gap: 12px; min-width: 0; }
+    .brand-block h1 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 650; }
+    .model-name { margin-top: 3px; color: #b8c4cf; font-size: 12px; overflow-wrap: anywhere; }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      padding: 6px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      border: 1px solid #62717f;
+      border-radius: 5px;
+    }
+
+    .brand-mark span { width: 5px; background: #53c79a; border-radius: 1px 1px 0 0; }
+    .brand-mark span:nth-child(1) { height: 9px; }
+    .brand-mark span:nth-child(2) { height: 18px; }
+    .brand-mark span:nth-child(3) { height: 13px; }
+
+    .topbar-actions { gap: 12px; flex-shrink: 0; }
+    .status { display: flex; align-items: center; gap: 7px; color: #c8d1d9; font-size: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .status.connected .status-dot { background: #53c79a; }
+    .status.disconnected .status-dot { background: #ef6b6b; }
+
+    .command-button {
+      min-height: 32px;
+      padding: 0 13px;
+      border: 1px solid #687785;
+      border-radius: 5px;
+      background: #2b353e;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    main { width: min(1500px, 100%); margin: 0 auto; padding: 18px 24px 32px; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 102px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    .metric span { color: var(--muted); font-size: 12px; line-height: 1.3; }
+    .metric strong { margin-top: 10px; font-size: 23px; line-height: 1; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .metric small { margin-top: auto; padding-top: 7px; color: #87919b; font-size: 11px; }
+
+    .toolbar { min-height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .range-control { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 5px; overflow: hidden; background: var(--surface); }
+    .range-control button { width: 52px; height: 28px; border: 0; border-right: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
+    .range-control button:last-child { border-right: 0; }
+    .range-control button.active { background: #26313a; color: #ffffff; }
+    .last-updated { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .panel, .daily-chart-panel, .table-section {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .panel { min-width: 0; padding: 14px 16px 12px; }
+    .panel-header { min-height: 26px; justify-content: space-between; gap: 12px; }
+    .panel-header h2, .section-title h2 { margin: 0; font-size: 14px; font-weight: 650; }
+    .legend { gap: 14px; color: var(--muted); font-size: 11px; }
+    .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; }
+    .legend-output::before { background: var(--teal); }
+    .legend-prefill::before { background: var(--blue); }
+    .legend-running::before { background: var(--green); }
+    .legend-waiting::before { background: var(--amber); }
+    .legend-prompt::before { background: var(--blue); }
+
+    .chart-frame { position: relative; width: 100%; height: 224px; margin-top: 8px; }
+    .chart-frame.daily { height: 196px; }
+    .chart-frame canvas { display: block; width: 100%; height: 100%; }
+
+    .traffic-band {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: minmax(300px, 0.65fr) minmax(0, 1.35fr);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .traffic-summary { padding: 16px; border-right: 1px solid var(--border); }
+    .section-title { justify-content: space-between; gap: 12px; }
+    .section-title span { color: var(--muted); font-size: 12px; }
+    .traffic-values { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+    .traffic-values div { min-height: 74px; padding: 11px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface-muted); }
+    .traffic-values span { display: block; color: var(--muted); font-size: 11px; }
+    .traffic-values strong { display: block; margin-top: 7px; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .daily-chart-panel { padding: 14px 16px 10px; border: 0; border-radius: 0; min-width: 0; }
+
+    .table-section { margin-top: 14px; padding: 14px 16px 6px; }
+    .table-wrap { margin: 10px -16px 0; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { height: 38px; padding: 0 16px; text-align: right; border-top: 1px solid var(--border); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: var(--surface-muted); color: var(--muted); font-size: 11px; font-weight: 600; }
+    td { color: #35414c; }
+    .error-banner { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <h1>PyPTO Monitor</h1>
+        <div class="model-name" id="model-name">DeepSeek-R1-671B-W8A8 · EP16</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="status connected" id="connection-status"><span class="status-dot"></span><span>Connected</span></div>
+      <button class="command-button" id="refresh-button" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="metric-grid" aria-label="Current metrics">
+      <article class="metric"><span>Output throughput</span><strong id="output-tps">--</strong><small>tokens/s</small></article>
+      <article class="metric"><span>Prefill throughput</span><strong id="prefill-tps">--</strong><small>tokens/s</small></article>
+      <article class="metric"><span>TPOT P50</span><strong id="tpot-p50">--</strong><small>milliseconds</small></article>
+      <article class="metric"><span>TTFT P50</span><strong id="ttft-p50">--</strong><small>milliseconds</small></article>
+      <article class="metric"><span>Running</span><strong id="running">--</strong><small>requests</small></article>
+      <article class="metric"><span>Waiting</span><strong id="waiting">--</strong><small>requests</small></article>
+      <article class="metric"><span>KV cache</span><strong id="kv-usage">--</strong><small>used</small></article>
+      <article class="metric"><span>Prefix cache</span><strong id="cache-hit">--</strong><small>token hit rate</small></article>
+      <article class="metric"><span>Draft acceptance</span><strong id="draft-acceptance">--</strong><small>verified draft tokens</small></article>
+      <article class="metric"><span>Acceptance length</span><strong id="acceptance-length">--</strong><small>tokens / verify round</small></article>
+      <article class="metric"><span>Verified drafts</span><strong id="draft-tokens">--</strong><small>tokens in last 5m</small></article>
+      <article class="metric"><span>Speculation fallback</span><strong id="speculative-fallback">--</strong><small>decode rounds</small></article>
+    </section>
+
+    <section class="toolbar" aria-label="Chart range">
+      <div class="range-control" id="range-control">
+        <button type="button" data-range="900">15m</button>
+        <button type="button" data-range="3600" class="active">1h</button>
+        <button type="button" data-range="21600">6h</button>
+        <button type="button" data-range="86400">24h</button>
+      </div>
+      <div class="last-updated" id="last-updated">Updated --</div>
+    </section>
+
+    <section class="chart-grid">
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Token throughput</h2>
+          <div class="legend"><span class="legend-output">Output</span><span class="legend-prefill">Prefill</span></div>
+        </div>
+        <div class="chart-frame"><canvas id="throughput-chart"></canvas></div>
+      </article>
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Scheduler queues</h2>
+          <div class="legend"><span class="legend-running">Running</span><span class="legend-waiting">Waiting</span></div>
+        </div>
+        <div class="chart-frame"><canvas id="queue-chart"></canvas></div>
+      </article>
+    </section>
+
+    <section class="traffic-band">
+      <div class="traffic-summary">
+        <div class="section-title">
+          <h2>Today's traffic</h2>
+          <span id="today-date">--</span>
+        </div>
+        <div class="traffic-values">
+          <div><span>Requests</span><strong id="today-requests">--</strong></div>
+          <div><span>Prompt tokens</span><strong id="today-prompt">--</strong></div>
+          <div><span>Output tokens</span><strong id="today-output">--</strong></div>
+          <div><span>Errors</span><strong id="today-errors">--</strong></div>
+        </div>
+      </div>
+      <article class="daily-chart-panel">
+        <div class="panel-header"><h2>Daily token volume</h2><div class="legend"><span class="legend-prompt">Prompt</span><span class="legend-output">Output</span></div></div>
+        <div class="chart-frame daily"><canvas id="daily-chart"></canvas></div>
+      </article>
+    </section>
+
+    <section class="table-section">
+      <div class="section-title"><h2>Daily totals</h2><span>Last 14 days (mock)</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Requests</th><th>Prompt tokens</th><th>Output tokens</th><th>Cache hit</th><th>Draft acceptance</th><th>Acceptance length</th><th>Errors</th></tr></thead>
+          <tbody id="daily-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+    /* Exact rendering logic from repo/pypto-serving/tools/monitor/static/dashboard.js with realistic mock data */
+    const ui = {
+      model: document.getElementById("model-name"),
+      status: document.getElementById("connection-status"),
+      updated: document.getElementById("last-updated"),
+      outputTps: document.getElementById("output-tps"),
+      prefillTps: document.getElementById("prefill-tps"),
+      tpotP50: document.getElementById("tpot-p50"),
+      ttftP50: document.getElementById("ttft-p50"),
+      running: document.getElementById("running"),
+      waiting: document.getElementById("waiting"),
+      kvUsage: document.getElementById("kv-usage"),
+      cacheHit: document.getElementById("cache-hit"),
+      draftAcceptance: document.getElementById("draft-acceptance"),
+      acceptanceLength: document.getElementById("acceptance-length"),
+      draftTokens: document.getElementById("draft-tokens"),
+      speculativeFallback: document.getElementById("speculative-fallback"),
+      todayDate: document.getElementById("today-date"),
+      todayRequests: document.getElementById("today-requests"),
+      todayPrompt: document.getElementById("today-prompt"),
+      todayOutput: document.getElementById("today-output"),
+      todayErrors: document.getElementById("today-errors"),
+      dailyTable: document.getElementById("daily-table"),
+    };
+
+    const colors = { output: "#0f807c", prefill: "#2869a6", running: "#16835b", waiting: "#b06b16", grid: "#e7ebef", text: "#66727e" };
+
+    function number(value, digits = 0) {
+      if (value === null || value === undefined || Number.isNaN(Number(value))) return "--";
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(Number(value));
+    }
+    function milliseconds(seconds) { return seconds === null || seconds === undefined ? "--" : number(seconds * 1000, 1); }
+    function percent(value) { return value === null || value === undefined ? "--" : `${number(value * 100, 1)}%`; }
+
+    function buildMockHistory(rangeSec) {
+      const now = Math.floor(Date.now() / 1000);
+      const count = 48;
+      const step = Math.floor(rangeSec / count);
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const wave = Math.sin(i * 0.28) * 180 + Math.cos(i * 0.13) * 110;
+        const dip = (i >= 24 && i <= 31) ? 0.34 : 1.0;
+        const gen = Math.max(420, (2480 + wave) * dip);
+        const pre = Math.max(900, (5120 + Math.sin(i * 0.22 + 1) * 640) * (dip < 1 ? 0.65 : 1));
+        const run = dip < 1 ? 256 : Math.round(168 + Math.sin(i * 0.25) * 34);
+        const wait = dip < 1 ? Math.round(58 + (i - 24) * 5) : Math.max(0, Math.round(10 + Math.cos(i * 0.3) * 8));
+        pts.push({ bucket: now - (count - 1 - i) * step, generation_tps: gen, prefill_tps: pre, running: run, waiting: wait });
+      }
+      return pts;
+    }
+
+    function buildMockDaily() {
+      const days = [];
+      const base = new Date("2026-12-06T00:00:00Z");
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(base.getTime() - i * 86400000);
+        const dayStr = d.toISOString().slice(0, 10);
+        const factor = 0.84 + ((13 - i) % 5) * 0.08;
+        const reqs = Math.round(14200 * factor);
+        const prompt = Math.round(38400000 * factor);
+        const gen = Math.round(12900000 * factor);
+        days.push({
+          day: dayStr,
+          request_count: reqs,
+          prompt_tokens: prompt,
+          generation_tokens: gen,
+          cache_queries: prompt,
+          cache_hits: Math.round(prompt * (0.64 + (i % 4) * 0.03)),
+          draft_acceptance_rate: 0.72 + (i % 3) * 0.02,
+          mean_acceptance_length: 2.86 + (i % 4) * 0.09,
+          errors: i === 0 ? 3 : (i % 3),
+          aborted: i % 2,
+        });
+      }
+      return days;
+    }
+
+    const state = { range: 3600, history: buildMockHistory(3600), daily: buildMockDaily() };
+
+    function renderSummary() {
+      const today = state.daily[state.daily.length - 1];
+      ui.model.textContent = "DeepSeek-R1-671B-W8A8 · EP16 (PyPTO Serving)";
+      ui.outputTps.textContent = number(2384.6, 1);
+      ui.prefillTps.textContent = number(5240.2, 1);
+      ui.tpotP50.textContent = milliseconds(0.0284);
+      ui.ttftP50.textContent = milliseconds(0.412);
+      ui.running.textContent = number(214);
+      ui.waiting.textContent = number(18);
+      ui.kvUsage.textContent = percent(0.764);
+      ui.cacheHit.textContent = percent(0.682);
+      ui.draftAcceptance.textContent = percent(0.748);
+      ui.acceptanceLength.textContent = number(3.12, 2);
+      ui.draftTokens.textContent = number(486200);
+      ui.speculativeFallback.textContent = percent(0.042);
+      ui.todayDate.textContent = today.day;
+      ui.todayRequests.textContent = number(today.request_count);
+      ui.todayPrompt.textContent = number(today.prompt_tokens);
+      ui.todayOutput.textContent = number(today.generation_tokens);
+      ui.todayErrors.textContent = number(today.errors + today.aborted);
+      ui.updated.textContent = "Updated 20:24:18 (Mock)";
+    }
+
+    function prepareCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(rect.width * ratio));
+      canvas.height = Math.max(1, Math.round(rect.height * ratio));
+      const context = canvas.getContext("2d");
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { context, width: rect.width, height: rect.height };
+    }
+
+    function drawLineChart(canvas, points, definitions) {
+      const { context, width, height } = prepareCanvas(canvas);
+      context.clearRect(0, 0, width, height);
+      const margin = { top: 12, right: 12, bottom: 26, left: 48 };
+      const plotWidth = Math.max(1, width - margin.left - margin.right);
+      const plotHeight = Math.max(1, height - margin.top - margin.bottom);
+      const values = definitions.flatMap((d) => points.map((p) => Number(p[d.key]) || 0));
+      const maximum = Math.max(1, ...values) * 1.1;
+
+      context.strokeStyle = colors.grid;
+      context.lineWidth = 1;
+      context.fillStyle = colors.text;
+      context.font = "11px system-ui";
+      context.textAlign = "right";
+      for (let i = 0; i <= 4; i++) {
+        const y = margin.top + (plotHeight * i) / 4;
+        context.beginPath(); context.moveTo(margin.left, y); context.lineTo(width - margin.right, y); context.stroke();
+        context.fillText(number(maximum * (1 - i / 4), 0), margin.left - 7, y + 4);
+      }
+
+      definitions.forEach((d) => {
+        context.strokeStyle = d.color;
+        context.lineWidth = 2.2;
+        context.beginPath();
+        points.forEach((p, idx) => {
+          const x = margin.left + (plotWidth * idx) / Math.max(1, points.length - 1);
+          const y = margin.top + plotHeight - ((Number(p[d.key]) || 0) / maximum) * plotHeight;
+          if (idx === 0) context.moveTo(x, y); else context.lineTo(x, y);
+        });
+        context.stroke();
+      });
+
+      context.fillStyle = colors.text;
+      context.textAlign = "left";
+      context.fillText(new Date(points[0].bucket * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), margin.left, height - 7);
+      context.textAlign = "right";
+      context.fillText(new Date(points[points.length - 1].bucket * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), width - margin.right, height - 7);
+    }
+
+    function drawDailyChart(canvas, rows) {
+      const { context, width, height } = prepareCanvas(canvas);
+      context.clearRect(0, 0, width, height);
+      const visible = rows.slice(-14);
+      const margin = { top: 10, right: 10, bottom: 28, left: 46 };
+      const plotWidth = width - margin.left - margin.right;
+      const plotHeight = height - margin.top - margin.bottom;
+      const maximum = Math.max(1, ...visible.flatMap((r) => [r.prompt_tokens, r.generation_tokens]));
+      const groupWidth = plotWidth / visible.length;
+      const barWidth = Math.max(3, Math.min(14, groupWidth * 0.32));
+
+      context.strokeStyle = colors.grid;
+      for (let i = 0; i <= 3; i++) {
+        const y = margin.top + (plotHeight * i) / 3;
+        context.beginPath(); context.moveTo(margin.left, y); context.lineTo(width - margin.right, y); context.stroke();
+      }
+      visible.forEach((r, idx) => {
+        const center = margin.left + groupWidth * idx + groupWidth / 2;
+        const pH = (r.prompt_tokens / maximum) * plotHeight;
+        const oH = (r.generation_tokens / maximum) * plotHeight;
+        context.fillStyle = colors.prefill;
+        context.fillRect(center - barWidth - 1, margin.top + plotHeight - pH, barWidth, pH);
+        context.fillStyle = colors.output;
+        context.fillRect(center + 1, margin.top + plotHeight - oH, barWidth, oH);
+        if (idx === 0 || idx === visible.length - 1 || idx === 7) {
+          context.fillStyle = colors.text;
+          context.font = "10px system-ui";
+          context.textAlign = "center";
+          context.fillText(r.day.slice(5), center, height - 8);
+        }
+      });
+    }
+
+    function renderCharts() {
+      drawLineChart(document.getElementById("throughput-chart"), state.history, [
+        { key: "generation_tps", color: colors.output },
+        { key: "prefill_tps", color: colors.prefill },
+      ]);
+      drawLineChart(document.getElementById("queue-chart"), state.history, [
+        { key: "running", color: colors.running },
+        { key: "waiting", color: colors.waiting },
+      ]);
+      drawDailyChart(document.getElementById("daily-chart"), state.daily);
+    }
+
+    function renderDailyTable() {
+      ui.dailyTable.innerHTML = [...state.daily].reverse().slice(0, 5).map((r) => {
+        const hitRate = `${number((r.cache_hits / r.cache_queries) * 100, 1)}%`;
+        return `<tr><td>${r.day}</td><td>${number(r.request_count)}</td><td>${number(r.prompt_tokens)}</td><td>${number(r.generation_tokens)}</td><td>${hitRate}</td><td>${percent(r.draft_acceptance_rate)}</td><td>${number(r.mean_acceptance_length, 2)}</td><td>${number(r.errors + r.aborted)}</td></tr>`;
+      }).join("");
+    }
+
+    renderSummary();
+    renderDailyTable();
+    renderCharts();
+    window.addEventListener("resize", renderCharts);
+  </script>
+</body>
+</html>

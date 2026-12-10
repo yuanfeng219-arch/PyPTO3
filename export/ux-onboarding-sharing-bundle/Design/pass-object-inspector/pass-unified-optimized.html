@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <script src="./_offline_fetch_shim.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pass 编译观测 · qk_pv 统一无限画布</title>
+  <link rel="stylesheet" href="./assets/liquid-glass.css" />
+  <link rel="stylesheet" href="./unified-canvas-optimized.css" />
+</head>
+<body>
+  <div class="pu-stage is-params-open" id="puStage">
+    <div class="pu-grid-bg"></div>
+
+    <!-- Top-Left Kernel Heading -->
+    <header class="pu-focus-heading">
+      <h1 class="pu-kernel-title">qk_pv</h1>
+    </header>
+
+    <button id="puGuideToggle" class="pu-pill-btn" type="button" aria-controls="puPassGuide" aria-expanded="false" hidden>步骤说明</button>
+    <aside id="puPassGuide" class="pu-pass-guide" aria-label="当前 Pass 步骤说明" hidden>
+      <span id="puGuideNumber" class="pu-guide-number"></span>
+      <h2 id="puGuideTitle"></h2>
+      <p id="puGuideIntent"></p>
+      <button id="puGuideEvidence" type="button" aria-controls="puIrDrawer">查看 IR 依据 ↗</button>
+      <details id="puGuideContext"><summary>当前上下文</summary><p id="puGuideFacts"></p></details>
+    </aside>
+
+    <!-- Scene controls -->
+    <nav class="pu-scenes" data-liquid-glass="control" aria-label="画布视图与对象层级">
+      <button type="button" class="pu-pill-btn" id="puDpBandToggle" aria-label="跨核流水" aria-pressed="false" data-tip="追踪 Cube 与 Vector 之间的槽位交接"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 6h11l-3-3m3 3-3 3M17 14H6l3 3m-3-3 3-3"/></svg><span>跨核流水</span></button>
+      <button type="button" class="pu-pill-btn" id="puMemBandToggle" aria-label="内存水位" aria-pressed="false" data-tip="查看 Tensor 的分配、复用与生命周期"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 16h14M4 13V8h3v5m2 0V4h3v9m2 0v-3h3v3"/></svg><span>内存水位</span></button>
+      <span class="pu-pill-divider" aria-hidden="true"></span>
+      <button type="button" class="pu-pill-btn" id="puTaskToggle" aria-label="Task 编排" aria-pressed="false" data-tip="查看 Task 之间的编排依赖"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3h5v4H3zM12 12h5v4h-5zM5 7v7h7"/></svg><span>Task 编排</span></button>
+      <button type="button" class="pu-pill-btn" id="puIsaToggle" aria-label="ISA 指令" aria-pressed="false" data-tip="定位降级后的 PTO-ISA 指令"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 5-4 5 4 5m8-10 4 5-4 5m-3-12-2 14"/></svg><span>ISA 指令</span></button>
+    </nav>
+
+    <!-- Top-Right Fixed Edge Legend (viewport-pinned, does not zoom with canvas) -->
+    <div class="pu-legend-key pu-corner-legend" aria-label="关系图例">
+      <span><i></i>数据流</span>
+      <span><i class="k-ctrl"></i>跨核交接 / 控制</span>
+      <span><i class="k-mem"></i>存储绑定</span>
+      <span><i class="k-isa"></i>指令降级</span>
+    </div>
+
+    <div class="pu-page-tools">
+      <button type="button" class="pu-pill-btn pu-params-toggle" id="puParamsToggle" data-liquid-glass="control" aria-controls="puParamsRail" aria-expanded="true" aria-label="页面配置" data-tip="调整当前场景的参数"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h4m4 0h6M3 14h8m4 0h2"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg></button>
+    </div>
+    <aside data-liquid-glass="panel" class="poi-params-rail" id="puParamsRail" aria-label="页面配置"></aside>
+
+    <!-- Infinite Canvas Viewport -->
+    <div class="pu-viewport" id="puViewport">
+      <svg class="pu-edges-svg" id="puEdgesSvg"></svg>
+      <div class="pu-nodes-layer" id="puNodesLayer"></div>
+      <div class="pu-mem-band-layer" id="puMemBandLayer"></div>
+    </div>
+
+    <!-- Right-Side Object Inspector Drawer -->
+    <aside class="pu-inspector" data-liquid-glass="panel" id="puInspector" aria-label="对象详情检查器" inert>
+      <div class="pu-insp-head">
+        <span>对象检查器</span>
+        <button type="button" class="pu-insp-close" id="puInspClose" data-tip="关闭对象检查器" aria-label="关闭对象检查器"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+      </div>
+      <div class="pu-insp-body" id="puInspBody"></div>
+    </aside>
+
+    <div class="pu-selection-strip">
+      <button type="button" class="pu-pill-btn" data-liquid-glass="control" id="puInspectSelection" aria-controls="puInspector" aria-expanded="false" hidden><span id="puSelectionLabel"></span></button>
+    </div>
+
+    <div id="puDataFailure" class="pu-data-failure" role="status" hidden>
+      <span id="puDataFailureText"></span>
+      <button type="button" id="puRetryData" class="pu-pill-btn">重试</button>
+    </div>
+
+    <!-- Bottom Floating Pass Timeline Capsule -->
+    <div class="pu-pass-rail" role="region" aria-label="Pass 时间轴">
+      <div class="pu-rail-controls">
+        <button type="button" class="pu-rail-btn" id="puPlayBtn" data-tip="播放 Pass 演化" aria-label="播放 Pass 演化"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z" fill="currentColor" stroke="none"/></svg></button>
+        <button type="button" class="pu-rail-btn" id="puResetBtn" data-tip="重置到 P00 基线" aria-label="重置到 P00 基线"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v5h5M4.3 8a6 6 0 1 1 0 4"/></svg></button>
+      </div>
+      <div class="pu-scrubber">
+        <div class="pu-pass-caption" aria-live="polite">
+          <span id="focusPhasePill" class="pu-visually-hidden">加载中</span>
+          <strong id="focusPassNum"></strong>
+          <span id="focusPassName">加载中…</span>
+          <span id="focusSummary" class="pu-visually-hidden"></span>
+          <button type="button" id="puIrDrawerToggle" aria-label="查看当前 Pass 的 IR 对照" aria-controls="puIrDrawer" aria-expanded="false" data-tip="查看当前 Pass 的 IR 对照">对照</button>
+        </div>
+        <input type="range" id="puPassScrub" aria-label="拖动选择 Pass" min="0" max="0" value="0" step="1" disabled>
+        <nav id="puRailMarks" class="pu-rail-marks" aria-label="按 Pass 编号与编译阶段跳转"></nav>
+      </div>
+    </div>
+
+
+    <!-- Bottom Slide-Up Pass Trajectory & IR Diff Drawer (docked beneath Pass Timeline) -->
+    <section class="pu-ir-drawer" data-liquid-glass="panel" id="puIrDrawer" aria-label="Pass 轨迹与 IR 对照" inert>
+      <div class="pu-ir-resize-handle" id="puIrResizeHandle" role="separator" tabindex="0" aria-label="IR 面板高度" aria-controls="puIrDrawer" aria-orientation="horizontal" aria-valuenow="290" data-tip="拖动或使用上下方向键调节高度">
+        <span></span>
+      </div>
+      <div class="pu-ir-head">
+        <div class="pu-ir-head-left">
+          <div class="pu-ir-tab-group" role="group" aria-label="源码视图切换">
+            <button type="button" class="pu-ir-tab is-active" data-ir-tab="ir">Pass IR</button>
+            <button type="button" class="pu-ir-tab" data-ir-tab="pto">PTO-ISA (.pto)</button>
+            <button type="button" class="pu-ir-tab" data-ir-tab="cpp">Kernel C++ (.cpp)</button>
+          </div>
+          <strong class="pu-ir-title" id="puIrTitle"></strong>
+          <span class="pu-ir-stats" id="puIrStats"></span>
+        </div>
+        <div class="pu-ir-head-right">
+          <button type="button" class="pu-ir-mini-btn" id="puIrChangesBtn" aria-pressed="false" data-tip="仅显示有变动的源码上下文">仅看改动</button>
+          <button type="button" class="pu-ir-mini-btn is-active" id="puIrModeBtn" aria-pressed="true" data-tip="切换左右对照 / 统一 Diff">左右对照</button>
+          <button type="button" class="pu-ir-close-btn" id="puIrCloseBtn" data-tip="收起 IR 对照" aria-label="收起 IR 对照"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+        </div>
+      </div>
+      <div class="pu-ir-body">
+        <aside class="pu-ir-meta" id="puIrMeta"></aside>
+        <div class="pu-ir-code" id="puIrCode"></div>
+      </div>
+    </section>
+
+    <!-- Bottom-Right Zoom & Fit Tools -->
+    <div class="pu-zoom-tools" data-liquid-glass="control" aria-label="缩放工具">
+      <button type="button" id="puZoomOut" data-tip="缩小" aria-label="缩小"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+      <output id="puZoomReadout">100%</output>
+      <button type="button" id="puZoomIn" data-tip="放大" aria-label="放大"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+      <button type="button" id="puZoomFit" data-tip="自适应全图" aria-label="自适应全图"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v4m8-4h4v4M4 12v4h4m8-4v4h-4"/></svg></button>
+    </div>
+
+    <!-- Synced Deep-Dive Overlay Sheet (pass-panel.html) -->
+    <div class="pu-overlay-backdrop" id="puOverlayBackdrop">
+      <div class="pu-overlay-sheet" data-liquid-glass="panel" role="dialog" aria-modal="true" aria-label="深度观测浮层">
+        <div class="pu-sheet-head">
+          <div class="pu-sheet-tabs">
+            <button type="button" class="pu-pill-btn" data-sheet-view="timeline">Pass 轨迹</button>
+            <button type="button" class="pu-pill-btn" data-sheet-view="ir">IR 对照</button>
+          </div>
+          <div class="pu-sheet-meta">
+            <span id="puSheetPassLabel">P36</span>
+            <button type="button" class="pu-sheet-close" id="puOverlayClose" data-tip="关闭 (Esc)">×</button>
+          </div>
+        </div>
+        <div class="pu-sheet-body">
+          <iframe id="puOverlayFrame" src="about:blank" title="深度观测视图"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pu-tooltip" id="puTooltip" role="tooltip" hidden></div>
+  <script src="./assets/liquid-glass.js"></script>
+  <script src="../PyPTO-Compute-Explorer-UI/assets/ai-infra/op-icons.js"></script>
+  <script src="./assets/tensor-role-glyph.js"></script>
+  <script src="./flow-data.js?v=1"></script>
+  <script src="./ir-bundle.js?v=1"></script>
+  <script src="./pass-unified-data.js?v=1"></script>
+  <script src="./unified-canvas-optimized.js"></script>
+</body>
+</html>

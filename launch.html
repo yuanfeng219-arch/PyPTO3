@@ -753,6 +753,18 @@
     // 新增或更新 Design Demo 时，在此数组维护其 updatedAt（YYYY-MM-DD）。
     const sourceDemos = [
       {
+        title: "Pass 编译诊断 · 错误与预警列表",
+        subtitle: "右侧错误与预警列表 + 5 类典型编译问题定位 · P11 数据块变化与源码修复",
+        category: "开发工具",
+        status: "新增",
+        version: "06 / Diagnostics",
+        updatedAt: "2026-12-09",
+        description: "基于 qk_pv 统一无限画布的编译诊断版本：右侧停靠「错误与预警」列表（覆盖前端降级、切分归约、内存溢出、同步死锁、后端指令 5 类问题），点击列表项直达对应 Pass、异常节点与专属视图；其中 P11 案例支持点击查看 32×512 ND→NZ 数据块变化弹窗与源码修复对照。",
+        href: "Design/pass-object-inspector/pass-unified-diagnostics.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["Diagnostics", "Errors & Warnings", "P11 Cast", "OOM", "Deadlock", "PTO-ISA"]
+      },
+      {
         title: "Pass 编译观测 · 零页签统一无限画布",
         subtitle: "继承 CSA Pass Field 视觉 · 单画布关联计算/跨核/存储 + 按需浮层",
         category: "开发工具",
@@ -763,7 +775,8 @@
         href: "Design/pass-object-inspector/pass-unified.html",
         variants: [
           { label: "原版", href: "Design/pass-object-inspector/pass-unified.html" },
-          { label: "高保真", href: "Design/pass-object-inspector/pass-unified-optimized.html" }
+          { label: "高保真", href: "Design/pass-object-inspector/pass-unified-optimized.html" },
+          { label: "错误与预警版", href: "Design/pass-object-inspector/pass-unified-diagnostics.html" }
         ],
         preview: "Design/assets/launch-previews/pass-atlas.png",
         tags: ["Unified Canvas", "CSA Pass Field", "Zero Tabs", "Dataflow", "Memory", "IR Diff"]

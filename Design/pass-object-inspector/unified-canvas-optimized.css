@@ -13,14 +13,12 @@
 
 .pu-stage.is-ir-open { --control-bottom: calc(var(--drawer-size) + 12px); }
 
-.pu-scenes, .pu-page-tools {
+.pu-scenes {
   position: absolute;
   display: flex;
   align-items: center;
   gap: 4px;
   z-index: 40;
-}
-.pu-scenes {
   bottom: var(--control-bottom);
   left: 20px;
   padding: 4px;
@@ -28,13 +26,11 @@
 }
 .pu-scenes button { height: 36px; }
 .pu-scenes button svg { display: none; }
-.pu-page-tools { top: 18px; right: 22px; gap: 8px; }
-.pu-page-tools button { height: 40px; justify-content: center; }
-.pu-params-toggle { width: 40px; padding: 0; }
-.pu-page-tools svg, .pu-scenes svg {
+.pu-scenes svg {
   width: 18px; height: 18px; fill: none; stroke: currentColor;
   stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
 }
+.pu-corner-legend { top: 26px; right: 28px; }
 .pu-pass-rail, .pu-stage.is-ir-open .pu-pass-rail {
   left: 50%; right: auto; bottom: var(--control-bottom);
   width: min(960px, calc(100% - 710px)); max-width: none;
@@ -235,30 +231,32 @@
   background: var(--glass-fill);
   border: 0;
 }
-.pu-stage :is(.pu-pill-btn, .pu-pass-tick, .pu-rail-btn):is(.is-active, .is-current, .is-playing, [aria-pressed="true"]),
-.pu-stage .pu-params-toggle[aria-expanded="true"] {
+.pu-stage :is(.pu-pill-btn, .pu-pass-tick, .pu-rail-btn):is(.is-active, .is-current, .is-playing, [aria-pressed="true"]) {
   color: #111;
   background: #fff;
 }
 .pu-selection-strip button { position: relative; }
 
 .poi-params-rail, .pu-stage.is-ir-open .poi-params-rail {
-  display: none;
-  z-index: 42;
-  left: auto; right: 22px;
-  top: 68px;
+  display: flex;
+  z-index: 32;
+  left: 28px; right: auto;
+  top: clamp(86px, 11.5vh, 108px);
   bottom: auto;
-  width: 206px;
+  width: 204px;
   height: fit-content;
-  max-height: calc(100% - var(--control-bottom) - 158px);
-  padding: 14px;
-  gap: 13px;
-  border-radius: 16px;
+  max-height: calc(100% - var(--control-bottom) - 168px);
+  padding: 0 2px 0 0;
+  gap: 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   cursor: auto;
 }
-.pu-stage.is-params-open .poi-params-rail { display: flex; }
-@media (min-width: 721px) {
-  .pu-stage.is-params-open .pu-inspector { right: 244px; }
+@media (max-width: 720px) {
+  .poi-params-rail, .pu-stage.is-ir-open .poi-params-rail { display: none; }
 }
 .poi-fault-btn { border: 0; padding: 8px 10px; background: #39393c; color: #eee; }
 .poi-fault-btn:hover { background: #46464a; }
@@ -469,11 +467,10 @@
   .pu-scenes button { width: 36px; padding: 0; justify-content: center; }
   .pu-scenes button span { display: none; }
   .pu-scenes button svg { display: block; }
-  .pu-page-tools { right: 10px; top: 10px; }
   .pu-inspector, .pu-stage.is-ir-open .pu-inspector { max-height: min(30vh, calc(100% - var(--control-bottom) - 250px)); }
 }
 @media (pointer: coarse) {
-  .pu-scenes button, .pu-page-tools button, .pu-rail-btn { min-width: 44px; height: 44px; }
+  .pu-scenes button, .pu-rail-btn { min-width: 44px; height: 44px; }
   .pu-scrubber { --track-center: 12px; }
   #puPassScrub { height: 24px; }
   .pu-rail-marks button { min-height: 28px; }
@@ -509,6 +506,11 @@
 .loop-region { border-radius: 9px; }
 .loop-region header { top: 13px; left: 18px; gap: 13px; }
 .loop-region .ctrl-badge { border: 0; padding: 4px 9px; }
+.pu-stage.is-compact-y .scope-glyph header { height: 30px; }
+.pu-stage.is-compact-y .kernel-glyph header { height: 32px; }
+.pu-stage.is-compact-y .kernel-glyph header em { height: 20px; padding: 0 7px; }
+.pu-stage.is-compact-y .loop-region header { top: 6px; left: 16px; gap: 10px; line-height: 20px; }
+.pu-stage.is-compact-y .loop-region .ctrl-badge { padding: 2px 7px; }
 .pu-mem-tier, .pu-dp-lane { border-bottom: 0; }
 .pu-mem-tier:nth-child(even):not(.is-overflow), .pu-dp-lane:nth-of-type(even) { background: rgb(255 255 255 / 2.5%); }
 .pu-mem-ceiling, .pu-mem-ceiling.is-overflow { border: 0; box-shadow: none; }
@@ -524,25 +526,6 @@
 .pu-edge.kind-memoryBinding.is-focused { stroke: #58a6ff !important; }
 .pu-legend-key i:not([class]) { border-top-color: #85858b; }
 
-.pu-pass-guide {
-  position: absolute; z-index: 32; left: 28px; top: clamp(90px, 13vh, 120px);
-  width: clamp(188px, 16vw, 236px); max-height: calc(100% - var(--control-bottom) - 220px);
-  overflow: auto; scrollbar-width: thin; cursor: auto; user-select: text;
-}
-.pu-pass-guide[hidden], #puGuideToggle[hidden] { display: none; }
-.pu-guide-number { display: block; color: #e8e8ec; font: 350 clamp(58px, 5.5vw, 80px)/1 system-ui,sans-serif; letter-spacing: -.06em; }
-.pu-pass-guide h2 { margin: 17px 0 10px; color: #eee; font: 600 22px/1.25 var(--font-sans); }
-.pu-pass-guide p { margin: 0; color: #b1b1b7; font: 14px/1.7 var(--font-sans); overflow-wrap: anywhere; }
-#puGuideEvidence { padding: 5px 0; margin: 12px 0; border: 0; background: transparent; color: #ddd; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; font: 13px/1.5 var(--font-sans); }
-#puGuideContext { color: #a9a9af; font: 12px/1.55 var(--font-sans); }
-#puGuideContext summary { cursor: pointer; }
-#puGuideContext p { margin-top: 5px; font-size: 12px; }
-#puGuideToggle { position: absolute; z-index: 38; left: 16px; top: 92px; background: #303033; color: #ddd; }
-@media (max-width: 900px) {
-  .pu-pass-guide { z-index: 38; top: 130px; left: 12px; width: min(280px, calc(100% - 24px)); max-height: min(42vh, calc(100% - var(--control-bottom) - 190px)); padding: 18px; border-radius: 12px; background: #232325; }
-  .pu-guide-number { font-size: 48px; }
-  .pu-pass-guide h2 { margin: 10px 0 6px; }
-}
 
 /* Full-detail object names and supporting facts share one type scale. */
 .pu-viewport { --node-name-size: 15px; --node-detail-size: 12px; }

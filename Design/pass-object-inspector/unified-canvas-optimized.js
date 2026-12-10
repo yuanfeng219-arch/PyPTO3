@@ -437,18 +437,44 @@
     return { x: minX - l, y: minY - t, width: maxX - minX + l + r, height: maxY - minY + t + b };
   }
 
+  function computeVerticalCompactFactor() {
+    const stageH = stageEl.clientHeight || window.innerHeight || 900;
+    const irReserve = state.showIrDrawer ? state.irDrawerHeight + 12 : 0;
+    const availH = Math.max(180, stageH - irReserve - 160);
+    const panelCount =
+      (state.showMemBand ? 1 : 0) +
+      (state.showDpBand ? 1 : 0) +
+      (state.showIrDrawer ? 1 : 0) +
+      (state.showIsa ? 0.7 : 0) +
+      (state.showTasks ? 0.5 : 0);
+
+    let factor = 0;
+    if (panelCount > 0) {
+      factor = Math.min(1, 0.85 + Math.max(0, panelCount - 1) * 0.15);
+    }
+    if (availH < 660) {
+      const heightFactor = Math.min(1, Math.max(0, (660 - availH) / 260));
+      factor = Math.max(factor, heightFactor);
+    }
+    return Math.round(factor * 100) / 100;
+  }
+
   function computeCompactLayout(domain) {
     const { nodes, visibleIds } = domain;
     const pos = new Map();
     const size = new Map();
     nodes.forEach((n) => size.set(n.id, measureNodeSize(n)));
 
+    const compact = computeVerticalCompactFactor();
+    stageEl.classList.toggle('is-compact-y', compact >= 0.45);
+    const vLerp = (normal, tight) => Math.round(normal + (tight - normal) * compact);
+
     const hasSplit = visibleIds.has('kernel.aic') || visibleIds.has('handoff.c2v-push');
     const gatherIds = ['gather.0', 'gather.1', 'gather.2', 'gather.3', 'gather.4'].filter((id) => visibleIds.has(id));
     const hasGather = gatherIds.length > 0;
     const hasTasks = visibleIds.has('task.plan') || visibleIds.has('task.qk-pv');
 
-    let cursorY = 48;
+    let cursorY = vLerp(48, 24);
 
     // External GM inputs sit cleanly OUTSIDE INCORE SCOPE on the left
     const hasExtGatherInputs = visibleIds.has('value.kv-cache') && visibleIds.has('value.qk-indices');
@@ -463,41 +489,50 @@
     // Leave generous clearance for scope + loop + guard left borders outside external inputs
     const scopeInnerLeftX = extLeftIds.length ? 40 + extInputColW + 104 : 40;
 
+    // Adaptive nested header & footer padding (shrinks smoothly when companion panels open)
+    const padKernelTop = vLerp(62, 38);
+    const padKernelBot = vLerp(20, 10);
+    const padIterTop = vLerp(58, 34);
+    const padIterBot = vLerp(18, 8);
+    const padGuardTop = vLerp(62, 34);
+    const padGuardBot = vLerp(20, 10);
+
     // Account for nested headers inside AIC & AIV so headers NEVER overlap each other or nodes
     const aicNestTop =
-      (visibleIds.has('kernel.aic') ? 62 : 0) +
-      (visibleIds.has('region.aic.iter') ? 58 : 0) +
-      (visibleIds.has('region.aic.guard') ? 62 : 0);
+      (visibleIds.has('kernel.aic') ? padKernelTop : 0) +
+      (visibleIds.has('region.aic.iter') ? padIterTop : 0) +
+      (visibleIds.has('region.aic.guard') ? padGuardTop : 0);
     const aicNestBot =
-      (visibleIds.has('kernel.aic') ? 16 : 0) +
-      (visibleIds.has('region.aic.iter') ? 12 : 0) +
-      (visibleIds.has('region.aic.guard') ? 14 : 0);
+      (visibleIds.has('kernel.aic') ? padKernelBot : 0) +
+      (visibleIds.has('region.aic.iter') ? padIterBot : 0) +
+      (visibleIds.has('region.aic.guard') ? padGuardBot : 0);
     const aivNestTop =
-      (visibleIds.has('kernel.aiv') ? 62 : 0) +
-      (visibleIds.has('region.aiv.iter') ? 58 : 0) +
-      (visibleIds.has('region.aiv.guard') ? 62 : 0);
+      (visibleIds.has('kernel.aiv') ? padKernelTop : 0) +
+      (visibleIds.has('region.aiv.iter') ? padIterTop : 0) +
+      (visibleIds.has('region.aiv.guard') ? padGuardTop : 0);
 
+    const extGapY = vLerp(24, 10);
     let gatherBottomY = null;
     if (hasGather) {
       // After Core Split (P23+), gather.0..4 live inside kernel.aic -> region.aic.iter -> region.aic.guard
       const topY = hasSplit
-        ? cursorY + aicNestTop + 14
-        : cursorY + (visibleIds.has('region.runs') ? 44 : 14);
+        ? cursorY + aicNestTop + vLerp(14, 6)
+        : cursorY + (visibleIds.has('region.runs') ? vLerp(44, 28) : vLerp(14, 6));
       if (hasExtGatherInputs) {
         const kvCacheSz = size.get('value.kv-cache');
         const idxSz = size.get('value.qk-indices');
-        const extTotalH = kvCacheSz.height + 24 + idxSz.height;
+        const extTotalH = kvCacheSz.height + extGapY + idxSz.height;
         const gy = hasSplit ? topY : topY + Math.round((extTotalH - 48) / 2);
-        const extTopY = gy + 16 - kvCacheSz.height / 2;
+        const extTopY = gy + vLerp(16, 8) - kvCacheSz.height / 2;
         pos.set('value.kv-cache', { x: 40, y: extTopY });
-        pos.set('value.qk-indices', { x: 40, y: extTopY + kvCacheSz.height + 24 });
+        pos.set('value.qk-indices', { x: 40, y: extTopY + kvCacheSz.height + extGapY });
         let gx = scopeInnerLeftX + 18;
         gatherIds.forEach((id) => {
           pos.set(id, { x: gx, y: gy });
           gx += size.get(id).width + 26;
         });
         gatherBottomY = gy + 48;
-        cursorY = Math.max(extTopY + extTotalH + 22, gatherBottomY + 26);
+        cursorY = Math.max(extTopY + extTotalH + vLerp(22, 10), gatherBottomY + vLerp(26, 12));
       } else {
         let gx = scopeInnerLeftX + 18;
         gatherIds.forEach((id) => {
@@ -505,22 +540,22 @@
           gx += size.get(id).width + 26;
         });
         gatherBottomY = topY + 48;
-        cursorY = gatherBottomY + (visibleIds.has('region.runs') ? 44 : 32);
+        cursorY = gatherBottomY + (visibleIds.has('region.runs') ? vLerp(44, 24) : vLerp(32, 16));
       }
     }
 
     // Tight, balanced vertical baselines with exact clearance for nested headers & gather bus corridor
     const aicCenterY =
       hasGather && hasSplit
-        ? gatherBottomY + 116
+        ? gatherBottomY + vLerp(116, 62)
         : hasGather
-          ? Math.max(cursorY + 48, gatherBottomY + 112)
-          : cursorY + Math.max(44, aicNestTop) + 36;
-    const aicApproxBottom = aicCenterY + 56 + aicNestBot;
+          ? Math.max(cursorY + vLerp(48, 28), gatherBottomY + vLerp(112, 60))
+          : cursorY + Math.max(vLerp(44, 28), aicNestTop) + vLerp(36, 22);
+    const aicApproxBottom = aicCenterY + vLerp(56, 36) + aicNestBot;
     const aivBranchCenterY = hasSplit
-      ? aicApproxBottom + 16 + aivNestTop + 32
-      : aicCenterY + 176;
-    const aivMainCenterY = aivBranchCenterY + 144;
+      ? aicApproxBottom + vLerp(16, 10) + aivNestTop + vLerp(32, 24)
+      : aicCenterY + vLerp(176, 94);
+    const aivMainCenterY = aivBranchCenterY + vLerp(144, 80);
 
     const place = (id, x, centerY) => {
       if (!visibleIds.has(id)) return 0;
@@ -533,12 +568,12 @@
     // Column 0: External GM inputs on the left (x=40); if gather_row exists, local KV blocks sits inside scope/AIC
     let xQk = scopeInnerLeftX;
     if (hasGather) {
-      place('value.q', 40, aicCenterY + 38);
+      place('value.q', 40, aicCenterY + vLerp(38, 24));
       const kvRight = place('value.kv', scopeInnerLeftX, aicCenterY);
       xQk = kvRight + colGap + 8;
     } else {
-      place('value.kv', 40, aicCenterY - 44);
-      place('value.q', 40, aicCenterY + 48);
+      place('value.kv', 40, aicCenterY - vLerp(44, 30));
+      place('value.q', 40, aicCenterY + vLerp(48, 32));
       xQk = scopeInnerLeftX;
     }
 
@@ -603,7 +638,7 @@
 
     let aicInner = aicMembers;
     if (visibleIds.has('region.aic.guard')) {
-      const b = boundsOf(aicInner, pos, size, { left: 16, right: 16, top: 62, bottom: 20 });
+      const b = boundsOf(aicInner, pos, size, { left: 16, right: 16, top: padGuardTop, bottom: padGuardBot });
       if (b) {
         pos.set('region.aic.guard', { x: b.x, y: b.y });
         size.set('region.aic.guard', { width: b.width, height: b.height });
@@ -611,7 +646,7 @@
       }
     }
     if (visibleIds.has('region.aic.iter')) {
-      const b = boundsOf(aicInner, pos, size, { left: 14, right: 14, top: 58, bottom: 18 });
+      const b = boundsOf(aicInner, pos, size, { left: 14, right: 14, top: padIterTop, bottom: padIterBot });
       if (b) {
         pos.set('region.aic.iter', { x: b.x, y: b.y });
         size.set('region.aic.iter', { width: b.width, height: b.height });
@@ -619,7 +654,7 @@
       }
     }
     if (visibleIds.has('kernel.aic')) {
-      const b = boundsOf(aicInner, pos, size, { left: 18, right: 18, top: 62, bottom: 20 });
+      const b = boundsOf(aicInner, pos, size, { left: 18, right: 18, top: padKernelTop, bottom: padKernelBot });
       if (b) {
         pos.set('kernel.aic', { x: b.x, y: b.y });
         size.set('kernel.aic', { width: b.width, height: b.height });
@@ -628,7 +663,7 @@
 
     let aivInner = aivMembers;
     if (visibleIds.has('region.aiv.guard')) {
-      const b = boundsOf(aivInner, pos, size, { left: 16, right: 16, top: 62, bottom: 20 });
+      const b = boundsOf(aivInner, pos, size, { left: 16, right: 16, top: padGuardTop, bottom: padGuardBot });
       if (b) {
         pos.set('region.aiv.guard', { x: b.x, y: b.y });
         size.set('region.aiv.guard', { width: b.width, height: b.height });
@@ -636,7 +671,7 @@
       }
     }
     if (visibleIds.has('region.aiv.iter')) {
-      const b = boundsOf(aivInner, pos, size, { left: 14, right: 14, top: 58, bottom: 18 });
+      const b = boundsOf(aivInner, pos, size, { left: 14, right: 14, top: padIterTop, bottom: padIterBot });
       if (b) {
         pos.set('region.aiv.iter', { x: b.x, y: b.y });
         size.set('region.aiv.iter', { width: b.width, height: b.height });
@@ -644,7 +679,7 @@
       }
     }
     if (visibleIds.has('kernel.aiv')) {
-      const b = boundsOf(aivInner, pos, size, { left: 18, right: 18, top: 62, bottom: 20 });
+      const b = boundsOf(aivInner, pos, size, { left: 18, right: 18, top: padKernelTop, bottom: padKernelBot });
       if (b) {
         pos.set('kernel.aiv', { x: b.x, y: b.y });
         size.set('kernel.aiv', { width: b.width, height: b.height });
@@ -666,7 +701,7 @@
 
     // Pre-split Nested Loop / Guard Containers
     if (visibleIds.has('region.runs') && hasGather) {
-      const b = boundsOf(gatherIds, pos, size, { left: 20, right: 20, top: 60, bottom: 18 });
+      const b = boundsOf(gatherIds, pos, size, { left: 20, right: 20, top: vLerp(60, 34), bottom: vLerp(18, 10) });
       if (b) {
         pos.set('region.runs', { x: b.x, y: b.y });
         size.set('region.runs', { width: b.width, height: b.height });
@@ -687,7 +722,7 @@
     ].filter((id) => pos.has(id) && !externalScopeIds.has(id));
 
     if (visibleIds.has('region.guard')) {
-      const b = boundsOf(coreBodyIds, pos, size, { left: 20, right: 20, top: 62, bottom: 18 });
+      const b = boundsOf(coreBodyIds, pos, size, { left: 20, right: 20, top: padGuardTop, bottom: vLerp(18, 10) });
       if (b) {
         pos.set('region.guard', { x: b.x, y: b.y });
         size.set('region.guard', { width: b.width, height: b.height });
@@ -696,7 +731,7 @@
 
     if (visibleIds.has('region.iter')) {
       const wrapIds = visibleIds.has('region.guard') ? ['region.guard'] : coreBodyIds;
-      const b = boundsOf(wrapIds, pos, size, { left: 20, right: 20, top: 62, bottom: 16 });
+      const b = boundsOf(wrapIds, pos, size, { left: 20, right: 20, top: padIterTop, bottom: vLerp(16, 8) });
       if (b) {
         pos.set('region.iter', { x: b.x, y: b.y });
         size.set('region.iter', { width: b.width, height: b.height });
@@ -715,7 +750,7 @@
           !id.startsWith('isa.') &&
           !externalScopeIds.has(id)
       );
-      const b = boundsOf(scopeChildren, pos, size, { left: 22, right: 22, top: 54, bottom: 22 });
+      const b = boundsOf(scopeChildren, pos, size, { left: 22, right: 22, top: vLerp(54, 34), bottom: vLerp(22, 10) });
       if (b) {
         pos.set('scope.qk-pv', { x: b.x, y: b.y });
         size.set('scope.qk-pv', { width: b.width, height: b.height });
@@ -724,10 +759,10 @@
       }
     }
 
-    // Memory Summary Row sits cleanly OUTSIDE and BELOW INCORE SCOPE with a 56px inter-zone bus corridor
+    // Memory Summary Row sits cleanly OUTSIDE and BELOW INCORE SCOPE with adaptive inter-zone corridor
     let memZoneBottomY = scopeBottomY;
     if (memNodes.length) {
-      const memTop = scopeBottomY + 144;
+      const memTop = scopeBottomY + vLerp(144, 68);
       const scopeLeft = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x + 24 : xQk;
       const scopeRight = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x + size.get('scope.qk-pv').width - 24 : scopeLeft + 1320;
       const spanW = Math.max(1000, scopeRight - scopeLeft);
@@ -738,7 +773,7 @@
         size.set(id, { width: cardW, height: 96 });
         pos.set(id, { x: Math.round(scopeLeft + idx * (cardW + gap)), y: memTop });
       });
-      memZoneBottomY = memTop + 114;
+      memZoneBottomY = memTop + vLerp(114, 104);
     }
 
     // Optional PTO-ISA Instruction Zone sits cleanly below Memory zone (same full-width dimension frame)
@@ -749,7 +784,7 @@
       const count = isaIds.length;
       const gap = 14;
       const cardW = Math.floor((spanW - (count - 1) * gap) / count);
-      const iy = memNodes.length ? memZoneBottomY + 72 : scopeBottomY + 96;
+      const iy = memNodes.length ? memZoneBottomY + vLerp(72, 34) : scopeBottomY + vLerp(96, 46);
       isaIds.forEach((id, idx) => {
         size.set(id, { width: cardW, height: 68 });
         pos.set(id, { x: Math.round(scopeLeft + idx * (cardW + gap)), y: iy });
@@ -758,7 +793,7 @@
 
     // Task Orchestration Row placed cleanly ABOVE scope.qk-pv (NEVER overlaps scope header!)
     if (hasTasks) {
-      const taskY = scopeTopY - 56 - 26;
+      const taskY = scopeTopY - 56 - vLerp(26, 12);
       let tx = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x : 40;
       if (visibleIds.has('task.plan')) {
         pos.set('task.plan', { x: tx, y: taskY });
@@ -773,7 +808,7 @@
       x: 0, y: 0, width: 1400, height: 520,
     };
 
-    return { pos, size, totalBounds };
+    return { pos, size, totalBounds, compact };
   }
 
   // ── 4. Exact Obstacle-Avoiding Orthogonal Router (ported from orthogonal-route.js) ──
@@ -1349,7 +1384,7 @@
     const plotLeft = frameX + 14;
     const plotRight = frameRight - 14;
     const plotW = Math.max(400, plotRight - plotLeft);
-    const bandY = totalBounds.y + totalBounds.height + 24;
+    const bandY = totalBounds.y + totalBounds.height + Math.round(24 - 12 * (layout.compact || 0));
 
     // Map flow-data row (0..9.2) to horizontal X inside the exact INCORE SCOPE span
     const rowToX = (row) => Math.round(plotLeft + (Math.max(0, Math.min(9.2, row)) / 9.2) * plotW);
@@ -1719,7 +1754,7 @@
     const plotLeft = frameX + 14;
     const plotRight = frameRight - 14;
     const plotW = Math.max(400, plotRight - plotLeft);
-    const bandY = totalBounds.y + totalBounds.height + 24;
+    const bandY = totalBounds.y + totalBounds.height + Math.round(24 - 12 * (layout.compact || 0));
 
     const beatW = plotW / 6;
     const beatToX = (b) => Math.round(plotLeft + b * beatW);
@@ -2441,49 +2476,6 @@
     }
   }
 
-  const passGuide = document.getElementById('puPassGuide');
-  const guideToggle = document.getElementById('puGuideToggle');
-  const compactGuide = window.matchMedia('(max-width: 900px)');
-  function showGuide(open) {
-    passGuide.hidden = !open;
-    guideToggle.hidden = !compactGuide.matches;
-    guideToggle.setAttribute('aria-expanded', String(open));
-  }
-  guideToggle.addEventListener('click', () => showGuide(passGuide.hidden));
-  compactGuide.addEventListener('change', () => { if (state.passes) showGuide(!compactGuide.matches); });
-  document.getElementById('puGuideEvidence').addEventListener('click', () => {
-    stopPlay();
-    state.irDrawerTab = 'ir';
-    if (compactGuide.matches) showGuide(false);
-    toggleIrDrawer(true);
-    document.querySelector('[data-ir-tab="ir"]').focus({preventScroll:true});
-  });
-  const passTitles = [
-    '前端 IR 基线','内联函数','展开循环','变换控制流','转换为 SSA','简化 IR','规范语句结构','展平调用表达式',
-    '提取层级作用域','提取 InCore 作用域','提取 Cluster 作用域','将 Tensor 算子降为 Tile','优化编排层张量',
-    '拆解复合算子','将多维 Tile 展平为二维','分块 NZ 张量视图','规范 Tile 类型转换','将矩阵乘分块到 L0',
-    '规范 Tile 切片','推断 Tile 存储空间','插入 MX 缩放地址','确定后端算子布局','降级自动向量拆分',
-    '展开混合核','插入 GM 流水缓冲','拆分向量核','标记 tfree 拆分','规范返回顺序','错开跨核流水',
-    '将流水映射到槽位','展开流水循环','规范输入输出顺序','生成张量步长','建立 MemRef','生成语义别名',
-    '复用存储空间','分配内存地址','折叠无效 Reshape','融合创建与组装操作','推导调用参数方向','推导任务依赖',
-    '展开手动阶段栅栏','生成 AllReduce 信号','生成通信域作用域','降级主机集合通信','生成分布式张量上下文',
-    '简化 IR','规范图边界','生成运行时作用域','识别循环携带参数','插入通信栅栏','生成有效形状符号'
-  ];
-  function renderPassGuide(p, phase) {
-    if (passGuide.dataset.pass === String(p.index)) return;
-    if (!passGuide.hasAttribute('data-pass')) showGuide(!compactGuide.matches);
-    passGuide.dataset.pass = p.index;
-    document.getElementById('puGuideNumber').textContent = pad2(p.index);
-    document.getElementById('puGuideTitle').textContent = passTitles[p.index] || p.name;
-    document.getElementById('puGuideIntent').textContent = p.index === 36
-      ? '为复用后的 MemRef 确定片上地址和偏移。选中内存水位里的工作块，可以查看它绑定的分配。'
-      : p.contract?.intent || p.summary;
-    document.getElementById('puGuideFacts').textContent = [
-      phase?.label, p.index ? `P${pad2(p.index-1)} → P${pad2(p.index)}` : 'P00',
-      p.name, p.contract?.validation
-    ].filter(Boolean).join(' · ');
-  }
-
   function render(shouldFit = false) {
     if (!state.graph || !state.passes) return;
     const domain = buildDomainState(state.passIndex);
@@ -2518,7 +2510,6 @@
     const p = domain.currentPass;
     const phaseObj = state.passes.phases.find((ph) => ph.id === p.phase);
     focusPassNum.textContent = `P${pad2(p.index)}`;
-    renderPassGuide(p, phaseObj);
     focusPassName.textContent = p.name;
     focusPhasePill.textContent = phaseObj ? phaseObj.label : p.phase;
     focusPassName.dataset.tip = [p.name, phaseObj?.label, p.summary].filter(Boolean).join(' · ');
@@ -3115,12 +3106,6 @@
   }
 
   const narrowScreen = window.matchMedia('(max-width: 720px)');
-  const paramsToggle = document.getElementById('puParamsToggle');
-  function showPageConfig(open) {
-    stageEl.classList.toggle('is-params-open', open);
-    paramsToggle.setAttribute('aria-expanded', String(open));
-  }
-  paramsToggle.addEventListener('click', () => showPageConfig(!stageEl.classList.contains('is-params-open')));
   narrowScreen.addEventListener('change', () => {
     if (lastDomain) { renderInspector(); syncSelectionControl(); }
   });
@@ -3135,15 +3120,13 @@
 
     const stage = stageEl.getBoundingClientRect();
     const caption = focusPassNum.parentElement.getBoundingClientRect();
-    const toolbar = paramsToggle.getBoundingClientRect();
     const legend = stageEl.querySelector('.pu-corner-legend').getBoundingClientRect();
     const params = paramsRail.getBoundingClientRect();
     const inspector = inspectorEl.getBoundingClientRect();
-    const left = !compactGuide.matches && !passGuide.hidden ? passGuide.getBoundingClientRect().right - stage.left + 18 : 20;
+    const left = params.width && !narrowScreen.matches ? params.right - stage.left + 18 : 20;
     const right = Math.min(stage.width - 22,
-      state.inspectorOpen && !narrowScreen.matches ? inspector.left - stage.left - 16 : Infinity,
-      params.width && !narrowScreen.matches ? params.left - stage.left - 16 : Infinity);
-    const top = Math.max(toolbar.bottom, legend.bottom) - stage.top + 16;
+      state.inspectorOpen && !narrowScreen.matches ? inspector.left - stage.left - 16 : Infinity);
+    const top = legend.bottom - stage.top + 16;
     const bottom = (inspectorVisible() && narrowScreen.matches ? Math.min(caption.top, inspector.top) : caption.top) - stage.top - 12;
     const centerX = stage.width / 2;
     const width = Math.max(1, 2 * Math.min(centerX - left, right - centerX));
@@ -3188,7 +3171,7 @@
   let dragging = false, dragMoved = false, startX = 0, startY = 0, startTx = 0, startTy = 0;
 
   stageEl.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button, #puPassGuide, .pu-node.is-interactive, .pu-mem-block, .pu-mem-expand-btn, [data-expand-mem-band], [data-open-isa-drawer], [data-dp-block-id], .poi-params-rail, .pu-scenes, .pu-pass-rail, .pu-ir-drawer, .pu-zoom-tools, .pu-inspector, .pu-overlay-backdrop')) return;
+    if (e.target.closest('button, .pu-node.is-interactive, .pu-mem-block, .pu-mem-expand-btn, [data-expand-mem-band], [data-open-isa-drawer], [data-dp-block-id], .poi-params-rail, .pu-scenes, .pu-pass-rail, .pu-ir-drawer, .pu-zoom-tools, .pu-inspector, .pu-overlay-backdrop')) return;
     cancelCameraGlide();
     dragging = true;
     dragMoved = false;
@@ -3221,11 +3204,11 @@
   });
 
   stageEl.addEventListener('dblclick', (e) => {
-    if (!e.target.closest('button, #puPassGuide, [data-liquid-glass], .pu-node.is-interactive')) fitToView();
+    if (!e.target.closest('button, [data-liquid-glass], .pu-node.is-interactive')) fitToView();
   });
 
   stageEl.addEventListener('wheel', (e) => {
-    if (e.target.closest('button, #puPassGuide, .poi-params-rail, .pu-ir-drawer, .pu-inspector, .pu-pass-rail, .pu-overlay-backdrop, .pu-zoom-tools')) return;
+    if (e.target.closest('button, .poi-params-rail, .pu-ir-drawer, .pu-inspector, .pu-pass-rail, .pu-overlay-backdrop, .pu-zoom-tools')) return;
     e.preventDefault();
     if (!e.deltaY || (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
     // Wheel and trackpad already deliver a stream. Apply each delta at the pointer
@@ -3549,11 +3532,18 @@
     playBtn.querySelector('path').setAttribute('d', state.playing ? 'M5 4h3v12H5z M12 4h3v12h-3z' : 'm7 4 9 6-9 6z');
   }
 
+  let loopRestartTimer = null;
+  const SHOWCASE_PASSES = [0, 2, 9, 11, 23, 28, 33, 35, 36, 46];
+
   function stopPlay() {
     state.playing = false;
     if (state.playTimer) {
       clearInterval(state.playTimer);
       state.playTimer = null;
+    }
+    if (loopRestartTimer) {
+      clearTimeout(loopRestartTimer);
+      loopRestartTimer = null;
     }
     playBtn.classList.remove('is-playing');
     syncPlayControl();
@@ -3564,17 +3554,62 @@
     setPassIndex(railPasses[pos].index);
   }
 
-  playBtn.addEventListener('click', () => {
-    if (!state.passes) return;
-    if (state.playing) { stopPlay(); return; }
-    if (state.passIndex >= railPasses.at(-1).index) setPassIndex(railPasses[0].index);
+  function startPlay(loop = false) {
+    if (!state.passes || !railPasses.length) return;
+    stopPlay();
     state.playing = true;
     playBtn.classList.add('is-playing');
     syncPlayControl();
+
+    if (loop) {
+      const validSeq = SHOWCASE_PASSES.filter((idx) => idx === 0 || railPasses.some((p) => p.index === idx));
+      const seq = validSeq.length >= 2 ? validSeq : railPasses.map((p) => p.index);
+      let cursor = seq.indexOf(state.passIndex);
+      if (cursor < 0 || cursor >= seq.length - 1) {
+        cursor = 0;
+        setPassIndex(seq[0]);
+      }
+      state.playTimer = setInterval(() => {
+        if (!state.playing) return;
+        cursor += 1;
+        if (cursor >= seq.length) {
+          clearInterval(state.playTimer);
+          state.playTimer = null;
+          loopRestartTimer = setTimeout(() => {
+            if (!state.playing) return;
+            setPassIndex(seq[0]);
+            startPlay(true);
+          }, 2200);
+          return;
+        }
+        setPassIndex(seq[cursor]);
+      }, 1450);
+      return;
+    }
+
+    if (state.passIndex >= railPasses.at(-1).index) setPassIndex(railPasses[0].index);
+    const intervalMs = (state.showMemBand || state.showDpBand) ? 1100 : 650;
     state.playTimer = setInterval(() => {
       if (state.passIndex >= railPasses.at(-1).index) { stopPlay(); return; }
       stepPass(1);
-    }, (state.showMemBand || state.showDpBand) ? 1100 : 650);
+    }, intervalMs);
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (!state.passes) return;
+    if (state.playing) { stopPlay(); return; }
+    startPlay(false);
+  });
+
+  window.addEventListener('message', (event) => {
+    const data = event.data;
+    if (!data || data.type !== 'pu-control') return;
+    if (data.action === 'play') {
+      if (data.restart) setPassIndex(0);
+      startPlay(Boolean(data.loop));
+    } else if (data.action === 'pause') {
+      stopPlay();
+    }
   });
 
   resetBtn.addEventListener('click', () => {
@@ -3655,8 +3690,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (stageEl.classList.contains('is-params-open')) { showPageConfig(false); paramsToggle.focus(); }
-      else if (state.overlayView) closeOverlay();
+      if (state.overlayView) closeOverlay();
       else if (state.showIrDrawer) toggleIrDrawer(false);
       else if (state.inspectorOpen) { state.inspectorOpen = false; render(false); inspectSelection.focus(); }
       else if (state.selectionAnchor || state.selectedMemoryId) { selectObject(null); render(false); }
@@ -4320,6 +4354,7 @@
     irDrawerToggleBtn.setAttribute('aria-label', irDrawerToggleBtn.dataset.tip);
     if (next) renderIrDrawer();
     else if (irDrawerEl.contains(document.activeElement)) irDrawerToggleBtn.focus();
+    if (lastDomain) render(true);
   }
 
   if (irDrawerToggleBtn) {
@@ -4384,6 +4419,7 @@
       irResizeHandle.setAttribute('aria-valuemin', '170');
       irResizeHandle.setAttribute('aria-valuemax', maximum);
       irResizeHandle.setAttribute('aria-valuenow', state.irDrawerHeight);
+      if (state.showIrDrawer && lastDomain) render(true);
     }
     resizeDrawer(state.irDrawerHeight);
     window.addEventListener('resize', () => resizeDrawer(state.irDrawerHeight));
@@ -4464,7 +4500,10 @@
     if (msg.view && VIEW_LABELS[msg.view]) openOverlay(msg.view, msg);
   });
 
-  window.addEventListener('resize', () => fitToView());
+  window.addEventListener('resize', () => {
+    if (lastLayout && computeVerticalCompactFactor() !== (lastLayout.compact || 0)) render(true);
+    else fitToView();
+  });
 
   const dataControls = [passScrub, playBtn, resetBtn, zoomInBtn, zoomOutBtn, zoomFitBtn, dpBandToggleBtn,
     memBandToggleBtn, irDrawerToggleBtn, taskToggleBtn, isaToggleBtn];
@@ -4479,9 +4518,15 @@
     focusSummary.textContent = '';
     try {
       const [graph, passes] = await Promise.all(['graph.json', 'passes.json'].map(async (file) => {
-        const response = await fetch(`${DATA_BASE}/${file}`);
-        if (!response.ok) throw new Error(`${file} · HTTP ${response.status}`);
-        return response.json();
+        try {
+          const response = await fetch(`${DATA_BASE}/${file}`);
+          if (response.ok) return response.json();
+        } catch (_) {}
+        const key = file.replace('.json', '');
+        if (window.__PASS_UNIFIED_DATA__ && window.__PASS_UNIFIED_DATA__[key]) {
+          return window.__PASS_UNIFIED_DATA__[key];
+        }
+        throw new Error(`${file} · 本地离线数据不可用`);
       }));
       if (!graph.initialState || !graph.nodes?.length || !graph.edges || !passes.passes?.length || !passes.phases) {
         throw new Error('编译快照缺少必需字段');
@@ -4495,10 +4540,16 @@
         const index = Number(params.get('pass'));
         if (index === 0 || passes.passes.some((pass) => pass.index === index)) state.passIndex = index;
       }
+      if (params.get('autoplay') === '1' && !params.has('pass')) {
+        state.passIndex = 0;
+      }
       syncIsaProjection();
       for (const control of dataControls) control.disabled = false;
       buildPassRail();
       render(true);
+      if (params.get('autoplay') === '1') {
+        setTimeout(() => startPlay(true), 800);
+      }
     } catch (error) {
       focusPhasePill.textContent = '不可用';
       focusPassName.textContent = '数据加载失败';

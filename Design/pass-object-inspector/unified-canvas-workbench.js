@@ -1,0 +1,4647 @@
+(() => {
+  'use strict';
+
+  const DATA_BASE = '../csa-pass-field/data/csa-qk-pv';
+  const PIPELINE_EVENT_HEIGHT = 32;
+  const FX_ICON_URL = '../csa-pass-field/src/vendor/fx.svg';
+  const IS_MORPH_MODE = document.documentElement.dataset.dpMode === 'morph';
+
+  const state = {
+    graph: null,
+    passes: null,
+    nodeRegistry: new Map(),
+    edgeRegistry: new Map(),
+    passIndex: 36,
+    showMemBand: false,
+    showDpBand: false,
+    showTasks: false,
+    showIsa: false,
+    isaRequested: false,
+    // Interactive simulation parameters (exact match to pass-panel.html #kernelParamsRail & datapath)
+    sim: {
+      // Memory Watermark parameters (exact match to pass-panel.html)
+      unroll: 2,           // 1 | 2 | 4
+      stages: 2,           // 1 | 2 | 3
+      qHoist: false,       // Q Hoist (L1)
+      ubDual: false,       // UB Dual Slot (18 -> 2)
+      // Cross-Core Pipeline & Compute Graph parameters
+      headTileM: 32,       // 16 | 32 | 64
+      pipeSlots: 2,        // 1 | 2 | 3
+      skew: true,          // Skew (P28)
+      dualAiv: true,       // Dual AIV (P25)
+      kUnroll: true,       // K-Unroll 2x
+      dpFault: null,       // null | 'slot_backpressure' | 'v2c_deadlock'
+    },
+    selectedId: null,
+    selectionAnchor: null,
+    selectedMemoryId: null,
+    selectedDpBlockId: null,
+    inspectorOpen: false,
+    sidebarOpen: true,
+    sidebarTab: 'params', // 'params' | 'inspector'
+    deltaOnlyPasses: false,
+    hoverId: null,
+    hoverMemBlockId: null,
+    hoverDpBlockId: null,
+    playing: false,
+    playTimer: null,
+    tx: 40,
+    ty: 80,
+    scale: 1,
+    showIrDrawer: false,
+    irDrawerTab: 'ir',
+    irDrawerHeight: 270,
+    irDiffMode: 'split',
+    irChangesOnly: false,
+  };
+
+  // DOM refs
+  const stageEl = document.getElementById('puStage');
+  const canvasPaneEl = document.getElementById('wbCanvasPane');
+  const viewportEl = document.getElementById('puViewport');
+  const edgesSvg = document.getElementById('puEdgesSvg');
+  const nodesLayer = document.getElementById('puNodesLayer');
+  const memBandLayer = document.getElementById('puMemBandLayer');
+
+  const focusPassNum = document.getElementById('focusPassNum');
+  const focusPassName = document.getElementById('focusPassName');
+  const focusPhasePill = document.getElementById('focusPhasePill');
+  const focusSummary = document.getElementById('focusSummary');
+  const deltaBadgeEl = document.getElementById('wbDeltaBadge');
+  const contextAffectedEl = document.getElementById('wbContextAffected');
+
+  const passScrub = document.getElementById('puPassScrub');
+  const railMarks = document.getElementById('puRailMarks');
+  const playBtn = document.getElementById('puPlayBtn');
+  const resetBtn = document.getElementById('puResetBtn');
+  const prevDeltaBtn = document.getElementById('wbPrevDeltaBtn');
+  const nextDeltaBtn = document.getElementById('wbNextDeltaBtn');
+  const deltaOnlyBtn = document.getElementById('wbDeltaOnlyBtn');
+  const zoomOutBtn = document.getElementById('puZoomOut');
+  const zoomInBtn = document.getElementById('puZoomIn');
+  const zoomFitBtn = document.getElementById('puZoomFit');
+  const zoomReadout = document.getElementById('puZoomReadout');
+  const modeGraphBtn = document.getElementById('wbModeGraph');
+  const dpBandToggleBtn = document.getElementById('puDpBandToggle');
+  const memBandToggleBtn = document.getElementById('puMemBandToggle');
+  const irDrawerToggleBtn = document.getElementById('puIrDrawerToggle');
+  const taskToggleBtn = document.getElementById('puTaskToggle');
+  const isaToggleBtn = document.getElementById('puIsaToggle');
+
+  const irDrawerEl = document.getElementById('puIrDrawer');
+  const irResizeHandle = document.getElementById('puIrResizeHandle');
+  const irTitleEl = document.getElementById('puIrTitle');
+  const irStatsEl = document.getElementById('puIrStats');
+  const irChangesBtn = document.getElementById('puIrChangesBtn');
+  const irModeBtn = document.getElementById('puIrModeBtn');
+  const irCloseBtn = document.getElementById('puIrCloseBtn');
+  const irMetaEl = document.getElementById('puIrMeta');
+  const irCodeEl = document.getElementById('puIrCode');
+
+  const sidebarEl = document.getElementById('wbSidebar');
+  const tabParamsBtn = document.getElementById('wbTabParams');
+  const tabInspectorBtn = document.getElementById('wbTabInspector');
+  const selDotEl = document.getElementById('wbSelDot');
+  const inspectorEl = document.getElementById('puInspector');
+  const inspBody = document.getElementById('puInspBody');
+  const dataFailure = document.getElementById('puDataFailure');
+  const dataFailureText = document.getElementById('puDataFailureText');
+  const retryData = document.getElementById('puRetryData');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setSidebarTab(tab) {
+    state.sidebarTab = tab === 'inspector' ? 'inspector' : 'params';
+    const isParams = state.sidebarTab === 'params';
+    tabParamsBtn.classList.toggle('is-active', isParams);
+    tabParamsBtn.setAttribute('aria-selected', String(isParams));
+    tabInspectorBtn.classList.toggle('is-active', !isParams);
+    tabInspectorBtn.setAttribute('aria-selected', String(!isParams));
+    paramsRail.hidden = !isParams;
+    inspectorEl.hidden = isParams;
+  }
+
+  function selectObject(id, memoryId = null, dpBlockId = null) {
+    state.selectedDpBlockId = dpBlockId;
+    state.selectionAnchor = id;
+    state.selectedMemoryId = memoryId;
+    const hasSel = Boolean(id || memoryId);
+    state.inspectorOpen = hasSel;
+    if (hasSel) {
+      if (!state.sidebarOpen) showPageConfig(true);
+      setSidebarTab('inspector');
+    } else if (state.sidebarTab === 'inspector') {
+      setSidebarTab('params');
+    }
+  }
+
+  function getIsaSourceId(id) {
+    const projectionEdges = state.graph.projections?.isa?.edgeIds || [];
+    const candidates = projectionEdges
+      .map((edgeId) => state.edgeRegistry.get(edgeId))
+      .filter((edge) => edge?.target === id);
+    return candidates.length === 1 ? candidates[0].source : null;
+  }
+
+  function resolveSelection(domain) {
+    const id = state.selectionAnchor;
+    if (!id || domain.visibleIds.has(id)) return id;
+
+    const sourceId = getIsaSourceId(id);
+    if (domain.visibleIds.has(sourceId)) return sourceId;
+
+    const root = state.nodeRegistry.get(id)?.identity?.lineageRoot;
+    if (!root) return null;
+    const related = domain.nodes.filter((node) => node.identity?.lineageRoot === root);
+    return related.length === 1 ? related[0].id : null;
+  }
+
+  const paramsRail = document.getElementById('puParamsRail');
+  const passDeltaSet = new Set();
+
+  function indexPassDeltas() {
+    passDeltaSet.clear();
+    passDeltaSet.add(0);
+    if (!state.passes?.passes) return;
+    for (const p of state.passes.passes) {
+      if ((p.delta && p.delta.length > 0) || p.index === 11 || p.index === 36) {
+        passDeltaSet.add(p.index);
+      }
+    }
+  }
+
+  // Key Pass milestones that actually change memory spaces, double-buffering, reuse, or physical addresses
+  const MEM_KEY_PASSES = [
+    { index: 0, tag: 'GM 基线', kind: 'base' },
+    { index: 11, tag: 'Tensor→Tile', kind: 'base' },
+    { index: 19, tag: '片上空间', kind: 'base' },
+    { index: 24, tag: 'GM Pipe', kind: 'base' },
+    { index: 28, tag: '双缓冲裂变', kind: 'base' },
+    { index: 33, tag: '53块·超限', kind: 'warn' },
+    { index: 35, tag: '复用塌缩', kind: 'good' },
+    { index: 36, tag: '物理定址', kind: 'good' },
+  ];
+
+  // Key Pass milestones for Cross-Core Pipeline evolution
+  const DP_KEY_PASSES = [
+    { index: 0, tag: '混合基线' },
+    { index: 23, tag: '拆核' },
+    { index: 24, tag: 'GM Pipe' },
+    { index: 25, tag: '双AIV' },
+    { index: 28, tag: '跨核斜切' },
+    { index: 30, tag: '流水展开' },
+    { index: 36, tag: '物理定址' },
+  ];
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const escHtml = (str) =>
+    String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  // Keep the rendered value, layout box and edge ports at the same dimensions.
+  function tensorGeometry(node) {
+    const detail = `${(node.attributes?.shape || []).join(' × ')}  ${node.attributes?.dtype || ''}`.trim();
+    const measure = (text, size) =>
+      [...text].reduce(
+        (sum, c) => sum + size * (/[\u2e80-\uffff]/.test(c) ? 1 : /[ilI .·]/.test(c) ? 0.34 : /[MWQO]/.test(c) ? 0.85 : 0.62),
+        0
+      );
+    const width = Math.ceil(Math.max(114, measure(node.label || '', 16) + 32, measure(detail, 12.5) + 30));
+    return { width, height: window.PtoTensorRoleGlyph.minHeight(3), detail };
+  }
+
+  function measureNodeSize(node) {
+    if (node.renderKind === 'tensor') {
+      const g = tensorGeometry(node);
+      return { width: g.width, height: g.height };
+    }
+    if (node.renderKind === 'op') {
+      const label = node.label || '';
+      const textWidth = [...label].reduce((w, ch) => w + (/[ilI .·]/.test(ch) ? 5.5 : /[MWQO]/.test(ch) ? 13 : 9.4), 0);
+      return { width: Math.max(140, Math.ceil(textWidth + 68)), height: 48 };
+    }
+    if (node.renderKind === 'handoff') {
+      const label = (node.label || '').replace(/ · slot.*$/, '');
+      const textWidth = [...label].reduce((w, ch) => w + (/[ilI .·]/.test(ch) ? 5 : 8.5), 0);
+      return { width: Math.max(146, Math.ceil(textWidth + 64)), height: PIPELINE_EVENT_HEIGHT };
+    }
+    if (node.renderKind === 'memory') return { width: 300, height: 98 };
+    if (node.renderKind === 'task') return { width: 256, height: 56 };
+    if (node.renderKind === 'isa') return { width: 256, height: 56 };
+    return { width: 160, height: 56 };
+  }
+
+  // ── 2. Domain State Reconstruction ──
+  function buildDomainState(passIndex) {
+    const activeNodeIds = new Set(state.graph.initialState.nodeIds);
+    const activeEdgeIds = new Set(state.graph.initialState.edgeIds);
+    const nodeData = new Map(state.graph.nodes.map((item) => [item.id, structuredClone(item)]));
+
+    for (const pass of state.passes.passes) {
+      if (pass.index > passIndex) break;
+      for (const op of pass.delta || []) {
+        // Real IR fidelity: Pass 11 (ConvertTensorToTileOps) lowers tensor.gather_row -> tile.gather_row
+        // instead of deleting gather.0..4 (verified against 11_after_ConvertTensorToTileOps.py L1588-L1625).
+        if (pass.index === 11) {
+          if (op.op === 'removeNode' && op.id.startsWith('gather.')) continue;
+          if (op.op === 'removeEdge' && op.id.startsWith('gather.next.')) continue;
+        }
+        if (op.op === 'addNode') activeNodeIds.add(op.id);
+        else if (op.op === 'removeNode') activeNodeIds.delete(op.id);
+        else if (op.op === 'addEdge') activeEdgeIds.add(op.id);
+        else if (op.op === 'removeEdge') activeEdgeIds.delete(op.id);
+        else if (op.op === 'updateNode' && nodeData.has(op.id)) {
+          Object.assign(nodeData.get(op.id), structuredClone(op.after));
+        }
+      }
+    }
+
+    // Reflect real Tile-domain lowering for gather.0..4 from Pass 11 onward
+    if (passIndex >= 11) {
+      ['gather.0', 'gather.1', 'gather.2', 'gather.3', 'gather.4'].forEach((gid, idx) => {
+        if (activeNodeIds.has(gid) && nodeData.has(gid)) {
+          const gNode = nodeData.get(gid);
+          gNode.label = `tile.gather_row · ${idx}`;
+          gNode.attributes = { ...(gNode.attributes || {}), domain: 'Tile', space: 'L1' };
+        }
+      });
+    }
+
+    const currentPass =
+      passIndex === 0
+        ? {
+            id: 'frontend',
+            index: 0,
+            name: 'Frontend IR (Baseline)',
+            phase: 'frontend',
+            summary: '初始前端规范化前的 qk_pv 混合计算图基线',
+            noOp: false,
+            delta: [],
+            affectedObjectIds: [],
+          }
+        : state.passes.passes.find((p) => p.index === passIndex) || state.passes.passes[0];
+
+    const touched = new Set(currentPass.affectedObjectIds || []);
+    const reasons = new Map();
+    const addReason = (id, text) => {
+      if (!reasons.has(id)) reasons.set(id, []);
+      reasons.get(id).push(text);
+    };
+
+    for (const op of currentPass.delta || []) {
+      if (currentPass.index === 11 && op.op === 'removeNode' && op.id.startsWith('gather.')) {
+        touched.add(op.id);
+        addReason(op.id, '本 Pass 改写：tensor.gather_row → tile.gather_row（写入 L1 / Mat）');
+        continue;
+      }
+      if (currentPass.index === 11 && op.op === 'removeEdge' && op.id.startsWith('gather.next.')) {
+        continue;
+      }
+      if (op.op === 'addNode') {
+        touched.add(op.id);
+        addReason(op.id, '本 Pass 新增此对象');
+      } else if (op.op === 'updateNode') {
+        touched.add(op.id);
+        const fieldNames = {
+          label: '算子/张量形态',
+          semanticKind: '语义类型',
+          attributes: '属性 / Layout / 内存域',
+          sourceFacts: '源码结构',
+        };
+        const keys = Object.keys(op.after || {}).map((k) => fieldNames[k] || k);
+        addReason(op.id, `本 Pass 改写：${keys.join('、')}`);
+      } else if (op.op === 'addEdge' || op.op === 'removeEdge') {
+        const edge = state.edgeRegistry.get(op.id);
+        if (edge) {
+          const act = op.op === 'removeEdge' ? '移除' : '新增';
+          const srcLabel = nodeData.get(edge.source)?.label || edge.source;
+          const tgtLabel = nodeData.get(edge.target)?.label || edge.target;
+          const text = `${act}连线：${srcLabel} → ${tgtLabel}`;
+          addReason(edge.source, text);
+          addReason(edge.target, text);
+          touched.add(edge.source);
+          touched.add(edge.target);
+        }
+      }
+    }
+
+    // Inject post-Pass PTOAS ISA projection nodes & lowering edges only at P51 when `ISA 指令` is ON
+    if (state.showIsa && passIndex >= isaPassIndex() && state.graph.projections?.isa) {
+      (state.graph.projections.isa.nodeIds || []).forEach((id) => activeNodeIds.add(id));
+      (state.graph.projections.isa.edgeIds || []).forEach((id) => activeEdgeIds.add(id));
+    }
+
+    const nodes = [...activeNodeIds]
+      .map((id) => nodeData.get(id))
+      .filter((n) => n && n.renderKind !== 'context' && n.attributes?.present !== false)
+      .filter((n) => state.showTasks || n.renderKind !== 'task')
+      .filter((n) => state.showIsa || n.renderKind !== 'isa')
+      // When either expanded bottom band (Memory Watermark or Cross-Core Pipeline) is open, hide the collapsed memory summary cards
+      .filter((n) => !(state.showMemBand || state.showDpBand) || n.renderKind !== 'memory');
+
+    const visibleIds = new Set(nodes.map((n) => n.id));
+    const edges = [...activeEdgeIds]
+      .map((id) => state.edgeRegistry.get(id))
+      .filter((e) => e && e.id !== 'control.valid-gather' && visibleIds.has(e.source) && visibleIds.has(e.target));
+
+    // Supplement authentic GM input tensors for gather_row when gather.0 is active (P00–P22)
+    if (visibleIds.has('gather.0')) {
+      const kvCacheNode = {
+        id: 'value.kv-cache',
+        semanticKind: 'tensor_value',
+        renderKind: 'tensor',
+        label: 'KV Cache',
+        role: 'global KV cache in GM (gather_row source)',
+        attributes: { shape: ['S_KV', 512], dtype: 'BF16', tensorRole: 'i', domain: 'GM · Tensor' },
+        provenance: 'derived',
+      };
+      const qkIdxNode = {
+        id: 'value.qk-indices',
+        semanticKind: 'tensor_value',
+        renderKind: 'tensor',
+        label: 'qk_indices',
+        role: 'sparse KV block indices from valid-qk-plan',
+        attributes: { shape: [32], dtype: 'INT32', tensorRole: 'i', domain: 'Tensor' },
+        provenance: 'derived',
+      };
+      nodes.push(kvCacheNode, qkIdxNode);
+      nodeData.set(kvCacheNode.id, kvCacheNode);
+      nodeData.set(qkIdxNode.id, qkIdxNode);
+      visibleIds.add(kvCacheNode.id);
+      visibleIds.add(qkIdxNode.id);
+      edges.push(
+        { id: 'data.kvcache-gather', source: 'value.kv-cache', target: 'gather.0', semanticKind: 'data' },
+        { id: 'data.indices-gather', source: 'value.qk-indices', target: 'gather.0', semanticKind: 'data' }
+      );
+    }
+
+    // Replace simplified single `memory.qk-pv` blob with exact hardware memory-space granularity (L1/L0AB, L0C, UB, GM Pipe)
+    // so EVERY compute OP (including tile.row_max, tile.row_sum, tile.matmul · PV) & Handoff has its exact real binding!
+    if (visibleIds.has('memory.qk-pv') && !(state.showMemBand || state.showDpBand)) {
+      const idx = nodes.findIndex((n) => n.id === 'memory.qk-pv');
+      if (idx >= 0) nodes.splice(idx, 1);
+      visibleIds.delete('memory.qk-pv');
+      for (let i = edges.length - 1; i >= 0; i--) {
+        if (edges[i].target === 'memory.qk-pv' || edges[i].target === 'memory.pipe') edges.splice(i, 1);
+      }
+
+      const hwMemNodes = [
+        {
+          id: 'memory.l1-l0ab',
+          semanticKind: 'memory',
+          renderKind: 'memory',
+          label: 'L1 / L0A·L0B · Cube In',
+          role: 'Mat L1 (160K/512K) + L0A (16K/64K) + L0B (64K/64K)',
+          attributes: { spaces: ['L1', 'L0A', 'L0B'], capacityColumns: ['Mat', 'Left', 'Right'], usedKb: '160K+16K+64K', accent: '#8ec9f0' },
+        },
+        {
+          id: 'memory.ub',
+          semanticKind: 'memory',
+          renderKind: 'memory',
+          label: 'UB · Vector Buffer',
+          role: 'Vec UB (48.8K/192K · 5 reused slots for row_max/exp/row_sum)',
+          attributes: { spaces: ['UB'], capacityColumns: ['Vec'], usedKb: '48.8K / 192K', accent: '#6ee7b7' },
+        },
+        {
+          id: 'memory.l0c',
+          semanticKind: 'memory',
+          renderKind: 'memory',
+          label: 'L0C · Cube Acc',
+          role: 'Acc L0C (64K/128K · acc_39 reused across QKᵀ & PV)',
+          attributes: { spaces: ['L0C'], capacityColumns: ['Acc'], usedKb: '64K / 128K', accent: '#f472b6' },
+        },
+      ];
+
+      hwMemNodes.forEach((mn) => {
+        nodes.push(mn);
+        nodeData.set(mn.id, mn);
+        visibleIds.add(mn.id);
+      });
+
+      // Exact OP / Handoff -> Hardware Memory Space bindings (zero omitted compute ops!)
+      const exactBindings = [
+        ...['gather.0', 'gather.1', 'gather.2', 'gather.3', 'gather.4'].map((gid) => ({
+          id: `bind.${gid}.l1`,
+          source: gid,
+          target: 'memory.l1-l0ab',
+          semanticKind: 'memoryBinding',
+        })),
+        { id: 'bind.qk.l1', source: 'op.qk', target: 'memory.l1-l0ab', semanticKind: 'memoryBinding' },
+        { id: 'bind.qk.l0c', source: 'op.qk', target: 'memory.l0c', semanticKind: 'memoryBinding' },
+        { id: 'bind.pv.l1', source: 'op.pv', target: 'memory.l1-l0ab', semanticKind: 'memoryBinding' },
+        { id: 'bind.pv.l0c', source: 'op.pv', target: 'memory.l0c', semanticKind: 'memoryBinding' },
+        { id: 'bind.rowmax.ub', source: 'op.rowmax', target: 'memory.ub', semanticKind: 'memoryBinding' },
+        { id: 'bind.exp.ub', source: 'op.exp', target: 'memory.ub', semanticKind: 'memoryBinding' },
+        { id: 'bind.rowsum.ub', source: 'op.rowsum', target: 'memory.ub', semanticKind: 'memoryBinding' },
+        { id: 'bind.c2v.pipe', source: 'handoff.c2v-push', target: 'memory.pipe', semanticKind: 'memoryBinding' },
+        { id: 'bind.c2vpop.pipe', source: 'handoff.c2v-pop', target: 'memory.pipe', semanticKind: 'memoryBinding' },
+        { id: 'bind.v2c.pipe', source: 'handoff.v2c-push', target: 'memory.pipe', semanticKind: 'memoryBinding' },
+        { id: 'bind.v2cpop.pipe', source: 'handoff.v2c-pop', target: 'memory.pipe', semanticKind: 'memoryBinding' },
+      ];
+      exactBindings.forEach((e) => {
+        if (visibleIds.has(e.source) && visibleIds.has(e.target)) edges.push(e);
+      });
+    }
+
+    return { currentPass, nodes, edges, visibleIds, touched, reasons, nodeData };
+  }
+
+  // ── 3. Compact Left-to-Right Topological Multi-Lane Layout ──
+  function boundsOf(ids, posMap, sizeMap, pad = {}) {
+    const active = ids.filter((id) => posMap.has(id));
+    if (!active.length) return null;
+    const minX = Math.min(...active.map((id) => posMap.get(id).x));
+    const minY = Math.min(...active.map((id) => posMap.get(id).y));
+    const maxX = Math.max(...active.map((id) => posMap.get(id).x + sizeMap.get(id).width));
+    const maxY = Math.max(...active.map((id) => posMap.get(id).y + sizeMap.get(id).height));
+    const l = pad.left || 0;
+    const r = pad.right || 0;
+    const t = pad.top || 0;
+    const b = pad.bottom || 0;
+    return { x: minX - l, y: minY - t, width: maxX - minX + l + r, height: maxY - minY + t + b };
+  }
+
+  function computeCompactLayout(domain) {
+    const { nodes, visibleIds } = domain;
+    const pos = new Map();
+    const size = new Map();
+    nodes.forEach((n) => size.set(n.id, measureNodeSize(n)));
+
+    const hasSplit = visibleIds.has('kernel.aic') || visibleIds.has('handoff.c2v-push');
+    const gatherIds = ['gather.0', 'gather.1', 'gather.2', 'gather.3', 'gather.4'].filter((id) => visibleIds.has(id));
+    const hasGather = gatherIds.length > 0;
+    const hasTasks = visibleIds.has('task.plan') || visibleIds.has('task.qk-pv');
+
+    let cursorY = 48;
+
+    // External GM inputs sit cleanly OUTSIDE INCORE SCOPE on the left
+    const hasExtGatherInputs = visibleIds.has('value.kv-cache') && visibleIds.has('value.qk-indices');
+    const extLeftIds = [
+      ...(hasExtGatherInputs ? ['value.kv-cache', 'value.qk-indices'] : []),
+      ...(visibleIds.has('value.q') ? ['value.q'] : []),
+      ...(!hasGather && visibleIds.has('value.kv') ? ['value.kv'] : []),
+    ];
+    const extInputColW = extLeftIds.length
+      ? Math.max(...extLeftIds.map((id) => size.get(id).width))
+      : 0;
+    // Leave generous clearance for scope + loop + guard left borders outside external inputs
+    const scopeInnerLeftX = extLeftIds.length ? 40 + extInputColW + 104 : 40;
+
+    // Account for nested headers inside AIC & AIV so headers NEVER overlap each other or nodes
+    const aicNestTop =
+      (visibleIds.has('kernel.aic') ? 62 : 0) +
+      (visibleIds.has('region.aic.iter') ? 58 : 0) +
+      (visibleIds.has('region.aic.guard') ? 62 : 0);
+    const aicNestBot =
+      (visibleIds.has('kernel.aic') ? 16 : 0) +
+      (visibleIds.has('region.aic.iter') ? 12 : 0) +
+      (visibleIds.has('region.aic.guard') ? 14 : 0);
+    const aivNestTop =
+      (visibleIds.has('kernel.aiv') ? 62 : 0) +
+      (visibleIds.has('region.aiv.iter') ? 58 : 0) +
+      (visibleIds.has('region.aiv.guard') ? 62 : 0);
+
+    let gatherBottomY = null;
+    if (hasGather) {
+      // After Core Split (P23+), gather.0..4 live inside kernel.aic -> region.aic.iter -> region.aic.guard
+      const topY = hasSplit
+        ? cursorY + aicNestTop + 14
+        : cursorY + (visibleIds.has('region.runs') ? 44 : 14);
+      if (hasExtGatherInputs) {
+        const kvCacheSz = size.get('value.kv-cache');
+        const idxSz = size.get('value.qk-indices');
+        const extTotalH = kvCacheSz.height + 24 + idxSz.height;
+        const gy = hasSplit ? topY : topY + Math.round((extTotalH - 48) / 2);
+        const extTopY = gy + 16 - kvCacheSz.height / 2;
+        pos.set('value.kv-cache', { x: 40, y: extTopY });
+        pos.set('value.qk-indices', { x: 40, y: extTopY + kvCacheSz.height + 24 });
+        let gx = scopeInnerLeftX + 18;
+        gatherIds.forEach((id) => {
+          pos.set(id, { x: gx, y: gy });
+          gx += size.get(id).width + 26;
+        });
+        gatherBottomY = gy + 48;
+        cursorY = Math.max(extTopY + extTotalH + 22, gatherBottomY + 26);
+      } else {
+        let gx = scopeInnerLeftX + 18;
+        gatherIds.forEach((id) => {
+          pos.set(id, { x: gx, y: topY });
+          gx += size.get(id).width + 26;
+        });
+        gatherBottomY = topY + 48;
+        cursorY = gatherBottomY + (visibleIds.has('region.runs') ? 44 : 32);
+      }
+    }
+
+    // Tight, balanced vertical baselines with exact clearance for nested headers & gather bus corridor
+    const aicCenterY =
+      hasGather && hasSplit
+        ? gatherBottomY + 116
+        : hasGather
+          ? Math.max(cursorY + 48, gatherBottomY + 112)
+          : cursorY + Math.max(44, aicNestTop) + 36;
+    const aicApproxBottom = aicCenterY + 56 + aicNestBot;
+    const aivBranchCenterY = hasSplit
+      ? aicApproxBottom + 16 + aivNestTop + 32
+      : aicCenterY + 176;
+    const aivMainCenterY = aivBranchCenterY + 144;
+
+    const place = (id, x, centerY) => {
+      if (!visibleIds.has(id)) return 0;
+      const s = size.get(id);
+      pos.set(id, { x: Math.round(x), y: Math.round(centerY - s.height / 2) });
+      return x + s.width;
+    };
+
+    const colGap = 38;
+    // Column 0: External GM inputs on the left (x=40); if gather_row exists, local KV blocks sits inside scope/AIC
+    let xQk = scopeInnerLeftX;
+    if (hasGather) {
+      place('value.q', 40, aicCenterY + 38);
+      const kvRight = place('value.kv', scopeInnerLeftX, aicCenterY);
+      xQk = kvRight + colGap + 8;
+    } else {
+      place('value.kv', 40, aicCenterY - 44);
+      place('value.q', 40, aicCenterY + 48);
+      xQk = scopeInnerLeftX;
+    }
+
+    // Column 1: op.qk
+    let curX = place('op.qk', xQk, aicCenterY) + colGap;
+
+    // Column 2 (optional): C2V handoff
+    if (hasSplit) {
+      const c2vRight = Math.max(
+        place('handoff.c2v-push', curX, aicCenterY),
+        place('handoff.c2v-pop', curX, aivMainCenterY)
+      );
+      curX = c2vRight + colGap;
+    }
+
+    // Align each reduction with its main-path tensor; the side branches read vertically.
+    function pairedColumn(main, branch) {
+      const columnWidth = Math.max(size.get(main)?.width || 0, size.get(branch)?.width || 0);
+      for (const [id, y] of [[main, aivMainCenterY], [branch, aivBranchCenterY]]) {
+        if (visibleIds.has(id)) place(id, curX + (columnWidth - size.get(id).width) / 2, y);
+      }
+      curX += columnWidth + colGap;
+    }
+    pairedColumn('value.scores', 'op.rowmax');
+    pairedColumn('op.exp', 'value.max');
+    pairedColumn('value.prob', 'op.rowsum');
+    place('value.sum', curX, aivBranchCenterY);
+
+    // Optional V2C handoff
+    if (hasSplit) {
+      const v2cRight = Math.max(
+        place('handoff.v2c-push', curX, aivMainCenterY),
+        place('handoff.v2c-pop', curX, aicCenterY)
+      );
+      curX = v2cRight + colGap;
+    }
+
+    // Final AIC op.pv inside scope -> value.out (Oᵢ) placed cleanly OUTSIDE INCORE SCOPE on the right
+    const pvRight = place('op.pv', curX, aicCenterY);
+    place('value.out', pvRight + 104, aicCenterY);
+
+    // Bottom-up nesting for AIC & AIV: guard -> iter -> kernel (ZERO header overlap!)
+    const aicMembers = [
+      ...gatherIds,
+      ...(hasGather ? ['value.kv'] : []),
+      'op.qk',
+      'handoff.c2v-push',
+      'handoff.v2c-pop',
+      'op.pv',
+    ];
+    const aivMembers = [
+      'handoff.c2v-pop',
+      'value.scores',
+      'op.rowmax',
+      'value.max',
+      'op.exp',
+      'value.prob',
+      'op.rowsum',
+      'value.sum',
+      'handoff.v2c-push',
+    ];
+
+    let aicInner = aicMembers;
+    if (visibleIds.has('region.aic.guard')) {
+      const b = boundsOf(aicInner, pos, size, { left: 16, right: 16, top: 62, bottom: 20 });
+      if (b) {
+        pos.set('region.aic.guard', { x: b.x, y: b.y });
+        size.set('region.aic.guard', { width: b.width, height: b.height });
+        aicInner = ['region.aic.guard'];
+      }
+    }
+    if (visibleIds.has('region.aic.iter')) {
+      const b = boundsOf(aicInner, pos, size, { left: 14, right: 14, top: 58, bottom: 18 });
+      if (b) {
+        pos.set('region.aic.iter', { x: b.x, y: b.y });
+        size.set('region.aic.iter', { width: b.width, height: b.height });
+        aicInner = ['region.aic.iter'];
+      }
+    }
+    if (visibleIds.has('kernel.aic')) {
+      const b = boundsOf(aicInner, pos, size, { left: 18, right: 18, top: 62, bottom: 20 });
+      if (b) {
+        pos.set('kernel.aic', { x: b.x, y: b.y });
+        size.set('kernel.aic', { width: b.width, height: b.height });
+      }
+    }
+
+    let aivInner = aivMembers;
+    if (visibleIds.has('region.aiv.guard')) {
+      const b = boundsOf(aivInner, pos, size, { left: 16, right: 16, top: 62, bottom: 20 });
+      if (b) {
+        pos.set('region.aiv.guard', { x: b.x, y: b.y });
+        size.set('region.aiv.guard', { width: b.width, height: b.height });
+        aivInner = ['region.aiv.guard'];
+      }
+    }
+    if (visibleIds.has('region.aiv.iter')) {
+      const b = boundsOf(aivInner, pos, size, { left: 14, right: 14, top: 58, bottom: 18 });
+      if (b) {
+        pos.set('region.aiv.iter', { x: b.x, y: b.y });
+        size.set('region.aiv.iter', { width: b.width, height: b.height });
+        aivInner = ['region.aiv.iter'];
+      }
+    }
+    if (visibleIds.has('kernel.aiv')) {
+      const b = boundsOf(aivInner, pos, size, { left: 18, right: 18, top: 62, bottom: 20 });
+      if (b) {
+        pos.set('kernel.aiv', { x: b.x, y: b.y });
+        size.set('kernel.aiv', { width: b.width, height: b.height });
+      }
+    }
+
+    // Memory & ISA node lists (positioned OUTSIDE INCORE SCOPE below after scope bounds are computed)
+    const coreBottom = Math.max(
+      ...[...pos.entries()]
+        .filter(([id]) => !id.startsWith('memory.') && !id.startsWith('isa.'))
+        .map(([id, p]) => p.y + size.get(id).height)
+    );
+    const memNodes = ['memory.l1-l0ab', 'memory.pipe', 'memory.ub', 'memory.l0c', 'memory.qk-pv'].filter((id) =>
+      visibleIds.has(id)
+    );
+    const isaIds = ['isa.load', 'isa.matmul', 'isa.c2v', 'isa.softmax', 'isa.v2c', 'isa.store'].filter((id) =>
+      visibleIds.has(id)
+    );
+
+    // Pre-split Nested Loop / Guard Containers
+    if (visibleIds.has('region.runs') && hasGather) {
+      const b = boundsOf(gatherIds, pos, size, { left: 20, right: 20, top: 60, bottom: 18 });
+      if (b) {
+        pos.set('region.runs', { x: b.x, y: b.y });
+        size.set('region.runs', { width: b.width, height: b.height });
+      }
+    }
+
+    // External GM inputs & output stay strictly OUTSIDE for/if AND OUTSIDE INCORE SCOPE
+    const externalScopeIds = new Set([...extLeftIds, 'value.out']);
+
+    // Loop/Guard wrap ONLY loop-local & branch-local computations/tiles
+    const coreBodyIds = [
+      ...gatherIds,
+      ...(visibleIds.has('region.runs') ? ['region.runs'] : []),
+      ...(hasGather ? ['value.kv'] : []),
+      'op.qk', 'value.scores', 'op.rowmax', 'value.max',
+      'op.exp', 'value.prob', 'op.rowsum', 'value.sum', 'op.pv',
+      'handoff.c2v-push', 'handoff.c2v-pop', 'handoff.v2c-push', 'handoff.v2c-pop',
+    ].filter((id) => pos.has(id) && !externalScopeIds.has(id));
+
+    if (visibleIds.has('region.guard')) {
+      const b = boundsOf(coreBodyIds, pos, size, { left: 20, right: 20, top: 62, bottom: 18 });
+      if (b) {
+        pos.set('region.guard', { x: b.x, y: b.y });
+        size.set('region.guard', { width: b.width, height: b.height });
+      }
+    }
+
+    if (visibleIds.has('region.iter')) {
+      const wrapIds = visibleIds.has('region.guard') ? ['region.guard'] : coreBodyIds;
+      const b = boundsOf(wrapIds, pos, size, { left: 20, right: 20, top: 62, bottom: 16 });
+      if (b) {
+        pos.set('region.iter', { x: b.x, y: b.y });
+        size.set('region.iter', { width: b.width, height: b.height });
+      }
+    }
+
+    // Outer Scope container wraps ONLY the Compute Graph dimension (excludes external GM inputs/output, tasks, memory & isa)
+    let scopeTopY = cursorY;
+    let scopeBottomY = coreBottom;
+    if (visibleIds.has('scope.qk-pv')) {
+      const scopeChildren = [...pos.keys()].filter(
+        (id) =>
+          id !== 'scope.qk-pv' &&
+          !id.startsWith('task.') &&
+          !id.startsWith('memory.') &&
+          !id.startsWith('isa.') &&
+          !externalScopeIds.has(id)
+      );
+      const b = boundsOf(scopeChildren, pos, size, { left: 22, right: 22, top: 54, bottom: 22 });
+      if (b) {
+        pos.set('scope.qk-pv', { x: b.x, y: b.y });
+        size.set('scope.qk-pv', { width: b.width, height: b.height });
+        scopeTopY = b.y;
+        scopeBottomY = b.y + b.height;
+      }
+    }
+
+    // Memory Summary Row sits cleanly OUTSIDE and BELOW INCORE SCOPE with a 56px inter-zone bus corridor
+    let memZoneBottomY = scopeBottomY;
+    if (memNodes.length) {
+      const memTop = scopeBottomY + 144;
+      const scopeLeft = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x + 24 : xQk;
+      const scopeRight = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x + size.get('scope.qk-pv').width - 24 : scopeLeft + 1320;
+      const spanW = Math.max(1000, scopeRight - scopeLeft);
+      const count = memNodes.length;
+      const cardW = Math.min(300, Math.floor((spanW - (count - 1) * 28) / count));
+      const gap = count > 1 ? Math.floor((spanW - cardW * count) / (count - 1)) : 0;
+      memNodes.forEach((id, idx) => {
+        size.set(id, { width: cardW, height: 96 });
+        pos.set(id, { x: Math.round(scopeLeft + idx * (cardW + gap)), y: memTop });
+      });
+      memZoneBottomY = memTop + 114;
+    }
+
+    // Optional PTO-ISA Instruction Zone sits cleanly below Memory zone (same full-width dimension frame)
+    if (isaIds.length) {
+      const scopeLeft = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x + 24 : xQk;
+      const scopeRight = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x + size.get('scope.qk-pv').width - 24 : scopeLeft + 1320;
+      const spanW = Math.max(1080, scopeRight - scopeLeft);
+      const count = isaIds.length;
+      const gap = 14;
+      const cardW = Math.floor((spanW - (count - 1) * gap) / count);
+      const iy = memNodes.length ? memZoneBottomY + 72 : scopeBottomY + 96;
+      isaIds.forEach((id, idx) => {
+        size.set(id, { width: cardW, height: 68 });
+        pos.set(id, { x: Math.round(scopeLeft + idx * (cardW + gap)), y: iy });
+      });
+    }
+
+    // Task Orchestration Row placed cleanly ABOVE scope.qk-pv (NEVER overlaps scope header!)
+    if (hasTasks) {
+      const taskY = scopeTopY - 56 - 26;
+      let tx = visibleIds.has('scope.qk-pv') ? pos.get('scope.qk-pv').x : 40;
+      if (visibleIds.has('task.plan')) {
+        pos.set('task.plan', { x: tx, y: taskY });
+        tx += size.get('task.plan').width + 48;
+      }
+      if (visibleIds.has('task.qk-pv')) {
+        pos.set('task.qk-pv', { x: tx, y: taskY });
+      }
+    }
+
+    const totalBounds = boundsOf([...pos.keys()], pos, size, { left: 0, right: 0, top: 0, bottom: 0 }) || {
+      x: 0, y: 0, width: 1400, height: 520,
+    };
+
+    return { pos, size, totalBounds };
+  }
+
+  // ── 4. Exact Obstacle-Avoiding Orthogonal Router (ported from orthogonal-route.js) ──
+  function clearSegment(a, b, boxes) {
+    return !boxes.some(r => a.x === b.x
+      ? a.x > r.l && a.x < r.r && Math.max(a.y,b.y) > r.t && Math.min(a.y,b.y) < r.b
+      : a.y > r.t && a.y < r.b && Math.max(a.x,b.x) > r.l && Math.min(a.x,b.x) < r.r);
+  }
+
+  function pathThrough(points) {
+    return points.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' ');
+  }
+
+  // Preserve dedicated bus lanes when clear; reroute a blocked segment around labels and leaves.
+  function avoidObstacles(path, obstacles) {
+    if (!path || !obstacles.length) return path;
+    const points = [];
+    let x = 0, y = 0;
+    for (const [, cmd, args] of path.matchAll(/([MLHV])([^MLHV]*)/g)) {
+      const [a,b] = args.trim().split(/\s+/).map(Number);
+      if (cmd === 'V') y = a;
+      else if (cmd === 'H') x = a;
+      else { x = a; y = b; }
+      if (!points.length || points.at(-1).x !== x || points.at(-1).y !== y) points.push({x,y});
+    }
+    if (points.length < 2) return path;
+    const boxes = obstacles.map(r => ({l:r.x-2,r:r.x+r.width+2,t:r.y-2,b:r.y+r.height+2}));
+    if (points.slice(1).every((point,i) => clearSegment(points[i],point,boxes))) return path;
+    const side = (p,q) => p.x !== q.x ? (q.x > p.x ? 'right':'left') : (q.y > p.y ? 'bottom':'top');
+    const first = points[0], last = points.at(-1);
+    const route = routeOrthogonal(first,last,side(first,points[1]),side(last,points.at(-2)),obstacles);
+    return route ? pathThrough(route) : path;
+  }
+
+  function routeOrthogonal(source, target, from, to, obstacles) {
+    const vectors = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
+    const stub = (pt, side) => ({ x: pt.x + vectors[side][0] * 12, y: pt.y + vectors[side][1] * 12 });
+    const start = stub(source, from);
+    const end = stub(target, to);
+    const gap = 8;
+    const boxes = obstacles.map((r) => ({ l: r.x - gap, r: r.x + r.width + gap, t: r.y - gap, b: r.y + r.height + gap }));
+    const minX = Math.min(start.x, end.x, ...boxes.map((b) => b.l)) - 20;
+    const maxX = Math.max(start.x, end.x, ...boxes.map((b) => b.r)) + 20;
+    const minY = Math.min(start.y, end.y, ...boxes.map((b) => b.t)) - 20;
+    const maxY = Math.max(start.y, end.y, ...boxes.map((b) => b.b)) + 20;
+    const xs = [...new Set([minX, maxX, start.x, end.x, ...boxes.flatMap((r) => [r.l, r.r])])].sort((a, b) => a - b);
+    const ys = [...new Set([minY, maxY, start.y, end.y, ...boxes.flatMap((r) => [r.t, r.b])])].sort((a, b) => a - b);
+
+    const clear = (a,b) => clearSegment(a,b,boxes);
+    const shortcuts = [];
+    if (start.x === end.x || start.y === end.y) shortcuts.push([start,end]);
+    shortcuts.push([start,{x:end.x,y:start.y},end], [start,{x:start.x,y:end.y},end]);
+    for (const x of xs) shortcuts.push([start,{x,y:start.y},{x,y:end.y},end]);
+    for (const y of ys) shortcuts.push([start,{x:start.x,y},{x:end.x,y},end]);
+    const length = pts => pts.slice(1).reduce((sum,p,i) => sum + Math.abs(p.x-pts[i].x) + Math.abs(p.y-pts[i].y),0);
+    let bestRoute = null, bestLength = Infinity;
+    for (const route of shortcuts) {
+      const cost = length(route) + route.length * 5;
+      if (cost < bestLength && route.slice(1).every((p,i) => clear(route[i],p))) {
+        bestRoute = route; bestLength = cost;
+      }
+    }
+    if (bestRoute) return [source,...bestRoute,target];
+
+    const queue = [{ x: xs.indexOf(start.x), y: ys.indexOf(start.y), d: '', cost: 0, score: 0, path: [start] }];
+    const best = new Map();
+    let steps = 0;
+
+    while (queue.length && steps++ < 3200) {
+      queue.sort((a, b) => a.score - b.score);
+      const cur = queue.shift();
+      const pt = { x: xs[cur.x], y: ys[cur.y] };
+      if (pt.x === end.x && pt.y === end.y) {
+        const pts = [source, ...cur.path, target];
+        return pts.filter(
+          (p, i) =>
+            !i ||
+            i === pts.length - 1 ||
+            !((pts[i - 1].x === p.x && p.x === pts[i + 1].x) || (pts[i - 1].y === p.y && p.y === pts[i + 1].y))
+        );
+      }
+      for (const [dx, dy, d] of [
+        [1, 0, 'h'],
+        [-1, 0, 'h'],
+        [0, 1, 'v'],
+        [0, -1, 'v'],
+      ]) {
+        const nx = cur.x + dx;
+        const ny = cur.y + dy;
+        if (nx < 0 || nx >= xs.length || ny < 0 || ny >= ys.length) continue;
+        const next = { x: xs[nx], y: ys[ny] };
+        if (!clear(pt, next)) continue;
+        const cost = cur.cost + Math.abs(pt.x - next.x) + Math.abs(pt.y - next.y) + (cur.d && cur.d !== d ? 26 : 0);
+        const key = `${nx}:${ny}:${d}`;
+        if (cost >= (best.get(key) ?? Infinity)) continue;
+        best.set(key, cost);
+        queue.push({
+          x: nx,
+          y: ny,
+          d,
+          cost,
+          score: cost + Math.abs(next.x - end.x) + Math.abs(next.y - end.y),
+          path: [...cur.path, next],
+        });
+      }
+    }
+    return null;
+  }
+
+  function buildMemoryBusRoutes(edges, pos, size) {
+    const routes = new Map();
+    const memEdges = edges.filter(
+      (e) => e.semanticKind === 'memoryBinding' && pos.has(e.source) && pos.has(e.target)
+    );
+    if (!memEdges.length) return routes;
+
+    const scopePos = pos.get('scope.qk-pv');
+    const scopeSize = size.get('scope.qk-pv');
+    const minMemY = Math.min(...memEdges.map((e) => pos.get(e.target).y));
+    const corridorTop = scopePos && scopeSize ? scopePos.y + scopeSize.height : minMemY - 56;
+
+    // 1. Assign non-crossing source exit X ports (sorted left-to-right by target center X)
+    const bySource = new Map();
+    memEdges.forEach((e) => {
+      if (!bySource.has(e.source)) bySource.set(e.source, []);
+      bySource.get(e.source).push(e);
+    });
+    const srcMeta = new Map();
+    bySource.forEach((list, srcId) => {
+      const sp = pos.get(srcId);
+      const ss = size.get(srcId);
+      list.sort((a, b) => {
+        const ta = pos.get(a.target);
+        const sa = size.get(a.target);
+        const tb = pos.get(b.target);
+        const sb = size.get(b.target);
+        return ta.x + sa.width / 2 - (tb.x + sb.width / 2);
+      });
+      list.forEach((e, idx) => {
+        let sx;
+        if (srcId.startsWith('gather.')) {
+          const kvPos = pos.get('value.kv');
+          const g0Pos = pos.get('gather.0') || sp;
+          const trunkX = kvPos ? Math.round(kvPos.x - 12) : Math.round(g0Pos.x - 12);
+          srcMeta.set(e.id, {
+            sx: Math.round(sp.x + ss.width * 0.5),
+            sy: Math.round(sp.y + ss.height),
+            dropX: trunkX,
+            stubY: Math.round(sp.y + ss.height + 10),
+            groupKey: 'gather-l1-trunk',
+          });
+          return;
+        }
+        if (srcId === 'handoff.c2v-push' && pos.has('handoff.c2v-pop')) {
+          sx = Math.round(sp.x + 14);
+          srcMeta.set(e.id, { sx, sy: Math.round(sp.y + ss.height), dropX: Math.round(sp.x - 10), stubY: Math.round(sp.y + ss.height + 14) });
+          return;
+        }
+        if (srcId === 'handoff.v2c-pop' && pos.has('handoff.v2c-push')) {
+          sx = Math.round(sp.x + ss.width - 14);
+          srcMeta.set(e.id, { sx, sy: Math.round(sp.y + ss.height), dropX: Math.round(sp.x + ss.width + 10), stubY: Math.round(sp.y + ss.height + 14) });
+          return;
+        }
+        if (list.length === 1) {
+          sx = Math.round(sp.x + ss.width * 0.5);
+        } else if (list.length === 2) {
+          sx = Math.round(sp.x + ss.width * (idx === 0 ? 0.34 : 0.66));
+        } else {
+          const pad = Math.min(24, ss.width * 0.2);
+          sx = Math.round(sp.x + pad + ((ss.width - pad * 2) * idx) / (list.length - 1));
+        }
+        srcMeta.set(e.id, { sx, sy: Math.round(sp.y + ss.height), dropX: sx });
+      });
+    });
+
+    // 2. Assign non-crossing target landing X ports (sorted left-to-right by dropX; shared trunks share 1 clean port)
+    const byTarget = new Map();
+    memEdges.forEach((e) => {
+      if (!byTarget.has(e.target)) byTarget.set(e.target, []);
+      byTarget.get(e.target).push(e);
+    });
+    const tgtPortX = new Map();
+    byTarget.forEach((list, tgtId) => {
+      const tp = pos.get(tgtId);
+      const ts = size.get(tgtId);
+      const slotMap = new Map();
+      list.forEach((e) => {
+        const meta = srcMeta.get(e.id);
+        const key = meta.groupKey || e.id;
+        if (!slotMap.has(key)) slotMap.set(key, { dropX: meta.dropX, edges: [] });
+        slotMap.get(key).edges.push(e);
+      });
+      const slots = [...slotMap.values()].sort((a, b) => a.dropX - b.dropX);
+      slots.forEach((slot, idx) => {
+        let tx;
+        if (slots.length === 1) {
+          tx = Math.round(tp.x + ts.width * 0.5);
+        } else {
+          const pad = Math.min(34, ts.width * 0.16);
+          tx = Math.round(tp.x + pad + ((ts.width - pad * 2) * idx) / (slots.length - 1));
+        }
+        slot.edges.forEach((e) => tgtPortX.set(e.id, tx));
+      });
+    });
+
+    // 3. Dedicated horizontal bus track per memory space in the open corridor below INCORE SCOPE
+    const trackOffsets = {
+      'memory.l0c': 12,
+      'memory.l1-l0ab': 22,
+      'memory.pipe': 32,
+      'memory.ub': 42,
+    };
+
+    memEdges.forEach((e) => {
+      const { sx, sy, dropX, stubY } = srcMeta.get(e.id);
+      const tp = pos.get(e.target);
+      const tx = tgtPortX.get(e.id);
+      const ty = Math.round(tp.y);
+      const busY = Math.round(corridorTop + (trackOffsets[e.target] || 24));
+
+      if (dropX !== sx) {
+        routes.set(e.id, `M ${sx} ${sy} V ${stubY || sy + 14} H ${dropX} V ${busY} H ${tx} V ${ty}`);
+      } else if (Math.abs(sx - tx) <= 2) {
+        routes.set(e.id, `M ${tx} ${sy} V ${ty}`);
+      } else {
+        routes.set(e.id, `M ${sx} ${sy} V ${busY} H ${tx} V ${ty}`);
+      }
+    });
+
+    return routes;
+  }
+
+  function computeEdgePath(edge, pos, size, leafBoxes, memBusRoutes) {
+    if (memBusRoutes && memBusRoutes.has(edge.id)) {
+      return memBusRoutes.get(edge.id);
+    }
+    const sp = pos.get(edge.source);
+    const ss = size.get(edge.source);
+    const tp = pos.get(edge.target);
+    const ts = size.get(edge.target);
+    if (!sp || !tp) return null;
+
+    // Dedicated clean zig-zag routing for direct-morph cross-core pipeline edges
+    if (edge.id && edge.id.startsWith('morph.')) {
+      const goingDown = tp.y > sp.y;
+      if (goingDown) {
+        const sx = Math.round(sp.x + ss.width * 0.65);
+        const sy = Math.round(sp.y + ss.height);
+        const tx = Math.round(tp.x + ts.width * 0.32);
+        const ty = Math.round(tp.y);
+        const midY = Math.round((sy + ty) / 2);
+        return `M ${sx} ${sy} V ${midY} H ${tx} V ${ty}`;
+      }
+      if (edge.id === 'morph.smx-v2c') {
+        // Route cleanly to the left of #1 C2V pill in the GM Pipe corridor
+        const sx = Math.round(sp.x + ss.width * 0.56);
+        const sy = Math.round(sp.y);
+        const tx = Math.round(tp.x + ts.width * 0.14);
+        const ty = Math.round(tp.y + ts.height);
+        const elbowY = Math.round(sy - 14);
+        return `M ${sx} ${sy} V ${elbowY} H ${tx} V ${ty}`;
+      }
+      const sx = Math.round(sp.x + ss.width * 0.65);
+      const sy = Math.round(sp.y);
+      const tx = Math.round(tp.x + ts.width * 0.32);
+      const ty = Math.round(tp.y + ts.height);
+      const midY = Math.round((sy + ty) / 2);
+      return `M ${sx} ${sy} V ${midY} H ${tx} V ${ty}`;
+    }
+
+    // Special anchor: region.guard -> gather.0 (enters top of gather.0 cleanly without crossing inputs)
+    if (edge.source === 'region.guard' && edge.target === 'gather.0') {
+      const sx = tp.x + ts.width * 0.5;
+      const sy = sp.y + 30;
+      return `M ${sx} ${sy} V ${tp.y}`;
+    }
+
+    // Special clean bus: gather.k -> KV blocks (travels at gatherBottom + 22, between L1 collector rail & data.kv-pv)
+    if (edge.source.startsWith('gather.') && edge.target === 'value.kv') {
+      const sx = Math.round(sp.x + ss.width * 0.5);
+      const sy = Math.round(sp.y + ss.height);
+      const tx = Math.round(tp.x + ts.width * 0.5);
+      const ty = Math.round(tp.y);
+      const midY = sy + 22;
+      return `M ${sx} ${sy} V ${midY} H ${tx} V ${ty}`;
+    }
+
+    // Special clean upper-corridor bus: KV blocks -> op.pv (zero crossing with QK->scores & C2V!)
+    if (edge.id === 'data.kv-pv') {
+      const sx = sp.x + ss.width;
+      const sy = sp.y + 18;
+      const qkPos = pos.get('op.qk');
+      const busY = qkPos ? Math.min(sy, qkPos.y - 16) : sy - 12;
+      const tx = tp.x + ts.width / 2 - 16;
+      const ty = tp.y;
+      return `M ${sx} ${sy} H ${sx + 18} V ${busY} H ${tx} V ${ty}`;
+    }
+
+    if (['data.scores-rowmax', 'data.prob-rowsum', 'data.max-exp'].includes(edge.id)) {
+      const downward = tp.y > sp.y;
+      const x = Math.round(sp.x + ss.width / 2);
+      return `M ${x} ${downward ? sp.y + ss.height : sp.y} V ${downward ? tp.y : tp.y + ts.height}`;
+    }
+
+    let from = 'right';
+    let to = 'left';
+    let sPt = { x: sp.x + ss.width, y: sp.y + ss.height / 2 };
+    let tPt = { x: tp.x, y: tp.y + ts.height / 2 };
+
+    // Port refinement for gather.0: KV Cache (top) -> upper-left, qk_indices (bottom) -> lower-left
+    if (edge.target === 'gather.0') {
+      if (edge.source === 'value.kv-cache') tPt.y = tp.y + ts.height * 0.34;
+      else if (edge.source === 'value.qk-indices') tPt.y = tp.y + ts.height * 0.68;
+    } else if (edge.target === 'op.qk') {
+      if (edge.source === 'value.kv') {
+        sPt.y = sp.y + ss.height * 0.68;
+        tPt.y = tp.y + ts.height * 0.34;
+      } else if (edge.source === 'value.q') {
+        tPt.y = tp.y + ts.height * 0.68;
+      }
+    } else if (edge.targetPort === 'lhs') {
+      tPt.y = tp.y + ts.height * 0.42;
+    } else if (edge.targetPort === 'rhs') {
+      tPt.y = tp.y + ts.height * 0.72;
+    }
+
+    // Vertical control / memory / lowering connections
+    if (edge.semanticKind === 'memoryBinding' || edge.semanticKind === 'lowering') {
+      from = 'bottom';
+      to = 'top';
+      sPt = { x: sp.x + ss.width / 2, y: sp.y + ss.height };
+      tPt = { x: tp.x + ts.width / 2, y: tp.y };
+    } else if (edge.id === 'control.c2v') {
+      from = 'bottom';
+      to = 'top';
+      sPt = { x: sp.x + ss.width / 2, y: sp.y + ss.height };
+      tPt = { x: tp.x + ts.width / 2, y: tp.y };
+    } else if (edge.id === 'control.v2c') {
+      from = 'top';
+      to = 'bottom';
+      sPt = { x: sp.x + ss.width / 2, y: sp.y };
+      tPt = { x: tp.x + ts.width / 2, y: tp.y + ts.height };
+    } else if (edge.source.startsWith('gather.') && edge.target === 'value.kv') {
+      from = 'bottom';
+      to = 'top';
+      sPt = { x: sp.x + ss.width / 2, y: sp.y + ss.height };
+      tPt = { x: tp.x + ts.width / 2, y: tp.y };
+    }
+
+    const obstacles = leafBoxes.filter((b) => b.id !== edge.source && b.id !== edge.target);
+    const routed = routeOrthogonal(sPt, tPt, from, to, obstacles);
+    if (routed && routed.length >= 2) {
+      return routed.map((p, i) => `${i ? 'L' : 'M'} ${Math.round(p.x)} ${Math.round(p.y)}`).join(' ');
+    }
+
+    // Fallback clean 2-bend orthogonal path
+    if (from === 'bottom' && to === 'top') {
+      const midY = Math.round((sPt.y + tPt.y) / 2);
+      return `M ${sPt.x} ${sPt.y} V ${midY} H ${tPt.x} V ${tPt.y}`;
+    }
+    const midX = Math.round((sPt.x + tPt.x) / 2);
+    return `M ${sPt.x} ${sPt.y} H ${midX} V ${tPt.y} H ${tPt.x}`;
+  }
+
+  // ── 5. Exact csa-pass-field Glyph Renderers ──
+  function renderTensorSvg(node, width, height, thumbnail = false) {
+    const cache = node.id === 'value.kv-cache';
+    const color = cache ? '#aed3f8' : node.attributes?.tensorRole === 'a' ? '#ffb91b' : '#78d8ac';
+    return window.PtoTensorRoleGlyph.render({
+      variant: cache ? 'kv-cache' : 'tensor',
+      id: node.id, label: thumbnail ? '' : node.label, metadata: thumbnail ? '' : tensorGeometry(node).detail, color, width, height,
+    });
+  }
+
+  function renderMemoryGridSvg(accent, columnIds) {
+    const columns = window.PASS_FLOW_SCENES?.csa_qk_pv?.liveness?.columns;
+    if (!columnIds || !columns) return '';
+    const parts = columnIds.map(id => columns.find(col => col.id === id));
+    if (parts.some(col => !col || !(col.budgetKiB > 0) || !Number.isFinite(col.finalKiB))) return '';
+    const used = parts.reduce((sum, col) => sum + col.finalKiB, 0);
+    const capacity = parts.reduce((sum, col) => sum + col.budgetKiB, 0);
+    const side = 22, gap = 3, cols = 11, rows = 2;
+    const width = cols * (side + gap) - gap;
+    const height = rows * (side + gap) - gap;
+    let cells = '';
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const x = col * (side + gap), y = row * (side + gap);
+        const fill = Math.min(1, Math.max(0, used / capacity * rows * cols - (row * cols + col)));
+        cells += `<rect x="${x}" y="${y}" width="${side}" height="${side}" rx="2" fill="#41434a"/>`;
+        if (fill > 0) cells += `<rect x="${x}" y="${y}" width="${side * fill}" height="${side}" rx="2" fill="${accent}"/>`;
+      }
+    }
+    return `<svg class="memory-base-grid" viewBox="0 0 ${width} ${height}" role="img" aria-label="静态分配 ${used} / ${capacity} KiB"><title>${used} / ${capacity} KiB · ${(100 * used / capacity).toFixed(1)}%</title>${cells}</svg>`;
+  }
+
+  function overviewLabel(node) {
+    const labels = {
+      'op.qk': 'QKᵀ', 'op.pv': 'PV', 'op.rowmax': 'Max', 'op.rowsum': 'Sum', 'op.exp': 'Exp',
+      'value.kv-cache': 'Cache', 'value.kv': 'KV', 'value.qk-indices': 'Indices', 'value.scores': 'Scores',
+      'value.prob': 'Prob', 'value.out': 'Output',
+    };
+    if (node.id.startsWith('gather.')) return `Gather ${node.id.slice(7)}`;
+    return labels[node.id] || node.label.replace(/^(?:tile|tensor)\./, '');
+  }
+
+  function opIcon(id) {
+    const category = id.startsWith('gather.') ? 'embedding' :
+      ['op.qk', 'op.pv'].includes(id) ? 'matmul' :
+      ['op.rowmax', 'op.rowsum'].includes(id) ? 'reduce' : null;
+    const icon = window.PtoOpIcons.find(item => item.id === category);
+    return icon ? `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${icon.path}"/></svg>` :
+      `<img src="${FX_ICON_URL}" alt="" aria-hidden="true">`;
+  }
+
+  function renderNodeHtml(node, size, isSelected, isTouched, morphMeta = null) {
+    const selCls = isSelected ? ' is-selected' : '';
+    const tchCls = isTouched ? ' is-touched' : '';
+
+    if (node.renderKind === 'scope') {
+      return `
+        <div class="scope-glyph${tchCls}${morphMeta ? ' is-morphed-scope' : ''}">
+          <header>
+            <span>${escHtml(morphMeta ? 'CROSS-CORE PIPELINE' : `${node.attributes?.level || 'InCore'} SCOPE`)}</span>
+            <strong>${escHtml(morphMeta ? `${node.label} · Beat Timeline` : node.label)}</strong>
+          </header>
+        </div>`;
+    }
+
+    if (node.renderKind === 'kernel') {
+      const target = node.attributes?.target || (node.id.includes('aic') ? 'AIC' : 'AIV');
+      const kind = node.attributes?.objectKind || 'Kernel';
+      const rightTag = morphMeta?.laneSub || `目标 ${target} · ${kind}`;
+      return `
+        <div class="kernel-glyph${selCls}${tchCls}${morphMeta ? ' is-morphed-lane' : ''}">
+          <header>
+            <strong>${escHtml(morphMeta?.laneTitle || node.label)}</strong>
+            <em>${escHtml(rightTag)}</em>
+          </header>
+        </div>`;
+    }
+
+    if (node.renderKind === 'loop') {
+      const isCond = node.id.includes('guard') || node.attributes?.controlKind === 'condition';
+      const rawLabel = node.label || '';
+      const isUnroll = /unroll/i.test(rawLabel);
+      const cleanExpr = rawLabel.replace(/^(for|if)\s+/i, '');
+      const badgeHtml = isCond
+        ? `<span class="ctrl-badge is-branch">◇ IF 分支</span>`
+        : isUnroll
+          ? `<span class="ctrl-badge is-unroll">↻ UNROLL</span>`
+          : `<span class="ctrl-badge is-loop">↻ FOR 循环</span>`;
+      return `
+        <div class="loop-region${isCond ? ' condition-region' : ''}">
+          <header>${badgeHtml}<span>${escHtml(cleanExpr)}</span></header>
+        </div>`;
+    }
+
+    if (node.renderKind === 'tensor') {
+      const domainLabel =
+        node.semanticKind === 'tile_value'
+          ? `Tile${node.sourceFacts?.spaces?.length ? ` · ${node.sourceFacts.spaces.join(' / ')}` : ''}`
+          : node.attributes?.domain || 'Tensor';
+      return `
+        <div class="tensor-glyph${selCls}${tchCls}">
+          ${renderTensorSvg(node, size.width, size.height)}
+          <span class="pu-tensor-short" aria-hidden="true">${escHtml(overviewLabel(node))}</span>
+          <small class="value-domain">${escHtml(domainLabel)}</small>
+        </div>`;
+    }
+
+    if (node.renderKind === 'op') {
+      if (morphMeta) {
+        return `
+          <div class="op-glyph is-morphed-pill ${escHtml(morphMeta.cls || '')}${selCls}${tchCls}">
+            <span class="pu-morph-inline-tag">#0</span>
+            <strong>${escHtml(morphMeta.label || node.label)}</strong>
+            <small class="pu-morph-inline-meta">${escHtml(morphMeta.meta || '')}</small>
+          </div>`;
+      }
+      return `
+        <div class="op-glyph pu-zoom-op${selCls}${tchCls}">
+          <span class="op-mark">${opIcon(node.id)}</span>
+          <strong class="pu-full-name">${escHtml(node.label)}</strong>
+        </div>`;
+    }
+
+    if (node.renderKind === 'handoff') {
+      const [, direction, operation] = node.id.match(/^handoff\.(c2v|v2c)-(push|pop)$/i) || [];
+      const name = direction?.toUpperCase() || node.label;
+      return `<div class="pu-handoff-terminal${selCls}" data-direction="${escHtml(name)}">
+        <span class="pu-channel-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></svg></span>
+        <strong>${escHtml(name)}</strong><small>${escHtml(operation || '')}</small>
+      </div>`;
+    }
+
+    if (node.renderKind === 'memory') {
+      const isPipe = node.id.includes('pipe');
+      const accent = node.attributes?.accent || (isPipe ? '#f2c45f' : '#0077FF');
+      const title = node.label || (isPipe ? 'GM pipe buffer' : 'qk_pv buffers');
+      const sub = node.attributes?.usedKb || (isPipe ? '32K · 2 Slots' : '');
+      return `
+        <div class="memory-glyph${selCls}${tchCls}">
+          <header><span>${escHtml(title)}</span>${sub ? `<small style="color:${accent};font-weight:500;">${escHtml(sub)}</small>` : ''}</header>
+          ${renderMemoryGridSvg(accent, node.attributes?.capacityColumns)}
+        </div>`;
+    }
+
+    // task or isa
+    const isIsa = node.renderKind === 'isa';
+    if (isIsa) {
+      const meta = { title: node.label, sub: `${node.attributes?.executionUnit || 'PTO-ISA'} · 指令组` };
+      const isaIcon = 'M9 9 L16 17 L9 25 M20 25 H29';
+      return `
+        <div class="task-glyph is-isa-card${selCls}${tchCls}" data-tip="${escHtml(meta.title)} (${escHtml(meta.sub)})">
+          <span class="solid-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="${isaIcon}" /></svg></span>
+          <div class="task-glyph-text">
+            <strong>${escHtml(meta.title)}</strong>
+            <small>${escHtml(meta.sub)}</small>
+          </div>
+        </div>`;
+    }
+
+    const isScopeForm = node.attributes?.form === 'scope';
+    const iconPath = 'M9 10 H27 M9 18 H20 M9 26 H16 M23 22 L28 26 L23 30';
+    return `
+      <div class="task-glyph${isScopeForm ? ' is-scope' : ''}${selCls}${tchCls}">
+        <span class="solid-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="${iconPath}" /></svg></span>
+        <strong>${escHtml(node.label)}</strong>
+      </div>`;
+  }
+
+  // ── 6. Render Canvas ──
+  function getNeighbors(id, edges) {
+    const set = new Set();
+    if (!id) return set;
+    set.add(id);
+    edges.forEach((e) => {
+      if (e.source === id) set.add(e.target);
+      if (e.target === id) set.add(e.source);
+    });
+    return set;
+  }
+
+  // ── 6.5 Fused Transposed Memory Watermark Band (100% driven by PASS_FLOW_SCENES.csa_qk_pv.liveness) ──
+  function renderMemoryWatermarkBand(domain, layout, focusId, neighbors) {
+    const lv = window.PASS_FLOW_SCENES?.csa_qk_pv?.liveness;
+    if (!state.showMemBand || !lv) {
+      memBandLayer.innerHTML = '';
+      return { bandBounds: null, projBeams: '' };
+    }
+
+    const { pos, size, totalBounds } = layout;
+    const pIdx = state.passIndex;
+
+    // Exact 6-step mapping matching pass-panel.html (app.js)
+    const step =
+      pIdx === 0 ? 0
+      : pIdx < 28 ? 1
+      : pIdx < 33 ? 2
+      : pIdx < 35 ? 3
+      : pIdx === 35 ? 4
+      : 5;
+
+    // Outer MEMORY WATERMARK frame starts flush at axisX (wrapping left axis + plot), while plot tracks align 1:1 with INCORE SCOPE!
+    const scopePos = pos.get('scope.qk-pv');
+    const scopeSize = size.get('scope.qk-pv');
+    const axisX = Math.min(40, totalBounds.x);
+    const frameX = scopePos ? scopePos.x : Math.max(220, axisX + 180);
+    const frameRight = scopePos && scopeSize ? scopePos.x + scopeSize.width : Math.max(frameX + 1060, totalBounds.x + totalBounds.width);
+    const outerW = frameRight - axisX;
+    const axisColW = Math.max(160, frameX - axisX);
+    const plotLeft = frameX + 14;
+    const plotRight = frameRight - 14;
+    const plotW = Math.max(400, plotRight - plotLeft);
+    const bandY = totalBounds.y + totalBounds.height + 24;
+
+    // Map flow-data row (0..9.2) to horizontal X inside the exact INCORE SCOPE span
+    const rowToX = (row) => Math.round(plotLeft + (Math.max(0, Math.min(9.2, row)) / 9.2) * plotW);
+
+    // Canonical 1-to-1 primary memory block per Compute Graph Tensor (only DDR entry/exit & core tiles cross the boundary!)
+    const graphNodeToPrimaryPillar = {
+      'value.q': 'lv.d_q',
+      'value.kv': 'lv.d_kv',
+      'value.scores': 'lv.a0',
+      'value.max': 'lv.vt0',
+      'value.prob': 'lv.vs3',
+      'value.sum': 'lv.vt2',
+      'value.out': 'lv.d_oi',
+    };
+
+    // Only DDR boundary & core semantic tiles link directly to Compute Graph; intermediate L1/L0A/L0B trace via hardware buffer lineage!
+    const pillarToGraphNode = (p) => {
+      if (p.id === 'lv.d_q') return 'value.q';
+      if (p.id === 'lv.d_kv') return 'value.kv';
+      if (p.id === 'lv.d_oi') return 'value.out';
+      if (p.id === 'lv.a0') return 'value.scores';
+      if (p.id === 'lv.vt0') return 'value.max';
+      if (p.id === 'lv.vs3') return 'value.prob';
+      if (p.id === 'lv.vt2') return 'value.sum';
+      return null;
+    };
+
+    const tierPalette = {
+      DDR: { color: '#a1a1aa' },
+      Mat: { color: '#8ec9f0' },
+      Left: { color: '#bca0f3' },
+      Right: { color: '#f2c45f' },
+      Acc: { color: '#f472b6' },
+      Vec: { color: '#6ee7b7' },
+    };
+
+    // Interactive memory parameters (exact match to pass-panel.html #kernelParamsRail: Unroll, Stages, Q Hoist, UB Dual Slot)
+    const { unroll, stages, qHoist, ubDual } = state.sim;
+    const unrollScale = unroll / 2;
+
+    const visiblePillars = lv.pillars.filter((p) => {
+      if (p.minStep > step) return false;
+      if (stages === 1 && p.kind === 'pong') return false;
+      if (unroll === 1 && (p.label.includes('S1') || p.label.includes('it1') || p.label.includes('i1'))) return false;
+      return true;
+    });
+    const headH = 67;
+    let tierOffsetY = headH;
+    let projBeams = '';
+    const beamTargets = [];
+    const pillarGeom = new Map(); // id -> { x1, x2, cx, yTop, yBot, cy, color, p }
+
+    domain.memoryDetails = new Map(visiblePillars.map((pillar) => {
+      const space = lv.columns.find((column) => column.id === pillar.col)?.name || pillar.col;
+      return [pillar.id, { label: pillar.label, pillar, space, step, allocation: step >= 4 ? pillar.memReuse : pillar.memRaw }];
+    }));
+
+    // Build Hardware Buffer Lineage graph (parentId + derivedFrom from real flow-data.js)
+    const visiblePillarSet = new Set(visiblePillars.map((p) => p.id));
+    const hwEdges = [];
+    visiblePillars.forEach((p) => {
+      if (p.parentId && visiblePillarSet.has(p.parentId)) {
+        hwEdges.push({ from: p.parentId, to: p.id, kind: 'slice' });
+      }
+      (p.derivedFrom || []).forEach((srcId) => {
+        if (visiblePillarSet.has(srcId)) {
+          hwEdges.push({ from: srcId, to: p.id, kind: 'derive' });
+        }
+      });
+    });
+
+    // Determine active focused memory block (either directly hovered memory block, or primary block of hovered/selected Compute Graph Tensor)
+    const primaryMemId = state.selectedMemoryId || state.hoverMemBlockId || (focusId ? graphNodeToPrimaryPillar[focusId] || null : null);
+    const activeHwNodes = new Set();
+    const activeHwEdges = [];
+    if (primaryMemId && visiblePillarSet.has(primaryMemId)) {
+      activeHwNodes.add(primaryMemId);
+      // Trace full upstream ancestors (e.g. L0A -> L1 -> DDR)
+      const upQ = [primaryMemId];
+      while (upQ.length) {
+        const cur = upQ.shift();
+        hwEdges.forEach((e) => {
+          if (e.to === cur) {
+            activeHwEdges.push(e);
+            if (!activeHwNodes.has(e.from)) {
+              activeHwNodes.add(e.from);
+              upQ.push(e.from);
+            }
+          }
+        });
+      }
+      // Trace direct & 2-hop downstream consumers (e.g. L0A -> L0C -> UB)
+      const dnQ = [{ id: primaryMemId, depth: 0 }];
+      while (dnQ.length) {
+        const { id: cur, depth } = dnQ.shift();
+        if (depth >= 2) continue;
+        hwEdges.forEach((e) => {
+          if (e.from === cur) {
+            activeHwEdges.push(e);
+            if (!activeHwNodes.has(e.to)) {
+              activeHwNodes.add(e.to);
+              dnQ.push({ id: e.to, depth: depth + 1 });
+            }
+          }
+        });
+      }
+    }
+
+    // Draw subtle permanent bridge connectors from op.qk / op.exp / op.pv down into the MEMORY WATERMARK frame
+    ['op.qk', 'op.exp', 'op.pv'].forEach((anchorId) => {
+      if (!pos.has(anchorId)) return;
+      const np = pos.get(anchorId);
+      const ns = size.get(anchorId);
+      const nx = Math.round(np.x + ns.width / 2);
+      const ny = Math.round(np.y + ns.height);
+      const bridge = avoidObstacles(`M ${nx} ${ny} V ${bandY}`, layout.routingBoxes.filter(r=>r.id!==anchorId));
+      projBeams += `<path class="pu-mem-bridge" d="${bridge}" marker-end="url(#csa-edge-memoryBinding)"></path>`;
+    });
+
+    const tiersHtml = lv.columns
+      .map((col) => {
+        const pal = tierPalette[col.id] || tierPalette.Mat;
+        const colPillars = visiblePillars.filter((p) => p.col === col.id);
+        const isDdr = col.id === 'DDR';
+
+        // Compute active peak KiB & count driven by Unroll / Stages / Q Hoist / UB Dual Slot
+        let peakKiB = 0;
+        let count = colPillars.length;
+        if (!isDdr) {
+          if (step === 0) {
+            peakKiB = 0;
+            count = 0;
+          } else if (step === 3) {
+            const stageMul = (col.id === 'Left' || col.id === 'Right') ? stages / 2 : 1;
+            peakKiB = Math.round(col.rawKiB * unrollScale * stageMul * 10) / 10;
+            count = Math.max(1, Math.round(col.rawCount * unrollScale));
+          } else {
+            if (col.id === 'Mat') peakKiB = col.finalKiB + (qHoist ? 32 : 0);
+            else if (col.id === 'Left') peakKiB = 8 * stages;
+            else if (col.id === 'Right') peakKiB = 32 * stages;
+            else if (col.id === 'Acc') peakKiB = Math.round((col.finalKiB * stages) / 2);
+            else if (col.id === 'Vec') peakKiB = Math.round((col.finalKiB + (ubDual ? 16 : 0)) * 10) / 10;
+            else peakKiB = col.finalKiB;
+            if (step === 1) peakKiB = Math.min(peakKiB, Math.round(colPillars.reduce((s, p) => s + p.sizeKiB, 0) * 10) / 10);
+            count = step >= 4 ? (col.id === 'Vec' && ubDual ? col.finalCount + 1 : col.finalCount) : colPillars.length;
+          }
+        }
+
+        const isOverflow = !isDdr && peakKiB > col.budgetKiB;
+
+        // Assign guaranteed non-overlapping vertical address lanes (each block 24px + 6px gap = 30px pitch)
+        const addrOf = (p) => (step >= 4 ? p.reuseAddrKiB : p.rawAddrKiB);
+        const uniqueAddrs = [...new Set(colPillars.map(addrOf))].sort((a, b) => a - b);
+        const addrToLane = new Map(uniqueAddrs.map((a, idx) => [a, idx]));
+
+        const laneCount = Math.max(1, uniqueAddrs.length);
+        const blkH = window.PtoTensorRoleGlyph.minHeight(3);
+        const lanePitch = blkH + 8;
+        const padTop = 20;
+        const padBot = 10;
+        const tierH = Math.max(78, padTop + padBot + laneCount * lanePitch);
+
+        let ceilingY = 12;
+        if (!isDdr && isOverflow) {
+          const firstOverLane = uniqueAddrs.findIndex((a) => {
+            const sample = colPillars.find((p) => addrOf(p) === a);
+            return a + (sample?.sizeKiB || 0) > col.budgetKiB;
+          });
+          if (firstOverLane > 0) {
+            ceilingY = tierH - padBot - firstOverLane * lanePitch + 2;
+          } else {
+            ceilingY = Math.round(tierH * 0.42);
+          }
+        }
+
+        const tierTopAbs = bandY + tierOffsetY;
+
+        // Preserve the source start and end positions, including overlapping lifetimes.
+        const prepared = colPillars.map((p) => {
+          const addrKiB = addrOf(p);
+          const lane = addrToLane.get(addrKiB) || 0;
+          const x1 = rowToX(p.startRow);
+          const x2 = rowToX(p.endRow);
+          return { p, addrKiB, lane, x1, x2 };
+        });
+
+        const blocksHtml = prepared
+          .map(({ p, addrKiB, lane, x1, x2 }) => {
+            const linkedNode = pillarToGraphNode(p);
+            const relLeft = x1 - axisX;
+            const w = Math.max(2, x2 - x1);
+            const yTop = tierH - padBot - (lane + 1) * lanePitch + (lanePitch - blkH);
+
+            const blkOverflow = !isDdr && (addrKiB + p.sizeKiB > col.budgetKiB || (isOverflow && lane === laneCount - 1));
+            const isDirect = Boolean(primaryMemId && primaryMemId === p.id);
+            const isInChain = Boolean(activeHwNodes.size && activeHwNodes.has(p.id));
+            const isDimmed = Boolean((focusId || primaryMemId) && !isInChain);
+
+            const absYTop = tierTopAbs + yTop;
+            const absYBot = absYTop + blkH;
+            pillarGeom.set(p.id, {
+              x1,
+              x2: x1 + w,
+              cx: Math.round(x1 + w * 0.5),
+              yTop: Math.round(absYTop),
+              yBot: Math.round(absYBot),
+              cy: Math.round(absYTop + blkH / 2),
+              color: blkOverflow ? '#fd5644' : pal.color,
+              p,
+            });
+
+            // Only draw cross-boundary beam to Compute Graph for canonical entry/exit blocks (DDR / core tiles)
+            if (isDirect && linkedNode && pos.has(linkedNode)) {
+              const bx = Math.round(x1 + w * 0.5);
+              const by = Math.round(absYTop);
+              beamTargets.push({ pillarId:p.id, nodeId: linkedNode, bx, by, color: blkOverflow ? '#fd5644' : pal.color });
+            }
+
+            const addrSuffix =
+              step >= 5 && !isDdr && p.memReuse
+                ? ` ${p.memReuse.match(/@[\d.]+K/)?.[0] || ''}`
+                : '';
+            const cls = [
+              'pu-mem-block',
+              step === 0 && !isDdr ? 'is-logical' : '',
+              blkOverflow ? 'is-overflow' : '',
+              isDirect ? 'is-active' : '',
+              !isDirect && isInChain ? 'is-chain' : '',
+              isDimmed ? 'is-dimmed' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+
+            const fullLabel = `${p.label}${addrSuffix}`;
+            const sizeLabel = isDdr ? 'GM' : `${p.sizeKiB} KiB`;
+            const label = fullLabel.length * 8 + 28 <= w ? fullLabel : (p.label.length * 8 + 28 <= w ? p.label : '');
+            const cache = p.id === 'lv.d_kv';
+            const displayLabel = w > (fullLabel.length + sizeLabel.length) * 9 + 48 ? `${fullLabel} · ${sizeLabel}` : label;
+            const tile = window.PtoTensorRoleGlyph.render({
+              id: p.id, variant: cache ? 'kv-cache' : 'tensor',
+              color: pal.color, width: Math.max(24, w), height: blkH,
+              label: displayLabel,
+            });
+
+            return `
+              <div class="${cls}"
+                   data-mem-node="${escHtml(linkedNode || '')}"
+                   data-mem-block-id="${escHtml(p.id)}"
+                   role="button" tabindex="0" aria-pressed="${state.selectedMemoryId === p.id}"
+                   aria-label="${escHtml(`${col.name} · ${p.label} · ${p.sizeKiB} KiB · 程序位置 ${p.startRow}–${p.endRow}`)}"
+                   
+                   style="left:${relLeft}px;top:${yTop}px;width:${w}px;height:${blkH}px;"
+                   data-tip="${escHtml(col.name)} · ${escHtml(p.label)} (${p.sizeKiB} KiB)&#10;静态生命周期 ${p.startRow}–${p.endRow}&#10;${escHtml(step >= 4 ? p.memReuse : p.memRaw)}">
+                ${tile}
+                ${displayLabel ? `<span class="pu-block-label" aria-hidden="true">${escHtml(displayLabel)}</span>` : ''}
+              </div>`;
+          })
+          .join('');
+
+        tierOffsetY += tierH;
+        const pct = col.budgetKiB ? Math.round((peakKiB / col.budgetKiB) * 100) : 0;
+        const meterPct = Math.min(100, pct);
+        const accentColor = isOverflow ? '#fd5644' : pal.color;
+
+        return `
+          <div data-tier="${escHtml(col.id)}" class="pu-mem-tier${isOverflow ? ' is-overflow' : ''}" style="height:${tierH}px;">
+            <div class="pu-mem-axis-row" style="width:${axisColW}px;--tier-accent:${pal.color};">
+              <strong>${escHtml(col.name)}</strong>
+              <small>${isDdr ? '4 全局张量' : `${isOverflow ? '⚠ ' : ''}${peakKiB} / ${col.budgetKiB}K (${pct}%)`}</small>
+              ${!isDdr ? `<div class="pu-mem-meter"><i style="width:${meterPct}%;background:${accentColor};"></i></div>` : ''}
+            </div>
+            ${
+              !isDdr
+                ? `<div class="pu-mem-ceiling${isOverflow ? ' is-overflow' : ''}" style="left:${axisColW + 10}px;top:${ceilingY}px;">
+                    <span>${isOverflow ? `⚠ ${col.budgetKiB}K 超限` : `${col.budgetKiB}K`}</span>
+                  </div>`
+                : ''
+            }
+            ${blocksHtml}
+          </div>`;
+      })
+      .join('');
+
+    const bandObstacles = [...pillarGeom].map(([id,g]) => ({id,x:g.x1,y:g.yTop,width:g.x2-g.x1,height:g.yBot-g.yTop}));
+    // 1. Render real Hardware Buffer-to-Buffer dataflow arrows (DDR -> L1 -> L0A/L0B -> L0C -> UB -> DDR)
+    const drawnHwKeys = new Set();
+    activeHwEdges.forEach((e) => {
+      const k = `${e.from}->${e.to}`;
+      if (drawnHwKeys.has(k)) return;
+      drawnHwKeys.add(k);
+      const sg = pillarGeom.get(e.from);
+      const tg = pillarGeom.get(e.to);
+      if (!sg || !tg) return;
+      const goingDown = tg.cy >= sg.cy;
+      const sx = Math.min(sg.x2 - 14, Math.max(sg.x1 + 14, tg.cx));
+      const sy = goingDown ? sg.yBot : sg.yTop;
+      const tx = Math.min(tg.x2 - 14, Math.max(tg.x1 + 14, sx));
+      const ty = goingDown ? tg.yTop : tg.yBot;
+      const midY = Math.round((sy + ty) / 2);
+      const d = avoidObstacles(`M ${sx} ${sy} V ${midY} H ${tx} V ${ty}`, bandObstacles.filter(r=>r.id!==e.from && r.id!==e.to));
+      projBeams += `<path class="pu-proj-halo" d="${d}"></path>`;
+      projBeams += `<path class="pu-hw-flow" d="${d}" style="stroke:${tg.color};" marker-end="url(#csa-edge-data)"></path>`;
+      projBeams += `<circle class="pu-proj-dot" cx="${sx}" cy="${sy}" r="3.2" style="fill:${sg.color};"></circle>`;
+    });
+
+    // 2. Render clean cross-boundary beam ONLY when a canonical entry/exit block (DDR / core tile) links to Compute Graph
+    if (beamTargets.length) {
+      const t = beamTargets[0];
+      const np = pos.get(t.nodeId);
+      const ns = size.get(t.nodeId);
+      if (np && ns) {
+        const nx = Math.round(np.x + ns.width / 2);
+        const ny = Math.round(np.y + ns.height);
+        const midY = Math.round((ny + t.by) / 2);
+        const d = avoidObstacles(`M ${nx} ${ny} V ${midY} H ${t.bx} V ${t.by}`,
+          [...layout.routingBoxes, ...bandObstacles].filter(r => r.id !== t.nodeId && r.id !== t.pillarId));
+        projBeams += `<path class="pu-proj-halo" d="${d}"></path>`;
+        projBeams += `<path class="pu-proj-beam" d="${d}"></path>`;
+        projBeams += `<circle class="pu-proj-dot" cx="${nx}" cy="${ny}" r="4"></circle>`;
+        projBeams += `<circle class="pu-proj-dot" cx="${t.bx}" cy="${t.by}" r="4"></circle>`;
+      }
+    }
+
+    memBandLayer.innerHTML = `
+      <div class="pu-mem-band" style="left:${axisX}px;top:${bandY}px;width:${outerW}px;height:${tierOffsetY}px;">
+        <div class="pu-mem-band-head">
+          <span class="pu-mem-badge">MEMORY WATERMARK</span>
+          <strong>qk_pv · SRAM &amp; DDR lifetime</strong>
+          <span class="pu-axis-label">静态程序位置 · 地址槽按空间分组</span>
+        </div>
+        <div class="pu-lifetime-axis" aria-hidden="true" style="left:${plotLeft - axisX}px;width:${plotW}px">
+          ${[0, 2, 4, 6, 8, 9.2].map((row) => `<span style="left:${(row / 9.2) * 100}%">${row}</span>`).join('')}
+        </div>
+        <div class="pu-mem-tiers">
+          ${tiersHtml}
+        </div>
+      </div>`;
+
+    return {
+      bandBounds: { x: axisX, y: bandY, width: outerW, height: tierOffsetY },
+      projBeams,
+    };
+  }
+
+  // ── 6.6 Fused Cross-Core Pipeline Band (Mutually exclusive with Memory Watermark, same .scope-glyph language) ──
+  function renderCrossCorePipelineBand(domain, layout, focusId) {
+    if (!state.showDpBand) return { bandBounds: null, projBeams: '' };
+
+    const { pos, size, totalBounds } = layout;
+    const pIdx = state.passIndex;
+    const { headTileM, pipeSlots, skew, dualAiv, dpFault } = state.sim;
+    const effectiveSlots = dpFault === 'slot_backpressure' ? 1 : pipeSlots;
+    const isDeadlock = dpFault === 'v2c_deadlock';
+    const isSplit = pIdx >= 23;
+    const isSkewed = isSplit && pIdx >= 28 && skew && effectiveSlots >= 2 && !isDeadlock;
+    const slotBlocked = isSplit && pIdx >= 28 && skew && effectiveSlots < 2;
+    const loopIters = Math.max(1, Math.round(64 / headTileM));
+    const totalBeats = !isSplit ? 6 : loopIters === 1 ? 3 : isSkewed ? 4 : 6;
+
+    const scopePos = pos.get('scope.qk-pv');
+    const scopeSize = size.get('scope.qk-pv');
+    const axisX = Math.min(40, totalBounds.x);
+    const frameX = scopePos ? scopePos.x : Math.max(220, axisX + 180);
+    const frameRight = scopePos && scopeSize ? scopePos.x + scopeSize.width : Math.max(frameX + 1060, totalBounds.x + totalBounds.width);
+    const outerW = frameRight - axisX;
+    const axisColW = Math.max(160, frameX - axisX);
+    const plotLeft = frameX + 14;
+    const plotRight = frameRight - 14;
+    const plotW = Math.max(400, plotRight - plotLeft);
+    const bandY = totalBounds.y + totalBounds.height + 24;
+
+    const beatW = plotW / 6;
+    const beatToX = (b) => Math.round(plotLeft + b * beatW);
+
+    // Build real #0 / #1 iteration schedule across AIC / GM Pipe / AIV
+    const aicItems = [
+      { id: 'dp.qk0', iter: 0, label: 'QKᵀ #0', meta: 'Cube · S0', b0: 0, dur: 0.92, linkedNode: 'op.qk', cls: 'is-aic' },
+      { id: 'dp.pv0', iter: 0, label: 'PV #0', meta: 'Cube · S0', b0: 2, dur: 0.92, linkedNode: 'op.pv', cls: 'is-aic' },
+    ];
+    const pipeItems = isSplit
+      ? [
+          { id: 'dp.c2v0', iter: 0, label: 'C2V · S0', meta: 'tpush→tpop', b0: 0.65, dur: 0.65, linkedNode: 'handoff.c2v-push', cls: 'is-slot' },
+          { id: 'dp.v2c0', iter: 0, label: isDeadlock ? '⚠ V2C · 漏 tfree' : 'V2C · S0', meta: isDeadlock ? 'DEADLOCK' : 'tpush→tfree', b0: 1.65, dur: 0.65, linkedNode: 'handoff.v2c-push', cls: isDeadlock ? 'is-deadlock' : 'is-slot' },
+        ]
+      : [];
+    const aivItems = [
+      { id: 'dp.smx0', iter: 0, label: 'Softmax #0', meta: dualAiv && pIdx >= 25 ? 'AIV 0/1' : 'AIV', b0: 1, dur: 0.92, linkedNode: 'op.exp', cls: 'is-aiv' },
+    ];
+
+    if (loopIters >= 2) {
+      const it1Start = isSkewed ? 1 : 3;
+      if (slotBlocked) {
+        aicItems.push({ id: 'dp.wait0', iter: 1, label: 'WAIT S0 (单槽反压)', meta: 'Blocked', b0: 1, dur: 0.92, linkedNode: 'handoff.c2v-push', cls: 'is-bubble' });
+      }
+      aicItems.push(
+        { id: 'dp.qk1', iter: 1, label: isDeadlock ? 'QKᵀ #1 (HANG)' : 'QKᵀ #1', meta: isDeadlock ? 'Wait tfree' : (effectiveSlots >= 2 ? 'Cube · S1' : 'Cube · S0'), b0: it1Start, dur: 0.92, linkedNode: 'op.qk', cls: isDeadlock ? 'is-deadlock' : 'is-aic' },
+        { id: 'dp.pv1', iter: 1, label: 'PV #1', meta: effectiveSlots >= 2 ? 'Cube · S1' : 'Cube · S0', b0: it1Start + 2, dur: 0.92, linkedNode: 'op.pv', cls: isDeadlock ? 'is-bubble' : 'is-aic' }
+      );
+      aivItems.push({
+        id: 'dp.smx1', iter: 1, label: 'Softmax #1', meta: dualAiv && pIdx >= 25 ? 'AIV 0/1' : 'AIV', b0: it1Start + 1, dur: 0.92, linkedNode: 'op.exp', cls: isDeadlock ? 'is-bubble' : 'is-aiv',
+      });
+      if (isSplit) {
+        pipeItems.push(
+          { id: 'dp.c2v1', iter: 1, label: `C2V · ${effectiveSlots >= 2 ? 'S1' : 'S0'}`, meta: effectiveSlots >= 2 ? 'Pong' : 'Reuse S0', b0: it1Start + 0.65, dur: 0.65, linkedNode: 'handoff.c2v-push', cls: 'is-slot' },
+          { id: 'dp.v2c1', iter: 1, label: `V2C · ${effectiveSlots >= 2 ? 'S1' : 'S0'}`, meta: effectiveSlots >= 2 ? 'Pong' : 'Reuse S0', b0: it1Start + 1.65, dur: 0.65, linkedNode: 'handoff.v2c-push', cls: 'is-slot' }
+        );
+      }
+    }
+
+    const lanes = [
+      { id: 'AIC', name: 'AIC · Cube', sub: isSkewed ? '斜切 · 6 → 4 拍' : (slotBlocked ? '⚠ 单槽反压' : '6 拍串行'), accent: 'var(--core-aic)', h: 86, items: aicItems },
+      { id: 'PIPE', name: 'GM Pipe Slots', sub: isSplit ? `${effectiveSlots} 槽 · C2V/V2C` : '未拆核 (P23 注入)', accent: '#f2c45f', h: 78, items: pipeItems },
+      { id: 'AIV', name: 'AIV · Vector', sub: dualAiv && pIdx >= 25 ? '1 AIC : 2 AIV' : '1 AIC : 1 AIV', accent: 'var(--core-aiv)', h: 86, items: aivItems },
+    ];
+
+    const headH = 40;
+    const beatBarH = 30;
+    let offsetY = headH + beatBarH;
+    let lanesRelY = 0;
+    const dpGeom = new Map(); // id -> { x1, x2, cx, yTop, yBot, cy, iter, linkedNode }
+
+    const beatTicksHtml = Array.from({ length: 6 }, (_, i) => {
+      const bx = beatToX(i) - axisX;
+      return `<div class="pu-dp-beat-tick" style="left:${bx}px;width:${Math.round(beatW)}px;">Beat ${i + 1}${i + 1 === totalBeats ? ' · Done' : ''}</div>`;
+    }).join('');
+
+    const lanesHtml = lanes
+      .map((ln) => {
+        const laneTopRel = lanesRelY;
+        const rowEnds = [];
+        const pillsHtml = ln.items
+          .map((it) => {
+            const x1 = beatToX(it.b0);
+            const w = Math.max(96, Math.round(it.dur * beatW) - 8);
+            const relLeft = x1 - axisX;
+            let row = isSkewed && it.iter === 1 ? 1 : 0;
+            while (rowEnds[row] !== undefined && rowEnds[row] > relLeft - 8) row++;
+            rowEnds[row] = relLeft + w;
+            const relTop = 8 + row * 44;
+            const pillH = PIPELINE_EVENT_HEIGHT;
+            const isSlot = ln.id === 'PIPE';
+            const isReturn = isSlot && it.linkedNode.startsWith('handoff.v2c');
+            const slot = `S${it.iter === 1 && effectiveSlots >= 2 ? 1 : 0}`;
+            dpGeom.set(it.id, {
+              isSlot,
+              x1: relLeft,
+              x2: relLeft + w,
+              cx: Math.round(relLeft + w / 2),
+              yTop: laneTopRel + relTop,
+              yBot: laneTopRel + relTop + pillH,
+              cy: Math.round(laneTopRel + relTop + pillH / 2),
+              iter: it.iter,
+              linkedNode: it.linkedNode,
+            });
+
+            const isDirect = Boolean(
+              (state.hoverDpBlockId && state.hoverDpBlockId === it.id) ||
+              (!state.hoverDpBlockId && focusId && focusId === it.linkedNode)
+            );
+            const isDimmed = Boolean((focusId || state.hoverDpBlockId) && !isDirect);
+
+            const isSelected = state.selectedId === it.linkedNode && (!state.selectedDpBlockId || state.selectedDpBlockId === it.id);
+            const cls = ['pu-schedule-event', isSlot ? 'is-transfer' : 'is-work', it.cls,
+              isDirect ? 'is-active' : '', isSelected ? 'is-selected' : '', isDimmed ? 'is-dimmed' : ''].filter(Boolean).join(' ');
+            const isCompute = it.linkedNode.startsWith('op.');
+            const direction = isReturn ? 'V2C' : 'C2V';
+            const label = isSlot ? direction : it.label.replace(/ #\d+/, '');
+            const meta = it.cls === 'is-deadlock' && isSlot ? '漏 tfree' : it.meta;
+            const caption = isSlot ? `${direction} · ${slot} · #${it.iter} · ${meta}` : `${it.label} · ${meta}`;
+            return `<div class="${cls}" data-dp-node="${escHtml(it.linkedNode)}" data-dp-block-id="${it.id}"
+                     role="button" tabindex="0" aria-pressed="${isSelected}" aria-label="${escHtml(caption)}" data-tip="${escHtml(caption)}"
+                     style="left:${relLeft}px;top:${relTop}px;width:${w}px;height:${pillH}px;">
+              <div class="pu-event-face${isCompute ? ' op-glyph pu-schedule-op' : ''}">
+                ${isCompute ? `<span class="op-mark">${opIcon(it.linkedNode)}</span>` : ''}
+                ${isSlot ? `<span class="pu-slot-stamp">${slot}</span>` : ''}
+                <strong>${isSlot ? (isReturn ? '↑ ' : '↓ ') : ''}${escHtml(label)}</strong>
+                <small>${escHtml(meta)}</small><span class="pu-event-iteration">#${it.iter}</span>
+              </div>
+              ${isSlot ? `<i aria-hidden="true" class="pu-event-port port-in"></i>
+                <i aria-hidden="true" class="pu-event-port port-out"></i>` : ''}
+            </div>`;
+          })
+          .join('');
+
+        const laneHeight = Math.max(ln.h, rowEnds.length * 44 + 8);
+        lanesRelY += laneHeight;
+        offsetY += laneHeight;
+        return `
+          <div class="pu-dp-lane" style="height:${laneHeight}px;--tier-accent:${ln.accent};">
+            <div class="pu-mem-axis-row" style="width:${axisColW}px;">
+              <strong>${escHtml(ln.name)}</strong>
+              <small>${escHtml(ln.sub)}</small>
+            </div>
+            ${pillsHtml}
+          </div>`;
+      })
+      .join('');
+
+    // Build internal cross-core handoff arrows inside the swimlanes (AIC -> C2V -> AIV -> V2C -> AIC)
+    const dpLinks = isSplit
+      ? [
+          { from: 'dp.qk0', to: 'dp.c2v0', iter: 0 },
+          { from: 'dp.c2v0', to: 'dp.smx0', iter: 0 },
+          { from: 'dp.smx0', to: 'dp.v2c0', iter: 0 },
+          { from: 'dp.v2c0', to: 'dp.pv0', iter: 0 },
+          ...(loopIters >= 2
+            ? [
+                { from: 'dp.qk1', to: 'dp.c2v1', iter: 1 },
+                { from: 'dp.c2v1', to: 'dp.smx1', iter: 1 },
+                { from: 'dp.smx1', to: 'dp.v2c1', iter: 1 },
+                { from: 'dp.v2c1', to: 'dp.pv1', iter: 1 },
+              ]
+            : []),
+          ...(isDeadlock ? [{ from: 'dp.v2c0', to: 'dp.qk1', iter: 1, err: true }] : []),
+        ]
+      : [
+          { from: 'dp.qk0', to: 'dp.smx0', iter: 0 },
+          { from: 'dp.smx0', to: 'dp.pv0', iter: 0 },
+          ...(loopIters >= 2
+            ? [
+                { from: 'dp.qk1', to: 'dp.smx1', iter: 1 },
+                { from: 'dp.smx1', to: 'dp.pv1', iter: 1 },
+              ]
+            : []),
+        ];
+
+    const activeIter = state.hoverDpBlockId ? dpGeom.get(state.hoverDpBlockId)?.iter : null;
+    const dpEdgesSvg = `
+      <svg class="pu-dp-svg" aria-hidden="true">
+        <defs>
+          <marker id="pu-dp-arr0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 3 1 L 8 5 L 3 9" fill="none" stroke="#85858b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </marker>
+          <marker id="pu-dp-arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 3 1 L 8 5 L 3 9" fill="none" stroke="#f2c45f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </marker>
+          <marker id="pu-dp-arr-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M 3 1 L 8 5 L 3 9" fill="none" stroke="#fd5644" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </marker>
+        </defs>
+        ${dpLinks
+          .map((lk) => {
+            const sg = dpGeom.get(lk.from);
+            const tg = dpGeom.get(lk.to);
+            if (!sg || !tg) return '';
+            const goingDown = tg.cy > sg.cy;
+            const clearance = 12 + lk.iter * 8;
+            // Slide the work-side port along its face to meet the fixed slot port in one bend.
+            const sx = sg.isSlot ? sg.x2 : tg.isSlot
+              ? Math.max(sg.x1 + 18, Math.min(sg.x2 - 18, tg.x1 - clearance))
+              : sg.x2 - 18;
+            const sy = sg.isSlot ? sg.cy : goingDown ? sg.yBot : sg.yTop;
+            const tx = tg.isSlot ? tg.x1 : sg.isSlot
+              ? Math.min(tg.x2 - 18, Math.max(tg.x1 + 18, sg.x2 + clearance))
+              : tg.x1 + 18;
+            const ty = tg.isSlot ? tg.cy : goingDown ? tg.yTop : tg.yBot;
+            let d;
+            if (tg.isSlot && tx - sx >= clearance) {
+              d = `M ${sx} ${sy} V ${ty} H ${tx}`;
+            } else if (sg.isSlot && tx - sx >= clearance) {
+              d = `M ${sx} ${sy} H ${tx} V ${ty}`;
+            } else if (tg.isSlot) {
+              const exitY = Math.round((sy + ty) / 2);
+              d = `M ${sx} ${sy} V ${exitY} H ${tx - clearance} V ${ty} H ${tx}`;
+            } else if (sg.isSlot) {
+              const entryY = Math.round((sy + ty) / 2);
+              d = `M ${sx} ${sy} H ${sx + clearance} V ${entryY} H ${tx} V ${ty}`;
+            } else {
+              const midY = Math.round((sy + ty) / 2);
+              d = `M ${sx} ${sy} V ${midY} H ${tx} V ${ty}`;
+            }
+            const isDim =
+              (activeIter !== null && activeIter !== lk.iter) ||
+              (activeIter === null && focusId && sg.linkedNode !== focusId && tg.linkedNode !== focusId);
+            const cls = [
+              'pu-dp-edge',
+              lk.err ? 'is-err' : lk.iter === 1 ? 'is-it1' : 'is-it0',
+              isDim ? 'is-dimmed' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            const marker = lk.err ? 'url(#pu-dp-arr-err)' : lk.iter === 1 ? 'url(#pu-dp-arr1)' : 'url(#pu-dp-arr0)';
+            return `<path class="pu-proj-halo" d="${d}" style="stroke-width:4;opacity:${isDim ? 0.1 : 0.7};"></path><path class="${cls}" d="${d}" marker-end="${marker}"></path>`;
+          })
+          .join('')}
+      </svg>`;
+
+    memBandLayer.innerHTML = `
+      <div class="pu-mem-band" style="left:${axisX}px;top:${bandY}px;width:${outerW}px;height:${offsetY}px;">
+        <div class="pu-mem-band-head">
+          <span class="pu-mem-badge">CROSS-CORE PIPELINE</span>
+          <span class="pu-axis-label">编排节拍 · 按依赖与槽位展开</span>
+        </div>
+        <div class="pu-dp-beat-bar">${beatTicksHtml}</div>
+        <div class="pu-dp-lanes">
+          ${dpEdgesSvg}
+          ${lanesHtml}
+        </div>
+      </div>`;
+
+    return {
+      bandBounds: { x: axisX, y: bandY, width: outerW, height: offsetY },
+      projBeams: '',
+    };
+  }
+
+  // ── 6.7 Direct Compute Graph Morphing (pass-unified-morph.html: morphs AIC/AIV nodes in place into Beat timeline) ──
+  function applyGraphMorphInPlace(domain, layout) {
+    if (!IS_MORPH_MODE || !state.showDpBand) return null;
+
+    const { pos, size } = layout;
+    const { headTileM, pipeSlots, skew, dualAiv, dpFault } = state.sim;
+    const pIdx = state.passIndex;
+    const effectiveSlots = dpFault === 'slot_backpressure' ? 1 : pipeSlots;
+    const isDeadlock = dpFault === 'v2c_deadlock';
+    const isSplit = pIdx >= 23;
+    const isSkewed = isSplit && pIdx >= 28 && skew && effectiveSlots >= 2 && !isDeadlock;
+    const slotBlocked = isSplit && pIdx >= 28 && skew && effectiveSlots < 2;
+    const loopIters = Math.max(1, Math.round(64 / headTileM));
+    const totalBeats = !isSplit ? 6 : loopIters === 1 ? 3 : isSkewed ? 4 : 6;
+
+    const baseX = 120;
+    const beatW = 228;
+    const aicY0 = 152;
+    const aicY1 = 204;
+    const pipeY0 = 280;
+    const pipeY1 = 322;
+    const aivY0 = 420;
+    const aivY1 = 472;
+    const pillH = 40;
+    const pipeH = 34;
+    const beatPillW = beatW - 22;
+    const pipePillW = Math.round(beatW * 0.84);
+    const bx = (b) => Math.round(baseX + b * beatW);
+
+    // Strongly-related core pipeline actors that stay visible and morph in place
+    const keepIds = new Set([
+      'scope.qk-pv',
+      'kernel.aic',
+      'kernel.aiv',
+      'op.qk',
+      'op.exp',
+      'op.pv',
+      'handoff.c2v-push',
+      'handoff.v2c-push',
+    ]);
+
+    const morphMetaMap = new Map();
+    const setMorphedRect = (id, x, y, w, h, meta) => {
+      if (!pos.has(id)) return;
+      pos.set(id, { x: Math.round(x), y: Math.round(y) });
+      size.set(id, { width: Math.round(w), height: Math.round(h) });
+      if (meta) morphMetaMap.set(id, meta);
+    };
+
+    // Morph core #0 iteration ops & handoffs directly into Beat 1..3 pipeline pills
+    setMorphedRect('op.qk', bx(0) + 11, aicY0, beatPillW, pillH, {
+      cls: 'is-aic',
+      label: 'QKᵀ #0',
+      meta: 'Cube · S0',
+    });
+    setMorphedRect('op.exp', bx(1) + 11, aivY0, beatPillW, pillH, {
+      cls: 'is-aiv',
+      label: 'Softmax #0',
+      meta: dualAiv && pIdx >= 25 ? 'AIV 0/1' : 'AIV',
+    });
+    setMorphedRect('op.pv', bx(2) + 11, aicY0, beatPillW, pillH, {
+      cls: 'is-aic',
+      label: 'PV #0',
+      meta: 'Cube · S0',
+    });
+    setMorphedRect('handoff.c2v-push', bx(0.54), pipeY0, pipePillW, pipeH, {
+      cls: 'is-slot',
+      label: 'C2V · S0',
+      meta: 'tpush→tpop',
+    });
+    setMorphedRect('handoff.v2c-push', bx(1.54), pipeY0, pipePillW, pipeH, {
+      cls: isDeadlock ? 'is-deadlock' : 'is-slot',
+      label: isDeadlock ? '⚠ V2C 漏 tfree' : 'V2C · S0',
+      meta: isDeadlock ? 'DEADLOCK' : 'tpush→tfree',
+    });
+
+    // Morph AIC / AIV / Scope containers into clean 6-beat swimlane frames
+    const fieldW = beatW * 6 + 24;
+    if (pos.has('kernel.aic')) {
+      setMorphedRect('kernel.aic', baseX - 12, aicY0 - 48, fieldW, 154, {
+        laneTitle: 'AIC · Cube',
+        laneSub: isSkewed ? '斜切 · 6 → 4 拍' : slotBlocked ? '⚠ 单槽反压' : `${totalBeats} 拍`,
+      });
+    }
+    if (pos.has('kernel.aiv')) {
+      setMorphedRect('kernel.aiv', baseX - 12, aivY0 - 48, fieldW, 154, {
+        laneTitle: 'AIV · Vector',
+        laneSub: dualAiv && pIdx >= 25 ? '1 AIC : 2 AIV' : '1 AIC : 1 AIV',
+      });
+    }
+    if (pos.has('scope.qk-pv')) {
+      setMorphedRect('scope.qk-pv', baseX - 30, 32, fieldW + 36, 514, {
+        isScope: true,
+      });
+    }
+
+    // Compute semantic collapse targets for non-strongly-related nodes so they animate away cleanly
+    const collapseInto = (targetId) => {
+      const tp = pos.get(targetId);
+      const ts = size.get(targetId);
+      if (!tp || !ts) return null;
+      return {
+        x: Math.round(tp.x + ts.width * 0.25),
+        y: Math.round(tp.y + ts.height * 0.12),
+      };
+    };
+
+    const aivCollapseIds = new Set([
+      'op.rowmax', 'op.rowsum',
+      'value.scores', 'value.max', 'value.prob', 'value.sum',
+    ]);
+    const morphHidden = new Map();
+    domain.nodes.forEach((n) => {
+      if (keepIds.has(n.id)) return;
+      const curP = pos.get(n.id);
+      const curS = size.get(n.id);
+      if (!curP || !curS) return;
+      let target = { x: curP.x, y: curP.y };
+      if (aivCollapseIds.has(n.id)) {
+        target = collapseInto('op.exp') || target;
+      } else if (n.id === 'handoff.c2v-pop') {
+        target = collapseInto('handoff.c2v-push') || target;
+      } else if (n.id === 'handoff.v2c-pop') {
+        target = collapseInto('handoff.v2c-push') || target;
+      } else if (n.id === 'value.kv' || n.id === 'value.q' || n.id.startsWith('gather.') || n.id === 'value.kv-cache' || n.id === 'value.qk-indices') {
+        target = collapseInto('op.qk') || target;
+      } else if (n.id === 'value.out') {
+        target = collapseInto('op.pv') || target;
+      }
+      morphHidden.set(n.id, { x: target.x, y: target.y, width: curS.width, height: curS.height });
+    });
+
+    // Clean cross-core pipeline flow edges connecting only the visible #0 actors
+    const morphEdges = [];
+    if (isSplit && pos.has('handoff.c2v-push') && pos.has('handoff.v2c-push')) {
+      morphEdges.push(
+        { id: 'morph.qk-c2v', source: 'op.qk', target: 'handoff.c2v-push', semanticKind: 'control' },
+        { id: 'morph.c2v-smx', source: 'handoff.c2v-push', target: 'op.exp', semanticKind: 'control' },
+        { id: 'morph.smx-v2c', source: 'op.exp', target: 'handoff.v2c-push', semanticKind: 'control' },
+        { id: 'morph.v2c-pv', source: 'handoff.v2c-push', target: 'op.pv', semanticKind: 'control' }
+      );
+    } else if (pos.has('op.qk') && pos.has('op.exp') && pos.has('op.pv')) {
+      morphEdges.push(
+        { id: 'morph.qk-smx', source: 'op.qk', target: 'op.exp', semanticKind: 'data' },
+        { id: 'morph.smx-pv', source: 'op.exp', target: 'op.pv', semanticKind: 'data' }
+      );
+    }
+
+    // Build #1 Iteration cloned morph nodes (with #0 origin rects so they sprout out smoothly!)
+    const it1Start = isSkewed ? 1 : 3;
+    const ghosts = [];
+    const originOf = (id, fallbackX, fallbackY) => {
+      const p = pos.get(id);
+      const s = size.get(id);
+      return p && s ? { x: p.x, y: p.y, w: s.width } : { x: fallbackX, y: fallbackY, w: beatPillW };
+    };
+    if (loopIters >= 2) {
+      if (slotBlocked) {
+        const orig = originOf('handoff.c2v-push', bx(0.6), pipeY0);
+        ghosts.push({
+          id: 'ghost.wait0',
+          x: bx(1) + 11, y: aicY1, w: beatPillW, h: pillH,
+          originX: orig.x, originY: orig.y, originW: orig.w,
+          cls: 'pu-dp-op-pill is-bubble',
+          iterTag: '⚠', iterCls: 'is-err', label: 'WAIT S0 · 单槽反压', meta: 'slot=1', linked: 'handoff.c2v-push',
+        });
+      }
+      const qkOrig = originOf('op.qk', bx(0) + 11, aicY0);
+      const expOrig = originOf('op.exp', bx(1) + 11, aivY0);
+      const pvOrig = originOf('op.pv', bx(2) + 11, aicY0);
+      ghosts.push(
+        {
+          id: 'ghost.qk1',
+          x: bx(it1Start) + 11, y: aicY1, w: beatPillW, h: pillH,
+          originX: qkOrig.x, originY: qkOrig.y, originW: qkOrig.w,
+          cls: isDeadlock ? 'pu-dp-op-pill is-deadlock' : 'pu-dp-op-pill is-aic',
+          iterTag: '#1', iterCls: isDeadlock ? 'is-err' : 'is-it1',
+          label: isDeadlock ? 'QKᵀ #1 (HANG)' : 'QKᵀ #1',
+          meta: isDeadlock ? 'Wait tfree' : (effectiveSlots >= 2 ? 'Cube · S1' : 'Cube · S0'),
+          linked: 'op.qk',
+        },
+        {
+          id: 'ghost.smx1',
+          x: bx(it1Start + 1) + 11, y: aivY1, w: beatPillW, h: pillH,
+          originX: expOrig.x, originY: expOrig.y, originW: expOrig.w,
+          cls: isDeadlock ? 'pu-dp-op-pill is-bubble' : 'pu-dp-op-pill is-aiv',
+          iterTag: '#1', iterCls: 'is-it1',
+          label: 'Softmax #1',
+          meta: dualAiv && pIdx >= 25 ? 'AIV 0/1' : 'AIV',
+          linked: 'op.exp',
+        },
+        {
+          id: 'ghost.pv1',
+          x: bx(it1Start + 2) + 11, y: aicY1, w: beatPillW, h: pillH,
+          originX: pvOrig.x, originY: pvOrig.y, originW: pvOrig.w,
+          cls: isDeadlock ? 'pu-dp-op-pill is-bubble' : 'pu-dp-op-pill is-aic',
+          iterTag: '#1', iterCls: 'is-it1',
+          label: 'PV #1',
+          meta: effectiveSlots >= 2 ? 'Cube · S1' : 'Cube · S0',
+          linked: 'op.pv',
+        }
+      );
+      if (isSplit) {
+        const c2vOrig = originOf('handoff.c2v-push', bx(0.6), pipeY0);
+        const v2cOrig = originOf('handoff.v2c-push', bx(1.6), pipeY0);
+        ghosts.push(
+          {
+            id: 'ghost.c2v1',
+            x: bx(it1Start + 0.64), y: pipeY1, w: pipePillW, h: pipeH,
+            originX: c2vOrig.x, originY: c2vOrig.y, originW: c2vOrig.w,
+            cls: isDeadlock ? 'pu-dp-op-pill is-bubble' : 'pu-dp-op-pill is-slot',
+            iterTag: '#1', iterCls: 'is-it1',
+            label: `C2V · S${effectiveSlots >= 2 ? 1 : 0}`,
+            meta: effectiveSlots >= 2 ? 'Pong' : 'Reuse S0',
+            linked: 'handoff.c2v-push',
+          },
+          {
+            id: 'ghost.v2c1',
+            x: bx(it1Start + 1.64), y: pipeY1, w: pipePillW, h: pipeH,
+            originX: v2cOrig.x, originY: v2cOrig.y, originW: v2cOrig.w,
+            cls: isDeadlock ? 'pu-dp-op-pill is-deadlock' : 'pu-dp-op-pill is-slot',
+            iterTag: isDeadlock ? '⚠' : '#1', iterCls: isDeadlock ? 'is-err' : 'is-it1',
+            label: isDeadlock ? 'V2C · DEADLOCK' : `V2C · S${effectiveSlots >= 2 ? 1 : 0}`,
+            meta: isDeadlock ? 'Blocked' : (effectiveSlots >= 2 ? 'Pong' : 'Reuse S0'),
+            linked: 'handoff.v2c-push',
+          }
+        );
+      }
+    }
+
+    const colsHtml = Array.from({ length: 6 }, (_, i) =>
+      `<div class="pu-morph-col${i + 1 === totalBeats ? ' is-done' : ''}" style="left:${i * beatW}px;width:${beatW}px;">Beat ${i + 1}${i + 1 === totalBeats ? ' · Done' : ''}</div>`
+    ).join('');
+
+    const statusBadge = isDeadlock
+      ? '<em class="is-err">⚠ V2C 跨核死锁</em>'
+      : slotBlocked
+        ? '<em class="is-err">⚠ 单槽反压 · 6 拍</em>'
+        : isSkewed
+          ? '<em class="is-ok">✓ 斜切 · 6 → 4 拍</em>'
+          : `<em>串行态 · ${totalBeats} 拍</em>`;
+
+    const hiddenCount = morphHidden.size;
+    const hiddenPill = hiddenCount > 0 ? `<span class="pu-morph-folded-pill">已折叠 ${hiddenCount} 个非核心节点</span>` : '';
+
+    layout.totalBounds = {
+      x: baseX - 36,
+      y: 26,
+      width: fieldW + 48,
+      height: 530,
+    };
+
+    return {
+      keepIds,
+      morphMetaMap,
+      morphHidden,
+      morphEdges,
+      gridRect: { x: baseX, y: 72, width: beatW * 6, height: 474 },
+      pipeBandTop: 196,
+      pipeBandH: 98,
+      gridInnerHtml: `
+        <div class="pu-morph-banner">${statusBadge}${hiddenPill}</div>
+        <div class="pu-morph-pipe-band" style="top:196px;height:98px;"><span>GM PIPE · ${effectiveSlots} SLOTS</span></div>
+        ${colsHtml}
+      `,
+      ghosts,
+    };
+  }
+
+  let lastDomain = null;
+  let lastLayout = null;
+  let prevMorphActive = false;
+  let morphAnimTimer = null;
+  let edgesFadeTimer = null;
+  let morphExitTimer = null;
+  let cameraGlideTimer = null;
+
+  function reconcileNodesLayer(domain, layout, focusId, neighbors, morphData) {
+    const zRank = (kind) => (kind === 'scope' ? 0 : kind === 'kernel' ? 1 : kind === 'loop' ? 2 : 4);
+    const sortedNodes = [...domain.nodes].sort((a, b) => zRank(a.renderKind) - zRank(b.renderKind));
+
+    const existingEls = new Map();
+    Array.from(nodesLayer.children).forEach((el) => {
+      if (el.dataset && el.dataset.nodeId) existingEls.set(el.dataset.nodeId, el);
+    });
+
+    const keepInDom = new Set();
+
+    sortedNodes.forEach((node) => {
+      const hiddenRect = morphData?.morphHidden?.get(node.id) || null;
+      const pPos = hiddenRect || layout.pos.get(node.id);
+      const pSize = hiddenRect || layout.size.get(node.id);
+      if (!pPos || !pSize) return;
+
+      keepInDom.add(node.id);
+      const isContainer = ['scope', 'kernel', 'loop'].includes(node.renderKind);
+      const isSelected = state.selectedId === node.id;
+      const isTouched = domain.touched.has(node.id);
+      const isDimmed = Boolean(focusId && !isContainer && !neighbors.has(node.id));
+      const morphMeta = morphData?.morphMetaMap?.get(node.id) || null;
+
+      let el = existingEls.get(node.id);
+      const isNew = !el;
+      if (isNew) {
+        el = document.createElement('div');
+        el.dataset.nodeId = node.id;
+        el.className = 'pu-node is-entering';
+        el.style.left = `${pPos.x}px`;
+        el.style.top = `${pPos.y}px`;
+        el.style.width = `${pSize.width}px`;
+        el.style.height = `${pSize.height}px`;
+        el.style.zIndex = String(zRank(node.renderKind));
+        nodesLayer.appendChild(el);
+      }
+
+      const sig = JSON.stringify([
+        node.label,
+        node.renderKind,
+        node.semanticKind,
+        pSize.width,
+        pSize.height,
+        isSelected,
+        isTouched,
+        morphMeta,
+        node.attributes?.shape,
+        node.attributes?.dtype,
+        node.attributes?.tensorRole,
+        node.attributes?.domain,
+        node.sourceFacts?.spaces,
+      ]);
+      if (el.dataset.renderSig !== sig) {
+        el.innerHTML = renderNodeHtml(node, pSize, isSelected, isTouched, morphMeta);
+        el.dataset.renderSig = sig;
+      }
+
+      el.classList.toggle('is-container', isContainer);
+      el.classList.toggle('is-interactive', !isContainer);
+      el.classList.toggle('is-related', Boolean(state.selectedId && !isSelected && !isContainer && neighbors.has(node.id)));
+      if (node.renderKind === 'op') el.dataset.tip = node.label;
+      if (!isContainer) {
+        el.tabIndex = hiddenRect ? -1 : 0;
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', node.label);
+        el.setAttribute('aria-pressed', String(isSelected));
+      }
+      el.classList.toggle('is-dimmed', isDimmed);
+      el.classList.toggle('is-morphed', Boolean(morphMeta));
+      el.classList.toggle('is-morph-hidden', Boolean(hiddenRect));
+
+      el.style.left = `${pPos.x}px`;
+      el.style.top = `${pPos.y}px`;
+      el.style.width = `${pSize.width}px`;
+      el.style.height = `${pSize.height}px`;
+      el.style.zIndex = String(zRank(node.renderKind));
+
+      if (isNew) {
+        requestAnimationFrame(() => {
+          el.classList.remove('is-entering');
+        });
+      }
+    });
+
+    existingEls.forEach((el, id) => {
+      if (!keepInDom.has(id)) {
+        el.remove();
+      }
+    });
+  }
+
+  function reconcileMorphOverlay(morphData, morphToggled, focusId) {
+    if (morphExitTimer) {
+      clearTimeout(morphExitTimer);
+      morphExitTimer = null;
+    }
+
+    if (morphData) {
+      // Clear non-morph band DOM if switching directly from Memory Watermark
+      if (memBandLayer.querySelector('.pu-mem-band')) {
+        memBandLayer.innerHTML = '';
+      }
+
+      let gridEl = memBandLayer.querySelector('.pu-morph-grid');
+      const isNewGrid = !gridEl;
+      if (isNewGrid) {
+        gridEl = document.createElement('div');
+        gridEl.className = 'pu-morph-grid is-morph-entering';
+        memBandLayer.appendChild(gridEl);
+      }
+      gridEl.classList.remove('is-morph-exiting');
+      gridEl.style.left = `${morphData.gridRect.x}px`;
+      gridEl.style.top = `${morphData.gridRect.y}px`;
+      gridEl.style.width = `${morphData.gridRect.width}px`;
+      gridEl.style.height = `${morphData.gridRect.height}px`;
+      if (gridEl.dataset.gridHtml !== morphData.gridInnerHtml) {
+        gridEl.innerHTML = morphData.gridInnerHtml;
+        gridEl.dataset.gridHtml = morphData.gridInnerHtml;
+      }
+      if (isNewGrid) {
+        requestAnimationFrame(() => gridEl.classList.remove('is-morph-entering'));
+      }
+
+      const existingGhosts = new Map();
+      memBandLayer.querySelectorAll('.pu-morph-ghost').forEach((el) => {
+        existingGhosts.set(el.dataset.ghostId, el);
+      });
+
+      const activeGhostIds = new Set();
+      morphData.ghosts.forEach((g) => {
+        activeGhostIds.add(g.id);
+        let el = existingGhosts.get(g.id);
+        const isNew = !el;
+        const isDirect = Boolean(
+          (state.hoverDpBlockId && state.hoverDpBlockId === g.id) ||
+          (!state.hoverDpBlockId && focusId && focusId === g.linked)
+        );
+        const isDimmed = Boolean((focusId || state.hoverDpBlockId) && !isDirect);
+
+        if (isNew) {
+          el = document.createElement('div');
+          el.className = 'pu-morph-ghost is-morph-entering';
+          el.dataset.ghostId = g.id;
+          // Start at #0 parent op position so #1 visibly sprouts & slides into its beat!
+          el.style.left = `${g.originX}px`;
+          el.style.top = `${g.originY}px`;
+          el.style.width = `${g.originW}px`;
+          el.style.height = `${g.h}px`;
+          memBandLayer.appendChild(el);
+        }
+        el.classList.remove('is-morph-exiting');
+        el.dataset.originX = String(g.originX);
+        el.dataset.originY = String(g.originY);
+        el.dataset.originW = String(g.originW);
+
+        const innerCls = [g.cls, isDirect ? 'is-active' : '', isDimmed ? 'is-dimmed' : ''].filter(Boolean).join(' ');
+        const innerHtml = `
+          <div class="${innerCls}" data-dp-node="${escHtml(g.linked)}" data-dp-block-id="${escHtml(g.id)}" style="position:relative;width:100%;height:100%;">
+            <span class="pu-dp-iter-tag ${escHtml(g.iterCls)}">${escHtml(g.iterTag)}</span>
+            <b>${escHtml(g.label)}</b>
+            <small>${escHtml(g.meta)}</small>
+          </div>`;
+        if (el.dataset.innerSig !== innerHtml) {
+          el.innerHTML = innerHtml;
+          el.dataset.innerSig = innerHtml;
+        }
+
+        if (isNew) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              el.classList.remove('is-morph-entering');
+              el.style.left = `${g.x}px`;
+              el.style.top = `${g.y}px`;
+              el.style.width = `${g.w}px`;
+              el.style.height = `${g.h}px`;
+            });
+          });
+        } else {
+          el.style.left = `${g.x}px`;
+          el.style.top = `${g.y}px`;
+          el.style.width = `${g.w}px`;
+          el.style.height = `${g.h}px`;
+        }
+      });
+
+      existingGhosts.forEach((el, id) => {
+        if (!activeGhostIds.has(id)) el.remove();
+      });
+    } else if (morphToggled && memBandLayer.querySelector('.pu-morph-grid, .pu-morph-ghost')) {
+      // Smoothly retract #1 ghosts back toward #0 and fade out the Beat grid when exiting morph mode
+      const gridEl = memBandLayer.querySelector('.pu-morph-grid');
+      if (gridEl) gridEl.classList.add('is-morph-exiting');
+      memBandLayer.querySelectorAll('.pu-morph-ghost').forEach((el) => {
+        el.classList.add('is-morph-exiting');
+        if (el.dataset.originX) el.style.left = `${el.dataset.originX}px`;
+        if (el.dataset.originY) el.style.top = `${el.dataset.originY}px`;
+        if (el.dataset.originW) el.style.width = `${el.dataset.originW}px`;
+      });
+      morphExitTimer = setTimeout(() => {
+        if (!state.showDpBand && !state.showMemBand) {
+          memBandLayer.innerHTML = '';
+        }
+        morphExitTimer = null;
+      }, 380);
+    }
+  }
+
+  // Compact Top Context Strip (replaces left floating puPassGuide)
+  const passTitles = [
+    '前端 IR 基线','内联函数','展开循环','变换控制流','转换为 SSA','简化 IR','规范语句结构','展平调用表达式',
+    '提取层级作用域','提取 InCore 作用域','提取 Cluster 作用域','将 Tensor 算子降为 Tile','优化编排层张量',
+    '拆解复合算子','将多维 Tile 展平为二维','分块 NZ 张量视图','规范 Tile 类型转换','将矩阵乘分块到 L0',
+    '规范 Tile 切片','推断 Tile 存储空间','插入 MX 缩放地址','确定后端算子布局','降级自动向量拆分',
+    '展开混合核','插入 GM 流水缓冲','拆分向量核','标记 tfree 拆分','规范返回顺序','错开跨核流水',
+    '将流水映射到槽位','展开流水循环','规范输入输出顺序','生成张量步长','建立 MemRef','生成语义别名',
+    '复用存储空间','分配内存地址','折叠无效 Reshape','融合创建与组装操作','推导调用参数方向','推导任务依赖',
+    '展开手动阶段栅栏','生成 AllReduce 信号','生成通信域作用域','降级主机集合通信','生成分布式张量上下文',
+    '简化 IR','规范图边界','生成运行时作用域','识别循环携带参数','插入通信栅栏','生成有效形状符号'
+  ];
+
+  function renderContextStrip(domain, p) {
+    const affected = [...domain.touched].filter((id) => domain.visibleIds.has(id));
+    if (deltaBadgeEl) {
+      deltaBadgeEl.hidden = !affected.length;
+      if (affected.length) {
+        deltaBadgeEl.textContent = `+${affected.length} 变更`;
+        deltaBadgeEl.classList.remove('is-empty');
+      } else {
+        deltaBadgeEl.classList.add('is-empty');
+      }
+    }
+    if (contextAffectedEl) {
+      if (affected.length) {
+        const limit = 3;
+        const chips = affected.slice(0, limit).map((id) => {
+          const label = domain.nodeData.get(id)?.label || id;
+          const sel = state.selectedId === id ? ' is-selected' : '';
+          return `<button type="button" class="wb-affected-chip${sel}" data-context-node="${escHtml(id)}">${escHtml(label)}</button>`;
+        }).join('');
+        const extra = affected.length > limit ? `<span class="wb-affected-label">+${affected.length - limit}</span>` : '';
+        contextAffectedEl.innerHTML = `${chips}${extra}`;
+      } else {
+        contextAffectedEl.innerHTML = '';
+      }
+    }
+  }
+
+  if (contextAffectedEl) {
+    contextAffectedEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-context-node]');
+      if (!btn) return;
+      const id = btn.dataset.contextNode;
+      selectObject(id);
+      render(false);
+    });
+  }
+
+  function render(shouldFit = false) {
+    if (!state.graph || !state.passes) return;
+    const domain = buildDomainState(state.passIndex);
+    state.selectedId = resolveSelection(domain);
+    const layout = computeCompactLayout(domain);
+    const morphData = applyGraphMorphInPlace(domain, layout);
+    const isMorphActive = Boolean(morphData);
+    const morphToggled = isMorphActive !== prevMorphActive;
+    prevMorphActive = isMorphActive;
+
+    lastDomain = domain;
+    lastLayout = layout;
+
+    stageEl.classList.toggle('is-morph-active', isMorphActive);
+    if (morphToggled) {
+      stageEl.classList.add('is-morphing');
+      if (morphAnimTimer) clearTimeout(morphAnimTimer);
+      morphAnimTimer = setTimeout(() => {
+        stageEl.classList.remove('is-morphing');
+        morphAnimTimer = null;
+      }, 580);
+
+      // Fade edges out while nodes fly, then fade back in once settled
+      edgesSvg.classList.add('is-edges-transitioning');
+      if (edgesFadeTimer) clearTimeout(edgesFadeTimer);
+      edgesFadeTimer = setTimeout(() => {
+        edgesSvg.classList.remove('is-edges-transitioning');
+        edgesFadeTimer = null;
+      }, 300);
+    }
+
+    const p = domain.currentPass;
+    const phaseObj = state.passes.phases.find((ph) => ph.id === p.phase);
+    focusPassNum.textContent = `P${pad2(p.index)}`;
+    focusPassName.textContent = p.name;
+    focusPhasePill.textContent = phaseObj ? phaseObj.label : p.phase;
+    focusPassName.dataset.tip = [p.name, phaseObj?.label, p.summary].filter(Boolean).join(' · ');
+    focusSummary.textContent = p.summary || '';
+    renderContextStrip(domain, p);
+
+    const activeEdges = morphData ? morphData.morphEdges : domain.edges;
+    const focusId = state.selectedId || state.hoverId;
+    const anyFocus = Boolean(focusId || state.selectedMemoryId || state.hoverMemBlockId || state.hoverDpBlockId);
+    const neighbors = getNeighbors(focusId, activeEdges);
+    stageEl.classList.toggle('has-focus', anyFocus);
+    edgesSvg.classList.toggle('is-front', anyFocus);
+
+    // Reconcile Nodes in place so CSS transitions smoothly animate position, size, and visibility!
+    reconcileNodesLayer(domain, layout, focusId, neighbors, morphData);
+
+    // Leaf boxes for obstacle-avoiding orthogonal routing (exclude hidden nodes in morph mode)
+    const leafBoxes = domain.nodes
+      .filter((n) => !['scope', 'kernel', 'loop'].includes(n.renderKind) && layout.pos.has(n.id) && !morphData?.morphHidden?.has(n.id))
+      .map((n) => ({ id: n.id, ...layout.pos.get(n.id), ...layout.size.get(n.id) }));
+
+    for (const header of nodesLayer.querySelectorAll('.is-container header')) {
+      const owner = header.closest('[data-node-id]').dataset.nodeId;
+      const origin = layout.pos.get(owner);
+      if (!origin || morphData?.morphHidden?.has(owner)) continue;
+      for (const label of header.children) {
+        leafBoxes.push({id: owner, x: origin.x + header.offsetLeft + label.offsetLeft,
+          y: origin.y + header.offsetTop + label.offsetTop, width: label.offsetWidth, height: label.offsetHeight});
+      }
+    }
+
+    layout.routingBoxes = leafBoxes;
+
+    // Official csa-pass-field GraphMarkers (double-chevron >> data arrowhead!)
+    const defs = `
+      <defs>
+        <marker id="csa-edge-data" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M8 7 H12" stroke="#131313" stroke-width="2.5" />
+          <path d="M3 2 L8 7 L3 12 M7 2 L12 7 L7 12" stroke="#85858b" stroke-width="1.4" stroke-linejoin="miter" fill="none" />
+        </marker>
+        <marker id="csa-edge-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L9 5 L1 9" stroke="#85858b" stroke-width="1.5" fill="none" />
+        </marker>
+        <marker id="csa-edge-taskDependency" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 1 L9 5 L1 9" stroke="#85858b" stroke-width="1.5" fill="none" />
+        </marker>
+        <marker id="csa-edge-memoryBinding" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+          <circle cx="5" cy="5" r="3" fill="#131313" stroke="#58a6ff" stroke-width="1.4" />
+        </marker>
+        <marker id="csa-edge-lowering" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M1 6 L6 1 L11 6 L6 11Z" fill="#131313" stroke="#aaa" />
+        </marker>
+      </defs>`;
+
+    const memBusRoutes = buildMemoryBusRoutes(activeEdges, layout.pos, layout.size);
+    const edgePaths = activeEdges
+      .map((edge) => {
+        const candidate = computeEdgePath(edge, layout.pos, layout.size, leafBoxes, memBusRoutes);
+        const d = avoidObstacles(candidate, leafBoxes.filter(box => box.id !== edge.source && box.id !== edge.target));
+        if (!d) return '';
+        const isFocused = Boolean(focusId && (edge.source === focusId || edge.target === focusId));
+        const isDimmed = Boolean(focusId && !isFocused);
+        const isTouched = domain.touched.has(edge.id);
+        const kind = edge.semanticKind || 'data';
+        const marker = `url(#csa-edge-${kind === 'lineage' ? 'lowering' : kind})`;
+        const isCrossCore = kind === 'control' &&
+          ['c2v', 'v2c'].some((pipe) => edge.source === `handoff.${pipe}-push` && edge.target === `handoff.${pipe}-pop`);
+        const cls = ['pu-edge', `kind-${kind}`, isCrossCore ? 'is-xcore' : '', isFocused ? 'is-focused' : '', isDimmed ? 'is-dimmed' : '', isTouched ? 'is-touched' : '']
+          .filter(Boolean)
+          .join(' ');
+        return `<path class="${cls}" data-edge-id="${escHtml(edge.id)}" data-source="${escHtml(edge.source)}" data-target="${escHtml(edge.target)}" d="${d}" marker-end="${marker}"></path>`;
+      })
+      .join('');
+
+    // 4.5 Render mutually exclusive bottom band (Memory Watermark OR Cross-Core Pipeline, or Morph overlay in morph mode)
+    let bandBounds = null;
+    let projBeams = '';
+    if (IS_MORPH_MODE && (morphData || (morphToggled && !state.showMemBand))) {
+      reconcileMorphOverlay(morphData, morphToggled, focusId);
+    } else {
+      if (morphExitTimer) {
+        clearTimeout(morphExitTimer);
+        morphExitTimer = null;
+      }
+      if (state.showMemBand) {
+        const bandRes = renderMemoryWatermarkBand(domain, layout, focusId, neighbors);
+        bandBounds = bandRes.bandBounds;
+        projBeams = bandRes.projBeams;
+      } else if (state.showDpBand) {
+        const bandRes = renderCrossCorePipelineBand(domain, layout, focusId);
+        bandBounds = bandRes.bandBounds;
+        projBeams = bandRes.projBeams;
+      } else {
+        const visibleMemIds = ['memory.l1-l0ab', 'memory.pipe', 'memory.ub', 'memory.l0c', 'memory.qk-pv'].filter((id) =>
+          layout.pos.has(id)
+        );
+        const visibleIsaIds = ['isa.load', 'isa.matmul', 'isa.c2v', 'isa.softmax', 'isa.v2c', 'isa.store'].filter((id) =>
+          layout.pos.has(id)
+        );
+        const scopePos = layout.pos.get('scope.qk-pv');
+        const scopeSize = layout.size.get('scope.qk-pv');
+        let zonesHtml = '';
+        if (visibleMemIds.length) {
+          const mb = boundsOf(visibleMemIds, layout.pos, layout.size, { left: 22, right: 22, top: 48, bottom: 18 });
+          const zoneX = scopePos ? scopePos.x : mb.x;
+          const zoneW = scopeSize ? scopeSize.width : Math.max(mb.width, 720);
+          zonesHtml += `
+            <div class="pu-mem-band is-summary-zone" style="left:${zoneX}px;top:${mb.y}px;width:${zoneW}px;height:${mb.height}px;pointer-events:none;">
+              <div class="pu-mem-band-head">
+                <span class="pu-mem-badge">MEMORY OBJECTS</span>
+                <button type="button" class="pu-mem-expand-btn" data-expand-mem-band="1">展开 6 层内存水位 ↗</button>
+              </div>
+            </div>`;
+        }
+        if (visibleIsaIds.length) {
+          const ib = boundsOf(visibleIsaIds, layout.pos, layout.size, { left: 22, right: 22, top: 48, bottom: 18 });
+          const zoneX = scopePos ? scopePos.x : ib.x;
+          const zoneW = scopeSize ? scopeSize.width : Math.max(ib.width, 720);
+          zonesHtml += `
+            <div class="pu-mem-band is-summary-zone is-isa-zone" style="left:${zoneX}px;top:${ib.y}px;width:${zoneW}px;height:${ib.height}px;pointer-events:none;">
+              <div class="pu-mem-band-head">
+                <span class="pu-mem-badge">PTO-ISA INSTRUCTIONS</span>
+                <span class="pu-isa-zone-meta">qk_pv.pto · 静态指令分组</span>
+                <button type="button" class="pu-mem-expand-btn" data-open-isa-drawer="1">查看完整 PTO-ISA (.pto) ↗</button>
+              </div>
+            </div>`;
+        }
+        memBandLayer.innerHTML = zonesHtml;
+      }
+    }
+    if (bandBounds) {
+      layout.totalBounds = {
+        x: Math.min(layout.totalBounds.x, bandBounds.x),
+        y: layout.totalBounds.y,
+        width: Math.max(layout.totalBounds.x + layout.totalBounds.width, bandBounds.x + bandBounds.width) - Math.min(layout.totalBounds.x, bandBounds.x),
+        height: bandBounds.y + bandBounds.height - layout.totalBounds.y,
+      };
+    }
+
+    edgesSvg.innerHTML = defs + edgePaths + projBeams;
+    cacheOpGeometry(layout);
+
+    renderParamsPanel();
+    renderInspector();
+    syncSelectionControl();
+    if (state.showIrDrawer) renderIrDrawer();
+    if (shouldFit) fitToView(morphToggled);
+  }
+
+  // ── 6.8 Editorial Precision Fader Parameters Rail (exact UI reused from pass-panel.html) ──
+  function renderParamsPanel() {
+    if (!paramsRail) return;
+    const panelKey = JSON.stringify([state.sim, state.passIndex, state.showMemBand, state.showDpBand]);
+    if (paramsRail.dataset.state === panelKey) return;
+    paramsRail.dataset.state = panelKey;
+    const controls = 'button, input';
+    const focusIndex = Array.from(paramsRail.querySelectorAll(controls)).indexOf(document.activeElement);
+    const { unroll, stages, qHoist, ubDual, headTileM, pipeSlots, dualAiv } = state.sim;
+    const uChoices = [1, 2, 4];
+    const uIdx = Math.max(0, uChoices.indexOf(unroll));
+    const mChoices = [16, 32, 64];
+    const mIdx = Math.max(0, mChoices.indexOf(headTileM));
+    const tileScale = headTileM / 32;
+    const lockSvg =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
+    if (state.showMemBand) {
+      const pIdx = state.passIndex;
+      const isRaw = pIdx === 33 || pIdx === 34;
+      const l1Peak = isRaw ? Math.round(192 * (unroll / 2)) : 160 + (qHoist ? 32 : 0);
+      const l0bPeak = isRaw ? Math.round(256 * (unroll / 2) * (stages / 2)) : 32 * stages;
+      const l0cPeak = isRaw ? Math.round(160 * (unroll / 2)) : Math.round(32 * stages);
+      const ubPeak = Math.round((isRaw ? 274 * (unroll / 2) : 48.8 + (ubDual ? 16 : 0)) * 10) / 10;
+      const anyOver = l0bPeak > 64 || l0cPeak > 128 || ubPeak > 192;
+      const verdictTxt = anyOver
+        ? `容量告警：${l0bPeak > 64 ? `L0B ${l0bPeak}/64K ` : ''}${l0cPeak > 128 ? `L0C ${l0cPeak}/128K ` : ''}${ubPeak > 192 ? `UB ${ubPeak}/192K` : ''} 超限`
+        : (qHoist && ubDual
+          ? '优化态：Q 常驻 L1 消除重复搬运 · UB 双槽消除空泡'
+          : (qHoist
+            ? 'Q Hoist 已开启：L1 占用 192/512K (38%)，消除 31× MTE2'
+            : (ubDual
+              ? 'UB Dual Slot 已开启：UB 64.8/192K (34%)，消除串行空泡'
+              : '基线稳态：Unroll=2 · Stages=2，L0B 100% 满载')));
+
+      paramsRail.innerHTML = `
+        <div class="wb-sec">
+          <div class="wb-sec-head">
+            <h4 class="wb-sec-title">内存水位仿真</h4>
+            <button type="button" class="poi-params-reset" data-sim-reset="1" data-tip="恢复默认基线">重置</button>
+          </div>
+
+          <div class="poi-fader-block">
+            <div class="poi-fader-label">Unroll</div>
+            <div class="poi-fader-val">${unroll}</div>
+            <div class="poi-fader-row">
+              <button type="button" class="poi-fader-step" aria-label="减小 Unroll" data-tip="减小 Unroll" data-sim-step="unroll" data-dir="-1">−</button>
+              <input type="range" class="poi-fader-input" aria-label="Unroll" data-tip="调节 Unroll" aria-valuetext="${unroll}" data-sim-range="unroll" min="0" max="2" step="1" value="${uIdx}">
+              <button type="button" class="poi-fader-step" aria-label="增大 Unroll" data-tip="增大 Unroll" data-sim-step="unroll" data-dir="1">+</button>
+            </div>
+          </div>
+
+          <div class="poi-fader-block">
+            <div class="poi-fader-label">Stages</div>
+            <div class="poi-fader-val ${stages > 2 ? 'is-over' : ''}">${stages}</div>
+            <div class="poi-fader-row">
+              <button type="button" class="poi-fader-step" aria-label="减小 Stages" data-tip="减小 Stages" data-sim-step="stages" data-dir="-1">−</button>
+              <input type="range" class="poi-fader-input" aria-label="Stages" data-tip="调节 Stages" data-sim-range="stages" min="1" max="3" step="1" value="${stages}">
+              <button type="button" class="poi-fader-step" aria-label="增大 Stages" data-tip="增大 Stages" data-sim-step="stages" data-dir="1">+</button>
+            </div>
+          </div>
+
+          <div class="poi-toggle-list">
+            <div class="poi-param-switch-row">
+              <span class="poi-fader-label">Q Hoist (L1)</span>
+              <button type="button" class="poi-switch" role="switch" aria-label="Q Hoist (L1)" data-tip="切换 Q Hoist (L1)" data-sim-toggle="qHoist" aria-checked="${qHoist}">
+                <span class="poi-switch-thumb"></span>
+              </button>
+            </div>
+            <div class="poi-param-switch-row">
+              <span class="poi-fader-label">UB Dual Slot</span>
+              <button type="button" class="poi-switch" role="switch" aria-label="UB Dual Slot" data-tip="切换 UB Dual Slot" data-sim-toggle="ubDual" aria-checked="${ubDual}">
+                <span class="poi-switch-thumb"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wb-sec">
+          <h4 class="wb-sec-title">片上容量估算</h4>
+          <div class="poi-derived-grid">
+            <div class="poi-derived-cell">
+              <span class="poi-derived-label">L1 Peak</span>
+              <span class="poi-derived-val">${lockSvg}${l1Peak} KiB</span>
+            </div>
+            <div class="poi-derived-cell ${l0bPeak > 64 ? 'is-over' : 'is-ok'}">
+              <span class="poi-derived-label">L0B Peak</span>
+              <span class="poi-derived-val">${lockSvg}${l0bPeak} KiB</span>
+            </div>
+            <div class="poi-derived-cell ${ubPeak > 192 ? 'is-over' : 'is-ok'}">
+              <span class="poi-derived-label">UB Peak</span>
+              <span class="poi-derived-val">${lockSvg}${ubPeak} KiB</span>
+            </div>
+            <div class="poi-derived-cell ${anyOver ? 'is-over' : 'is-ok'}">
+              <span class="poi-derived-label">Status</span>
+              <span class="poi-derived-val">${lockSvg}${anyOver ? 'OOM' : 'PASS'}</span>
+            </div>
+          </div>
+          <p class="poi-sim-verdict ${anyOver ? 'is-over' : 'is-ok'}">${escHtml(verdictTxt)}</p>
+        </div>
+      `;
+    } else {
+      const { skew, kUnroll, dpFault } = state.sim;
+      const effectiveSlots = dpFault === 'slot_backpressure' ? 1 : pipeSlots;
+      const isDeadlock = dpFault === 'v2c_deadlock';
+      const isSplit = state.passIndex >= 23;
+      const isSkewed = isSplit && state.passIndex >= 28 && skew && effectiveSlots >= 2 && !isDeadlock;
+      const slotBlocked = isSplit && state.passIndex >= 28 && skew && effectiveSlots < 2;
+      const loopIters = Math.max(1, Math.round(64 / headTileM));
+      const c2vKiB = Math.round(16 * tileScale);
+      const v2cKiB = Math.round(8 * tileScale);
+      const pipeBufKiB = (c2vKiB + v2cKiB) * effectiveSlots;
+      const totalBeats = !isSplit ? 6 : loopIters === 1 ? 3 : isSkewed ? 4 : 6;
+      const verdictCls = slotBlocked || isDeadlock ? 'is-over' : isSkewed ? 'is-ok' : '';
+      const verdictTxt = isDeadlock
+        ? '死锁告警：V2C 漏 tfree_to_aiv，槽位无法回收'
+        : slotBlocked
+          ? '单槽反压：slot_num=1 阻塞斜切，需 ≥ 2'
+          : isSkewed
+            ? `64H/${headTileM} · 编排 4 拍`
+            : `串行态：64H/${headTileM} → ${loopIters} 拍 · 含等待空泡`;
+
+      paramsRail.innerHTML = `
+        <div class="wb-sec">
+          <div class="wb-sec-head">
+            <h4 class="wb-sec-title">${state.showDpBand ? '跨核流水参数' : '分块与缓冲参数'}</h4>
+            <button type="button" class="poi-params-reset" data-sim-reset="1" data-tip="恢复 IR 默认基线">重置</button>
+          </div>
+
+          <div class="poi-fader-block">
+            <div class="poi-fader-label">Head Tile (M)</div>
+            <div class="poi-fader-val">${headTileM}</div>
+            <div class="poi-fader-row">
+              <button type="button" class="poi-fader-step" aria-label="减小 Head Tile (M)" data-tip="减小 Head Tile (M)" data-sim-step="headTileM" data-dir="-1">−</button>
+              <input type="range" class="poi-fader-input" aria-label="Head Tile (M)" data-tip="调节 Head Tile (M)" aria-valuetext="${headTileM}" data-sim-range="headTileM" min="0" max="2" step="1" value="${mIdx}">
+              <button type="button" class="poi-fader-step" aria-label="增大 Head Tile (M)" data-tip="增大 Head Tile (M)" data-sim-step="headTileM" data-dir="1">+</button>
+            </div>
+          </div>
+
+          <div class="poi-fader-block">
+            <div class="poi-fader-label">Pipe Slots</div>
+            <div class="poi-fader-val ${slotBlocked ? 'is-over' : ''}">${effectiveSlots}</div>
+            <div class="poi-fader-row">
+              <button type="button" class="poi-fader-step" aria-label="减小 Pipe Slots" data-tip="减小 Pipe Slots" data-sim-step="pipeSlots" data-dir="-1">−</button>
+              <input type="range" class="poi-fader-input" aria-label="Pipe Slots" data-tip="调节 Pipe Slots" data-sim-range="pipeSlots" min="1" max="3" step="1" value="${effectiveSlots}">
+              <button type="button" class="poi-fader-step" aria-label="增大 Pipe Slots" data-tip="增大 Pipe Slots" data-sim-step="pipeSlots" data-dir="1">+</button>
+            </div>
+          </div>
+
+          <div class="poi-toggle-list">
+            ${state.showDpBand ? `
+            <div class="poi-param-switch-row">
+              <span class="poi-fader-label">Skew (P28)</span>
+              <button type="button" class="poi-switch" role="switch" aria-label="Skew (P28)" data-tip="切换 Skew (P28)" data-sim-toggle="skew" aria-checked="${skew}">
+                <span class="poi-switch-thumb"></span>
+              </button>
+            </div>` : ''}
+            <div class="poi-param-switch-row">
+              <span class="poi-fader-label">Dual AIV (P25)</span>
+              <button type="button" class="poi-switch" role="switch" aria-label="Dual AIV (P25)" data-tip="切换 Dual AIV (P25)" data-sim-toggle="dualAiv" aria-checked="${dualAiv}">
+                <span class="poi-switch-thumb"></span>
+              </button>
+            </div>
+            ${state.showDpBand ? `
+            <div class="poi-param-switch-row">
+              <span class="poi-fader-label">K-Unroll 2×</span>
+              <button type="button" class="poi-switch" role="switch" aria-label="K-Unroll 2×" data-tip="切换 K-Unroll 2×" data-sim-toggle="kUnroll" aria-checked="${kUnroll}">
+                <span class="poi-switch-thumb"></span>
+              </button>
+            </div>` : ''}
+          </div>
+        </div>
+
+        <div class="wb-sec">
+          <h4 class="wb-sec-title">推演指标</h4>
+          <div class="poi-derived-grid">
+            <div class="poi-derived-cell">
+              <span class="poi-derived-label">qk_hb Iters</span>
+              <span class="poi-derived-val">${lockSvg}${loopIters}</span>
+            </div>
+            <div class="poi-derived-cell ${slotBlocked ? 'is-over' : ''}">
+              <span class="poi-derived-label">Pipe Buf</span>
+              <span class="poi-derived-val">${lockSvg}${pipeBufKiB} KiB</span>
+            </div>
+            <div class="poi-derived-cell">
+              <span class="poi-derived-label">C2V / V2C</span>
+              <span class="poi-derived-val">${lockSvg}${c2vKiB}/${v2cKiB} KiB</span>
+            </div>
+            <div class="poi-derived-cell ${verdictCls}">
+              <span class="poi-derived-label">Span</span>
+              <span class="poi-derived-val">${lockSvg}${totalBeats} 拍</span>
+            </div>
+          </div>
+          <p class="poi-sim-verdict ${verdictCls}">${escHtml(verdictTxt)}</p>
+        </div>
+
+        ${state.showDpBand ? `
+        <div class="wb-sec">
+          <h4 class="wb-sec-title">异常故障注入</h4>
+          <div class="poi-fault-list">
+            <button type="button" class="poi-fault-btn ${dpFault === 'slot_backpressure' ? 'is-on' : ''}" aria-pressed="${dpFault === 'slot_backpressure'}" data-dp-fault="slot_backpressure">⚠ 单槽反压 · 斜切失效</button>
+            <button type="button" class="poi-fault-btn ${dpFault === 'v2c_deadlock' ? 'is-on' : ''}" aria-pressed="${dpFault === 'v2c_deadlock'}" data-dp-fault="v2c_deadlock">⚠ V2C 漏 tfree · 跨核死锁</button>
+          </div>
+        </div>` : ''}
+      `;
+    }
+    if (focusIndex >= 0) paramsRail.querySelectorAll(controls)[focusIndex]?.focus({preventScroll: true});
+  }
+
+  // One viewport-level hint also covers controls inside the zoomed graph.
+  const tip = document.getElementById('puTooltip');
+  const hintTarget = 'button, input, [role="button"], [role="separator"]';
+  let hintTimer;
+  function hideHint() {
+    clearTimeout(hintTimer);
+    tip.hidden = true;
+  }
+  function scheduleHint(event) {
+    const target = event.target.closest(hintTarget);
+    if (!target || target.contains(event.relatedTarget)) return;
+    hideHint();
+    hintTimer = setTimeout(() => {
+      if (!target.isConnected || target.closest('[inert]')) return;
+      const label = target.dataset.tip || target.querySelector('[data-tip]')?.dataset.tip || target.getAttribute('aria-label') || target.textContent.trim();
+      if (!label) return;
+      tip.textContent = label;
+      tip.hidden = false;
+      const box = target.getBoundingClientRect();
+      tip.style.left = `${Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, box.left + (box.width - tip.offsetWidth) / 2))}px`;
+      tip.style.top = `${box.bottom + tip.offsetHeight + 12 < innerHeight ? box.bottom + 6 : Math.max(4, box.top - tip.offsetHeight - 6)}px`;
+    }, event.type === 'focusin' ? 150 : 550);
+  }
+  stageEl.addEventListener('pointerover', scheduleHint);
+  stageEl.addEventListener('focusin', scheduleHint);
+  for (const type of ['focusout', 'pointerdown', 'pointerleave', 'wheel', 'keydown']) {
+    stageEl.addEventListener(type, hideHint, {passive: true});
+  }
+  stageEl.addEventListener('pointerout', (event) => {
+    const target = event.target.closest(hintTarget);
+    if (target && !target.contains(event.relatedTarget)) hideHint();
+  });
+
+  // ── 7. Docked Right-Side Object Inspector ──
+  function computeNodeHistory(nodeId) {
+    if (!nodeId || !state.passes?.passes) return [];
+    const root = state.nodeRegistry.get(nodeId)?.identity?.lineageRoot;
+    const matchId = (id) => id === nodeId || (root && state.nodeRegistry.get(id)?.identity?.lineageRoot === root);
+    const events = [];
+    if (state.graph.initialState.nodeIds.some(matchId)) {
+      events.push({ index: 0, kind: '基线' });
+    }
+    for (const p of state.passes.passes) {
+      let tag = null;
+      if (p.index === 11 && nodeId.startsWith('gather.')) {
+        tag = 'Tile降级';
+      } else {
+        for (const op of p.delta || []) {
+          if (!matchId(op.id)) continue;
+          if (op.op === 'addNode') { tag = '创建'; break; }
+          if (op.op === 'removeNode') { tag = '移除'; break; }
+          if (op.op === 'updateNode') { tag = '改写'; }
+        }
+      }
+      if (tag) events.push({ index: p.index, kind: tag });
+    }
+    return events;
+  }
+
+  function syncSelectionControl() {
+    const hasSel = Boolean(state.selectedId || state.selectionAnchor || state.selectedMemoryId);
+    if (selDotEl) selDotEl.hidden = !hasSel;
+  }
+
+  function setInspectorBody(html) {
+    if (inspBody.dataset.content === html) return;
+    inspBody.innerHTML = html;
+    inspBody.dataset.content = html;
+  }
+
+  function renderInspector() {
+    if (!lastDomain) return;
+    const node = lastDomain.nodes.find((candidate) => candidate.id === state.selectedId);
+    const memory = lastDomain.memoryDetails?.get(state.selectedMemoryId);
+    const trace = state.selectionAnchor && state.selectionAnchor !== state.selectedId
+      ? `<div class="pu-insp-sec"><p class="pu-lineage-note">追踪 <strong>${escHtml(state.selectionAnchor)}</strong>${node ? ` → <strong>${escHtml(node.id)}</strong>` : ''}</p></div>` : '';
+    let memoryHtml = '';
+    if (memory) {
+      const { pillar, space, allocation, step } = memory;
+      const offset = step >= 5 ? allocation?.match(/@(\d+(?:\.\d+)?)K\b/)?.[1] : null;
+      const bytes = offset === undefined || offset === null ? null : Number(offset) * 1024;
+      const offsetLabel = bytes === null ? '此视图无已确认偏移'
+        : offset.includes('.') ? `约 ${offset} KiB` : `${offset} KiB · ${bytes.toLocaleString('en-US')} B`;
+      const fields = [
+        ['对象 ID', pillar.id], ['空间', space], ['分配', allocation || '未知'],
+        ['偏移', offsetLabel], ['长度', `${pillar.sizeKiB} KiB`],
+        ['静态生命周期', `${pillar.startRow}–${pillar.endRow} · 程序位置`],
+        ['来源', pillar.origin || '内存水位数据'],
+      ];
+      memoryHtml = `<div class="pu-insp-sec"><h4>${escHtml(pillar.label)}</h4>
+        <dl class="pu-kv">${fields.map(([key, value]) => `<dt>${key}</dt><dd>${escHtml(value)}</dd>`).join('')}</dl></div>`;
+    }
+    if (!node) {
+      if (!state.selectionAnchor && !memory) {
+        setInspectorBody(`<div class="wb-insp-empty"><strong>未选中画布对象</strong>点击任意算子、Tensor、跨核通道或内存块，即可在此查看属性、血缘与 Pass 演化轨迹。</div>`);
+        return;
+      }
+      const pass = `P${pad2(state.passIndex)}`;
+      const message = memory ? '' : `<div class="pu-insp-sec"><p class="pu-lineage-note">${pass} 无已确认的对应对象。</p></div>`;
+      setInspectorBody(trace + memoryHtml + message);
+      return;
+    }
+
+    const upstream = lastDomain.edges
+      .filter((e) => e.target === node.id)
+      .map((e) => lastDomain.nodeData.get(e.source))
+      .filter(Boolean);
+    const downstream = lastDomain.edges
+      .filter((e) => e.source === node.id)
+      .map((e) => lastDomain.nodeData.get(e.target))
+      .filter(Boolean);
+    const deltaReasons = lastDomain.reasons.get(node.id) || [];
+    const history = computeNodeHistory(node.id);
+
+    const badgeChar =
+      node.renderKind === 'op' ? 'fx' : node.renderKind === 'handoff' ? '⇄' : node.renderKind === 'memory' ? 'M' : node.renderKind === 'tensor' ? 'T' : '›_';
+
+    const attrs = [
+      ['对象 ID', node.id],
+      ['类型', node.semanticKind || node.renderKind],
+    ];
+    if (node.role) attrs.push(['语义角色', node.role]);
+    if (node.attributes?.shape) attrs.push(['Shape', node.attributes.shape.join(' × ')]);
+    if (node.attributes?.dtype) attrs.push(['Dtype', node.attributes.dtype]);
+    if (node.attributes?.domain) attrs.push(['抽象层级', node.attributes.domain]);
+
+    setInspectorBody(`
+      <div class="pu-insp-title">
+        <span class="pu-insp-badge kind-${escHtml(node.renderKind)}" aria-hidden="true">${node.renderKind === 'tensor' ? renderTensorSvg(node, 68, window.PtoTensorRoleGlyph.minHeight(3), true) : badgeChar}</span>
+        <div>
+          <h3>${escHtml(node.label)}</h3>
+          <small>${escHtml(node.id)} · P${pad2(state.passIndex)}</small>
+        </div>
+      </div>
+
+      ${trace}
+      ${memoryHtml}
+      <div class="pu-insp-sec">
+        <h4>对象属性</h4>
+        <dl class="pu-kv">${attrs.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl>
+      </div>
+
+      ${
+        history.length
+          ? `<div class="pu-insp-sec">
+              <h4>关键演化 Pass (${history.length})</h4>
+              <div class="wb-history-list">${history.map((h) => `<button type="button" class="wb-history-chip${h.index === state.passIndex ? ' is-current' : ''}" data-jump-pass="${h.index}">P${pad2(h.index)}<em>${escHtml(h.kind)}</em></button>`).join('')}</div>
+            </div>`
+          : ''
+      }
+
+      ${
+        deltaReasons.length
+          ? `<div class="pu-insp-sec">
+              <h4>本 Pass (P${pad2(state.passIndex)}) 变更</h4>
+              <ul class="pu-delta-list">${deltaReasons.map((r) => `<li>${escHtml(r)}</li>`).join('')}</ul>
+            </div>`
+          : ''
+      }
+
+      ${
+        upstream.length
+          ? `<div class="pu-insp-sec">
+              <h4>上游输入 (${upstream.length})</h4>
+              <div class="pu-neighbor-list">${upstream.map((u) => `<button class="pu-neighbor-chip" data-jump-node="${escHtml(u.id)}">← ${escHtml(u.label)}</button>`).join('')}</div>
+            </div>`
+          : ''
+      }
+
+      ${
+        downstream.length
+          ? `<div class="pu-insp-sec">
+              <h4>下游去向 (${downstream.length})</h4>
+              <div class="pu-neighbor-list">${downstream.map((d) => `<button class="pu-neighbor-chip" data-jump-node="${escHtml(d.id)}">${escHtml(d.label)} →</button>`).join('')}</div>
+            </div>`
+          : ''
+      }
+
+      <div class="pu-insp-sec">
+        <h4>视角与源码联动</h4>
+        <div class="pu-insp-actions">
+          <button class="pu-insp-link" data-insp-open="datapath">跨核流水</button>
+          <button class="pu-insp-link" data-insp-open="memory">内存水位</button>
+          <button class="pu-insp-link" data-insp-open="ir">IR 源码</button>
+        </div>
+      </div>
+    `);
+  }
+
+  // ── 8. Infinite Canvas Pan & Zoom ──
+  let zoomFrame = 0, zoomGoal = null;
+  function cancelCameraGlide() {
+    cancelAnimationFrame(zoomFrame);
+    zoomGoal = null;
+    if (cameraGlideTimer) {
+      clearTimeout(cameraGlideTimer);
+      cameraGlideTimer = null;
+    }
+    viewportEl.classList.remove('is-camera-gliding');
+  }
+
+  let zoomNodes = [], zoomEdges = [];
+  let opDetail = 1, opTarget = null, opFrame = 0;
+  function cacheOpGeometry(layout) {
+    const slots = new Map();
+    zoomNodes = [...nodesLayer.querySelectorAll('.pu-zoom-op')].map(face => {
+      const el = face.parentElement;
+      const id = el.dataset.nodeId;
+      const {x} = layout.pos.get(id), {width, height} = layout.size.get(id);
+      const slot = {el, x, width, inset: (width - 2 * height) / 2};
+      slots.set(id, slot);
+      return slot;
+    });
+    // Keep the routed middle fixed. Only horizontal port stubs change as a capsule opens.
+    function shift(slot, point) {
+      if (!slot) return 0;
+      if (Math.abs(point.x - slot.x) < 1) return slot.inset;
+      if (Math.abs(point.x - slot.x - slot.width) < 1) return -slot.inset;
+      return 0;
+    }
+    zoomEdges = [];
+    for (const el of edgesSvg.querySelectorAll('path[data-edge-id]')) {
+      const src = slots.get(el.dataset.source), dst = slots.get(el.dataset.target);
+      if (!src && !dst) continue;
+      const start = el.getPointAtLength(0), end = el.getPointAtLength(el.getTotalLength());
+      const dx1 = shift(src, start), dx2 = shift(dst, end);
+      if (dx1 || dx2) zoomEdges.push({el, start, end, dx1, dx2, path: el.getAttribute('d')});
+    }
+    if (opTarget === null) opDetail = Math.round(state.scale * 100) >= 60 ? 1 : 0;
+    paintOpGeometry(opDetail);
+    syncOpGeometry();
+  }
+
+  function syncOpGeometry() {
+    const target = Math.round(state.scale * 100) >= 60 ? 1 : 0;
+    if (target === opTarget) return;
+    opTarget = target;
+    cancelAnimationFrame(opFrame);
+    const from = opDetail;
+    if (reducedMotion.matches || from === target) {
+      paintOpGeometry(target);
+      return;
+    }
+    const start = performance.now();
+    function advance(now) {
+      const t = Math.min(1, (now - start) / 160);
+      paintOpGeometry(t === 1 ? target : from + (target - from) * t * t * (3 - 2 * t));
+      if (t < 1) opFrame = requestAnimationFrame(advance);
+    }
+    opFrame = requestAnimationFrame(advance);
+  }
+
+  function paintOpGeometry(detail) {
+    opDetail = detail;
+    viewportEl.style.setProperty('--op-detail', detail);
+    for (const {el, x, width, inset} of zoomNodes) {
+      const pad = inset * (1 - detail);
+      el.style.left = (x + pad) + 'px';
+      el.style.width = (width - 2 * pad) + 'px';
+    }
+    for (const {el, start, end, dx1, dx2, path} of zoomEdges) {
+      let d = path;
+      if (detail < 1 && dx1) d = `M ${start.x + dx1 * (1 - detail)} ${start.y} L${path.slice(1)}`;
+      if (detail < 1 && dx2) d += ` H ${end.x + dx2 * (1 - detail)}`;
+      el.setAttribute('d', d);
+    }
+  }
+
+  function applyTransform() {
+    syncOpGeometry();
+    viewportEl.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+    zoomReadout.textContent = `${Math.round(state.scale * 100)}%`;
+    viewportEl.classList.toggle('is-overview', state.scale < 0.65);
+    viewportEl.style.setProperty('--canvas-scale', state.scale);
+  }
+
+  const paramsToggle = document.getElementById('puParamsToggle');
+  function showPageConfig(open) {
+    state.sidebarOpen = Boolean(open);
+    stageEl.classList.toggle('is-sidebar-open', state.sidebarOpen);
+    paramsToggle.classList.toggle('is-active', state.sidebarOpen);
+    paramsToggle.setAttribute('aria-expanded', String(state.sidebarOpen));
+    requestAnimationFrame(() => fitToView(false));
+  }
+  paramsToggle.addEventListener('click', () => showPageConfig(!state.sidebarOpen));
+  tabParamsBtn.addEventListener('click', () => setSidebarTab('params'));
+  tabInspectorBtn.addEventListener('click', () => setSidebarTab('inspector'));
+
+  function fitToView(animate = false) {
+    if (!lastLayout || !canvasPaneEl) return;
+    cancelCameraGlide();
+    if (animate && !reducedMotion.matches) {
+      viewportEl.classList.add('is-camera-gliding');
+      cameraGlideTimer = setTimeout(cancelCameraGlide, 560);
+    }
+
+    const pane = canvasPaneEl.getBoundingClientRect();
+    const topPad = 94;    // breathing room below editorial title & top pills
+    const bottomPad = 76; // breathing room above open timeline rail
+    const sidePad = 28;
+    const width = Math.max(1, pane.width - sidePad * 2);
+    const height = Math.max(1, pane.height - topPad - bottomPad);
+    const { x, y, width: graphWidth, height: graphHeight } = lastLayout.totalBounds;
+    const margin = 24;
+    const scale = Math.min(1.08, width / (graphWidth + margin * 2), height / (graphHeight + margin * 2));
+    state.scale = scale;
+    state.tx = pane.width / 2 - (x + graphWidth / 2) * scale;
+    state.ty = topPad + (height - graphHeight * scale) / 2 - y * scale;
+    applyTransform();
+  }
+
+  function zoomBy(factor, cx, cy) {
+    const rect = canvasPaneEl.getBoundingClientRect();
+    const nodePos = lastLayout?.pos.get(state.selectedId);
+    const nodeSize = lastLayout?.size.get(state.selectedId);
+    const selectedX = nodePos && nodeSize ? state.tx + (nodePos.x + nodeSize.width / 2) * state.scale : -1;
+    const selectedY = nodePos && nodeSize ? state.ty + (nodePos.y + nodeSize.height / 2) * state.scale : -1;
+    const selectionInView = selectedX >= 0 && selectedX <= rect.width && selectedY >= 0 && selectedY <= rect.height;
+    const px = cx !== undefined ? cx - rect.left : selectionInView ? selectedX : rect.width / 2;
+    const py = cy !== undefined ? cy - rect.top : selectionInView ? selectedY : rect.height / 2;
+    const origin = {scale: state.scale, tx: state.tx, ty: state.ty};
+    const base = zoomGoal || origin;
+    const nextScale = Math.min(2.2, Math.max(Math.min(.14, base.scale), base.scale * factor));
+    const ratio = nextScale / base.scale;
+    const goal = {scale: nextScale, tx: px - (px - base.tx) * ratio, ty: py - (py - base.ty) * ratio};
+    cancelCameraGlide();
+    zoomGoal = goal;
+    const start = performance.now();
+    function advance(now) {
+      const t = reducedMotion.matches ? 1 : Math.min(1, (now - start) / 140);
+      const mix = 1 - (1 - t) ** 3;
+      for (const key of ['scale', 'tx', 'ty']) state[key] = origin[key] + (goal[key] - origin[key]) * mix;
+      applyTransform();
+      if (t < 1) zoomFrame = requestAnimationFrame(advance);
+      else zoomGoal = null;
+    }
+    advance(start);
+  }
+
+  let dragging = false, dragMoved = false, startX = 0, startY = 0, startTx = 0, startTy = 0;
+
+  canvasPaneEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, .wb-editorial-head, .wb-top-controls, .wb-timeline-rail, .wb-corner-legend, .wb-zoom-tools, .pu-node.is-interactive, .pu-mem-block, .pu-mem-expand-btn, [data-expand-mem-band], [data-open-isa-drawer], [data-dp-block-id]')) return;
+    cancelCameraGlide();
+    dragging = true;
+    dragMoved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    startTx = state.tx;
+    startTy = state.ty;
+    canvasPaneEl.classList.add('is-panning');
+    canvasPaneEl.setPointerCapture(e.pointerId);
+  });
+
+  canvasPaneEl.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+    state.tx = startTx + dx;
+    state.ty = startTy + dy;
+    applyTransform();
+  });
+
+  canvasPaneEl.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    canvasPaneEl.classList.remove('is-panning');
+    if (!dragMoved && (state.selectionAnchor || state.selectedMemoryId)) {
+      selectObject(null);
+      render(false);
+    }
+  });
+
+  canvasPaneEl.addEventListener('dblclick', (e) => {
+    if (!e.target.closest('button, .wb-editorial-head, .wb-top-controls, .wb-timeline-rail, .wb-corner-legend, .wb-zoom-tools, .pu-node.is-interactive')) fitToView();
+  });
+
+  canvasPaneEl.addEventListener('wheel', (e) => {
+    if (e.target.closest('button, .wb-top-controls, .wb-timeline-rail, .wb-zoom-tools')) return;
+    e.preventDefault();
+    if (!e.deltaY || (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
+    cancelCameraGlide();
+    const box = canvasPaneEl.getBoundingClientRect();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.height : 1;
+    const delta = Math.max(-180, Math.min(180, e.deltaY * unit));
+    const gain = e.ctrlKey ? .009 : .0014;
+    const next = Math.min(2.2, Math.max(Math.min(.14, state.scale), state.scale * Math.exp(-delta * gain)));
+    const ratio = next / state.scale;
+    const x = e.clientX - box.left, y = e.clientY - box.top;
+    state.tx = x - (x - state.tx) * ratio;
+    state.ty = y - (y - state.ty) * ratio;
+    state.scale = next;
+    applyTransform();
+  }, { passive: false });
+
+  nodesLayer.addEventListener('click', (e) => {
+    const el = e.target.closest('.pu-node.is-interactive');
+    if (!el) return;
+    e.stopPropagation();
+    const id = el.dataset.nodeId;
+    selectObject(id);
+    if (id.startsWith('isa.')) {
+      state.irDrawerTab = 'pto';
+      if (!state.showIrDrawer) toggleIrDrawer(true);
+    }
+    render(false);
+  });
+
+  stageEl.addEventListener('keydown', (event) => {
+    const target = event.target.closest('.pu-node[role="button"], .pu-mem-block[role="button"], [data-dp-block-id][role="button"]');
+    if (!target || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    target.click();
+  });
+
+  // Reliable hover tracking via stage pointermove (never gets stuck when innerHTML re-renders or hovering blank gaps!)
+  stageEl.addEventListener('pointermove', (e) => {
+    if (dragging) return;
+    const dpBlk = e.target.closest('[data-dp-block-id]');
+    if (dpBlk) {
+      const id = dpBlk.dataset.dpNode || null;
+      const bid = dpBlk.dataset.dpBlockId || null;
+      if (state.hoverId !== id || state.hoverDpBlockId !== bid) {
+        state.hoverId = id;
+        state.hoverDpBlockId = bid;
+        state.hoverMemBlockId = null;
+        render(false);
+      }
+      return;
+    }
+    const memBlk = e.target.closest('.pu-mem-block');
+    if (memBlk) {
+      const id = memBlk.dataset.memNode || null;
+      const bid = memBlk.dataset.memBlockId || null;
+      if (state.hoverId !== id || state.hoverMemBlockId !== bid) {
+        state.hoverId = id;
+        state.hoverMemBlockId = bid;
+        state.hoverDpBlockId = null;
+        render(false);
+      }
+      return;
+    }
+    const graphNode = e.target.closest('.pu-node.is-interactive');
+    if (graphNode) {
+      const id = graphNode.dataset.nodeId || null;
+      if (state.hoverId !== id || state.hoverMemBlockId !== null || state.hoverDpBlockId !== null) {
+        state.hoverId = id;
+        state.hoverMemBlockId = null;
+        state.hoverDpBlockId = null;
+        render(false);
+      }
+      return;
+    }
+    if (state.hoverId !== null || state.hoverMemBlockId !== null || state.hoverDpBlockId !== null) {
+      state.hoverId = null;
+      state.hoverMemBlockId = null;
+      state.hoverDpBlockId = null;
+      render(false);
+    }
+  });
+
+  stageEl.addEventListener('pointerleave', () => {
+    if (state.hoverId !== null || state.hoverMemBlockId !== null || state.hoverDpBlockId !== null) {
+      state.hoverId = null;
+      state.hoverMemBlockId = null;
+      state.hoverDpBlockId = null;
+      render(false);
+    }
+  });
+
+  // Bidirectional click on Memory Watermark / Cross-Core Pipeline / Expand button
+  memBandLayer.addEventListener('click', (e) => {
+    const expandBtn = e.target.closest('[data-expand-mem-band]');
+    if (expandBtn) {
+      e.stopPropagation();
+      setBottomBand('memory');
+      return;
+    }
+    const openIsaBtn = e.target.closest('[data-open-isa-drawer]');
+    if (openIsaBtn) {
+      e.stopPropagation();
+      state.irDrawerTab = 'pto';
+      toggleIrDrawer(true);
+      return;
+    }
+    const dpBlk = e.target.closest('[data-dp-block-id]');
+    if (dpBlk) {
+      e.stopPropagation();
+      const id = dpBlk.dataset.dpNode || null;
+      if (!id) return;
+      selectObject(id, null, dpBlk.dataset.dpBlockId);
+      render(false);
+      return;
+    }
+    const blk = e.target.closest('.pu-mem-block');
+    if (!blk) return;
+    e.stopPropagation();
+    selectObject(blk.dataset.memNode || null, blk.dataset.memBlockId);
+    render(false);
+  });
+
+  paramsRail.addEventListener('click', (e) => {
+    const reset = e.target.closest('[data-sim-reset]');
+    if (reset) {
+      state.sim = { unroll: 2, stages: 2, qHoist: false, ubDual: false, headTileM: 32, pipeSlots: 2, skew: true, dualAiv: true, kUnroll: true, dpFault: null };
+      render(false);
+      return;
+    }
+    const faultBtn = e.target.closest('[data-dp-fault]');
+    if (faultBtn) {
+      const f = faultBtn.dataset.dpFault;
+      state.sim.dpFault = state.sim.dpFault === f ? null : f;
+      render(false);
+      return;
+    }
+    const stepBtn = e.target.closest('[data-sim-step]');
+    if (stepBtn) {
+      const key = stepBtn.dataset.simStep;
+      const dir = Number(stepBtn.dataset.dir);
+      if (key === 'unroll') {
+        const uChoices = [1, 2, 4];
+        const nextIdx = Math.max(0, Math.min(2, uChoices.indexOf(state.sim.unroll) + dir));
+        state.sim.unroll = uChoices[nextIdx];
+      } else if (key === 'stages') {
+        state.sim.stages = Math.max(1, Math.min(3, state.sim.stages + dir));
+      } else if (key === 'headTileM') {
+        const mChoices = [16, 32, 64];
+        const nextIdx = Math.max(0, Math.min(2, mChoices.indexOf(state.sim.headTileM) + dir));
+        state.sim.headTileM = mChoices[nextIdx];
+      } else if (key === 'pipeSlots') {
+        state.sim.dpFault = null;
+        state.sim.pipeSlots = Math.max(1, Math.min(3, state.sim.pipeSlots + dir));
+      }
+      render(false);
+      return;
+    }
+    const tog = e.target.closest('[data-sim-toggle]');
+    if (tog) {
+      const key = tog.dataset.simToggle;
+      state.sim[key] = !state.sim[key];
+      render(false);
+    }
+  });
+
+  paramsRail.addEventListener('input', (event) => {
+    const input = event.target.closest('[data-sim-range]');
+    if (!input) return;
+    const choices = {headTileM: [16, 32, 64], unroll: [1, 2, 4]};
+    const value = choices[input.dataset.simRange]?.[input.value] ?? input.value;
+    input.setAttribute('aria-valuetext', value);
+    input.closest('.poi-fader-block').querySelector('.poi-fader-val').textContent = value;
+  });
+  paramsRail.addEventListener('change', (e) => {
+    const rng = e.target.closest('[data-sim-range]');
+    if (!rng) return;
+    const key = rng.dataset.simRange;
+    if (key === 'unroll') {
+      state.sim.unroll = [1, 2, 4][Number(rng.value)] || 2;
+    } else if (key === 'stages') {
+      state.sim.stages = Number(rng.value) || 2;
+    } else if (key === 'headTileM') {
+      state.sim.headTileM = [16, 32, 64][Number(rng.value)] || 32;
+    } else if (key === 'pipeSlots') {
+      state.sim.pipeSlots = Number(rng.value) || 2;
+    }
+    render(false);
+  });
+
+  inspBody.addEventListener('click', (e) => {
+    const jumpPass = e.target.closest('[data-jump-pass]');
+    if (jumpPass) {
+      stopPlay();
+      setPassIndex(Number(jumpPass.dataset.jumpPass));
+      return;
+    }
+    const jump = e.target.closest('[data-jump-node]');
+    if (jump) {
+      selectObject(jump.dataset.jumpNode);
+      render(false);
+      return;
+    }
+    const openBtn = e.target.closest('[data-insp-open]');
+    if (openBtn) {
+      if (openBtn.dataset.inspOpen === 'memory') {
+        if (!state.showMemBand) memBandToggleBtn.click();
+      } else if (openBtn.dataset.inspOpen === 'datapath') {
+        if (!state.showDpBand) dpBandToggleBtn.click();
+      } else {
+        state.irDrawerTab = 'ir';
+        toggleIrDrawer(true);
+      }
+    }
+  });
+
+  // Pass Timeline Rail with Delta Density Markers & Delta-Only Filter
+  let railPasses = [];
+  let railMode = '';
+  function buildPassRail() {
+    const mode = state.showMemBand ? 'memory' : state.showDpBand ? 'datapath' : (state.deltaOnlyPasses ? 'delta' : 'all');
+    if (deltaOnlyBtn) {
+      const isSpecial = state.showMemBand || state.showDpBand;
+      deltaOnlyBtn.disabled = isSpecial;
+      deltaOnlyBtn.setAttribute('aria-pressed', String(!isSpecial && state.deltaOnlyPasses));
+    }
+    if (railMode !== mode) {
+      railMode = mode;
+      const baseline = {index: 0, name: 'Frontend IR', phase: 'frontend'};
+      const passes = [baseline, ...state.passes.passes];
+      const milestones = mode === 'memory' ? MEM_KEY_PASSES : mode === 'datapath' ? DP_KEY_PASSES : null;
+      railPasses = milestones
+        ? milestones.map(m => passes.find(p => p.index === m.index)).filter(Boolean)
+        : mode === 'delta'
+          ? passes.filter(p => passDeltaSet.has(p.index))
+          : passes;
+      const last = Math.max(0, railPasses.length - 1);
+      passScrub.max = String(last);
+      const phases = state.passes.phases;
+      const shortName = {frontend:'前端', outline:'外提', lowering:'降级', pipeline:'流水', memory:'内存', task:'任务', dist:'通信', runtime:'运行时'};
+      const groups = [];
+      railPasses.forEach((pass, i) => {
+        let group = groups.at(-1);
+        const grouped = mode === 'all' || mode === 'delta';
+        if (!group || (grouped && group.phase !== pass.phase)) {
+          group = {phase: pass.phase, start: i, buttons: []};
+          groups.push(group);
+        }
+        const num = 'P' + pad2(pass.index);
+        const mInfo = milestones ? milestones[i] : null;
+        const detail = mInfo ? mInfo.tag : pass.name;
+        const hasDelta = passDeltaSet.has(pass.index) && pass.index > 0;
+        const cls = [
+          (hasDelta || mInfo) ? 'has-delta' : '',
+          mInfo?.kind === 'warn' ? 'is-warn' : '',
+          mInfo?.kind === 'good' ? 'is-good' : '',
+        ].filter(Boolean).join(' ');
+        const btnLabel = mInfo ? `${num} ${mInfo.tag}` : num;
+        group.buttons.push(`<button type="button" class="${cls}" data-start="${i}" data-tip="${num} · ${escHtml(detail)}">${escHtml(btnLabel)}</button>`);
+      });
+      railMarks.innerHTML = groups.map(group => {
+        const phase = phases.find(ph => ph.id === group.phase);
+        const stage = (mode === 'all' || mode === 'delta')
+          ? `<button class="pu-rail-phase" type="button" data-start="${group.start}" data-tip="跳至${escHtml(phase?.label || group.phase)}起点">${escHtml(shortName[group.phase] || phase?.label || group.phase)}</button>`
+          : '';
+        return `<div class="pu-pass-group" style="flex-grow:${group.buttons.length}"><div class="pu-pass-numbers">${group.buttons.join('')}</div>${stage}</div>`;
+      }).join('');
+    }
+    let pos = railPasses.findIndex(p => p.index === state.passIndex);
+    if (pos < 0) {
+      pos = railPasses.reduce((bestIdx, p, i) =>
+        Math.abs(p.index - state.passIndex) < Math.abs(railPasses[bestIdx].index - state.passIndex) ? i : bestIdx, 0);
+    }
+    passScrub.value = String(pos);
+    const curPass = railPasses[pos] || { index: state.passIndex, name: '' };
+    const label = 'P' + pad2(curPass.index);
+    passScrub.setAttribute('aria-valuetext', label + ' · ' + curPass.name);
+    const maxNum = Number(passScrub.max) || 1;
+    const fraction = pos / maxNum;
+    passScrub.style.setProperty('--progress', (100 * fraction) + '%');
+    const steps = railMarks.querySelectorAll('.pu-pass-numbers button');
+    const active = steps[pos];
+    for (const button of steps) button.setAttribute('aria-current', button === active ? 'step' : 'false');
+    if (active && railMarks.scrollWidth > railMarks.clientWidth) {
+      const step = active.getBoundingClientRect(), track = railMarks.getBoundingClientRect();
+      railMarks.scrollLeft += step.left + step.width / 2 - track.left - (4 + (track.width - 8) * fraction);
+    }
+  }
+
+  function stepDeltaPass(dir) {
+    if (!railPasses.length) return;
+    if (state.showMemBand || state.showDpBand || state.deltaOnlyPasses) {
+      stepPass(dir);
+      return;
+    }
+    const sorted = [...passDeltaSet].sort((a, b) => a - b);
+    const target = dir > 0
+      ? sorted.find((idx) => idx > state.passIndex)
+      : [...sorted].reverse().find((idx) => idx < state.passIndex);
+    if (target !== undefined) setPassIndex(target);
+  }
+
+  if (prevDeltaBtn) prevDeltaBtn.addEventListener('click', () => { stopPlay(); stepDeltaPass(-1); });
+  if (nextDeltaBtn) nextDeltaBtn.addEventListener('click', () => { stopPlay(); stepDeltaPass(1); });
+  if (deltaOnlyBtn) {
+    deltaOnlyBtn.addEventListener('click', () => {
+      if (state.showMemBand || state.showDpBand) return;
+      stopPlay();
+      state.deltaOnlyPasses = !state.deltaOnlyPasses;
+      if (state.deltaOnlyPasses && !passDeltaSet.has(state.passIndex)) {
+        const sorted = [...passDeltaSet].sort((a, b) => a - b);
+        const nearest = sorted.reduce((best, cur) =>
+          Math.abs(cur - state.passIndex) < Math.abs(best - state.passIndex) ? cur : best, 0);
+        setPassIndex(nearest);
+        return;
+      }
+      buildPassRail();
+    });
+  }
+
+  function setPassIndex(idx, forceFit = false) {
+    const previousPass = state.passIndex;
+    const maxIdx = state.passes ? state.passes.passes.length : 51;
+    const requested = Math.max(0, Math.min(maxIdx, Number(idx) || 0));
+    const milestones = state.showMemBand ? MEM_KEY_PASSES : state.showDpBand ? DP_KEY_PASSES : null;
+    state.passIndex = milestones ? milestones.reduce((best, m) =>
+      Math.abs(m.index - requested) < Math.abs(best.index - requested) ? m : best
+    ).index : requested;
+    syncIsaProjection();
+    if (state.passIndex < isaPassIndex() && state.selectionAnchor?.startsWith('isa.')) state.irDrawerTab = 'ir';
+    buildPassRail();
+    render(forceFit || state.passIndex !== previousPass);
+  }
+
+  railMarks.addEventListener('click', e => {
+    const button = e.target.closest('[data-start]');
+    if (!button) return;
+    stopPlay();
+    setPassIndex(railPasses[Number(button.dataset.start)].index);
+  });
+  passScrub.addEventListener('pointerdown', stopPlay);
+  passScrub.addEventListener('input', () => {
+    stopPlay();
+    setPassIndex(railPasses[passScrub.valueAsNumber].index);
+  });
+
+  let lastRailWheelTs = 0;
+  passScrub.closest('.wb-timeline-rail').addEventListener('wheel', e => {
+    if (railMarks.contains(e.target) && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!railPasses.length || !delta || performance.now() - lastRailWheelTs < 95) return;
+    lastRailWheelTs = performance.now();
+    stopPlay();
+    stepPass(Math.sign(delta));
+  }, {passive: false});
+
+  function syncPlayControl() {
+    const label = state.playing ? '暂停 Pass 演化' : '播放 Pass 演化';
+    playBtn.setAttribute('aria-pressed', String(state.playing));
+    playBtn.dataset.tip = label;
+    playBtn.setAttribute('aria-label', label);
+    playBtn.querySelector('path').setAttribute('d', state.playing ? 'M5 4h3v12H5z M12 4h3v12h-3z' : 'm7 4 9 6-9 6z');
+  }
+
+  let loopRestartTimer = null;
+  const SHOWCASE_PASSES = [0, 2, 9, 11, 23, 28, 33, 35, 36, 46];
+
+  function stopPlay() {
+    state.playing = false;
+    if (state.playTimer) {
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+    }
+    if (loopRestartTimer) {
+      clearTimeout(loopRestartTimer);
+      loopRestartTimer = null;
+    }
+    playBtn.classList.remove('is-playing');
+    syncPlayControl();
+  }
+
+  function stepPass(dir) {
+    const pos = Math.max(0, Math.min(railPasses.length - 1, passScrub.valueAsNumber + dir));
+    setPassIndex(railPasses[pos].index);
+  }
+
+  function startPlay(loop = false) {
+    if (!state.passes || !railPasses.length) return;
+    stopPlay();
+    state.playing = true;
+    playBtn.classList.add('is-playing');
+    syncPlayControl();
+
+    if (loop) {
+      const validSeq = SHOWCASE_PASSES.filter((idx) => idx === 0 || railPasses.some((p) => p.index === idx));
+      const seq = validSeq.length >= 2 ? validSeq : railPasses.map((p) => p.index);
+      let cursor = seq.indexOf(state.passIndex);
+      if (cursor < 0 || cursor >= seq.length - 1) {
+        cursor = 0;
+        setPassIndex(seq[0]);
+      }
+      state.playTimer = setInterval(() => {
+        if (!state.playing) return;
+        cursor += 1;
+        if (cursor >= seq.length) {
+          clearInterval(state.playTimer);
+          state.playTimer = null;
+          loopRestartTimer = setTimeout(() => {
+            if (!state.playing) return;
+            setPassIndex(seq[0]);
+            startPlay(true);
+          }, 2200);
+          return;
+        }
+        setPassIndex(seq[cursor]);
+      }, 1450);
+      return;
+    }
+
+    if (state.passIndex >= railPasses.at(-1).index) setPassIndex(railPasses[0].index);
+    const intervalMs = (state.showMemBand || state.showDpBand) ? 1100 : 650;
+    state.playTimer = setInterval(() => {
+      if (state.passIndex >= railPasses.at(-1).index) { stopPlay(); return; }
+      stepPass(1);
+    }, intervalMs);
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (!state.passes) return;
+    if (state.playing) { stopPlay(); return; }
+    startPlay(false);
+  });
+
+  window.addEventListener('message', (event) => {
+    const data = event.data;
+    if (!data || data.type !== 'pu-control') return;
+    if (data.action === 'play') {
+      if (data.restart) setPassIndex(0);
+      startPlay(Boolean(data.loop));
+    } else if (data.action === 'pause') {
+      stopPlay();
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    stopPlay();
+    selectObject(null);
+    setPassIndex(0, true);
+  });
+
+  zoomInBtn.addEventListener('click', () => zoomBy(1.18));
+  zoomOutBtn.addEventListener('click', () => zoomBy(0.84));
+  zoomFitBtn.addEventListener('click', () => fitToView());
+
+  function syncViewModeUi() {
+    const mode = state.showMemBand ? 'memory' : state.showDpBand ? 'datapath' : state.showIsa ? 'isa' : 'graph';
+    const map = [
+      [modeGraphBtn, mode === 'graph'],
+      [dpBandToggleBtn, mode === 'datapath'],
+      [memBandToggleBtn, mode === 'memory'],
+      [isaToggleBtn, mode === 'isa'],
+    ];
+    for (const [btn, active] of map) {
+      if (!btn) continue;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+      if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  function setBottomBand(mode) {
+    // Mutually exclusive: 'memory' | 'datapath' | null
+    state.showMemBand = mode === 'memory';
+    state.showDpBand = mode === 'datapath';
+    if (mode === null) state.isaRequested = false;
+    state.hoverMemBlockId = null;
+    state.hoverDpBlockId = null;
+    if (mode === 'memory' || mode === 'datapath') {
+      if (!state.sidebarOpen) showPageConfig(true);
+      setSidebarTab('params');
+    }
+
+    const milestones = state.showMemBand ? MEM_KEY_PASSES : state.showDpBand ? DP_KEY_PASSES : null;
+    if (milestones && !milestones.some((m) => m.index === state.passIndex)) {
+      const nearest = milestones.reduce((best, cur) =>
+        Math.abs(cur.index - state.passIndex) < Math.abs(best.index - state.passIndex) ? cur : best
+      );
+      state.passIndex = nearest.index;
+    }
+    syncIsaProjection();
+    syncViewModeUi();
+    buildPassRail();
+    render(true);
+  }
+
+  if (modeGraphBtn) {
+    modeGraphBtn.addEventListener('click', () => {
+      state.isaRequested = false;
+      setBottomBand(null);
+    });
+  }
+
+  dpBandToggleBtn.addEventListener('click', () => {
+    setBottomBand(state.showDpBand ? null : 'datapath');
+  });
+
+  memBandToggleBtn.addEventListener('click', () => {
+    setBottomBand(state.showMemBand ? null : 'memory');
+  });
+
+  taskToggleBtn.addEventListener('click', () => {
+    state.showTasks = !state.showTasks;
+    taskToggleBtn.classList.toggle('is-active', state.showTasks);
+    taskToggleBtn.setAttribute('aria-pressed', String(state.showTasks));
+    render(true);
+  });
+
+  function isaPassIndex() {
+    return state.graph?.projections?.isa?.availableAfterPass ?? state.passes.passes.at(-1).index;
+  }
+
+  function syncIsaProjection() {
+    state.showIsa = state.isaRequested && state.passIndex >= isaPassIndex() && !state.showMemBand && !state.showDpBand;
+    syncViewModeUi();
+  }
+
+  isaToggleBtn.addEventListener('click', () => {
+    state.isaRequested = !state.showIsa;
+    if (state.isaRequested) {
+      stopPlay();
+      state.showMemBand = false;
+      state.showDpBand = false;
+      setPassIndex(isaPassIndex(), true);
+      return;
+    }
+    syncIsaProjection();
+    buildPassRail();
+    render(false);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (state.showIrDrawer) toggleIrDrawer(false);
+      else if (state.selectionAnchor || state.selectedMemoryId) { selectObject(null); render(false); }
+      return;
+    }
+    if (!state.passes || e.target.closest('input, select, textarea, .pu-ir-drawer')) return;
+    if (e.key === 'ArrowRight') { stopPlay(); stepPass(1); }
+    else if (e.key === 'ArrowLeft') { stopPlay(); stepPass(-1); }
+    else if (e.key === ']') { stopPlay(); stepDeltaPass(1); }
+    else if (e.key === '[') { stopPlay(); stepDeltaPass(-1); }
+  });
+
+  // ── 10. Bottom Slide-Up Pass Trajectory & Real IR Diff Drawer ──
+  const irSliceCache = new Map();
+  let irRenderToken = 0;
+
+  function getPassDumpFile(passIdx) {
+    if (passIdx <= 0) return 'Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/00_frontend.py';
+    const p = state.passes?.passes?.find((item) => item.index === passIdx);
+    const ref = p?.sourceRefs?.find((r) => r.file && r.file.endsWith('.py'));
+    if (ref) return ref.file;
+    return `Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/passes_dump/${pad2(passIdx)}_after_${p?.name || 'pass'}.py`;
+  }
+
+  function extractQkPvLines(sourceText) {
+    const rawLines = sourceText.replace(/\r\n/g, '\n').split('\n');
+    const blocks = [];
+
+    // P09–P51: outlined def qk_pv / def qk_pv_aic / def qk_pv_aiv
+    for (let i = 0; i < rawLines.length; i++) {
+      const m = rawLines[i].match(/^(\s*)def\s+(qk_pv(?:_aic|_aiv)?)\s*\(/);
+      if (!m) continue;
+      const baseIndent = m[1].length;
+      let end = i + 1;
+      while (end < rawLines.length) {
+        const line = rawLines[end];
+        if (line.trim() !== '') {
+          const ind = line.match(/^(\s*)/)[1].length;
+          if (ind <= baseIndent) break;
+        }
+        end += 1;
+      }
+      while (end > i + 1 && rawLines[end - 1].trim() === '') end -= 1;
+      for (let k = i; k < end; k++) {
+        blocks.push({ ln: k + 1, text: rawLines[k].slice(baseIndent) });
+      }
+      blocks.push({ ln: 0, text: '' });
+      i = end - 1;
+    }
+
+    if (blocks.length) {
+      while (blocks.length && blocks[blocks.length - 1].ln === 0) blocks.pop();
+      return blocks;
+    }
+
+    // P00–P08: inline with pl.spmd(..., name_hint="qk_pv_spmd") block
+    for (let i = 0; i < rawLines.length; i++) {
+      if (rawLines[i].includes('name_hint="qk_pv_spmd"')) {
+        const baseIndent = rawLines[i].match(/^(\s*)/)[1].length;
+        let end = i + 1;
+        while (end < rawLines.length) {
+          const line = rawLines[end];
+          if (line.trim() !== '') {
+            const ind = line.match(/^(\s*)/)[1].length;
+            if (ind <= baseIndent) break;
+          }
+          end += 1;
+        }
+        while (end > i + 1 && rawLines[end - 1].trim() === '') end -= 1;
+        for (let k = i; k < end; k++) {
+          blocks.push({ ln: k + 1, text: rawLines[k].slice(baseIndent) });
+        }
+        break;
+      }
+    }
+    return blocks;
+  }
+
+  async function fetchIrSlice(passIdx) {
+    if (irSliceCache.has(passIdx)) return irSliceCache.get(passIdx);
+    const bundle = window.QK_PV_IR_BUNDLE;
+    const bPass = bundle?.passes?.[String(passIdx)];
+    if (bPass && Array.isArray(bundle.slices?.[bPass.slice])) {
+      const lines = bundle.slices[bPass.slice].map((pair) => ({ ln: pair[0], text: pair[1] }));
+      const result = { file: bPass.file, lines };
+      irSliceCache.set(passIdx, result);
+      return result;
+    }
+    const relFile = getPassDumpFile(passIdx);
+    try {
+      const res = await fetch(`../../${relFile}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const txt = await res.text();
+      const lines = extractQkPvLines(txt);
+      const result = { file: relFile.split('/').pop(), lines };
+      irSliceCache.set(passIdx, result);
+      return result;
+    } catch (_) {
+      return { file: relFile.split('/').pop(), lines: [] };
+    }
+  }
+
+  function computeLineDiff(beforeLines, afterLines) {
+    const n = beforeLines.length;
+    const m = afterLines.length;
+    // Fast path for identical files
+    if (n === m && beforeLines.every((b, idx) => b.text === afterLines[idx].text)) {
+      return beforeLines.map((b, idx) => ({ type: 'eq', left: b, right: afterLines[idx] }));
+    }
+    // Trim common prefix & suffix for instant LCS
+    let start = 0;
+    while (start < n && start < m && beforeLines[start].text === afterLines[start].text) start++;
+    let endB = n - 1;
+    let endA = m - 1;
+    while (endB >= start && endA >= start && beforeLines[endB].text === afterLines[endA].text) {
+      endB--;
+      endA--;
+    }
+
+    const prefix = [];
+    for (let i = 0; i < start; i++) prefix.push({ type: 'eq', left: beforeLines[i], right: afterLines[i] });
+    const suffix = [];
+    for (let i = endB + 1, j = endA + 1; i < n; i++, j++) {
+      suffix.push({ type: 'eq', left: beforeLines[i], right: afterLines[j] });
+    }
+
+    const midB = beforeLines.slice(start, endB + 1);
+    const midA = afterLines.slice(start, endA + 1);
+    const bn = midB.length;
+    const an = midA.length;
+
+    const midOps = [];
+    if (bn * an <= 220000) {
+      const dp = new Uint16Array((bn + 1) * (an + 1));
+      const stride = an + 1;
+      for (let i = bn - 1; i >= 0; i--) {
+        const bTxt = midB[i].text;
+        for (let j = an - 1; j >= 0; j--) {
+          if (bTxt === midA[j].text) {
+            dp[i * stride + j] = dp[(i + 1) * stride + (j + 1)] + 1;
+          } else {
+            const d1 = dp[(i + 1) * stride + j];
+            const d2 = dp[i * stride + (j + 1)];
+            dp[i * stride + j] = d1 >= d2 ? d1 : d2;
+          }
+        }
+      }
+      let i = 0, j = 0;
+      while (i < bn && j < an) {
+        if (midB[i].text === midA[j].text) {
+          midOps.push({ type: 'eq', left: midB[i++], right: midA[j++] });
+        } else if (dp[(i + 1) * stride + j] >= dp[i * stride + (j + 1)]) {
+          midOps.push({ type: 'del', left: midB[i++], right: null });
+        } else {
+          midOps.push({ type: 'add', left: null, right: midA[j++] });
+        }
+      }
+      while (i < bn) midOps.push({ type: 'del', left: midB[i++], right: null });
+      while (j < an) midOps.push({ type: 'add', left: null, right: midA[j++] });
+    } else {
+      midB.forEach((b) => midOps.push({ type: 'del', left: b, right: null }));
+      midA.forEach((a) => midOps.push({ type: 'add', left: null, right: a }));
+    }
+    return [...prefix, ...midOps, ...suffix];
+  }
+
+  function getIrSymbolRegex(nodeId) {
+    if (!nodeId) return null;
+    if (nodeId.startsWith('gather.')) return /gather_row/;
+    if (nodeId === 'op.qk') return /matmul\([^)]*qk_q_tile|qk_raw/;
+    if (nodeId === 'op.pv') return /matmul\([^)]*qk_prob|qk_pv_out|sparse_blk_oi/;
+    if (nodeId === 'op.rowmax') return /row_max/;
+    if (nodeId === 'op.exp') return /\.exp\(/;
+    if (nodeId === 'op.rowsum') return /row_sum/;
+    if (nodeId.startsWith('handoff.c2v')) return /c2v|pipe|tpush|tpop|qk_raw/i;
+    if (nodeId.startsWith('handoff.v2c')) return /v2c|pipe|tpush|tpop|qk_prob/i;
+    if (nodeId === 'value.kv' || nodeId === 'value.kv-cache') return /qk_kv|ori_kv_flat/;
+    if (nodeId === 'value.q') return /qk_q_tile|q_flat/;
+    if (nodeId === 'value.scores') return /qk_raw|qk_scores/;
+    if (nodeId === 'value.prob') return /qk_prob/;
+    if (nodeId === 'value.out') return /sparse_blk_oi/;
+    if (nodeId === 'memory.l1-l0ab') return /Mem\.Mat|Mem\.Left|Mem\.Right|create_l1/;
+    if (nodeId === 'memory.l0c') return /Mem\.Acc/;
+    if (nodeId === 'memory.ub') return /Mem\.Vec/;
+    if (nodeId === 'memory.pipe') return /pipe|gm_pipe|tpush|tpop/i;
+    if (nodeId === 'isa.load') return /pto\.tload|pto\.textract|TLOAD\(/;
+    if (nodeId === 'isa.matmul') return /pto\.tmatmul|TMATMUL\(/;
+    if (nodeId === 'isa.c2v') return /pto\.tpush_to_aiv|pto\.tpop_from_aic|pto\.tfree_from_aic|TPUSH_TO_AIV|TPOP_FROM_AIC/;
+    if (nodeId === 'isa.softmax') return /pto\.trowmax|pto\.trowexpandsub|pto\.texp\b|pto\.trowsum|pto\.tmuls|pto\.tcolexpandadd|pto\.tcvt|pto\.texpands|TROWMAX|TEXP\(|TROWSUM/;
+    if (nodeId === 'isa.v2c') return /pto\.tpush_to_aic|pto\.tpop_from_aiv|pto\.tfree_from_aiv|TPUSH_TO_AIC|TPOP_FROM_AIV/;
+    if (nodeId === 'isa.store') return /pto\.tstore|pto\.tmatmul|pto\.textract|TSTORE\(/;
+    return null;
+  }
+
+  const isaTextCache = new Map();
+  async function fetchIsaFile(tabKey) {
+    if (isaTextCache.has(tabKey)) return isaTextCache.get(tabKey);
+    const bundle = window.QK_PV_IR_BUNDLE;
+    const bEntry = tabKey === 'pto' ? bundle?.pto : bundle?.cpp;
+    if (bEntry && Array.isArray(bEntry.lines)) {
+      const result = { file: bEntry.file, lines: bEntry.lines };
+      isaTextCache.set(tabKey, result);
+      return result;
+    }
+    const rel =
+      tabKey === 'pto'
+        ? 'Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/next_levels/decode_csa_test/ptoas/qk_pv.pto'
+        : 'Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/next_levels/decode_csa_test/ptoas/qk_pv.cpp';
+    try {
+      const res = await fetch(`../../${rel}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const txt = await res.text();
+      const lines = txt.replace(/\r\n/g, '\n').split('\n');
+      const result = { file: rel.split('/').pop(), lines };
+      isaTextCache.set(tabKey, result);
+      return result;
+    } catch (_) {
+      return { file: rel.split('/').pop(), lines: [] };
+    }
+  }
+
+  function getBackendAnchor(id, tab) {
+    const isPto = tab === 'pto';
+    const groups = {
+      'isa.load': isPto ? /\bpto\.tload\b/ : /\bTLOAD\(/,
+      'isa.matmul': isPto ? /\bpto\.tmatmul(?:\.acc)?\b/ : /\bTMATMUL(?:_ACC)?\(/,
+      'isa.c2v': isPto ? /\bpto\.t(?:push_to_aiv|pop_from_aic|free_from_aic)\b/ : /\b(?:TPUSH<.*TileType::Acc|TPOP<.*TileType::Vec, float|TFREE<.*>\(v67\))/,
+      'isa.softmax': isPto ? /\bpto\.t(?:rowmax|exp|rowsum)\b/ : /\b(?:TROWMAX|TEXP|TROWSUM)\(/,
+      'isa.v2c': isPto ? /\bpto\.t(?:push_to_aic|pop_from_aiv|free_from_aiv)\b/ : /\b(?:TPUSH<.*TileType::Vec, bfloat16_t|TPOP<.*TileType::Mat, bfloat16_t|TFREE<.*>\(v76\))/,
+      'isa.store': isPto ? /\bpto\.tstore\b/ : /\bTSTORE\(/,
+    };
+    const sourceGroups = {
+      'op.qk': 'isa.matmul', 'op.pv': 'isa.store', 'value.out': 'isa.store',
+      'op.exp': 'isa.softmax', 'op.rowmax': 'isa.softmax', 'op.rowsum': 'isa.softmax',
+      'handoff.c2v-push': 'isa.c2v', 'handoff.c2v-pop': 'isa.c2v',
+      'handoff.v2c-push': 'isa.v2c', 'handoff.v2c-pop': 'isa.v2c',
+    };
+    const group = sourceGroups[id] || id;
+    const pattern = groups[group];
+    if (!pattern) return () => false;
+    // The bundled QK and PV matmul operations share mnemonics. The QK sites
+    // precede the last C2V producer at PTO line 294 / C++ line 601.
+    const lastLine = group === 'isa.matmul' ? (isPto ? 294 : 601) : Infinity;
+    return (text, line) => line <= lastLine && pattern.test(text);
+  }
+
+  function scrollToIrLine(target, center = true) {
+    if (!target) return;
+    const body = irCodeEl.getBoundingClientRect();
+    const line = target.getBoundingClientRect();
+    const top = irCodeEl.scrollTop + line.top - body.top - (center ? (body.height - line.height) / 2 : 0);
+    irCodeEl.scrollTo({ top, behavior: 'instant' });
+  }
+
+  // Single-pass safe syntax highlighter for PyPTO IR (.py), PTO-ISA (.pto), and Kernel C++ (.cpp)
+  const SYNTAX_PATTERNS = {
+    py: /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\bpl\.Mem\.[A-Za-z_]\w*)|(\bpl\.(?:tile|tensor|system)\.[a-z_]\w*)|(\bpl\.(?:Tile|Tensor|Scalar|Out|InOut|FP32|FP16|BF16|INT32|INT64|INDEX|TileView)\b|\btuple\b)|(\b(?:def|for|in|if|else|elif|with|as|return|yield|True|False|None|and|or|not|pass|class|import|from)\b)|(\b\d+(?:\.\d+)?\b)/gm,
+    pto: /(\/\/.*$)|("(?:\\.|[^"\\])*")|(\bpto\.t(?:load|store|matmul|extract|rowmax|rowexpandsub|exp|rowsum|muls|colexpandadd|cvt|expands|push_to_aiv|pop_from_aic|free_from_aic|push_to_aic|pop_from_aiv|free_from_aiv)\b)|(\bpto\.[a-z_]\w*)|(\b(?:scf|arith|func|memref|tensor|affine)\.[a-z_]\w*|\b(?:module|func|return|yield)\b)|(%[A-Za-z0-9_]+|@[A-Za-z0-9_]+)|(![A-Za-z0-9_.]+|\b(?:bf16|f32|f16|i32|i64|i1|index)\b)|(\b\d+(?:\.\d+)?\b)/gm,
+    cpp: /(\/\/.*$|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*")|(^\s*#[a-z_]+)|(\b(?:TLOAD|TSTORE|TMATMUL|TEXTRACT|TROWMAX|TROWEXPSUB|TEXP|TROWSUM|TMULS|TCOLEXPADD|TCVT|TEXPANDS|TPUSH_TO_AIV|TPOP_FROM_AIC|TFREE_FROM_AIC|TPUSH_TO_AIC|TPOP_FROM_AIV|TFREE_FROM_AIV)\b)|(\b(?:void|int|int32_t|int64_t|uint32_t|uint64_t|size_t|float|double|bool|bfloat16_t|half|auto|const|constexpr|for|while|if|else|return|struct|class|template|typename|using|namespace|static|inline|extern|true|false|nullptr|__aicore__|__global__|__gm__)\b)|(\b(?:Tile|GlobalTensor|LocalTensor|TileView|Shape|Stride)\b)|(\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?[fFuUlL]*\b)/gm,
+  };
+
+  function highlightCodeLine(text, lang) {
+    if (!text) return '';
+    const re = SYNTAX_PATTERNS[lang];
+    if (!re) return escHtml(text);
+    re.lastIndex = 0;
+    let out = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) out += escHtml(text.slice(last, m.index));
+      const tok = escHtml(m[0]);
+      let cls = '';
+      if (lang === 'py') {
+        if (m[1]) cls = 'tok-cm';
+        else if (m[2]) cls = 'tok-str';
+        else if (m[3]) cls = 'tok-mem';
+        else if (m[4]) cls = 'tok-op';
+        else if (m[5]) cls = 'tok-ty';
+        else if (m[6]) cls = 'tok-kw';
+        else if (m[7]) cls = 'tok-num';
+      } else if (lang === 'pto') {
+        if (m[1]) cls = 'tok-cm';
+        else if (m[2]) cls = 'tok-str';
+        else if (m[3]) cls = 'tok-isa';
+        else if (m[4]) cls = 'tok-op';
+        else if (m[5]) cls = 'tok-kw';
+        else if (m[6]) cls = 'tok-ssa';
+        else if (m[7]) cls = 'tok-ty';
+        else if (m[8]) cls = 'tok-num';
+      } else {
+        if (m[1]) cls = 'tok-cm';
+        else if (m[2]) cls = 'tok-str';
+        else if (m[3]) cls = 'tok-kw';
+        else if (m[4]) cls = 'tok-isa';
+        else if (m[5]) cls = 'tok-kw';
+        else if (m[6]) cls = 'tok-ty';
+        else if (m[7]) cls = 'tok-num';
+      }
+      out += cls ? `<span class="${cls}">${tok}</span>` : tok;
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) out += escHtml(text.slice(last));
+    return out;
+  }
+
+  function pairSplitRows(ops) {
+    const rows = [];
+    let i = 0;
+    while (i < ops.length) {
+      if (ops[i].type === 'eq') {
+        rows.push({ kind: 'eq', left: ops[i].left, right: ops[i].right });
+        i += 1;
+        continue;
+      }
+      const dels = [];
+      const adds = [];
+      while (i < ops.length && ops[i].type !== 'eq') {
+        if (ops[i].type === 'del') dels.push(ops[i].left);
+        else adds.push(ops[i].right);
+        i += 1;
+      }
+      const len = Math.max(dels.length, adds.length);
+      for (let k = 0; k < len; k++) {
+        rows.push({ kind: 'chg', left: dels[k] || null, right: adds[k] || null });
+      }
+    }
+    return rows;
+  }
+
+  let lastEvidenceKey;
+
+  async function renderIrDrawer() {
+    if (!irDrawerEl || !state.showIrDrawer || !lastDomain) return;
+    const tab = state.irDrawerTab || 'ir';
+    const evidenceKey = [tab, state.passIndex, state.selectedId, state.selectionAnchor, state.irDiffMode, state.irChangesOnly].join('|');
+    if (lastEvidenceKey === evidenceKey) return;
+    lastEvidenceKey = evidenceKey;
+    const token = ++irRenderToken;
+
+    irDrawerEl.querySelectorAll('[data-ir-tab]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.irTab === tab);
+      b.setAttribute('aria-pressed', String(b.dataset.irTab === tab));
+    });
+    if (irChangesBtn) irChangesBtn.style.display = tab === 'ir' ? '' : 'none';
+    if (irModeBtn) irModeBtn.style.display = tab === 'ir' ? '' : 'none';
+
+    if (tab === 'pto' || tab === 'cpp') {
+      const label = tab === 'pto' ? 'qk_pv.pto · PTO-ISA 汇编指令流' : 'qk_pv.cpp · AIC/AIV 生成 Kernel 代码';
+      irTitleEl.textContent = label;
+      irStatsEl.innerHTML = '';
+      irCodeEl.innerHTML = `<div class="pu-ir-empty">正在加载 ${tab === 'pto' ? 'qk_pv.pto' : 'qk_pv.cpp'} …</div>`;
+
+      const src = await fetchIsaFile(tab);
+      if (token !== irRenderToken) return;
+
+      const countRe = (re) => src.lines.reduce((n, l) => n + (re.test(l) ? 1 : 0), 0);
+      const cLoad = countRe(/pto\.tload|TLOAD\(/);
+      const cMatmul = countRe(/\bpto\.tmatmul|\bTMATMUL(?:_ACC)?\(/);
+      const cVec = countRe(/pto\.trowmax|pto\.texp\b|pto\.trowsum|TROWMAX|TEXP\(|TROWSUM/);
+      const cSync = countRe(/pto\.t(?:push|pop|free)_|\b(?:TPUSH|TPOP|TFREE)</);
+      const cStore = countRe(/pto\.tstore|TSTORE\(/);
+
+      irStatsEl.innerHTML = `<span class="pu-ir-stat-eq">${src.lines.length} 行</span>`;
+
+      const isaGroups = [
+        { id: 'isa.load', label: 'TLOAD 搬入' },
+        { id: 'isa.matmul', label: 'TMATMUL 矩阵' },
+        { id: 'isa.c2v', label: 'C2V 推送' },
+        { id: 'isa.softmax', label: 'Softmax 向量' },
+        { id: 'isa.v2c', label: 'V2C 回传' },
+        { id: 'isa.store', label: 'TSTORE 写回' },
+      ];
+      const chipsHtml = isaGroups
+        .map((g) => {
+          const sel = state.selectedId === g.id ? ' is-selected' : '';
+          return `<button type="button" class="pu-ir-chip${sel}" data-ir-node="${escHtml(g.id)}">${escHtml(g.label)}</button>`;
+        })
+        .join('');
+
+      irMetaEl.innerHTML = `
+        <div class="pu-ir-meta-sec">
+          <h4>后端产物文件</h4>
+          <p class="pu-ir-meta-intent">${escHtml(src.file)}（由 P51 最终 IR 降级生成，点击下方指令分组或画布节点即可定位）</p>
+        </div>
+        <div class="pu-ir-meta-sec">
+          <h4>硬件管线指令统计</h4>
+          <div class="pu-ir-metrics-grid">
+            <div class="pu-ir-metric-card"><span class="pu-ir-metric-label">Cube 矩阵</span><span class="pu-ir-metric-val">${cMatmul}</span></div>
+            <div class="pu-ir-metric-card"><span class="pu-ir-metric-label">Vector Softmax</span><span class="pu-ir-metric-val">${cVec}</span></div>
+            <div class="pu-ir-metric-card"><span class="pu-ir-metric-label">DMA Load/Store</span><span class="pu-ir-metric-val">${cLoad} / ${cStore}</span></div>
+            <div class="pu-ir-metric-card"><span class="pu-ir-metric-label">跨核同步</span><span class="pu-ir-metric-val">${cSync}</span></div>
+          </div>
+        </div>
+        <div class="pu-ir-meta-sec">
+          <h4>按指令分组定位</h4>
+          <div class="pu-ir-chips">${chipsHtml}</div>
+        </div>
+      `;
+
+      if (!src.lines.length) {
+        irCodeEl.innerHTML = `<div class="pu-ir-empty">未能加载 ${escHtml(src.file)}</div>`;
+        return;
+      }
+
+      const matches = getBackendAnchor(state.selectionAnchor || state.selectedId, tab);
+      const opRe = /pto\.t[a-z_]+|TLOAD\(|TMATMUL\(|TSTORE\(|TROWMAX|TEXP\(|TROWSUM|TPUSH_|TPOP_|TFREE_/;
+      const codeLang = tab === 'pto' ? 'pto' : 'cpp';
+      irCodeEl.innerHTML = src.lines
+        .map((txt, idx) => {
+          const matched = matches(txt, idx + 1);
+          const isOp = opRe.test(txt);
+          return `<div class="pu-ir-src-row${matched ? ' is-match' : ''}${isOp ? ' is-op' : ''}"><span class="pu-ir-ln">${idx + 1}</span><span class="pu-ir-txt">${highlightCodeLine(txt, codeLang)}</span></div>`;
+        })
+        .join('');
+
+      const matchedRows = irCodeEl.querySelectorAll('.is-match');
+      if (state.selectionAnchor) {
+        const label = state.nodeRegistry.get(state.selectionAnchor)?.label || state.selectionAnchor;
+        const message = matchedRows.length
+          ? `${label} · ${matchedRows.length} 处静态指令位置`
+          : `${label} 在此产物中无已确认的指令位置`;
+        irMetaEl.querySelector('.pu-ir-meta-sec').insertAdjacentHTML('beforeend', `<p class="pu-evidence-note">${escHtml(message)}</p>`);
+      }
+      scrollToIrLine(matchedRows[0] || (!state.selectionAnchor ? irCodeEl.querySelector('.is-op') : null));
+      return;
+    }
+
+    const passIdx = state.passIndex;
+    const prevIdx = Math.max(0, passIdx - 1);
+    const p = lastDomain.currentPass;
+
+    // 1. Render left Pass Trajectory & Delta Summary Rail immediately
+    irTitleEl.textContent =
+      passIdx === 0
+        ? 'P00 · Frontend IR (Baseline)'
+        : `P${pad2(prevIdx)} → P${pad2(passIdx)} · ${p.name}`;
+
+    const metricsBefore = p.metrics?.before || {};
+    const metricsAfter = p.metrics?.after || {};
+    const metricDefs = [
+      { key: 'statements', label: '语句' },
+      { key: 'loops', label: '循环' },
+      { key: 'allocations', label: '分配' },
+      { key: 'callables', label: '函数' },
+    ];
+    const metricsHtml = metricDefs
+      .map((md) => {
+        const b = metricsBefore[md.key] ?? 0;
+        const a = metricsAfter[md.key] ?? 0;
+        const diff = a - b;
+        const cls = diff > 0 ? 'is-pos' : diff < 0 ? 'is-neg' : 'is-zero';
+        const diffStr = diff > 0 ? `+${diff}` : diff < 0 ? `${diff}` : '±0';
+        return `
+          <div class="pu-ir-metric-card">
+            <span class="pu-ir-metric-label">${md.label}</span>
+            <span class="pu-ir-metric-val">${a} <span class="pu-ir-metric-delta ${cls}">${diffStr}</span></span>
+          </div>`;
+      })
+      .join('');
+
+    const affected = [...lastDomain.touched].filter((id) => lastDomain.visibleIds.has(id));
+    const chipsHtml = affected.length
+      ? affected
+          .map((id) => {
+            const label = lastDomain.nodeData.get(id)?.label || id;
+            const sel = state.selectedId === id ? ' is-selected' : '';
+            return `<button type="button" class="pu-ir-chip${sel}" data-ir-node="${escHtml(id)}">${escHtml(label)}</button>`;
+          })
+          .join('')
+      : '<span style="color:#71717a;font-size:11px;">本 Pass 未改写 qk_pv 图节点</span>';
+
+    irMetaEl.innerHTML = `
+      <div class="pu-ir-meta-sec">
+        <h4>IR 规模变化</h4>
+        <div class="pu-ir-metrics-grid">${metricsHtml}</div>
+      </div>
+      <div class="pu-ir-meta-sec">
+        <h4>受影响对象 (${affected.length})</h4>
+        <div class="pu-ir-chips">${chipsHtml}</div>
+      </div>
+    `;
+
+    irCodeEl.innerHTML = '<div class="pu-ir-empty">正在加载真实 Pass IR 快照…</div>';
+
+    // 2. Fetch real Before & After IR snapshots
+    const [beforeSlice, afterSlice] =
+      passIdx === 0
+        ? [await fetchIrSlice(0), await fetchIrSlice(0)]
+        : await Promise.all([fetchIrSlice(prevIdx), fetchIrSlice(passIdx)]);
+    if (token !== irRenderToken) return;
+
+    if (!afterSlice.lines.length || !beforeSlice.lines.length) {
+      irStatsEl.innerHTML = '';
+      const missing = [beforeSlice, afterSlice].find((slice) => !slice.lines.length);
+      irCodeEl.innerHTML = `<div class="pu-ir-empty">未在 ${escHtml(missing.file)} 中提取到 qk_pv 源码段</div>`;
+      return;
+    }
+
+    const ops = computeLineDiff(beforeSlice.lines, afterSlice.lines);
+    let addCount = 0;
+    let delCount = 0;
+    ops.forEach((op) => {
+      if (op.type === 'add') addCount++;
+      else if (op.type === 'del') delCount++;
+    });
+    irStatsEl.innerHTML =
+      addCount || delCount
+        ? `<span class="pu-ir-stat-add">+${addCount}</span><span class="pu-ir-stat-del">-${delCount}</span>`
+        : '<span class="pu-ir-stat-eq">qk_pv IR 无变化</span>';
+
+    const irObjectId = getIsaSourceId(state.selectedId) || state.selectedId;
+    const symRe = getIrSymbolRegex(irObjectId);
+
+    // Filter to changed hunks (+3 lines context) when irChangesOnly is enabled
+    let displayOps = ops;
+    if (state.irChangesOnly && (addCount > 0 || delCount > 0)) {
+      const keep = new Uint8Array(ops.length);
+      ops.forEach((op, idx) => {
+        if (op.type !== 'eq' || (symRe && symRe.test(op.right?.text || op.left?.text || ''))) {
+          for (let k = Math.max(0, idx - 3); k <= Math.min(ops.length - 1, idx + 3); k++) keep[k] = 1;
+        }
+      });
+      displayOps = [];
+      let skipped = 0;
+      for (let i = 0; i < ops.length; i++) {
+        if (keep[i]) {
+          if (skipped > 0) {
+            displayOps.push({ type: 'sep', skipped });
+            skipped = 0;
+          }
+          displayOps.push(ops[i]);
+        } else {
+          skipped++;
+        }
+      }
+      if (skipped > 0) displayOps.push({ type: 'sep', skipped });
+    }
+
+    if (state.irDiffMode === 'split') {
+      const chunks = [];
+      let buf = [];
+      const flushBuf = () => {
+        if (!buf.length) return;
+        pairSplitRows(buf).forEach((row) => {
+          const lMatch = symRe && row.left && symRe.test(row.left.text);
+          const rMatch = symRe && row.right && symRe.test(row.right.text);
+          const lCls = row.kind === 'eq' ? (lMatch ? ' is-match' : '') : row.left ? ` is-del${lMatch ? ' is-match' : ''}` : ' is-pad';
+          const rCls = row.kind === 'eq' ? (rMatch ? ' is-match' : '') : row.right ? ` is-add${rMatch ? ' is-match' : ''}` : ' is-pad';
+          chunks.push(`
+            <div class="pu-ir-split-row">
+              <div class="pu-ir-cell${lCls}">
+                <span class="pu-ir-ln">${row.left && row.left.ln ? row.left.ln : ''}</span>
+                <span class="pu-ir-sign">${row.kind === 'chg' && row.left ? '−' : ''}</span>
+                <span class="pu-ir-txt">${row.left ? highlightCodeLine(row.left.text, 'py') : ''}</span>
+              </div>
+              <div class="pu-ir-cell${rCls}">
+                <span class="pu-ir-ln">${row.right && row.right.ln ? row.right.ln : ''}</span>
+                <span class="pu-ir-sign">${row.kind === 'chg' && row.right ? '+' : ''}</span>
+                <span class="pu-ir-txt">${row.right ? highlightCodeLine(row.right.text, 'py') : ''}</span>
+              </div>
+            </div>`);
+        });
+        buf = [];
+      };
+      displayOps.forEach((op) => {
+        if (op.type === 'sep') {
+          flushBuf();
+          chunks.push(`<div class="pu-ir-hunk-sep">··· 省略 ${op.skipped} 行未变动 IR ···</div>`);
+        } else {
+          buf.push(op);
+        }
+      });
+      flushBuf();
+
+      irCodeEl.innerHTML = `
+        <div class="pu-ir-split-head">
+          <div>Before · P${pad2(prevIdx)} (${escHtml(beforeSlice.file)})</div>
+          <div>After · P${pad2(passIdx)} (${escHtml(afterSlice.file)})</div>
+        </div>
+        ${chunks.join('')}`;
+    } else {
+      const rowsHtml = displayOps
+        .map((op) => {
+          if (op.type === 'sep') return `<div class="pu-ir-hunk-sep">··· 省略 ${op.skipped} 行未变动 IR ···</div>`;
+          const txt = op.right ? op.right.text : op.left ? op.left.text : '';
+          const matched = symRe && symRe.test(txt);
+          const cls = op.type === 'add' ? ' is-add' : op.type === 'del' ? ' is-del' : '';
+          const sign = op.type === 'add' ? '+' : op.type === 'del' ? '−' : '';
+          return `
+            <div class="pu-ir-uni-row${cls}${matched ? ' is-match' : ''}">
+              <span class="pu-ir-ln">${op.left && op.left.ln ? op.left.ln : ''}</span>
+              <span class="pu-ir-ln">${op.right && op.right.ln ? op.right.ln : ''}</span>
+              <span class="pu-ir-sign">${sign}</span>
+              <span class="pu-ir-txt">${highlightCodeLine(txt, 'py')}</span>
+            </div>`;
+        })
+        .join('');
+      irCodeEl.innerHTML = rowsHtml;
+    }
+
+    // Auto-scroll to matched symbol (or first changed line)
+    const firstTarget =
+      irCodeEl.querySelector('.is-match') ||
+      irCodeEl.querySelector('.is-add, .is-del');
+    scrollToIrLine(firstTarget);
+    if (state.selectionAnchor) {
+      const label = lastDomain.nodeData.get(irObjectId)?.label || state.selectionAnchor;
+      const matchCount = irCodeEl.querySelectorAll('.is-match').length;
+      const message = matchCount ? `${label} · ${matchCount} 处符号匹配` : `${label} 在当前快照中无已确认的源码位置`;
+      irMetaEl.querySelector('.pu-ir-meta-sec').insertAdjacentHTML('beforeend', `<p class="pu-evidence-note">${escHtml(message)}</p>`);
+    }
+  }
+
+  function toggleIrDrawer(forceState) {
+    const next = typeof forceState === 'boolean' ? forceState : !state.showIrDrawer;
+    if (state.showIrDrawer === next) {
+      if (next) renderIrDrawer();
+      return;
+    }
+    state.showIrDrawer = next;
+    stageEl.style.setProperty('--ir-drawer-h', `${state.irDrawerHeight}px`);
+    stageEl.classList.toggle('is-ir-open', next);
+    irDrawerEl.inert = !next;
+    if (lastDomain) { renderInspector(); syncSelectionControl(); }
+    lastEvidenceKey = undefined;
+    if (!next) irRenderToken++;
+    irDrawerToggleBtn.classList.toggle('is-active', next);
+    irDrawerToggleBtn.setAttribute('aria-expanded', String(next));
+    irDrawerToggleBtn.dataset.tip = next ? '收起 IR 对照' : '查看当前 Pass 的 IR 对照';
+    irDrawerToggleBtn.setAttribute('aria-label', irDrawerToggleBtn.dataset.tip);
+    requestAnimationFrame(() => fitToView(false));
+    if (next) renderIrDrawer();
+    else if (irDrawerEl.contains(document.activeElement)) irDrawerToggleBtn.focus();
+  }
+
+  if (irDrawerToggleBtn) {
+    irDrawerToggleBtn.addEventListener('click', () => {
+      toggleIrDrawer();
+    });
+  }
+  if (irDrawerEl) {
+    irDrawerEl.querySelectorAll('[data-ir-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.irDrawerTab = btn.dataset.irTab;
+        renderIrDrawer();
+      });
+    });
+  }
+  if (irCloseBtn) {
+    irCloseBtn.addEventListener('click', () => toggleIrDrawer(false));
+  }
+  if (irChangesBtn) {
+    irChangesBtn.addEventListener('click', () => {
+      state.irChangesOnly = !state.irChangesOnly;
+      irChangesBtn.classList.toggle('is-active', state.irChangesOnly);
+      irChangesBtn.setAttribute('aria-pressed', String(state.irChangesOnly));
+      renderIrDrawer();
+    });
+  }
+  if (irModeBtn) {
+    irModeBtn.addEventListener('click', () => {
+      state.irDiffMode = state.irDiffMode === 'split' ? 'unified' : 'split';
+      irModeBtn.textContent = state.irDiffMode === 'split' ? '左右对照' : '统一视图';
+      irModeBtn.classList.toggle('is-active', state.irDiffMode === 'split');
+      irModeBtn.setAttribute('aria-pressed', String(state.irDiffMode === 'split'));
+      renderIrDrawer();
+    });
+  }
+  if (irMetaEl) {
+    irMetaEl.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-ir-node]');
+      if (!chip) return;
+      const id = chip.dataset.irNode;
+      if (id.startsWith('isa.') && !state.showIsa) {
+        state.isaRequested = true;
+        state.showMemBand = false;
+        state.showDpBand = false;
+        selectObject(id);
+        setPassIndex(isaPassIndex(), true);
+      } else {
+        selectObject(id);
+        render(false);
+      }
+    });
+  }
+  if (irResizeHandle) {
+    function resizeDrawer(height) {
+      const maximum = Math.max(180, Math.round(window.innerHeight * .48));
+      state.irDrawerHeight = Math.min(maximum, Math.max(180, Math.round(height)));
+      stageEl.style.setProperty('--ir-drawer-h', `${state.irDrawerHeight}px`);
+      irResizeHandle.setAttribute('aria-valuemin', '180');
+      irResizeHandle.setAttribute('aria-valuemax', maximum);
+      irResizeHandle.setAttribute('aria-valuenow', state.irDrawerHeight);
+    }
+    resizeDrawer(state.irDrawerHeight);
+    window.addEventListener('resize', () => resizeDrawer(state.irDrawerHeight));
+    irResizeHandle.addEventListener('keydown', (event) => {
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      resizeDrawer(state.irDrawerHeight + (event.key === 'ArrowUp' ? 20 : -20));
+      fitToView(false);
+    });
+    irResizeHandle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const startY = e.clientY;
+      const startH = state.irDrawerHeight;
+      stageEl.classList.add('is-ir-resizing');
+      const onMove = (ev) => {
+        resizeDrawer(startH + startY - ev.clientY);
+      };
+      const onUp = () => {
+        stageEl.classList.remove('is-ir-resizing');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        fitToView(false);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+  }
+
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data;
+    if (!msg || msg.type !== 'poi-agent-cmd') return;
+    if (typeof msg.passIdx === 'number') {
+      stopPlay();
+      setPassIndex(msg.passIdx);
+    }
+    if (msg.view === 'unified' || msg.view === 'overview' || msg.view === 'topology') {
+      if (msg.selectNode) { selectObject(msg.selectNode); render(false); }
+      return;
+    }
+    if (msg.view === 'memory') {
+      setBottomBand('memory');
+      return;
+    }
+    if (msg.view === 'datapath') {
+      if (msg.fault !== undefined) state.sim.dpFault = msg.fault;
+      if (msg.dpSim) Object.assign(state.sim, msg.dpSim);
+      setBottomBand('datapath');
+      return;
+    }
+    if (msg.view === 'ir' || msg.view === 'timeline') toggleIrDrawer(true);
+  });
+
+  window.addEventListener('resize', () => fitToView());
+
+  const dataControls = [passScrub, playBtn, resetBtn, prevDeltaBtn, nextDeltaBtn, deltaOnlyBtn,
+    zoomInBtn, zoomOutBtn, zoomFitBtn, modeGraphBtn, dpBandToggleBtn,
+    memBandToggleBtn, irDrawerToggleBtn, taskToggleBtn, isaToggleBtn];
+
+  async function init() {
+    stageEl.setAttribute('aria-busy', 'true');
+    dataFailure.hidden = true;
+    retryData.disabled = true;
+    for (const control of dataControls) if (control) control.disabled = true;
+    focusPhasePill.textContent = '加载中';
+    focusPassName.textContent = '正在读取编译快照';
+    focusSummary.textContent = '';
+    try {
+      const [graph, passes] = await Promise.all(['graph.json', 'passes.json'].map(async (file) => {
+        try {
+          const response = await fetch(`${DATA_BASE}/${file}`);
+          if (response.ok) return response.json();
+        } catch (_) {}
+        const key = file.replace('.json', '');
+        if (window.__PASS_UNIFIED_DATA__ && window.__PASS_UNIFIED_DATA__[key]) {
+          return window.__PASS_UNIFIED_DATA__[key];
+        }
+        throw new Error(`${file} · 本地离线数据不可用`);
+      }));
+      if (!graph.initialState || !graph.nodes?.length || !graph.edges || !passes.passes?.length || !passes.phases) {
+        throw new Error('编译快照缺少必需字段');
+      }
+      state.graph = graph;
+      state.passes = passes;
+      state.nodeRegistry = new Map(graph.nodes.map((n) => [n.id, n]));
+      state.edgeRegistry = new Map(graph.edges.map((e) => [e.id, e]));
+      indexPassDeltas();
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('pass')) {
+        const index = Number(params.get('pass'));
+        if (index === 0 || passes.passes.some((pass) => pass.index === index)) state.passIndex = index;
+      }
+      if (params.get('autoplay') === '1' && !params.has('pass')) {
+        state.passIndex = 0;
+      }
+      syncIsaProjection();
+      for (const control of dataControls) if (control) control.disabled = false;
+      setSidebarTab('params');
+      buildPassRail();
+      if (params.get('autoplay') === '1') {
+        showPageConfig(false);
+      }
+      render(true);
+      if (params.get('autoplay') === '1') {
+        setTimeout(() => startPlay(true), 800);
+      }
+    } catch (error) {
+      focusPhasePill.textContent = '不可用';
+      focusPassName.textContent = '数据加载失败';
+      dataFailureText.textContent = `无法读取编译快照 · ${error.message}`;
+      dataFailure.hidden = false;
+    } finally {
+      stageEl.setAttribute('aria-busy', 'false');
+      retryData.disabled = false;
+    }
+  }
+
+  retryData.addEventListener('click', init);
+  init();
+})();

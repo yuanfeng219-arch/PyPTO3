@@ -25,11 +25,8 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
    await page.goto(url);
    await node('op.qk').waitFor();
    assert.equal(await pass(),'P36');
-   assert.equal(await loc('#puGuideNumber').innerText(),'36');
-   assert.equal(await loc('#puGuideTitle').innerText(),'分配内存地址');
-   await click('#puGuideEvidence');
-   await loc('#puIrTitle').filter({hasText:'P36'}).waitFor();
-   await click('#puIrCloseBtn');
+   assert.equal(await loc('#puPassGuide').count(),0);
+   assert.equal(await loc('#puGuideNumber').count(),0);
    const glass = loc('.pu-scenes');
    await page.waitForFunction(() => {
     const filter = getComputedStyle(document.querySelector('.pu-scenes')).backdropFilter;
@@ -38,10 +35,11 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
    });
    assert.match(await glass.locator('.liquid-b-shine').evaluate(e=>e.style.backgroundImage), /data:image/);
    assert.equal(await glass.evaluate(e=>getComputedStyle(e).backgroundColor), 'rgba(255, 255, 255, 0.05)');
-   assert.equal(await loc('#puParamsRail').evaluate(e=>getComputedStyle(e).backdropFilter), 'blur(24px)');
-   const scenes=await glass.boundingBox(), config=await loc('#puParamsToggle').boundingBox(), bar=await loc('.pu-pass-rail').boundingBox();
+   assert.equal(await loc('#puParamsToggle').count(), 0);
+   assert.equal(await loc('#puParamsRail').evaluate(e=>getComputedStyle(e).backdropFilter), 'none');
+   assert.equal(await loc('#puParamsRail').evaluate(e=>getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)');
+   const scenes=await glass.boundingBox(), bar=await loc('.pu-pass-rail').boundingBox();
    assert.ok(scenes.x < 32 && scenes.y > height-80 && scenes.x+scenes.width < bar.x);
-   assert.ok(config.x > width-84 && config.y < 32);
    assert.ok(Math.abs(bar.x+bar.width/2-width/2)<1);
    assert.equal(await loc('.pu-pass-caption #puIrDrawerToggle').innerText(),'对照');
    assert.equal(await loc('.pu-pass-rail').evaluate(e=>getComputedStyle(e).backdropFilter),'none');
@@ -50,7 +48,6 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
    assert.deepEqual(await loc('.pu-pass-numbers button').allTextContents(), Array.from({length:52},(_,i)=>'P'+String(i).padStart(2,'0')));
    await loc('.pu-rail-phase').filter({hasText:'内存'}).click();
    assert.equal(await pass(),'P32');
-   assert.equal(await loc('#puGuideNumber').innerText(),'32');
    await loc('.pu-pass-numbers').getByRole('button',{name:'P36',exact:true}).click();
    assert.equal(await pass(),'P36');
    if(screenshots && width===1440){
@@ -61,9 +58,9 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
    assert.equal(await loc('#puParamsRail').isVisible(),true);
    await page.mouse.click(10,100);
    assert.equal(await loc('#puParamsRail').isVisible(),true);
-   assert.ok((await loc('#puParamsRail').boundingBox()).x > width-260);
+   assert.ok((await loc('#puParamsRail').boundingBox()).x < 60);
    await page.keyboard.press('Escape');
-   assert.equal(await loc('#puParamsRail').isVisible(),false);
+   assert.equal(await loc('#puParamsRail').isVisible(),true);
    const q = node('value.q');
    assert.ok(await q.locator('[data-tensor-variant="tensor"] .data-tile').count() > 0);
    assert.ok(await node('value.kv-cache').locator('[data-tensor-variant="kv-cache"] circle').count() > 0);
@@ -73,9 +70,10 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
    assert.equal(await q.locator('.data-tile').first().evaluate(e=>getComputedStyle(e).fill), 'rgb(255, 255, 255)');
    await click('#puInspClose');
    await node('op.qk').click();
-   const beforeDrawer=await transform();
+   const beforeHeight = await loc('[data-node-id="scope.qk-pv"]').evaluate(e => e.offsetHeight);
    await click('#puIrDrawerToggle');
-   assert.equal(await transform(),beforeDrawer);
+   const compactHeight = await loc('[data-node-id="scope.qk-pv"]').evaluate(e => e.offsetHeight);
+   assert.ok(compactHeight < beforeHeight);
    await click('#puZoomFit');
    try { await loc('#puIrCode .is-match').first().waitFor(); } catch(e) { console.log('IR state',await loc('#puIrTitle').innerText(),(await loc('#puIrCode').innerText()).slice(0,400)); throw e; }
    const fillCards=loc('#puIrMeta .pu-ir-metric-card, #puIrMeta .pu-ir-chip');
@@ -91,7 +89,7 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
     return {
      unsafe:[...document.querySelectorAll('.pu-node.is-interactive:not(.is-exiting)')].filter(n=>{
       const r=n.getBoundingClientRect();
-      return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||[inspector,rail,zoom,drawer,params,q("#puPassGuide")].some(a=>intersect(r,a));
+      return r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight||[inspector,rail,zoom,drawer,params].some(a=>intersect(r,a));
      }).map(n=>n.dataset.nodeId),
      hudOverlap:[rail,zoom,drawer].some(a=>intersect(inspector,a))||intersect(rail,zoom),
      fit:document.querySelector('#puZoomReadout').textContent,
@@ -118,7 +116,7 @@ const print = (key, value) => console.log(key, JSON.stringify(value));
    await click('#puInspectSelection');
    assert.match(await inspector(),/op.qk/);
    await click('#puIrCloseBtn');
-   assert.equal(await transform(),camera);
+   assert.equal(await loc('[data-node-id="scope.qk-pv"]').evaluate(e => e.offsetHeight), beforeHeight);
    if(width===1440){
     await click('#puInspClose');
     await click('#puTaskToggle');
