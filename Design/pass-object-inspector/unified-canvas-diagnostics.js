@@ -2851,122 +2851,201 @@
     });
   }
 
-  function renderShapeMatrixSvg(mode) {
-    // Large, tactile, ultra-clear N × M square grid (18-21px squares with bold memory-order numbers 0..3)
-    const ox = 42, oy = 26;
-    if (mode === 'nd') {
-      const cols = 12, rows = 8;
-      const cell = 21, gap = 3, pitch = cell + gap;
-      const gridW = cols * pitch - gap; // 285px
-      const gridH = rows * pitch - gap; // 189px
-      let squares = '';
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = ox + c * pitch;
-          const y = oy + r * pitch;
-          const isRow0 = r === 0;
-          const isNum = r === 0 && c < 4;
-          const fillOp = isNum ? 0.88 : isRow0 ? (0.48 - c * 0.02) : (r % 2 === 0 ? 0.22 : 0.14);
-          squares += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3.5" fill="#9ed4f7" fill-opacity="${fillOp.toFixed(2)}"/>`;
-          if (isNum) {
-            squares += `<text x="${x + cell / 2}" y="${y + cell / 2 + 4}" text-anchor="middle" fill="#0d141b" font-size="11" font-weight="700" font-family="var(--font-mono)">${c}</text>`;
+  let morphT = 0; // 0 = P10 ND BF16, 0.5 = NZ fractal split, 1 = FP32 2x width inflation
+  let morphPlaying = false;
+  let morphRafId = 0;
+  let morphHoverCell = { r: 1, c: 2 }; // Default inspected cell (r1, c2) so X-ray is immediately alive
+
+  function stopMorphAnim() {
+    morphPlaying = false;
+    if (morphRafId) {
+      cancelAnimationFrame(morphRafId);
+      morphRafId = 0;
+    }
+  }
+
+  function lerpNum(a, b, t) { return a + (b - a) * t; }
+  function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  function renderInteractiveMorphStage() {
+    const t = clamp01(morphT);
+    const tSplit = easeInOut(clamp01(t / 0.5));        // 0..0.5: ND -> NZ block split + column reorder
+    const tCast = easeInOut(clamp01((t - 0.5) / 0.5)); // 0.5..1: BF16 (2B) -> FP32 (4B, 2x width)
+
+    // Color interpolation: ice-blue (#9ed4f7) -> warm amber (#e9bd66)
+    const cr = Math.round(lerpNum(158, 233, tCast));
+    const cg = Math.round(lerpNum(212, 189, tCast));
+    const cb = Math.round(lerpNum(247, 102, tCast));
+    const cellRgb = `rgb(${cr} ${cg} ${cb})`;
+
+    // 8 rows × 12 cols = 96 persistent large tactile cells (2 × 3 fractal blocks of 4×4)
+    const rows = 8, cols = 12, blk = 4;
+    const baseCellW = 31, cellH = 29, gap = 3.5;
+    const curCellW = lerpNum(baseCellW, baseCellW * 1.82, tCast); // Physically inflates ~2x wide!
+    const blkGapX = lerpNum(0, 22, tSplit);
+    const blkGapY = lerpNum(0, 18, tSplit);
+
+    const totalW = cols * (curCellW + gap) - gap + 2 * blkGapX;
+    const ox = Math.max(24, (860 - totalW) / 2);
+    const oy = 30;
+
+    const cellRect = (r, c) => {
+      const br = Math.floor(r / blk), bc = Math.floor(c / blk);
+      const x = ox + c * (curCellW + gap) + bc * blkGapX;
+      const y = oy + r * (cellH + gap) + br * blkGapY;
+      return { x, y, br, bc };
+    };
+
+    // Draw fractal block frames fading in as tSplit -> 1
+    let blockFrames = '';
+    if (tSplit > 0.05) {
+      for (let br = 0; br < 2; br++) {
+        for (let bc = 0; bc < 3; bc++) {
+          const p0 = cellRect(br * blk, bc * blk);
+          const p1 = cellRect(br * blk + blk - 1, bc * blk + blk - 1);
+          const fw = p1.x + curCellW - p0.x + 8;
+          const fh = p1.y + cellH - p0.y + 8;
+          const op = (tSplit * 0.72).toFixed(2);
+          blockFrames += `<rect x="${(p0.x - 4).toFixed(1)}" y="${(p0.y - 4).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="6" fill="none" stroke="${cellRgb}" stroke-opacity="${op}" stroke-width="1.2" stroke-dasharray="${tCast > 0.3 ? '4 2.5' : 'none'}"/>`;
+          if (br === 0) {
+            const lbl = bc < 2 ? `NZ 块 ${bc}` : '… NZ 块 31';
+            blockFrames += `<text x="${(p0.x - 4 + fw / 2).toFixed(1)}" y="${(p0.y - 10).toFixed(1)}" text-anchor="middle" fill="${cellRgb}" fill-opacity="${op}" font-size="10.5" font-weight="600" font-family="var(--font-mono)">${lbl}</text>`;
           }
         }
       }
-      const arrowY = oy + cell / 2;
-      const arrowStart = ox + 4 * pitch + 2;
-      const arrowEnd = ox + gridW - 6;
-      return `<svg class="pu-cdp-matrix-svg" viewBox="0 0 344 228" aria-label="变化前：ND 行连续 BF16 矩阵">
-        <text x="${ox + gridW / 2}" y="14" text-anchor="middle" fill="#9ed4f7" font-size="11" font-weight="600" font-family="var(--font-mono)">← 512 列 (行连续) →</text>
-        <text x="${ox - 9}" y="${oy + gridH / 2 + 4}" text-anchor="end" fill="#9ed4f7" font-size="11" font-weight="600" font-family="var(--font-mono)">32行</text>
-        <rect x="${ox - 4}" y="${oy - 4}" width="${gridW + 8}" height="${gridH + 8}" rx="6" fill="none" stroke="#9ed4f7" stroke-opacity="0.45" stroke-width="1.2"/>
-        ${squares}
-        <path d="M ${arrowStart} ${arrowY} H ${arrowEnd}" stroke="#eaf6ff" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M ${arrowEnd - 6} ${arrowY - 4} L ${arrowEnd + 1} ${arrowY} L ${arrowEnd - 6} ${arrowY + 4}" fill="none" stroke="#eaf6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>`;
     }
 
-    // P11 NZ: 2 × 3 clear 16×16 fractal blocks (each block = 4 × 4 crisp 18px squares with wide dark gutters)
-    const bCols = 3, bRows = 2, n = 4;
-    const cell = 18, gap = 2.5, pitch = cell + gap;
-    const blkSize = n * pitch - gap; // 79.5px
-    const blkGap = 14;
-    let content = '';
-    for (let br = 0; br < bRows; br++) {
-      for (let bc = 0; bc < bCols; bc++) {
-        const bx = ox + bc * (blkSize + blkGap);
-        const by = oy + br * (blkSize + blkGap);
-        const hi = br === 0 && bc === 0;
-        content += `<rect x="${(bx + 4).toFixed(1)}" y="${(by + 4).toFixed(1)}" width="${blkSize.toFixed(1)}" height="${blkSize.toFixed(1)}" rx="5" fill="none" stroke="#e9bd66" stroke-opacity="${hi ? '0.68' : '0.35'}" stroke-dasharray="3 2.5" stroke-width="1.1"/>`;
-        content += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${blkSize.toFixed(1)}" height="${blkSize.toFixed(1)}" rx="5" fill="#181611" stroke="#e9bd66" stroke-opacity="${hi ? '0.98' : '0.52'}" stroke-width="${hi ? '1.5' : '1'}"/>`;
-        for (let r = 0; r < n; r++) {
-          for (let c = 0; c < n; c++) {
-            const x = bx + c * pitch;
-            const y = by + r * pitch;
-            const isNum = hi && c === 0;
-            const op = isNum ? 0.92 : hi ? (0.48 - c * 0.08) : (0.28 - c * 0.04);
-            content += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cell}" height="${cell}" rx="3" fill="#e9bd66" fill-opacity="${op.toFixed(2)}"/>`;
-            if (isNum) {
-              content += `<text x="${(x + cell / 2).toFixed(1)}" y="${(y + cell / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#16140f" font-size="11" font-weight="700" font-family="var(--font-mono)">${r}</text>`;
-            }
-          }
-        }
-        if (br === 0) {
-          const lbl = bc < 2 ? `块 ${bc}` : '… 块 31';
-          content += `<text x="${(bx + blkSize / 2).toFixed(1)}" y="${oy - 9}" text-anchor="middle" fill="#f6d58e" font-size="10.5" font-weight="600" font-family="var(--font-mono)">${lbl}</text>`;
+    // Draw all 96 persistent interactive cells + memory-order path on block (0,0)
+    const hr = morphHoverCell.r, hc = morphHoverCell.c;
+    let cellsHtml = '';
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const { x, y, br, bc } = cellRect(r, c);
+        const isHover = r === hr && c === hc;
+        const inFirstBlk = br === 0 && bc === 0;
+        const ndOrder = r * 512 + c;
+        const nzLocal = (c % blk) * blk + (r % blk);
+        const op = isHover ? 1 : inFirstBlk ? (0.42 - (tSplit > 0.5 ? (c % blk) : (r % blk)) * 0.06) : 0.16;
+        cellsHtml += `<rect class="pu-morph-cell" data-mr="${r}" data-mc="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${curCellW.toFixed(1)}" height="${cellH}" rx="3.5" fill="${cellRgb}" fill-opacity="${op.toFixed(2)}" stroke="${isHover ? '#ffffff' : 'none'}" stroke-width="${isHover ? '2' : '0'}"/>`;
+        if (isHover) {
+          const txt = tCast > 0.5 ? '4B' : '2B';
+          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#101216" font-size="10" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${curCellW > 36 ? `FP32` : `${r},${c}`}</text>`;
+        } else if (inFirstBlk && ((tSplit < 0.5 && r === 0) || (tSplit >= 0.5 && c === 0))) {
+          const idxLabel = tSplit < 0.5 ? ndOrder : nzLocal;
+          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#101216" font-size="10" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${idxLabel}</text>`;
         }
       }
     }
-    return `<svg class="pu-cdp-matrix-svg" viewBox="0 0 344 228" aria-label="变化后：NZ 分形块 FP32 矩阵">
-      <text x="${ox - 9}" y="${(oy + blkSize / 2 + 4).toFixed(1)}" text-anchor="end" fill="#f6d58e" font-size="10.5" font-weight="600" font-family="var(--font-mono)">16行</text>
-      <text x="${ox - 9}" y="${(oy + blkSize + blkGap + blkSize / 2 + 4).toFixed(1)}" text-anchor="end" fill="#f6d58e" font-size="10.5" font-weight="600" font-family="var(--font-mono)">16行</text>
-      ${content}
-    </svg>`;
+
+    // Animated memory scanline trajectory inside block (0,0) morphing from horizontal ND -> vertical/Z NZ
+    const scanPts = [];
+    for (let k = 0; k < 4; k++) {
+      const pNd = cellRect(0, k);
+      const pNz = cellRect(k, 0);
+      const sx = lerpNum(pNd.x + curCellW / 2, pNz.x + curCellW / 2, tSplit);
+      const sy = lerpNum(pNd.y + cellH / 2, pNz.y + cellH / 2, tSplit);
+      scanPts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+    }
+    const scanPath = `<polyline points="${scanPts.join(' ')}" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+
+    // Live computed stats for current t
+    const curBytes = lerpNum(2, 4, tCast).toFixed(1).replace(/\.0$/, '');
+    const curKiB = Math.round(lerpNum(32, 64, tCast));
+    const phaseLabel = t < 0.15 ? 'ND · BF16' : t < 0.6 ? 'NZ 分形' : 'FP32 · 2×';
+    const phaseCls = t < 0.15 ? '' : t < 0.6 ? ' is-nz' : ' is-fp32';
+
+    const ndAddrBytes = (hr * 512 + hc) * 2;
+    const nzBlkId = Math.floor(hc / 4) * 2 + Math.floor(hr / 4);
+    const nzAddrBytes = nzBlkId * 1024 + ((hc % 4) * 16 + (hr % 4)) * 4;
+    const padWidthPct = Math.round(46 * tCast);
+    const bf16WidthScale = 100 - padWidthPct;
+
+    return `
+      <div class="pu-morph-stage">
+        <div class="pu-morph-canvas-box">
+          <div class="pu-morph-hud">
+            <span class="pu-morph-phase-pill${phaseCls}">${phaseLabel}</span>
+            <span class="pu-morph-live-stats">
+              <span><strong class="${tCast > 0.3 ? 'is-warn' : ''}">${curBytes} B</strong> / 元素</span>
+              <span>UB <strong class="${tCast > 0.3 ? 'is-warn' : ''}">${curKiB} KiB</strong></span>
+            </span>
+          </div>
+          <svg class="pu-morph-svg" viewBox="0 0 860 308" aria-label="交互式 Tensor 到 Tile 空间变形舞台">
+            ${blockFrames}
+            ${cellsHtml}
+            ${scanPath}
+          </svg>
+        </div>
+
+        <div class="pu-morph-controls">
+          <button type="button" class="pu-morph-play" data-morph-play="1">${morphPlaying ? '❚❚' : '▶'}</button>
+          <div class="pu-morph-slider-wrap">
+            <input type="range" class="pu-morph-slider" data-morph-scrub="1" min="0" max="100" step="1" value="${Math.round(t * 100)}" aria-label="拖动查看 ND 到 NZ 与 BF16 到 FP32 连续变化">
+            <div class="pu-morph-stops">
+              <button type="button" data-morph-jump="0" class="${t < 0.25 ? 'is-hit' : ''}">ND · 32K</button>
+              <button type="button" data-morph-jump="50" class="${t >= 0.25 && t < 0.75 ? 'is-hit' : ''}">NZ 分块</button>
+              <button type="button" data-morph-jump="100" class="${t >= 0.75 ? 'is-hit' : ''}">FP32 · 64K</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pu-morph-xray">
+          <span class="pu-xray-cell-id">Q[${hr},${hc}]</span>
+          <div class="pu-bit-strip" aria-label="BF16 到 FP32 位宽变化">
+            <span class="pu-bit-seg pu-bit-s" style="width:${(bf16WidthScale * 0.10).toFixed(1)}%">S</span>
+            <span class="pu-bit-seg pu-bit-e" style="width:${(bf16WidthScale * 0.48).toFixed(1)}%">8b Exp</span>
+            <span class="pu-bit-seg pu-bit-m" style="width:${(bf16WidthScale * 0.42).toFixed(1)}%">7b Mant</span>
+            ${padWidthPct > 2 ? `<span class="pu-bit-seg pu-bit-pad" style="width:${padWidthPct}%">+16b 零填充</span>` : ''}
+          </div>
+          <div class="pu-tape-row">
+            <span class="pu-tape-addr">ND +${ndAddrBytes}B</span>
+            <span>→</span>
+            <span class="pu-tape-addr is-nz">NZ +${nzAddrBytes}B</span>
+          </div>
+        </div>
+      </div>`;
   }
+
+  function refreshMorphModalInPlace() {
+    if (!castPopoverHost || !state.sim.castPopoverOpen || state.sim.castStep === 'fix') return;
+    const stage = castPopoverHost.querySelector('.pu-morph-stage');
+    if (stage) {
+      stage.outerHTML = renderInteractiveMorphStage();
+    }
+  }
+
+  function startMorphAnim() {
+    stopMorphAnim();
+    morphPlaying = true;
+    if (morphT >= 0.99) morphT = 0;
+    const startT = morphT;
+    const dur = Math.max(400, (1 - startT) * 2400);
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (!morphPlaying || !state.sim.castPopoverOpen) {
+        stopMorphAnim();
+        return;
+      }
+      const p = clamp01((now - t0) / dur);
+      morphT = startT + (1 - startT) * p;
+      refreshMorphModalInPlace();
+      if (p < 1) {
+        morphRafId = requestAnimationFrame(tick);
+      } else {
+        morphPlaying = false;
+        morphRafId = 0;
+        refreshMorphModalInPlace();
+      }
+    };
+    morphRafId = requestAnimationFrame(tick);
+  }
+
+  let lensPos = null; // { x, y } persisted while dragging non-modal floating lens card
+  let lensDrag = null;
 
   function renderCastDataPopover() {
     const tab = state.sim.castStep === 'fix' ? 'fix' : 'compare';
-
-    const compareView = `
-      <div class="pu-cdp-compare">
-        <div class="pu-cdp-card">
-          <div class="pu-cdp-card-top">
-            <span class="pu-cdp-card-label">变化前 · P10 (GM 切片)</span>
-            <span class="pu-cdp-card-pill">ND · BF16 · 32 KiB</span>
-          </div>
-          ${renderShapeMatrixSvg('nd')}
-          <div class="pu-cdp-card-desc">
-            <span>按行连续存放 (0 → 1 → 2 → 3)</span>
-            <strong>2 字节/元素</strong>
-          </div>
-        </div>
-
-        <div class="pu-cdp-arrow-col">
-          <span class="pu-cdp-arrow-tag is-warn">BF16 → FP32</span>
-          <span class="pu-cdp-big-arrow" aria-hidden="true">→</span>
-          <span class="pu-cdp-arrow-tag is-warn">ND → NZ 分块</span>
-          <span class="pu-cdp-arrow-tag">体积 ×2</span>
-        </div>
-
-        <div class="pu-cdp-card is-after">
-          <div class="pu-cdp-card-top">
-            <span class="pu-cdp-card-label">变化后 · P11 (片上 Tile)</span>
-            <span class="pu-cdp-card-pill">NZ · FP32 · 64 KiB</span>
-          </div>
-          ${renderShapeMatrixSvg('nz')}
-          <div class="pu-cdp-card-desc">
-            <span>切 2×32 个 16×16 块 · 块内按列重排</span>
-            <strong>4 字节/元素</strong>
-          </div>
-        </div>
-      </div>
-      <div class="pu-cdp-vol-bar">
-        <span class="pu-cdp-vol-label">片上 UB 占用</span>
-        <div class="pu-cdp-vol-track">
-          <div class="pu-cdp-vol-base">原 BF16 数据 · 32 KiB</div>
-          <div class="pu-cdp-vol-extra">+32 KiB 隐式 Cast 膨胀（共 64 KiB）</div>
-        </div>
-      </div>`;
 
     const fixView = `
       <div class="pu-cdp-code-wrap">
@@ -2991,30 +3070,59 @@
       </div>`;
 
     return `
-      <div class="pu-cast-data-popover" role="dialog" aria-modal="true" aria-label="P11 Q Tile 降级变化与修复">
-        <div class="pu-cdp-head">
-          <span class="pu-cdp-title">Q Tile 降级变化 <em>32 × 512</em></span>
+      <div class="pu-cast-data-popover" role="region" aria-label="P11 Q Tile 交互式空间变形镜头">
+        <div class="pu-cdp-head" data-lens-drag="1">
+          <div class="pu-cdp-head-left">
+            <span class="pu-cdp-grip" aria-hidden="true">⋮⋮</span>
+            <span class="pu-cdp-title">Q Tile <em>32 × 512</em></span>
+          </div>
           <div class="pu-cdp-head-right">
             <div class="pu-cdp-tabs" role="group" aria-label="切换视图">
-              <button type="button" data-cast-step="compare" class="${tab === 'compare' ? 'is-active' : ''}">数据块变化</button>
-              <button type="button" data-cast-step="fix" class="${tab === 'fix' ? 'is-active' : ''}">源码修复</button>
+              <button type="button" data-cast-step="compare" class="${tab === 'compare' ? 'is-active' : ''}">变形</button>
+              <button type="button" data-cast-step="fix" class="${tab === 'fix' ? 'is-active' : ''}">源码</button>
             </div>
-            <button type="button" class="pu-cdp-close" data-cast-close="1" aria-label="关闭弹窗">×</button>
+            <button type="button" class="pu-cdp-close" data-cast-close="1" aria-label="收起镜头">×</button>
           </div>
         </div>
-        ${tab === 'fix' ? fixView : compareView}
+        <div class="pu-cdp-body-pad">${tab === 'fix' ? fixView : renderInteractiveMorphStage()}</div>
         <div class="pu-cdp-foot">
-          <span>修复预期：单轮耗时 <strong>68 → 45 µs (-34%)</strong>，节省 <strong>32 KiB</strong> 片上 UB</span>
+          <span><strong>68 → 45 µs</strong> (-34%) · <strong>-32 KiB UB</strong></span>
           <span class="pu-cdp-foot-actions">
-            <button type="button" data-diag-cast-ir="1">查看 P11 IR ↗</button>
-            <button type="button" class="is-fix" data-diag-cast-fix="1">应用修复并复验</button>
+            <button type="button" data-diag-cast-ir="1">P11 IR ↗</button>
+            <button type="button" class="is-fix" data-diag-cast-fix="1">应用修复</button>
           </span>
         </div>
       </div>`;
   }
 
   function positionCastPopover() {
-    // Centered modal layout handled cleanly by flexbox in .pu-cast-popover-host
+    if (!castPopoverHost) return;
+    const pop = castPopoverHost.querySelector('.pu-cast-data-popover');
+    if (!pop) return;
+    const stageRect = stageEl.getBoundingClientRect();
+    const popW = pop.offsetWidth || 760;
+    const popH = pop.offsetHeight || 440;
+    const paramsRect = paramsRail ? paramsRail.getBoundingClientRect() : null;
+    const dockRect = rightDockEl ? rightDockEl.getBoundingClientRect() : null;
+    const captionRect = focusPassNum?.parentElement ? focusPassNum.parentElement.getBoundingClientRect() : null;
+
+    const minX = paramsRect && paramsRect.width && !narrowScreen.matches ? paramsRect.right - stageRect.left + 16 : 16;
+    const rightBound = dockRect && dockRect.width && !narrowScreen.matches ? dockRect.left - stageRect.left - 16 : stageRect.width - 16;
+    const maxX = Math.max(minX, rightBound - popW);
+    const minY = 58;
+    const bottomBound = captionRect ? captionRect.top - stageRect.top - 14 : stageRect.height - 120;
+    const maxY = Math.max(minY, bottomBound - popH);
+
+    if (!lensPos) {
+      lensPos = {
+        x: Math.round((minX + maxX) / 2),
+        y: Math.round(maxY),
+      };
+    }
+    const clampedX = Math.round(Math.min(Math.max(16, stageRect.width - popW - 16), Math.max(16, lensPos.x)));
+    const clampedY = Math.round(Math.min(Math.max(minY, bottomBound - popH), Math.max(minY, lensPos.y)));
+    pop.style.left = `${clampedX}px`;
+    pop.style.top = `${clampedY}px`;
   }
 
   function render(shouldFit = false) {
@@ -3085,8 +3193,8 @@
       diagOverlayLayer.innerHTML = parts.join('');
       if (castPopoverHost) {
         const showPop = Boolean(diag && diag.triggered && diag.id === 'frontend-cast' && state.sim.castPopoverOpen);
-        castPopoverHost.classList.toggle('is-open', showPop);
         castPopoverHost.innerHTML = showPop ? renderCastDataPopover() : '';
+        if (showPop) requestAnimationFrame(positionCastPopover);
       }
     }
 
@@ -3782,22 +3890,65 @@
   let dragging = false, dragMoved = false, startX = 0, startY = 0, startTx = 0, startTy = 0;
 
   if (castPopoverHost) {
+    castPopoverHost.addEventListener('pointerdown', (e) => {
+      const head = e.target.closest('[data-lens-drag]');
+      if (!head || e.target.closest('button')) return;
+      const pop = castPopoverHost.querySelector('.pu-cast-data-popover');
+      if (!pop) return;
+      e.preventDefault();
+      lensDrag = {
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: parseFloat(pop.style.left) || 0,
+        origY: parseFloat(pop.style.top) || 0,
+      };
+      head.setPointerCapture(e.pointerId);
+    });
+    castPopoverHost.addEventListener('pointermove', (e) => {
+      if (!lensDrag) return;
+      lensPos = {
+        x: lensDrag.origX + (e.clientX - lensDrag.startX),
+        y: lensDrag.origY + (e.clientY - lensDrag.startY),
+      };
+      positionCastPopover();
+    });
+    castPopoverHost.addEventListener('pointerup', () => { lensDrag = null; });
+    castPopoverHost.addEventListener('pointercancel', () => { lensDrag = null; });
     castPopoverHost.addEventListener('click', (e) => {
-      if (e.target === castPopoverHost) {
+      const closeBtn = e.target.closest('[data-cast-close]');
+      if (closeBtn) {
+        e.stopPropagation();
+        stopMorphAnim();
         state.sim.castPopoverOpen = false;
         render(false);
         return;
       }
-      const closeBtn = e.target.closest('[data-cast-close]');
-      if (closeBtn) {
+      const playBtn = e.target.closest('[data-morph-play]');
+      if (playBtn) {
         e.stopPropagation();
-        state.sim.castPopoverOpen = false;
-        render(false);
+        if (morphPlaying) { stopMorphAnim(); refreshMorphModalInPlace(); }
+        else startMorphAnim();
+        return;
+      }
+      const jumpBtn = e.target.closest('[data-morph-jump]');
+      if (jumpBtn) {
+        e.stopPropagation();
+        stopMorphAnim();
+        morphT = Number(jumpBtn.dataset.morphJump) / 100;
+        refreshMorphModalInPlace();
+        return;
+      }
+      const cellEl = e.target.closest('.pu-morph-cell');
+      if (cellEl) {
+        e.stopPropagation();
+        morphHoverCell = { r: Number(cellEl.dataset.mr), c: Number(cellEl.dataset.mc) };
+        refreshMorphModalInPlace();
         return;
       }
       const stepBtn = e.target.closest('[data-cast-step]');
       if (stepBtn) {
         e.stopPropagation();
+        stopMorphAnim();
         state.sim.castStep = stepBtn.dataset.castStep;
         render(false);
         return;
@@ -3805,6 +3956,7 @@
       const fixBtn = e.target.closest('[data-diag-cast-fix]');
       if (fixBtn) {
         e.stopPropagation();
+        stopMorphAnim();
         state.sim.castPopoverOpen = false;
         fixActiveDiagCase();
         return;
@@ -3812,11 +3964,28 @@
       const castBtn = e.target.closest('[data-diag-cast-ir]');
       if (!castBtn) return;
       e.stopPropagation();
+      stopMorphAnim();
       state.irDrawerTab = 'ir';
       state.sim.castPopoverOpen = false;
       selectObject('op.qk');
       toggleIrDrawer(true);
       render(false);
+    });
+    castPopoverHost.addEventListener('input', (e) => {
+      const scrub = e.target.closest('[data-morph-scrub]');
+      if (!scrub) return;
+      stopMorphAnim();
+      morphT = Number(scrub.value) / 100;
+      refreshMorphModalInPlace();
+    });
+    castPopoverHost.addEventListener('mouseover', (e) => {
+      const cellEl = e.target.closest('.pu-morph-cell');
+      if (!cellEl) return;
+      const r = Number(cellEl.dataset.mr), c = Number(cellEl.dataset.mc);
+      if (r !== morphHoverCell.r || c !== morphHoverCell.c) {
+        morphHoverCell = { r, c };
+        refreshMorphModalInPlace();
+      }
     });
   }
 
@@ -3826,7 +3995,14 @@
       if (toggleBtn) {
         e.stopPropagation();
         state.sim.castPopoverOpen = !state.sim.castPopoverOpen;
-        render(false);
+        if (state.sim.castPopoverOpen) {
+          morphT = 0;
+          render(false);
+          requestAnimationFrame(() => startMorphAnim());
+        } else {
+          stopMorphAnim();
+          render(false);
+        }
       }
     });
   }
