@@ -11,6 +11,7 @@ on:
       - "Product_Planning/基础知识白皮书/**"
       - "Product_Planning/PyPTO3.0_Toolkit_产品功能规划.md"
       - "Product_Planning/PyPTO3.0_建设必要性与核心价值分析.md"
+      - "Product_Planning/PyPTO_可观测UX体验设计汇报_PPT内容稿_20261211.html"
       - "Data/DeepSeek-V4-Flash-Official/**"
       - "Data/DeepseekV4/deepseek_v4_flash_dspark/**"
       - "Data/DeepseekV4/_jit_l3_decode_csa_20260903_010617/dfx_outputs/**/merged_swimlane_*.json"
@@ -55,6 +56,7 @@ jobs:
           cp -R "Product_Planning/基础知识白皮书" _site/Product_Planning/
           cp "Product_Planning/PyPTO3.0_Toolkit_产品功能规划.md" _site/Product_Planning/
           cp "Product_Planning/PyPTO3.0_建设必要性与核心价值分析.md" _site/Product_Planning/
+          cp "Product_Planning/PyPTO_可观测UX体验设计汇报_PPT内容稿_20261211.html" _site/Product_Planning/
           mkdir -p _site/Data/DeepseekV4
           cp -R Data/DeepSeek-V4-Flash-Official _site/Data/DeepSeek-V4-Flash-Official
           cp -R Data/DeepseekV4/deepseek_v4_flash_dspark _site/Data/DeepseekV4/deepseek_v4_flash_dspark

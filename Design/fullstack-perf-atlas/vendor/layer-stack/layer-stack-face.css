@@ -1,0 +1,18 @@
+#scene .stack-face{pointer-events:none}
+#scene .stack-face .stack-alert-mark{text-anchor:middle;dominant-baseline:middle;font-family:Inter,"PingFang SC",system-ui,sans-serif}
+#scene .stack-face .stack-edge{fill:none;stroke:#777;stroke-width:1.3}
+#scene .stack-face .gradient.stack-edge{stroke-dasharray:4 3}
+#scene .stack-face .stack-detail{display:none}
+#scene .chosen .stack-face .stack-detail{display:initial}
+#scene .stack-face[data-mode=activation] .weight,#scene .stack-face[data-mode=activation] .gradient,#scene .stack-face[data-mode=weight] .gradient{display:none}
+#scene .stack-face[data-mode=weight] .activation,#scene .stack-face[data-mode=gradient] .activation{opacity:.4}
+#scene .stack-face[data-mode=gradient] .weight{opacity:.5}
+#scene .stack-face[data-ready=false]{opacity:.45}
+#scene[data-view=side] .stack-face{display:none}
+#scene .plane.chosen .outline{stroke-width:2}
+
+
+#scene .chosen .stack-summary{display:none}
+
+#scene .plane .layer-rms-label{display:none!important}
+#scene .stack-face .stack-alert-mark{fill:#8d2115;font-size:12px;font-weight:700}

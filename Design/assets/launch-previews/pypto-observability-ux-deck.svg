@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <radialGradient id="bgGlow1" cx="84%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#1953fc" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1953fc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGlow2" cx="16%" cy="84%" r="46%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="#f7f9fc"/>
+  <rect width="800" height="450" fill="url(#bgGlow1)"/>
+  <rect width="800" height="450" fill="url(#bgGlow2)"/>
+
+  <!-- Left Copy -->
+  <g font-family="PingFang SC, Microsoft YaHei, Inter, sans-serif">
+    <rect x="44" y="54" width="22" height="3" rx="1.5" fill="#1953fc"/>
+    <text x="74" y="60" font-size="11" font-weight="700" fill="#1953fc" letter-spacing="1.2" font-family="Consolas, monospace">EXPERIENCE DESIGN · 18 SLIDES</text>
+    <text x="44" y="120" font-size="34" font-weight="800" fill="#0f1420">以体验驱动交付</text>
+    <text x="44" y="164" font-size="28" font-weight="800" fill="#1953fc">PyPTO 可观测 UX 汇报</text>
+    <text x="44" y="206" font-size="14" fill="#475569">整网推理 → 运行态泳道 → 编译期诊断</text>
+    <text x="44" y="230" font-size="14" fill="#475569">× AI-Native 人机共读闭环</text>
+
+    <!-- 4 Mini Pillar Chips -->
+    <g transform="translate(44, 274)">
+      <rect x="0" y="0" width="156" height="44" rx="8" fill="#ffffff" stroke="#dfe4ee"/>
+      <text x="14" y="20" font-size="11" font-weight="800" fill="#1953fc" font-family="Consolas, monospace">01</text>
+      <text x="36" y="20" font-size="12" font-weight="700" fill="#0f1420">洞察与体验架构</text>
+      <text x="14" y="36" font-size="10.5" fill="#64748b">7,095 条群聊实证</text>
+
+      <rect x="168" y="0" width="156" height="44" rx="8" fill="#ffffff" stroke="#dfe4ee"/>
+      <text x="182" y="20" font-size="11" font-weight="800" fill="#7c3aed" font-family="Consolas, monospace">02</text>
+      <text x="204" y="20" font-size="12" font-weight="700" fill="#0f1420">全栈三层方案</text>
+      <text x="182" y="36" font-size="10.5" fill="#64748b">L3 → L2 → L1 穿透</text>
+
+      <rect x="0" y="54" width="156" height="44" rx="8" fill="#ffffff" stroke="#dfe4ee"/>
+      <text x="14" y="74" font-size="11" font-weight="800" fill="#d97706" font-family="Consolas, monospace">03</text>
+      <text x="36" y="74" font-size="12" font-weight="700" fill="#0f1420">AI-Native 范式</text>
+      <text x="14" y="90" font-size="10.5" fill="#64748b">V1 闭环 + V2 画布</text>
+
+      <rect x="168" y="54" width="156" height="44" rx="8" fill="#ffffff" stroke="#dfe4ee"/>
+      <text x="182" y="74" font-size="11" font-weight="800" fill="#059669" font-family="Consolas, monospace">04</text>
+      <text x="204" y="74" font-size="12" font-weight="700" fill="#0f1420">价值与落地共建</text>
+      <text x="182" y="90" font-size="10.5" fill="#64748b">效率账与 P0–P2</text>
+    </g>
+  </g>
+
+  <!-- Right 2.5D Three-Layer Stack -->
+  <g transform="translate(420, 44)">
+    <line x1="175" y1="36" x2="175" y2="330" stroke="#1953fc" stroke-width="2" stroke-dasharray="5 5" opacity="0.5"/>
+    <polygon points="175,342 168,328 182,328" fill="#1953fc"/>
+
+    <!-- L3 -->
+    <polygon points="175,18 320,68 175,118 30,68" fill="#7c3aed" fill-opacity="0.16" stroke="#7c3aed" stroke-width="2"/>
+    <text x="175" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#7c3aed" font-family="PingFang SC, Microsoft YaHei, sans-serif">L3 整网推理层栈</text>
+
+    <!-- L2 -->
+    <polygon points="175,122 320,172 175,222 30,172" fill="#1953fc" fill-opacity="0.16" stroke="#1953fc" stroke-width="2"/>
+    <text x="175" y="176" text-anchor="middle" font-size="13" font-weight="800" fill="#1953fc" font-family="PingFang SC, Microsoft YaHei, sans-serif">L2 运行态结论泳道</text>
+
+    <!-- L1 -->
+    <polygon points="175,226 320,276 175,326 30,276" fill="#059669" fill-opacity="0.16" stroke="#059669" stroke-width="2"/>
+    <text x="175" y="280" text-anchor="middle" font-size="13" font-weight="800" fill="#059669" font-family="PingFang SC, Microsoft YaHei, sans-serif">L1 编译期错误诊断</text>
+
+    <!-- Agent Badge -->
+    <rect x="234" y="158" width="112" height="28" rx="14" fill="#d97706"/>
+    <text x="290" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff" font-family="PingFang SC, Microsoft YaHei, sans-serif">AI-Native 闭环</text>
+  </g>
+</svg>
