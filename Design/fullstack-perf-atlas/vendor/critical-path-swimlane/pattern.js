@@ -13,7 +13,11 @@
     data.steps.forEach(s=>{if(!s.lanes?.length)throw new Error('Step requires lanes');const ids=new Set();s.lanes.forEach(l=>{if(ids.has(l.dev)||![l.bindStart,l.bindEnd,l.rrStart,l.rrEnd,l.end].every(Number.isFinite)||l.bindStart>l.bindEnd||l.rrStart>l.rrEnd)throw new Error('Invalid lane windows');ids.add(l.dev);});});
     const abort=new AbortController(),on=(node,type,fn)=>node.addEventListener(type,fn,{signal:abort.signal});
     const hash=new URLSearchParams(options.syncHash?location.hash.slice(1):'');
-    let index=Math.max(0,data.steps.findIndex(s=>s.id===(hash.get('step')||options.step||'D09'))),selected=null,hover=null,layer='all',showInspector=false,range=fitRange(data.steps[index]);
+    const periods=data.steps.filter(s=>/^D\d+$/.test(s.id)).map(s=>s.periodMs).sort((a,b)=>a-b);
+    const quantile=p=>periods[Math.floor(p*(periods.length-1))],p90=quantile(.9),median=(periods[Math.floor((periods.length-1)/2)]+periods[Math.floor(periods.length/2)])/2;
+    const slow=s=>/^D\d+$/.test(s.id)&&s.periodMs>p90;
+    const defaultStepId=data.steps.find(slow)?.id||data.steps[0].id;
+    let index=Math.max(0,data.steps.findIndex(s=>s.id===(hash.get('step')||options.step||defaultStepId))),selected=null,hover=null,layer='all',showInspector=false,range=fitRange(data.steps[index]);
     if(hash.has('lane')&&data.steps[index].lanes.some(l=>String(l.dev)===hash.get('lane')))selected=Number(hash.get('lane'));
     const overview=true;
     let offset=0;const timeline=data.steps.map(step=>{const entry={step,offset};offset+=step.end;return entry;});
@@ -23,9 +27,6 @@
     let pinnedWorker=null;
     const groupForStep=step=>workerGroups.find(g=>g.step===step.id||g.steps?.includes(step.id));
     if(request){allRange[0]=Math.min(allRange[0],request.start);allRange[1]=Math.max(allRange[1],request.end);}
-    const periods=data.steps.filter(s=>/^D\d+$/.test(s.id)).map(s=>s.periodMs).sort((a,b)=>a-b);
-    const quantile=p=>periods[Math.floor(p*(periods.length-1))],p90=quantile(.9),median=(periods[Math.floor((periods.length-1)/2)]+periods[Math.floor(periods.length/2)])/2;
-    const slow=s=>/^D\d+$/.test(s.id)&&s.periodMs>p90;
     const slowText=s=>slow(s)?'Above Decode P90 · '+fmt(s.periodMs)+' · +'+fmt(s.periodMs-median)+' vs median':'';
     const fullRange=()=>allRange;
     const initial=timeline[index];
@@ -95,7 +96,21 @@
       const ranks=data.steps[0].lanes.map(l=>({dev:l.dev,bind:data.steps.reduce((a,s)=>{const x=s.lanes.find(x=>x.dev===l.dev);return a+x.bindEnd-x.bindStart;},0)/data.steps.length})).sort((a,b)=>b.bind-a.bind);
       const latest=rows.filter(r=>metrics(r.s).critical.dev===dev).length,mean=avg(r=>r.bind),med=avg(r=>r.median),peak=Math.max(...rows.map(r=>r.bind));
       const panel=$('.inspector');panel.hidden=false;$('.inspect-panel').hidden=false;$('[data-inspect]').setAttribute('aria-expanded','true');
-      panel.innerHTML=`<div class="eyebrow">ALL STEPS / LANE ${dev}</div><h2>Host lane ${dev} · Bind</h2><dl><dt>平均 bind · 排名 ${ranks.findIndex(r=>r.dev===dev)+1} / 16</dt><dd>${fmt(mean)}</dd><dt>相对逐步中位均值</dt><dd>${(mean/med).toFixed(2)}×</dd><dt>最晚进入 runner_run</dt><dd>${latest} / ${rows.length} steps</dd><dt>runner_run 平均调用窗</dt><dd>${fmt(avg(r=>r.l.rrEnd-r.l.rrStart))}</dd></dl><h3>Bind across steps</h3><svg class="analysis-spark" viewBox="0 0 280 78" role="img" aria-label="lane bind 与每步中位趋势"><polyline points="${rows.map((r,i)=>`${i/(rows.length-1)*280},${74-r.median/peak*68}`).join(' ')}" fill="none" stroke="#aaa" stroke-dasharray="3 3"/><polyline points="${rows.map((r,i)=>`${i/(rows.length-1)*280},${74-r.bind/peak*68}`).join(' ')}" fill="none" stroke="#fd5644"/></svg><p>实线：lane ${dev}；虚线：每步 16 lane 中位。横轴 P → D52，纵轴 0–${fmt(peak)}。</p><h3>Bind ranking · mean</h3>${ranks.slice(0,5).map(r=>`<div class="analysis-rank"><span>lane ${r.dev}</span><meter min="0" max="${ranks[0].bind}" value="${r.bind}"></meter><span>${r.bind.toFixed(1)} ms</span></div>`).join('')}<h3>阶段分布</h3><p>${['P','DI','Decode'].map(stage=>{const rs=rows.filter(r=>stage==='Decode'?r.s.id.startsWith('D')&&r.s.id!=='DI':r.s.id===stage);return stage+'：'+rs.filter(r=>metrics(r.s).critical.dev===dev).length+'/'+rs.length+' steps 最晚进入';}).join('<br>')}</p><p>红色行头表示该 lane 至少一次最晚进入 runner_run，属于排查线索。bind 未拆分分配与 H2D；runner_run 不是纯设备执行时间。</p>`;
+      const rankPos=ranks.findIndex(r=>r.dev===dev)+1;
+      panel.innerHTML=`
+        <div class="eyebrow">MODEL SHARD · RANK ${dev} / 16</div>
+        <div class="cps-head-row"><h2>Lane ${dev} → Rank ${dev}</h2><span class="cps-role-tag">DP16 · EP16</span></div>
+        <div class="cps-kpi-grid">
+          <div class="cps-kpi"><dt>平均 Bind <em>#${rankPos}/16</em></dt><dd>${mean.toFixed(2)}<small>ms</small></dd></div>
+          <div class="cps-kpi"><dt>相对逐步中位</dt><dd class="${mean/med>=1.5?'is-hot':''}">${(mean/med).toFixed(2)}<small>×</small></dd></div>
+          <div class="cps-kpi"><dt>最晚进入</dt><dd class="${latest>rows.length*0.5?'is-hot':''}">${latest}<small>/${rows.length}</small></dd></div>
+          <div class="cps-kpi"><dt>runner_run 均值</dt><dd>${avg(r=>r.l.rrEnd-r.l.rrStart).toFixed(2)}<small>ms</small></dd></div>
+        </div>
+        <h3>跨步 Bind 趋势</h3>
+        <svg class="analysis-spark" viewBox="0 0 280 68" role="img" aria-label="lane bind 与每步中位趋势"><polyline points="${rows.map((r,i)=>`${i/(rows.length-1)*280},${64-r.median/peak*58}`).join(' ')}" fill="none" stroke="#888" stroke-dasharray="3 3"/><polyline points="${rows.map((r,i)=>`${i/(rows.length-1)*280},${64-r.bind/peak*58}`).join(' ')}" fill="none" stroke="#fd5644" stroke-width="1.6"/></svg>
+        <p class="chart-caption">红线：Rank ${dev} · 虚线：16-Rank 中位 · P → D52 (0–${fmt(peak)})</p>
+        <h3>Top 5 滞后分片</h3>
+        <div class="cps-rank-list">${ranks.slice(0,5).map(r=>`<div class="cps-rank-row ${r.dev===dev?'is-hot':''}"><span>Rank ${r.dev}</span><span class="cps-rank-track"><i style="width:${(r.bind/ranks[0].bind*100).toFixed(1)}%"></i></span><span>${r.bind.toFixed(1)} ms</span></div>`).join('')}</div>`;
     }
     function stepAnalysis(){
       const step=data.steps[index],m=metrics(step),c=m.critical;

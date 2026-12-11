@@ -16,7 +16,7 @@
   <!-- Left Copy -->
   <g font-family="PingFang SC, Microsoft YaHei, Inter, sans-serif">
     <rect x="44" y="54" width="22" height="3" rx="1.5" fill="#1953fc"/>
-    <text x="74" y="60" font-size="11" font-weight="700" fill="#1953fc" letter-spacing="1.2" font-family="Consolas, monospace">EXPERIENCE DESIGN · 18 SLIDES</text>
+    <text x="74" y="60" font-size="11" font-weight="700" fill="#1953fc" letter-spacing="1.2" font-family="Consolas, monospace">EXPERIENCE DESIGN · 26 SLIDES</text>
     <text x="44" y="120" font-size="34" font-weight="800" fill="#0f1420">以体验驱动交付</text>
     <text x="44" y="164" font-size="28" font-weight="800" fill="#1953fc">PyPTO 可观测 UX 汇报</text>
     <text x="44" y="206" font-size="14" fill="#475569">整网推理 → 运行态泳道 → 编译期诊断</text>
