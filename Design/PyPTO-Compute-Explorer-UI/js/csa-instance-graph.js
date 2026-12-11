@@ -135,6 +135,9 @@
     let focusId = null;
     let hoverId = null;
     let fitMode = true;
+    let autoFocus = false;
+    let cameraFrame = 0;
+    let destroyed = false;
     let cam = { x: 18, y: 12, scale: 0.72 };
     let drag = null;
     let suppressBlankClick = false;
@@ -182,8 +185,70 @@
       scaleOut.textContent = `${Math.round(cam.scale * 100)}%`;
     }
 
+    function manualCamera() {
+      autoFocus = false;
+      cancelAnimationFrame(cameraFrame);
+      scene.style.transition = 'none';
+    }
+
+    // Inspect a local operation together with its operands/results. Shared inputs can
+    // span the whole kernel; retain the nearest connected nodes at a readable scale.
+    function focusContext() {
+      const selected = graph?.nodes.find(n => n.id === focusId);
+      if (!selected || !viewport.clientWidth || !viewport.clientHeight) return;
+      const ids = new Set([selected.id]);
+      const operations = new Set(selected.role === 'operation' ? [selected.id] : []);
+      graph.edges.forEach(e => {
+        if (e.from.id === selected.id || e.to.id === selected.id) {
+          ids.add(e.from.id); ids.add(e.to.id);
+          if (e.from.role === 'operation') operations.add(e.from.id);
+          if (e.to.role === 'operation') operations.add(e.to.id);
+        }
+      });
+      const directIds = new Set(ids);
+      graph.edges.forEach(e => {
+        if (operations.has(e.from.id) || operations.has(e.to.id)) {
+          ids.add(e.from.id); ids.add(e.to.id);
+        }
+      });
+      const padding = 18, minScale = .82;
+      const bounds = nodes => ({
+        left: Math.min(...nodes.map(n => n.x)) - 8,
+        top: Math.min(...nodes.map(n => n.y)) - 16,
+        right: Math.max(...nodes.map(n => n.x + n.w)) + 16,
+        bottom: Math.max(...nodes.map(n => n.y + n.h)) + 22,
+      });
+      const scaleFor = b => Math.min(1.08,
+        (viewport.clientWidth - padding * 2) / (b.right - b.left),
+        (viewport.clientHeight - padding * 2) / (b.bottom - b.top));
+      let core = graph.nodes.filter(n => ids.has(n.id));
+      if (scaleFor(bounds(core)) < minScale) {
+        const distance = n => Math.hypot(n.x + n.w/2 - selected.x - selected.w/2, n.y + n.h/2 - selected.y - selected.h/2);
+        const nearby = core.filter(n => n !== selected).sort((a,b) => Number(directIds.has(b.id)) - Number(directIds.has(a.id)) || distance(a) - distance(b));
+        core = [selected];
+        for (const n of nearby) if (scaleFor(bounds([...core,n])) >= minScale) core.push(n);
+      }
+      const b = bounds(core), scale = Math.max(minScale, scaleFor(b));
+      scene.dataset.focusContext = JSON.stringify(core.map(n => n.id));
+      fitMode = false;
+      scene.style.transition = '';
+      cam = {scale, x: viewport.clientWidth/2 - (b.left+b.right)/2*scale,
+        y: viewport.clientHeight/2 - (b.top+b.bottom)/2*scale};
+      applyCamera();
+    }
+
+    function reframe() {
+      cancelAnimationFrame(cameraFrame);
+      cameraFrame = requestAnimationFrame(() => {
+        if (destroyed || !viewport.clientWidth || !viewport.clientHeight) return;
+        if (focusId && autoFocus) focusContext();
+        else if (fitMode) fit(false);
+      });
+    }
+
     function zoomAt(factor, mx, my) {
       if (!graph) return;
+      manualCamera();
       fitMode = false;
       const next = Math.max(0.25, Math.min(2.4, cam.scale * factor));
       const ratio = next / cam.scale;
@@ -195,7 +260,8 @@
       applyCamera();
     }
 
-    function fit() {
+    function fit(manual = true) {
+      if (manual) manualCamera();
       if (!graph || !viewport.clientWidth || !viewport.clientHeight) return;
       fitMode = true;
       const sx = (viewport.clientWidth - 28) / graph.width;
@@ -211,7 +277,7 @@
 
     function paintHighlights() {
       if (!graph) return;
-      const activeId = hoverId || focusId;
+      const activeId = focusId || hoverId;
       const hasFocus = !!activeId;
       const relatedNodes = new Set();
       const relatedEdges = new Set();
@@ -227,6 +293,13 @@
         });
       }
 
+      // Include operands and outputs of directly connected operations as context.
+      const operations = new Set(graph.nodes.filter(n => relatedNodes.has(n.id) && n.role === 'operation').map(n => n.id));
+      graph.edges.forEach((e,idx) => {
+        if (operations.has(e.from.id) || operations.has(e.to.id)) {
+          relatedEdges.add(idx); relatedNodes.add(e.from.id); relatedNodes.add(e.to.id);
+        }
+      });
       scene.classList.toggle('has-focus', hasFocus);
       nodeElements.forEach((el, id) => {
         el.setAttribute('aria-pressed', String(focusId === id));
@@ -248,13 +321,21 @@
     }
 
     const tensorStage = global.PtoCsaTensorStage.mount(host.querySelector('.viz2-instance-graph'), {
-      onClose() { focusId=null; paintHighlights(); }, onResize:fit,
+      onClose() {
+        focusId=null; hoverId=null; autoFocus=false; fitMode=true;
+        delete scene.dataset.focusContext;
+        paintHighlights(); reframe();
+      }, onResize:reframe,
     });
     function syncInspector() {
       inspector.hidden=true;
       const node=focusId ? graph?.nodes.find(n=>n.id===focusId) : null;
       nodeElements.forEach((el,id)=>el.classList.toggle('tensor-anchor',id===focusId));
-      if(node) tensorStage.open(node,currentItem()); else tensorStage.close();
+      if(node) {
+        autoFocus=true;
+        tensorStage.open(node,currentItem());
+        reframe();
+      } else tensorStage.close();
     }
     function memoryLayout(g) {
       const labels=['GM (In)','L1','L0A / L0B','L0C','UB','GM (Out)'],xs=[26,250,474,698,922,1370],counts=Array.from({length:6},()=>[0,0]);
@@ -305,7 +386,7 @@
 
       paintHighlights();
       syncInspector();
-      if (refit) requestAnimationFrame(fit);
+      if (refit) reframe();
       else applyCamera();
     }
 
@@ -424,6 +505,7 @@
       const dy = event.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
       if (!drag.moved) return;
+      manualCamera();
       fitMode = false;
       cam.x = drag.camX + dx;
       cam.y = drag.camY + dy;
@@ -457,6 +539,7 @@
       const step = { ArrowLeft: [48, 0], ArrowRight: [-48, 0], ArrowUp: [0, 48], ArrowDown: [0, -48] }[event.key];
       if (!step) return;
       event.preventDefault();
+      manualCamera();
       fitMode = false;
       cam.x += step[0];
       cam.y += step[1];
@@ -464,9 +547,15 @@
     });
 
     const observer = new ResizeObserver(() => {
-      if (!host.hidden && fitMode) fit();
+      if (!host.hidden) reframe();
     });
     observer.observe(viewport);
+    const onWindowResize = () => {
+      if(focusId) autoFocus=true;
+      else fitMode=true;
+      reframe();
+    };
+    global.addEventListener('resize',onWindowResize);
 
     return {
       update(nextScenario, preferredItemId) {
@@ -493,8 +582,20 @@
         }
         redraw(prevItemId !== itemId || prevScenario !== scenario);
       },
-      fit,
-      destroy(){observer.disconnect();tensorStage.destroy();},
+      fit:reframe,
+      getSelection() { return graph?.nodes.find(n=>n.id===focusId)?.symbol || null; },
+      selectSymbol(symbol) {
+        let node=graph?.nodes.find(n=>n.symbol===symbol);
+        if(!node && !options.template) {
+          const windowBranch=['window','ori-kv-flat'].includes(symbol);
+          const compressedBranch=['selected','cmp-kv-flat'].includes(symbol);
+          const invalidBranch=['invalid-block','qk-oi-zero'].includes(symbol);
+          const item=scenario.items.find(it=>it.valid!==invalidBranch && (windowBranch?it.sparseBlock===0:compressedBranch?it.sparseBlock>0:true));
+          if(item){itemId=item.id;options.onSelectItem?.(item.id);redraw(true);node=graph.nodes.find(n=>n.symbol===symbol);}
+        }
+        if(node){focusId=node.id;hoverId=null;paintHighlights();syncInspector();}
+      },
+      destroy(){global.removeEventListener('resize',onWindowResize);destroyed=true;cancelAnimationFrame(cameraFrame);observer.disconnect();tensorStage.destroy();},
     };
   }
 
