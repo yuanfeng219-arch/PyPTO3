@@ -1,3 +1,4 @@
+const {assertFocus}=require('./graph-focus-helpers.cjs');
 const {assertScale,assertCorrespondence}=require('./tensor-scale-helpers.cjs');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
@@ -14,6 +15,14 @@ async function run(browser,embedded,width,height){
  await view('graph');
  // Structure uses the official glyphs while sharing the unchanged proportional inspector.
  assert.equal(await p.locator('.csa-structure-node').count(),29);
+ for(const [symbol,op,input] of [['ori_kv_flat','Window KV Read','ori_kv_flat'],['Window KV Read','Window KV Read','ori_kv_flat'],['cmp_kv_flat','Compressed KV Read','cmp_kv_flat'],['Compressed KV Read','Compressed KV Read','cmp_kv_flat']]){
+  await p.locator(`.csa-structure-node[data-canonical-symbol="${symbol}"]`).evaluate(e=>e.click());await settle();
+  await assertFocus(p.locator('.csa-canonical-template-host'));
+  assert.equal(await stage.locator('.tensor-choreography>b').innerText(),op);
+  assert.match(await stage.locator('.tensor-volume-title').first().innerText(),new RegExp(input));
+  assert.ok(!(await stage.locator('.tensor-transform').innerText()).includes(input==='ori_kv_flat'?'cmp_kv_flat':'ori_kv_flat'));
+  await stage.locator('[data-tensor-close]').click();await settle();
+ }
  await p.locator('.csa-structure-node[data-canonical-symbol="qk_mi"]').click();await settle();
  assert.deepEqual(await stage.locator('.tensor-volume').evaluateAll(es=>es.map(e=>[+e.dataset.gridRows,+e.dataset.gridCols])),[[2,8],[2,1]]);
  await stage.locator('[data-tensor-close]').click();await settle();
@@ -24,7 +33,7 @@ async function run(browser,embedded,width,height){
  await shot('tensor-graph-memory-tier-1440.png');await p.locator('[data-csa-ig-node="kv-l1"]').click();await settle();await split('.viz2-instance-viewport');await p.keyboard.press('Escape');await settle();
  await p.locator('[data-csa-memory="flow"]').click();await settle();await p.locator('[data-csa-ig-node="kv-l1"]').click();await settle();const geometry=await split('.viz2-instance-viewport');
  await stage.locator('[data-side="output"] [data-tensor-tile="10"]').hover();assert.equal(await stage.locator('.tensor-tile.is-corresponding').count(),2);assert.equal(await stage.locator('.tensor-coordinate').count(),0);
- await stage.locator('[data-tensor-play]').click();await p.waitForTimeout(1550);assert.equal(await stage.locator('[data-tensor-progress]').inputValue(),'100');
+ await p.emulateMedia({reducedMotion:'reduce'});if(await stage.locator('[data-tensor-play]').innerText()==='暂停')await stage.locator('[data-tensor-play]').click();await stage.locator('[data-tensor-play]').click();await p.waitForTimeout(100);assert.equal(await stage.locator('[data-tensor-progress]').inputValue(),'100');
  await shot('tensor-graph-transform-1440.png');
  await stage.locator('[data-tensor-tab="dump"]').click();assert.equal(await stage.locator('[data-tensor-cell]').count(),64);
  const overflow=await stage.locator('[data-tensor-cell]').evaluateAll(es=>es.filter(e=>{const r=document.createRange();r.selectNodeContents(e);const t=r.getBoundingClientRect(),b=e.getBoundingClientRect();return t.left<b.left||t.right>b.right||t.top<b.top||t.bottom>b.bottom||e.scrollWidth>e.clientWidth||e.scrollHeight>e.clientHeight;}).length);assert.equal(overflow,0);
@@ -32,7 +41,7 @@ async function run(browser,embedded,width,height){
  await shot('tensor-graph-datadump-1440.png');await stage.locator('[data-tensor-source]').click();assert.ok(await stage.locator('.tensor-source .is-line').count());await stage.locator('[data-tensor-source]').click();assert.equal(await stage.locator('.tensor-source').count(),0);
  await stage.locator('[data-tensor-trace]').click();assert.equal(await stage.locator('[data-tensor-tab="transform"]').getAttribute('aria-pressed'),'true');
  await p.locator('[data-global-lens="static"]').click();await settle();assert.equal(await p.evaluate(()=>PtoCsaExplorer.getState().graphScale),'instances');assert.ok(await stage.isVisible());await stage.locator('[data-tensor-tab="dump"]').click();assert.match(await stage.innerText(),/Static 模式仅含静态形状与形变推导，无实测数值/);assert.equal(await stage.locator('[data-tensor-cell]').count(),0);await shot('tensor-graph-static-nodump-1440.png');
- await stage.locator('[data-tensor-tab="transform"]').click();await stage.locator('[data-tensor-play]').click();await p.waitForTimeout(1600);assert.equal(await stage.locator('[data-tensor-progress]').inputValue(),'100');await p.keyboard.press('Escape');await settle();assert.equal(await stage.count(),0);
+ await stage.locator('[data-tensor-tab="transform"]').click();await stage.locator('[data-tensor-play]').click();await p.waitForTimeout(100);assert.equal(await stage.locator('[data-tensor-progress]').inputValue(),'100');await p.keyboard.press('Escape');await settle();assert.equal(await stage.count(),0);
  await p.locator('[data-global-lens="runtime"]').click();
  const allNodes=await p.locator('[data-csa-ig-node]').evaluateAll(es=>es.map(e=>e.dataset.csaIgNode));
  for(const id of allNodes){await p.locator(`[data-csa-ig-node="${id}"]`).evaluate(e=>e.click());assert.ok(await stage.locator('[data-tensor-tile]').count()>0);}
@@ -40,7 +49,7 @@ async function run(browser,embedded,width,height){
  const canonicalTransforms=[['row-max-hb0',2,8,2,1],['qk-mi-hb0',2,8,2,1],['row-sum-hb0',2,8,2,1],['qk-li-hb0',2,8,2,1],['cast-hb0',2,8,2,8],['qk-exp-bf16-hb0',2,8,2,8],['qk-q-tile-hb0',4,8,2,8]];
  for(const [id,ir,ic,or,oc] of canonicalTransforms){
   await p.locator(`[data-csa-ig-node="${id}"]`).evaluate(e=>e.click());await settle();
-  const grids=await stage.locator('.tensor-volume').evaluateAll(es=>es.map(e=>[+e.dataset.gridRows,+e.dataset.gridCols]));assert.deepEqual(grids,[[ir,ic],[or,oc]]);
+  const grids=await stage.locator('.tensor-volume').evaluateAll(es=>es.map(e=>[+e.dataset.gridRows,+e.dataset.gridCols]));assert.deepEqual(grids,id==='qk-q-tile-hb0'?[[ir,ic],[or,oc],[or,oc]]:[[ir,ic],[or,oc]]);
   if(id.includes('cast')||id.includes('bf16')){assert.match(await stage.locator('.tensor-volume').nth(0).innerText(),/FP32/);assert.match(await stage.locator('.tensor-volume').nth(1).innerText(),/BF16/);}
   if(id.includes('mi')||id.includes('max')||id.includes('li')||id.includes('sum')){
    await stage.locator('[data-side="input"][data-tensor-tile="7"]').hover();assert.equal(await stage.locator('[data-side="output"].is-corresponding').count(),1);
@@ -57,7 +66,7 @@ async function run(browser,embedded,width,height){
   proportional.push({name,pair});
  }
  await p.locator('[data-csa-ig-node="qk-raw-hb0"]').evaluate(e=>e.click());await settle();
- await stage.locator('[data-side="input"] [data-tensor-tile="6"]').hover();assert.equal(await stage.locator('.tensor-tile.is-corresponding').count(),3);
+ await assertCorrespondence(stage);
  await stage.locator('[data-tensor-tab="dump"]').click();
  await p.evaluate(()=>PtoCsaTensorStage.registerDump('qk-raw-hb0',{source:'Device import verification',values:Array(640).fill(1.125),golden:Array(640).fill(1)}));
  assert.match(await stage.locator('.tensor-data-origin').innerText(),/Device import verification/);assert.ok(await stage.locator('.tensor-heatmap .is-anomaly').count()===64);
@@ -79,8 +88,8 @@ async function run(browser,embedded,width,height){
   const pair=await assertScale(fixture);await assertCorrespondence(fixture);
   if(key==='qk'||key==='qk_raw')assert.deepEqual(pair.map(g=>[g.rows,g.cols,g.cellRows,g.cellCols]),[[2,8,16,64],[2,2,16,64]]);
   if(key==='pv'||key==='qk_oi')assert.deepEqual(pair.map(g=>[g.rows,g.cols,g.cellRows,g.cellCols]),[[2,2,16,64],[2,8,16,64]]);
-  if(key==='query'&&hb===1){await fixture.locator('.tensor-tile[data-side="output"][data-tensor-tile="3"]').hover();assert.equal(await fixture.locator('.tensor-tile[data-side="input"][data-tensor-tile="19"].is-corresponding').count(),1);}
-  if(key==='partial'){await fixture.locator('.tensor-tile[data-side="output"][data-tensor-tile="3"]').hover();assert.equal(await fixture.locator('.tensor-tile[data-side="input"][data-tensor-tile="11"].is-corresponding').count(),1);}
+  if(key==='query'&&hb===1){await fixture.locator('.tensor-tile[data-side="output"][data-tensor-tile="3"]').last().hover();assert.equal(await fixture.locator('.tensor-tile[data-side="input"][data-tensor-tile="19"].is-corresponding').count(),1);}
+  if(key==='partial'){await fixture.locator('.tensor-tile[data-side="output"][data-tensor-tile="3"]').last().hover();assert.equal(await fixture.locator('.tensor-tile[data-side="input"][data-tensor-tile="11"].is-corresponding').count(),1);}
   await fixture.locator('[data-tensor-tab="dump"]').click();await fixture.locator('[data-tensor-cell="63"]').hover();await fixture.locator('[data-tensor-trace]').click();
   assert.equal(await fixture.locator('.tensor-tile[data-side="output"].is-corresponding').count(),1);
   audit.push({key,hb,pair});

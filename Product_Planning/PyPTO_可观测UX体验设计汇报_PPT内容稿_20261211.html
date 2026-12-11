@@ -67,60 +67,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ── Top HUD Bar ── */
-    .topbar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      height: 52px;
-      padding: 0 18px;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      transition: transform 0.22s ease, opacity 0.22s ease;
-    }
-    html[data-view="slide"] .topbar {
-      transform: translateY(-100%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    html[data-view="slide"].is-hud-visible .topbar,
-    html[data-view="slide"] .topbar:hover,
-    html[data-view="slide"] .topbar:focus-within {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    html[data-view="scroll"] .topbar {
-      position: sticky;
-      transform: none;
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
-    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
-    .chapter-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 auto; }
-    .chapter-nav::-webkit-scrollbar { display: none; }
-    .chap-btn {
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
-      padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-    }
-    .chap-btn:hover { color: var(--text); background: var(--surface-2); }
-    .chap-btn.is-active { color: var(--primary); background: var(--primary-soft); border-color: var(--primary-border); font-weight: 600; }
-    .controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .ctrl-btn {
-      height: 30px; padding: 0 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
-      font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer;
-    }
-    .ctrl-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
-    .ctrl-btn.is-on { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
-    .counter { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 54px; text-align: center; }
-
     /* ── Stage & 16:9 Scaling ── */
     html[data-view="slide"] body { overflow: hidden; background: #090b10; }
     html[data-view="slide"] .stage {
@@ -403,7 +349,7 @@
       white-space: nowrap;
     }
 
-    /* ── Notes / Dock / Overview ── */
+    /* ── Notes ── */
     .notes {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 18px; font-size: 13.5px; line-height: 1.6; color: var(--text-2);
@@ -422,54 +368,17 @@
       color: var(--primary); margin-bottom: 4px; display: flex; justify-content: space-between;
     }
 
-    .dock {
-      position: fixed; bottom: 14px; right: 18px; z-index: 75;
-      display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-      background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px);
-      border: 1px solid var(--border-strong); box-shadow: 0 10px 28px rgba(0,0,0,0.22);
-      opacity: 0.32; transition: opacity 0.2s ease;
-    }
-    .dock:hover, html.is-hud-visible .dock { opacity: 1; }
-    html[data-view="scroll"] .dock { display: none; }
-    .dock button {
-      border: 0; background: transparent; color: var(--text);
-      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer;
-    }
-    .dock button:hover { background: var(--surface-2); }
-    .dock button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .dock-sep { width: 1px; height: 14px; background: var(--border); }
-
-    .overview {
-      position: fixed; inset: 0; z-index: 95;
-      background: rgba(9, 11, 16, 0.76); backdrop-filter: blur(8px);
-      padding: 28px; overflow: auto; display: none;
-    }
-    .overview.is-open { display: block; }
-    .overview-box {
-      max-width: 1200px; margin: 0 auto; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px;
-    }
-    .overview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .ov-item {
-      text-align: left; padding: 12px 14px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
-    }
-    .ov-item:hover, .ov-item.is-current { border-color: var(--primary); background: var(--primary-soft); }
-    .ov-num { font-family: var(--font-mono); font-size: 11px; color: var(--primary); font-weight: 700; }
-    .ov-title { font-size: 13px; font-weight: 700; margin-top: 3px; }
-    .ov-mod { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
     svg text { font-family: var(--font-sans); }
     svg .mono { font-family: var(--font-mono); }
 
     @media print {
-      .topbar, .dock, .overview { display: none !important; }
       .stage { padding: 0; gap: 14px; }
       .slide-wrap { display: flex !important; break-after: page; max-width: none; }
       .notes { display: block !important; }
     }
   </style>
+  <link rel="stylesheet" href="pypto-observability-deck-assist/deck-assist.css" data-ppto-assist-entry="styles" />
+  <script defer src="pypto-observability-deck-assist/deck-assist.js" data-ppto-assist-entry="runtime"></script>
 </head>
 <body>
   <header class="topbar">
@@ -1767,6 +1676,8 @@
     </section>
 
   </main>
+
+
 
   <div class="dock" role="navigation" aria-label="翻页控制">
     <button id="btnPrev" type="button" title="上一页 (←)">←</button>
