@@ -55,9 +55,9 @@
     const ranges={query:[281,284],cache:[267,272],gather:[264,276],reuse:[225,225],qk:[284,285],scores:[285,286],scale:[286,289],softmax:[290,295],exp:[293,296],pv:[295,296],partial:[297,304],bias:[221,222],neutral:[305,313]};
     const s = canonicalSpecs[canonical] ? [...canonicalSpecs[canonical]] : specs[key], hb = node.hb ?? Number(id.match(/hb(\d)/)?.[1] || 0);
     const canonicalKey=canonicalSpecs[canonical]?({q_flat:'query',qk_q_tile:'query',qk_raw:'qk',qk_scores:'scale',qk_mi:'row-max',qk_exp:'exponential',qk_li:'row-sum',qk_exp_bf16:'cast',qk_oi:'pv',sparse_blk_oi:'partial',sparse_blk_mi:'partial',sparse_blk_li:'partial',sparse_bias:'bias',qk_oi_zero:'neutral',qk_kv:'reuse',ori_kv_flat:'gather',cmp_kv_flat:'gather'}[canonical]):key;
-    if(canonical==='qk_kv'&&item.sparseBlock>0){s[5]='Compressed KV Read';s[6]='cmp_kv_flat';}
+    if(canonical==='qk_kv'&&(title==='Compressed KV Read'||(title==='qk_kv'&&item.sparseBlock>0))){s[5]='Compressed KV Read';s[6]='cmp_kv_flat';}
     return {id, title, key:canonicalKey, from:s[0], location:s[1], input:s[2], output:s[3], dtype:s[4], op:s[5], prev:s[6], curr:s[7], hb, segment:node.segment??0,
-      k:Number(id.match(/:k(\d)/)?.[1] || 0), sb:item.sparseBlock ?? 1,
+      k:Number(id.match(/:k(\d)/)?.[1] || 0), sb:['ori_kv_flat','Window KV Read'].includes(title)?0:['cmp_kv_flat','Compressed KV Read'].includes(title)?Math.max(1,item.sparseBlock??1):item.sparseBlock ?? 1,
       valid:item.valid === false ? 0 : Math.min(128,item.validKvCount ?? 128),
       role:node.role==='operation'?'OP':['activation','aggregate'].includes(node.role)?'TENSOR':node.role || (node.kind ? 'OP' : 'TENSOR'), file:node.file || 'decode_sparse_attn_csa.py',
       range:node.range||(key==='merge'?[395,477]:ranges[key]), detail:node.detail || node.debugTip || ''};
@@ -76,6 +76,8 @@
       outputs=[0,1].map(h=>t(`qk_q_tile · HB${h}`,[32,512],'BF16',d.location,{rowOffset:h*32}));
     } else if(['qk','pv'].includes(d.key)) {
       mode=d.key;outputs=[t(d.key==='qk'?'qk_raw':'qk_oi',d.output,'FP32',d.location)];inputs=[t(d.key==='qk'?'qk_q_tile · A':'qk_exp_bf16 · A',d.input,'BF16','L1 / A1'),t(d.key==='qk'?'qk_kv · B (b_trans=True)':'qk_kv · B',[128,512],'BF16','L1 / B1')];
+    } else if(d.key==='cast') {
+      inputs=[t(d.prev,d.input,'FP32')];
     } else if(d.key==='scale') {
       mode='elementwise';inputs=[t('qk_raw',[32,128],'FP32'),t('qk_bias_row',[1,128],'FP32')];
     } else if(d.key==='exponential') {

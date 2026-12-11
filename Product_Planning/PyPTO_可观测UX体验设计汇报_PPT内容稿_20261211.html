@@ -67,60 +67,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ── Top HUD Bar ── */
-    .topbar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      height: 52px;
-      padding: 0 18px;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      transition: transform 0.22s ease, opacity 0.22s ease;
-    }
-    html[data-view="slide"] .topbar {
-      transform: translateY(-100%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    html[data-view="slide"].is-hud-visible .topbar,
-    html[data-view="slide"] .topbar:hover,
-    html[data-view="slide"] .topbar:focus-within {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    html[data-view="scroll"] .topbar {
-      position: sticky;
-      transform: none;
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
-    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
-    .chapter-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 auto; }
-    .chapter-nav::-webkit-scrollbar { display: none; }
-    .chap-btn {
-      border: 1px solid transparent; background: transparent; color: var(--muted);
-      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
-      padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-    }
-    .chap-btn:hover { color: var(--text); background: var(--surface-2); }
-    .chap-btn.is-active { color: var(--primary); background: var(--primary-soft); border-color: var(--primary-border); font-weight: 600; }
-    .controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .ctrl-btn {
-      height: 30px; padding: 0 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
-      font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer;
-    }
-    .ctrl-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
-    .ctrl-btn.is-on { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
-    .counter { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 54px; text-align: center; }
-
     /* ── Stage & 16:9 Scaling ── */
     html[data-view="slide"] body { overflow: hidden; background: #090b10; }
     html[data-view="slide"] .stage {
@@ -403,7 +349,7 @@
       white-space: nowrap;
     }
 
-    /* ── Notes / Dock / Overview ── */
+    /* ── Notes ── */
     .notes {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 18px; font-size: 13.5px; line-height: 1.6; color: var(--text-2);
@@ -422,78 +368,19 @@
       color: var(--primary); margin-bottom: 4px; display: flex; justify-content: space-between;
     }
 
-    .dock {
-      position: fixed; bottom: 14px; right: 18px; z-index: 75;
-      display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-      background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px);
-      border: 1px solid var(--border-strong); box-shadow: 0 10px 28px rgba(0,0,0,0.22);
-      opacity: 0.32; transition: opacity 0.2s ease;
-    }
-    .dock:hover, html.is-hud-visible .dock { opacity: 1; }
-    html[data-view="scroll"] .dock { display: none; }
-    .dock button {
-      border: 0; background: transparent; color: var(--text);
-      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer;
-    }
-    .dock button:hover { background: var(--surface-2); }
-    .dock button:disabled { opacity: 0.35; cursor: not-allowed; }
-    .dock-sep { width: 1px; height: 14px; background: var(--border); }
-
-    .overview {
-      position: fixed; inset: 0; z-index: 95;
-      background: rgba(9, 11, 16, 0.76); backdrop-filter: blur(8px);
-      padding: 28px; overflow: auto; display: none;
-    }
-    .overview.is-open { display: block; }
-    .overview-box {
-      max-width: 1200px; margin: 0 auto; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px;
-    }
-    .overview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .ov-item {
-      text-align: left; padding: 12px 14px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer;
-    }
-    .ov-item:hover, .ov-item.is-current { border-color: var(--primary); background: var(--primary-soft); }
-    .ov-num { font-family: var(--font-mono); font-size: 11px; color: var(--primary); font-weight: 700; }
-    .ov-title { font-size: 13px; font-weight: 700; margin-top: 3px; }
-    .ov-mod { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
     svg text { font-family: var(--font-sans); }
     svg .mono { font-family: var(--font-mono); }
 
     @media print {
-      .topbar, .dock, .overview { display: none !important; }
       .stage { padding: 0; gap: 14px; }
       .slide-wrap { display: flex !important; break-after: page; max-width: none; }
       .notes { display: block !important; }
     }
   </style>
+  <link rel="stylesheet" href="pypto-observability-deck-assist/deck-assist.css" data-ppto-assist-entry="styles" />
+  <script defer src="pypto-observability-deck-assist/deck-assist.js" data-ppto-assist-entry="runtime"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="brand-dot"></span><span>PyPTO 体验设计汇报</span></div>
-    <nav class="chapter-nav" id="chapterNav" aria-label="章节导航">
-      <button class="chap-btn is-active" data-goto="0">封面</button>
-      <button class="chap-btn" data-goto="1">目录</button>
-      <button class="chap-btn" data-goto="2">01 战略与痛点</button>
-      <button class="chap-btn" data-goto="5">02 顶层架构</button>
-      <button class="chap-btn" data-goto="7">03 三层穿透</button>
-      <button class="chap-btn" data-goto="13">04 AI-Native 闭环</button>
-      <button class="chap-btn" data-goto="16">05 业务价值</button>
-      <button class="chap-btn" data-goto="17">06 落地协同</button>
-    </nav>
-    <div class="controls">
-      <span class="counter" id="slideCounter">01 / 19</span>
-      <button class="ctrl-btn" id="btnOverview" title="快捷键 G">全览</button>
-      <button class="ctrl-btn" id="btnNotes" title="快捷键 N">讲稿</button>
-      <button class="ctrl-btn" id="btnView">长文审阅</button>
-      <button class="ctrl-btn" id="btnFullscreen" title="快捷键 F">全屏</button>
-      <button class="ctrl-btn" id="btnTheme">深色</button>
-    </div>
-  </header>
-
   <main class="stage" id="deckStage">
 
     <!-- ==================== P01 · 封面 ==================== -->
@@ -1839,235 +1726,7 @@
 
   </main>
 
-  <div class="dock" role="navigation" aria-label="翻页控制">
-    <button id="btnPrev" type="button" title="上一页 (←)">←</button>
-    <span class="counter" id="dockCounter">01 / 19</span>
-    <button id="btnNext" type="button" title="下一页 (→)">→</button>
-    <span class="dock-sep"></span>
-    <button id="btnDockFs" type="button" title="全屏 (F)">全屏</button>
-    <button id="btnDockOverview" type="button" title="全览 (G)">目录</button>
-  </div>
 
-  <div class="overview" id="overviewModal" aria-hidden="true">
-    <div class="overview-box">
-      <div class="overview-head">
-        <h3 style="margin:0; font-size:16px;">全览导航（19 页）</h3>
-        <button class="ctrl-btn" id="btnCloseOverview" type="button">关闭 (Esc)</button>
-      </div>
-      <div class="overview-grid" id="overviewGrid"></div>
-    </div>
-  </div>
 
-  <script>
-    (() => {
-      const html = document.documentElement;
-      const slides = Array.from(document.querySelectorAll('.slide-wrap'));
-      const chapBtns = Array.from(document.querySelectorAll('.chap-btn'));
-      const counterTop = document.getElementById('slideCounter');
-      const counterDock = document.getElementById('dockCounter');
-      const btnPrev = document.getElementById('btnPrev');
-      const btnNext = document.getElementById('btnNext');
-      const btnView = document.getElementById('btnView');
-      const btnNotes = document.getElementById('btnNotes');
-      const btnTheme = document.getElementById('btnTheme');
-      const btnFullscreen = document.getElementById('btnFullscreen');
-      const btnDockFs = document.getElementById('btnDockFs');
-      const btnDockOverview = document.getElementById('btnDockOverview');
-      const btnOverview = document.getElementById('btnOverview');
-      const btnCloseOverview = document.getElementById('btnCloseOverview');
-      const overviewModal = document.getElementById('overviewModal');
-      const overviewGrid = document.getElementById('overviewGrid');
-
-      const BASE_W = 1440;
-      const BASE_H = 810;
-
-      const chapterNames = {
-        '0': '封面', 'toc': '目录', '1': '01 战略与痛点', '2': '02 顶层架构',
-        '3': '03 三层穿透', '4': '04 AI-Native 闭环', '5': '05 业务价值', '6': '06 落地协同'
-      };
-
-      function scaleIframes() {
-        document.querySelectorAll('.proto-viewport').forEach((vp) => {
-          const iframe = vp.querySelector('.proto-iframe');
-          if (!iframe) return;
-          const w = vp.clientWidth || 1320;
-          const h = vp.clientHeight || 520;
-          const sx = w / 1600;
-          const sy = h / 960;
-          const s = Math.min(sx, sy);
-          iframe.style.width = Math.round(w / s) + 'px';
-          iframe.style.height = Math.round(h / s) + 'px';
-          iframe.style.transform = `scale(${s})`;
-        });
-      }
-
-      function updateScale() {
-        const scale = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
-        html.style.setProperty('--slide-scale', String(scale));
-        scaleIframes();
-      }
-      updateScale();
-      window.addEventListener('resize', updateScale);
-
-      // Lazy-load live prototype iframes only when their slide is shown (or in scroll view)
-      function ensureIframes(scopeEl) {
-        scopeEl.querySelectorAll('iframe[data-src]').forEach((f) => {
-          if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src);
-        });
-        setTimeout(scaleIframes, 30);
-      }
-
-      // Switch iframe src buttons (e.g. #lane <-> #analysis)
-      document.querySelectorAll('[data-iframe-target]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const f = document.getElementById(btn.dataset.iframeTarget);
-          if (f) f.setAttribute('src', btn.dataset.iframeSrc);
-        });
-      });
-
-      // V2 Screenshot Gallery switcher (P16)
-      const v2MainImg = document.getElementById('v2MainImg');
-      const v2MainCap = document.getElementById('v2MainCap');
-      document.querySelectorAll('#v2Gallery .shot-thumb').forEach((thumb) => {
-        thumb.addEventListener('click', () => {
-          const prevSrc = v2MainImg.getAttribute('src');
-          const prevCap = v2MainCap.textContent;
-          const nextSrc = thumb.dataset.shot;
-          const nextCap = thumb.dataset.cap;
-          v2MainImg.setAttribute('src', nextSrc);
-          v2MainCap.textContent = nextCap;
-          thumb.dataset.shot = prevSrc;
-          thumb.dataset.cap = prevCap;
-          thumb.querySelector('img').setAttribute('src', prevSrc);
-          thumb.querySelector('span').textContent = prevCap.split('·')[0].trim();
-        });
-      });
-
-      // Auto-hide topbar in slide mode
-      let hudTimer = null;
-      window.addEventListener('mousemove', (e) => {
-        if (html.dataset.view !== 'slide') return;
-        if (e.clientY <= 64) {
-          html.classList.add('is-hud-visible');
-          clearTimeout(hudTimer);
-        } else if (html.classList.contains('is-hud-visible')) {
-          clearTimeout(hudTimer);
-          hudTimer = setTimeout(() => html.classList.remove('is-hud-visible'), 900);
-        }
-      });
-
-      let current = 0;
-      const pad = (n) => String(n).padStart(2, '0');
-
-      function renderOverview() {
-        overviewGrid.innerHTML = slides.map((s, idx) => `
-          <button type="button" class="ov-item ${idx === current ? 'is-current' : ''}" data-ov="${idx}">
-            <div class="ov-num">P${pad(idx + 1)}</div>
-            <div class="ov-title">${s.dataset.title || ''}</div>
-            <div class="ov-mod">${chapterNames[s.dataset.chapter] || ''}</div>
-          </button>
-        `).join('');
-      }
-
-      function go(idx, scrollInto = false) {
-        current = Math.max(0, Math.min(slides.length - 1, idx));
-        slides.forEach((s, i) => s.classList.toggle('is-current', i === current));
-        ensureIframes(slides[current]);
-        const text = `${pad(current + 1)} / ${pad(slides.length)}`;
-        counterTop.textContent = text;
-        counterDock.textContent = text;
-        btnPrev.disabled = current === 0;
-        btnNext.disabled = current === slides.length - 1;
-
-        const ch = slides[current].dataset.chapter;
-        chapBtns.forEach((b) => {
-          b.classList.toggle('is-active', slides[Number(b.dataset.goto)].dataset.chapter === ch);
-        });
-
-        if (html.dataset.view === 'scroll' && scrollInto) {
-          slides[current].scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        history.replaceState(null, '', `#p${current + 1}`);
-        if (overviewModal.classList.contains('is-open')) renderOverview();
-      }
-
-      btnPrev.addEventListener('click', () => go(current - 1));
-      btnNext.addEventListener('click', () => go(current + 1));
-      chapBtns.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.goto), true)));
-      document.querySelectorAll('.agenda-card[data-goto]').forEach((c) => {
-        c.addEventListener('click', () => go(Number(c.dataset.goto), true));
-      });
-
-      btnView.addEventListener('click', () => {
-        const next = html.dataset.view === 'slide' ? 'scroll' : 'slide';
-        html.dataset.view = next;
-        btnView.textContent = next === 'slide' ? '长文审阅' : '放映模式';
-        btnView.classList.toggle('is-on', next === 'scroll');
-        if (next === 'scroll') {
-          ensureIframes(document);
-          slides[current].scrollIntoView({ behavior: 'auto', block: 'start' });
-        }
-        setTimeout(updateScale, 40);
-      });
-
-      btnNotes.addEventListener('click', () => {
-        const on = html.dataset.notes === 'on';
-        html.dataset.notes = on ? 'off' : 'on';
-        btnNotes.classList.toggle('is-on', !on);
-      });
-
-      btnTheme.addEventListener('click', () => {
-        const dark = html.dataset.theme === 'dark';
-        html.dataset.theme = dark ? 'light' : 'dark';
-        btnTheme.textContent = dark ? '深色' : '浅色';
-      });
-
-      function toggleFullscreen() {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-        else document.exitFullscreen?.().catch(() => {});
-      }
-      function syncFs() {
-        const isFs = Boolean(document.fullscreenElement);
-        btnFullscreen.textContent = isFs ? '退出全屏' : '全屏';
-        btnDockFs.textContent = isFs ? '退出' : '全屏';
-        btnFullscreen.classList.toggle('is-on', isFs);
-        setTimeout(updateScale, 60);
-      }
-      btnFullscreen.addEventListener('click', toggleFullscreen);
-      btnDockFs.addEventListener('click', toggleFullscreen);
-      btnDockOverview.addEventListener('click', () => toggleOverview(true));
-      document.addEventListener('fullscreenchange', syncFs);
-
-      function toggleOverview(force) {
-        const open = typeof force === 'boolean' ? force : !overviewModal.classList.contains('is-open');
-        overviewModal.classList.toggle('is-open', open);
-        overviewModal.setAttribute('aria-hidden', String(!open));
-        if (open) renderOverview();
-      }
-      btnOverview.addEventListener('click', () => toggleOverview(true));
-      btnCloseOverview.addEventListener('click', () => toggleOverview(false));
-      overviewModal.addEventListener('click', (e) => {
-        if (e.target === overviewModal) toggleOverview(false);
-        const item = e.target.closest('[data-ov]');
-        if (item) { toggleOverview(false); go(Number(item.dataset.ov), true); }
-      });
-
-      window.addEventListener('keydown', (e) => {
-        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
-        if (e.key === 'Escape' && overviewModal.classList.contains('is-open')) { toggleOverview(false); return; }
-        if (e.key === 'g' || e.key === 'G') { toggleOverview(); return; }
-        if (e.key === 'n' || e.key === 'N') { btnNotes.click(); return; }
-        if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); return; }
-        if (html.dataset.view !== 'slide') return;
-        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(current + 1); }
-        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
-        else if (e.key === 'Home') go(0);
-        else if (e.key === 'End') go(slides.length - 1);
-      });
-
-      const m = location.hash.match(/^#p(\d+)$/i);
-      go(m ? Number(m[1]) - 1 : 0);
-    })();
-  </script>
 </body>
 </html>

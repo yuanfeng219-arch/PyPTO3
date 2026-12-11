@@ -1,3 +1,4 @@
+const {exerciseFocus}=require('./graph-focus-helpers.cjs');
 const {assertScale}=require('./tensor-scale-helpers.cjs');
 // PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chromium node tests/graph-scale.test.cjs
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -50,6 +51,7 @@ async function run(browser,embedded,width,height){
  });
  assert.ok(await bar.isVisible());assert.ok(geometry.y>=geometry.headerBottom&&geometry.x>=0&&geometry.right<=width);
  assert.ok(geometry.buttons.every(b=>b.hit));assert.ok(geometry.buttons[0].right<=geometry.buttons[1].x);
+ const focusResults=await exerciseFocus(p,{width,embedded,out});
  const signatures=[];let parityResults=[];
  for(const scope of ['sparse/attention/qk-pv','all']){
   await p.evaluate(id=>PtoCsaExplorer.selectStage(id),scope);await settle(p);
@@ -107,7 +109,8 @@ async function run(browser,embedded,width,height){
   await p.locator('[data-csa-ig-node="q-in"]').evaluate(e=>e.click());await settle(p);
   const tensor=p.locator('.csa-tensor-stage:visible');await assertScale(tensor);
   assert.equal(await tensor.locator('.tensor-tile[data-side="input"]').count(),32);
-  assert.equal(await tensor.locator('.tensor-tile[data-side="output"]').count(),16);
+  assert.equal(await tensor.locator('.tensor-volume[data-side="output"]').count(),2);
+  assert.deepEqual(await tensor.locator('.tensor-volume[data-side="output"]').evaluateAll(es=>es.map(e=>e.querySelectorAll('[data-tensor-tile]').length)),[16,16]);
   assert.equal(await p.evaluate(()=>PtoCsaExplorer.getState().graphScale),'instances');
   if(width===1440&&!embedded&&scope!=='all')await p.screenshot({path:path.join(out,'instance-flow-preserved-1440.png')});
   await tensor.locator('[data-tensor-close]').click();await settle(p);
@@ -117,6 +120,6 @@ async function run(browser,embedded,width,height){
   assert.ok(await p.locator('.csa-workspace').isVisible());assert.ok(!await p.locator('.csa-graph-instance-host').isVisible());
  }
  for(const name of ['assignment','pipeline']){await view(name);assert.ok(!await bar.isVisible());assert.equal(await p.locator('.csa-toolbar:visible').count(),0);}
- assert.deepEqual(errors,[]);await p.close();return {embedded,viewport:[width,height],geometry,signatures,parityResults,errors};
+ assert.deepEqual(errors,[]);await p.close();return {embedded,viewport:[width,height],geometry,signatures,parityResults,focusResults,errors};
 }
 (async()=>{fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});try{const results=[];for(const embedded of [false,true])for(const [w,h] of [[1440,900],[1280,800]])results.push(await run(browser,embedded,w,h));fs.writeFileSync(path.join(out,'graph-verification.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

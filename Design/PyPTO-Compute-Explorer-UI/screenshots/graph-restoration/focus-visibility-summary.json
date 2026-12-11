@@ -1,0 +1,870 @@
+[
+  {
+    "embedded": false,
+    "viewport": [
+      1440,
+      900
+    ],
+    "nodes": [
+      {
+        "symbol": "ori_kv_flat",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 489.48199462890625,
+          "right": 942,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 489.48199462890625,
+          "right": 942,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "qk_scores",
+        "scale": 0.836158,
+        "coreCount": 5,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 469.98870849609375,
+          "right": 963.322021484375,
+          "top": 217.3785400390625,
+          "bottom": 481.60455322265625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.54237
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 406.32220458984375,
+          "right": 1027.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      },
+      {
+        "symbol": "q_flat",
+        "scale": 0.831461,
+        "coreCount": 2,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 608.5842895507812,
+          "right": 824.7640380859375,
+          "top": 217.30337524414062,
+          "bottom": 481.7078552246094
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.471915
+      },
+      {
+        "symbol": "PV Matmul",
+        "scale": 1.08,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 575.280029296875,
+          "right": 856.0800170898438,
+          "top": 223.4801025390625,
+          "bottom": 474.0400390625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 16.200000000000003
+      },
+      {
+        "symbol": "sparse_blk_oi",
+        "scale": 1.04388,
+        "coreCount": 6,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 50.35102844238281,
+          "right": 1381.2978515625,
+          "top": 222.558837890625,
+          "bottom": 475.177734375
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.658199999999999
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 489.48199462890625,
+          "right": 942,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 406.32220458984375,
+          "right": 1027.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": false,
+    "viewport": [
+      1280,
+      800
+    ],
+    "nodes": [
+      {
+        "symbol": "ori_kv_flat",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 409.48199462890625,
+          "right": 862,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 409.48199462890625,
+          "right": 862,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "qk_scores",
+        "scale": 0.836158,
+        "coreCount": 5,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 389.98870849609375,
+          "right": 883.3220825195312,
+          "top": 217.3785400390625,
+          "bottom": 481.60455322265625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.54237
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 326.32220458984375,
+          "right": 947.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      },
+      {
+        "symbol": "q_flat",
+        "scale": 0.831461,
+        "coreCount": 2,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 528.584228515625,
+          "right": 744.7640380859375,
+          "top": 217.30337524414062,
+          "bottom": 481.7078552246094
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.471915
+      },
+      {
+        "symbol": "PV Matmul",
+        "scale": 1.08,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 495.2800598144531,
+          "right": 776.0800170898438,
+          "top": 223.4801025390625,
+          "bottom": 474.0400390625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 16.200000000000003
+      },
+      {
+        "symbol": "sparse_blk_oi",
+        "scale": 0.920708,
+        "coreCount": 6,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 49.36567687988281,
+          "right": 1223.2686767578125,
+          "top": 237.8321533203125,
+          "bottom": 460.6435546875
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 13.81062
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 409.48199462890625,
+          "right": 862,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 326.32220458984375,
+          "right": 947.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "nodes": [
+      {
+        "symbol": "ori_kv_flat",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 489.48199462890625,
+          "right": 942,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 489.48199462890625,
+          "right": 942,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "qk_scores",
+        "scale": 0.836158,
+        "coreCount": 5,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 469.98870849609375,
+          "right": 963.322021484375,
+          "top": 217.3785400390625,
+          "bottom": 481.60455322265625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.54237
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 406.32220458984375,
+          "right": 1027.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      },
+      {
+        "symbol": "q_flat",
+        "scale": 0.831461,
+        "coreCount": 2,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 608.5842895507812,
+          "right": 824.7640380859375,
+          "top": 217.30337524414062,
+          "bottom": 481.7078552246094
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.471915
+      },
+      {
+        "symbol": "PV Matmul",
+        "scale": 1.08,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 575.280029296875,
+          "right": 856.0800170898438,
+          "top": 223.4801025390625,
+          "bottom": 474.0400390625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 16.200000000000003
+      },
+      {
+        "symbol": "sparse_blk_oi",
+        "scale": 1.04388,
+        "coreCount": 6,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 50.35102844238281,
+          "right": 1381.2978515625,
+          "top": 222.558837890625,
+          "bottom": 475.177734375
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.658199999999999
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 489.48199462890625,
+          "right": 942,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 406.32220458984375,
+          "right": 1027.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1392,
+          "height": 332,
+          "top": 186,
+          "right": 1416,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1280,
+      800
+    ],
+    "nodes": [
+      {
+        "symbol": "ori_kv_flat",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 409.48199462890625,
+          "right": 862,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 409.48199462890625,
+          "right": 862,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "qk_scores",
+        "scale": 0.836158,
+        "coreCount": 5,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 389.98870849609375,
+          "right": 883.3220825195312,
+          "top": 217.3785400390625,
+          "bottom": 481.60455322265625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.54237
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 326.32220458984375,
+          "right": 947.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      },
+      {
+        "symbol": "q_flat",
+        "scale": 0.831461,
+        "coreCount": 2,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 528.584228515625,
+          "right": 744.7640380859375,
+          "top": 217.30337524414062,
+          "bottom": 481.7078552246094
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.471915
+      },
+      {
+        "symbol": "PV Matmul",
+        "scale": 1.08,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 495.2800598144531,
+          "right": 776.0800170898438,
+          "top": 223.4801025390625,
+          "bottom": 474.0400390625
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 16.200000000000003
+      },
+      {
+        "symbol": "sparse_blk_oi",
+        "scale": 0.920708,
+        "coreCount": 6,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 49.36567687988281,
+          "right": 1223.2686767578125,
+          "top": 237.8321533203125,
+          "bottom": 460.6435546875
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 13.81062
+      },
+      {
+        "symbol": "Window KV Read",
+        "scale": 1.06475,
+        "coreCount": 3,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 409.48199462890625,
+          "right": 862,
+          "top": 221.0359649658203,
+          "bottom": 476.5755310058594
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 15.971250000000001
+      },
+      {
+        "symbol": "QK Matmul",
+        "scale": 0.822222,
+        "coreCount": 4,
+        "allCoreVisible": true,
+        "bounds": {
+          "left": 326.32220458984375,
+          "right": 947.0999755859375,
+          "top": 217.15554809570312,
+          "bottom": 481.9111022949219
+        },
+        "viewport": {
+          "x": 24,
+          "y": 186,
+          "width": 1232,
+          "height": 332,
+          "top": 186,
+          "right": 1256,
+          "bottom": 518,
+          "left": 24
+        },
+        "minimumLabelPx": 12.33333
+      }
+    ],
+    "errors": []
+  }
+]

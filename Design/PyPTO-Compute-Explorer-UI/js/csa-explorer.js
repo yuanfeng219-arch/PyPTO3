@@ -752,6 +752,7 @@
       if(b.dataset.csaKernelStage){if(sharedGraphStages[b.dataset.csaKernelStage])enterSharedStage(b.dataset.csaKernelStage);else{activeKernelStage=b.dataset.csaKernelStage;}render();return;}
       if(b.dataset.csaGraphScale){
         const next=b.dataset.csaGraphScale;
+        const graphSelection=(state.graphScale==='instances'?graphInstanceController:semanticController)?.getSelection?.();
         if(next!==state.graphScale){
           const shared=activeSharedStage();
           state.graphScale=next;
@@ -782,6 +783,7 @@
             }
           }
           render();
+          if(graphSelection)(next==='instances'?graphInstanceController:semanticController)?.selectSymbol?.(graphSelection);
         }
         return;
       }

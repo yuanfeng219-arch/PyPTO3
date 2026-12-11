@@ -1,0 +1,6514 @@
+[
+  {
+    "embedded": false,
+    "viewport": [
+      1440,
+      900
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 186,
+        "width": 1392,
+        "height": 332,
+        "top": 186,
+        "right": 1416,
+        "bottom": 518,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 518,
+        "width": 1392,
+        "height": 366,
+        "top": 518,
+        "right": 1416,
+        "bottom": 884,
+        "left": 24
+      }
+    },
+    "proportional": [
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "exponential",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "bias",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "kv",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      }
+    ],
+    "audit": [
+      {
+        "key": "query",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "query",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "partial",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "gather",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "reuse",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scale",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "softmax",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "pv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "merge",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              80,
+              512
+            ],
+            "rows": 5,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 120
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "neutral",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          }
+        ]
+      },
+      {
+        "key": "q_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_q_tile",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_kv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk_raw",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp_bf16",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "ori_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "cmp_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "sparse_bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi_zero",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      }
+    ],
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  },
+  {
+    "embedded": false,
+    "viewport": [
+      1280,
+      800
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 186,
+        "width": 1232,
+        "height": 332,
+        "top": 186,
+        "right": 1256,
+        "bottom": 518,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 518,
+        "width": 1232,
+        "height": 266,
+        "top": 518,
+        "right": 1256,
+        "bottom": 784,
+        "left": 24
+      }
+    },
+    "proportional": [
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "exponential",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "bias",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "kv",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      }
+    ],
+    "audit": [
+      {
+        "key": "query",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "query",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "partial",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "gather",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "reuse",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scale",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "softmax",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "pv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "merge",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              80,
+              512
+            ],
+            "rows": 5,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 120
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "neutral",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          }
+        ]
+      },
+      {
+        "key": "q_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_q_tile",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_kv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk_raw",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp_bf16",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "ori_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "cmp_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "sparse_bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi_zero",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      }
+    ],
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 190,
+        "width": 1392,
+        "height": 332,
+        "top": 190,
+        "right": 1416,
+        "bottom": 522,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 522,
+        "width": 1392,
+        "height": 362,
+        "top": 522,
+        "right": 1416,
+        "bottom": 884,
+        "left": 24
+      }
+    },
+    "proportional": [
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "exponential",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "bias",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "kv",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      }
+    ],
+    "audit": [
+      {
+        "key": "query",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "query",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "partial",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "gather",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "reuse",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scale",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "softmax",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "pv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "merge",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              80,
+              512
+            ],
+            "rows": 5,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 120
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "neutral",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          }
+        ]
+      },
+      {
+        "key": "q_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_q_tile",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_kv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk_raw",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp_bf16",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "ori_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "cmp_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "sparse_bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi_zero",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      }
+    ],
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1280,
+      800
+    ],
+    "geometry": {
+      "upper": {
+        "x": 24,
+        "y": 190,
+        "width": 1232,
+        "height": 332,
+        "top": 190,
+        "right": 1256,
+        "bottom": 522,
+        "left": 24
+      },
+      "lower": {
+        "x": 24,
+        "y": 522,
+        "width": 1232,
+        "height": 262,
+        "top": 522,
+        "right": 1256,
+        "bottom": 784,
+        "left": 24
+      }
+    },
+    "proportional": [
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "exponential",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "bias",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "name": "kv",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      }
+    ],
+    "audit": [
+      {
+        "key": "query",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "query",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "partial",
+        "hb": 1,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "cache",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "gather",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "reuse",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "scale",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "softmax",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "pv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "merge",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              80,
+              512
+            ],
+            "rows": 5,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 120
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "neutral",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          }
+        ]
+      },
+      {
+        "key": "q_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_q_tile",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 96
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_kv",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "qk_raw",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_scores",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_exp_bf16",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 88,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_oi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_mi",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "sparse_blk_li",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 24
+          }
+        ]
+      },
+      {
+        "key": "ori_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "cmp_kv_flat",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          },
+          {
+            "side": "output",
+            "shape": [
+              128,
+              512
+            ],
+            "rows": 8,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 192
+          }
+        ]
+      },
+      {
+        "key": "sparse_bias",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              128
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 1,
+            "cellCols": 16,
+            "width": 44,
+            "height": 1.5,
+            "tileWidth": 44,
+            "tileHeight": 1.5,
+            "gridWidth": 352,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ]
+      },
+      {
+        "key": "qk_oi_zero",
+        "hb": 0,
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              1,
+              1
+            ],
+            "rows": 1,
+            "cols": 1,
+            "cellRows": 1,
+            "cellCols": 1,
+            "width": 0.6875,
+            "height": 1.5,
+            "tileWidth": 0.6875,
+            "tileHeight": 1.5,
+            "gridWidth": 0.6875,
+            "gridHeight": 1.5
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ]
+      }
+    ],
+    "heatmapTextOverflow": 0,
+    "loops": "flat 1/.51, group hover 1",
+    "errors": []
+  }
+]

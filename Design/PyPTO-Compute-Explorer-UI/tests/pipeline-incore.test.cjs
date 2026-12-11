@@ -1,3 +1,4 @@
+const {assertFocus,assertFit}=require('./graph-focus-helpers.cjs');
 const {assertScale,assertCorrespondence}=require('./tensor-scale-helpers.cjs');
 // PLAYWRIGHT_MODULE=/path/to/playwright node tests/pipeline-incore.test.cjs
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -33,6 +34,10 @@ async function run(browser, embedded, width, height) {
   const runtime=await geometry(page);
   // Visiting the restored Structure graph must not disturb Pipeline layout or lens state.
   await view('graph');assert.equal(await page.locator('.csa-structure-node').count(),29);
+  await page.locator('.csa-structure-node[data-canonical-symbol="QK Matmul"]').click();await settle(page);
+  await assertFocus(page.locator('.csa-canonical-template-host'),['QK Matmul','qk_raw']);
+  await page.locator('.csa-canonical-template-host [data-tensor-close]').click();await settle(page);
+  await page.mouse.move(width-2,2);await assertFit(page.locator('.csa-canonical-template-host'));
   assert.equal(await page.locator('[data-structure-loop-layer]').count(),4);
   await view('pipeline');assert.deepEqual(await geometry(page),runtime);
 

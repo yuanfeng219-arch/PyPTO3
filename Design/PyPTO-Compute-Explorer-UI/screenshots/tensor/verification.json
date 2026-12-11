@@ -10,18 +10,18 @@
         "x": 24,
         "y": 186,
         "width": 1392,
-        "height": 315.28125,
+        "height": 332,
         "top": 186,
         "right": 1416,
-        "bottom": 501.28125,
+        "bottom": 518,
         "left": 24
       },
       "lower": {
         "x": 24,
-        "y": 501.265625,
+        "y": 518,
         "width": 1392,
-        "height": 382.734375,
-        "top": 501.265625,
+        "height": 366,
+        "top": 518,
         "right": 1416,
         "bottom": 884,
         "left": 24
@@ -32,6 +32,7 @@
         "name": "query-slice",
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -48,6 +49,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -69,6 +71,7 @@
         "name": "partial",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -85,6 +88,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -106,6 +110,7 @@
         "name": "qk-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -122,6 +127,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -143,6 +149,7 @@
         "name": "pv-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -159,6 +166,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -180,6 +188,7 @@
         "name": "exponential",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -196,6 +205,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -217,6 +227,7 @@
         "name": "rowmax",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -233,6 +244,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -254,6 +266,7 @@
         "name": "bias",
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -270,6 +283,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -291,6 +305,7 @@
         "name": "kv",
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -307,6 +322,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -331,6 +347,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -347,6 +364,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -369,6 +387,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -385,6 +404,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -407,6 +427,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -423,6 +444,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -445,6 +467,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -461,6 +484,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -483,6 +507,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -499,6 +524,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -521,6 +547,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -537,6 +564,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -559,6 +587,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -575,6 +604,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -597,6 +627,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -613,6 +644,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -635,6 +667,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -651,6 +684,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -673,6 +707,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -689,6 +724,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -711,6 +747,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -727,6 +764,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -749,6 +787,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -765,6 +804,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -787,6 +827,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               80,
               512
@@ -803,6 +844,7 @@
             "gridHeight": 120
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -825,6 +867,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -841,6 +884,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -863,6 +907,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -879,11 +924,12 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
-              16,
+              64,
               512
             ],
-            "rows": 1,
+            "rows": 4,
             "cols": 8,
             "cellRows": 16,
             "cellCols": 64,
@@ -892,7 +938,7 @@
             "tileWidth": 44,
             "tileHeight": 24,
             "gridWidth": 352,
-            "gridHeight": 24
+            "gridHeight": 96
           }
         ]
       },
@@ -901,6 +947,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -917,6 +964,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -939,6 +987,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -955,6 +1004,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -977,6 +1027,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -993,6 +1044,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -1015,6 +1067,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -1031,6 +1084,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1053,6 +1107,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1069,6 +1124,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1091,6 +1147,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1107,6 +1164,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -1129,6 +1187,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1145,6 +1204,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1167,6 +1227,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1183,6 +1244,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -1205,6 +1267,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1221,6 +1284,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1243,6 +1307,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1259,6 +1324,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -1281,6 +1347,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -1297,6 +1364,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -1319,6 +1387,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -1335,6 +1404,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -1357,6 +1427,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -1373,6 +1444,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -1395,6 +1467,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -1411,6 +1484,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -1433,6 +1507,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -1449,6 +1524,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -1471,6 +1547,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -1487,6 +1564,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1509,6 +1587,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -1525,6 +1604,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -1558,18 +1638,18 @@
         "x": 24,
         "y": 186,
         "width": 1232,
-        "height": 267.28125,
+        "height": 332,
         "top": 186,
         "right": 1256,
-        "bottom": 453.28125,
+        "bottom": 518,
         "left": 24
       },
       "lower": {
         "x": 24,
-        "y": 453.265625,
+        "y": 518,
         "width": 1232,
-        "height": 330.734375,
-        "top": 453.265625,
+        "height": 266,
+        "top": 518,
         "right": 1256,
         "bottom": 784,
         "left": 24
@@ -1580,6 +1660,7 @@
         "name": "query-slice",
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -1596,6 +1677,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -1617,6 +1699,7 @@
         "name": "partial",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -1633,6 +1716,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -1654,6 +1738,7 @@
         "name": "qk-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -1670,6 +1755,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1691,6 +1777,7 @@
         "name": "pv-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1707,6 +1794,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -1728,6 +1816,7 @@
         "name": "exponential",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1744,6 +1833,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1765,6 +1855,7 @@
         "name": "rowmax",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -1781,6 +1872,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -1802,6 +1894,7 @@
         "name": "bias",
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -1818,6 +1911,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -1839,6 +1933,7 @@
         "name": "kv",
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -1855,6 +1950,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -1879,6 +1975,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -1895,6 +1992,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -1917,6 +2015,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -1933,6 +2032,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -1955,6 +2055,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -1971,6 +2072,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -1993,6 +2095,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -2009,6 +2112,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -2031,6 +2135,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -2047,6 +2152,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -2069,6 +2175,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -2085,6 +2192,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -2107,6 +2215,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -2123,6 +2232,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2145,6 +2255,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2161,6 +2272,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2183,6 +2295,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2199,6 +2312,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2221,6 +2335,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2237,6 +2352,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2259,6 +2375,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2275,6 +2392,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2297,6 +2415,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2313,6 +2432,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -2335,6 +2455,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               80,
               512
@@ -2351,6 +2472,7 @@
             "gridHeight": 120
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -2373,6 +2495,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -2389,6 +2512,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2411,6 +2535,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -2427,11 +2552,12 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
-              16,
+              64,
               512
             ],
-            "rows": 1,
+            "rows": 4,
             "cols": 8,
             "cellRows": 16,
             "cellCols": 64,
@@ -2440,7 +2566,7 @@
             "tileWidth": 44,
             "tileHeight": 24,
             "gridWidth": 352,
-            "gridHeight": 24
+            "gridHeight": 96
           }
         ]
       },
@@ -2449,6 +2575,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -2465,6 +2592,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -2487,6 +2615,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -2503,6 +2632,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -2525,6 +2655,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -2541,6 +2672,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -2563,6 +2695,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -2579,6 +2712,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2601,6 +2735,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2617,6 +2752,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2639,6 +2775,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2655,6 +2792,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -2677,6 +2815,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2693,6 +2832,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2715,6 +2855,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2731,6 +2872,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -2753,6 +2895,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2769,6 +2912,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -2791,6 +2935,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -2807,6 +2952,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -2829,6 +2975,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -2845,6 +2992,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -2867,6 +3015,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -2883,6 +3032,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -2905,6 +3055,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -2921,6 +3072,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -2943,6 +3095,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -2959,6 +3112,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -2981,6 +3135,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -2997,6 +3152,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -3019,6 +3175,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -3035,6 +3192,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3057,6 +3215,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -3073,6 +3232,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -3106,18 +3266,18 @@
         "x": 24,
         "y": 190,
         "width": 1392,
-        "height": 313.375,
+        "height": 332,
         "top": 190,
         "right": 1416,
-        "bottom": 503.375,
+        "bottom": 522,
         "left": 24
       },
       "lower": {
         "x": 24,
-        "y": 503.359375,
+        "y": 522,
         "width": 1392,
-        "height": 380.640625,
-        "top": 503.359375,
+        "height": 362,
+        "top": 522,
         "right": 1416,
         "bottom": 884,
         "left": 24
@@ -3128,6 +3288,7 @@
         "name": "query-slice",
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -3144,6 +3305,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -3165,6 +3327,7 @@
         "name": "partial",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -3181,6 +3344,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -3202,6 +3366,7 @@
         "name": "qk-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -3218,6 +3383,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3239,6 +3405,7 @@
         "name": "pv-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3255,6 +3422,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -3276,6 +3444,7 @@
         "name": "exponential",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3292,6 +3461,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3313,6 +3483,7 @@
         "name": "rowmax",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3329,6 +3500,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -3350,6 +3522,7 @@
         "name": "bias",
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -3366,6 +3539,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3387,6 +3561,7 @@
         "name": "kv",
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -3403,6 +3578,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -3427,6 +3603,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -3443,6 +3620,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -3465,6 +3643,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -3481,6 +3660,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -3503,6 +3683,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -3519,6 +3700,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -3541,6 +3723,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -3557,6 +3740,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -3579,6 +3763,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -3595,6 +3780,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -3617,6 +3803,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -3633,6 +3820,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -3655,6 +3843,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -3671,6 +3860,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3693,6 +3883,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3709,6 +3900,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3731,6 +3923,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3747,6 +3940,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3769,6 +3963,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3785,6 +3980,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3807,6 +4003,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3823,6 +4020,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3845,6 +4043,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -3861,6 +4060,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -3883,6 +4083,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               80,
               512
@@ -3899,6 +4100,7 @@
             "gridHeight": 120
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -3921,6 +4123,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -3937,6 +4140,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -3959,6 +4163,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -3975,11 +4180,12 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
-              16,
+              64,
               512
             ],
-            "rows": 1,
+            "rows": 4,
             "cols": 8,
             "cellRows": 16,
             "cellCols": 64,
@@ -3988,7 +4194,7 @@
             "tileWidth": 44,
             "tileHeight": 24,
             "gridWidth": 352,
-            "gridHeight": 24
+            "gridHeight": 96
           }
         ]
       },
@@ -3997,6 +4203,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -4013,6 +4220,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -4035,6 +4243,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -4051,6 +4260,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -4073,6 +4283,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -4089,6 +4300,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -4111,6 +4323,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -4127,6 +4340,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4149,6 +4363,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4165,6 +4380,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4187,6 +4403,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4203,6 +4420,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -4225,6 +4443,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4241,6 +4460,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4263,6 +4483,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4279,6 +4500,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -4301,6 +4523,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4317,6 +4540,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4339,6 +4563,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4355,6 +4580,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -4377,6 +4603,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -4393,6 +4620,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -4415,6 +4643,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -4431,6 +4660,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -4453,6 +4683,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -4469,6 +4700,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -4491,6 +4723,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -4507,6 +4740,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -4529,6 +4763,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -4545,6 +4780,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -4567,6 +4803,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -4583,6 +4820,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4605,6 +4843,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -4621,6 +4860,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -4654,18 +4894,18 @@
         "x": 24,
         "y": 190,
         "width": 1232,
-        "height": 265.375,
+        "height": 332,
         "top": 190,
         "right": 1256,
-        "bottom": 455.375,
+        "bottom": 522,
         "left": 24
       },
       "lower": {
         "x": 24,
-        "y": 455.359375,
+        "y": 522,
         "width": 1232,
-        "height": 328.640625,
-        "top": 455.359375,
+        "height": 262,
+        "top": 522,
         "right": 1256,
         "bottom": 784,
         "left": 24
@@ -4676,6 +4916,7 @@
         "name": "query-slice",
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -4692,6 +4933,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -4713,6 +4955,7 @@
         "name": "partial",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -4729,6 +4972,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -4750,6 +4994,7 @@
         "name": "qk-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -4766,6 +5011,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4787,6 +5033,7 @@
         "name": "pv-matmul",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4803,6 +5050,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -4824,6 +5072,7 @@
         "name": "exponential",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4840,6 +5089,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4861,6 +5111,7 @@
         "name": "rowmax",
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -4877,6 +5128,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -4898,6 +5150,7 @@
         "name": "bias",
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -4914,6 +5167,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -4935,6 +5189,7 @@
         "name": "kv",
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -4951,6 +5206,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -4975,6 +5231,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -4991,6 +5248,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -5013,6 +5271,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -5029,6 +5288,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -5051,6 +5311,7 @@
         "hb": 1,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -5067,6 +5328,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -5089,6 +5351,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -5105,6 +5368,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -5127,6 +5391,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -5143,6 +5408,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -5165,6 +5431,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -5181,6 +5448,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -5203,6 +5471,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -5219,6 +5488,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5241,6 +5511,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5257,6 +5528,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5279,6 +5551,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5295,6 +5568,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5317,6 +5591,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5333,6 +5608,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5355,6 +5631,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5371,6 +5648,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5393,6 +5671,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5409,6 +5688,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -5431,6 +5711,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               80,
               512
@@ -5447,6 +5728,7 @@
             "gridHeight": 120
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -5469,6 +5751,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -5485,6 +5768,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5507,6 +5791,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -5523,11 +5808,12 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
-              16,
+              64,
               512
             ],
-            "rows": 1,
+            "rows": 4,
             "cols": 8,
             "cellRows": 16,
             "cellCols": 64,
@@ -5536,7 +5822,7 @@
             "tileWidth": 44,
             "tileHeight": 24,
             "gridWidth": 352,
-            "gridHeight": 24
+            "gridHeight": 96
           }
         ]
       },
@@ -5545,6 +5831,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -5561,6 +5848,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -5583,6 +5871,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               64,
               512
@@ -5599,6 +5888,7 @@
             "gridHeight": 96
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -5621,6 +5911,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -5637,6 +5928,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -5659,6 +5951,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -5675,6 +5968,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5697,6 +5991,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5713,6 +6008,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5735,6 +6031,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5751,6 +6048,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -5773,6 +6071,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5789,6 +6088,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5811,6 +6111,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5827,6 +6128,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               1
@@ -5849,6 +6151,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5865,6 +6168,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -5887,6 +6191,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               128
@@ -5903,6 +6208,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               32,
               512
@@ -5925,6 +6231,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               512
@@ -5941,6 +6248,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
@@ -5963,6 +6271,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -5979,6 +6288,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -6001,6 +6311,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               32,
               1
@@ -6017,6 +6328,7 @@
             "gridHeight": 48
           },
           {
+            "side": "output",
             "shape": [
               16,
               1
@@ -6039,6 +6351,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -6055,6 +6368,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -6077,6 +6391,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               128,
               512
@@ -6093,6 +6408,7 @@
             "gridHeight": 192
           },
           {
+            "side": "output",
             "shape": [
               128,
               512
@@ -6115,6 +6431,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               128
@@ -6131,6 +6448,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               32,
               128
@@ -6153,6 +6471,7 @@
         "hb": 0,
         "pair": [
           {
+            "side": "input",
             "shape": [
               1,
               1
@@ -6169,6 +6488,7 @@
             "gridHeight": 1.5
           },
           {
+            "side": "output",
             "shape": [
               16,
               512
