@@ -1,0 +1,38 @@
+#layer-front{position:fixed;inset:85px 190px 85px 290px;z-index:7;display:flex;flex-direction:column;min-width:0;background:#111}
+#layer-front[hidden],#layer-front [hidden]{display:none!important}
+.front-view #scene,.front-view .path-demo{visibility:hidden;pointer-events:none}
+.front-heading{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;flex:none}
+.front-tools{display:flex;gap:5px;align-items:center}
+.front-tools button,#front-node-info button{font:12px inherit;color:#ccc;background:#191919;border:1px solid #444;padding:6px 8px;cursor:pointer;white-space:nowrap}
+.front-canvas{flex:1;min-height:0;overflow:hidden;margin-top:8px}
+#front-graph{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+#front-graph text{fill:#eee;font:18px Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;pointer-events:none}
+#front-graph .minor{fill:#ababab;font-size:14px}
+#front-graph .section-label{fill:#ababab;font-size:14px}
+#front-graph .residual-label{fill:#B1EF6B;font-size:18px}
+#front-graph .sublayer{fill:#161616;stroke:#333;stroke-width:1}
+#front-graph .front-edge{fill:none;stroke:#777777;stroke-width:2}
+#front-graph .gradient.front-edge{stroke-dasharray:6 6}
+#front-graph .front-node{cursor:pointer;outline:none}
+#front-graph .front-node:is(:hover,:focus-visible,[aria-pressed=true]) .residual-glyph{--residual-fill:#333}
+/* Fixed graph glyphs follow the reference guide; observation modes emphasize semantic roles. */
+#front-graph[data-mode=activation] .weight,#front-graph[data-mode=activation] .gradient{visibility:hidden}
+#front-graph[data-mode=weight] .gradient{visibility:hidden}
+#front-graph[data-mode=weight] .activation.front-node,#front-graph[data-mode=gradient] .activation.front-node{opacity:.55}
+#front-graph[data-mode=gradient] .weight.front-node{opacity:.6}
+.front-foot{font-size:11px;color:#aaa;padding-top:7px;text-align:center}
+#front-node-info,#front-evidence{position:absolute;z-index:10;right:0;top:60px;width:300px;padding:18px;background:#191919;border:1px solid #555;box-shadow:0 8px 30px #0008;font-size:12px;line-height:1.8}
+#front-node-info h3{font-size:15px;margin:0 24px 10px 0;font-weight:500}
+#front-node-info p{color:#bbb;margin:0 0 14px}
+#front-node-info #front-node-close{position:absolute;top:8px;right:8px;border:0;background:none;font-size:18px}
+#front-evidence{width:360px;max-height:80%;overflow:auto}
+#front-evidence p{color:#bbb}#front-evidence a{color:#ddd}
+@media(max-width:1100px){#layer-front{inset:235px 22px 100px}.front-view .identity h2{font-size:40px;margin-bottom:8px}.front-view .identity h3{font-size:15px;margin-bottom:6px}.front-view .identity button{margin-top:8px}.front-view .identity{top:93px}.front-view .sampling-note{display:none}}
+@media(max-width:600px){#layer-front{inset:275px 12px 100px}.front-heading{flex-wrap:wrap;gap:6px}.front-tools button{padding:4px 6px;font-size:11px}#front-layer-label{font-size:13px}#front-mode-label{font-size:11px;margin-top:4px}.front-foot{font-size:10px}.front-view .identity{top:140px}.front-view .identity h2{font-size:32px}.front-view .identity h3{margin-bottom:3px}.front-view .identity p{font-size:10px}#front-node-info,#front-evidence{max-width:100%;top:68px;max-height:75%;overflow:auto}}
+
+#front-graph .anomaly-mark{fill:#FD5644}
+#front-graph .anomaly-mark{font-size:20px;font-weight:650}
+
+#front-node-info{position:fixed;right:auto;box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto}
+
+#front-graph .tensor-rms{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}

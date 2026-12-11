@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inference Performance Atlas · 全栈多级联动观测</title>
+  <link rel="stylesheet" href="./vendor/critical-path-swimlane/tokens.css" />
+  <link rel="stylesheet" href="./vendor/critical-path-swimlane/pattern.css" />
+  <link rel="stylesheet" href="./vendor/critical-path-swimlane/sequence-navigation/navigation.css" />
+  <link rel="stylesheet" href="./vendor/critical-path-swimlane/liquid-glass/liquid-glass.css" />
+  <link rel="stylesheet" href="./atlas-shell.css" />
+</head>
+<body>
+  <!-- Continuous Open Spatial Stage (4 Progressive Investigation Depths) -->
+  <main class="atlas-stage" id="atlas-stage" data-depth="0">
+    <!-- Depth 0: Request & Step Triage (Native CriticalPathSwimlane) -->
+    <section class="stage-layer is-active" id="stage-request" aria-label="请求级端到端时间轴">
+      <div id="request-stage-root"></div>
+    </section>
+
+    <!-- Depth 1: Model Layer Stack & Cluster Topology (inference-layer-stack in host mode) -->
+    <section class="stage-layer" id="stage-model" aria-label="模型层栈与集群拓扑">
+      <iframe id="model-frame" class="stage-frame" title="DeepSeek V4 模型层栈与集群拓扑"></iframe>
+    </section>
+
+    <!-- Depth 2 & 3: Device 72-Core Meso Swimlane + AICPU + Idle Gaps + Micro L1 & Pass -->
+    <section class="stage-layer" id="stage-device" aria-label="芯片核间 L2 与核内 L1 性能泳道">
+      <iframe id="device-frame" class="stage-frame" title="72 核设备执行泳道与 L1 核内流水"></iframe>
+    </section>
+  </main>
+
+  <!-- Floating Top-Left: Editorial Progressive Breadcrumb + Compact E2E Breakdown -->
+  <header class="atlas-hud-left" aria-label="全栈调查路径与三口径拆解">
+    <nav class="atlas-trail" id="atlas-trail" aria-label="钻取面包屑"></nav>
+    <div class="atlas-e2e-ribbon" id="atlas-e2e-ribbon" role="group" aria-label="单步端到端三口径分解条"></div>
+  </header>
+
+  <!-- Floating Top-Right: Profiling Level / Probe Overhead + Diagnostic Drawer + Theme -->
+  <div class="atlas-hud-right" aria-label="采集级别与工作台工具">
+    <button type="button" class="probe-toggle" id="probe-toggle" title="点击切换 L1 轻量采样 / L4 全量打点，观察探针引入延迟">
+      <i class="probe-dot" aria-hidden="true"></i>
+      <span id="probe-label">L1 轻量 · +0.08ms</span>
+    </button>
+    <button type="button" class="hud-icon-btn" id="drawer-toggle" aria-label="调查脉络与数据口径" aria-expanded="false" aria-controls="atlas-drawer" title="调查脉络与数据口径">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" class="hud-icon-btn" id="theme-toggle" aria-label="切换浅色/深色主题" aria-pressed="false" title="切换浅色/深色主题">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></svg>
+    </button>
+  </div>
+
+  <!-- Anchored Object-Level Drill-Down Popover (appears beside clicked SVG object) -->
+  <div class="atlas-object-lens" id="atlas-object-lens" role="dialog" aria-label="对象下钻" hidden></div>
+
+  <!-- Slide-Over Diagnostic Trail & Provenance Drawer -->
+  <aside class="atlas-drawer" id="atlas-drawer" role="dialog" aria-label="调查脉络与数据口径" hidden>
+    <header>
+      <h2>全栈调查脉络</h2>
+      <button type="button" class="hud-icon-btn" id="drawer-close" aria-label="关闭调查脉络" style="width:28px;height:28px">×</button>
+    </header>
+    <p>沿真实开发作业流从请求级异常一路下钻到模型层、物理核、核内五轨与编译 Pass；按 <code>Esc</code> 可逐级返回并保留锚点。</p>
+    <h3>当前定位链</h3>
+    <div class="drawer-trail-list" id="drawer-trail-list"></div>
+    <h3>采集级别与探针开销</h3>
+    <p id="drawer-probe-note"></p>
+    <div class="provenance-note">
+      <strong>跨层级数据口径边界：</strong>
+      <ul>
+        <li><b>请求时间轴 (D09)</b>：DSpark GBS1 服务端 54 步实测 STRACE（<code>serving-strace-swimlane</code>）。</li>
+        <li><b>模型层栈 (43 层)</b>：DeepSeek-V4 Flash 结构与 <code>trace_view_pto_tp1_dp16_8k_16b</code> 调度映射。</li>
+        <li><b>72 核设备泳道 &amp; Pass</b>：<code>_jit_l3_decode_csa</code> 单算子实测 4038 blocks 与 51 Pass 编译产物。</li>
+      </ul>
+      跨采集钻取用于串联完整排查路径，不伪造跨 run 精确时间戳对齐。
+    </div>
+  </aside>
+
+  <script src="./vendor/critical-path-swimlane/data.js"></script>
+  <script src="./vendor/critical-path-swimlane/sequence-navigation/navigation.js"></script>
+  <script src="./vendor/critical-path-swimlane/pattern.js"></script>
+  <script defer src="./vendor/critical-path-swimlane/liquid-glass/liquid-glass.js"></script>
+  <script src="./atlas-app.js"></script>
+</body>
+</html>

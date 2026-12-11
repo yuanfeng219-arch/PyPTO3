@@ -322,22 +322,22 @@
     }
     .cover-meta strong { color: var(--text); }
 
-    /* ── Agenda Grid (P02) ── */
+    /* ── Agenda Grid (P02 · High-Level 4 Chapters) ── */
     .agenda-grid {
-      flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-content: center;
+      flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; align-content: center;
     }
     .agenda-card {
-      text-align: left; padding: 26px 28px;
+      text-align: left; padding: 34px 36px;
       border-radius: var(--r-lg); background: var(--surface-2); border: 1px solid var(--border);
-      cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+      cursor: pointer; display: flex; flex-direction: column; gap: 12px;
       transition: all 0.16s ease; font-family: var(--font-sans); color: var(--text);
     }
     .agenda-card:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
     .agenda-top { display: flex; align-items: center; justify-content: space-between; }
-    .agenda-num { font-family: var(--font-mono); font-size: 28px; font-weight: 800; color: var(--primary); line-height: 1; }
-    .agenda-pages { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); padding: 3px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
-    .agenda-card h3 { margin: 4px 0 0; font-size: 21px; font-weight: 700; }
-    .agenda-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.45; }
+    .agenda-num { font-family: var(--font-mono); font-size: 34px; font-weight: 800; color: var(--primary); line-height: 1; }
+    .agenda-pages { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+    .agenda-card h3 { margin: 6px 0 0; font-size: 25px; font-weight: 800; letter-spacing: -0.015em; }
+    .agenda-card p { margin: 0; font-size: 15.5px; color: var(--text-2); line-height: 1.5; }
 
     /* ── Gallery for V2 Screenshots (P16) ── */
     .gallery-grid {
@@ -477,15 +477,13 @@
     <nav class="chapter-nav" id="chapterNav" aria-label="章节导航">
       <button class="chap-btn is-active" data-goto="0">封面</button>
       <button class="chap-btn" data-goto="1">目录</button>
-      <button class="chap-btn" data-goto="2">01 战略与痛点</button>
-      <button class="chap-btn" data-goto="5">02 顶层架构</button>
-      <button class="chap-btn" data-goto="7">03 三层穿透</button>
-      <button class="chap-btn" data-goto="13">04 AI-Native 闭环</button>
-      <button class="chap-btn" data-goto="16">05 业务价值</button>
-      <button class="chap-btn" data-goto="17">06 落地协同</button>
+      <button class="chap-btn" data-goto="2">01 洞察与架构</button>
+      <button class="chap-btn" data-goto="6">02 全栈体验方案</button>
+      <button class="chap-btn" data-goto="12">03 AI-Native 范式</button>
+      <button class="chap-btn" data-goto="15">04 价值与落地</button>
     </nav>
     <div class="controls">
-      <span class="counter" id="slideCounter">01 / 19</span>
+      <span class="counter" id="slideCounter">01 / 18</span>
       <button class="ctrl-btn" id="btnOverview" title="快捷键 G">全览</button>
       <button class="ctrl-btn" id="btnNotes" title="快捷键 N">讲稿</button>
       <button class="ctrl-btn" id="btnView">长文审阅</button>
@@ -497,16 +495,17 @@
   <main class="stage" id="deckStage">
 
     <!-- ==================== P01 · 封面 ==================== -->
-    <section class="slide-wrap is-current" data-chapter="0" data-title="封面：构建 PyPTO 全栈可观测与 AI-Native 研发体验体系">
+    <section class="slide-wrap is-current" data-chapter="0" data-title="封面：以体验驱动交付——PyPTO 开发者体验设计汇报">
       <article class="slide slide--cover">
         <div class="cover-layout">
           <div>
-            <div class="cover-kicker">PYPTO UX & OBSERVABILITY · 2026.12</div>
-            <h1 class="cover-title">构建 PyPTO 全栈可观测与<br/>AI-Native 研发体验体系</h1>
-            <p class="cover-sub">从一线痛点出发，自顶向下穿透<strong>整网 → 运行态 → 编译期</strong>，迈向人机协同闭环。</p>
+            <div class="cover-kicker">PYPTO EXPERIENCE DESIGN · 体验设计专题汇报</div>
+            <h1 class="cover-title">以体验驱动交付：<br/>PyPTO 可观测 UX 设计与实践</h1>
+            <p class="cover-sub">立足一线研发真实痛点，将复杂算力与编译执行转化为<strong>看得见、判得准、调得动</strong>的开发者体验，迈向人机共读新范式。</p>
             <div class="cover-meta">
-              <span>对象：<strong>PyPTO 业务团队</strong></span>
-              <span>版本：<strong>视觉内容稿 v2</strong></span>
+              <span>汇报团队：<strong>体验设计团队</strong></span>
+              <span>面向：<strong>PyPTO 业务团队</strong></span>
+              <span>日期：<strong>2026.12</strong></span>
             </div>
           </div>
 
@@ -570,7 +569,7 @@
     </section>
 
     <!-- ==================== P02 · 目录 ==================== -->
-    <section class="slide-wrap" data-chapter="toc" data-title="目录：汇报结构与叙事主线">
+    <section class="slide-wrap" data-chapter="toc" data-title="目录：四大核心议题">
       <article class="slide">
         <div class="s-head">
           <div>
@@ -582,128 +581,58 @@
         <div class="s-body">
           <div class="agenda-grid">
             <button type="button" class="agenda-card" data-goto="2">
-              <div class="agenda-top"><span class="agenda-num">01</span><span class="agenda-pages">P03–P05</span></div>
-              <h3>战略判断与痛点底座</h3>
-              <p>阶段跃迁 · 7,095 条群聊实证 · 三层黑盒</p>
+              <div class="agenda-top"><span class="agenda-num">01</span><span class="agenda-pages">P03 – P06</span></div>
+              <h3>洞察与体验架构</h3>
+              <p>从一线研发痛点出发，定义 PyPTO 全栈可观测 UX 顶层心智模型</p>
             </button>
-            <button type="button" class="agenda-card" data-goto="5">
-              <div class="agenda-top"><span class="agenda-num">02</span><span class="agenda-pages">P06–P07</span></div>
-              <h3>顶层架构与设计方法</h3>
-              <p>三级范式跃迁 · Macro→Meso→Micro 模型</p>
+            <button type="button" class="agenda-card" data-goto="6">
+              <div class="agenda-top"><span class="agenda-num">02</span><span class="agenda-pages">P07 – P12</span></div>
+              <h3>全栈可观测体验方案</h3>
+              <p>自顶向下三层穿透：整网推理层栈 → 运行态泳道 → 编译期诊断</p>
             </button>
-            <button type="button" class="agenda-card" data-goto="7">
-              <div class="agenda-top"><span class="agenda-num">03</span><span class="agenda-pages">P08–P13</span></div>
-              <h3>自顶向下三层原型穿透</h3>
-              <p>整网层栈 → 运行态泳道 → 编译期诊断</p>
+            <button type="button" class="agenda-card" data-goto="12">
+              <div class="agenda-top"><span class="agenda-num">03</span><span class="agenda-pages">P13 – P15</span></div>
+              <h3>AI-Native 研发新范式</h3>
+              <p>可观测基座 × Coding Agent：人机共享证据画布与多轮探索闭环</p>
             </button>
-            <button type="button" class="agenda-card" data-goto="13">
-              <div class="agenda-top"><span class="agenda-num">04</span><span class="agenda-pages">P14–P16</span></div>
-              <h3>AI-Native 研发闭环</h3>
-              <p>独立升维 · V1 对话闭环 + V2 探索画布</p>
-            </button>
-            <button type="button" class="agenda-card" data-goto="16">
-              <div class="agenda-top"><span class="agenda-num">05</span><span class="agenda-pages">P17</span></div>
-              <h3>业务价值与北极星指标</h3>
-              <p>三笔效率账 · 可量化体验度量</p>
-            </button>
-            <button type="button" class="agenda-card" data-goto="17">
-              <div class="agenda-top"><span class="agenda-num">06</span><span class="agenda-pages">P18–P19</span></div>
-              <h3>落地路线与协同拍板</h3>
-              <p>P0/P1/P2 节奏 · 3 项待拍板决策</p>
+            <button type="button" class="agenda-card" data-goto="15">
+              <div class="agenda-top"><span class="agenda-num">04</span><span class="agenda-pages">P16 – P18</span></div>
+              <h3>业务价值与落地共建</h3>
+              <p>效率账、体验北极星度量、分阶段落地路线与协同拍板事项</p>
             </button>
           </div>
         </div>
         <div class="s-foot">
-          <span><strong>Why（战略实证）→ How（架构方法）→ What（三层穿透 + Agent 闭环）→ Action（落地协同）</strong></span>
-          <span>19 页 · 约 25 分钟</span>
+          <span><strong>洞察定方向（01） → 方案解痛点（02） → 范式看未来（03） → 价值促落地（04）</strong></span>
+          <span>共 18 页 · 约 25 分钟</span>
         </div>
       </article>
       <aside class="notes">
         <div class="notes-label"><span>P02 目录</span><span>30 sec</span></div>
-        快速预告节奏：前两部分讲战略和架构，第三部分按真实排障视角自顶向下演示三层原型，第四部分独立讲 AI-Native 闭环，最后对齐业务价值与落地分工。
+        用四个高层议题收拢全篇：第一部分讲洞察与 UX 顶层架构，第二部分按自顶向下顺序演示全栈三层方案，第三部分独立升维讲 AI-Native 人机协同范式，第四部分对齐业务价值与共建节奏。
       </aside>
     </section>
 
-    <!-- ==================== P03 · 战略跃迁 ==================== -->
-    <section class="slide-wrap" data-chapter="1" data-title="阶段跃迁：体验正成为 PyPTO 下一阶段核心壁垒">
+    <!-- ==================== P03 · 调研背景与事实底座 ==================== -->
+    <section class="slide-wrap" data-chapter="1" data-title="一线实证：7,095 条群聊数据折射的体验摩擦">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">01 战略与痛点 · P03</div>
-            <h2 class="s-title">阶段跃迁：从“跑通算子”到“极致交付”，体验决定生态上限</h2>
+            <div class="s-kicker">01 洞察与体验架构 · P03</div>
+            <h2 class="s-title">一线实证：伴随业务复杂度陡升，开发者已在重度“自救”</h2>
           </div>
-          <span class="s-tag tag-blue">战略判断</span>
+          <span class="s-tag tag-rose">8 个月全量群聊调研</span>
         </div>
         <div class="s-body">
-          <div class="hero-box">
-            <svg viewBox="0 0 1280 430" width="100%" height="100%" aria-label="PyPTO 三阶段演进图">
-              <defs>
-                <linearGradient id="curveGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#94a3b8"/>
-                  <stop offset="50%" stop-color="#7c3aed"/>
-                  <stop offset="100%" stop-color="#1953fc"/>
-                </linearGradient>
-              </defs>
-              <!-- Axis -->
-              <line x1="60" y1="370" x2="1220" y2="370" stroke="currentColor" stroke-opacity="0.18" stroke-width="2"/>
-              <text x="1220" y="398" text-anchor="end" font-size="13" fill="currentColor" opacity="0.55" class="mono">2026 研发演进时间轴 →</text>
-              <text x="60" y="34" font-size="13" font-weight="700" fill="currentColor" opacity="0.55">系统复杂度 & 体验壁垒权重 ↑</text>
-
-              <!-- Complexity Curve -->
-              <path d="M 90,320 C 320,300 480,220 640,175 C 840,120 1000,76 1185,54" fill="none" stroke="url(#curveGrad)" stroke-width="5" stroke-linecap="round"/>
-
-              <!-- Stage 1 -->
-              <rect x="80" y="235" width="320" height="120" rx="14" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.15"/>
-              <circle cx="240" cy="295" r="8" fill="#64748b"/>
-              <text x="104" y="268" font-size="13" font-weight="700" fill="#64748b" class="mono">STAGE 01 · 2026.04–05</text>
-              <text x="104" y="298" font-size="22" font-weight="800" fill="currentColor">单卡范式验证</text>
-              <text x="104" y="332" font-size="14" fill="currentColor" opacity="0.7">Qwen3 / DeepSeek 单层 · 基础泳道</text>
-
-              <!-- Stage 2 -->
-              <rect x="480" y="140" width="320" height="130" rx="14" fill="#7c3aed" fill-opacity="0.08" stroke="#7c3aed" stroke-opacity="0.35"/>
-              <circle cx="640" cy="175" r="9" fill="#7c3aed"/>
-              <text x="504" y="175" font-size="13" font-weight="700" fill="#7c3aed" class="mono">STAGE 02 · 2026.06–09</text>
-              <text x="504" y="208" font-size="22" font-weight="800" fill="currentColor">多卡全链路联调</text>
-              <text x="504" y="242" font-size="14" fill="currentColor" opacity="0.75">16卡 EP16 · 128K–1M · MTP/vLLM</text>
-
-              <!-- Stage 3 (Highlight) -->
-              <rect x="880" y="42" width="340" height="150" rx="16" fill="#1953fc" fill-opacity="0.12" stroke="#1953fc" stroke-width="2.5"/>
-              <circle cx="1185" cy="54" r="10" fill="#1953fc"/>
-              <text x="906" y="78" font-size="13" font-weight="800" fill="#1953fc" class="mono">STAGE 03 · 2026.10–今（当前拐点）</text>
-              <text x="906" y="114" font-size="24" font-weight="800" fill="currentColor">极致冲刺 & 跨代迁移</text>
-              <text x="906" y="148" font-size="14.5" font-weight="600" fill="currentColor" opacity="0.85">V4.1 · FP4/FP8 · A3→A5 · 8ms 目标</text>
-              <text x="906" y="174" font-size="13.5" font-weight="700" fill="#1953fc">瓶颈：排障黑盒 + 专家人力见顶</text>
-            </svg>
+          <!-- Compact Business Evolution Context Ribbon (Merged from former P03) -->
+          <div style="display:grid; grid-template-columns: 1fr auto 1fr auto 1.15fr; align-items:center; gap:10px; padding:10px 16px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); flex-shrink:0;">
+            <div style="font-size:13px;"><strong style="color:var(--muted); font-family:var(--font-mono);">04–05</strong> · 单卡范式验证 <span style="color:var(--muted);">（Qwen3 / DeepSeek 单层）</span></div>
+            <span style="color:var(--primary); font-weight:800;">→</span>
+            <div style="font-size:13px;"><strong style="color:var(--violet); font-family:var(--font-mono);">06–09</strong> · 16卡全链路联调 <span style="color:var(--muted);">（EP16 / 128K–1M / Serving）</span></div>
+            <span style="color:var(--primary); font-weight:800;">→</span>
+            <div style="font-size:13px;"><strong style="color:var(--primary); font-family:var(--font-mono);">10–12</strong> · <strong>V4.1 / FP4 / A3→A5 冲刺</strong> <span style="color:var(--rose); font-weight:700;">· 排障与定界摩擦爆发</span></div>
           </div>
 
-          <div class="strip-3">
-            <div class="chip-card"><span class="chip-num">1</span><div><b>算力与语法不再是唯一门槛</b><span>交付瓶颈已转移到调优与定界效率</span></div></div>
-            <div class="chip-card"><span class="chip-num">2</span><div><b>对标成熟生态护城河</b><span>CUDA + Nsight 证明工具体验决定生态</span></div></div>
-            <div class="chip-card"><span class="chip-num">3</span><div><b>专家经验必须产品化</b><span>让普通研发也能看见硬件落点</span></div></div>
-          </div>
-        </div>
-        <div class="s-foot">
-          <span>依据：<code>pypto-lib-github</code> 8 个月研发演进脉络</span>
-          <span><strong>体验建设 = 业务交付提速器</strong></span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P03 演讲备注</span><span>1.5 min</span></div>
-        本页用于向管理层建立战略共识：PyPTO 已经走过“单卡能跑通”的阶段，现在进入 V4.1、低比特量化、16/32 卡并行和 A3→A5 迁移的极致冲刺期。当系统复杂度陡升，靠少数专家人肉翻日志与 IR 已经触顶，必须通过体系化可观测 UX 打开产能天花板。
-      </aside>
-    </section>
-
-    <!-- ==================== P04 · 事实底座 ==================== -->
-    <section class="slide-wrap" data-chapter="1" data-title="事实底座：7,095 条群聊数据折射的效率黑洞">
-      <article class="slide">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">01 战略与痛点 · P04</div>
-            <h2 class="s-title">事实底座：开发者已在重度“自救”，可视化是高频刚需</h2>
-          </div>
-          <span class="s-tag tag-rose">8 个月全量群聊实证</span>
-        </div>
-        <div class="s-body">
           <div style="flex:1; min-height:0; display:grid; grid-template-columns: 0.92fr 1.08fr; gap:18px;">
             <!-- Left: 4 Big KPI Visual Tiles -->
             <div class="kpi-grid-4">
@@ -782,17 +711,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P04 演讲备注</span><span>1.5 min</span></div>
+        <div class="notes-label"><span>P03 演讲备注</span><span>1.5 min</span></div>
         所有数字均来自 2026.04–12 的全量归档：114 个工程附件里 61 个是 JSON 泳道图，开发者被迫手写 11 个 HTML 页面（如 scope_stats.html、deps_viewer_omitted.html）甚至喂给 AI 画对比图。性能、调度同步、死锁、跨仓回退和精度是消耗研发心智的前五大黑洞。
       </aside>
     </section>
 
-    <!-- ==================== P05 · 五类画像与三层断层 ==================== -->
+    <!-- ==================== P04 · 五类画像与三层断层 ==================== -->
     <section class="slide-wrap" data-chapter="1" data-title="用户与断层：五类画像共享同一痛点——三层黑盒断层">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">01 战略与痛点 · P05</div>
+            <div class="s-kicker">01 战略与痛点 · P04</div>
             <h2 class="s-title">五类开发者共享同一痛点：全栈存在“三层黑盒断层”</h2>
           </div>
           <span class="s-tag tag-rose">核心矛盾</span>
@@ -873,17 +802,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P05 演讲备注</span><span>1.5 min</span></div>
+        <div class="notes-label"><span>P04 演讲备注</span><span>1.5 min</span></div>
         一图看清两件事：左边是 PyPTO 的三层技术栈，右边是 5 类开发者角色，中间是真实阻断交付的三道黑盒断层。这决定了我们的 UX 方案绝不能只画单一页面，必须打通三层。
       </aside>
     </section>
 
-    <!-- ==================== P06 · 范式跃迁 ==================== -->
+    <!-- ==================== P05 · 范式跃迁 ==================== -->
     <section class="slide-wrap" data-chapter="2" data-title="范式跃迁：三级演进与人机共读观测基座">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">02 顶层架构与方法论 · P06</div>
+            <div class="s-kicker">02 顶层架构与方法论 · P05</div>
             <h2 class="s-title">范式跃迁：从“数据浏览器”迈向“人机共读的观测基座”</h2>
           </div>
           <span class="s-tag tag-violet">方法论</span>
@@ -951,17 +880,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P06 演讲备注</span><span>1.5 min</span></div>
+        <div class="notes-label"><span>P05 演讲备注</span><span>1.5 min</span></div>
         这是抽象层级最高的方法论页：我们不是为每个需求做一次性页面，而是沉淀“统一观测语义 + 视觉图元体系”，既解决当下开发者 2.0 诊断效率，也为下一代 3.0 Agent 调优提前铺好数据结构与交互画布。
       </aside>
     </section>
 
-    <!-- ==================== P07 · 顶层空间心智与原型地图 ==================== -->
+    <!-- ==================== P06 · 顶层空间心智与原型地图 ==================== -->
     <section class="slide-wrap" data-chapter="2" data-title="顶层架构：自顶向下三层心智模型与原型映射">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">02 顶层架构与方法论 · P07</div>
+            <div class="s-kicker">02 顶层架构与方法论 · P06</div>
             <h2 class="s-title">空间心智模型：自顶向下三层穿透 × 四大原型全景映射</h2>
           </div>
           <span class="s-tag tag-violet">全景导航</span>
@@ -1022,17 +951,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P07 演讲备注</span><span>1 min</span></div>
+        <div class="notes-label"><span>P06 演讲备注</span><span>1 min</span></div>
         这是整场汇报的导航总图：左边是自顶向下三层穿透，对应模块三的三个原型；右边是横切全栈的 AI-Native 闭环，对应模块四的独立升维章。底部三条是贯穿所有设计的 UX 铁律。
       </aside>
     </section>
 
-    <!-- ==================== P08 · 宏观层：整网推理痛点与解法 ==================== -->
+    <!-- ==================== P07 · 宏观层：整网推理痛点与解法 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="宏观层（L3）：整网推理透视——破解单算子全过但整网异常">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">03 三层原型 · 第一层（L3 宏观） · P08</div>
+            <div class="s-kicker">03 三层原型 · 第一层（L3 宏观） · P07</div>
             <h2 class="s-title">宏观层：把“40+ 层整网吐字异常”变成可定位的层栈雷达</h2>
           </div>
           <span class="s-tag tag-violet">Before → After</span>
@@ -1104,17 +1033,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P08 演讲备注</span><span>1 min</span></div>
+        <div class="notes-label"><span>P07 演讲备注</span><span>1 min</span></div>
         大模型落地中最头疼的是“单算子全过、整网跑长文本就吐字异常或 errcode=95”。通过整网层栈雷达叠加 BF16 物理底噪参考带，直接定位首次偏离的源头层，不再在下游受连累层浪费时间。
       </aside>
     </section>
 
-    <!-- ==================== P09 · 宏观层：推理层栈原型大图 ==================== -->
+    <!-- ==================== P08 · 宏观层：推理层栈原型大图 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="宏观层原型：推理层栈（Inference Layer Stack）可视化">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">03 三层原型 · 第一层（L3 宏观） · P09</div>
+            <div class="s-kicker">03 三层原型 · 第一层（L3 宏观） · P08</div>
             <h2 class="s-title">原型展示：推理层栈（Inference Layer Stack）2.5D 空间透视</h2>
           </div>
           <span class="s-tag tag-amber">线上原型示意占位 · 可替换实机截图</span>
@@ -1221,17 +1150,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P09 演讲备注 / 演示提示</span><span>2 min</span></div>
+        <div class="notes-label"><span>P08 演讲备注 / 演示提示</span><span>2 min</span></div>
         现场点击右上角「打开在线原型」直接演示 inference-layer-stack.html。重点讲清楚它在整套体系中的定位：模型交付与 Serving 工程师的第一入口，先从宏观锁定哪一层、哪类张量出问题。
       </aside>
     </section>
 
-    <!-- ==================== P10 · 中观层：运行态痛点与解法 ==================== -->
+    <!-- ==================== P09 · 中观层：运行态痛点与解法 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="中观层（L2）：运行态性能调优——让泳道自己开口">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">03 三层原型 · 第二层（L2 中观） · P10</div>
+            <div class="s-kicker">03 三层原型 · 第二层（L2 中观） · P09</div>
             <h2 class="s-title">中观层：让 72 核 4038 个 Block 的设备泳道“自己开口”</h2>
           </div>
           <span class="s-tag tag-blue">先给结论 · 再给证据</span>
@@ -1297,17 +1226,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P10 演讲备注</span><span>1 min</span></div>
+        <div class="notes-label"><span>P09 演讲备注</span><span>1 min</span></div>
         核心对比一目了然：传统工具让工程师在 4038 个灰块里大海捞针；新范式进页面直接给结论（谁慢、占多少、为什么慢），再用三档明度热区和关键路径把证据浮出来。
       </aside>
     </section>
 
-    <!-- ==================== P11 · 中观层：实机原型内嵌大图 ==================== -->
+    <!-- ==================== P10 · 中观层：实机原型内嵌大图 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="中观层原型：Device Perf Lane 实机交互展示">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">03 三层原型 · 第二层（L2 中观） · P11</div>
+            <div class="s-kicker">03 三层原型 · 第二层（L2 中观） · P10</div>
             <h2 class="s-title">实机原型：IDE 原始泳道平滑转场 → 结论先行 + Agent 侧栏</h2>
           </div>
           <span class="s-tag tag-blue">可直接在页内交互</span>
@@ -1340,17 +1269,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P11 演讲备注 / 实机演示</span><span>2.5 min</span></div>
+        <div class="notes-label"><span>P10 演讲备注 / 实机演示</span><span>2.5 min</span></div>
         演示技巧：可以先点工具栏「切到原始泳道 (#lane)」，再悬停点击居中「性能分析」按钮，现场播放 Keynote 级平滑转场动画到分析态，视觉冲击力极强。
       </aside>
     </section>
 
-    <!-- ==================== P12 · 微观层：编译期左移拦截 ==================== -->
+    <!-- ==================== P11 · 微观层：编译期左移拦截 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="微观层（L1）：编译期透明化——五类典型错误左移拦截">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">03 三层原型 · 第三层（L1 微观） · P12</div>
+            <div class="s-kicker">03 三层原型 · 第三层（L1 微观） · P11</div>
             <h2 class="s-title">微观层：把五类隐蔽硬件故障，从上板后左移到编译期拦截</h2>
           </div>
           <span class="s-tag tag-emerald">排障左移</span>
@@ -1417,7 +1346,7 @@
 
           <div class="strip-3">
             <div class="chip-card"><span class="chip-num">1</span><div><b>四维同屏投影</b><span>跨核流水 · 内存水位 · Task · ISA</span></div></div>
-            <div class="chip-card"><span class="chip-num">2</span><div><b>Pass 演化回放</b><span>P00→P36 拖动看每步变换</span></div></div>
+            <div class="chip-card"><span class="chip-num">2</span><div><b>Pass 演化回放</b><span>P-01→P36 拖动看每步变换</span></div></div>
             <div class="chip-card"><span class="chip-num">3</span><div><b>多级源码左右 Diff</b><span>Pass IR / .pto / .cpp 仅看改动</span></div></div>
           </div>
         </div>
@@ -1427,17 +1356,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P12 演讲备注</span><span>1 min</span></div>
+        <div class="notes-label"><span>P11 演讲备注</span><span>1 min</span></div>
         编译期透明化的核心商业价值就是“排障左移”：把原本上板才炸出来的内存越界（341）、跨核死锁（507018）和隐式降级，全部拦截在编译期画布上。
       </aside>
     </section>
 
-    <!-- ==================== P13 · 微观层：Pass 诊断实机原型大图 ==================== -->
+    <!-- ==================== P12 · 微观层：Pass 诊断实机原型大图 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="微观层原型：Pass 编译诊断工作台实机展示">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">03 三层原型 · 第三层（L1 微观） · P13</div>
+            <div class="s-kicker">03 三层原型 · 第三层（L1 微观） · P12</div>
             <h2 class="s-title">实机原型：Pass 编译诊断工作台（<code>qk_pv</code> 五类典型错误）</h2>
           </div>
           <span class="s-tag tag-emerald">可直接在页内交互</span>
@@ -1468,17 +1397,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P13 演讲备注 / 实机演示</span><span>2.5 min</span></div>
+        <div class="notes-label"><span>P12 演讲备注 / 实机演示</span><span>2.5 min</span></div>
         演示建议：点右侧「错误与预警」切换内存 OOM / 同步死锁案例，开启顶部「内存水位」与「跨核流水」开关，再拉起底部「对照」抽屉展示 IR / .pto / .cpp Diff。
       </aside>
     </section>
 
-    <!-- ==================== P14 · AI-Native 范式升维（独立章） ==================== -->
+    <!-- ==================== P13 · AI-Native 范式升维（独立章） ==================== -->
     <section class="slide-wrap" data-chapter="4" data-title="独立章节：为什么可观测基座是 Agent 调优的关键拼图？">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">04 独立章节 · AI-NATIVE 研发闭环 · P14</div>
+            <div class="s-kicker">04 独立章节 · AI-NATIVE 研发闭环 · P13</div>
             <h2 class="s-title">范式升维：人机共享“证据画布”，释放 Agent 专家级调优能力</h2>
           </div>
           <span class="s-tag tag-amber">范式升维</span>
@@ -1542,17 +1471,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P14 演讲备注</span><span>1.5 min</span></div>
+        <div class="notes-label"><span>P13 演讲备注</span><span>1.5 min</span></div>
         这是独立升维章的开篇：解释为什么可观测体系是 Coding Agent 真正落地的核心拼图——纯对话看不清硬件拓扑，纯工具不能改码，只有“人机共享证据画布”能把两者合二为一。
       </aside>
     </section>
 
-    <!-- ==================== P15 · V1 对话闭环实机原型 ==================== -->
+    <!-- ==================== P14 · V1 对话闭环实机原型 ==================== -->
     <section class="slide-wrap" data-chapter="4" data-title="AI-Native 范式一：V1 对话驱动三轮闭环">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 范式一 · P15</div>
+            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 范式一 · P14</div>
             <h2 class="s-title">V1 对话闭环：三轮跑通“生成审查 → 上板诊断 → 一键重构”</h2>
           </div>
           <span class="s-tag tag-amber">可直接在页内交互</span>
@@ -1583,17 +1512,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P15 演讲备注 / 实机演示</span><span>2 min</span></div>
+        <div class="notes-label"><span>P14 演讲备注 / 实机演示</span><span>2 min</span></div>
         演示建议：左栏点顶部 01→02→03 阶段跳转，重点展示 Turn 2 中拖入运行产物包后，右侧画布直接展开 72 核泳道并下钻到 Assignment，勾选建议 1 即可触发 Turn 3 重构。
       </aside>
     </section>
 
-    <!-- ==================== P16 · V2 多轮探索画布实机截图拼图 ==================== -->
+    <!-- ==================== P15 · V2 多轮探索画布实机截图拼图 ==================== -->
     <section class="slide-wrap" data-chapter="4" data-title="AI-Native 范式二：V2 多轮实验探索画布">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 范式二 · P16</div>
+            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 范式二 · P15</div>
             <h2 class="s-title">V2 探索画布：面向极致调优的多分支演进、靶心门禁与 A/B 对照</h2>
           </div>
           <a class="s-tag tag-blue" style="text-decoration:none;" href="../Design/full-stroy/v2/index.html" target="_blank">打开 V2 实机交互 ↗</a>
@@ -1628,17 +1557,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P16 演讲备注</span><span>2 min</span></div>
+        <div class="notes-label"><span>P15 演讲备注</span><span>2 min</span></div>
         高难度算子调优往往需要 10+ 轮并行探索，纯对话流会淹没历史上下文。V2 通过演进地形、靶心门禁、分支泳道三视图，把个人隐性试错沉淀为可追溯的团队实验资产。
       </aside>
     </section>
 
-    <!-- ==================== P17 · 业务价值账与北极星指标 ==================== -->
+    <!-- ==================== P16 · 业务价值账与北极星指标 ==================== -->
     <section class="slide-wrap" data-chapter="5" data-title="业务价值账与北极星指标">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">05 业务价值账 · P17</div>
+            <div class="s-kicker">05 业务价值账 · P16</div>
             <h2 class="s-title">业务价值账：把体验投入翻译为可量化的交付加速度</h2>
           </div>
           <span class="s-tag tag-emerald">ROI & 北极星</span>
@@ -1691,17 +1620,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P17 演讲备注</span><span>1.5 min</span></div>
+        <div class="notes-label"><span>P16 演讲备注</span><span>1.5 min</span></div>
         用业务团队听得懂的三笔账收拢前面四章的价值：第一笔省排障时间，第二笔放大专家产能，第三笔稳住 V4.1 和 A3→A5 迁移的质量底线。
       </aside>
     </section>
 
-    <!-- ==================== P18 · 三阶段落地路线图 ==================== -->
+    <!-- ==================== P17 · 三阶段落地路线图 ==================== -->
     <section class="slide-wrap" data-chapter="6" data-title="落地路线图：复用现有资产，三阶段演进">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">06 落地与协同 · P18</div>
+            <div class="s-kicker">06 落地与协同 · P17</div>
             <h2 class="s-title">三阶段落地路线图：复用现有工程资产，小步快跑演进</h2>
           </div>
           <span class="s-tag tag-blue">务实落地</span>
@@ -1757,17 +1686,17 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P18 演讲备注</span><span>1.5 min</span></div>
+        <div class="notes-label"><span>P17 演讲备注</span><span>1.5 min</span></div>
         强调务实演进：不推倒重来，P0 先把现有工具链最卡脖子的数据统一和结论先行做好，P1 拉通全栈三层，P2 顺势接入 Agent 闭环。
       </aside>
     </section>
 
-    <!-- ==================== P19 · 协同机制与拍板事项 ==================== -->
+    <!-- ==================== P18 · 协同机制与拍板事项 ==================== -->
     <section class="slide-wrap" data-chapter="6" data-title="协同机制与需业务团队拍板的 3 件事">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">06 落地与协同 · P19</div>
+            <div class="s-kicker">06 落地与协同 · P18</div>
             <h2 class="s-title">跨团队协同机制与本次汇报需拍板的 3 件事</h2>
           </div>
           <span class="s-tag tag-emerald">Call to Action</span>
@@ -1832,7 +1761,7 @@
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P19 收尾 & 拍板</span><span>1 min</span></div>
+        <div class="notes-label"><span>P18 收尾 & 拍板</span><span>1 min</span></div>
         明确落在三个具体可拍板的事项上，现场即可拉齐接口人与试点范围，并随时切回前序原型页深入答疑。
       </aside>
     </section>
@@ -1841,7 +1770,7 @@
 
   <div class="dock" role="navigation" aria-label="翻页控制">
     <button id="btnPrev" type="button" title="上一页 (←)">←</button>
-    <span class="counter" id="dockCounter">01 / 19</span>
+    <span class="counter" id="dockCounter">01 / 18</span>
     <button id="btnNext" type="button" title="下一页 (→)">→</button>
     <span class="dock-sep"></span>
     <button id="btnDockFs" type="button" title="全屏 (F)">全屏</button>
@@ -1851,7 +1780,7 @@
   <div class="overview" id="overviewModal" aria-hidden="true">
     <div class="overview-box">
       <div class="overview-head">
-        <h3 style="margin:0; font-size:16px;">全览导航（19 页）</h3>
+        <h3 style="margin:0; font-size:16px;">全览导航（18 页）</h3>
         <button class="ctrl-btn" id="btnCloseOverview" type="button">关闭 (Esc)</button>
       </div>
       <div class="overview-grid" id="overviewGrid"></div>
@@ -1882,8 +1811,8 @@
       const BASE_H = 810;
 
       const chapterNames = {
-        '0': '封面', 'toc': '目录', '1': '01 战略与痛点', '2': '02 顶层架构',
-        '3': '03 三层穿透', '4': '04 AI-Native 闭环', '5': '05 业务价值', '6': '06 落地协同'
+        '0': '封面', 'toc': '目录', '1': '01 洞察与架构', '2': '01 洞察与架构',
+        '3': '02 全栈体验方案', '4': '03 AI-Native 范式', '5': '04 价值与落地', '6': '04 价值与落地'
       };
 
       function scaleIframes() {
@@ -1979,9 +1908,9 @@
         btnPrev.disabled = current === 0;
         btnNext.disabled = current === slides.length - 1;
 
-        const ch = slides[current].dataset.chapter;
+        const chName = chapterNames[slides[current].dataset.chapter];
         chapBtns.forEach((b) => {
-          b.classList.toggle('is-active', slides[Number(b.dataset.goto)].dataset.chapter === ch);
+          b.classList.toggle('is-active', chapterNames[slides[Number(b.dataset.goto)].dataset.chapter] === chName);
         });
 
         if (html.dataset.view === 'scroll' && scrollInto) {
