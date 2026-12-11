@@ -270,20 +270,30 @@
       });
     }
 
-    // 2. Frameless Editorial Big-Number E2E Readout
+    // 2. Frameless Editorial Big-Number E2E Readout + Continuous Proportional Spectrum Bar
     const { totalMs, profile, segs } = computeE2E();
-    const pct = v => ((v / Math.max(0.01, totalMs)) * 100).toFixed(1) + '%';
+    const pctNum = v => (v / Math.max(0.01, totalMs)) * 100;
+    const pct = v => pctNum(v).toFixed(1) + '%';
+    const maxMs = Math.max(...segs.map(s => s.ms));
+
     e2eEl.innerHTML = `
-      <div class="e2e-kpi-total">
-        <span class="e2e-kpi-label">E2E Total</span>
-        <span class="e2e-kpi-num">${totalMs.toFixed(2)}<small>ms</small></span>
+      <div class="e2e-row">
+        <div class="e2e-kpi-total">
+          <span class="e2e-kpi-label">E2E Total <em>${state.stepId}</em></span>
+          <span class="e2e-kpi-num">${totalMs.toFixed(2)}<small>ms</small></span>
+        </div>
+        <div class="atlas-e2e-segs ${state.breakdownFilter ? 'has-filter' : ''}">
+          ${segs.map(s => `
+            <button type="button" class="e2e-pill ${s.ms === maxMs ? 'is-dominant' : ''}" data-e2e-seg="${s.id}" aria-pressed="${state.breakdownFilter === s.id}" style="--seg-c:${s.color}" title="点击按 ${s.label} (${s.ms.toFixed(2)} ms · ${pct(s.ms)}) 过滤当前时间轴">
+              <span class="e2e-kpi-label">${s.label} <em>${pct(s.ms)}</em></span>
+              <span class="e2e-kpi-num">${s.ms.toFixed(2)}<small>ms</small></span>
+            </button>
+          `).join('')}
+        </div>
       </div>
-      <div class="atlas-e2e-segs ${state.breakdownFilter ? 'has-filter' : ''}">
+      <div class="e2e-spectrum ${state.breakdownFilter ? 'has-filter' : ''}" aria-hidden="true">
         ${segs.map(s => `
-          <button type="button" class="e2e-pill" data-e2e-seg="${s.id}" aria-pressed="${state.breakdownFilter === s.id}" style="--seg-c:${s.color}" title="点击按 ${s.label} (${s.ms.toFixed(2)} ms · ${pct(s.ms)}) 过滤当前时间轴">
-            <span class="e2e-kpi-label">${s.label}</span>
-            <span class="e2e-kpi-num">${s.ms.toFixed(2)}<small>ms</small></span>
-          </button>
+          <button type="button" class="e2e-spectrum-seg ${state.breakdownFilter === s.id ? 'is-active' : ''}" data-e2e-seg="${s.id}" style="flex:${Math.max(pctNum(s.ms), 2.5)} 0 0;--seg-c:${s.color}" title="${s.label} · ${s.ms.toFixed(2)} ms (${pct(s.ms)})"></button>
         `).join('')}
       </div>
     `;

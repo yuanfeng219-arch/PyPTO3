@@ -76,19 +76,31 @@ button:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2p
 #request-stage-root {
   width: 100%;
   height: 100%;
-  padding-top: 106px;
+  padding-top: 112px;
 }
 
-/* ---------- Floating Top-Left Editorial Breadcrumb & E2E Micro-Ribbon ---------- */
+/* Remove CriticalPathSwimlane's duplicate fixed title so it never overlaps the unified E2E header */
+#request-stage-root > header,
+#request-stage-root .page-title {
+  display: none !important;
+}
+
+/* Keep CriticalPathSwimlane's native inspector/info icons neatly below the host top-right HUD */
+#request-stage-root .top-tools {
+  top: 68px !important;
+  right: 24px !important;
+}
+
+/* ---------- Floating Top-Left Editorial Identity & Big-Number E2E Readout ---------- */
 .atlas-hud-left {
   position: fixed;
-  top: 18px;
-  left: 24px;
+  top: 22px;
+  left: 32px;
   z-index: 60;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-width: min(760px, calc(100vw - 380px));
+  gap: 10px;
+  max-width: min(820px, calc(100vw - 360px));
   pointer-events: none;
 }
 
@@ -136,65 +148,87 @@ button:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2p
   color: var(--ink);
 }
 
-/* Frameless Editorial Big-Number E2E Readout (Spatial Systems UI — no card chrome) */
+/* Frameless Editorial Big-Number E2E Readout (Spatial Systems UI — refined Swiss hierarchy) */
 .atlas-e2e-ribbon {
   display: inline-flex;
-  align-items: baseline;
-  gap: 28px;
+  flex-direction: column;
+  gap: 10px;
   padding: 0;
   background: transparent;
   border: 0;
-  border-radius: 0;
   width: fit-content;
   max-width: 100%;
+}
+
+.e2e-row {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 28px;
 }
 
 .e2e-kpi-total {
   display: flex;
   flex-direction: column;
   padding-right: 28px;
-  border-right: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .e2e-kpi-label {
-  font: 500 11px/1.2 var(--mono);
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 500 10px/1.2 var(--sans);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--dim);
   white-space: nowrap;
+}
+
+.e2e-kpi-label em {
+  font: 400 10px/1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
 }
 
 .e2e-kpi-num {
   margin-top: 4px;
-  font: 400 clamp(28px, 2.3vw, 36px)/1 var(--mono);
-  letter-spacing: -0.04em;
+  font: 300 clamp(22px, 1.85vw, 28px)/1 var(--sans);
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
   white-space: nowrap;
+  transition: color 0.15s;
 }
 
 .e2e-kpi-total .e2e-kpi-num {
   font-size: clamp(32px, 2.7vw, 42px);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.e2e-pill.is-dominant .e2e-kpi-num,
+.e2e-pill:hover .e2e-kpi-num,
+.e2e-pill[aria-pressed="true"] .e2e-kpi-num {
+  color: var(--ink);
 }
 
 .e2e-kpi-num small {
-  margin-left: 4px;
-  font-size: 13px;
-  font-weight: 400;
+  margin-left: 3px;
+  font: 400 11px/1 var(--mono);
   letter-spacing: 0;
   color: var(--dim);
 }
 
-.e2e-kpi-sub {
-  margin-top: 3px;
-  font: 10px/1.2 var(--mono);
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
+.e2e-kpi-total .e2e-kpi-num small {
+  font-size: 13px;
+  margin-left: 4px;
 }
 
 .atlas-e2e-segs {
   display: inline-flex;
-  align-items: baseline;
+  align-items: flex-end;
   gap: 26px;
 }
 
@@ -203,37 +237,51 @@ button:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2p
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 0 0 6px;
+  padding: 0;
   border: 0;
-  border-radius: 0;
   background: transparent;
   text-align: left;
-  transition: opacity 0.15s;
+  transition: opacity 0.16s;
 }
 
-.e2e-pill::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.5px;
-  background: var(--seg-c);
-  opacity: 0.35;
-  transition: opacity 0.15s, height 0.15s;
-}
-
-.e2e-pill:hover::after {
-  opacity: 0.9;
-}
-
-.e2e-pill[aria-pressed="true"]::after {
-  opacity: 1;
-  height: 2px;
+.e2e-pill:hover .e2e-kpi-label,
+.e2e-pill[aria-pressed="true"] .e2e-kpi-label {
+  color: var(--muted);
 }
 
 .atlas-e2e-segs.has-filter .e2e-pill:not([aria-pressed="true"]) {
-  opacity: 0.3;
+  opacity: 0.28;
+}
+
+/* Single continuous proportional 3px micro-bar across the bottom */
+.e2e-spectrum {
+  display: flex;
+  width: 100%;
+  height: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.e2e-spectrum-seg {
+  height: 100%;
+  min-width: 6px;
+  border-radius: 999px;
+  background: var(--seg-c);
+  opacity: 0.55;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.16s;
+}
+
+.e2e-spectrum-seg:hover,
+.e2e-spectrum-seg.is-active {
+  opacity: 1;
+}
+
+.e2e-spectrum.has-filter .e2e-spectrum-seg:not(.is-active) {
+  opacity: 0.18;
 }
 
 /* ---------- Floating Top-Right Liquid-Glass Controls ---------- */
