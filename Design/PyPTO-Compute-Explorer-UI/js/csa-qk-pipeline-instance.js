@@ -87,7 +87,7 @@
         height: aicH,
         pipes: showPipe
           ? [
-              { id: 'mte2', label: 'MTE2', desc: 'Gather KV / Load Q', top: aicTop + 8, height: aicSubH },
+              { id: 'mte2', label: 'MTE2', desc: 'KV / Q / tpop', top: aicTop + 8, height: aicSubH },
               { id: 'cube', label: 'Cube', desc: 'QK / PV Acc', top: aicTop + 8 + aicSubH + 3, height: aicSubH },
               { id: 'fix', label: 'FIX', desc: 'tpush / Store O', top: aicTop + 8 + (aicSubH + 3) * 2, height: aicSubH },
             ]
@@ -103,8 +103,8 @@
         height: aivH,
         pipes: showPipe
           ? [
-              { id: 'mte2', label: 'MTE2', desc: 'tpop / Bias', top: aiv0Top + 7, height: aivSubH },
-              { id: 'vec', label: 'Vector', desc: 'Scale / Softmax', top: aiv0Top + 7 + aivSubH + 3, height: aivSubH },
+              { id: 'mte2', label: 'MTE2', desc: 'tpop qk_raw', top: aiv0Top + 7, height: aivSubH },
+              { id: 'vec', label: 'Vector', desc: 'Scale → Cast', top: aiv0Top + 7 + aivSubH + 3, height: aivSubH },
               { id: 'mte3', label: 'MTE3', desc: 'tpush / Store m,l', top: aiv0Top + 7 + (aivSubH + 3) * 2, height: aivSubH },
             ]
           : [],
@@ -140,6 +140,127 @@
 
     let aicT = 0.35;
     let aiv0T = 0.35;
+
+    if (showPipe) {
+      aicT = aiv0T = 0;
+      const model = new Map(global.PtoCsaCanonicalQk.nodes.map(n => [n.id, n]));
+      const icons = { window:'cache', selected:'cache', 'q-view':'reshape', qk:'matmul',
+        score:'gate', 'row-max':'reduce', exp:'activation', 'row-sum':'reduce',
+        cast:'reshape', pv:'matmul', 'partial-write':'cache', 'invalid-block':'gate' };
+
+      // Logic steps advance across pipes while labels on separate rows can share horizontal space.
+      function card(index, pipe, start, width, hb, fields) {
+        const core = cores[index], lane = core.pipes.find(p => p.id === pipe);
+        const op = model.get(fields.symbol);
+        const range = op?.source.ranges[0];
+        return register({
+          core:core.id, pipe, hb, slot:hb, x:tToX(start), y:lane.top + 5,
+          w:width, h:lane.height - 10, end:start + (width + 6) / UNIT_W,
+          kind:op ? 'op-pill' : 'dma-block', icon:icons[fields.symbol],
+          title:op?.name, debugTip:op?.description, sourceLine:range?.start,
+          range:range && [range.start, range.end], ...fields,
+        });
+      }
+
+      function transfer(index, pipe, start, hb, uid, event, action) {
+        const raw = event === 'C2V_PIPE', companion = index === 2;
+        const tensor = raw ? 'qk_raw' : 'qk_exp_bf16';
+        const slot = (raw ? 'C2V' : 'V2C') + ' Slot ' + hb;
+        const push = action === 'tpush';
+        const line = raw ? (push ? 285 : 286) : (push ? 295 : 296);
+        return card(index, pipe, start, raw ? 108 : 136, hb, {
+          uid:uid + ':hb' + hb, stage:raw ? (push ? 'qk' : 'stats') : (push ? 'write' : 'pv'),
+          title:action + ' ' + tensor, subtitle:slot + (companion ? ' · 伴随同步' : ''),
+          sourceLine:line, range:[line,line], transfer:event,
+          [push ? 'syncOut' : 'syncIn']:event,
+          debugTip:companion ? 'AIV 1 仅参与 ' + slot + ' 握手，不搬运数据。'
+            : push ? '将 ' + tensor + ' 写入 ' + slot : '从 ' + slot + ' 读取 ' + tensor,
+        });
+      }
+
+      function connect(from, to) {
+        const event = from.syncOut, slot = from.slot, down = event === 'C2V_PIPE';
+        syncEdges.push({
+          id:'sync:' + (down ? 'C2V' : 'V2C') + ':hb' + slot, event, slot, sourceCore:from.core, fromUid:from.uid, toUid:to.uid,
+          from:{x:from.x + from.w - 10, y:from.y + (down ? from.h : 0)},
+          to:{x:to.x + 10, y:to.y + (down ? 0 : to.h)},
+          busY:highwayTop + (down ? 8 : 28) + slot * 10, color:EVENT_META[event].color,
+        });
+      }
+
+      if (!item.valid) {
+        aiv0T = card(1, 'mte3', aiv0T, 210, undefined, {
+          uid:'aiv0:neutral', symbol:'invalid-block', stage:'neutral',
+          subtitle:'H0–63 · mi=−3e38 · li=0 · oi=0',
+          debugTip:'跳过 KV 读取和矩阵计算，按 4 段 H_TILE=16 写回中性值。',
+        }).end;
+      } else {
+        const kv = card(0, 'mte2', aicT, 164, undefined, {
+          uid:'aic:gather-kv', symbol:item.sparseBlock === 0 ? 'window' : 'selected',
+          stage:'gather', subtitle:'L1 KV · [128, 512]',
+        });
+        aicT = kv.end;
+        const raw = [], weights = [];
+        let nextVector = 0;
+        for (const hb of [0, 1]) {
+          card(0, 'mte2', aicT, 102, hb, {
+            uid:'aic:mte2-q:hb' + hb, symbol:'q-view', stage:'query', subtitle:`HB${hb} · [32, 512]`,
+          });
+          card(0, 'cube', aicT + .35, 106, hb, {
+            uid:'aic:cube-qk:hb' + hb, symbol:'qk', stage:'qk', subtitle:`HB${hb} · 4×K=128`,
+          });
+          raw[hb] = transfer(0, 'fix', aicT + .70, hb, 'aic:fix-c2v', 'C2V_PIPE', 'tpush');
+          aicT = raw[hb].end;
+        }
+
+        const vector = [
+          ['score', 'qk_scores'], ['row-max', 'qk_mi'], ['exp', 'qk_exp'],
+          ['row-sum', 'qk_li'], ['cast', 'qk_exp_bf16'],
+        ];
+        for (const hb of [0, 1]) {
+          const start = Math.max(nextVector, raw[hb].end);
+          const pop = transfer(1, 'mte2', start, hb, 'aiv0:mte2-pop', 'C2V_PIPE', 'tpop');
+          transfer(2, 'mte2', start, hb, 'aiv1:mte2', 'C2V_PIPE', 'tpop');
+          connect(raw[hb], pop);
+          let cursor = start + (hb ? .1 : .27);
+          for (const [symbol, output] of vector) {
+            const width = {score:104, 'row-max':88, exp:108, 'row-sum':88, cast:98}[symbol];
+            cursor = card(1, 'vec', cursor, width, hb, {
+              uid:`aiv0:${symbol}:hb${hb}`, symbol, stage:'stats', subtitle:`HB${hb} · ${output.replace("qk_", "")}`,
+            }).end;
+          }
+          nextVector = cursor + .06;
+          aiv0T = Math.max(aiv0T, cursor - .94);
+          weights[hb] = transfer(1, 'mte3', aiv0T, hb, 'aiv0:mte3-push', 'V2C_PIPE', 'tpush');
+          transfer(2, 'mte3', aiv0T, hb, 'aiv1:mte3', 'V2C_PIPE', 'tpush');
+          aiv0T = card(1, 'mte3', weights[hb].end, 154, hb, {
+            uid:'aiv0:store-ml:hb' + hb, symbol:'partial-write', stage:'write',
+            subtitle:`HB${hb} · sparse_blk_mi / li`, families:['mi','li'],
+          }).end;
+        }
+
+        for (const hb of [0, 1]) {
+          const start = Math.max(aicT, weights[hb].end);
+          const pop = transfer(0, 'mte2', start, hb, 'aic:mte2-pv', 'V2C_PIPE', 'tpop');
+          connect(weights[hb], pop);
+          card(0, 'cube', start + .36, 104, hb, {
+            uid:'aic:cube-pv:hb' + hb, symbol:'pv', stage:'pv', subtitle:`HB${hb} · 4×K=128`,
+            debugTip:'沿 K 维分 4 段累加，每段 32，共 128。复用 L1 KV，得到 qk_oi。',
+          });
+          aicT = card(0, 'fix', start + .72, 154, hb, {
+            uid:'aic:fix-o:hb' + hb, symbol:'partial-write', stage:'write',
+            subtitle:`HB${hb} · sparse_blk_oi`, families:['oi'],
+          }).end;
+          if (hb === 0) reuseArcs.push({
+            id:'reuse:l1-kv', slot:0, fromX:kv.x + kv.w / 2, toX:pop.x + pop.w / 2,
+            y:48, label:'L1 KV [128, 512] · HB0 / HB1 复用', color:'#F2C45F',
+          });
+        }
+      }
+      const maxT = Math.max(aicT, aiv0T);
+      return {width:Math.max(810, tToX(maxT) + 24), height:totalHeight, labelW, xOrigin, maxT,
+        cores, blocks, groups, syncEdges, reuseArcs};
+    }
 
     if (!item.valid) {
       // Invalid branch: AIC skips Gather/QK/PV; AIV 0 writes neutral m/l/o for 4 H_TILE=16 segments.
@@ -545,270 +666,6 @@
         }
         aicT += GAP_U + 0.14;
       }
-    } else {
-      // PIPE-LEVEL CAUSAL VIEW: MTE2 / Cube / FIX on AIC; MTE2 / Vector / MTE3 on AIV 0 & AIV 1
-      for (const hb of [0, 1]) {
-        const slot = hb;
-        const headRange = hb === 0 ? 'H0–31' : 'H32–63';
-        const qLoad = register({
-          uid: `aic:mte2-q:hb${hb}`,
-          core: 'aic',
-          pipe: 'mte2',
-          stage: 'query',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(aicT),
-          y: yFor(cores[0], 'mte2'),
-          w: uToW(1.1) - 4,
-          h: hFor(cores[0]),
-          title: `MTE2 Load Q · HB${hb}`,
-          subtitle: `[32, 512] · ${headRange}`,
-          sourceLine: 280,
-          debugTip: `MTE2 将 Q[${hb * 32}:${hb * 32 + 32}, 0:512] 载入 L1，准备喂给 Cube 4 次 K=128 切片。`,
-        });
-        const cubeStart = aicT + 0.55;
-        register({
-          uid: `aic:cube-qk:hb${hb}`,
-          core: 'aic',
-          pipe: 'cube',
-          stage: 'qk',
-          hb,
-          slot,
-          kind: 'op-pill',
-          icon: 'matmul',
-          x: tToX(cubeStart),
-          y: yFor(cores[0], 'cube'),
-          w: uToW(2.4) - 4,
-          h: hFor(cores[0]),
-          title: `Cube QK · HB${hb}`,
-          subtitle: '4×K=128 · stage=2',
-          sourceLine: 282,
-          debugTip: `Cube 单元在 L0A/L0B 双缓冲下串行完成 4 段 K=128 矩阵乘累加，产出 FP32 Scores [32, 128]。`,
-        });
-        const fixStart = cubeStart + 2.48;
-        const fixBlock = register({
-          uid: `aic:fix-c2v:hb${hb}`,
-          core: 'aic',
-          pipe: 'fix',
-          stage: 'qk',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(fixStart),
-          y: yFor(cores[0], 'fix'),
-          w: uToW(1.05) - 4,
-          h: hFor(cores[0]),
-          title: `FIX tpush C2V`,
-          subtitle: `Slot ${slot} · 16 KB`,
-          syncOut: 'C2V_PIPE',
-          sourceLine: 282,
-          debugTip: `FIX 通路将 L0C Scores [32, 128] FP32 写入 qk_pv_c2v_slot_buffer 的 Slot ${slot}（16 KB），触发 AIV 0 消费。`,
-        });
-        c2vReady.set(hb, { t: fixStart + 1.15, x: fixBlock.x + fixBlock.w, y: fixBlock.y + fixBlock.h });
-        aicT = fixStart + 1.25;
-      }
-
-      for (const hb of [0, 1]) {
-        const slot = hb;
-        const c2v = c2vReady.get(hb);
-        const startT = Math.max(aiv0T, c2v.t);
-        const popBlock = register({
-          uid: `aiv0:mte2-pop:hb${hb}`,
-          core: 'aiv0',
-          pipe: 'mte2',
-          stage: 'stats',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(startT),
-          y: yFor(cores[1], 'mte2'),
-          w: uToW(0.95) - 4,
-          h: hFor(cores[1]),
-          title: `MTE2 tpop C2V`,
-          subtitle: `Slot ${slot} + Bias`,
-          syncIn: 'C2V_PIPE',
-          sourceLine: 284,
-          debugTip: `AIV 0 MTE2 从 C2V Slot ${slot} 读取 Scores [32, 128] 并立刻 tfree_to_aic，随后送入 Vector。`,
-        });
-        const vecStart = startT + 1.0;
-        register({
-          uid: `aiv0:vec-sm:hb${hb}`,
-          core: 'aiv0',
-          pipe: 'vec',
-          stage: 'stats',
-          hb,
-          slot,
-          kind: 'op-pill',
-          icon: 'softmax',
-          x: tToX(vecStart),
-          y: yFor(cores[1], 'vec'),
-          w: uToW(2.2) - 4,
-          h: hFor(cores[1]),
-          title: `Vec Scale/Softmax`,
-          subtitle: `HB${hb} · m/exp/l/cast`,
-          sourceLine: 285,
-          debugTip: `Vector 单元完成 muls、col_expand_add、row_max、exp、row_sum 与 BF16 cast。`,
-        });
-        const mte3Start = vecStart + 2.26;
-        const pushBlock = register({
-          uid: `aiv0:mte3-push:hb${hb}`,
-          core: 'aiv0',
-          pipe: 'mte3',
-          stage: 'write',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(mte3Start),
-          y: yFor(cores[1], 'mte3'),
-          w: uToW(1.25) - 4,
-          h: hFor(cores[1]),
-          title: `MTE3 tpush + m/l`,
-          subtitle: `V2C Slot ${slot}`,
-          syncOut: 'V2C_PIPE',
-          sourceLine: 294,
-          debugTip: `AIV 0 MTE3 将 BF16 exp 写入 V2C Slot ${slot}，同时写出两段 H_TILE=16 的 sparse_blk_mi / li。`,
-        });
-
-        // AIV 1 companion pipes
-        register({
-          uid: `aiv1:mte2:hb${hb}`,
-          core: 'aiv1',
-          pipe: 'mte2',
-          stage: 'stats',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(startT),
-          y: yFor(cores[2], 'mte2'),
-          w: uToW(0.95) - 4,
-          h: hFor(cores[2]),
-          title: `tpop (0行)`,
-          subtitle: `Slot ${slot}`,
-          sourceLine: 284,
-          debugTip: 'AIV 1 伴随核执行 valid_shape=[0,0] 的管道握手。',
-        });
-        register({
-          uid: `aiv1:mte3:hb${hb}`,
-          core: 'aiv1',
-          pipe: 'mte3',
-          stage: 'write',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(mte3Start),
-          y: yFor(cores[2], 'mte3'),
-          w: uToW(1.1) - 4,
-          h: hFor(cores[2]),
-          title: `tpush (0行)`,
-          subtitle: `Slot ${slot}`,
-          sourceLine: 294,
-          debugTip: 'AIV 1 伴随核执行 valid_shape=[0,0] 的 V2C 管道握手。',
-        });
-
-        syncEdges.push({
-          id: `sync:C2V:hb${hb}`,
-          event: 'C2V_PIPE',
-          slot,
-          sourceCore: 'aic',
-          from: { x: c2v.x, y: c2v.y },
-          to: { x: popBlock.x + 8, y: popBlock.y },
-          busY: highwayTop + 8 + slot * 12,
-          color: EVENT_META.C2V_PIPE.color,
-        });
-
-        v2cReady.set(hb, {
-          t: mte3Start + 1.32,
-          x: pushBlock.x + pushBlock.w - 8,
-          y: cores[1].top + 6,
-        });
-        aiv0T = mte3Start + 1.45;
-      }
-
-      for (const hb of [0, 1]) {
-        const slot = hb;
-        const v2c = v2cReady.get(hb);
-        const startT = Math.max(aicT, v2c.t);
-        const popV2c = register({
-          uid: `aic:mte2-pv:hb${hb}`,
-          core: 'aic',
-          pipe: 'mte2',
-          stage: 'pv',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(startT),
-          y: yFor(cores[0], 'mte2'),
-          w: uToW(1.0) - 4,
-          h: hFor(cores[0]),
-          title: `MTE2 tpop V2C`,
-          subtitle: `Slot ${slot} · exp BF16`,
-          syncIn: 'V2C_PIPE',
-          sourceLine: 295,
-          debugTip: `AIC MTE2 从 V2C Slot ${slot} 取出 BF16 exp [32,128]，与常驻 L1 的 KV [128,512] 一起喂给 Cube PV。`,
-        });
-        const cubeStart = startT + 1.06;
-        register({
-          uid: `aic:cube-pv:hb${hb}`,
-          core: 'aic',
-          pipe: 'cube',
-          stage: 'pv',
-          hb,
-          slot,
-          kind: 'op-pill',
-          icon: 'matmul',
-          x: tToX(cubeStart),
-          y: yFor(cores[0], 'cube'),
-          w: uToW(2.35) - 4,
-          h: hFor(cores[0]),
-          title: `Cube PV · HB${hb}`,
-          subtitle: '4×K=32 · L1 V复用',
-          sourceLine: 295,
-          debugTip: `Cube 单元 4×K=32 累加产出 Partial O FP32 [32, 512]，结束后调用 tfree_to_aiv。`,
-        });
-        const fixStart = cubeStart + 2.42;
-        register({
-          uid: `aic:fix-o:hb${hb}`,
-          core: 'aic',
-          pipe: 'fix',
-          stage: 'write',
-          hb,
-          slot,
-          kind: 'dma-block',
-          x: tToX(fixStart),
-          y: yFor(cores[0], 'fix'),
-          w: uToW(1.2) - 4,
-          h: hFor(cores[0]),
-          title: `FIX Store O`,
-          subtitle: '2×[16, 512] FP32',
-          sourceLine: 297,
-          debugTip: `FIX 通路将 Partial O 拆为两段 [16, 512] 写入 GM sparse_blk_oi。`,
-        });
-
-        syncEdges.push({
-          id: `sync:V2C:hb${hb}`,
-          event: 'V2C_PIPE',
-          slot,
-          sourceCore: 'aiv0',
-          from: { x: v2c.x, y: v2c.y },
-          to: { x: popV2c.x + 8, y: cores[0].top + cores[0].height - 8 },
-          busY: highwayTop + 28 + slot * 10,
-          color: EVENT_META.V2C_PIPE.color,
-        });
-
-        if (hb === 0) {
-          reuseArcs.push({
-            id: 'reuse:l1-kv',
-            slot: 0,
-            fromX: kvReuseOriginX,
-            toX: popV2c.x + 12,
-            y: cores[0].top - 6,
-            label: 'L1 KV [128,512] 复用',
-            color: '#F2C45F',
-          });
-        }
-        aicT = fixStart + 1.38;
-      }
     }
 
     const maxT = Math.max(aicT, aiv0T) + 0.6;
@@ -826,20 +683,90 @@
     };
   }
 
+  // The device trace records whole core intervals across all iterations.
+  // Project the compiler schedule into that interval, never label it as a
+  // per-instruction sample. K segments and the softmax split are estimates.
+  function projectRuntime(layout, item, detail, rank) {
+    const ranks = global.PTO_CSA_QK_RUNTIME_TRACE?.ranks;
+    const group = (ranks?.[rank] || ranks?.[0])?.groups?.find(g => g.workMix?.logicalLane === detail.block);
+    if (!group) return;
+    const cores = [group.aic, group.aiv0, group.aiv1];
+    const origin = Math.min(...cores.map(c => c.startUs));
+    const span = Math.max(...cores.map(c => c.endUs)) - origin;
+    const logical = global.PtoCsaQkPipelineInstance.getLogicalSchedule(item, detail);
+    const events = new Map(logical.events.map(e => [e.uid, e]));
+    const times = new Map();
+    function put(uid, start, duration) {
+      times.set(uid, {start, duration, end:start + duration});
+    }
+    function copy(uid, source = uid) {
+      const e = events.get(source);
+      put(uid, e.start, e.duration);
+    }
+    if (item.valid) {
+      copy('aic:gather-kv');
+      for (const hb of [0, 1]) {
+        const suffix = ':hb' + hb;
+        copy('aic:mte2-q' + suffix, 'aic:load-q' + suffix);
+        for (const op of ['qk','pv']) {
+          const first = events.get('aic:' + op + suffix + ':k0');
+          const last = events.get('aic:' + op + suffix + ':k3');
+          put('aic:cube-' + op + suffix, first.start, last.start + last.duration - first.start);
+        }
+        const qk = times.get('aic:cube-qk' + suffix);
+        const bias = events.get('aiv0:bias' + suffix);
+        const softmax = events.get('aiv0:sm' + suffix);
+        const store = events.get('aiv0:store-ml' + suffix);
+        put('aic:fix-c2v' + suffix, qk.end, .16);
+        for (const lane of ['aiv0','aiv1']) {
+          put(lane + (lane === 'aiv0' ? ':mte2-pop' : ':mte2') + suffix, bias.start, .22);
+          put(lane + (lane === 'aiv0' ? ':mte3-push' : ':mte3') + suffix, store.start, .32);
+        }
+        put('aiv0:score' + suffix, bias.start + .22, bias.duration - .22);
+        ['row-max','exp','row-sum','cast'].forEach((op,i) =>
+          put('aiv0:' + op + suffix, softmax.start + i * softmax.duration / 4, softmax.duration / 4));
+        put('aiv0:store-ml' + suffix, store.start + .32, store.duration - .32);
+        put('aic:mte2-pv' + suffix, times.get('aic:cube-pv' + suffix).start - .28, .28);
+        copy('aic:fix-o' + suffix, 'aic:store-o' + suffix);
+      }
+    } else {
+      const first = events.get('aiv0:neutral:0'), last = events.get('aiv0:neutral:3');
+      put('aiv0:neutral', first.start, last.start + last.duration - first.start);
+    }
+    const scale = (layout.width - layout.xOrigin - 24) / span;
+    const anchor = item.valid ? group.aic : group.aiv0;
+    const offset = anchor.startUs + anchor.setupUs - origin;
+    const unit = (anchor.endUs - origin - offset) / logical.span;
+    for (const b of layout.blocks) {
+      const time = times.get(b.uid);
+      const start = offset + time.start * unit, end = offset + time.end * unit;
+      b.runtime = { x:layout.xOrigin + start * scale, w:(end - start) * scale,
+        tip:`${b.title} · ${b.subtitle}\n按核组跨度推算 ${start.toFixed(2)}–${end.toFixed(2)} μs · ${(end-start).toFixed(2)} μs` };
+    }
+    layout.trace = {span, scale, group:group.group};
+    if (item.valid) {
+      const firstPop = layout.blocks.find(b => b.uid === 'aiv0:mte2-pop:hb0');
+      const left = layout.xOrigin + (group.aiv0.startUs - origin + group.aiv0.setupUs) * scale;
+      layout.wait = {x:left, w:firstPop.runtime.x - left - 6, y:firstPop.y, h:firstPop.h};
+    }
+  }
+
   function renderSvg(layout, selection) {
     const { width, height, labelW, xOrigin, maxT, cores, blocks, groups, syncEdges, reuseArcs } = layout;
-    const marks = [];
-    const gridlines = [];
-    for (let u = 0; u <= Math.ceil(maxT); u += 2) {
-      const x = Math.round(xOrigin + u * UNIT_W);
-      marks.push(`<span class="viz2-pi-axis__mark" style="left:${x - xOrigin}px">u${u}</span>`);
-      gridlines.push(`<i class="viz2-pi-gridline" style="left:${x}px;top:${HEADER_H - 12}px;height:${height - HEADER_H + 14}px"></i>`);
+    function axis(runtime) {
+      const trace = layout.trace;
+      const step = runtime ? (width < 900 ? 200 : trace.span > 600 ? 100 : 50) : 1;
+      const marks = [], grid = [];
+      for (let t = 0; t <= (runtime ? trace.span : maxT); t += step) {
+        const x = t * (runtime ? trace.scale : UNIT_W);
+        marks.push(`<span class="viz2-pi-axis__mark" style="left:${x}px">${runtime ? t + ' μs' : 'u' + t}</span>`);
+        grid.push(`<i class="viz2-pi-gridline" style="left:${x+xOrigin}px;top:${HEADER_H-12}px;height:${height-HEADER_H+14}px"></i>`);
+      }
+      const title = runtime ? `核组 ${trace.group} 实测跨度 ${trace.span.toFixed(2)} μs · 单项流程按比例展开，算子时间为推算值` : '逻辑步 →';
+      return `<div data-time-axis="${runtime ? 'runtime' : 'static'}"><div class="viz2-pi-axis" style="left:${xOrigin}px;width:${width-xOrigin-24}px">
+        <div class="viz2-pi-axis__title">${title}</div>${marks.join('')}</div>${grid.join('')}</div>`;
     }
-
-    const axisHtml = `<div class="viz2-pi-axis" style="left:${xOrigin}px;width:${width - xOrigin - 24}px">
-      <div class="viz2-pi-axis__title">理论因果逻辑时间（按算子单元推进，非实测耗时） →</div>
-      ${marks.join('')}
-    </div>${gridlines.join('')}`;
+    const axisHtml = axis(false) + (layout.trace ? axis(true) : '');
 
     const lanesHtml = cores.map(core => {
       const pipeRail = core.pipes.length
@@ -887,9 +814,10 @@
       const dot = b.syncOut && EVENT_META[b.syncOut]
         ? `<i class="viz2-pi-ev-dot" style="--ev-color:${EVENT_META[b.syncOut].color}"></i>`
         : '';
-      return `<button type="button" class="${cls}" data-csa-pi-uid="${esc(b.uid)}" data-pipe="${esc(b.pipe || '')}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px" title="${esc(b.debugTip)}">
+      return `<button type="button" class="${cls}" data-csa-pi-uid="${esc(b.uid)}" data-graph-symbol="${esc(b.symbol)}" data-pipe="${esc(b.pipe || '')}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px" title="${esc(b.debugTip)}">
         <span class="viz2-pi-event__head">${b.icon ? opIcon(b.icon) : ''}<b>${esc(b.title)}</b>${dot}</span>
         <small>${esc(b.subtitle)}</small>
+        ${b.pipe === 'cube' ? '<span class="qk-segments" aria-hidden="true"><i>K0</i><i>K1</i><i>K2</i><i>K3</i></span>' : ''}
       </button>`;
     }).join('');
 
@@ -927,7 +855,11 @@
       reuseSvg = `<svg class="viz2-pi-overlay" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${arcs}</svg>`;
     }
 
-    return `${axisHtml}${lanesHtml}${groupsHtml}${blocksHtml}${syncSvg}${reuseSvg}`;
+    const wait = layout.wait;
+    const waitHtml = wait?.w > 120
+      ? `<span class="qk-wait" style="left:${wait.x}px;top:${wait.y}px;width:${wait.w}px;height:${wait.h}px">wait qk_raw</span>`
+      : '';
+    return `${axisHtml}${lanesHtml}${groupsHtml}${waitHtml}${blocksHtml}${syncSvg}${reuseSvg}`;
   }
 
   function inspectorHtml(selection, layout, item, detail) {
@@ -981,6 +913,10 @@
     let selection = null;
     let cam = { x: 16, y: 12, scale: 0.85 };
     let drag = null;
+    let runtime = !!options.runtime, progress = runtime ? 1 : 0;
+    let frame = 0, clock = null, hovered = null;
+    let nodes, axes, edges, reuse, wait;
+
 
     host.innerHTML = `<div class="viz2-pipeline-instance csa-qp-instance">
       <div class="viz2-pi-viewport" tabindex="0">
@@ -996,6 +932,7 @@
     </div>`;
 
     if (options.stepper) host.querySelector('.viz2-pi-tools').prepend(options.stepper);
+    const instance = host.querySelector('.viz2-pipeline-instance');
     const viewport = host.querySelector('.viz2-pi-viewport');
     const scene = host.querySelector('[data-csa-pi-scene]');
     const scaleOut = host.querySelector('[data-csa-pi-scale]');
@@ -1022,7 +959,7 @@
       const compact = viewport.clientHeight < 220;
       const tools = viewport.querySelector('.viz2-pi-tools');
       const left = 14;
-      const top = compact ? 6 : 12;
+      const top = 12;
       const right = compact ? tools.offsetWidth + 32 : 14;
       const bottom = compact ? 6 : tools.offsetHeight + 24;
       const width = viewport.clientWidth - left - right;
@@ -1031,20 +968,139 @@
       cam = {
         scale: s,
         x: Math.round(left + (width - layout.width * s) / 2),
-        y: Math.round(top + (height - layout.height * s) / 2),
+        y: top,
       };
       applyCamera();
     }
 
-    const tensorStage=global.PtoCsaTensorStage.mount(host.querySelector('.viz2-pipeline-instance'), {
-      onClose(){kvMode=false;selection=null;scene.querySelectorAll('.is-selected').forEach(e=>e.classList.remove('is-selected'));},onResize:fit, onSelectBlock:sb=>options.onSelectBlock?.(sb),
+    function bindTimeline() {
+      nodes = new Map(layout.blocks.map(b => [b.uid, {
+        block:b, el:scene.querySelector(`[data-csa-pi-uid="${b.uid}"]`)
+      }]));
+      axes = scene.querySelectorAll('[data-time-axis]');
+      wait = scene.querySelector('.qk-wait');
+      edges = layout.syncEdges.map(edge => {
+        const el = scene.querySelector(`[data-csa-pi-sync="${edge.id}"]`);
+        return {edge, el, paths:el.querySelectorAll('path'), dot:el.querySelector('circle')};
+      });
+      const layer = scene.querySelector('.viz2-pi-reuse-layer');
+      reuse = layer && {path:layer.querySelector('path'), text:layer.querySelector('text')};
+    }
+
+    // One interpolation drives card bounds, both ends of every edge and the arc.
+    // The camera and the rail DOM stay untouched, including during reversals.
+    function paintTimeline(t) {
+      progress = t;
+      const mix = (a,b) => a + (b-a)*t;
+      axes.forEach((el,i) => {
+        el.style.opacity = i ? t : 1-t;
+        el.setAttribute('aria-hidden',String(Boolean(i) !== runtime));
+      });
+      if (wait) wait.style.width = Math.max(0, mix(0,layout.wait.w,t)) + 'px';
+      scene.style.setProperty('--qk-time', t);
+      for (const n of nodes.values()) {
+        const b = n.block, target = b.runtime || b;
+        n.x = mix(b.x,target.x);
+        n.w = mix(b.w,target.w);
+        n.el.style.left = n.x + 'px';
+        n.el.style.width = n.w + 'px';
+        n.el.classList.toggle('is-short', t > 0 && n.w < 98);
+        if (b.pipe === 'cube') n.el.classList.toggle('show-k', n.w >= 180);
+        n.el.classList.toggle('is-narrow', t > 0 && n.w < 44);
+      }
+      for (const {edge,paths,dot} of edges) {
+        const a = nodes.get(edge.fromUid), b = nodes.get(edge.toUid);
+        // Route the first return through the gutter before HB1 Vector.
+        const cast = nodes.get('aiv0:cast:hb0')?.block;
+        const origin = edge.event === 'V2C_PIPE' && edge.slot === 0
+          ? cast.x + cast.w + 5 : edge.from.x;
+        const target = a.block.runtime;
+        const x = target ? mix(origin, target.x + target.w - Math.min(10,target.w/2)) : origin;
+        const end = b.x + Math.min(10,b.w/2);
+        const d = `M ${x} ${edge.from.y} V ${edge.busY} H ${end} V ${edge.to.y}`;
+        paths.forEach(path => path.setAttribute('d',d));
+        dot.setAttribute('cx',x);
+      }
+      if (reuse) {
+        const a = nodes.get('aic:gather-kv'), b = nodes.get('aic:mte2-pv:hb0');
+        const x = a.x + a.w/2, end = b.x + b.w/2, y = layout.reuseArcs[0].y;
+        reuse.path.setAttribute('d',`M ${x} ${y} C ${x} ${y-22}, ${end} ${y-22}, ${end} ${y}`);
+        reuse.text.setAttribute('x',(x+end)/2);
+      }
+    }
+
+    function highlight() {
+      const selected = selection?.uid || edges.find(e => e.edge.id === selection?.id)?.edge.fromUid;
+      const active = nodes.get(hovered || selected)?.block;
+      // m/l is a side output of the reductions, independent of PV and O.
+      const statsStore = b => b.families?.includes('mi');
+      const outputBranch = b => b.stage === 'pv' || b.families?.includes('oi') || b.syncOut === 'V2C_PIPE';
+      const related = b => !!active && (b.hb == null || active.hb == null || active.hb === b.hb)
+        && !(statsStore(active) && outputBranch(b)) && !(statsStore(b) && outputBranch(active));
+      for (const {block,el} of nodes.values()) {
+        el.classList.toggle('is-selected',block.uid === selected);
+        el.classList.toggle('is-linked',related(block));
+      }
+      for (const {el,edge} of edges) {
+        el.classList.toggle('is-linked', related(nodes.get(edge.fromUid).block));
+      }
+      scene.classList.toggle('has-qk-chain',!!active);
+    }
+    function hover(event) {
+      const uid = event.target.closest('[data-csa-pi-uid]')?.dataset.csaPiUid;
+      if (uid !== hovered) { hovered = uid; highlight(); }
+    }
+    scene.addEventListener('pointerover',hover);
+    scene.addEventListener('focusin',hover);
+    function clearHover(){hovered = null; highlight();}
+    scene.addEventListener('pointerleave',clearHover);
+    scene.addEventListener('focusout',clearHover);
+
+    function stopMorph() {
+      cancelAnimationFrame(frame);
+      clock?.cancel();
+      clock = null;
+    }
+    function setRuntime(next, animate = true) {
+      stopMorph();
+      runtime = next && !!layout.trace;
+      scene.classList.toggle('is-runtime',runtime);
+      for (const {block,el} of nodes.values()) {
+        el.title = runtime ? block.runtime.tip : block.title + ' · ' + block.debugTip;
+        el.setAttribute('aria-label',el.title);
+      }
+      if (animate && (selection || kvMode)) tensorStage.refresh();
+      const start = progress, end = runtime ? 1 : 0;
+      if (!animate || start === end || global.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        paintTimeline(end);
+        return;
+      }
+      clock = scene.animate([{},{}], {duration:390, easing:'cubic-bezier(.22,1,.36,1)', fill:'both'});
+      function tick() {
+        const t = clock.effect.getComputedTiming().progress ?? 0;
+        paintTimeline(start + (end-start)*t);
+        if (clock.playState === 'finished') { paintTimeline(end); stopMorph(); }
+        else frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    // The tensor drawer changes the clipping area, not the camera. Observe
+    // the outer canvas so opening it also preserves manual pan and zoom.
+    const viewportObserver = new ResizeObserver(fit);
+    viewportObserver.observe(instance);
+
+    const tensorStage=global.PtoCsaTensorStage.mount(instance, {
+      getLens:()=>runtime ? 'runtime' : 'static', onRuntime:options.onRuntime,
+      onClose(){kvMode=false;selection=null;highlight();}, onSelectBlock:sb=>options.onSelectBlock?.(sb),
     });
     function syncInspector() {
       inspector.hidden=true;
+      highlight();
       let block=selection?.kind==='block'?layout?.blocks.find(b=>b.uid===selection.uid):null;
       if(selection?.kind==='sync'){
-        const edge=layout?.syncEdges.find(e=>e.id===selection.id),meta=edge&&EVENT_META[edge.event];
-        if(meta)block={uid:`${edge.event.toLowerCase()}:${edge.id}`,title:meta.name,sourceLine:meta.lineSet,detail:meta.debugTip,slot:edge.slot};
+        const edge=layout?.syncEdges.find(e=>e.id===selection.id);
+        block=layout?.blocks.find(b=>b.uid===edge?.fromUid);
       }
       scene.querySelectorAll('[data-csa-pi-uid]').forEach(e=>e.classList.toggle('tensor-anchor',e.dataset.csaPiUid===block?.uid));
       if(kvMode)tensorStage.open({uid:'aic:kv-l1',title:'qk_kv'},currentItem);else if(block)tensorStage.open(block,currentItem);else tensorStage.close();
@@ -1053,10 +1109,13 @@
     function redraw(refit = false) {
       if (!currentItem || !currentDetail) return;
       layout = buildLayout(currentItem, currentDetail, { pipe: true });
+      projectRuntime(layout, currentItem, currentDetail, options.rank);
       scene.style.width = `${layout.width}px`;
       scene.style.height = `${layout.height}px`;
       scene.innerHTML = renderSvg(layout, selection);
       global.PtoCsaTensorLoops.decorate(scene,layout.blocks);
+      bindTimeline();
+      setRuntime(runtime, false);
       syncInspector();
       if (refit) requestAnimationFrame(fit);
       else applyCamera();
@@ -1064,7 +1123,7 @@
 
     host.addEventListener('click', event => {
       if (event.target.closest('.viz2-pi-tools') && !event.target.closest('[data-csa-pi-zoom],[data-csa-pi-fit]')) return;
-      if(event.target.closest('[data-csa-pi-uid]'))kvMode=false;
+      if(event.target.closest('[data-csa-pi-uid],[data-csa-pi-sync]'))kvMode=false;
       const zoomBtn = event.target.closest('[data-csa-pi-zoom]');
       if (zoomBtn) {
         zoomAt(Number(zoomBtn.dataset.csaPiZoom), viewport.clientWidth / 2, viewport.clientHeight / 2);
@@ -1076,7 +1135,7 @@
       }
       if (event.target.closest('[data-csa-pi-close]')) {
         selection = null;
-        redraw(false);
+        syncInspector();
         return;
       }
       const srcBtn = event.target.closest('[data-csa-pi-source]');
@@ -1089,7 +1148,7 @@
       if (blk) {
         const uid = blk.dataset.csaPiUid;
         selection = selection?.uid === uid ? null : { kind: 'block', uid };
-        redraw(false);
+        syncInspector();
         return;
       }
 
@@ -1097,7 +1156,7 @@
       if (syncEl) {
         const id = syncEl.dataset.csaPiSync;
         selection = selection?.id === id ? null : { kind: 'sync', id };
-        redraw(false);
+        syncInspector();
       } else if (!moved && (selection || kvMode) && event.target.closest('.viz2-pi-viewport') &&
                  !event.target.closest('[data-tensor-loop]')) {
         tensorStage.close();
@@ -1141,7 +1200,9 @@
         if (changed) selection = null;
         redraw(true);
       },
-      openKv(){kvMode=true;selection={kind:'block',uid:'aic:gather-kv'};syncInspector();requestAnimationFrame(fit);},
+      openKv(){kvMode=true;selection={kind:'block',uid:'aic:gather-kv'};syncInspector();},
+      setRuntime,
+      destroy(){viewportObserver.disconnect();stopMorph();tensorStage.destroy();},
       fit,
     };
   }

@@ -1,6 +1,6 @@
 /* CSA qk_pv intra-core PIPE runtime timeline.
- * Pipeline → 选中一条核泳道 → 进入核内 → Runtime Trace。
- * 与「Runtime Trace / Structure / Instance」同一档：Runtime Trace 显示核内 PIPE 流水，
+ * Pipeline → 选中一条核泳道 → 进入核内 → Runtime。
+ * Runtime 显示核内 PIPE 流水，
  * 阶段级 24 核泳道仍是上一级（工序流），通过「看 24 核泳道」回到那里。
  *
  * 数据模型（由 csa 场景展开）：
@@ -111,7 +111,7 @@
           '<div class="csa-it-legend" data-csa-it-legend></div>' +
           '<button type="button" class="btn btn-ghost btn-sm csa-it-lanes" data-csa-it-lanes>看 24 核泳道 →</button>' +
         '</div>' +
-        '<p class="csa-it-note">逻辑刻度 · 与 Instance 共用计算顺序；区间长度不代表实测耗时。</p>'  +
+        '<p class="csa-it-note">逻辑刻度 · 与 Static 共用计算顺序；区间长度不代表实测耗时。</p>'  +
       '</div>';
 
     const chart = host.querySelector('[data-csa-it-chart]');

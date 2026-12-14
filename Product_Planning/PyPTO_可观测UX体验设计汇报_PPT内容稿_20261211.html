@@ -866,103 +866,90 @@
     </section>
 
     <!-- ==================== P06B · 体验总体架构方案 ==================== -->
-    <section class="slide-wrap" id="p06b-architecture" data-chapter="2" data-page-label="06B" data-title="PyPTO 体验总体架构：贯通观测诊断与算子开发的人机协同">
+    <section class="slide-wrap" id="p06b-architecture" data-chapter="2" data-page-label="06B" data-title="PyPTO 总体架构 · 同一算子的四种形态">
       <article class="slide">
         <div class="s-head">
           <div>
             <div class="s-kicker">02 顶层架构与方法论 · P06B · 总体方案</div>
-            <h2 class="s-title" style="font-size:29px">PyPTO 体验总体架构：贯通观测诊断与算子开发的人机协同</h2>
+            <h2 class="s-title">PyPTO 总体架构 · 同一算子的四种形态</h2>
           </div>
         </div>
         <div class="s-body">
-          <svg viewBox="0 0 1328 580" width="100%" height="100%" role="img" aria-labelledby="p06b-title p06b-desc" style="color:var(--text);font-family:var(--font-sans)">
-            <title id="p06b-title">硬件空间、观测诊断场景与贯穿全场景的人机协作</title>
-            <desc id="p06b-desc">左侧 Device 包含 Core 或 Core Group，后者包含 InCore。中间四类场景按问题关联，不是必经流程。右侧 Human–Agent 通过意图表达、协同调查、专家判断、结果反馈双向支撑全部场景。底部两条方向分别为从推理问题定位解释，以及从目标开发算子再回整网。</desc>
-            <defs>
-              <marker id="p06b-blue-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--primary)" stroke-width="1.7"/></marker>
-              <marker id="p06b-amber-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--amber)" stroke-width="1.7"/></marker>
-            </defs>
-            <!-- Three independent dimensions; the hardware nesting does not align to scenario rows. -->
-            <g font-size="14" font-weight="700" fill="var(--muted)" letter-spacing="1">
-              <text x="0" y="22">01 / 硬件在哪里</text>
-              <text x="286" y="22">02 / 观察什么</text>
-              <text x="994" y="22" fill="var(--amber)">03 / 人机如何协作</text>
+          <svg viewBox="0 0 1328 580" width="100%" height="100%" role="group" aria-labelledby="p06b-title p06b-desc" font-family="var(--font-sans)" fill="var(--text)" text-anchor="middle">
+            <title id="p06b-title">同一算子的四种形态</title>
+            <desc id="p06b-desc">从整网推理向下观测到源码，从源码向上生成并在整网验证。人与 Agent 在四层中协作。</desc>
+            <style>
+              #p06b-architecture a:is(:hover, :focus) rect { stroke: var(--primary); }
+              #p06b-architecture a:is(:hover, :focus) text:last-child { fill: var(--primary); }
+            </style>
+            <g transform="translate(8 34)">
+              <rect width="200" height="512" rx="6" fill="var(--surface-2)"/>
+              <text x="100" y="63" font-size="25" font-weight="700">Hardware</text>
+              <g fill="var(--text-2)" font-size="22" font-weight="600">
+                <rect x="16" y="109" width="168" height="368" rx="4" fill="var(--surface-3)"/>
+                <text x="100" y="174">Device</text>
+                <rect x="32" y="217" width="136" height="244" rx="4" fill="var(--border)"/>
+                <text x="100" y="282">Core</text>
+                <rect x="48" y="325" width="104" height="120" rx="4" fill="var(--border-strong)" fill-opacity=".65"/>
+                <text x="100" y="393">InCore</text>
+              </g>
             </g>
-            <path d="M0 40 H252 M286 40 H900" stroke="var(--border-strong)"/>
-            <path d="M994 40 H1328" stroke="var(--amber)" stroke-opacity=".5"/>
-
-            <!-- Hardware: true spatial containment, not a diagnostic pipeline. -->
-            <rect x="0" y="76" width="252" height="327" rx="16" fill="var(--surface-2)" stroke="var(--border-strong)"/>
-            <text x="20" y="111" font-size="23" font-weight="800" fill="var(--primary)">Device</text>
-            <text x="20" y="136" font-size="14" fill="var(--muted)">设备空间</text>
-            <rect x="20" y="158" width="214" height="225" rx="12" fill="var(--primary-soft)" stroke="var(--primary-border)"/>
-            <text x="36" y="191" font-size="18" font-weight="750">Core / Core Group</text>
-            <text x="36" y="215" font-size="14" fill="var(--text-2)">核 / 核组</text>
-            <rect x="38" y="239" width="178" height="126" rx="10" fill="var(--surface)" stroke="var(--primary-border)"/>
-            <text x="55" y="270" font-size="22" font-weight="800">InCore</text>
-            <g font-size="16" fill="var(--text-2)">
-              <text x="55" y="306">核内计算 · 搬运</text>
-              <text x="55" y="335">同步 · 存储</text>
+            <g fill="var(--primary)">
+              <text x="297" y="60" font-size="25" font-weight="700">观测</text>
+              <path d="M297 82V525" stroke="var(--primary)" stroke-width="4"/>
+              <path d="M285 519H309L297 546Z"/>
             </g>
-
-            <!-- Four observation surfaces share one field, with no mandatory path through Pass. -->
-            <rect x="286" y="60" width="614" height="361" rx="16" fill="var(--primary-soft)"/>
-            <text x="310" y="90" font-size="14" fill="var(--primary)" font-weight="700">观测诊断 · 按问题关联场景</text>
-            <g fill="currentColor">
-              <a href="../Design/critical-path-swimlane/index.html#view=timeline&amp;step=D09" target="_blank" rel="noopener"><text x="310" y="130" font-size="23" font-weight="800">整网模型推理</text><text x="866" y="130" text-anchor="end" font-size="14" fill="var(--muted)">模型表现与异常 ↗</text></a>
-              <path d="M310 151 H876" stroke="var(--primary-border)"/>
-              <a href="../Design/device-perf-lane/index.html" target="_blank" rel="noopener"><text x="310" y="188" font-size="23" font-weight="800">设备运行泳道</text><text x="866" y="188" text-anchor="end" font-size="14" fill="var(--muted)">执行、等待与瓶颈 ↗</text></a>
-              <path d="M310 210 H876" stroke="var(--primary-border)"/>
-              <a href="../Design/csa-pass-field/dist/index.html#pass=1&amp;callable=csa_merge_pack_publish&amp;palette=identity&amp;layout=horizontal&amp;view=compile" target="_blank" rel="noopener"><text x="310" y="247" font-size="23" font-weight="800">Pass 编译</text><text x="866" y="247" text-anchor="end" font-size="14" fill="var(--muted)">变换与编译证据 ↗</text></a>
-              <path d="M310 269 H876" stroke="var(--primary-border)"/>
-              <a href="../Design/PyPTO-Compute-Explorer-UI/csa.html" target="_blank" rel="noopener"><text x="310" y="307" font-size="23" font-weight="800">源码 ↔ Compute Explorer</text><text x="866" y="307" text-anchor="end" font-size="14" fill="var(--muted)">↗</text></a>
-              <text x="310" y="336" font-size="16" fill="var(--text-2)">代码与可视化，一体两面</text>
-              <text x="866" y="336" text-anchor="end" font-size="14" fill="var(--primary)">Static / Runtime</text>
+            <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/critical-path-swimlane/index.html#view=timeline&amp;step=D09" target="_blank" rel="noopener" transform="translate(386 34)">
+              <rect width="532" height="110" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <text x="266" y="47" font-size="31" font-weight="700">推理</text>
+              <text x="266" y="81" font-size="19" fill="var(--text-2)">在整网推理中看算子表现</text>
+              <text x="505" y="29" font-size="19" fill="var(--muted)">↗</text>
+            </a>
+            <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/device-perf-lane/index.html" target="_blank" rel="noopener" transform="translate(386 168)">
+              <rect width="532" height="110" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <text x="266" y="47" font-size="31" font-weight="700">Runtime</text>
+              <text x="266" y="81" font-size="19" fill="var(--text-2)">在设备泳道中看执行时序</text>
+              <text x="505" y="29" font-size="19" fill="var(--muted)">↗</text>
+            </a>
+            <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/csa-pass-field/dist/index.html#pass=1&amp;callable=csa_merge_pack_publish&amp;palette=identity&amp;layout=horizontal&amp;view=compile" target="_blank" rel="noopener" transform="translate(386 302)">
+              <rect width="532" height="110" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <text x="266" y="47" font-size="31" font-weight="700">Pass</text>
+              <text x="266" y="81" font-size="19" fill="var(--text-2)">编译变换与指令生成</text>
+              <text x="505" y="29" font-size="19" fill="var(--muted)">↗</text>
+            </a>
+            <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/PyPTO-Compute-Explorer-UI/csa.html" target="_blank" rel="noopener" transform="translate(386 436)">
+              <rect width="532" height="110" rx="6" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+              <text x="266" y="47" font-size="31" font-weight="700">源码</text>
+              <text x="266" y="81" font-size="19" fill="var(--text-2)">源码与 Compute Explorer 双向联动</text>
+              <text x="505" y="29" font-size="19" fill="var(--muted)">↗</text>
+            </a>
+            <g fill="var(--amber)">
+              <path d="M1007 498V55" stroke="var(--amber)" stroke-width="4"/>
+              <path d="M995 61H1019L1007 34Z"/>
+              <text x="1007" y="542" font-size="25" font-weight="700">生成</text>
             </g>
-            <path d="M310 357 H876" stroke="var(--primary-border)"/>
-            <text x="310" y="393" font-size="15" fill="var(--text-2)">跨范围关联证据 · 解释问题 · 回到源码</text>
-
-            <!-- One full-height interaction mode supports the entire observation field. -->
-            <path d="M916 242 H977" stroke="var(--amber)" stroke-width="2" marker-start="url(#p06b-amber-arrow)" marker-end="url(#p06b-amber-arrow)"/>
-            <text x="946" y="217" text-anchor="middle" font-size="13" fill="var(--amber)" font-weight="700">双向支撑</text>
-            <text x="946" y="270" text-anchor="middle" font-size="13" fill="var(--muted)">全部场景</text>
-            <rect x="994" y="60" width="334" height="361" rx="16" fill="var(--amber-soft)" stroke="var(--amber)" stroke-opacity=".55"/>
-            <text x="1018" y="103" font-size="27" font-weight="800">Human–Agent</text>
-            <text x="1018" y="131" font-size="16" fill="var(--text-2)">共享上下文与证据，共同推进任务</text>
-            <path d="M1018 153 H1304" stroke="var(--amber)" stroke-opacity=".3"/>
-            <g font-size="18">
-              <text x="1018" y="188" font-weight="750">意图表达</text><text x="1112" y="188" fill="var(--text-2)" font-size="16">目标与约束</text>
-              <text x="1018" y="228" font-weight="750">协同调查</text><text x="1112" y="228" fill="var(--text-2)" font-size="16">关联证据与解释</text>
-              <text x="1018" y="268" font-weight="750">专家判断</text><text x="1112" y="268" fill="var(--text-2)" font-size="16">确认原因与取舍</text>
-              <text x="1018" y="308" font-weight="750">结果反馈</text><text x="1112" y="308" fill="var(--text-2)" font-size="16">验证效果与修正方向</text>
+            <g transform="translate(1096 34)">
+              <path d="M12 0H0V512H12" fill="none" stroke="var(--border-strong)" stroke-width="2"/>
+              <text x="119" y="191" font-size="27" font-weight="700">AI-Native</text>
+              <text x="119" y="233" font-size="21" font-weight="600">Human–Agent 交互</text>
+              <g fill="var(--text-2)" font-size="19">
+                <text x="119" y="298">贯穿四层，统一支持</text>
+                <text x="119" y="330">向下观测与向上生成</text>
+              </g>
+              <a href="../Design/full-stroy/v2/index.html?act=2&amp;round=2" target="_blank" rel="noopener">
+                <text x="119" y="489" font-size="17" fill="var(--muted)">示例：演进画布 ↗</text>
+              </a>
             </g>
-            <text x="1018" y="351" font-size="15" fill="var(--text-2)">支持从推理层出发定位问题</text>
-            <a href="../Design/full-stroy/v2/index.html?act=2&amp;round=2" target="_blank" rel="noopener"><text x="1018" y="391" font-size="14" fill="var(--amber)">生成算子示例：演进画布 ↗</text></a>
-
-            <!-- Two directions only: no drill-down sequence or tuning rounds. -->
-            <path d="M0 450 H1328" stroke="var(--border)"/>
-            <text x="0" y="488" font-size="17" font-weight="800" fill="var(--primary)">① 观测诊断</text>
-            <text x="190" y="488" font-size="19" font-weight="700">推理问题</text>
-            <path d="M295 481 H381" stroke="var(--primary)" stroke-width="2" marker-end="url(#p06b-blue-arrow)"/>
-            <text x="403" y="488" font-size="19">跨范围定位与解释</text>
-            <text x="994" y="488" font-size="14" fill="var(--muted)">按问题选择证据与场景</text>
-            <text x="0" y="548" font-size="17" font-weight="800" fill="var(--amber)">② 算子开发</text>
-            <text x="190" y="548" font-size="19" font-weight="700">开发目标</text>
-            <path d="M295 541 H381" stroke="var(--amber)" stroke-width="2" marker-end="url(#p06b-amber-arrow)"/>
-            <text x="403" y="548" font-size="19">生成 / 验证 / 优化算子</text>
-            <path d="M650 541 H735" stroke="var(--amber)" stroke-width="2" marker-end="url(#p06b-amber-arrow)"/>
-            <text x="757" y="548" font-size="19" font-weight="700">回到整网</text>
-            <text x="994" y="548" font-size="14" fill="var(--muted)">人机协作贯穿两条主线</text>
           </svg>
         </div>
         <div class="s-foot">
-          <span><strong>空间定义观察范围，场景组织问题证据，人机协作贯穿全过程。</strong></span>
+          <span><strong>以硬件为基础，人与 Agent 协作，从整网追溯到源码，从源码生成算子并回到整网验证。</strong></span>
           <span>P06B · 总体架构方案</span>
         </div>
       </article>
       <aside class="notes">
         <div class="notes-label"><span>P06B 演讲备注</span><span>1 min</span></div>
-        三列回答不同问题，不按行一一对应。硬件表达包含关系；观测场景按问题关联，Pass 并非所有诊断的必经路径；Human–Agent 同时支持从推理问题定位解释和从目标开发算子，演进画布只是生成算子的一个例子。两条主线只表达方向，本页整体呈现。
+        同一个算子，从源码出发，经过编译变换生成指令，在设备上执行，最终放回整网中看表现。遇到推理问题时，可以反向追溯执行时序、编译变换或源码。四层都可以通过 Human–Agent 交互来观测和开发，演进画布是其中一个例子。
       </aside>
     </section>
 

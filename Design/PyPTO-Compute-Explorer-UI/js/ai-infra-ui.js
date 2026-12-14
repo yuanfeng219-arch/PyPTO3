@@ -12,7 +12,7 @@
     const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
     let node;
     while((node=walker.nextNode())){
-      if(node.parentElement?.closest('script,style,pre,code,.ai-presentation-overlay,.viz2-header .pto-ide-frame__pane-title,.viz2-graph-scene,.viz2-graph-stage-title,.viz2-graph-block-rail,.ai-semantic-legend,#dslEditor,#sourceRegionBar,[data-compute-code],[data-intra-code]')) continue;
+      if(node.parentElement?.closest('script,style,pre,code,.viz2-header .pto-ide-frame__pane-title,.viz2-graph-scene,.viz2-graph-stage-title,.viz2-graph-block-rail,.ai-semantic-legend,#dslEditor,#sourceRegionBar,[data-compute-code],[data-intra-code]')) continue;
       const translated=localizeText(node.nodeValue); if(translated!==node.nodeValue) node.nodeValue=translated;
     }
     for(const element of [scope,...scope.querySelectorAll('[aria-label],[data-ai-tip]')].filter(el=>!el.closest('.viz2-graph-scene,.viz2-graph-block-rail'))) for(const attr of ['aria-label','data-ai-tip']){
@@ -187,41 +187,6 @@
   });
   observer.observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['title'] });
 
-  const help = document.createElement('button');
-  help.type = 'button'; help.className = 'ai-help';
-  help.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg>';
-  help.dataset.liquidGlass='icon'; help.setAttribute('aria-label','使用说明'); help.setAttribute('aria-expanded','false'); help.setAttribute('aria-controls','ai-usage-panel');
-  const attachHelp = () => { const header = document.querySelector('.viz2:not([hidden]) .viz2-header,.csa-explorer:not([hidden]) header'); if (header && !header.contains(help)) header.append(help); };
-  new MutationObserver(attachHelp).observe(document.querySelector('#ideWorkarea'), {childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-  attachHelp();
-  const dialog = document.createElement('aside'); dialog.className = 'ai-usage'; dialog.id='ai-usage-panel'; dialog.hidden=true; dialog.setAttribute('role','region');
-  dialog.setAttribute('aria-labelledby','ai-usage-title');
-  dialog.innerHTML = `<header><h2 id="ai-usage-title">Compute Explorer · 使用说明</h2><button type="button" data-ai-close aria-label="关闭使用说明">×</button></header>
-    <h3>价值</h3><p>沿同一份算子源码，查看数据与任务归属、流水结构和计算依赖。本页直接查看 Paged Attention；原 IDE 入口保留源码与 Decode CSA 场景。</p>
-    <h3>Graph 同步事件</h3><p>QK_READY、SOFTMAX_READY 与 PV_READY 标记计算和搬运之间的 SET／WAIT 依赖。它们表示源码中的同步顺序，不表示运行耗时；可在图层菜单中控制同步关系的显示。</p>
-    <h3>流水线图例</h3><p>准备阶段：每排对应一条 AIV Lane，每个正方形对应一个 Batch × KV Head 预处理工作项。方格表示工作归属，不表示数据量或执行耗时。未选中时去色，选中对应 Block 时恢复语义色。</p>
-    <h3>任务分配图例</h3><p>任务矩阵：一格 = Q Head，每个 Task 固定 5 个。Block 分组：一格 = Stack，每个 Stack 最多 512 tokens。Batch 侧方格表示 Stack。双击 Task 查看内部；此视图显示静态映射，不表示执行时序。</p>
-    <h3>使用</h3><p>选择 Assignment、Pipeline 或 Graph。点击对象查看详情，展开模块或进入 Block 内部；通过源码入口回到具体文件与行段。Assignment 支持拖动平移与滚轮缩放；Pipeline 总览纵向滚动浏览 Block，详情卡内滚动浏览 Stack；底栏切换 Task，适应按钮返回全览，返回按钮回到上一层。</p>
-    <div class="ai-prompt"><button type="button" data-ai-copy aria-label="复制继续调查 prompt"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></button><pre>使用 ai-infra-investigation，核查 PyPTO Compute Explorer 中的 [文件 / 视图 / 对象]。结合页面中的源码行段与参数验证其映射关系，保留现有交互，不修改算子。</pre></div><p data-ai-copy-status role="status"></p>
-    <h3>扩展</h3><p>新增场景需接入源码快照、独立领域模型与对象映射；不能仅替换图上的名称。当前页面呈现源码与静态逻辑关系，运行耗时需要额外的设备数据。</p>
-    <h3>实现分工</h3><p>既有模型与控制器负责对象、选择、布局、动画与视角；AI Infra Paged Attention Pattern 提供图元皮肤，Spatial Systems UI 提供设计变量和 Liquid Glass 控件，ai-infra-investigation 组织复用与验收。</p>`;
-  if(document.body.classList.contains('csa-visual')) {
-  dialog.innerHTML = `<header><h2 id="ai-usage-title">Decode CSA · 使用说明</h2><button type="button" data-ai-close aria-label="关闭使用说明">×</button></header><h3>Work Item 与队列</h3><p>每个 Work Item 对应一个 Query × Sparse Block。默认每 Rank 256 Queries、每 Query 5 Sparse Blocks，共 1280 项。每个正方形是一项工作，蓝色 valid，灰色 invalid。</p><h3>SPMD 分配</h3><p>qk_order 保留全部 Work Items，valid 在前、invalid 在后。Lane = queuePosition % 24；iteration = floor(queuePosition / 24)。排序位置与 Work Item ID 不同。</p><h3>分支与数据来源</h3><p>valid 路径执行 Gather、QK、Softmax、PV；invalid 路径写入中性 m/l/o。场景使用确定性的 synthetic idx_topk，并非设备采集。</p><h3>使用与源码</h3><p>点击 Work Item、Query 或 Lane 追踪身份；在详情查看队列映射及源码行段。三视图保留当前 Rank 与选择。Graph 可展开模块并切换图层；适应按钮回到全览。</p><h3>证据</h3><p>decode_sparse_attn_csa.py：L134–196 有效性与排序；L208–224 派发；L224–314 分支。Pipeline 表示逻辑依赖，不表示实测耗时。</p><div hidden><button data-ai-copy></button><span data-ai-copy-status></span></div>`;
-  }
-  document.body.append(dialog);
-  const setHelpOpen = open => { dialog.hidden=!open; help.setAttribute('aria-expanded',String(open)); if (!open) help.focus(); };
-  window.PtoAIInfraUsage = Object.freeze({ open: () => setHelpOpen(true), close: () => setHelpOpen(false), toggle: () => setHelpOpen(dialog.hidden) });
-  help.addEventListener('click', () => setHelpOpen(dialog.hidden));
-  dialog.querySelector('[data-ai-close]').addEventListener('click', () => setHelpOpen(false));
-  document.addEventListener('keydown', event => { if (event.key==='Escape' && !dialog.hidden) { event.preventDefault(); setHelpOpen(false); } });
-  dialog.querySelector('[data-ai-copy]').addEventListener('click', async () => {
-    const status = dialog.querySelector('[data-ai-copy-status]');
-    try {
-      await navigator.clipboard.writeText(dialog.querySelector('pre').textContent);
-      status.textContent = '已复制';
-    } catch { status.textContent = '复制失败，请选中正文手动复制。'; }
-  });
-
   // Chrome uses one shared tooltip, including keyboard focus. Objects that
   // already own a domain tooltip keep that richer preview on pointer hover.
   const tooltip = document.createElement('div'); tooltip.className = 'ai-tooltip';
@@ -243,8 +208,8 @@
     const target = event.target.closest(event.type === 'focusin' ? selector + ',[tabindex][aria-label]' : selector);
     if (!target || target === described) return;
     if(target.matches('.viz2-graph-layer-menu[open] > summary,.operator-switcher[open] > summary')){hide();return;}
-    if (document.body.classList.contains('csa-visual') && target.closest('.viz2-tabs,.viz2-header,.csa-t2-strip,.csa-ctx-popover,.csa-rank-popover,.csa-settings-popover,.csa-t2-more-popover')) { hide(); return; }
-    if (!target.closest('.viz2,.csa-explorer,.ai-usage')) return;
+    if (document.body.classList.contains('csa-visual') && target.closest('.viz2-tabs,.viz2-header,.csa-t2-strip,.csa-ctx-popover,.csa-rank-popover,.csa-t2-more-popover')) { hide(); return; }
+    if (!target.closest('.viz2,.csa-explorer')) return;
     hide();
     const domainObject = target.closest('.kf-pa-map__viewport,.viz2-graph-viewport,.viz2-anatomy-svg,.viz2-intra-svg,.viz2-pipeline-viewport,.csa-qk-canvas-viewport,.csa-qp-stage,.csa-qp-map-viewport,.csa-cp-strip,.csa-rt-shell,[data-tensor-tile]');
     if (domainObject) return;
@@ -290,10 +255,10 @@
 // Localize only changed subtrees, once per frame; never rescan hidden views on hover.
 (function(){
  let frame=0;const dirty=new Set();
- const add=node=>{const element=node instanceof Element?node:node.parentElement;if(element?.closest('.viz2,.ai-usage,.ai-tooltip'))dirty.add(element);};
+ const add=node=>{const element=node instanceof Element?node:node.parentElement;if(element?.closest('.viz2,.ai-tooltip'))dirty.add(element);};
  const refresh=()=>{frame=0;const scopes=[...dirty];dirty.clear();for(const scope of scopes)if(scope.isConnected&&!scopes.some(other=>other!==scope&&other.contains(scope)))localizeUI(scope);};
  new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')add(record.target);else for(const node of record.addedNodes)add(node);}if(dirty.size&&!frame)frame=requestAnimationFrame(refresh);}).observe(document.body,{subtree:true,childList:true,characterData:true});
- document.querySelectorAll('.viz2,.ai-usage,.ai-tooltip').forEach(add);if(dirty.size)frame=requestAnimationFrame(refresh);
+ document.querySelectorAll('.viz2,.ai-tooltip').forEach(add);if(dirty.size)frame=requestAnimationFrame(refresh);
 })();
 
 })();

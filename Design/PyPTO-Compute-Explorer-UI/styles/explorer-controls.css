@@ -16,10 +16,6 @@ body.ai-extracted :is(.is-selected,[aria-selected="true"],[aria-pressed="true"])
 .csa-visual .csa-qk-canvas-controls .btn.is-selected{background:#3a3a3a!important;color:#eee!important}
 .csa-visual .csa-qk-scenario{gap:10px;font-size:11px}
 .csa-visual .csa-qk-scenario-count{font-size:10px;opacity:.7}
-.csa-visual .ai-presentation-overlay{top:126px;width:300px;padding:8px 10px}
-.csa-visual .ai-presentation-overlay h2{font-size:17px;margin-bottom:3px}
-.csa-visual .ai-presentation-overlay .ai-guide-object{display:none}
-.csa-visual .ai-presentation-overlay p{font-size:12px;line-height:1.4}
 .csa-visual .csa-qp-context{gap:10px}
 .csa-visual .csa-qp-context-title,.csa-visual .csa-qp-context-sep{display:none}
 .csa-visual .csa-qp-context-tools{gap:8px;margin-left:auto}

@@ -144,3 +144,56 @@
 .csa-qp-nav{white-space:normal;text-align:left;height:auto;min-height:var(--button-height-sm)}
 .csa-qp-nav-label{flex-basis:100%;color:var(--foreground-muted);font:var(--type-micro)}
 .csa-qp-orderlink{font:var(--type-micro)}
+
+/* The two in-core lenses share one scene, including the camera and rail. */
+body.csa-visual .csa-incore-controls-merged .csa-qp-item-top-left {visibility:hidden;pointer-events:none}
+body.csa-visual .csa-incore-controls-merged .csa-global-lens button {width:auto;min-width:64px;padding:0 12px}
+.csa-qk-pipeline-host .csa-qp-instance-host {display:flex;flex:1;min-height:0;min-width:0}
+.csa-qk-pipeline-host [data-time-axis] {pointer-events:none;white-space:nowrap}
+.csa-qk-pipeline-host .viz2-pi-axis__mark {font-size:12px;transform:translateX(-20%)}
+.csa-qk-pipeline-host .viz2-pi-axis__title {font-size:12px}
+.csa-qk-pipeline-host .viz2-pi-event {
+  min-width:0;overflow:hidden;padding:2px 5px;gap:2px;
+  border:1px solid #ffffff38;background:#252628;border-radius:9px;
+  --pipe-edge:#b89875;
+}
+.csa-qk-pipeline-host .viz2-pi-event--dma {border-radius:5px;background:#202225;--pipe-edge:#9895b7}
+.csa-qk-pipeline-host [data-pipe="cube"] {--pipe-edge:#c49479}
+.csa-qk-pipeline-host [data-pipe="vec"] {--pipe-edge:#83aca2}
+.csa-qk-pipeline-host [data-pipe="fix"] {--pipe-edge:#9895b7}
+.csa-qk-pipeline-host .viz2-pi-event::before {
+  content:"";position:absolute;inset:0 auto 0 0;width:2px;
+  background:var(--pipe-edge);opacity:var(--qk-time);pointer-events:none;
+}
+.csa-qk-pipeline-host .viz2-pi-event__head {width:100%;gap:3px}
+.csa-qk-pipeline-host .viz2-pi-event b {font:600 12.5px/1.15 Arial,sans-serif;letter-spacing:-.12px;min-width:0}
+.csa-qk-pipeline-host .viz2-pi-event small {max-width:100%;font-size:10px}
+.csa-qk-pipeline-host .viz2-pi-op-icon {width:14px;height:14px}
+.csa-qk-pipeline-host .viz2-pi-ev-dot {display:none}
+.csa-qk-pipeline-host .is-short :is(small,.viz2-pi-op-icon),
+.csa-qk-pipeline-host .is-narrow .viz2-pi-event__head {display:none}
+.csa-qk-pipeline-host .viz2-pi-event.is-narrow {padding:0;border-radius:3px}
+.csa-qk-pipeline-host .qk-segments {
+  position:absolute;inset:0;display:flex;pointer-events:none;opacity:var(--qk-time);
+}
+.csa-qk-pipeline-host .qk-segments i {
+  flex:1;min-width:0;text-align:right;padding:3px 5px;color:#ffffff65;font:10px var(--font-mono);
+}
+.csa-qk-pipeline-host .qk-segments i+i {border-left:1px solid #ffffff19}
+.csa-qk-pipeline-host .show-k {padding-top:12px}
+.csa-qk-pipeline-host .viz2-pi-event:not(.show-k) .qk-segments i {color:transparent}
+.csa-qk-pipeline-host .viz2-pi-event.tensor-loop-repeat {opacity:.86!important}
+.csa-qk-pipeline-host .viz2-pi-event:is(.is-selected,:hover,:focus-visible) {
+  background:#36383a;border-color:#eee;opacity:1!important;
+}
+.csa-qk-pipeline-host .viz2-pi-sync-arc {opacity:1}
+.csa-qk-pipeline-host .viz2-pi-sync-layer {opacity:calc(.65 - .48 * var(--qk-time))}
+.csa-qk-pipeline-host .viz2-pi-sync-layer:is(.is-linked,:hover) {opacity:1}
+.csa-qk-pipeline-host .viz2-pi-sync-layer.is-linked .viz2-pi-sync-arc {stroke-width:2.3}
+.csa-qk-pipeline-host .has-qk-chain .viz2-pi-event.is-linked {opacity:1!important;border-color:#ffffffa6}
+.csa-qk-pipeline-host .has-qk-chain .viz2-pi-event:not(.is-linked) {opacity:.46!important}
+.csa-qk-pipeline-host .qk-wait {
+  position:absolute;box-sizing:border-box;pointer-events:none;
+  border:1px dashed #ffffff24;border-radius:5px;color:#ffffff70;
+  font:11px var(--font-mono);display:grid;place-items:center;opacity:var(--qk-time);overflow:hidden;white-space:nowrap;
+}

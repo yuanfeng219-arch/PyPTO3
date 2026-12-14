@@ -1,67 +1,5 @@
 [
   {
-    "embedded": false,
-    "viewport": [
-      1440,
-      900
-    ],
-    "alignment": {
-      "start": 0,
-      "mean": 0,
-      "rowY": 0,
-      "cp": 0
-    },
-    "drilldown": [
-      "runtime",
-      "static"
-    ],
-    "mappedGroup": 1,
-    "logicalLane": 8,
-    "morph": "two-stage, bidirectional",
-    "errors": [],
-    "snapshots": [
-      "standalone-1440-runtime-before.png",
-      "standalone-1440-runtime-expanded.png",
-      "standalone-1440-runtime-incore.png",
-      "standalone-1440-runtime-back.png",
-      "standalone-1440-static-before.png",
-      "standalone-1440-static-expanded.png",
-      "standalone-1440-static-incore.png",
-      "standalone-1440-static-back.png"
-    ]
-  },
-  {
-    "embedded": false,
-    "viewport": [
-      1280,
-      800
-    ],
-    "alignment": {
-      "start": 0,
-      "mean": 0,
-      "rowY": 0,
-      "cp": 0
-    },
-    "drilldown": [
-      "runtime",
-      "static"
-    ],
-    "mappedGroup": 1,
-    "logicalLane": 8,
-    "morph": "two-stage, bidirectional",
-    "errors": [],
-    "snapshots": [
-      "standalone-1280-runtime-before.png",
-      "standalone-1280-runtime-expanded.png",
-      "standalone-1280-runtime-incore.png",
-      "standalone-1280-runtime-back.png",
-      "standalone-1280-static-before.png",
-      "standalone-1280-static-expanded.png",
-      "standalone-1280-static-incore.png",
-      "standalone-1280-static-back.png"
-    ]
-  },
-  {
     "embedded": true,
     "viewport": [
       1440,
@@ -82,14 +20,7 @@
     "morph": "two-stage, bidirectional",
     "errors": [],
     "snapshots": [
-      "embed-1440-runtime-before.png",
-      "embed-1440-runtime-expanded.png",
-      "embed-1440-runtime-incore.png",
-      "embed-1440-runtime-back.png",
-      "embed-1440-static-before.png",
-      "embed-1440-static-expanded.png",
-      "embed-1440-static-incore.png",
-      "embed-1440-static-back.png"
+      "embed-static-entered-incore-structure-1440.png"
     ]
   },
   {
@@ -112,15 +43,55 @@
     "logicalLane": 8,
     "morph": "two-stage, bidirectional",
     "errors": [],
+    "snapshots": []
+  },
+  {
+    "embedded": false,
+    "viewport": [
+      1280,
+      800
+    ],
+    "alignment": {
+      "start": 0,
+      "mean": 0,
+      "rowY": 0,
+      "cp": 0
+    },
+    "drilldown": [
+      "runtime",
+      "static"
+    ],
+    "mappedGroup": 1,
+    "logicalLane": 8,
+    "morph": "two-stage, bidirectional",
+    "errors": [],
+    "snapshots": []
+  },
+  {
+    "embedded": false,
+    "viewport": [
+      1440,
+      900
+    ],
+    "alignment": {
+      "start": 0,
+      "mean": 0,
+      "rowY": 0,
+      "cp": 0
+    },
+    "drilldown": [
+      "runtime",
+      "static"
+    ],
+    "mappedGroup": 1,
+    "logicalLane": 8,
+    "morph": "two-stage, bidirectional",
+    "errors": [],
     "snapshots": [
-      "embed-1280-runtime-before.png",
-      "embed-1280-runtime-expanded.png",
-      "embed-1280-runtime-incore.png",
-      "embed-1280-runtime-back.png",
-      "embed-1280-static-before.png",
-      "embed-1280-static-expanded.png",
-      "embed-1280-static-incore.png",
-      "embed-1280-static-back.png"
+      "runtime-pipeline-entered-incore-1440.png",
+      "static-pipeline-before-incore-1440.png",
+      "static-pipeline-entered-incore-structure-1440.png",
+      "static-pipeline-back-from-incore-1440.png"
     ]
   }
 ]

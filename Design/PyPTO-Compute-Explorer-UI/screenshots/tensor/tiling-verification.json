@@ -1,0 +1,1930 @@
+[
+  {
+    "embedded": false,
+    "viewport": [
+      1440,
+      900
+    ],
+    "metrics": [
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 364,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 88,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              },
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 100,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 352,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 2,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              },
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 4,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              }
+            ],
+            "count": 8,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 116
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "64×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              },
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 32,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowsum",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": false,
+    "viewport": [
+      1280,
+      800
+    ],
+    "metrics": [
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 364,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 88,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              },
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 100,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 352,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 2,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              },
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 4,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              }
+            ],
+            "count": 8,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 116
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "64×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              },
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 32,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowsum",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "metrics": [
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 364,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 88,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              },
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 100,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 352,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 2,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              },
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 4,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              }
+            ],
+            "count": 8,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 116
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "64×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              },
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 32,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowsum",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      }
+    ],
+    "errors": []
+  },
+  {
+    "embedded": true,
+    "viewport": [
+      1280,
+      800
+    ],
+    "metrics": [
+      {
+        "name": "qk-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 364,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 88,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              },
+              {
+                "rows": 4,
+                "cols": 8,
+                "cells": 32
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "pv-matmul",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 2,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 100,
+            "gridHeight": 56
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 18,
+            "tileWidth": 44,
+            "tileHeight": 18,
+            "gridWidth": 352,
+            "gridHeight": 36
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 2,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              },
+              {
+                "rows": 1,
+                "cols": 2,
+                "cells": 2
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 4,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          },
+          {
+            "shape": "128×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              },
+              {
+                "rows": 8,
+                "cols": 1,
+                "cells": 8
+              }
+            ],
+            "count": 8,
+            "outer": 1,
+            "cells": 64,
+            "gaps": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 2
+      },
+      {
+        "name": "query-slice",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              64,
+              512
+            ],
+            "rows": 4,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 116
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "64×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              },
+              {
+                "rows": 2,
+                "cols": 8,
+                "cells": 16
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 32,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "partial",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              512
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              16,
+              512
+            ],
+            "rows": 1,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 64,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 352,
+            "gridHeight": 24
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×512",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowmax",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      },
+      {
+        "name": "rowsum",
+        "pair": [
+          {
+            "side": "input",
+            "shape": [
+              32,
+              128
+            ],
+            "rows": 2,
+            "cols": 8,
+            "cellRows": 16,
+            "cellCols": 16,
+            "width": 44,
+            "height": 24,
+            "tileWidth": 44,
+            "tileHeight": 24,
+            "gridWidth": 364,
+            "gridHeight": 68
+          },
+          {
+            "side": "output",
+            "shape": [
+              32,
+              1
+            ],
+            "rows": 2,
+            "cols": 1,
+            "cellRows": 16,
+            "cellCols": 1,
+            "width": 2.75,
+            "height": 24,
+            "tileWidth": 2.75,
+            "tileHeight": 24,
+            "gridWidth": 2.75,
+            "gridHeight": 48
+          }
+        ],
+        "tiles": [
+          {
+            "shape": "32×128",
+            "cols": 8,
+            "blocks": [
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              },
+              {
+                "rows": 1,
+                "cols": 8,
+                "cells": 8
+              }
+            ],
+            "count": 2,
+            "outer": 1,
+            "cells": 16,
+            "gaps": [
+              8
+            ],
+            "visible": true
+          }
+        ],
+        "lines": 1
+      }
+    ],
+    "errors": []
+  }
+]

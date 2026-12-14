@@ -580,6 +580,12 @@ body.csa-visual .csa-qp-instance-host[hidden] { display: none !important; }
   position: absolute;
   inset: 0;
   isolation: isolate;
+  overflow: clip;
+}
+.csa-qp-instance .csa-qp-footer-tools [data-csa-pi-scale] {
+  flex: 0 0 5ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .csa-qp-instance-host .csa-qp-instance.viz2-pipeline-instance.has-tensor-stage > .viz2-pi-viewport {
   top: 0 !important;

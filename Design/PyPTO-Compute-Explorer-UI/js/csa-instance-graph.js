@@ -135,9 +135,7 @@
     let itemId = 11;
     let kvInvestigation = false;
     let graph = null;
-    // Instance has a single layout: the grouped storage tiers. Structure keeps
-    // its own template layout; old flow state/entries resolve here.
-    const memoryView = !options.template;
+    let memoryView = !options.template;
     let focusId = null;
     let hoverId = null;
     let fitMode = true;
@@ -157,11 +155,17 @@
     host.innerHTML = `<div class="viz2-instance-graph">
       <div class="viz2-instance-viewport" tabindex="0" role="region" aria-label="CSA qk_pv 单 Work Item 实例计算图，滚轮缩放、拖拽或方向键平移">
         <div class="viz2-instance-scene" data-csa-ig-scene></div>
-        <div class="csa-ig-context-controls" role="group" aria-label="Instance 范围与布局">
-
-          <button type="button" class="viz2-preset-btn is-selected" data-csa-ig-preset="valid-window">SB0 滑窗 Valid</button>
-          <button type="button" class="viz2-preset-btn" data-csa-ig-preset="valid-cmp">压缩块 · 有效</button>
-          <button type="button" class="viz2-preset-btn" data-csa-ig-preset="invalid">Invalid 分支</button>
+        <div class="csa-ig-context-controls" role="group" aria-label="计算图操作">
+          ${options.template ? '' : `<div class="csa-memory-toggle" role="group" aria-label="布局">
+            <button type="button" data-csa-memory="flow" aria-pressed="false">计算流</button>
+            <button type="button" data-csa-memory="tiers" aria-pressed="true">存储层级</button>
+          </div>
+          <div class="csa-ig-branches" role="group" aria-label="分支">
+            <button type="button" data-csa-ig-preset="valid-window" title="滑窗有效块">SB0</button>
+            <button type="button" data-csa-ig-preset="valid-cmp" title="压缩有效块">SB1</button>
+            <button type="button" data-csa-ig-preset="invalid" title="无效块">Invalid</button>
+          </div>`}
+          <button type="button" data-csa-ig-open-pipeline>因果泳道 ↗</button>
         </div>
         <nav class="graph-zoom-dock kf-pa-map__tools" data-liquid-glass="control" aria-label="画布缩放">
           <button type="button" class="btn btn-ghost btn-sm" data-csa-ig-zoom="out" aria-label="缩小" title="缩小当前计算图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -177,7 +181,6 @@
       host.classList.add('csa-canonical-template');
       host.querySelector('.viz2-instance-viewport').setAttribute('aria-label','Structure 计算图，滚轮缩放、拖拽或方向键平移');
       host.querySelector('[data-csa-ig-fit]').textContent='Fit to View';
-      host.querySelector('.csa-ig-context-controls').hidden=true;
     }
     const viewport = host.querySelector('.viz2-instance-viewport');
     const scene = host.querySelector('[data-csa-ig-scene]');
@@ -469,6 +472,13 @@
     }
 
     host.addEventListener('click', event => {
+      const layout = event.target.closest('[data-csa-memory]');
+      if (layout) {
+        memoryView = layout.dataset.csaMemory === 'tiers';
+        host.querySelectorAll('[data-csa-memory]').forEach(b => b.setAttribute('aria-pressed', String(b === layout)));
+        redraw(true);
+        return;
+      }
       const presetBtn = event.target.closest('[data-csa-ig-preset]');
       if (presetBtn && scenario) {
         const mode = presetBtn.dataset.csaIgPreset;
