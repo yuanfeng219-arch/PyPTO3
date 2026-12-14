@@ -371,7 +371,7 @@
     svg text { font-family: var(--font-sans); }
     svg .mono { font-family: var(--font-mono); }
 
-    /* ── P14B · 未来愿景：统一计算语义与诊断闭环（浅色适配） ── */
+    /* ── P14 · 未来愿景：统一计算语义与诊断闭环（浅色适配） ── */
     .p14v-board {
       --p14v-gutter: 16px;
       --p14v-hub-width: min(1080px, 100%);
@@ -1729,77 +1729,12 @@
       </aside>
     </section>
 
-    <!-- ==================== P13 · AI-Native 范式升维（独立章） ==================== -->
-    <section class="slide-wrap" data-chapter="4" data-title="独立章节：为什么可观测基座是 Agent 调优的关键拼图？">
+    <!-- ==================== P14 · 未来愿景：问题驱动的诊断与优化闭环 ==================== -->
+    <section class="slide-wrap" id="p14-vision" data-chapter="4" data-page-label="14" data-title="未来愿景 · 让运行问题沿计算语义追溯到源码">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">04 独立章节 · AI-NATIVE 研发闭环 · P13</div>
-            <h2 class="s-title">范式升维：人机共享“证据画布”，释放 Agent 专家级调优能力</h2>
-          </div>
-          <span class="s-tag tag-amber">范式升维</span>
-        </div>
-        <div class="s-body">
-          <div class="hero-box">
-            <svg viewBox="0 0 1280 435" width="100%" height="100%" aria-label="人机共享证据画布闭环图">
-              <g transform="translate(113 0)">
-                <!-- Left limitation -->
-                <rect x="28" y="34" width="290" height="165" rx="16" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16"/>
-                <text x="52" y="72" font-size="14" font-weight="800" fill="#64748b" class="mono">CHAT-ONLY 局限</text>
-                <text x="52" y="108" font-size="22" font-weight="800" fill="currentColor">纯对话</text>
-                <text x="52" y="142" font-size="14.5" fill="currentColor" opacity="0.72">线性文本看不清 72 核空间拓扑</text>
-                <text x="52" y="168" font-size="14.5" fill="#dc2626" font-weight="700">人类难审查、难信任</text>
-
-                <!-- Bottom-left limitation -->
-                <rect x="28" y="232" width="290" height="165" rx="16" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16"/>
-                <text x="52" y="270" font-size="14" font-weight="800" fill="#64748b" class="mono">TOOL-ONLY 局限</text>
-                <text x="52" y="306" font-size="22" font-weight="800" fill="currentColor">纯图形工具</text>
-                <text x="52" y="340" font-size="14.5" fill="currentColor" opacity="0.72">能看清瓶颈，但无法自动改码</text>
-                <text x="52" y="366" font-size="14.5" fill="#dc2626" font-weight="700">看图与重构仍然割裂</text>
-
-                <!-- Converging arrows -->
-                <path d="M 326,116 C 390,116 390,216 446,216" fill="none" stroke="#d97706" stroke-width="3"/>
-                <path d="M 326,314 C 390,314 390,216 446,216" fill="none" stroke="#d97706" stroke-width="3"/>
-
-                <!-- Center Convergence: Evidence Canvas + 4-Step Loop -->
-                <circle cx="720" cy="216" r="185" fill="#d97706" fill-opacity="0.06" stroke="#d97706" stroke-width="2" stroke-dasharray="8 6"/>
-                <circle cx="720" cy="216" r="96" fill="#1953fc" fill-opacity="0.12" stroke="#1953fc" stroke-width="2.5"/>
-                <text x="720" y="206" text-anchor="middle" font-size="21" font-weight="800" fill="#1953fc">人机共享</text>
-                <text x="720" y="236" text-anchor="middle" font-size="21" font-weight="800" fill="#1953fc">证据画布</text>
-
-                <!-- 4 Loop Nodes -->
-                <rect x="634" y="14" width="172" height="46" rx="23" fill="var(--surface)" stroke="#1953fc" stroke-width="2"/>
-                <text x="720" y="43" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">1. 生成 & 静态审查</text>
-
-                <rect x="854" y="193" width="172" height="46" rx="23" fill="var(--surface)" stroke="#7c3aed" stroke-width="2"/>
-                <text x="940" y="222" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">2. 上板诊断下钻</text>
-
-                <rect x="634" y="374" width="172" height="46" rx="23" fill="var(--surface)" stroke="#d97706" stroke-width="2"/>
-                <text x="720" y="403" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">3. 多轮探索 & 决策</text>
-
-                <rect x="414" y="193" width="172" height="46" rx="23" fill="var(--surface)" stroke="#059669" stroke-width="2"/>
-                <text x="500" y="222" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">4. 改码 & 门禁复验</text>
-              </g>
-            </svg>
-          </div>
-        </div>
-        <div class="s-foot">
-          <span>一线趋势：开发者已在用 AI 做 <code>git bisect</code> / 画图 / 改码，下一步需升级为原生共享画布</span>
-          <span>紧接演示 AI-Native 多轮探索画布</span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P13 演讲备注</span><span>1.5 min</span></div>
-        这是独立升维章的开篇：解释为什么可观测体系是 Coding Agent 真正落地的核心拼图——纯对话看不清硬件拓扑，纯工具不能改码，只有“人机共享证据画布”能把两者合二为一。
-      </aside>
-    </section>
-
-    <!-- ==================== P14B · 未来愿景：问题驱动的诊断与优化闭环 ==================== -->
-    <section class="slide-wrap" id="p14b-vision" data-chapter="4" data-page-label="14B" data-title="未来愿景 · 让运行问题沿计算语义追溯到源码">
-      <article class="slide">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 未来愿景 · P14B</div>
+            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 未来愿景 · P14</div>
             <h2 class="s-title">让运行问题沿计算语义追溯到源码</h2>
           </div>
           <span class="s-tag tag-violet">未来愿景 · 统一计算语义</span>
@@ -1959,11 +1894,11 @@
         </div>
         <div class="s-foot">
           <span><strong>静态分析、编译优化白盒化与动态仿真汇入统一计算语义模型，支撑问题驱动的诊断与优化闭环。</strong></span>
-          <span>P14B · 未来愿景</span>
+          <span>P14 · 未来愿景</span>
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P14B 演讲备注</span><span>1.5 min</span></div>
+        <div class="notes-label"><span>P14 演讲备注</span><span>1.5 min</span></div>
         未来愿景的核心在于建立“统一计算语义模型”：将已完成的静态分析、白盒化编译优化变换以及待接入的运行仿真与实测证据收敛到同一套对象身份与映射关系上，通过 Assignment、Pipeline、Graph 三个核心视角实现动静态自由切换溯源，最终跑通“发现问题 → 定位执行 → 追溯编译优化 → 关联源码 → 针对性优化 → 验证效果”的完整诊断优化闭环。
       </aside>
     </section>
@@ -2010,6 +1945,71 @@
       <aside class="notes">
         <div class="notes-label"><span>P15 演讲备注</span><span>2 min</span></div>
         高难度算子调优往往需要 10+ 轮并行探索，纯对话流会淹没历史上下文。多轮探索画布通过演进地形、靶心门禁、分支泳道三视图，把个人隐性试错沉淀为可追溯的团队实验资产。
+      </aside>
+    </section>
+
+    <!-- ==================== P13 · AI-Native 范式升维（独立章） ==================== -->
+    <section class="slide-wrap" data-chapter="4" data-title="独立章节：为什么可观测基座是 Agent 调优的关键拼图？">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">04 独立章节 · AI-NATIVE 研发闭环 · P13</div>
+            <h2 class="s-title">范式升维：人机共享“证据画布”，释放 Agent 专家级调优能力</h2>
+          </div>
+          <span class="s-tag tag-amber">范式升维</span>
+        </div>
+        <div class="s-body">
+          <div class="hero-box">
+            <svg viewBox="0 0 1280 435" width="100%" height="100%" aria-label="人机共享证据画布闭环图">
+              <g transform="translate(113 0)">
+                <!-- Left limitation -->
+                <rect x="28" y="34" width="290" height="165" rx="16" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16"/>
+                <text x="52" y="72" font-size="14" font-weight="800" fill="#64748b" class="mono">CHAT-ONLY 局限</text>
+                <text x="52" y="108" font-size="22" font-weight="800" fill="currentColor">纯对话</text>
+                <text x="52" y="142" font-size="14.5" fill="currentColor" opacity="0.72">线性文本看不清 72 核空间拓扑</text>
+                <text x="52" y="168" font-size="14.5" fill="#dc2626" font-weight="700">人类难审查、难信任</text>
+
+                <!-- Bottom-left limitation -->
+                <rect x="28" y="232" width="290" height="165" rx="16" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16"/>
+                <text x="52" y="270" font-size="14" font-weight="800" fill="#64748b" class="mono">TOOL-ONLY 局限</text>
+                <text x="52" y="306" font-size="22" font-weight="800" fill="currentColor">纯图形工具</text>
+                <text x="52" y="340" font-size="14.5" fill="currentColor" opacity="0.72">能看清瓶颈，但无法自动改码</text>
+                <text x="52" y="366" font-size="14.5" fill="#dc2626" font-weight="700">看图与重构仍然割裂</text>
+
+                <!-- Converging arrows -->
+                <path d="M 326,116 C 390,116 390,216 446,216" fill="none" stroke="#d97706" stroke-width="3"/>
+                <path d="M 326,314 C 390,314 390,216 446,216" fill="none" stroke="#d97706" stroke-width="3"/>
+
+                <!-- Center Convergence: Evidence Canvas + 4-Step Loop -->
+                <circle cx="720" cy="216" r="185" fill="#d97706" fill-opacity="0.06" stroke="#d97706" stroke-width="2" stroke-dasharray="8 6"/>
+                <circle cx="720" cy="216" r="96" fill="#1953fc" fill-opacity="0.12" stroke="#1953fc" stroke-width="2.5"/>
+                <text x="720" y="206" text-anchor="middle" font-size="21" font-weight="800" fill="#1953fc">人机共享</text>
+                <text x="720" y="236" text-anchor="middle" font-size="21" font-weight="800" fill="#1953fc">证据画布</text>
+
+                <!-- 4 Loop Nodes -->
+                <rect x="634" y="14" width="172" height="46" rx="23" fill="var(--surface)" stroke="#1953fc" stroke-width="2"/>
+                <text x="720" y="43" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">1. 生成 & 静态审查</text>
+
+                <rect x="854" y="193" width="172" height="46" rx="23" fill="var(--surface)" stroke="#7c3aed" stroke-width="2"/>
+                <text x="940" y="222" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">2. 上板诊断下钻</text>
+
+                <rect x="634" y="374" width="172" height="46" rx="23" fill="var(--surface)" stroke="#d97706" stroke-width="2"/>
+                <text x="720" y="403" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">3. 多轮探索 & 决策</text>
+
+                <rect x="414" y="193" width="172" height="46" rx="23" fill="var(--surface)" stroke="#059669" stroke-width="2"/>
+                <text x="500" y="222" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">4. 改码 & 门禁复验</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>一线趋势：开发者已在用 AI 做 <code>git bisect</code> / 画图 / 改码，下一步需升级为原生共享画布</span>
+          <span>本章收束 → 下一章：业务价值与落地</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P13 演讲备注</span><span>1.5 min</span></div>
+        这段收束独立升维章：解释为什么可观测体系是 Coding Agent 真正落地的核心拼图——纯对话看不清硬件拓扑，纯工具不能改码，只有“人机共享证据画布”能把两者合二为一。
       </aside>
     </section>
 
