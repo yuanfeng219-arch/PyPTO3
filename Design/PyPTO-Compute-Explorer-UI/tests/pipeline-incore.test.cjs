@@ -1,5 +1,5 @@
 const {assertFocus,assertFit}=require('./graph-focus-helpers.cjs');
-const {assertScale,assertCorrespondence}=require('./tensor-scale-helpers.cjs');
+const {assertScale,assertCorrespondence,assertTiling}=require('./tensor-scale-helpers.cjs');
 // PLAYWRIGHT_MODULE=/path/to/playwright node tests/pipeline-incore.test.cjs
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
@@ -35,7 +35,9 @@ async function run(browser, embedded, width, height) {
   // Visiting the restored Structure graph must not disturb Pipeline layout or lens state.
   await view('graph');assert.equal(await page.locator('.csa-structure-node').count(),29);
   await page.locator('.csa-structure-node[data-canonical-symbol="QK Matmul"]').click();await settle(page);
-  await assertFocus(page.locator('.csa-canonical-template-host'),['QK Matmul','qk_raw']);
+  // At 1280 the camera fits the input and operation. The output stays visible outside the fit set.
+  const graphFocus=await assertFocus(page.locator('.csa-canonical-template-host'),['QK Matmul',width===1280?'qk_q_tile':'qk_raw']);
+  assert.ok(graphFocus.related.some(n=>n.symbol==='qk_raw'&&n.visible),'QK output remains visible');
   await page.locator('.csa-canonical-template-host [data-tensor-close]').click();await settle(page);
   await page.mouse.move(width-2,2);await assertFit(page.locator('.csa-canonical-template-host'));
   assert.equal(await page.locator('[data-structure-loop-layer]').count(),4);
@@ -46,51 +48,99 @@ async function run(browser, embedded, width, height) {
   const alignment={start:Math.abs(runtime.start-stat.start),mean:Math.abs(runtime.mean-stat.mean),
     rowY:Math.max(...runtime.rows.map((y,i)=>Math.abs(y-stat.rows[i]))),cp:Math.abs(runtime.cp-stat.cp)};
   assert.deepEqual(alignment,{start:0,mean:0,rowY:0,cp:0});
-  const prefix=`${embedded?'embed':'standalone'}-${width}`;
   const snapshots=[];
-  async function screenshot(name){const file=`${prefix}-${name}.png`;await page.mouse.move(width-8,height-8);await page.screenshot({path:path.join(out,file)});snapshots.push(file);}
+  async function screenshot(name){
+    if(width!==1440 || (embedded && name!=='static-pipeline-entered-incore-structure'))return;
+    const file=(embedded?'embed-static-entered-incore-structure':name)+'-1440.png';
+    await page.mouse.move(width-8,height-8);
+    await page.screenshot({path:path.join(out,file)});
+    snapshots.push(file);
+  }
+  const overview=()=>page.evaluate(()=>({
+    focus:PtoCsaExplorer.getState().focus,sort:document.querySelector('.csa-rt-shell').dataset.sort,
+    expanded:[...document.querySelectorAll('[data-rt-expanded="true"]')].map(e=>e.dataset.rtGroup),
+    scroll:document.querySelector('.csa-rt-rows').scrollTop,
+    group:document.querySelector('.csa-rt-incore-entry').dataset.rtOpenInstance
+  }));
+  async function checkLens(lens){
+    assert.equal(await page.evaluate(()=>PtoCsaExplorer.getState().analysisLens),lens);
+    assert.equal(await page.locator('[data-global-lens][aria-pressed="true"]:visible').getAttribute('data-global-lens'),lens);
+  }
+  async function checkItem(scale){
+    assert.equal(await page.locator('[data-global-lens]:visible, button[data-qp-scale]:visible').count(),0);
+    assert.equal(await page.evaluate(()=>PtoCsaExplorer.getState().pipelineScale),scale);
+    assert.equal(await page.locator('[data-global-incore-scale][aria-pressed="true"]:visible').getAttribute('data-global-incore-scale'),scale);
+    assert.equal(await page.locator('.csa-qp-incore-host:visible').count(),scale==='runtime'?1:0);
+    if(scale==='structure'){
+      assert.ok(await page.locator('.csa-qp-stage:visible [data-qp-operation]').count()>0);
+      assert.equal(await page.locator('.csa-qp-instance-host:visible, [data-csa-pi-uid], .csa-tensor-stage:visible').count(),0);
+      assert.doesNotMatch(await page.locator('.csa-qp-shell').innerText(),/Data Dump|\d\s*(?:µs|μs|us|ms)\b/i);
+    }else if(scale==='instances')assert.ok(await page.locator('[data-csa-pi-uid]:visible').count()>20);
+  }
   for(const lens of ['runtime','static']) {
     await page.locator(`[data-global-lens="${lens}"]`).click();await settle(page);
     assert.equal(await page.locator('.csa-rt-stat-tasks').evaluateAll(es=>es.filter(e=>/^\d+ tasks$/.test(e.textContent)).length),24);
-    await screenshot(`${lens}-before`);
+    await page.locator('.csa-rt-inline-sort [data-rt-sort="group"]').click();
+    if(lens==='runtime')for(const g of [2,3,4,5,6]){await page.locator(`[data-rt-group="${g}"]`).click();await page.waitForTimeout(300);}
     await page.locator('[data-rt-group="1"]').click();await settle(page);
     assert.equal(await page.locator('[data-rt-group="1"] .csa-rt-sublane').count(),3);
     const lane=await page.locator('[data-rt-group="1"]').getAttribute('data-rt-lane');
-    const before=await page.evaluate(()=>({focus:PtoCsaExplorer.getState().focus,sort:document.querySelector('.csa-rt-shell').dataset.sort,expanded:[...document.querySelectorAll('[data-rt-expanded="true"]')].map(e=>e.dataset.rtGroup),scroll:document.querySelector('.csa-rt-rows').scrollTop}));
-    await screenshot(`${lens}-expanded`);
+    await page.locator('.csa-rt-rows').evaluate(el=>el.scrollTop=36);
+    const before=await overview();
+    assert.equal(before.sort,'group');
+    assert.equal(before.group,'1');
+    assert.ok(before.scroll>0 && before.expanded.length>1,JSON.stringify(before));
+    if(lens==='static')await screenshot('static-pipeline-before-incore');
     await page.locator('.csa-rt-incore-entry').click();await settle(page);
     assert.equal(await page.locator('.csa-qk-pipeline-host').getAttribute('data-level'),'item');
     assert.equal(await page.evaluate(()=>PtoCsaExplorer.getState().focus.laneId),Number(lane));
-    assert.ok(await page.locator('[data-csa-pi-uid]').count()>20);
-    assert.ok(await page.locator('.viz2-pi-summary').innerText().then(t=>t.includes('Work Item')));
-    const bounds=await page.evaluate(()=>{
-      const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
-      return {header:rect('.csa-explorer > .viz2-header'),nav:rect('.csa-qp-unit-nav'),top:rect('.csa-qp-item-top'),viewport:rect('.viz2-pi-viewport'),events:[...document.querySelectorAll('[data-csa-pi-uid]')].map(e=>e.getBoundingClientRect().toJSON())};
-    });
-    assert.ok(bounds.nav.top>=bounds.header.bottom && bounds.nav.bottom<=bounds.top.top,'navigation overlaps header or item toolbar');
-    assert.ok(bounds.top.bottom<=bounds.viewport.top,'toolbar overlaps canvas');
-    assert.ok(bounds.viewport.bottom<=height && bounds.viewport.left>=0 && bounds.viewport.right<=width);
-    assert.ok(bounds.events.every(e=>e.left>=bounds.viewport.left-1&&e.right<=bounds.viewport.right+1&&e.top>=bounds.viewport.top-1&&e.bottom<=bounds.viewport.bottom+1),'fitted event clipped');
-    for(let i=0;i<bounds.events.length;i++)for(let j=i+1;j<bounds.events.length;j++){
-      const a=bounds.events[i],b=bounds.events[j];
-      assert.ok(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5,'event overlap');
+    await checkItem(lens==='static'?'structure':'runtime');
+    await screenshot(lens==='static'?'static-pipeline-entered-incore-structure':'runtime-pipeline-entered-incore');
+    if(lens==='runtime'){
+      await page.locator('[data-global-incore-scale="instances"]').click();await settle(page);
+      await checkItem('instances');
+      assert.ok(await page.locator('[data-csa-pi-uid]').count()>20);
+      assert.ok(await page.locator('.viz2-pi-summary').innerText().then(t=>t.includes('Work Item')));
+      const bounds=await page.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect().toJSON();
+        return {header:rect('.csa-explorer > .viz2-header'),nav:rect('.csa-qp-unit-nav'),top:rect('.csa-qp-item-top'),viewport:rect('.viz2-pi-viewport'),events:[...document.querySelectorAll('[data-csa-pi-uid]')].map(e=>e.getBoundingClientRect().toJSON())};
+      });
+      assert.ok(bounds.nav.top>=bounds.header.bottom && bounds.nav.bottom<=bounds.top.top,'navigation overlaps header or item toolbar');
+      assert.ok(bounds.top.bottom<=bounds.viewport.top,'toolbar overlaps canvas');
+      assert.ok(bounds.viewport.bottom<=height && bounds.viewport.left>=0 && bounds.viewport.right<=width);
+      assert.ok(bounds.events.every(e=>e.left>=bounds.viewport.left-1&&e.right<=bounds.viewport.right+1&&e.top>=bounds.viewport.top-1&&e.bottom<=bounds.viewport.bottom+1),'fitted event clipped');
+      for(let i=0;i<bounds.events.length;i++)for(let j=i+1;j<bounds.events.length;j++){
+        const a=bounds.events[i],b=bounds.events[j];
+        assert.ok(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5,'event overlap');
+      }
+      for(const id of ['aic:qk:hb0:k0','aic:pv:hb0:k0']){
+        await page.locator(`[data-csa-pi-uid="${id}"]`).evaluate(e=>e.click());await settle(page);
+        const tensor=page.locator('.csa-tensor-stage:visible');await assertScale(tensor);await assertCorrespondence(tensor);await assertTiling(tensor,{counts:id.includes(':qk:')?[2,2]:[2,8],visible:true});
+        await tensor.locator('[data-tensor-close]').click();await settle(page);
+      }
+      await page.locator('.csa-qp-item-stepper [data-qp-next]').click();await settle(page);
+    }else{
+      for(const next of ['instances','structure','runtime']){
+        await page.locator(`[data-global-incore-scale="${next}"]`).click();await settle(page);
+        await checkItem(next);
+      }
     }
-    await screenshot(`${lens}-incore`);
-    for(const id of ['aic:qk:hb0:k0','aic:pv:hb0:k0']){
-      await page.locator(`[data-csa-pi-uid="${id}"]`).evaluate(e=>e.click());await settle(page);
-      const tensor=page.locator('.csa-tensor-stage:visible');await assertScale(tensor);await assertCorrespondence(tensor);
-      await tensor.locator('[data-tensor-close]').click();await settle(page);
-    }
-    // Exercise item stepping, then both available overview-return controls.
-    await page.locator('.csa-qp-item-stepper [data-qp-next]').click();await settle(page);
-    await page.locator(lens==='runtime'?'[data-qp-back]':'[data-qp-scale="runtime"]').click();await settle(page);
+    await page.locator('[data-qp-back]').click();await settle(page);
     assert.equal(await page.locator('.csa-qk-pipeline-host').getAttribute('data-level'),'runtime');
-    const after=await page.evaluate(()=>({focus:PtoCsaExplorer.getState().focus,sort:document.querySelector('.csa-rt-shell').dataset.sort,expanded:[...document.querySelectorAll('[data-rt-expanded="true"]')].map(e=>e.dataset.rtGroup),scroll:document.querySelector('.csa-rt-rows').scrollTop}));
-    assert.deepEqual(after,before);
+    await checkLens(lens);
+    assert.equal(await page.locator('.csa-rt-shell').evaluate(el=>el.classList.contains('is-static-lens')),lens==='static');
+    assert.deepEqual(await overview(),before);
     assert.equal(await page.locator('.csa-rt-inspector:visible').count(),0);
-    await screenshot(`${lens}-back`);
+    if(lens==='static')await screenshot('static-pipeline-back-from-incore');
     await page.locator('[data-rt-group="1"]').click();await settle(page);
   }
+  // Collapse the remaining expanded groups so the morph starts with all 24 single lanes.
+  for(const g of [2,3,4,5,6]){
+    const row=page.locator(`[data-rt-group="${g}"]`);
+    await row.click();
+    await row.click();
+  }
+  await settle(page);
   await view('assignment');
   // Real pointer scrubbing in standalone; host messages drive the same embedded engine.
   const barState=()=>page.locator('.csa-morph-stage [data-morph-role="lane-sc-bar"]').evaluateAll(es=>es.map(e=>{
@@ -136,7 +186,10 @@ async function run(browser, embedded, width, height) {
   const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
   try{
     const results=[];
-    for(const embedded of [false,true])for(const [w,h] of [[1440,900],[1280,800]])results.push(await run(browser,embedded,w,h));
+    await Promise.all([false,true].flatMap(embedded=>[[1440,900],[1280,800]].map(async ([w,h])=>{
+      try{results.push(await run(browser,embedded,w,h));}
+      catch(error){results.push({embedded,viewport:[w,h],error:error.stack});process.exitCode=1;}
+    })));
     fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify(results,null,2));
     console.log(JSON.stringify(results,null,2));
   }finally{await browser.close();}

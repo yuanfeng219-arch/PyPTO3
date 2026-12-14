@@ -1,5 +1,5 @@
 const {assertFocus}=require('./graph-focus-helpers.cjs');
-const {assertScale,assertCorrespondence}=require('./tensor-scale-helpers.cjs');
+const {assertScale,assertCorrespondence,assertTiling}=require('./tensor-scale-helpers.cjs');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const out=path.resolve(__dirname,'../screenshots/tensor');fs.mkdirSync(out,{recursive:true});
@@ -62,6 +62,14 @@ async function run(browser,embedded,width,height){
  for(const [id,name] of cases){
   await p.locator(`[data-csa-ig-node="${id}"]`).evaluate(e=>e.click());await settle();
   const pair=await assertScale(stage);await assertCorrespondence(stage);
+  const counts={'query-slice':[2],partial:[2],'qk-matmul':[2,2],'pv-matmul':[2,8],rowmax:[2]};
+  if(counts[name]){
+   const tiling=await assertTiling(stage,{counts:counts[name],visible:['qk-matmul','pv-matmul'].includes(name)});
+   const target=stage.locator('.tensor-tile[data-side="output"][data-tensor-tile="1"]').first();await target.hover();
+   const lines=await stage.locator('.tensor-correspondence path').count();if(name==='qk-matmul')assert.ok(lines<=4);
+   if(!embedded&&(width===1440||name==='qk-matmul'))await p.screenshot({path:path.join(out,`tiling-${name}-${width}.png`)});
+   proportional.push({name,tiling,lines});
+  }
   if(['qk-matmul','pv-matmul','query-slice','rowmax','bias'].includes(name))await shot(`scale-${name}-1440.png`);
   proportional.push({name,pair});
  }
@@ -98,4 +106,26 @@ async function run(browser,embedded,width,height){
  await p.locator('[data-qp-back]').click();await settle();assert.equal(await p.locator('.csa-qk-pipeline-host').getAttribute('data-level'),'runtime');assert.deepEqual(errors,[]);
  await p.close();return {embedded,viewport:[width,height],geometry,proportional,audit,heatmapTextOverflow:overflow,loops:'flat 1/.51, group hover 1',errors};
 }
-(async()=>{const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});try{const results=[];for(const embedded of [false,true])for(const [w,h] of [[1440,900],[1280,800]])results.push(await run(browser,embedded,w,h));fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+async function runTiling(browser,embedded,width,height){
+ const p=await browser.newPage({viewport:{width,height}}),errors=[],metrics=[];
+ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await p.goto(base+(embedded?'?embed=1':''));await p.waitForFunction(()=>window.PtoCsaExplorer?.getState().open);
+ if(embedded)await p.evaluate(()=>postMessage({type:'pto-csa-set-view',view:'graph'},'*'));else await p.locator('[data-csa-tab="graph"]').click();
+ await p.waitForTimeout(700);
+ for(const [symbol,name,counts] of [['qk_raw','qk-matmul',[2,2]],['qk_oi','pv-matmul',[2,8]],['q_flat','query-slice',[2]],['sparse_blk_oi','partial',[2]],['qk_mi','rowmax',[2]],['qk_li','rowsum',[2]]]){
+  await p.locator(`.csa-structure-node[data-canonical-symbol="${symbol}"]`).evaluate(e=>e.click());await p.waitForTimeout(700);
+  const stage=p.locator('.csa-tensor-stage:visible'),pair=await assertScale(stage),tiles=await assertTiling(stage,{counts,visible:true});
+  await assertCorrespondence(stage);
+  await stage.locator('.tensor-tile[data-side="output"][data-tensor-tile="1"]').first().hover();await p.waitForTimeout(30);
+  const lines=await stage.locator('.tensor-correspondence path').count();
+  if(name==='qk-matmul'){
+   assert.equal(lines,2);assert.equal(await stage.locator('.tensor-input-tile.is-active').count(),2);assert.deepEqual(await stage.locator('.tensor-input-tile.is-active').evaluateAll(es=>es.map(e=>e.dataset.tileLabel)),['M0','N1']);
+   assert.equal(await p.locator('[role="tooltip"]:visible,.ai-tooltip:visible,[data-tensor-tooltip]:visible').count(),1);
+   assert.match(await stage.locator('[data-tensor-tooltip]').innerText(),/行 0…15 · 列 64…127/);
+  }
+  if(!embedded&&(width===1440||name==='qk-matmul'))await p.screenshot({path:path.join(out,`tiling-${name}-${width}.png`)});
+  metrics.push({name,pair,tiles,lines});await stage.locator('[data-tensor-close]').click();await p.waitForTimeout(450);
+ }
+ assert.deepEqual(errors,[]);await p.close();return {embedded,viewport:[width,height],metrics,errors};
+}
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});try{const tiling=[];for(const embedded of [false,true])for(const [w,h] of [[1440,900],[1280,800]])tiling.push(await runTiling(browser,embedded,w,h));fs.writeFileSync(path.join(out,'tiling-verification.json'),JSON.stringify(tiling,null,2));if(process.env.TILING_ONLY){console.log('Tiling: 4 viewport/embed combinations, 24 scenarios passed');return;}const results=[];for(const embedded of [false,true])for(const [w,h] of [[1440,900],[1280,800]]){try{results.push(await run(browser,embedded,w,h));}catch(error){results.push({embedded,viewport:[w,h],error:error.stack});process.exitCode=1;for(const context of browser.contexts())await context.close();}}fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -2895,9 +2895,7 @@ return {data,memory,node};
     const run = scopeRun || state.runs.find((r) => r.id === state.selectedRunId) || state.runs[0];
     const context=window.PtoStoryFlow.context(run,opts.investigation || (run?.id==='#4'?'precision':run?.id==='#5'&&toolKey==='pass-inspector'?'capacity':'inspection'));
     const contextQuery='&storyContext='+encodeURIComponent(JSON.stringify(context));
-    let contextLine=$('storyToolContext');if(!contextLine){contextLine=document.createElement('p');contextLine.id='storyToolContext';contextLine.className='story-tool-context';$('toolModalTopbar').after(contextLine);}
-    contextLine.hidden=opts.investigation==='precision';
-    contextLine.textContent=`${context.candidate} · ${context.run} · ${context.version} · ${context.input} · ${context.workItem} · ${context.tensor} · ${context.reference}；场景上下文，未自动匹配工具设备采集。`;
+    $('storyToolContext')?.remove();
     const iframe=$('toolModalIframe');
     if(iframe.dataset.storyContext!==contextQuery){iframe.src='about:blank';delete iframe.dataset.engine;delete iframe.dataset.csaLoaded;iframe.dataset.storyContext=contextQuery;}
     const standaloneLink = $('toolStandaloneLink');
@@ -6963,12 +6961,9 @@ return {data,memory,node};
     });
     on('auditToggle','click',()=>{renderDecisionCards();panel('auditPanel','auditToggle');});
     on('closeAuditPanelBtn','click',()=>{$('auditPanel').hidden=true;$('auditToggle').setAttribute('aria-expanded','false');});
-    on('infoToggle','click',()=>panel('infoPanel','infoToggle'));on('closeInfoPanelBtn','click',()=>{$('infoPanel').hidden=true;});
     on('sourceToggle','click',()=>openSingleToolModal('source-view'));
     on('proposalQuickBtn','click',()=>openGenericModal('开放舞台设计与证据约定',D.PROPOSAL_HTML,false));
-    on('usageOpen','click',()=>$('usageWindow').showModal());on('usageClose','click',()=>$('usageWindow').close());
-    document.querySelectorAll('.prompt-copy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.parentElement.querySelector('pre').textContent);$('usageCopyStatus').textContent='已复制';}catch{$('usageCopyStatus').textContent='请选中文字复制';}});
-    on('proposalOpenBtn','click',()=>openGenericModal('开放舞台设计与证据约定',D.PROPOSAL_HTML,false));on('openLedgerBtn','click',openAuditDrawer);
+    on('openLedgerBtn','click',openAuditDrawer);
     const closes={closeAuditDrawerBtn:'auditDrawerBackdrop',closeForkModalBtn:'forkModalBackdrop',cancelForkModalBtn:'forkModalBackdrop',closeCodeModalBtn:'codeModalBackdrop',cancelCodeModalBtn:'codeModalBackdrop',closeGenericModalBtn:'genericModalBackdrop'};
     Object.entries(closes).forEach(([id,target])=>on(id,'click',()=>{$(target).hidden=true;}));on('closeToolModalBtn','click',closeToolModal);
     on('contractChangeBackdrop','click',e=>{if(e.target===$('contractChangeBackdrop'))closeContractChangeCard();});

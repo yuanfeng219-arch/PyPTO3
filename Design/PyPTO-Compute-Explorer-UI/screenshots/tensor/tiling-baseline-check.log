@@ -1,0 +1,2 @@
+HEAD baseline: ori_kv_flat focusContext = ["ori-kv-flat"], reproducing the nearest-context failure before the Tiling changes.
+Supplemental Pipeline baseline inspection could not finish because the expected geometry selector was absent; no Pipeline-baseline conclusion is claimed.

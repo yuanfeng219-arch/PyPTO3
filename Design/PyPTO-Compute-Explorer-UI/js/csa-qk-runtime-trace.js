@@ -409,6 +409,15 @@
     // The SVG keeps only neutral auxiliary hairlines; the primary qk_pv trace is an
     // HTML element so its S/C proportions can be segmented and FLIP-sampled precisely.
     // S/C weights mirror the Assignment card in csa-qk-work.js backdrop() exactly.
+    // Anchor the complete span at the plan boundary in both lenses. Keep
+    // the delay before each measured start distinct from execution time.
+    function runtimeSpan(start, end, origin) {
+      const left = Math.min(origin, start);
+      const width = Math.max(0.35, end - left);
+      const delay = (start - left) / width * 100;
+      return 'left:' + left.toFixed(4) + '%;width:' + width.toFixed(4) + '%;--rt-delay:' + delay.toFixed(5) + '%';
+    }
+
     function buildTaskRuler(g, rd, bounds, isStatic) {
       const info = groupValidInfo(g);
       const sm = staticMetrics(rd);
@@ -434,7 +443,7 @@
       } else {
         const start = pct(g.aic.startUs);
         const end = pct(g.aiv0.endUs);
-        const width = Math.max(0.4, end - start);
+        const span = runtimeSpan(start, end, sharedStaticScale(rd, bounds).start);
         const plan = bounds.plan;
         if (state.showPlan && plan && g.group === plan.group) svg += line(pct(plan.startUs), pct(plan.endUs), 'csa-rt-plan-hairline');
         if (state.showMerge) {
@@ -443,7 +452,7 @@
           svg += line(end, pct(kernelStart), 'csa-rt-wait-hairline');
           svg += line(pct(kernelStart), pct(m.endUs), 'csa-rt-merge-hairline');
         }
-        bar = '<span class="csa-rt-sc-bar is-runtime" data-morph-lane="' + info.lane + '" data-morph-role="lane-sc-bar" data-morph-sb-ratio="' + sbRatio.toFixed(4) + '" data-morph-mode="runtime" style="left:' + start.toFixed(4) + '%;width:' + width.toFixed(4) + '%">' +
+        bar = '<span class="csa-rt-sc-bar is-runtime" data-morph-lane="' + info.lane + '" data-morph-role="lane-sc-bar" data-morph-sb-ratio="' + sbRatio.toFixed(4) + '" data-morph-mode="runtime" style="' + span + '">' +
           '<span class="csa-rt-sc-seg is-sb0" style="width:' + (sbRatio * 100).toFixed(3) + '%"></span>' +
           '<span class="csa-rt-sc-seg is-cmp" style="width:' + (cmpRatio * 100).toFixed(3) + '%"></span>' +
         '</span>';
@@ -451,8 +460,7 @@
       return svg + '</svg>' + bar;
     }
 
-    function buildRowsHtml(rd, bounds) {
-      const groups = orderedGroups(rd);
+    function buildRowsHtml(rd, bounds, groups = orderedGroups(rd)) {
       const sm = staticMetrics(rd);
       const isStatic = state.lens === 'static';
 
@@ -495,6 +503,8 @@
       const { originUs, spanUs, plan } = bounds;
       const sharedScale=sharedStaticScale(rd,bounds);
       const planEndPct=sharedScale.start;
+      const pct = time => (time - originUs) / spanUs * 100;
+      const trackSpan = track => runtimeSpan(pct(track.startUs), pct(track.endUs), planEndPct);
       const staticMeanEndPct=sharedScale.mean;
       const qkEndPct = ((rd.qkEndUs - originUs) / spanUs) * 100;
 
@@ -545,13 +555,13 @@
           ? (
               '<div class="csa-rt-sublane">' +
                 '<span class="csa-rt-subtag">C</span>' +
-                '<div class="csa-rt-lane-bg"><span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow' : 'is-qk-fast') + aicDim + '" style="' + barStyle(g.aic.startUs, g.aic.endUs, originUs, spanUs) + '" title="AIC · C' + g.aic.core + ' · ' + g.aic.durUs.toFixed(1) + ' µs"></span></div>' +
+                '<div class="csa-rt-lane-bg"><span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow' : 'is-qk-fast') + aicDim + '" style="' + trackSpan(g.aic) + '" title="AIC · C' + g.aic.core + ' · ' + g.aic.durUs.toFixed(1) + ' µs"></span></div>' +
               '</div>' +
               '<div class="csa-rt-sublane">' +
                 '<span class="csa-rt-subtag">V0</span>' +
                 '<div class="csa-rt-lane-bg">' +
                   planBarHtml(isPlanV0) +
-                  '<span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow-sub' : 'is-qk-fast-sub') + aicDim + '" style="' + barStyle(g.aiv0.startUs, g.aiv0.endUs, originUs, spanUs) + '" title="AIV 0 · V' + g.aiv0.core + ' · qk_pv 执行"></span>' +
+                  '<span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow-sub' : 'is-qk-fast-sub') + aicDim + '" style="' + trackSpan(g.aiv0) + '" title="AIV 0 · V' + g.aiv0.core + ' · qk_pv 执行"></span>' +
                   mergeBar(g.merge0, false) +
                 '</div>' +
               '</div>' +
@@ -559,7 +569,7 @@
                 '<span class="csa-rt-subtag is-muted">V1</span>' +
                 '<div class="csa-rt-lane-bg">' +
                   planBarHtml(isPlanV1) +
-                  '<span class="csa-rt-bar is-aiv1' + (state.showAiv1Idle ? ' is-hatched' : '') + aicDim + '" style="' + barStyle(g.aiv1.startUs, g.aiv1.endUs, originUs, spanUs) + '" title="AIV 1 · V' + g.aiv1.core + ' · valid_shape=[0,0] 管道握手"></span>' +
+                  '<span class="csa-rt-bar is-aiv1' + (state.showAiv1Idle ? ' is-hatched' : '') + aicDim + '" style="' + trackSpan(g.aiv1) + '" title="AIV 1 · V' + g.aiv1.core + ' · valid_shape=[0,0] 管道握手"></span>' +
                   mergeBar(g.merge1, false) +
                 '</div>' +
               '</div>'
@@ -1301,30 +1311,57 @@
       });
     }
 
-    function buildSpatialGuideStripHtml(rd) {
-      if (state.lens === 'static') {
-        const sm = staticMetrics(rd);
-        return (
-          '<div class="csa-rt-guide-strip" aria-live="polite">' +
-            'Static 等权模型 · 24 核有效任务 <b>' + sm.minValid + '–' + sm.maxValid + ' 任务</b>（<b>' + (sm.maxValid / Math.max(1, sm.minValid)).toFixed(2) + '×</b>）· 切回 Runtime 查看实测 2.20× 双峰' +
-          '</div>'
-        );
-      }
-      const s = rd.summary;
-      const c = rd.chain;
-      const spanUs = c ? c.chainSpanUs.toFixed(0) : Math.round(rd.mergeEndUs - rd.windowOriginUs);
-      const tailUs = c ? c.breakdown.qkAiv0TailUs.toFixed(0) : s.aiv0TailMeanUs.toFixed(0);
-      return (
-        '<div class="csa-rt-guide-strip" aria-live="polite">' +
-          '三步关键链路 <b>' + spanUs + ' µs</b> · <b>' + s.aicMaxMinRatio.toFixed(2) + '×</b> 极差 · 写零尾 <b>+' + tailUs + ' µs</b> · Merge 等待 <b>' + s.mergeSetupTotalPct.toFixed(1) + '%</b>' +
-        '</div>'
-      );
+    function incoreEntryHtml() {
+      const group = state.selectedGroup;
+      return group == null ? '' : '<button type="button" class="csa-rt-incore-entry" data-rt-open-instance="' + group + '">G' + String(group).padStart(2, '0') + ' · 进入核内 →</button>';
     }
 
-    let animateNextExpansion = false;
+    // A collapse at the bottom can put the old offset beyond the new scroll range.
+    // Retain just that much space until the user scrolls back into the list.
+    function restoreRowsScroll(rows, top) {
+      rows.style.removeProperty('--rt-scroll-extent');
+      if (top > 0 && rows.scrollHeight - rows.clientHeight < top) {
+        rows.style.setProperty('--rt-scroll-extent', (rows.clientHeight + top) + 'px');
+      }
+      rows.scrollTop = top;
+    }
+
+    host.addEventListener('scroll', event => {
+      const rows = event.target;
+      if (!rows.matches?.('.csa-rt-rows') || !rows.style.getPropertyValue('--rt-scroll-extent')) return;
+      const bottom = rows.clientHeight + rows.scrollTop;
+      const last = rows.querySelector('.csa-rt-row:last-of-type');
+      if (!rows.scrollTop || (last && bottom <= last.offsetTop + last.offsetHeight)) {
+        rows.style.removeProperty('--rt-scroll-extent');
+      } else {
+        rows.style.setProperty('--rt-scroll-extent', bottom + 'px');
+      }
+    }, true);
+
+    function updateGroupRow(btn, clicked) {
+      const rows = btn.closest('.csa-rt-rows');
+      const top = rows.scrollTop;
+      const rd = rankData();
+      const template = document.createElement('template');
+      template.innerHTML = buildRowsHtml(rd, windowBounds(rd), rd.groups.filter(g => g.group === clicked))
+        .replace(/\stitle="/g, ' data-rt-tip="');
+      const next = template.content.firstElementChild;
+      const previous = rows.querySelector('.csa-rt-row.is-selected');
+      previous?.classList.remove('is-selected');
+      previous?.setAttribute('aria-pressed', 'false');
+      // Preserve the focused button, scroll container, critical path and sort controls.
+      btn.className = next.className;
+      btn.dataset.rtExpanded = next.dataset.rtExpanded;
+      btn.setAttribute('aria-pressed', next.getAttribute('aria-pressed'));
+      btn.querySelector('.csa-rt-track').replaceWith(next.querySelector('.csa-rt-track'));
+      const toolbar = host.querySelector('.csa-rt-inline-sort');
+      toolbar.querySelector('.csa-rt-incore-entry')?.remove();
+      toolbar.insertAdjacentHTML('beforeend', incoreEntryHtml());
+      drawSlowEnclosure();
+      restoreRowsScroll(rows, top);
+    }
+
     function render() {
-      const previousRows = animateNextExpansion ? new Map([...host.querySelectorAll('.csa-rt-row')].map(row=>[row.dataset.rtGroup,row.getBoundingClientRect()])) : null;
-      animateNextExpansion = false;
       hideHoverTip();
       const rd = rankData();
       if (!rd) {
@@ -1348,11 +1385,11 @@
         '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + (spatial ? ' is-spatial' : '') + (state.lens === 'static' ? ' is-static-lens' : '') + (!state.showStaticReference ? ' hide-static-reference' : '') + '" data-sort="' + state.sortBy + '">' +
           '<div class="csa-rt-main">' +
             (spatial ? buildSpatialCriticalPathHtml(rd) : buildStoryStripHtml(rd) + buildTopStripHtml(rd) + buildStepsHtml(rd, bounds)) +
-            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + (state.selectedGroup != null ? '<button type="button" class="csa-rt-incore-entry" data-rt-open-instance="' + state.selectedGroup + '">G' + String(state.selectedGroup).padStart(2, '0') + ' · 进入核内 →</button>' : '') + '</div>' + buildSlowGroupHeading(rd) +
+            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + incoreEntryHtml() + '</div>' + buildSlowGroupHeading(rd) +
               '<div class="csa-rt-rows">' + buildRowsHtml(rd, bounds).replace(/\stitle="/g, ' data-rt-tip="') + '<div class="csa-rt-slow-enclosure" aria-hidden="true"></div>' + '</div>' +
               buildAxisHtml(rd, bounds) +
             '</div>' +
-            (spatial ? buildSpatialMicroBarHtml(rd) + buildSpatialGuideStripHtml(rd) : '') +
+            (spatial ? buildSpatialMicroBarHtml(rd) : '') +
           '</div>' +
           inspectorHtml +
         '</div>';
@@ -1360,16 +1397,7 @@
         drawSpatialCriticalPathSvg();
         drawSlowEnclosure();
       }
-      if(previousRows && !global.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        host.querySelectorAll('.csa-rt-row').forEach(row=>{
-          const before=previousRows.get(row.dataset.rtGroup),after=row.getBoundingClientRect();
-          if(before && before.top!==after.top)row.animate([{transform:'translateY('+(before.top-after.top)+'px)'},{transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
-        });
-      }
-      if (prevScroll != null) {
-        const rowsEl = host.querySelector('.csa-rt-rows');
-        if (rowsEl) rowsEl.scrollTop = prevScroll;
-      }
+      if (prevScroll != null) restoreRowsScroll(host.querySelector('.csa-rt-rows'), prevScroll);
     }
 
     host.addEventListener('change', event => {
@@ -1497,7 +1525,7 @@
         return;
       }
       if (btn.dataset.rtGroup != null) {
-        animateNextExpansion = true;
+        const resetHighlights = state.selectedAct || state.showOptPanel;
         const clicked = Number(btn.dataset.rtGroup);
         const closing = state.selectedGroup === clicked;
         state.selectedGroup = closing ? null : clicked;
@@ -1509,7 +1537,13 @@
           state.showOptPanel = false;
         }
         opts.onSelectGroup?.(state.selectedGroup);
-        render();
+        if (resetHighlights || !btn.closest('.csa-rt-shell.is-spatial')) {
+          const focused = document.activeElement === btn;
+          render();
+          if (focused) host.querySelector('[data-rt-group="' + clicked + '"]')?.focus({ preventScroll: true });
+        } else {
+          updateGroupRow(btn, clicked);
+        }
         return;
       }
       if (btn.dataset.rtOpenAssignment != null) {

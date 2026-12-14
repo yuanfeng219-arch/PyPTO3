@@ -5,8 +5,6 @@
   let skGroupEl = null;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CHEVRON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  const GEAR_ICON = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.51a2 2 0 0 1 1-1.72l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
-  const INFO_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function fmtUs(v) {
@@ -326,61 +324,6 @@
       '</div>';
   }
 
-  function renderSettingsPopover(pop, state) {
-    pop.replaceChildren();
-    const root = document.querySelector('.csa-explorer');
-    const selectors = state?.tab === 'assignment'
-      ? ['.csa-qk-host:not([hidden]) [data-qk-order]', '.csa-qk-host:not([hidden]) [data-qk-color]']
-      : state?.tab === 'pipeline'
-        ? ['[data-qp-rt-slot] [data-rt-popover="layers"] [data-rt-toggle]']
-        : ['[data-csa-graph-scale]', '[data-viz2-graph-layer]', '[data-csa-return]:not([hidden])'];
-    appendControlProxies(pop, selectors, root);
-  }
-
-  function appendControlProxies(pop, selectors, root) {
-    selectors.forEach(selector => root.querySelectorAll(selector).forEach(source => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'csa-pop-row';
-      const selected = source.getAttribute('aria-pressed') === 'true' || source.getAttribute('aria-checked') === 'true' || source.checked;
-      button.textContent = (source.tagName === 'INPUT' ? source.parentElement.textContent : source.textContent).trim();
-      button.classList.toggle('is-active', !!selected);
-      if(source.hasAttribute('data-rt-act')){
-        const act = window.PTO_CSA_QK_RUNTIME_TRACE?.storyChain?.acts?.find(act => act.id === source.dataset.rtAct);
-        if(act){const detail=document.createElement('small'); detail.textContent=act.title + (act.graphCause ? ' · ' + act.graphCause : ''); button.append(detail);}
-      }
-      button.addEventListener('click', () => {
-        source.click();
-        if(source.hasAttribute('data-rt-opt-open')){
-          const detail=root.querySelector('[data-qp-diag-slot] .csa-rt-opt-inspector');
-          if(detail){renderDiffPopover(pop,root);pop.hidden=false;return;}
-        }
-        closeAllPopovers();
-      });
-      pop.append(button);
-    }));
-  }
-
-  function renderDiffPopover(pop, root) {
-    const source = root.querySelector('[data-qp-diag-slot] .csa-rt-opt-inspector');
-    if(!source)return;
-    const content = source.cloneNode(true);
-    content.className = 'csa-diag-diff-content';
-    content.querySelector('[data-rt-close-opt]')?.addEventListener('click',()=>{
-      root.querySelector('[data-qp-diag-slot] [data-rt-close-opt]')?.click();
-      closeAllPopovers();
-    });
-    content.querySelectorAll('[data-rt-opt-toggle]').forEach(input=>input.addEventListener('change',()=>{
-      const original = root.querySelector('[data-qp-diag-slot] [data-rt-opt-toggle="'+input.dataset.rtOptToggle+'"]');
-      if(original){original.checked=input.checked;original.dispatchEvent(new Event('change',{bubbles:true}));renderDiffPopover(pop,root);}
-    }));
-    content.querySelectorAll('[data-rt-source]').forEach(button=>button.addEventListener('click',()=>{
-      const original=[...root.querySelectorAll('[data-qp-diag-slot] [data-rt-source]')].find(item=>item.dataset.rtSource===button.dataset.rtSource);
-      original?.click();
-    }));
-    pop.replaceChildren(content);
-  }
-
   function ensureStageKernelGroup(root) {
     if (!skGroupEl) {
       skGroupEl = document.createElement('div');
@@ -515,7 +458,7 @@
       });
     }
 
-    // Right: Rank 0 ∨ + ⚙ popover
+    // Right: rank selector. The lens belongs to the canvas.
     let rightGroup = header.querySelector('.csa-hdr-right');
     if (!rightGroup) {
       rightGroup = document.createElement('div');
@@ -524,10 +467,6 @@
         '<div class="csa-rank-wrap">' +
           '<button type="button" class="csa-global-rank" data-csa-rank-toggle aria-haspopup="menu" aria-expanded="false"></button>' +
           '<div class="csa-hdr-popover csa-rank-popover" data-csa-rank-popover role="menu" hidden></div>' +
-        '</div>' +
-        '<div class="csa-settings-wrap">' +
-          '<button type="button" class="csa-global-settings-btn" data-csa-settings-toggle aria-label="设置与帮助" aria-haspopup="menu" aria-expanded="false">' + GEAR_ICON + '</button>' +
-          '<div class="csa-hdr-popover csa-settings-popover" data-csa-settings-popover role="menu" hidden></div>' +
         '</div>';
       header.append(rightGroup);
       const lens = document.createElement('div');
@@ -551,27 +490,7 @@
       window.addEventListener('pointercancel', releasePeek);
       window.addEventListener('blur', releasePeek);
       lens.addEventListener('click', event => {if(suppressClick){suppressClick=false; event.stopImmediatePropagation(); event.preventDefault();}},true);
-      rightGroup.prepend(lens);
-      const diag = document.createElement('div');
-      diag.className = 'csa-settings-wrap';
-      diag.innerHTML = '<button type="button" class="csa-global-settings-btn csa-global-diag" aria-label="诊断与视图说明" aria-expanded="false">' + INFO_ICON + '<i></i></button><div class="csa-hdr-popover csa-settings-popover" hidden></div>';
-      rightGroup.insertBefore(diag, rightGroup.lastElementChild);
-      diag.firstElementChild.addEventListener('click', event => {
-        event.stopPropagation();
-        const pop = diag.lastElementChild, opening = pop.hidden;
-        closeAllPopovers(opening ? pop : null);
-        if(opening){
-          pop.replaceChildren();
-          const source = root.querySelector('[data-rt-popover="diag"]');
-          if(source){
-            const summary = document.createElement('div'); summary.className = 'csa-pop-heading'; summary.textContent = source.querySelector('.csa-rt-diag-head')?.textContent || '关键链路诊断'; pop.append(summary);
-            appendControlProxies(pop, ['[data-rt-popover="diag"] button'], root);
-          }else appendControlProxies(pop, ['[data-csa-graph-cause-popover] button'], root);
-          const help = document.createElement('p'); help.className = 'csa-view-help'; help.textContent = 'Runtime 显示实测执行，Static 显示等权分配。按住空格临时查看 Static，松开恢复。'; pop.append(help);
-        }
-        pop.hidden = !opening;
-        diag.firstElementChild.setAttribute('aria-expanded', String(opening));
-      });
+      root.append(lens);
 
       rightGroup.querySelector('[data-csa-rank-toggle]').addEventListener('click', e => {
         e.stopPropagation();
@@ -589,51 +508,15 @@
         closeAllPopovers();
         window.PtoCsaExplorer?.setRank?.(nextRank);
       });
-
-      rightGroup.querySelector('[data-csa-settings-toggle]').addEventListener('click', e => {
-        e.stopPropagation();
-        const pop = rightGroup.querySelector('[data-csa-settings-popover]');
-        const opening = pop.hidden;
-        closeAllPopovers(opening ? pop : null);
-        if (opening) renderSettingsPopover(pop, window.PtoCsaExplorer?.getState?.());
-        pop.hidden = !opening;
-        e.currentTarget.setAttribute('aria-expanded', String(opening));
-      });
-      rightGroup.querySelector('[data-csa-settings-popover]').addEventListener('click', e => {
-        const wBtn = e.target.closest('[data-csa-hdr-workload]');
-        if (wBtn) {
-          window.PtoCsaExplorer?.setQkWorkload?.(wBtn.dataset.csaHdrWorkload);
-          renderSettingsPopover(rightGroup.querySelector('[data-csa-settings-popover]'), window.PtoCsaExplorer?.getState?.());
-          return;
-        }
-        const pBtn = e.target.closest('[data-csa-hdr-pos]');
-        if (pBtn) {
-          window.PtoCsaExplorer?.setQkPosition?.(Number(pBtn.dataset.csaHdrPos));
-          renderSettingsPopover(rightGroup.querySelector('[data-csa-settings-popover]'), window.PtoCsaExplorer?.getState?.());
-          return;
-        }
-        const gBtn = e.target.closest('[data-csa-hdr-guide]');
-        if (gBtn) {
-          const next = !window.PtoCsaGuideMode?.get?.();
-          window.PtoCsaGuideMode?.set?.(next);
-          renderSettingsPopover(rightGroup.querySelector('[data-csa-settings-popover]'), window.PtoCsaExplorer?.getState?.());
-          return;
-        }
-        const uBtn = e.target.closest('[data-csa-hdr-usage]');
-        if (uBtn) {
-          closeAllPopovers();
-          window.PtoAIInfraUsage?.open?.();
-        }
-      });
     }
-    const globalLens = rightGroup.querySelector('.csa-global-lens');
+    const globalLens = root.querySelector(':scope > .csa-global-lens');
     const localScale = root.dataset.activeTab==='pipeline' ? root.querySelector('.csa-qp-item-top .viz2-pipeline-scale') : null;
     const mergedHtml = localScale ? [...localScale.querySelectorAll('[data-qp-scale]')].map(b=>
       '<button type="button" data-global-incore-scale="'+b.dataset.qpScale+'" class="'+(b.classList.contains('is-selected')?'is-selected':'')+'" aria-pressed="'+b.classList.contains('is-selected')+'">'+(b.dataset.qpScale==='runtime'?'Runtime':b.textContent)+'</button>'
     ).join('') : '<button type="button" data-global-lens="runtime">Runtime</button><button type="button" data-global-lens="static">Static</button>';
     if(globalLens.innerHTML!==mergedHtml && (localScale || globalLens.querySelector('[data-global-incore-scale]')))globalLens.innerHTML=mergedHtml;
     root.classList.toggle('csa-incore-controls-merged',!!localScale);
-    rightGroup.querySelectorAll('[data-global-lens]').forEach(button => {
+    globalLens.querySelectorAll('[data-global-lens]').forEach(button => {
       const active = button.dataset.globalLens === (root.dataset.analysisLens || 'runtime');
       button.classList.toggle('is-selected', active);
       button.setAttribute('aria-pressed', String(active));
@@ -697,13 +580,17 @@
       el.dataset.liquidGlass = 'control';
     });
 
-    const key = state?.tab + '|' + state?.assignmentStage + '|' + state?.pipelineStage + '|' + state?.graphStage + '|' + state?.graphScale + '|' + state?.focus?.kind;
+    // A group selection stays in the same overview. Transforming its host
+    // would also reparent the fixed runtime canvas for the animation duration.
+    const pipeline = state?.tab === 'pipeline' ? root.querySelector('.csa-qk-pipeline-host:not([hidden])') : null;
+    const viewLevel = pipeline ? pipeline.dataset.level : state?.focus?.kind;
+    const key = state?.tab + '|' + state?.assignmentStage + '|' + state?.pipelineStage + '|' + state?.graphStage + '|' + state?.graphScale + '|' + viewLevel;
     if (key !== lastView) {
       lastView = key;
       const justSettled = root.dataset.csaMorphJustSettled === '1';
       if (justSettled) delete root.dataset.csaMorphJustSettled;
       const host = root.querySelector('.csa-stage-host:not([hidden]),.csa-graph-instance-host:not([hidden]),.csa-qk-host:not([hidden]),.csa-qk-pipeline-host:not([hidden]),.csa-workspace:not([hidden])');
-      if (!reduced && host && !justSettled && document.documentElement.dataset.csaMorphActive !== '1') host.animate([{ opacity: .35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      if (!reduced && host && pipeline?.dataset.level !== 'runtime' && !justSettled && document.documentElement.dataset.csaMorphActive !== '1') host.animate([{ opacity: .35, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' });
     } else if (root.dataset.csaMorphJustSettled === '1') {
       delete root.dataset.csaMorphJustSettled;
     }
@@ -714,7 +601,7 @@
   document.addEventListener('csa-view-change', schedule);
   document.addEventListener('csa-kernel-change', schedule);
   document.addEventListener('pointerdown', e => {
-    if (!e.target.closest('.csa-case-wrap,.csa-rank-wrap,.csa-settings-wrap,.csa-sk-group,.csa-graph-cause-wrap,.csa-rt-pop-wrap')) closeAllPopovers();
+    if (!e.target.closest('.csa-case-wrap,.csa-rank-wrap,.csa-sk-group,.csa-graph-cause-wrap,.csa-rt-pop-wrap')) closeAllPopovers();
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
