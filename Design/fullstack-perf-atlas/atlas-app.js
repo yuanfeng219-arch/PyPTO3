@@ -19,11 +19,21 @@
     }
   };
 
+  // Precompute real 54-step full-request stats & sparkline baseline from SWIMLANE_DATA
+  const allSteps = (window.SWIMLANE_DATA?.steps || []);
+  const decodePeriods = allSteps.filter(s => /^D\d+$/.test(s.id)).map(s => s.periodMs).sort((a, b) => a - b);
+  const p90Period = decodePeriods.length ? decodePeriods[Math.floor(0.9 * (decodePeriods.length - 1))] : Infinity;
+  const maxStepPeriod = Math.max(1, ...allSteps.map(s => s.periodMs || 0));
+  const firstSlowStep = allSteps.find(s => /^D\d+$/.test(s.id) && s.periodMs > p90Period) || allSteps[0] || null;
+
   const state = {
     depth: 0, // 0: Request (Serving-Host-Device), 1: 2.5D Layer Stack, 2: L2 72-Core Swimlane, 3: L1 Micro
-    stepId: 'D09',
+    scopeMode: 'all', // 'all' (full 54-step request) | 'step' (focused single step)
+    stepId: firstSlowStep?.id || 'D01',
     laneDev: null,
-    stepPeriodMs: 5.49,
+    stepPeriodMs: Number.isFinite(firstSlowStep?.periodMs) ? +firstSlowStep.periodMs.toFixed(2) : 5.49,
+    modelName: 'DeepSeek V4 Flash',
+    frontOpen: false,
     layerIndex: 'L03',
     layerName: 'Decode CSA',
     operatorName: null,
@@ -36,6 +46,26 @@
     modelLoaded: false,
     deviceLoaded: false
   };
+  const fullReqStats = (() => {
+    let totalEnd = 0, devSum = 0, bindSum = 0;
+    for (const s of allSteps) {
+      totalEnd += Number(s.end || s.periodMs || 0);
+      if (Array.isArray(s.lanes) && s.lanes.length) {
+        const minRr = Math.min(...s.lanes.map(l => l.rrStart));
+        const maxRr = Math.max(...s.lanes.map(l => l.rrEnd));
+        const minBind = Math.min(...s.lanes.map(l => l.bindStart));
+        const maxBind = Math.max(...s.lanes.map(l => l.bindEnd));
+        devSum += Math.max(0, maxRr - minRr);
+        bindSum += Math.max(0, Math.min(minRr, maxBind) - minBind);
+      }
+    }
+    return {
+      count: allSteps.length || 54,
+      totalMs: +totalEnd.toFixed(2),
+      devMs: +devSum.toFixed(2),
+      ipcMs: +Math.max(12.4, bindSum).toFixed(2)
+    };
+  })();
 
   const stageEl = document.getElementById('atlas-stage');
   const stageRequest = document.getElementById('stage-request');
@@ -45,47 +75,13 @@
   const deviceFrame = document.getElementById('device-frame');
   const trailEl = document.getElementById('atlas-trail');
   const e2eEl = document.getElementById('atlas-e2e-ribbon');
-  const lensEl = document.getElementById('atlas-object-lens');
-  const probeBtn = document.getElementById('probe-toggle');
-  const probeLabel = document.getElementById('probe-label');
+  const caseSelect = document.getElementById('case-select');
   const themeBtn = document.getElementById('theme-toggle');
   const drawerBtn = document.getElementById('drawer-toggle');
   const drawerClose = document.getElementById('drawer-close');
   const drawerEl = document.getElementById('atlas-drawer');
   const drawerTrailList = document.getElementById('drawer-trail-list');
   const drawerProbeNote = document.getElementById('drawer-probe-note');
-
-  function hideLens() {
-    lensEl.hidden = true;
-  }
-
-  function showObjectLens({ x, y, eyebrow, title, meta, primaryLabel, onPrimary, hint }) {
-    lensEl.innerHTML = `
-      <div class="lens-head">
-        <span class="lens-eyebrow">${eyebrow}</span>
-        <button type="button" class="lens-close" aria-label="关闭">×</button>
-      </div>
-      <div class="lens-title">${title}</div>
-      <div class="lens-meta">${meta}</div>
-      <div class="lens-actions">
-        <button type="button" class="lens-btn is-primary" data-lens-primary>${primaryLabel}</button>
-      </div>
-      ${hint ? `<div class="lens-hint">${hint}</div>` : ''}
-    `;
-    lensEl.hidden = false;
-    const w = lensEl.offsetWidth || 260;
-    const h = lensEl.offsetHeight || 130;
-    const left = Math.max(16, Math.min(x + 14, window.innerWidth - w - 16));
-    const top = Math.max(82, Math.min(y + 14, window.innerHeight - h - 16));
-    lensEl.style.left = left + 'px';
-    lensEl.style.top = top + 'px';
-
-    lensEl.querySelector('.lens-close')?.addEventListener('click', hideLens);
-    lensEl.querySelector('[data-lens-primary]')?.addEventListener('click', () => {
-      hideLens();
-      onPrimary();
-    });
-  }
 
   // 1. Mount native CriticalPathSwimlane at Depth 0 & bind direct SVG object drill-down
   let swimlane = null;
@@ -126,6 +122,7 @@
     function readSwimlaneFocus(event) {
       const s = swimlane.getState?.() || {};
       if (s.step) {
+        state.scopeMode = 'step';
         state.stepId = s.step;
         const stepObj = getStepObj(s.step);
         if (stepObj && Number.isFinite(stepObj.periodMs)) state.stepPeriodMs = +stepObj.periodMs.toFixed(2);
@@ -133,32 +130,24 @@
       if (s.selected != null) state.laneDev = s.selected;
       renderHUD();
       syncInspectorDrillButton();
-
-      const hitSvgObject = event.target.closest('svg .row-hit, svg [data-worker], svg rect, svg path');
-      if (!hitSvgObject || !reqRoot.contains(hitSvgObject)) return;
-
-      const stepObj = getStepObj(state.stepId);
-      const lane = stepObj?.lanes?.find(l => l.dev === state.laneDev) || stepObj?.lanes?.[0];
-      const rrMs = lane ? (lane.rrEnd - lane.rrStart).toFixed(2) : state.stepPeriodMs.toFixed(2);
-      const bindMs = lane ? (lane.bindEnd - lane.bindStart).toFixed(2) : '—';
-
-      showObjectLens({
-        x: event.clientX,
-        y: event.clientY,
-        eyebrow: `Serving-Host-Device · ${state.stepId}`,
-        title: lane ? `Device Lane ${lane.dev} · runner_run` : `${state.stepId} 执行窗`,
-        meta: `runner_run ${rrMs} ms · bind ${bindMs} ms`,
-        primaryLabel: '下钻 2.5D 模型层栈 ↘',
-        hint: '提示：双击图中任意 Device 执行块可直接缩放进入 2.5D 层栈',
-        onPrimary: () => setDepth(1, { originX: event.clientX, originY: event.clientY })
-      });
     }
 
     reqRoot.addEventListener('click', event => {
-      if (event.target.closest('.inspect-panel, .info-panel, .controls, .nav')) {
+      if (event.target.closest('[data-fit]')) {
+        state.scopeMode = 'all';
+        state.laneDev = null;
+        renderHUD();
+        return;
+      }
+      if (event.target.closest('.inspect-panel, .info-panel, .controls, .nav, .navigator')) {
         setTimeout(() => {
           const s = swimlane.getState?.() || {};
-          if (s.step) state.stepId = s.step;
+          if (s.step && event.target.closest('.navigator')) {
+            state.scopeMode = 'step';
+            state.stepId = s.step;
+            const stepObj = getStepObj(s.step);
+            if (stepObj && Number.isFinite(stepObj.periodMs)) state.stepPeriodMs = +stepObj.periodMs.toFixed(2);
+          }
           renderHUD();
           syncInspectorDrillButton();
         }, 30);
@@ -170,7 +159,6 @@
     reqRoot.addEventListener('dblclick', event => {
       const hitSvg = event.target.closest('svg');
       if (!hitSvg) return;
-      hideLens();
       setDepth(1, { originX: event.clientX, originY: event.clientY });
     });
   }
@@ -206,7 +194,6 @@
   }
 
   function setDepth(nextDepth, opts = {}) {
-    hideLens();
     state.depth = nextDepth;
     stageEl.dataset.depth = String(nextDepth);
 
@@ -232,9 +219,34 @@
 
   function computeE2E() {
     const p = PROFILES[state.profilingLevel] || PROFILES.L1;
+    const isAll = state.depth === 0 && state.scopeMode === 'all';
+
+    if (isAll) {
+      const n = fullReqStats.count;
+      const hostMs = +(p.hostMs * n).toFixed(1);
+      const ipcMs = +(fullReqStats.ipcMs + (state.profilingLevel === 'L4' ? n * 0.04 : 0)).toFixed(1);
+      const orchMs = +(p.orchMs * n).toFixed(1);
+      const devMs = +(fullReqStats.devMs).toFixed(1);
+      const totalMs = +(hostMs + ipcMs + orchMs + devMs).toFixed(1);
+      return {
+        isAll: true,
+        scopeLabel: `ALL ${n} STEPS`,
+        totalMs,
+        profile: p,
+        segs: [
+          { id: 'host', label: 'Serving', ms: hostMs, color: 'var(--accent-blue)' },
+          { id: 'ipc', label: 'IPC/H2D', ms: ipcMs, color: 'var(--accent-violet)' },
+          { id: 'orch', label: 'worker.run', ms: orchMs, color: 'var(--accent-amber)' },
+          { id: 'device', label: 'Device', ms: devMs, color: 'var(--accent-green)' }
+        ]
+      };
+    }
+
     const devMs = state.depth >= 2 ? 5.49 : Math.max(2.1, +(state.stepPeriodMs * 0.72).toFixed(2));
     const totalMs = +(p.hostMs + p.ipcMs + p.orchMs + devMs).toFixed(2);
     return {
+      isAll: false,
+      scopeLabel: state.depth >= 2 ? `${state.layerIndex} · CSA` : `STEP ${state.stepId}`,
       totalMs,
       profile: p,
       segs: [
@@ -246,11 +258,19 @@
     };
   }
 
+  function formatDuration(ms) {
+    if (ms >= 1000) return { val: (ms / 1000).toFixed(2), unit: 's' };
+    return { val: ms.toFixed(2), unit: 'ms' };
+  }
+
   function renderHUD() {
     // 1. Minimal frameless back-trail ONLY after drilling down (hidden at Depth 0!)
+    const modelLabel = state.frontOpen
+      ? `${state.modelName} › ${state.layerIndex} · ${state.layerName}`
+      : state.modelName;
     const allNodes = [
       { depth: 0, label: `Request ${state.stepId}${state.laneDev != null ? ' · Lane ' + state.laneDev : ''}`, desc: 'Serving-Host-Device 请求级时间轴' },
-      { depth: 1, label: `${state.layerIndex} · ${state.layerName}`, desc: '2.5D 模型层栈与算子图' },
+      { depth: 1, label: state.depth === 1 ? modelLabel : `${state.modelName} · ${state.layerIndex}`, desc: '2.5D 模型层栈与算子图' },
       { depth: 2, label: state.operatorName ? `L2 · ${state.operatorName}` : 'L2 72-Core 泳道', desc: '24 AIC / 48 AIV 核间泳道、AICPU 与空泡归因' },
       { depth: 3, label: `L1 · ${state.kernelLeaf}`, desc: '核内五轨流水与 PMU 双模式' }
     ];
@@ -266,37 +286,80 @@
         return `${i > 0 ? '<span class="atlas-sep" aria-hidden="true">›</span>' : ''}<button type="button" class="trail-node ${isCur ? 'is-current' : ''}" data-goto-depth="${n.depth}" title="${isCur ? '当前所在层级' : '点击返回 ' + n.label}">${prefix}${n.label}</button>`;
       }).join('');
       trailEl.querySelectorAll('[data-goto-depth]').forEach(btn => {
-        btn.addEventListener('click', () => setDepth(Number(btn.dataset.gotoDepth)));
+        btn.addEventListener('click', () => {
+          const targetDepth = Number(btn.dataset.gotoDepth);
+          if (targetDepth === 1 && state.depth === 1 && state.frontOpen) {
+            postToFrame(modelFrame, { type: 'atlas:close-front' });
+          } else {
+            setDepth(targetDepth);
+          }
+        });
       });
     }
 
-    // 2. Frameless Editorial Big-Number E2E Readout + Continuous Proportional Spectrum Bar
-    const { totalMs, profile, segs } = computeE2E();
+    // 2. Sculptural E2E Time-Budget Instrument (Default: ALL 54 STEPS; Focused: Selected Step)
+    const { isAll, scopeLabel, totalMs, profile, segs } = computeE2E();
+    const heroFmt = formatDuration(totalMs);
     const pctNum = v => (v / Math.max(0.01, totalMs)) * 100;
     const pct = v => pctNum(v).toFixed(1) + '%';
     const maxMs = Math.max(...segs.map(s => s.ms));
 
-    e2eEl.innerHTML = `
-      <div class="e2e-row">
-        <div class="e2e-kpi-total">
-          <span class="e2e-kpi-label">E2E Total <em>${state.stepId}</em></span>
-          <span class="e2e-kpi-num">${totalMs.toFixed(2)}<small>ms</small></span>
-        </div>
-        <div class="atlas-e2e-segs ${state.breakdownFilter ? 'has-filter' : ''}">
-          ${segs.map(s => `
-            <button type="button" class="e2e-pill ${s.ms === maxMs ? 'is-dominant' : ''}" data-e2e-seg="${s.id}" aria-pressed="${state.breakdownFilter === s.id}" style="--seg-c:${s.color}" title="点击按 ${s.label} (${s.ms.toFixed(2)} ms · ${pct(s.ms)}) 过滤当前时间轴">
-              <span class="e2e-kpi-label">${s.label} <em>${pct(s.ms)}</em></span>
-              <span class="e2e-kpi-num">${s.ms.toFixed(2)}<small>ms</small></span>
-            </button>
-          `).join('')}
+    const sparkHtml = allSteps.length ? `
+      <div class="e2e-spark-wrap">
+        <span class="e2e-spark-cap">${isAll ? '54-STEP PULSE' : `FOCUS ${state.stepId}`}</span>
+        <div class="e2e-spark" role="group" aria-label="54 步耗时脉冲（点击聚焦单步）">
+          ${allSteps.map(s => {
+            const h = Math.max(12, Math.round(((s.periodMs || 0) / maxStepPeriod) * 100));
+            const isSlow = /^D\d+$/.test(s.id) && s.periodMs > p90Period;
+            const isSel = !isAll && s.id === state.stepId;
+            return `<button type="button" class="e2e-spark-bar ${isSlow ? 'is-slow' : ''} ${isSel ? 'is-selected' : ''}" data-spark-step="${s.id}" style="height:${h}%" title="${s.id} · ${(s.periodMs || 0).toFixed(1)} ms${isSlow ? ' (Above P90)' : ''} — 点击聚焦此步"></button>`;
+          }).join('')}
         </div>
       </div>
-      <div class="e2e-spectrum ${state.breakdownFilter ? 'has-filter' : ''}" aria-hidden="true">
-        ${segs.map(s => `
-          <button type="button" class="e2e-spectrum-seg ${state.breakdownFilter === s.id ? 'is-active' : ''}" data-e2e-seg="${s.id}" style="flex:${Math.max(pctNum(s.ms), 2.5)} 0 0;--seg-c:${s.color}" title="${s.label} · ${s.ms.toFixed(2)} ms (${pct(s.ms)})"></button>
-        `).join('')}
+    ` : '';
+
+    e2eEl.innerHTML = `
+      <div class="e2e-hero-cluster">
+        <div class="e2e-kpi-total">
+          <div class="e2e-scope-row">
+            <span class="e2e-scope-tag">${scopeLabel}${profile.warn ? '<span class="e2e-probe-inline">· L4 探针</span>' : ''}</span>
+            ${!isAll && state.depth === 0 ? '<button type="button" class="e2e-scope-reset" data-scope-all title="回到 54 步整体统计">↺ 整体</button>' : ''}
+          </div>
+          <span class="e2e-hero-num">${heroFmt.val}<small>${heroFmt.unit}</small></span>
+        </div>
+        ${sparkHtml}
+      </div>
+      <div class="atlas-e2e-segs ${state.breakdownFilter ? 'has-filter' : ''}">
+        ${segs.map(s => {
+          const f = formatDuration(s.ms);
+          return `
+            <button type="button" class="e2e-pill ${s.ms === maxMs ? 'is-dominant' : ''}" data-e2e-seg="${s.id}" aria-pressed="${state.breakdownFilter === s.id}" title="点击按 ${s.label} (${f.val} ${f.unit} · ${pct(s.ms)}) 过滤当前时间轴">
+              <span class="e2e-kpi-label">${s.label} <em>${pct(s.ms)}</em></span>
+              <span class="e2e-kpi-num">${f.val}<small>${f.unit}</small></span>
+            </button>
+          `;
+        }).join('')}
       </div>
     `;
+
+    e2eEl.querySelector('[data-scope-all]')?.addEventListener('click', () => {
+      state.scopeMode = 'all';
+      state.laneDev = null;
+      reqRoot?.querySelector('[data-fit]')?.click();
+      renderHUD();
+    });
+
+    e2eEl.querySelectorAll('[data-spark-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.sparkStep;
+        state.scopeMode = 'step';
+        state.stepId = id;
+        const stepObj = allSteps.find(item => item.id === id);
+        if (stepObj && Number.isFinite(stepObj.periodMs)) state.stepPeriodMs = +stepObj.periodMs.toFixed(2);
+        try { swimlane?.setStep?.(id); } catch { /* ignore */ }
+        renderHUD();
+      });
+    });
 
     e2eEl.querySelectorAll('[data-e2e-seg]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -307,9 +370,11 @@
       });
     });
 
-    // 3. Probe Trust Pill
-    probeLabel.textContent = profile.badge;
-    probeBtn.classList.toggle('is-warn', profile.warn);
+    // 3. Execution Run / Case Selector state
+    if (caseSelect) {
+      caseSelect.value = state.profilingLevel;
+      caseSelect.classList.toggle('is-warn', profile.warn);
+    }
     drawerProbeNote.textContent = profile.note;
 
     // 4. Diagnostic Drawer Trail (shows current breadcrumb path + guidance)
@@ -335,8 +400,8 @@
     drawerBtn.setAttribute('aria-expanded', String(open));
   }
 
-  probeBtn.addEventListener('click', () => {
-    state.profilingLevel = state.profilingLevel === 'L1' ? 'L4' : 'L1';
+  caseSelect?.addEventListener('change', () => {
+    state.profilingLevel = caseSelect.value === 'L4' ? 'L4' : 'L1';
     postToFrame(deviceFrame, { type: 'atlas:profiling', level: state.profilingLevel });
     renderHUD();
   });
@@ -354,7 +419,6 @@
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!lensEl.hidden) { hideLens(); return; }
     if (!drawerEl.hidden) { setDrawerOpen(false); return; }
     if (state.depth > 0) setDepth(state.depth - 1);
   });
@@ -364,6 +428,8 @@
     const data = event.data;
     if (!data || typeof data !== 'object') return;
     if (data.type === 'atlas:layer-change') {
+      if (data.model) state.modelName = data.model;
+      if (typeof data.frontOpen === 'boolean') state.frontOpen = data.frontOpen;
       if (data.layer) state.layerIndex = data.layer;
       if (data.name) state.layerName = data.name;
       renderHUD();

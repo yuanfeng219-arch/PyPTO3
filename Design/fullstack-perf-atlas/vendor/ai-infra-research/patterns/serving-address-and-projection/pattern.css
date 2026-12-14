@@ -1,0 +1,28 @@
+.s369-overlay { font:17px system-ui,sans-serif; fill:var(--ink); }
+.s369-overlay text { pointer-events:none; }
+.s369-heading { font-size:27px; font-weight:640; }
+.s369-sub { font-size:19px; }
+.s369-small { font-size:16px; }
+.s369-muted { fill:var(--muted); }
+.s369-axis { text-anchor:middle; font-size:17px; }
+.s369-readout { text-anchor:end; font:550 16px ui-monospace,monospace; }
+.s369-wire, .s369-bypass, .s369-divider, .s369-scope, .s369-cursor { fill:none; pointer-events:none; }
+.s369-wire { stroke:var(--muted); stroke-width:1.35; }
+.s369-selected-wire { stroke:var(--ink); stroke-width:1.65; }
+.s369-divider { stroke:var(--muted); stroke-opacity:.28; stroke-width:1.2; }
+.s369-scope { stroke:var(--ink); stroke-width:2.5; stroke-dasharray:4 7; stroke-linejoin:round; }
+.s369-cursor { stroke:var(--panel); stroke-width:2.8; }
+.s369-bypass { stroke:var(--ink); stroke-width:3; }
+.s369-track { fill:color-mix(in srgb,var(--ink) 10%,var(--panel)); }
+.s369-base { fill:color-mix(in srgb,var(--ink) 43%,var(--panel)); }
+.s369-related { fill:color-mix(in srgb,var(--ink) 65%,var(--panel)); }
+.s369-on { fill:var(--ink); }
+.s369-padding { fill:url(#s369-projection-padding); }
+.s369-action { cursor:pointer; pointer-events:all; }
+.s369-action:focus-visible { outline:none; }
+.s369-action:focus-visible text { text-decoration:underline 2px; }
+.s369-control { fill:var(--surface); }
+.s369-action:hover .s369-control { fill:color-mix(in srgb,var(--ink) 22%,var(--surface)); }
+.s369-control-label { fill:var(--ink); text-anchor:middle; font:600 16px system-ui,sans-serif; }
+.s369-action[aria-pressed=true] .s369-control { fill:#fff; }
+.s369-action[aria-pressed=true] .s369-control-label { fill:#121212; }
