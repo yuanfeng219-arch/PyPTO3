@@ -1,0 +1,44 @@
+{
+  "records": [
+    {
+      "case": "partial-import-other-SB",
+      "origin": "loaded",
+      "missing": 128
+    },
+    {
+      "case": "full-query-import",
+      "blocks": [
+        {
+          "sb": 1,
+          "origin": "loaded",
+          "valid": 128,
+          "missing": 0
+        },
+        {
+          "sb": 2,
+          "origin": "loaded",
+          "valid": 128,
+          "missing": 0
+        },
+        {
+          "sb": 3,
+          "origin": "loaded",
+          "valid": 128,
+          "missing": 0
+        },
+        {
+          "sb": 4,
+          "origin": "loaded",
+          "valid": 128,
+          "missing": 0
+        }
+      ]
+    },
+    {
+      "case": "empty-example-not-forced",
+      "empty": true,
+      "valid": 0
+    }
+  ],
+  "pageErrors": []
+}

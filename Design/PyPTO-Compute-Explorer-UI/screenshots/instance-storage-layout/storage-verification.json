@@ -1,0 +1,133 @@
+{
+ "checks": {
+  "firstEntry": {
+   "memory": true,
+   "nodes": 51,
+   "edges": 60,
+   "bands": [
+    {
+     "kind": "shared",
+     "title": "Work-Item Shared · 1 份",
+     "badge": "",
+     "y": 46,
+     "h": 208
+    },
+    {
+     "kind": "head-batch",
+     "title": "Head Batch 0 · H0–31",
+     "badge": "HB0",
+     "y": 274,
+     "h": 324
+    },
+    {
+     "kind": "head-batch",
+     "title": "Head Batch 1 · H32–63",
+     "badge": "HB1",
+     "y": 618,
+     "h": 324
+    }
+   ],
+   "toggleCount": 0,
+   "flowButtons": 0,
+   "overlaps": 0,
+   "ranks": [
+    "GM (In)· layout ND",
+    "L1· layout NZ / ZN",
+    "L0A / L0B· layout 分形 16×16",
+    "L0C· layout NZ",
+    "UB· layout ND / DN",
+    "GM (Out)· layout ND / DN"
+   ],
+   "l0a": {
+    "text": "L0A / L0B· layout 分形 16×16",
+    "title": ""
+   },
+   "hbCounts": {
+    "hb0": 23,
+    "hb1": 23,
+    "shared": 5
+   }
+  },
+  "at1280": {
+   "memory": true,
+   "nodes": 51,
+   "visible": 51,
+   "bands": 3,
+   "toggleCount": 0,
+   "scene": {
+    "w": 1820,
+    "h": 968,
+    "transform": "translate(112px, 12px) scale(0.553719)"
+   }
+  },
+  "selectionDump": {
+   "hb1Selected": [
+    "qk-hb1"
+   ],
+   "hb1InStructure": [
+    "qk-hb0"
+   ],
+   "hb1Back": [
+    "qk-hb1"
+   ],
+   "cam": 0.9,
+   "camAfter": 0.9,
+   "dumpBefore": {
+    "tab": "dump",
+    "mode": "delta",
+    "pageRow": "8",
+    "cells": 64,
+    "readout": "[8, 0] · Actual 0.5625 · Golden 0.5658540298727899 · Δ -0.0033540298727898765 · 允许 0.004520734608381171 · 通过 · 存储偏移 1024"
+   },
+   "dumpStructure": {
+    "tab": "dump",
+    "mode": "delta",
+    "pageRow": "8",
+    "cells": 64,
+    "readout": "[8, 0] · Actual 0.5625 · Golden 0.5658540298727899 · Δ -0.0033540298727898765 · 允许 0.004520734608381171 · 通过 · 存储偏移 1024"
+   },
+   "dumpAfter": {
+    "tab": "dump",
+    "mode": "delta",
+    "pageRow": "8",
+    "cells": 64,
+    "readout": "[8, 0] · Actual 0.5625 · Golden 0.5658540298727899 · Δ -0.0033540298727898765 · 允许 0.004520734608381171 · 通过 · 存储偏移 1024"
+   }
+  },
+  "morph": {
+   "structureToStorage": {
+    "expansions": 20,
+    "gathers": 0,
+    "enters": 0,
+    "exits": 4,
+    "rejected": 0,
+    "pairs": 5
+   },
+   "storageToStructure": {
+    "expansions": 0,
+    "gathers": 20,
+    "enters": 4,
+    "exits": 0,
+    "rejected": 0,
+    "pairs": 5
+   },
+   "active": false
+  },
+  "embed": {
+   "memory": true,
+   "nodes": 51,
+   "bands": 3,
+   "toggleCount": 0
+  }
+ },
+ "screenshots": [
+  "01-instance-storage-first-1440.png",
+  "03-tier-titles-1440.png",
+  "02-instance-storage-1280.png",
+  "06-hb1-dump-preserved-1440.png",
+  "04-morph-structure-to-storage-mid-1440.png",
+  "05-morph-storage-to-structure-mid-1440.png",
+  "07-instance-storage-embed-1440.png"
+ ],
+ "errors": []
+}

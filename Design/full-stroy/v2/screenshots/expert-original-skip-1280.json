@@ -1,0 +1,191 @@
+[
+  {
+    "round": 2,
+    "step": "skip-no-decision",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "round": 2,
+    "step": "reopen-original",
+    "question": "#4 性能改善但 Golden 未通过，你想如何处理？",
+    "extraToolRows": 0
+  },
+  {
+    "round": 3,
+    "step": "skip-no-decision",
+    "state": {
+      "round": 3,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": "rollback-2",
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#5",
+        "#7"
+      ],
+      "contract": "v1",
+      "selection": "#5",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "round": 3,
+    "step": "reopen-original",
+    "question": "#5 编译期内存越界被拦截，你想如何处理？",
+    "extraToolRows": 0
+  },
+  {
+    "round": 6,
+    "step": "skip-no-decision",
+    "state": {
+      "round": 6,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": "rollback-2",
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#5",
+        "#6",
+        "#7",
+        "#8",
+        "#9"
+      ],
+      "contract": "v1",
+      "selection": "#9",
+      "expertChoices": {
+        "refute": {
+          "viewed": true,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "round": 6,
+    "step": "reopen-original",
+    "question": "#6 / #8 / #9 连续停滞，你想如何继续实验？",
+    "extraToolRows": 0
+  },
+  {
+    "round": 7,
+    "step": "skip-no-decision",
+    "state": {
+      "round": 7,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": "rollback-2",
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#5",
+        "#6",
+        "#7",
+        "#8",
+        "#9",
+        "#10"
+      ],
+      "contract": "v1",
+      "selection": "#10",
+      "expertChoices": {
+        "refute": {
+          "viewed": true,
+          "choice": "prune-dispatch"
+        },
+        "gate": {
+          "viewed": true,
+          "choice": null
+        },
+        "fork": {
+          "viewed": true,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "round": 7,
+    "step": "reopen-original",
+    "question": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+    "extraToolRows": 0
+  }
+]

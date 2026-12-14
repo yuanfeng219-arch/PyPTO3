@@ -1,0 +1,1183 @@
+{
+  "records": [
+    {
+      "ms": 0,
+      "state": {
+        "round": 0,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 300,
+      "state": {
+        "round": 0,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 600,
+      "state": {
+        "round": 1,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2"
+        ],
+        "contract": "v1",
+        "selection": "#1",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 900,
+      "state": {
+        "round": 1,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2"
+        ],
+        "contract": "v1",
+        "selection": "#1",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 1200,
+      "state": {
+        "round": 2,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 1500,
+      "state": {
+        "round": 2,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 1800,
+      "state": {
+        "round": 2,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 2100,
+      "state": {
+        "round": 2,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "ms": 2400,
+      "state": {
+        "round": 2,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "precision-return-await-expert",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "precision-confirm-r3",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "pass-cancel-still-r3",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "pass-record-await-expert",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 0,
+      "state": {
+        "round": 4,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 300,
+      "state": {
+        "round": 4,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 600,
+      "state": {
+        "round": 4,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 900,
+      "state": {
+        "round": 5,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 1200,
+      "state": {
+        "round": 5,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 1500,
+      "state": {
+        "round": 6,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 1800,
+      "state": {
+        "round": 6,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 2100,
+      "state": {
+        "round": 6,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "after-pass-confirm",
+      "ms": 2400,
+      "state": {
+        "round": 6,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "r6-confirm-r7",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "autoPlaying": true,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          },
+          {
+            "ts": "13:41:31",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "step": "fork-confirm-terminal",
+      "state": {
+        "round": 8,
+        "paused": false,
+        "autoPlaying": false,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": "tighten-v3"
+          },
+          "fork": {
+            "viewed": true,
+            "choice": "fork-fastpath"
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "13:41:28",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          },
+          {
+            "ts": "13:41:31",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "13:41:32",
+            "kind": "human",
+            "title": "专家拍板 · 边界收紧与路线分岔",
+            "detail": "收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": []
+}

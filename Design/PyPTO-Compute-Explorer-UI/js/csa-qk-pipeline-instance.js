@@ -976,6 +976,7 @@
   function mount(host, options) {
     const layers = { op: true, pipe: false, sync: true, slot: true };
     let currentItem = null;
+    let kvMode = false;
     let currentDetail = null;
     let layout = null;
     let selection = null;
@@ -1033,7 +1034,7 @@
     }
 
     const tensorStage=global.PtoCsaTensorStage.mount(host.querySelector('.viz2-pipeline-instance'), {
-      onClose(){selection=null;scene.querySelectorAll('.is-selected').forEach(e=>e.classList.remove('is-selected'));},onResize:fit,
+      onClose(){kvMode=false;selection=null;scene.querySelectorAll('.is-selected').forEach(e=>e.classList.remove('is-selected'));},onResize:fit, onSelectBlock:sb=>options.onSelectBlock?.(sb),
     });
     function syncInspector() {
       inspector.hidden=true;
@@ -1043,7 +1044,7 @@
         if(meta)block={uid:`${edge.event.toLowerCase()}:${edge.id}`,title:meta.name,sourceLine:meta.lineSet,detail:meta.debugTip,slot:edge.slot};
       }
       scene.querySelectorAll('[data-csa-pi-uid]').forEach(e=>e.classList.toggle('tensor-anchor',e.dataset.csaPiUid===block?.uid));
-      if(block)tensorStage.open(block,currentItem);else tensorStage.close();
+      if(kvMode)tensorStage.open({uid:'aic:kv-l1',title:'qk_kv'},currentItem);else if(block)tensorStage.open(block,currentItem);else tensorStage.close();
     }
 
     function redraw(refit = false) {
@@ -1062,6 +1063,7 @@
     }
 
     host.addEventListener('click', event => {
+      if(event.target.closest('[data-csa-pi-uid]'))kvMode=false;
       const modeBtn = event.target.closest('[data-csa-pi-mode]');
       if (modeBtn) {
         layers.pipe = modeBtn.dataset.csaPiMode === 'pipe';
@@ -1156,9 +1158,17 @@
         if (changed) selection = null;
         redraw(true);
       },
+      openKv(){kvMode=true;selection={kind:'block',uid:'aic:gather-kv'};syncInspector();requestAnimationFrame(fit);},
       fit,
     };
   }
 
-  global.PtoCsaQkPipelineInstance = Object.freeze({ mount });
+  global.PtoCsaQkPipelineInstance = Object.freeze({ mount, getLogicalSchedule(item, detail) {
+    const layout = buildLayout(item, detail, {pipe:false});
+    return {span:layout.maxT, events:layout.blocks.filter(b=>b.stage!=='mask').map(b=>({
+      start:(b.x-layout.xOrigin)/UNIT_W, duration:b.w/UNIT_W,
+      core:b.core, pipe:b.core==='aiv1'?'SYNC':({cube:'M',vec:'V',mte2:'MTE2',mte3:'MTE3',fix:'FIX'}[b.pipe]||b.pipe),
+      name:b.title, hb:b.hb, slot:b.slot, uid:b.uid
+    }))};
+  } });
 })(window);

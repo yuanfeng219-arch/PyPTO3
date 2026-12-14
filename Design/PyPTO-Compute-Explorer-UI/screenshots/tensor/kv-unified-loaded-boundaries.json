@@ -1,0 +1,119 @@
+{
+  "records": [
+    {
+      "mode": "loaded",
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/loaded/e178f3e1",
+      "origin": "loaded",
+      "missing": "0",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n已载入索引 · 逻辑行映射 · 2/128 有效槽\n索引与填充 · 已载入",
+      "playButtons": 1,
+      "button": "暂停",
+      "disabled": false,
+      "unknownMasks": 0,
+      "forwardHighlights": 3,
+      "reverseHighlights": 2
+    },
+    {
+      "mode": "loaded",
+      "entry": "DataDump-boundary",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n当前 KV 数值待载入\n\n载入设备 Data Dump 后查看槽位数值与 Golden 对比",
+      "numericCells": 0
+    },
+    {
+      "mode": "loaded",
+      "entry": "Compressed KV Read",
+      "key": "0/Q2/SB1/8194/loaded/e178f3e1",
+      "origin": "loaded",
+      "missing": "0",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n已载入索引 · 逻辑行映射 · 2/128 有效槽\n索引与填充 · 已载入",
+      "playButtons": 1,
+      "button": "暂停",
+      "disabled": false,
+      "unknownMasks": 0
+    },
+    {
+      "mode": "partial",
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/loaded/aec5b11d",
+      "origin": "loaded",
+      "missing": "126",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n已载入索引 · 逻辑行映射 · 1/128 有效槽 · 126 槽缺失 / 不可用\n索引与填充 · 已载入",
+      "playButtons": 1,
+      "button": "暂停",
+      "disabled": false,
+      "unknownMasks": 126
+    },
+    {
+      "mode": "partial",
+      "entry": "Compressed KV Read",
+      "key": "0/Q2/SB1/8194/loaded/aec5b11d",
+      "origin": "loaded",
+      "missing": "126",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n已载入索引 · 逻辑行映射 · 1/128 有效槽 · 126 槽缺失 / 不可用\n索引与填充 · 已载入",
+      "playButtons": 1,
+      "button": "暂停",
+      "disabled": false,
+      "unknownMasks": 126
+    },
+    {
+      "mode": "missing",
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/loaded/4740a73d",
+      "origin": "loaded",
+      "missing": "128",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n已载入索引 · 逻辑行映射 · 0/128 有效槽 · 128 槽缺失 / 不可用\n索引与填充 · 已载入",
+      "playButtons": 1,
+      "button": "缺失索引",
+      "disabled": true,
+      "unknownMasks": 128
+    },
+    {
+      "mode": "missing",
+      "entry": "Compressed KV Read",
+      "key": "0/Q2/SB1/8194/loaded/4740a73d",
+      "origin": "loaded",
+      "missing": "128",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n已载入索引 · 逻辑行映射 · 0/128 有效槽 · 128 槽缺失 / 不可用\n索引与填充 · 已载入",
+      "playButtons": 1,
+      "button": "缺失索引",
+      "disabled": true,
+      "unknownMasks": 128
+    },
+    {
+      "mode": "empty",
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/loaded/c85d4d3d",
+      "origin": "loaded",
+      "missing": "0",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n本块无有效槽 · 跳过读取\n索引与填充 · 已载入",
+      "playButtons": 0
+    },
+    {
+      "mode": "empty",
+      "entry": "Compressed KV Read",
+      "key": "0/Q2/SB1/8194/loaded/c85d4d3d",
+      "origin": "loaded",
+      "missing": "0",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n本块无有效槽 · 跳过读取\n索引与填充 · 已载入",
+      "playButtons": 0
+    },
+    {
+      "mode": "short-position-example",
+      "result": {
+        "origin": "example",
+        "valid": 2,
+        "missing": 0,
+        "fallback": 126,
+        "indices": [
+          0,
+          1,
+          -1,
+          -1
+        ]
+      }
+    }
+  ],
+  "pageErrors": [],
+  "source": "受控载入数据验证接口与显示边界，不是设备索引采集"
+}

@@ -6,6 +6,9 @@
   'use strict';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dumps = new Map();
+  const kvIndexImports = new Map();
+  const kvQueryKey=item=>[item.scenarioId||'default',item.rank??0,item.token??0,item.positionId??'unknown','query'].join('/');
+  const kvItemKey=(item,sb=item.sparseBlock??0)=>[item.scenarioId||'default',item.rank??0,item.token??0,sb,item.positionId??'unknown'].join('/');
   const controllers = new Set();
   const specs = {
     query: ['GM','L1 / A1',[64,512],[32,512],'BF16','Head Batch Slice','Query','Query Tile'],
@@ -39,13 +42,42 @@
     'sparse_blk_li':['UB','GM (Out)',[32,1],[16,1],'FP32','H_TILE Partial Store','qk_li','sparse_blk_li'],
     'ori_kv_flat':['GM','L1',[128,512],[128,512],'BF16','Window KV Read','ori_kv_flat','qk_kv'],
     'cmp_kv_flat':['GM','L1',[128,512],[128,512],'BF16','Compressed KV Read','cmp_kv_flat','qk_kv'],
-    'sparse_bias':['GM','UB',[1,128],[32,128],'FP32','Broadcast Bias','sparse_bias','sparse_bias broadcast'],
+    'sparse_bias':['GM','UB',[1,128],[1,128],'FP32','Broadcast Bias','sparse_bias','sparse_bias broadcast'],
     'qk_oi_zero':['UB','GM (Out)',[1,1],[16,512],'FP32','Invalid Block Neutral','valid_block_mask = 0','qk_oi_zero'],
   };
   const opOutput={'Q Tile Slice':'qk_q_tile','Window KV Read':'qk_kv','Compressed KV Read':'qk_kv','QK Matmul':'qk_raw','Scale + Bias':'qk_scores','Row Max':'qk_mi','Exponential':'qk_exp','Row Sum':'qk_li','BF16 Cast':'qk_exp_bf16','PV Matmul':'qk_oi','H_TILE Partial Store':'sparse_blk_oi','Invalid Block Neutral':'qk_oi_zero'};
+  // One logical mapping for Read OP, qk_kv and every host. Examples never become device values.
+  function resolveKvMapping(item={},sb=item.sparseBlock??0){
+    const loaded=kvIndexImports.get(kvItemKey(item,sb))||kvIndexImports.get(kvQueryKey(item));if(loaded)item={...item,...loaded,indexImportProvided:true};
+    const constants=global.PtoCsaQkWork?.constants||{WIN:128,ATTN_K_TILE:128,IDX_TOPK:512,COMPRESS_RATIO:4};
+    const position=Number.isInteger(item.positionId)&&item.positionId>=0?item.positionId:null;
+    const upper=position===null?null:Math.floor((position+1)/constants.COMPRESS_RATIO);
+    const explicit=item.indexImportProvided===true||['compressedIndices','cmpSparseIndices','windowSwaIndices','windowIndices'].some(key=>Object.prototype.hasOwnProperty.call(item,key));
+    const origin=explicit?'loaded':'example',indices=explicit?(item.compressedIndices??item.cmpSparseIndices):position===null?null:global.PtoCsaQkWork?.syntheticTopk?.(position);
+    const win=explicit?(item.windowSwaIndices??item.windowIndices):null;
+    const windowRows=Math.min(Math.max(constants.WIN-sb*128,0),128),runRows=position===null?null:Math.min(Math.max(Math.min(position+1,constants.WIN)-sb*128,0),windowRows);
+    const rows=Array.from({length:128},(_,r)=>{
+      if(r<windowRows){
+        if(runRows===null)return {source:null,row:r,index:null,fallback:false};
+        const tail=r>=runRows,index=explicit?win?.[r]:position-runRows+1+r;
+        if(!tail&&(!Number.isInteger(index)))return {source:null,row:r,index:null,fallback:false};
+        const unmapped=!tail&&index<0,head=(position-runRows+1)%32,runStart=Math.max(Math.floor((head+r)/32)*32-head,0);
+        return {source:0,row:tail?r-runRows:unmapped?r-runStart:r,index:tail?null:index,fallback:tail||unmapped};
+      }
+      const slot=sb*128+r-constants.WIN,index=indices?.[indices.length===128?r:slot];
+      if(slot>=constants.IDX_TOPK)return {source:0,row:0,index:null,fallback:true};
+      const known=Number.isInteger(index)&&(index<0||upper!==null),valid=known&&index>=0&&index<upper;
+      return {source:known?(valid?1:0):null,row:valid?r:0,index:known?index:null,fallback:known&&!valid};
+    });
+    const missing=rows.filter(r=>r.source===null).length,valid=rows.filter(r=>r.source!==null&&!r.fallback).length;
+    const empty=item.valid===false||item.validKvCount===0||(sb>0&&missing===0&&valid===0);
+    let hash=2166136261;for(const ch of JSON.stringify(rows)){hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;}
+    return {rows,origin,explicit,position,missing,valid,empty,indexSource:item.indexSource,key:`${item.rank??0}/Q${item.token??0}/SB${sb}/${position??'unknown'}/${origin}/${hash.toString(16)}`,label:explicit?'已载入索引 · 逻辑行映射':'示例索引 · 示意映射'};
+  }
+  function kvSourceMap(item,sb){return resolveKvMapping(item,sb).rows;}
   function describe(node, item = {}) {
     const id = node.id || node.uid || '', title = node.title || 'Tensor';
-    const canonical=opOutput[title]||title;
+    const readOp=['Window KV Read','Compressed KV Read'].includes(title),canonical=opOutput[title]||title,kvSources=title==='qk_kv'||!!node.uid&&/kv-l1/.test(id),sourceSb=item.sparseBlock??0;
     const key = /neutral|mask|空分支|0行/i.test(id+' '+title) ? 'neutral' : /merge/i.test(id+title) ? 'merge'
       : /partial|Store O|Store m|^p-hb/i.test(id+title) ? 'partial' : /load-q|q-in|Query|Load Q/.test(id+title) ? 'query'
       : /kv-src|Cache/.test(id+title) ? 'cache' : /gather/i.test(id+title) ? 'gather' : /kv-l1/.test(id) ? 'reuse'
@@ -53,14 +85,21 @@
       : /qk|QK/.test(id+title) ? 'qk' : /pv|PV/.test(id+title) ? 'pv'
       : /sb-hb|Scale/.test(id+title) ? 'scale' : /sm-hb|Softmax/.test(id+title) ? 'softmax' : 'bias';
     const ranges={query:[281,284],cache:[267,272],gather:[264,276],reuse:[225,225],qk:[284,285],scores:[285,286],scale:[286,289],softmax:[290,295],exp:[293,296],pv:[295,296],partial:[297,304],bias:[221,222],neutral:[305,313]};
-    const s = canonicalSpecs[canonical] ? [...canonicalSpecs[canonical]] : specs[key], hb = node.hb ?? Number(id.match(/hb(\d)/)?.[1] || 0);
+    const pipeline=!!node.uid, handshake=pipeline&&(/^aiv1:/.test(id)||/skip/i.test(id));
+    const pipelineKey=handshake?'handshake':pipeline&&/store-ml|mte3-push/.test(id)?'partial':pipeline&&/vec-sm/.test(id)?'softmax':null;
+    const s = [...(canonicalSpecs[canonical] || specs[pipelineKey==='handshake'?'neutral':pipelineKey||key])], hb = node.hb ?? Number(id.match(/hb(\d)/)?.[1] || 0);
     const canonicalKey=canonicalSpecs[canonical]?({q_flat:'query',qk_q_tile:'query',qk_raw:'qk',qk_scores:'scale',qk_mi:'row-max',qk_exp:'exponential',qk_li:'row-sum',qk_exp_bf16:'cast',qk_oi:'pv',sparse_blk_oi:'partial',sparse_blk_mi:'partial',sparse_blk_li:'partial',sparse_bias:'bias',qk_oi_zero:'neutral',qk_kv:'reuse',ori_kv_flat:'gather',cmp_kv_flat:'gather'}[canonical]):key;
-    if(canonical==='qk_kv'&&(title==='Compressed KV Read'||(title==='qk_kv'&&item.sparseBlock>0))){s[5]='Compressed KV Read';s[6]='cmp_kv_flat';}
-    return {id, title, key:canonicalKey, from:s[0], location:s[1], input:s[2], output:s[3], dtype:s[4], op:s[5], prev:s[6], curr:s[7], hb, segment:node.segment??0,
-      k:Number(id.match(/:k(\d)/)?.[1] || 0), sb:['ori_kv_flat','Window KV Read'].includes(title)?0:['cmp_kv_flat','Compressed KV Read'].includes(title)?Math.max(1,item.sparseBlock??1):item.sparseBlock ?? 1,
+    if(title==='Compressed KV Read'){s[5]='Compressed KV Read';s[6]='cmp_kv_flat';}
+    if(pipeline&&key==='gather'){s[5]=item.sparseBlock===0?'Window KV Read':'Compressed KV Read';s[6]=item.sparseBlock===0?'ori_kv_flat':'cmp_kv_flat';}
+    if(kvSources)s[5]='按槽读取 KV';
+    if(handshake){s[5]=/skip/i.test(id)?'跳过矩阵计算':'伴随同步';s[1]='—';s[4]='—';}
+    const effectiveSb=['ori_kv_flat','Window KV Read'].includes(title)?0:['cmp_kv_flat','Compressed KV Read'].includes(title)?Math.max(1,item.sparseBlock??1):sourceSb;
+    const kvContext=kvSources||readOp||canonicalKey==='gather'||!!node.uid&&key==='gather',kvMapping=kvContext?resolveKvMapping(item,effectiveSb):null;
+    return {id, title, item:{...item}, kvContext, key:readOp?'gather':pipelineKey||canonicalKey, kvSources,kvMapping,sourceRows:kvMapping?.rows||null, pipeline, reductionSegment:pipeline&&/:k[0-3]$/.test(id)?Number(id.match(/:k(\d)/)[1]):null, families:pipeline&&/store-ml|mte3-push/.test(id)?['mi','li']:pipeline&&/store-o|fix-o/.test(id)?['oi']:null, from:s[0], location:s[1], input:s[2], output:s[3], dtype:s[4], op:s[5], prev:s[6], curr:s[7], hb, segment:node.segment??Number(id.match(/neutral:(\d)/)?.[1]||0),
+      k:Number(id.match(/:k(\d)/)?.[1] || 0), sb:['ori_kv_flat','Window KV Read'].includes(title)?0:['cmp_kv_flat','Compressed KV Read'].includes(title)?Math.max(1,item.sparseBlock??1):item.sparseBlock ?? 0,
       valid:item.valid === false ? 0 : Math.min(128,item.validKvCount ?? 128),
       role:node.role==='operation'?'OP':['activation','aggregate'].includes(node.role)?'TENSOR':node.role || (node.kind ? 'OP' : 'TENSOR'), file:node.file || 'decode_sparse_attn_csa.py',
-      range:node.range||(key==='merge'?[395,477]:ranges[key]), detail:node.detail || node.debugTip || ''};
+      range:kvSources?[225,276]:node.range||(key==='merge'?[395,477]:ranges[key]), detail:node.detail || node.debugTip || ''};
   }
   function physical(d, input) {
     const shape = input ? d.input : d.output;
@@ -71,9 +110,13 @@
   function operands(d) {
     const t=(name,shape,dtype=d.dtype,location=d.from,extra={})=>({name,shape,dtype,location,...extra});
     let inputs=[t(d.prev+(['gather','cache','reuse'].includes(d.key)?' · 128 行读取窗口':''),d.input)],outputs=[t(d.curr,d.output,d.dtype,d.location)],mode='copy';
-    if(d.key==='query') {
+    if(d.kvSources){
+      mode='gather-context';inputs=['ori_kv_flat','cmp_kv_flat'].map((name,i)=>t(name,[128,512],'BF16','GM (In)',{sourceState:d.sourceRows.some(r=>r.source===i)?'当前来源 · '+d.sourceRows.filter(r=>r.source===i).length+' 槽':d.sourceRows.some(r=>r.source===null)?i===(d.sb===0?0:1)?'当前路径 · 逐槽索引待载入':'可能回退来源 · 槽位待载入':'当前未参与 · 可能来源',inactive:d.sourceRows.some(r=>r.source===null)?i!==(d.sb===0?0:1):!d.sourceRows.some(r=>r.source===i)}));outputs=[t('qk_kv',[128,512],'BF16','L1 / B1')];
+    } else if(d.kvContext&&d.key==='gather'){
+      mode='gather-read';inputs=[t(d.prev,[128,512],'BF16','GM (In)',{sourceIndex:d.sb===0?0:1})];outputs=[t('qk_kv',[128,512],'BF16',d.location,{sourceState:'当前 Read 写入范围 · 回退行按统一映射标识'})];
+    } else if(d.key==='query') {
       mode='slice'; inputs=[t('q_flat',[64,512],'BF16')];
-      outputs=[0,1].map(h=>t(`qk_q_tile · HB${h}`,[32,512],'BF16',d.location,{rowOffset:h*32}));
+      outputs=(d.pipeline?[d.hb]:[0,1]).map(h=>t(`qk_q_tile · HB${h}`,[32,512],'BF16',d.location,{rowOffset:h*32}));
     } else if(['qk','pv'].includes(d.key)) {
       mode=d.key;outputs=[t(d.key==='qk'?'qk_raw':'qk_oi',d.output,'FP32',d.location)];inputs=[t(d.key==='qk'?'qk_q_tile · A':'qk_exp_bf16 · A',d.input,'BF16','L1 / A1'),t(d.key==='qk'?'qk_kv · B (b_trans=True)':'qk_kv · B',[128,512],'BF16','L1 / B1')];
     } else if(d.key==='cast') {
@@ -83,16 +126,18 @@
     } else if(d.key==='exponential') {
       mode='elementwise';inputs=[t('qk_scores',[32,128],'FP32'),t('qk_mi',[32,1],'FP32')];
     } else if(d.key==='softmax') {
-      mode='softmax';inputs=[t('qk_scores',[32,128],'FP32')];
+      mode='softmax';inputs=d.pipeline&&/vec-sm/.test(d.id)?[t('qk_raw',[32,128],'FP32'),t('qk_bias_row',[1,128],'FP32')]:[t('qk_scores',[32,128],'FP32')];
       outputs=[t('qk_exp_bf16',[32,128],'BF16',d.location),t('qk_mi',[32,1],'FP32',d.location),t('qk_li',[32,1],'FP32',d.location)];
     } else if(['row-max','row-sum'].includes(d.key))mode='reduce';
     else if(d.key==='bias')mode='broadcast';
     else if(d.key==='partial') {
       mode='slice';
       const all=d.role==='OP'&&!/^sparse_blk_/.test(d.title);
-      const names=all?['oi','mi','li']:[d.title.includes('_mi')?'mi':d.title.includes('_li')?'li':'oi'];
+      const names=d.families||(all?['oi','mi','li']:[d.title.includes('_mi')?'mi':d.title.includes('_li')?'li':'oi']);
       inputs=names.map(k=>t('qk_'+k,[32,k==='oi'?512:1],'FP32',k==='oi'?'L0C':'UB'));
       outputs=names.flatMap((k,i)=>[0,1].map(h=>t(`sparse_blk_${k} · H${d.hb*32+h*16}–${d.hb*32+(h+1)*16-1}`,[16,k==='oi'?512:1],'FP32','GM (Out)',{rowOffset:h*16,inputIndex:i})));
+    } else if(d.key==='handshake') {
+      mode='handshake';inputs=[];outputs=[];
     } else if(d.key==='neutral') {
       mode='neutral';inputs=[t('0 · oi / li',[1,1],'FP32','常量'),t('−3e38 · mi',[1,1],'FP32','常量')];
       outputs=[t('sparse_blk_oi',[16,512],'FP32','GM (Out)',{inputIndex:0}),t('sparse_blk_li',[16,1],'FP32','GM (Out)',{inputIndex:0}),t('sparse_blk_mi',[16,1],'FP32','GM (Out)',{inputIndex:1})];
@@ -103,17 +148,19 @@
     }
     if(d.key==='neutral'||(d.key==='partial'&&d.valid===0)){
       mode='neutral';inputs=[t('0 · oi / li',[1,1],'FP32','常量'),t('−3e38 · mi',[1,1],'FP32','常量')];
-      const zero=d.title==='qk_oi_zero',rows=zero?16:64;
-      outputs=zero?[t('qk_oi_zero',[16,512],'FP32','UB',{inputIndex:0})]:[t('sparse_blk_oi · H0–63',[rows,512],'FP32','GM (Out)',{inputIndex:0}),t('sparse_blk_li · H0–63',[rows,1],'FP32','GM (Out)',{inputIndex:0}),t('sparse_blk_mi · H0–63',[rows,1],'FP32','GM (Out)',{inputIndex:1})];
+      const zero=d.title==='qk_oi_zero',rows=zero||d.pipeline?16:64,heads=d.pipeline?`H${d.segment*16}–${d.segment*16+15}`:'H0–63';
+      if(zero)inputs=inputs.slice(0,1);
+      outputs=zero?[t('qk_oi_zero',[16,512],'FP32','UB',{inputIndex:0})]:[t('sparse_blk_oi · '+heads,[rows,512],'FP32','GM (Out)',{inputIndex:0}),t('sparse_blk_li · '+heads,[rows,1],'FP32','GM (Out)',{inputIndex:0}),t('sparse_blk_mi · '+heads,[rows,1],'FP32','GM (Out)',{inputIndex:1})];
     }
+    if(d.pipeline&&d.families?.includes('mi')){inputs.push(t('qk_exp_bf16',[32,128],'BF16','UB'));outputs.push(t('V2C · Exp Tile',[32,128],'BF16','L1 / V2C',{inputIndex:inputs.length-1}));}
     const unitCols=Math.max(...inputs.concat(outputs).map(x=>x.shape[1]))>128?64:16;
     return {inputs,outputs,mode,unitCols};
   }
   function layout(d, side, index=0) {
     const model=operands(d),o=(side==='input'?model.inputs:model.outputs)[index],shape=o.shape;
-    const unitRows=shape[0]===1?1:16,unitCols=shape[1]===1?1:model.unitCols;
+    const unitRows=16,unitCols=model.unitCols;
     return {...o,rows:Math.ceil(shape[0]/unitRows),cols:Math.ceil(shape[1]/unitCols),unitRows,unitCols,
-      cellWidth:44*unitCols/model.unitCols,cellHeight:24*unitRows/16};
+      cellWidth:44*(d.pixelScale||1),cellHeight:24*(d.pixelScale||1),width:shape[1]*44/unitCols*(d.pixelScale||1),height:shape[0]*24/unitRows*(d.pixelScale||1)};
   }
   // Each output block owns an ordered list of its actual source dependencies.
   function steps(d) {
@@ -122,9 +169,26 @@
       const g=layout(d,'output',oi);
       for(let tile=0;tile<g.rows*g.cols;tile++) {
         const r=Math.floor(tile/g.cols)*g.unitRows,c=tile%g.cols*g.unitCols,refs=[];
+        if(['gather-context','gather-read'].includes(m.mode)){
+          for(let row=r;row<Math.min(out.shape[0],r+g.unitRows);row++){
+            const map=d.sourceRows[row];if(map.source===null)continue;
+            const ii=m.inputs.findIndex((input,index)=>(input.sourceIndex??index)===map.source),rowRefs=[];
+            if(ii>=0){const a=layout(d,'input',ii);rowRefs.push({side:'input',operand:ii,tile:Math.floor(map.row/a.unitRows)*a.cols+Math.floor(c/a.unitCols),bounds:[map.row,c,map.row+1,Math.min(a.shape[1],c+g.unitCols)]});}
+            result.push({target:{side:'output',operand:oi,tile,bounds:[row,c,row+1,Math.min(out.shape[1],c+g.unitCols)]},refs:rowRefs});
+          }
+          continue;
+        }
         m.inputs.forEach((input,ii)=>{
           if(out.inputIndex!==undefined&&out.inputIndex!==ii)return;
           const a=layout(d,'input',ii);
+          if(['gather-context','gather-read'].includes(m.mode)){
+            for(let row=r;row<Math.min(out.shape[0],r+g.unitRows);row++){
+              const map=(d.sourceRows||kvSourceMap(d.item,d.sb))[row];if(map.source!==(input.sourceIndex??ii))continue;
+              const sourceTile=Math.floor(map.row/a.unitRows)*a.cols+Math.floor(c/a.unitCols);
+              refs.push({side:'input',operand:ii,tile:sourceTile,bounds:[map.row,c,map.row+1,Math.min(input.shape[1],c+g.unitCols)]});
+            }
+            return;
+          }
           for(let j=0;j<a.rows*a.cols;j++) {
             const ar=Math.floor(j/a.cols)*a.unitRows,ac=j%a.cols*a.unitCols;
             const row=ar<r+g.unitRows&&ar+a.unitRows>r,col=ac<c+g.unitCols&&ac+a.unitCols>c;
@@ -132,10 +196,17 @@
             if(m.mode==='qk')hit=ii===0?row:ar<c+g.unitCols&&ar+a.unitRows>c;
             else if(m.mode==='pv')hit=ii===0?row:col;
             else if(m.mode==='slice')hit=ar<r+(out.rowOffset||0)+g.unitRows&&ar+a.unitRows>r+(out.rowOffset||0)&&col;
-            else if(m.mode==='reduce'||m.mode==='softmax')hit=row;
+            else if(m.mode==='reduce'||m.mode==='softmax')hit=input.shape[0]===1||row;
             else if(m.mode==='merge')hit=ii===0?col:ii<4?true:c+g.unitCols>448;
             else hit=(input.shape[0]===1||row)&&(input.shape[1]===1||col);
-            if(hit)refs.push({side:'input',operand:ii,tile:j});
+            if(hit){
+              let r0=ar,r1=Math.min(input.shape[0],ar+a.unitRows),c0=ac,c1=Math.min(input.shape[1],ac+a.unitCols);
+              if(d.reductionSegment!==null&&['qk','pv'].includes(m.mode)){
+                const length=m.mode==='qk'?128:32,start=d.reductionSegment*length,end=start+length;
+                if(m.mode==='qk'||ii===0){c0=Math.max(c0,start);c1=Math.min(c1,end);}else{r0=Math.max(r0,start);r1=Math.min(r1,end);}
+              }
+              if(r1>r0&&c1>c0)refs.push({side:'input',operand:ii,tile:j,bounds:[r0,c0,r1,c1]});
+            }
           }
         });
         result.push({target:{side:'output',operand:oi,tile},refs});
@@ -143,64 +214,138 @@
     });
     return result;
   }
-  function grid(d,side,index) {
-    const g=layout(d,side,index),width=g.cols*g.cellWidth,height=g.rows*g.cellHeight;
-    return `<div class="tensor-volume" data-side="${side}" data-operand="${index}" data-shape="${g.shape.join('×')}" data-cell-rows="${g.unitRows}" data-cell-cols="${g.unitCols}" data-grid-rows="${g.rows}" data-grid-cols="${g.cols}" style="--tensor-grid-width:${width}px">
-      <div class="tensor-volume-title"><b>${esc(g.name)}</b><span>${esc(g.location)}</span></div>
+  // Partition edges are derived from the same dependency map as hover/playback.
+  // Copies and elementwise arithmetic retain their ordinary grid, never hardware tiles.
+  function partitionEdges(d,side,index,sequence) {
+    const m=operands(d),g=layout(d,side,index);
+    if(['copy','elementwise','neutral','handshake'].includes(m.mode))return '';
+    const signatures=Array.from({length:g.rows*g.cols},(_,tile)=>sequence.filter(s=>side==='output'
+      ?s.target.operand===index&&s.target.tile===tile
+      :s.refs.some(p=>p.operand===index&&p.tile===tile)).map(s=>side==='output'
+        ?s.refs.map(p=>`${p.operand}:${p.tile}`).join(',')
+        :`${s.target.operand}:${m.mode==='slice'?'slice':s.target.tile}`).join('|'));
+    const edges=[];
+    for(let r=0;r<g.rows;r++)for(let c=0;c<g.cols;c++){
+      const i=r*g.cols+c,x=c*g.cellWidth,y=r*g.cellHeight;
+      if(c&&signatures[i]!==signatures[i-1])edges.push(`M${x} ${y}V${Math.min(g.height,y+g.cellHeight)}`);
+      if(r&&(signatures[i]!==signatures[i-g.cols]||(m.mode==='merge'&&side==='input'&&index<3)))edges.push(`M${x} ${y}H${Math.min(g.width,x+g.cellWidth)}`);
+    }
+    if(['gather-context','gather-read'].includes(m.mode)&&side==='output')for(let r=1;r<g.shape[0];r++)if(d.sourceRows[r].source!==d.sourceRows[r-1].source||d.sourceRows[r].fallback!==d.sourceRows[r-1].fallback)edges.push(`M0 ${r/g.unitRows*g.cellHeight}H${g.width}`);
+    // Inverse RoPE is restricted to the final 64 columns (source L428–434).
+    if(m.mode==='merge'&&g.shape[1]===512)edges.push(`M${448/g.unitCols*g.cellWidth} 0V${g.height}`);
+    // Verified compiler reduction chunks: SplitVectorKernel L1872–1883.
+    // Keep full source matrices; these boundaries do not create separate tensors.
+    if(side==='input'&&['qk','pv'].includes(m.mode)){
+      const chunk=m.mode==='qk'?128:32,axis=m.mode==='qk'||index===0?'col':'row',limit=g.shape[axis==='col'?1:0];
+      for(let n=chunk;n<limit;n+=chunk)edges.push(axis==='col'?`M${n/g.unitCols*g.cellWidth} 0V${g.height}`:`M0 ${n/g.unitRows*g.cellHeight}H${g.width}`);
+    }
+    return edges.map(path=>`<path d="${path}"/>`).join('');
+  }
+  function grid(d,side,index,sequence) {
+    const g=layout(d,side,index),width=g.width,height=g.height;
+    const partitions=partitionEdges(d,side,index,sequence),partitioned=!!partitions;
+    const kvRows=d.kvContext?(d.sourceRows||kvSourceMap(d.item,d.sb)):null;
+    const unknown=kvRows&&side==='output'?kvRows.map((r,i)=>r.source===null?`<rect x="0" y="${i/g.unitRows*g.cellHeight}" width="${width}" height="${g.cellHeight/g.unitRows}"/>`:'').join(''):'';
+    const fills=kvRows&&side==='output'?kvRows.map((r,i)=>r.fallback?`<rect x="0" y="${i/g.unitRows*g.cellHeight}" width="${width}" height="${g.cellHeight/g.unitRows}"/>`:'').join(''):'';
+    return `<div class="tensor-volume${partitioned?' tensor-partitioned':''}${g.inactive?' is-inactive-source':''}" data-side="${side}" data-operand="${index}" data-shape="${g.shape.join('×')}" data-cell-rows="${g.unitRows}" data-cell-cols="${g.unitCols}" data-grid-rows="${g.rows}" data-grid-cols="${g.cols}" style="--tensor-grid-width:${width}px">
+      <div class="tensor-volume-title"><b>${esc(g.name)}</b><span>${esc(g.location)}</span>${g.sourceState?`<small>${esc(g.sourceState)}</small>`:''}</div>
       <div class="tensor-grid-zone"><svg class="tensor-grid" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(g.name+' '+g.shape.join('×'))}">${Array.from({length:g.rows*g.cols},(_,i)=>{
         const row=Math.floor(i/g.cols),col=i%g.cols;
-        const pad=(side==='input'&&index===1&&['qk','pv'].includes(d.key)&&row*g.unitRows>=d.valid)||(side==='output'&&d.key==='qk'&&col*g.unitCols>=d.valid)||(['gather','reuse','cache'].includes(d.key)&&row*g.unitRows>=d.valid)||(['scale','softmax','exp','scores','bias','exponential','cast'].includes(d.key)&&g.shape[1]>1&&col*g.unitCols>=d.valid);
+        const pad=!d.kvContext&&((side==='input'&&index===1&&['qk','pv'].includes(d.key)&&row*g.unitRows>=d.valid)||(side==='output'&&d.key==='qk'&&col*g.unitCols>=d.valid)||(['gather','reuse','cache'].includes(d.key)&&row*g.unitRows>=d.valid)||(['scale','softmax','exp','scores','bias','exponential','cast'].includes(d.key)&&g.shape[1]>1&&col*g.unitCols>=d.valid));
         const label=`${side==='input'?'输入':'输出'} ${g.name} · 行 ${row*g.unitRows}…${Math.min(g.shape[0],(row+1)*g.unitRows)-1} · 列 ${col*g.unitCols}…${Math.min(g.shape[1],(col+1)*g.unitCols)-1}${pad?' · PAD':''}`;
-        return `<g class="tensor-tile${pad?' is-pad':''}" tabindex="0" role="button" aria-label="${esc(label)}" data-tensor-tile="${i}" data-side="${side}" data-operand="${index}" transform="translate(${col*g.cellWidth} ${row*g.cellHeight})"><title>${esc(label)}</title><rect width="${g.cellWidth}" height="${g.cellHeight}" rx="1"/>${g.cellWidth>=24&&g.cellHeight>=16?`<text x="${g.cellWidth/2}" y="${g.cellHeight/2+3}" text-anchor="middle">${pad?'PAD':row+','+col}</text>`:''}</g>`;
-      }).join('')}</svg></div><div class="tensor-axis">${g.shape.join(' × ')} · 每格 ${g.unitRows}×${g.unitCols} · ${g.dtype}</div></div>`;
+        const w=Math.min(g.cellWidth,width-col*g.cellWidth),h=Math.min(g.cellHeight,height-row*g.cellHeight);
+        return `<g class="tensor-tile${pad?' is-pad':''}" tabindex="0" role="button" aria-label="${esc(label)}" data-tensor-tile="${i}" data-side="${side}" data-operand="${index}" transform="translate(${col*g.cellWidth} ${row*g.cellHeight})"><title>${esc(label)}</title><rect width="${w}" height="${h}"/>${w>=24&&h>=16?`<text x="${w/2}" y="${h/2+3}" text-anchor="middle">${pad?'PAD':row+','+col}</text>`:''}</g>`;
+      }).join('')}<g class="tensor-kv-padding" aria-hidden="true">${fills}</g><g class="tensor-partition-lines" aria-hidden="true">${partitions}</g><g class="tensor-participation" aria-hidden="true" data-tensor-participation="${index}" data-side="${side}"></g><g class="tensor-kv-unknown" aria-hidden="true">${unknown}</g><rect class="tensor-matrix-frame" x="0" y="0" width="${width}" height="${height}" aria-hidden="true"/></svg></div><div class="tensor-axis">${g.shape.join(' × ')} · 逻辑格 ${g.unitRows}×${g.unitCols} · ${g.dtype}${kvRows&&side==='output'?`<br>${kvRows.some(r=>r.source===null)?'逐槽来源待载入':kvRows.some(r=>r.fallback)?`${kvRows.filter(r=>!r.fallback).length} 有效槽 · ${kvRows.filter(r=>r.fallback).length} 填充槽（浅色）`:'当前 128 槽 · 每槽 512 列'}`:''}</div></div>`;
   }
 
-  function mount(container, {onClose, onResize} = {}) {
+  function mount(container, {onClose, onResize, onSelectBlock, onOpenPipeline} = {}) {
     const stage=document.createElement('section'); stage.className='csa-tensor-stage';stage.hidden=true;stage.setAttribute('aria-label','Tensor 形变与数值');container.append(stage);
-    let d=null,tab='transform',source=false,tile=0,tileSide='output',cellIndex=0,block=0,batch=0,delta=false,progress=0,raf=0,playing=false,sequence=[];
+    let d=null,tab='transform',source=false,tile=0,tileSide='output',cellIndex=0,block=0,batch=0,delta=false,progress=0,raf=0,playing=false,sequence=[],inspection=false,rendering=false;
     const lens=()=>global.PtoCsaExplorer?.getState().analysisLens || 'runtime';
     function resize(){requestAnimationFrame(()=>onResize?.());}
-    function close(){stop();d=null;stage.hidden=true;container.classList.remove('has-tensor-stage','has-multiple-tensors');container.querySelectorAll('.tensor-anchor').forEach(e=>e.classList.remove('tensor-anchor'));onClose?.();resize();}
-    function header(){const outs=operands(d).outputs,bytes=outs.reduce((sum,o)=>sum+o.shape[0]*o.shape[1]*(o.dtype==='BF16'?2:4),0);return `<header class="tensor-stage-header"><div class="tensor-stage-identity"><b title="${esc(d.title)}">${esc(d.title)}</b><div class="tensor-specs"><span>ROLE ${esc(d.role)}</span><span>LOCATION ${esc(d.location)}</span><span>LOGICAL ${outs.length===1?outs[0].shape.join('×'):outs.length+' outputs'}</span><span>PHYSICAL ${/L0C/.test(d.location)?'FRACTAL_NZ':'ND'}</span><span>${[...new Set(outs.map(o=>o.dtype))].join(' / ')}</span><span>${bytes<1024?bytes+' B':(bytes/1024).toFixed(0)+' KB'}</span></div></div><nav aria-label="Tensor 观察方式"><button data-tensor-tab="transform" aria-pressed="${tab==='transform'}">形变与结构</button><button data-tensor-tab="dump" aria-pressed="${tab==='dump'}">数值与精度 (Data Dump)${lens()==='static'?' · Runtime':''}</button></nav><button data-tensor-source aria-expanded="${source}">源码 ↗</button><button data-tensor-close aria-label="关闭 Tensor Stage">×</button></header>`;}
+    function close(){stop();d=null;stage.hidden=true;container.classList.remove('has-dump-stage');container.classList.remove('has-tensor-stage','has-multiple-tensors');container.querySelectorAll('.tensor-anchor').forEach(e=>e.classList.remove('tensor-anchor'));onClose?.();resize();}
+    function header(){const outs=operands(d).outputs,bytes=outs.reduce((sum,o)=>sum+o.shape[0]*o.shape[1]*(o.dtype==='BF16'?2:4),0);return `<header class="tensor-stage-header"><div class="tensor-stage-identity"><b title="${esc(d.title)}">${esc(d.title)}</b><div class="tensor-specs"><span>ROLE ${esc(d.role)}</span><span>LOCATION ${esc(d.location)}</span><span>LOGICAL ${outs.length===0?'无有效 Tensor 区域':outs.length===1?outs[0].shape.join('×'):outs.length+' outputs'}</span><span>PHYSICAL ${!outs.length?'—':/L0C/.test(d.location)?'FRACTAL_NZ':'ND'}</span><span>${[...new Set(outs.map(o=>o.dtype))].join(' / ')}</span><span>${bytes<1024?bytes+' B':(bytes/1024).toFixed(0)+' KB'}</span></div></div><nav aria-label="Tensor 观察方式"><button data-tensor-tab="transform" aria-pressed="${tab==='transform'}">形变与结构</button><button data-tensor-tab="dump" aria-pressed="${tab==='dump'}">数值与精度 (Data Dump)${lens()==='static'?' · Runtime':''}</button></nav>${onOpenPipeline?'<button data-tensor-pipeline>因果泳道 ↗</button>':''}<button data-tensor-source aria-expanded="${source}">源码 ↗</button><button data-tensor-close aria-label="关闭 Tensor Stage">×</button></header>`;}
     function sourceHtml(){if(!source)return '';const src=global.PTO_CSA_SOURCE, text=d.file==='decode_csa.py'?src?.text:src?.dependencies?.[d.file];
       const lines=(text||'').split('\n'),start=Math.max(1,d.range[0]-2),end=Math.min(lines.length,d.range[1]+2);
-      return `<div class="tensor-source"><b>${esc(d.file)} · L${d.range[0]}–${d.range[1]}</b><pre>${lines.slice(start-1,end).map((line,i)=>`<span class="${start+i>=d.range[0]&&start+i<=d.range[1]?'is-line':''}">${String(start+i).padStart(3)}  ${esc(line)}</span>`).join('')}</pre></div>`;}
-    function transform(){const m=operands(d);sequence=steps(d);return `<div class="tensor-transform"><div class="tensor-operands" data-mode="${m.mode}" data-side="input">${m.inputs.map((_,i)=>grid(d,'input',i)).join('')}</div><div class="tensor-choreography"><span class="tensor-transform-arrow">⟶</span><b>${esc(d.op)}</b><small>${['qk','pv'].includes(m.mode)?'按输出格归约 · A 行 × B '+(m.mode==='qk'?'行（转置后为列）':'列'):m.mode==='merge'?'SB0–4 合并 · 归一化 · Inverse RoPE · 当前 H_TILE 写入':m.mode==='slice'?'按源码行范围切片':'按真实依赖逐格推进'}</small><small>${d.key==='query'?'HB0–1':'HB'+d.hb} · SB${d.sb}</small><button data-tensor-play>暂停</button><input data-tensor-progress aria-label="映射进度" type="range" min="0" max="100" step="0.01" value="${progress}"><span class="tensor-progress-label">${progress}%</span></div><div class="tensor-operands" data-mode="${m.mode}" data-count="${m.outputs.length}" data-side="output">${m.outputs.map((_,i)=>grid(d,'output',i)).join('')}</div><svg class="tensor-correspondence" aria-hidden="true"><g data-tensor-hover></g><g data-tensor-arcs></g></svg></div>`;}
-    function values(){const entry=dumps.get(d.id),offset=(batch*5+block)*64;
-      return Array.from({length:64},(_,i)=>{const golden=entry?.golden?.[offset+i]??(d.key==='neutral'?0:Math.sin((i+1+block*8+batch*11+d.id.length)*.37)*.8);
-        const value=entry?.values?.[offset+i]??Math.round(golden*128)/128;return {golden,value,delta:value-golden};});}
-    function dump(){if(lens()==='static')return `<div class="tensor-static-state"><b>Static 模式仅含静态形状与形变推导，无实测数值</b><p>切至 Runtime 查看 Data Dump</p><button data-tensor-runtime>切至 Runtime 查看实测数值</button></div>`;
-      const vals=values(),numbers=vals.map(v=>v.value),finite=numbers.filter(Number.isFinite),n=finite.length,mean=finite.reduce((a,b)=>a+b,0)/n,maxDelta=Math.max(0,...vals.map(v=>Math.abs(v.delta)).filter(Number.isFinite)),stats={MIN:n?Math.min(...finite).toFixed(3):'—',MAX:n?Math.max(...finite).toFixed(3):'—',MEAN:n?mean.toFixed(3):'—',STD:n?Math.sqrt(finite.reduce((a,b)=>a+(b-mean)**2,0)/n).toFixed(3):'—','MAX Δ':maxDelta.toFixed(6),ZEROS:numbers.filter(v=>v===0).length,NANS:numbers.filter(Number.isNaN).length,INFS:numbers.filter(v=>!Number.isFinite(v)&&!Number.isNaN(v)).length};
-      return `<div class="tensor-dump"><div class="tensor-slice-controls"><b>Slice · ${d.output.join(' × ')}</b><div>Batch <button data-tensor-batch="-1">‹</button> ${batch} / 1 <button data-tensor-batch="1">›</button></div><div>Block <button data-tensor-block="-1">‹</button> ${block} / 4 <button data-tensor-block="1">›</button></div><svg viewBox="0 0 180 90" aria-label="切片位置"><path d="M20 30L120 15L160 40L60 56Z M20 30V60L60 80L160 64V40 M60 56V80" fill="none" stroke="currentColor"/><path d="M${24+block*18} 30v28l36 18V53Z" fill="currentColor" opacity=".3"/></svg><div class="tensor-dump-modes"><button data-tensor-delta="false" aria-pressed="${!delta}">实测数值</button><button data-tensor-delta="true" aria-pressed="${delta}">标杆误差 (Δ vs Golden)</button></div><small class="tensor-data-origin">${dumps.has(d.id)?esc(dumps.get(d.id).source || '已载入设备 Data Dump'):'参考切片 · 未载入设备 Data Dump'}</small><button data-tensor-trace>追溯形变来源 →</button></div><div class="tensor-matrix-zone"><div class="tensor-stats">${Object.entries(stats).map(([k,v])=>`<span class="${((k==='MAX Δ'&&maxDelta>.01)||((k==='NANS'||k==='INFS')&&v))?'is-anomaly':''}"><small>${k}</small><b>${v}</b></span>`).join('')}</div><output class="tensor-value-readout" aria-live="polite">悬停单元格查看完整精度、Golden 与坐标</output><div class="tensor-heatmap" role="grid" aria-label="8×8 数值切片">${vals.map((v,i)=>`<button role="gridcell" data-tensor-cell="${i}" class="${!Number.isFinite(v.value)||Math.abs(v.delta)>.01?'is-anomaly':''}" style="--cell-alpha:${.07+(Number.isFinite(v.value)?Math.min(1,Math.abs(delta?v.delta*60:v.value)):.8)*.36}">${(delta?v.delta:v.value).toFixed(2)}</button>`).join('')}</div></div></div>`;}
+      return `<div class="tensor-source"><b>${esc(d.file)} · L${d.range[0]}–${d.range[1]}</b>${global.PtoCsaStoryInvestigation?.sourceDiff?.(d)||''}<pre>${lines.slice(start-1,end).map((line,i)=>`<span class="${start+i>=d.range[0]&&start+i<=d.range[1]?'is-line':''}">${String(start+i).padStart(3)}  ${esc(line)}</span>`).join('')}</pre></div>`;}
+    function kvOverview(){
+      if(!d.kvContext)return '';
+      const p=d.item.positionId,known=Number.isInteger(p)&&p>=0,len=known?Math.min(p+1,128):null,start=known?p-len+1:null;
+      const mapping=d.kvMapping||resolveKvMapping(d.item,d.sb),imported=mapping.explicit,rows=mapping.rows;
+      const unknown=mapping.missing,fallback=rows.filter(r=>r.fallback).length;
+      const sbButtons=Array.from({length:5},(_,sb)=>`<button class="btn btn-ghost btn-sm" data-tensor-sb="${sb}" aria-pressed="${d.sb===sb}" ${!onSelectBlock?'disabled':''}><b>SB${sb}</b><span>${sb===0?'滑动窗口':`选择槽 ${(sb-1)*128}–${sb*128-1}`}</span></button>`).join('');
+      const before=known?Math.min(start,128):32,total=known?before+len:128,offset=known?before/total*100:25,visible=known?len/total*100:50;
+      const count=mapping.valid;
+      return `<section class="tensor-kv-context" aria-label="KV 读取上下文"><div class="tensor-kv-heading"><b>同一 Query · 五个读取 / 计算块</b><span>Q${d.item.token??'—'} · position ${known?p:'待载入'} · 当前 SB${d.sb}</span></div><div class="tensor-kv-overview"><div class="tensor-kv-window ${d.sb!==0?'is-possible-source':''}"><b>原始 KV · SB0 近期窗口，最多 128 槽</b><div class="tensor-kv-time" role="img" aria-label="${known?`时间轴：滑窗 ${start} 至 ${p}，含当前 token，共 ${len} 个位置`:'滑窗位置待载入'}"><i style="left:${offset}%;width:${visible}%"></i><em></em></div><div class="tensor-kv-time-labels"><span>${known?`滑窗起点 ${start}${start>128?' · 历史段省略':''}`:'滑窗起点 —'}</span><span>${known?`终点 ${p} · 当前 token`:'终点 —'}</span></div><div class="tensor-kv-slots" aria-label="SB0 的 128 个目标槽"><i style="width:${known?len/128*100:0}%"></i></div><small>${known?`${len} 窗口位置 · ${128-len} 填充槽`:'有效长度待载入'} · 随 position 增长，最多 WIN=128</small></div><div class="tensor-kv-compressed ${d.sb===0?'is-possible-source':''}"><b>压缩 KV 候选缓存 → 稀疏索引选取</b><p>idx_topk → 范围筛选 → 512 个选择槽</p><p>每 128 槽一组 → SB1 / SB2 / SB3 / SB4</p><small>槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同</small></div></div><div class="tensor-kv-blocks" role="group" aria-label="选择当前 Sparse Block">${sbButtons}</div><div class="tensor-kv-reading"><b>↓ 当前 SB${d.sb} → qk_kv · 128×512</b><span><strong class="tensor-kv-origin">${esc(mapping.label)}</strong> · ${mapping.empty?'本块无有效槽 · 跳过读取':`${count}/128 有效槽${unknown?' · '+unknown+' 槽缺失 / 不可用':''}`}</span><details><summary>索引与填充 · ${imported?'已载入':'示例'}</summary><p>${imported?esc(mapping.indexSource||'当前工作项显式提供的索引；缺失范围保留，不以示例覆盖。'):'可复现示例：syntheticTopk(position)，有效槽依次取 (slot×37) mod floor((position+1)/4)，不足 512 槽填 −1。仅用于机制示意，不是设备索引或数值 Dump。'} ${known?`压缩索引需满足 0 ≤ index < ${Math.floor((p+1)/4)}。`:''} ${fallback?`${fallback} 槽有限值回退。`:''} ${d.sb===0?'窗口尾部或未映射页从原始 KV 行 0 起读取一段有限值':'无效压缩槽读取 ori 行 0'}，并由 sparse_bias 屏蔽；空块跳过。源矩阵是按目标槽对齐的逻辑读取窗口，不代表物理地址。</p><p class="mono">映射 ${esc(mapping.key)}</p><p>${rows.slice(0,8).map((r,i)=>`槽${i} → ${r.source===null?'缺失':r.source===1?'cmp['+r.index+']':r.fallback?'ori[0] 回退':'ori['+r.index+']'}`).join(' · ')}</p></details></div></section>`;
+    }
+    function transform(){if(d.kvContext&&d.kvMapping?.empty){sequence=[];return kvOverview()+'<div class="tensor-kv-empty"><b>当前块没有有效槽</b><p>跳过 KV 读取与 QK / PV，写入中性 Partial 结果</p></div>';}const m=operands(d);sequence=steps(d);return kvOverview()+`<div class="tensor-transform"><div class="tensor-operands" data-mode="${m.mode}" data-side="input">${m.inputs.map((_,i)=>grid(d,'input',i,sequence)).join('')}</div><div class="tensor-choreography"><span class="tensor-transform-arrow">⟶</span><b>${esc(m.mode==='merge'?'Merge · 归一化与写回':d.op)}</b><small>${m.mode==='gather-context'?'选源 → 写入当前槽':m.mode==='gather-read'?'当前 Read 来源；回退行在统一映射中标识':m.mode==='handshake'?'有效区域 0×0 · 仅同步，无矩阵读写':['qk','pv'].includes(m.mode)?'按输出格归约 · A 行 × B '+(m.mode==='qk'?'行（转置后为列）':'列'):m.mode==='merge'?'SB0–4 → 当前 H_TILE · Inverse RoPE':m.mode==='slice'?'按源码行范围切片':'按真实依赖逐格推进'}</small><small>${d.key==='query'&&!d.pipeline?'HB0–1':'HB'+d.hb} · SB${d.sb}${d.reductionSegment!==null?' · K'+d.reductionSegment:''}</small>${`<div class="tensor-ruler" aria-label="共享逻辑格与像素比例尺"><span style="width:${44*d.pixelScale}px;height:${24*d.pixelScale}px"></span><small>16×${m.unitCols} = ${Number((44*d.pixelScale).toFixed(2))}×${Number((24*d.pixelScale).toFixed(2))} px</small></div>`}<small>${['qk','pv'].includes(m.mode)?'内部 K 分段 · 输出依赖分区':m.mode==='gather-context'?(d.sourceRows.some(r=>r.source===null)?'缺失范围保留 · 仅播放已知映射':'原始 KV / 压缩 KV · 按槽写入'):m.mode==='handshake'?'无计算分区':['copy','elementwise','neutral'].includes(m.mode)?'普通逻辑网格 · 按依赖对应':'内部逻辑分区 · 按依赖范围'}<br>${['qk','pv'].includes(m.mode)?'细网格为显示逻辑格':'非硬件 tile'}</small><button data-tensor-play>暂停</button><input data-tensor-progress aria-label="映射进度" type="range" min="0" max="100" step="0.01" value="${progress}"><span class="tensor-progress-label">${progress}%</span></div><div class="tensor-operands" data-mode="${m.mode}" data-count="${m.outputs.length}" data-side="output">${m.outputs.map((_,i)=>grid(d,'output',i,sequence)).join('')}</div><svg class="tensor-correspondence" aria-hidden="true"><g data-tensor-hover></g><g data-tensor-arcs></g></svg></div>`;}
+    const dumpView=global.PtoCsaTensorDump.controller(stage,()=>render(),coordinate=>{const g=layout(d,'output'),r=coordinate.at(-2)||0,c=coordinate.at(-1)||0;tile=Math.min(g.rows-1,Math.floor(r/g.unitRows))*g.cols+Math.min(g.cols-1,Math.floor(c/g.unitCols));tileSide='output';tab='transform';render();highlight(tile,tileSide);});
+    let sampleDump=null;
+    function dump(){
+      const investigation=global.PtoCsaStoryInvestigation?.getTensor?.(d);
+      if(investigation){
+        if(!investigation.available)return `<div class="tensor-static-state"><b>未采集</b><p>${esc(investigation.note)}</p></div>`;
+        return dumpView.render({key:d.id,symbol:investigation.symbol,values:investigation.actual,golden:investigation.golden,shape:investigation.shape,origin:investigation.origin,source:investigation.source,reading:investigation.reading},global.PtoCsaStoryInvestigation.dumpContext(d));
+      }
+      if((d.kvContext||['qk_kv','ori_kv_flat','cmp_kv_flat'].includes(d.title))&&!dumps.has(d.id))return '<div class="tensor-static-state"><b>当前 KV 数值待载入</b><p>载入设备 Data Dump 后查看槽位数值与 Golden 对比；索引示例不生成设备数值。</p></div>';
+      if(d.key==='handshake')return '<div class="tensor-static-state"><b>当前分支无有效 Tensor 读写</b><p>有效区域为 0×0，没有可查看的数值区域</p></div>';
+      if(lens()==='static')return '<div class="tensor-static-state"><b>Static 模式仅含形状与形变推导，无实测数值</b><p>切至 Runtime 查看 Data Dump</p><button data-tensor-runtime>切至 Runtime 查看 Data Dump</button></div>';
+      if(dumps.has(d.id)){const entry=dumps.get(d.id);return dumpView.render({...entry,key:d.id,symbol:d.title,traceable:!entry.legacy&&entry.origin.every(n=>n===0)&&entry.shape.join(',')===d.output.join(',')});}
+      if(sampleDump?.key!==d.id){const shape=[...d.output],golden=Array.from({length:shape.reduce((a,b)=>a*b,1)},(_,i)=>d.key==='neutral'?0:Math.sin((i+1+d.id.length)*.37)*.8);sampleDump={key:d.id,symbol:d.title,shape,golden,values:golden.map(v=>Math.round(v*128)/128),source:'完整形状数学示例 · 非设备 Dump；不代表算子实际计算'};}
+      return dumpView.render(sampleDump);
+    }
     function stop(){cancelAnimationFrame(raf);raf=0;playing=false;}
-    function render(){if(!d)return;cancelAnimationFrame(raf);stage.innerHTML=header()+`<div class="tensor-stage-body">${tab==='transform'?transform():dump()}${sourceHtml()}</div>`;if(tab==='transform'){paintProgress();if(playing)play();}}
+    function render(){if(!d)return;stage.classList.toggle('is-dump',tab==='dump');container.classList.toggle('has-dump-stage',tab==='dump');if(d.kvContext){const mapping=resolveKvMapping(d.item,d.sb);if(d.kvMapping?.key!==mapping.key){stop();progress=0;playing=tab==='transform'&&!mapping.empty&&mapping.missing<128;}d.kvMapping=mapping;d.sourceRows=mapping.rows;}if(d.kvMapping){stage.dataset.kvMapKey=d.kvMapping.key;stage.dataset.kvOrigin=d.kvMapping.origin;stage.dataset.kvMissing=String(d.kvMapping.missing);}else{delete stage.dataset.kvMapKey;delete stage.dataset.kvOrigin;delete stage.dataset.kvMissing;}cancelAnimationFrame(raf);rendering=true;stage.innerHTML=header()+`<div class="tensor-stage-body">${tab==='transform'?transform():dump()}${sourceHtml()}</div>`;rendering=false;if(tab==='transform'){paintProgress();if(playing)play();}}
     const selector=p=>`[data-tensor-tile="${p.tile}"][data-side="${p.side}"][data-operand="${p.operand}"]`;
     function arc(a,b){const area=stage.querySelector('.tensor-transform')?.getBoundingClientRect(),ra=stage.querySelector(selector(a))?.getBoundingClientRect(),rb=stage.querySelector(selector(b))?.getBoundingClientRect();
       if(!area?.width||!ra||!rb)return '';
-      const x=ra.x+ra.width/2-area.x,y=ra.y+ra.height/2-area.y,X=rb.x+rb.width/2-area.x,Y=rb.y+rb.height/2-area.y;
+      const grid=a.bounds&&stage.querySelector(selector(a))?.closest('svg')?.getBoundingClientRect(),g=a.bounds&&layout(d,a.side,a.operand);
+      const x=grid?grid.x+(a.bounds[1]+a.bounds[3])/2/g.unitCols*g.cellWidth-area.x:ra.x+ra.width/2-area.x,y=grid?grid.y+(a.bounds[0]+a.bounds[2])/2/g.unitRows*g.cellHeight-area.y:ra.y+ra.height/2-area.y,X=rb.x+rb.width/2-area.x,Y=rb.y+rb.height/2-area.y;
       return `M${x} ${y} Q${(x+X)/2} ${Math.min(y,Y)-Math.min(80,Math.abs(X-x)*.2)} ${X} ${Y}`;
     }
-    function highlight(i,side,operand=0){tile=i;tileSide=side;const selected={tile:i,side,operand},matches=sequence.filter(s=>side==='output'?s.target.tile===i&&s.target.operand===operand:s.refs.some(p=>p.tile===i&&p.operand===operand));
+    function paintParticipation(points){
+      stage.querySelectorAll('[data-tensor-participation]').forEach(group=>{
+        const operand=Number(group.dataset.tensorParticipation),side=group.dataset.side,g=layout(d,side,operand);
+        const rects=points.filter(p=>p.side===side&&p.operand===operand).map(p=>{
+          const r=Math.floor(p.tile/g.cols)*g.unitRows,c=p.tile%g.cols*g.unitCols;
+          return p.bounds||[r,c,Math.min(g.shape[0],r+g.unitRows),Math.min(g.shape[1],c+g.unitCols)];
+        });
+        // Union exact source ranges, including K segments smaller than one display cell.
+        const rows=[...new Set(rects.flatMap(a=>[a[0],a[2]]))].sort((a,b)=>a-b),runs=[];
+        for(let i=1;i<rows.length;i++){
+          const r0=rows[i-1],r1=rows[i],spans=rects.filter(a=>a[0]<=r0&&a[2]>=r1).map(a=>[a[1],a[3]]).sort((a,b)=>a[0]-b[0]),merged=[];
+          spans.forEach(a=>{const last=merged[merged.length-1];if(last&&a[0]<=last[1])last[1]=Math.max(last[1],a[1]);else merged.push([...a]);});
+          merged.forEach(([c0,c1])=>{const last=runs.find(a=>a[1]===c0&&a[3]===c1&&a[2]===r0);if(last)last[2]=r1;else runs.push([r0,c0,r1,c1]);});
+        }
+        group.innerHTML=runs.map(a=>`<rect x="${a[1]/g.unitCols*g.cellWidth}" y="${a[0]/g.unitRows*g.cellHeight}" width="${(a[3]-a[1])/g.unitCols*g.cellWidth}" height="${(a[2]-a[0])/g.unitRows*g.cellHeight}"/>`).join('');
+      });
+    }
+    function highlight(i,side,operand=0){inspection=true;tile=i;tileSide=side;const selected={tile:i,side,operand},matches=sequence.filter(s=>side==='output'?s.target.tile===i&&s.target.operand===operand:s.refs.some(p=>p.tile===i&&p.operand===operand));
+      paintParticipation(matches.flatMap(s=>[...s.refs,s.target]));
       const points=[selected,...matches.flatMap(s=>side==='output'?s.refs:[s.target])];stage.querySelectorAll('[data-tensor-tile]').forEach(e=>e.classList.toggle('is-corresponding',points.some(p=>e.matches(selector(p)))));
       const hover=stage.querySelector('[data-tensor-hover]');if(hover)hover.innerHTML=matches.flatMap(s=>s.refs.filter(p=>side==='output'||(p.tile===i&&p.operand===operand)).map(p=>`<path d="${arc(p,s.target)}"/>`)).join('');
     }
+    function awaitingIndices(){return !!(d.kvContext&&!d.kvMapping?.empty&&d.kvMapping?.missing===128);}
     function paintProgress(){const group=stage.querySelector('[data-tensor-arcs]');
-      if(group&&sequence.length){
+      if(group&&sequence.length&&!awaitingIndices()){
         const position=progress/100*sequence.length,index=Math.min(sequence.length-1,Math.floor(position)),step=sequence[index],phase=progress===100?1:position-index;
+        if(!inspection)paintParticipation([...step.refs,step.target]);
         const edge=phase*step.refs.length;
         group.innerHTML=step.refs.map((p,j)=>{const t=Math.max(0,Math.min(1,edge-j));return t?`<path d="${arc(p,step.target)}" style="opacity:${t===1?.3:1}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-t}"/>`:'';}).join('');
         stage.querySelectorAll('[data-tensor-tile]').forEach(e=>{const output=e.dataset.side==='output',n=sequence.findIndex(s=>e.matches(selector(s.target)));e.classList.toggle('is-complete',output&&n>=0&&(n<index||progress===100));e.classList.toggle('is-current',output&&e.matches(selector(step.target))&&progress<100);e.classList.toggle('is-feeding',!output&&step.refs.some((p,j)=>e.matches(selector(p))&&edge>=j&&edge<j+1));});
       }
-      const label=stage.querySelector('.tensor-progress-label');if(label)label.textContent=`${Math.round(progress)}%`;
-      const input=stage.querySelector('[data-tensor-progress]');if(input)input.value=progress;
-      const button=stage.querySelector('[data-tensor-play]');if(button)button.textContent=playing?'暂停':progress>=100?'重播':'播放';
+      const label=stage.querySelector('.tensor-progress-label');if(label)label.textContent=awaitingIndices()?'已载入索引缺失，保留未知范围':`${Math.round(progress)}%`;
+      const input=stage.querySelector('[data-tensor-progress]');if(input){input.value=progress;input.disabled=awaitingIndices();}
+      const button=stage.querySelector('[data-tensor-play]');if(button){button.disabled=awaitingIndices();button.textContent=awaitingIndices()?'缺失索引':playing?'暂停':progress>=100?'重播':'播放';}
     }
-    function play(){cancelAnimationFrame(raf);playing=true;const initial=progress,start=performance.now(),duration=sequence.reduce((n,s)=>n+Math.max(1,s.refs.length),0)*90;
+    function play(){if(d.kvMapping?.empty){stop();paintProgress();return;}if(awaitingIndices()){playing=false;paintProgress();return;}cancelAnimationFrame(raf);playing=true;const initial=progress,start=performance.now(),duration=d.kvContext?6000:sequence.reduce((n,s)=>n+Math.max(1,s.refs.length),0)*90;
       const tick=now=>{if(!d||tab!=='transform'){stop();return;}if(container.closest('[hidden]')){stop();paintProgress();return;}
         progress=matchMedia('(prefers-reduced-motion: reduce)').matches?100:Math.min(100,initial+Math.max(0,now-start)/Math.max(1,duration)*100);
         if(progress===100)playing=false;paintProgress();if(playing)raf=requestAnimationFrame(tick);else raf=0;};raf=requestAnimationFrame(tick);
     }
     stage.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-tensor-sb')){onSelectBlock?.(Number(b.dataset.tensorSb));return;}
+      if(b.hasAttribute('data-tensor-pipeline')){onOpenPipeline?.();return;}
       if(b.hasAttribute('data-tensor-close')){close();return;}
       if(b.dataset.tensorTab){stop();tab=b.dataset.tensorTab;render();return;}
       if(b.hasAttribute('data-tensor-source')){source=!source;render();return;}
@@ -208,18 +353,40 @@
       if(b.dataset.tensorBlock){block=Math.max(0,Math.min(4,block+Number(b.dataset.tensorBlock)));render();return;}
       if(b.dataset.tensorBatch){batch=Math.max(0,Math.min(1,batch+Number(b.dataset.tensorBatch)));render();return;}
       if(b.dataset.tensorDelta){delta=b.dataset.tensorDelta==='true';render();return;}
-      if(b.hasAttribute('data-tensor-trace')){const g=layout(d,'output');tile=Math.min(g.rows-1,Math.floor(Math.floor(cellIndex/8)/g.unitRows))*g.cols+Math.min(g.cols-1,Math.floor((block*8+cellIndex%8)/g.unitCols));tileSide='output';tab='transform';render();highlight(tile,tileSide);return;}
+
       if(b.hasAttribute('data-tensor-play')){if(playing){stop();paintProgress();}else{if(progress>=100)progress=0;play();}}
     });
     stage.addEventListener('input',e=>{if(e.target.hasAttribute('data-tensor-progress')){stop();progress=Number(e.target.value);paintProgress();}});
-    const inspect=e=>{const t=e.target.closest('[data-tensor-tile]');if(t)highlight(Number(t.dataset.tensorTile),t.dataset.side,Number(t.dataset.operand));const cell=e.target.closest('[data-tensor-cell]');if(cell){cellIndex=Number(cell.dataset.tensorCell);const v=values()[cellIndex];stage.querySelector('.tensor-value-readout').textContent=`(r=${Math.floor(cellIndex/8)}, c=${block*8+cellIndex%8}) · value ${v.value.toPrecision(9)} · Golden ${v.golden.toPrecision(9)} · Δ ${v.delta.toPrecision(6)}`;}};
+    const inspect=e=>{const t=e.target.closest('[data-tensor-tile]');if(t)highlight(Number(t.dataset.tensorTile),t.dataset.side,Number(t.dataset.operand));};
+    const clearInspection=e=>{if(rendering||!d||tab!=='transform')return;if(e.relatedTarget?.closest?.('[data-tensor-tile]'))return;inspection=false;stage.querySelectorAll('.is-corresponding').forEach(el=>el.classList.remove('is-corresponding'));const hover=stage.querySelector('[data-tensor-hover]');if(hover)hover.innerHTML='';paintProgress();};
+    stage.addEventListener('pointerout',e=>{if(e.target.closest('[data-tensor-tile]'))clearInspection(e);});stage.addEventListener('focusout',clearInspection);
     stage.addEventListener('pointerover',inspect);stage.addEventListener('focusin',inspect);stage.addEventListener('click',inspect);
     const onKey=e=>{if(e.key==='Escape'&&d&&!container.closest('[hidden]'))close();},onLens=()=>{if(d)render();};
-    document.addEventListener('keydown',onKey);global.addEventListener('csa:tensor-lens',onLens);
-    const observer=new ResizeObserver(()=>{if(d&&tab==='transform'){paintProgress();}});observer.observe(stage);
-    const api={open(node,item){stop();d=describe(node,item);tab='transform';source=false;progress=0;block=0;tile=0;tileSide='output';stage.hidden=false;container.classList.add('has-tensor-stage');container.classList.toggle('has-multiple-tensors',operands(d).inputs.length>1||operands(d).outputs.length>1);playing=true;render();resize();},close,refresh:render,destroy(){observer.disconnect();cancelAnimationFrame(raf);d=null;controllers.delete(api);document.removeEventListener('keydown',onKey);global.removeEventListener('csa:tensor-lens',onLens);stage.remove();}};controllers.add(api);return api;
+    document.addEventListener('keydown',onKey);global.addEventListener('csa:tensor-lens',onLens);document.addEventListener('csa:precision-change',onLens);
+    const pixelScale=()=>{
+      const base=container.clientWidth<1100?.75:1;
+      if(!d?.kvContext)return base;
+      const available=Math.min(550,container.clientHeight-180),context=stage.querySelector('.tensor-kv-context')?.offsetHeight||190;
+      const header=global.innerHeight<=850?62:68;
+      return Math.min(base*.8,Math.max(.22,(available-header-context-95)/192));
+    };
+    const observer=new ResizeObserver(()=>{if(d&&tab==='transform'){if(d.pixelScale!==pixelScale()){d.pixelScale=pixelScale();render();}else paintProgress();}});observer.observe(stage);
+    const api={open(node,item){stop();d=describe(node,item);d.pixelScale=pixelScale();tab=global.PtoCsaStoryInvestigation?.getTensor?.(d)?'dump':'transform';source=false;inspection=false;progress=0;block=0;tile=0;tileSide='output';stage.hidden=false;stage.classList.toggle('has-kv-context',d.kvContext);container.classList.add('has-tensor-stage');container.classList.toggle('has-multiple-tensors',operands(d).inputs.length>1||operands(d).outputs.length>1);playing=!awaitingIndices()&&!d.kvMapping?.empty;render();resize();},close,refresh:render,destroy(){observer.disconnect();cancelAnimationFrame(raf);d=null;controllers.delete(api);document.removeEventListener('keydown',onKey);global.removeEventListener('csa:tensor-lens',onLens);document.removeEventListener('csa:precision-change',onLens);stage.remove();}};controllers.add(api);return api;
   }
-  global.PtoCsaTensorStage={mount,describe,registerDump(key,payload){if(!Array.isArray(payload.values)||!Array.isArray(payload.golden)||payload.values.length!==payload.golden.length||payload.values.length<640||!payload.values.every(v=>typeof v==='number')||!payload.golden.every(Number.isFinite))throw new Error('Data Dump requires 2 batches × 5 blocks × 64 numeric values and matching finite Golden');dumps.set(key,payload);controllers.forEach(c=>c.refresh());}};
+  global.PtoCsaTensorStage={mount,describe,resolveKvMapping,registerKvIndices(item,payload){
+    payload=payload&&typeof payload==='object'?payload:{};const data={};
+    for(const key of ['compressedIndices','cmpSparseIndices','windowSwaIndices','windowIndices','indexSource'])if(Object.prototype.hasOwnProperty.call(payload,key))data[key]=Array.isArray(payload[key])?[...payload[key]]:payload[key];
+    if(Object.prototype.hasOwnProperty.call(data,'cmpSparseIndices')&&!Object.prototype.hasOwnProperty.call(data,'compressedIndices'))data.compressedIndices=data.cmpSparseIndices;delete data.cmpSparseIndices;
+    if(Object.prototype.hasOwnProperty.call(data,'windowIndices')&&!Object.prototype.hasOwnProperty.call(data,'windowSwaIndices'))data.windowSwaIndices=data.windowIndices;delete data.windowIndices;
+    const query={...kvIndexImports.get(kvQueryKey(item)),indexSource:data.indexSource};
+    if(Object.prototype.hasOwnProperty.call(data,'windowSwaIndices'))query.windowSwaIndices=data.windowSwaIndices;
+    const full=Array.isArray(data.compressedIndices)&&data.compressedIndices.length>=512;
+    if(full)query.compressedIndices=data.compressedIndices;
+    kvIndexImports.set(kvQueryKey(item),query);
+    if(full){for(let sb=0;sb<5;sb++)kvIndexImports.set(kvItemKey(item,sb),{...query});}
+    else kvIndexImports.set(kvItemKey(item),data);
+    controllers.forEach(c=>c.refresh());global.dispatchEvent(new CustomEvent('csa:kv-indices-change'));
+  },registerDump(key,payload){dumps.set(key,global.PtoCsaTensorDump.normalize(payload));controllers.forEach(c=>c.refresh());}};
 })(window);
 (function(global){
   'use strict';

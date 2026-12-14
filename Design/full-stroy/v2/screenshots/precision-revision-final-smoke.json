@@ -1,0 +1,297 @@
+{
+  "records": [
+    {
+      "size": 1440,
+      "step": "R3-landscape",
+      "geometry": {
+        "card": {
+          "x": 985,
+          "y": 218,
+          "width": 360,
+          "height": 186,
+          "top": 218,
+          "right": 1345,
+          "bottom": 404,
+          "left": 985
+        },
+        "node": {
+          "x": 1036.7183837890625,
+          "y": 414.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 414.29998779296875,
+          "right": 1137.9215087890625,
+          "bottom": 498.29998779296875,
+          "left": 1036.7183837890625
+        },
+        "above": true,
+        "centerDelta": 77.6800537109375
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R3-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 404,
+          "y": 92,
+          "width": 360,
+          "height": 87.265625,
+          "top": 92,
+          "right": 764,
+          "bottom": 179.265625,
+          "left": 404
+        },
+        "node": {
+          "x": 541.0449829101562,
+          "y": 218.99000549316406,
+          "width": 85.75,
+          "height": 89.99998474121094,
+          "top": 218.99000549316406,
+          "right": 626.7949829101562,
+          "bottom": 308.989990234375,
+          "left": 541.0449829101562
+        },
+        "above": true,
+        "centerDelta": 0.08001708984375
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R3-swimlane",
+      "geometry": {
+        "card": {
+          "x": 1064,
+          "y": 110,
+          "width": 360,
+          "height": 186,
+          "top": 110,
+          "right": 1424,
+          "bottom": 296,
+          "left": 1064
+        },
+        "node": {
+          "x": 1331,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 1393,
+          "bottom": 355,
+          "left": 1331
+        },
+        "above": true,
+        "centerDelta": 118
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R3-landscape",
+      "geometry": {
+        "card": {
+          "x": 900,
+          "y": 122,
+          "width": 360,
+          "height": 186,
+          "top": 122,
+          "right": 1260,
+          "bottom": 308,
+          "left": 900
+        },
+        "node": {
+          "x": 952.0484619140625,
+          "y": 318.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 318.29998779296875,
+          "right": 1053.2515869140625,
+          "bottom": 402.29998779296875,
+          "left": 952.0484619140625
+        },
+        "above": true,
+        "centerDelta": 77.3499755859375
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R3-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 364,
+          "y": 92,
+          "width": 360,
+          "height": 87.265625,
+          "top": 92,
+          "right": 724,
+          "bottom": 179.265625,
+          "left": 364
+        },
+        "node": {
+          "x": 501.125,
+          "y": 196.32000732421875,
+          "width": 85.75,
+          "height": 90,
+          "top": 196.32000732421875,
+          "right": 586.875,
+          "bottom": 286.32000732421875,
+          "left": 501.125
+        },
+        "above": true,
+        "centerDelta": 0
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R3-swimlane",
+      "geometry": {
+        "card": {
+          "x": 904,
+          "y": 110,
+          "width": 360,
+          "height": 186,
+          "top": 110,
+          "right": 1264,
+          "bottom": 296,
+          "left": 904
+        },
+        "node": {
+          "x": 1171,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 1233,
+          "bottom": 355,
+          "left": 1171
+        },
+        "above": true,
+        "centerDelta": 118
+      }
+    },
+    {
+      "step": "R3-direct-other-chapter",
+      "state": {
+        "round": 3,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "R3-direct-refresh-record",
+      "state": {
+        "round": 3,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "R4-direct",
+      "state": {
+        "round": 4,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "12:24:20",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "step": "precision-final-smoke",
+      "stats": "逐元素判定\n通过 · 0/64\n最大绝对误差\n3.66356e-8\n最大容差比\n0.00001761\nNaN / Inf\n0"
+    },
+    {
+      "step": "precision-origin-open",
+      "linkVisible": true
+    }
+  ],
+  "pageErrors": []
+}

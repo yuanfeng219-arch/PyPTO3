@@ -1,0 +1,968 @@
+{
+  "kind": "browser-visual-walkthrough",
+  "records": [
+    {
+      "size": 1440,
+      "step": "R2-original-alert",
+      "state": {
+        "round": 2,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "newRightWindows": 0
+    },
+    {
+      "size": 1440,
+      "step": "canonical-graph",
+      "nodes": 29,
+      "parallelPanels": 0,
+      "typeViolation": "true",
+      "qkStatus": "通过",
+      "expStatus": "超差",
+      "missing": 9,
+      "repairEnabled": true
+    },
+    {
+      "size": 1440,
+      "step": "qk-type-numeric",
+      "text": "qk_raw\nROLE TENSOR\nLOCATION L0C → C2V\nLOGICAL 32×128\nPHYSICAL FRACTAL_NZ\nFP32\n16 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\nqk_raw · 4 × 16 演算切片\n故障注入数值 · 非设备 Dump\n实际\nGolden\n误差 Δ\n类型链违例：QK 送出前提前 BF16 舍入；数值仍在容差内。\n类型与源码差异 ↗\n演算来源 · seed42 ↗\n逐元素判定\n通过 · 0/64\n最大绝对误差\n2.83165e-2\n最大容差比\n0.4094\nNaN / Inf\n0\n[1,7] 实际 -8.81250e+0 Golden -8.84082e+0 Δ 2.83165e-2 允许 6.91689e-2 舍入前 -8.84082e+0 → BF16 -8.81250e+0\n-6.344\n-3.188\n-11.125\n7.688\n1.555\n1.734\n-0.629\n4.938\n7.031\n-5.063\n5.563\n3.594\n-1.102\n4.500\n4.625\n-3.984\n8.500\n16.750\n-7.250\n1.086\n2.156\n-2.984\n10.125\n-8.813\n2.672\n3.328\n-5.219\n7.750\n-0.590\n4.563\n-8.000\n-8.625\n-3.906\n2.828\n7.906\n-3.578\n3.625\n-5.594\n5.938\n-3.031\n-5.063\n9.375\n0.018\n-0.181\n-0.676\n-2.516\n4.250\n1.867\n-0.340\n7.531\n5.406\n-12.938\n-19.750\n-3.125\n3.516\n3.438\n3.250\n3.359\n-10.688\n-5.063\n-1.648\n-6.719\n-2.953\n10.000"
+    },
+    {
+      "size": 1440,
+      "step": "exp-numeric",
+      "stats": "首个数值超差\n超差 · 1/64\n最大绝对误差\n5.89056e-3\n最大容差比\n1.104\nNaN / Inf\n0"
+    },
+    {
+      "size": 1440,
+      "step": "source-diff",
+      "source": "decode_sparse_attn_csa.py · L293–293\n\n故障注入演算 · precision-seed-42-v1 · 非设备 Dump\n\n- qk_sent = qk_raw\n+ qk_sent = bf16_rne(qk_raw)  # 唯一故障注入：送入 Scale + Bias 前\n  qk_exp_bf16 = bf16_rne(qk_exp)  # 原算法 Cast 保留\n\n提前舍入的类型链违例与数值超差分别判断；QK 送出在此输入仍满足数值容差，首个数值超差在 Exponential。qk_oi 是块内未归一化加权和，不是最终算子输出。\n\n291                      # Invalid lanes (NEG_INF bias, zero kv rows) exp to ~0; all-invalid\n292                      # blocks die in the merge alpha/beta -- no mask multiply needed.\n293                      qk_exp = pl.exp(pl.row_expand_sub(qk_scores, qk_mi))\n294                      qk_li = pl.row_sum(qk_ex"
+    },
+    {
+      "size": 1440,
+      "step": "repair",
+      "stats": "逐元素判定\n通过 · 0/64\n最大绝对误差\n3.66356e-8\n最大容差比\n0.00001761\nNaN / Inf\n0",
+      "remainingErrors": 0,
+      "missing": 9
+    },
+    {
+      "size": 1440,
+      "step": "precision-return",
+      "round": 2
+    },
+    {
+      "size": 1440,
+      "step": "R3-pending",
+      "state": {
+        "round": 3,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      },
+      "url": "http://127.0.0.1:4186/Design/full-stroy/v2/?act=2&round=3"
+    },
+    {
+      "size": 1440,
+      "step": "pass-cancel",
+      "pass": null
+    },
+    {
+      "size": 1440,
+      "step": "pass-recorded",
+      "state": {
+        "round": 3,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "question": "#5 两级流水与剪枝规则已记录，请确认继续\n\n1\n保持三级预取思路，尝试调小分块继续\n→\n2\n确认两级流水与剪枝，继续第4轮（R4）\n推荐\n→\nPass 核查已记录：保留两级流水、同时驻留 ≤2 槽，剪枝三级预取；请确认继续第4轮。\n跳过\n发送"
+    },
+    {
+      "size": 1440,
+      "step": "R3-reload-recorded",
+      "state": {
+        "round": 3,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R4",
+      "state": {
+        "round": 4,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:43",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R6-expert-no-tool-mandate",
+      "state": {
+        "round": 6,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:43",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R6-tool-return-not-decision",
+      "choices": {
+        "refute": {
+          "viewed": true,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R7",
+      "state": {
+        "round": 7,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:43",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "11:58:45",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R8",
+      "state": {
+        "round": 8,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": "tighten-v3"
+          },
+          "fork": {
+            "viewed": true,
+            "choice": "fork-fastpath"
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:43",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "11:58:45",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "11:58:45",
+            "kind": "human",
+            "title": "专家拍板 · 边界收紧与路线分岔",
+            "detail": "收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "replay",
+      "state": {
+        "round": 0,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "url": "http://127.0.0.1:4186/Design/full-stroy/v2/?act=2&round=0"
+    },
+    {
+      "size": 1280,
+      "step": "R2-original-alert",
+      "state": {
+        "round": 2,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "newRightWindows": 0
+    },
+    {
+      "size": 1280,
+      "step": "canonical-graph",
+      "nodes": 29,
+      "parallelPanels": 0,
+      "typeViolation": "true",
+      "qkStatus": "通过",
+      "expStatus": "超差",
+      "missing": 9,
+      "repairEnabled": true
+    },
+    {
+      "size": 1280,
+      "step": "qk-type-numeric",
+      "text": "qk_raw\nROLE TENSOR\nLOCATION L0C → C2V\nLOGICAL 32×128\nPHYSICAL FRACTAL_NZ\nFP32\n16 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\nqk_raw · 4 × 16 演算切片\n故障注入数值 · 非设备 Dump\n实际\nGolden\n误差 Δ\n类型链违例：QK 送出前提前 BF16 舍入；数值仍在容差内。\n类型与源码差异 ↗\n演算来源 · seed42 ↗\n逐元素判定\n通过 · 0/64\n最大绝对误差\n2.83165e-2\n最大容差比\n0.4094\nNaN / Inf\n0\n[1,7] 实际 -8.81250e+0 Golden -8.84082e+0 Δ 2.83165e-2 允许 6.91689e-2 舍入前 -8.84082e+0 → BF16 -8.81250e+0\n-6.344\n-3.188\n-11.125\n7.688\n1.555\n1.734\n-0.629\n4.938\n7.031\n-5.063\n5.563\n3.594\n-1.102\n4.500\n4.625\n-3.984\n8.500\n16.750\n-7.250\n1.086\n2.156\n-2.984\n10.125\n-8.813\n2.672\n3.328\n-5.219\n7.750\n-0.590\n4.563\n-8.000\n-8.625\n-3.906\n2.828\n7.906\n-3.578\n3.625\n-5.594\n5.938\n-3.031\n-5.063\n9.375\n0.018\n-0.181\n-0.676\n-2.516\n4.250\n1.867\n-0.340\n7.531\n5.406\n-12.938\n-19.750\n-3.125\n3.516\n3.438\n3.250\n3.359\n-10.688\n-5.063\n-1.648\n-6.719\n-2.953\n10.000"
+    },
+    {
+      "size": 1280,
+      "step": "exp-numeric",
+      "stats": "首个数值超差\n超差 · 1/64\n最大绝对误差\n5.89056e-3\n最大容差比\n1.104\nNaN / Inf\n0"
+    },
+    {
+      "size": 1280,
+      "step": "source-diff",
+      "source": "decode_sparse_attn_csa.py · L293–293\n\n故障注入演算 · precision-seed-42-v1 · 非设备 Dump\n\n- qk_sent = qk_raw\n+ qk_sent = bf16_rne(qk_raw)  # 唯一故障注入：送入 Scale + Bias 前\n  qk_exp_bf16 = bf16_rne(qk_exp)  # 原算法 Cast 保留\n\n提前舍入的类型链违例与数值超差分别判断；QK 送出在此输入仍满足数值容差，首个数值超差在 Exponential。qk_oi 是块内未归一化加权和，不是最终算子输出。\n\n291                      # Invalid lanes (NEG_INF bias, zero kv rows) exp to ~0; all-invalid\n292                      # blocks die in the merge alpha/beta -- no mask multiply needed.\n293                      qk_exp = pl.exp(pl.row_expand_sub(qk_scores, qk_mi))\n294                      qk_li = pl.row_sum(qk_ex"
+    },
+    {
+      "size": 1280,
+      "step": "repair",
+      "stats": "逐元素判定\n通过 · 0/64\n最大绝对误差\n3.66356e-8\n最大容差比\n0.00001761\nNaN / Inf\n0",
+      "remainingErrors": 0,
+      "missing": 9
+    },
+    {
+      "size": 1280,
+      "step": "precision-return",
+      "round": 2
+    },
+    {
+      "size": 1280,
+      "step": "R3-pending",
+      "state": {
+        "round": 3,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      },
+      "url": "http://127.0.0.1:4186/Design/full-stroy/v2/?act=2&round=3"
+    },
+    {
+      "size": 1280,
+      "step": "pass-cancel",
+      "pass": null
+    },
+    {
+      "size": 1280,
+      "step": "pass-recorded",
+      "state": {
+        "round": 3,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "question": "#5 两级流水与剪枝规则已记录，请确认继续\n\n1\n保持三级预取思路，尝试调小分块继续\n→\n2\n确认两级流水与剪枝，继续第4轮（R4）\n推荐\n→\nPass 核查已记录：保留两级流水、同时驻留 ≤2 槽，剪枝三级预取；请确认继续第4轮。\n跳过\n发送"
+    },
+    {
+      "size": 1280,
+      "step": "R3-reload-recorded",
+      "state": {
+        "round": 3,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R4",
+      "state": {
+        "round": 4,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:52",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R6-expert-no-tool-mandate",
+      "state": {
+        "round": 6,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:52",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R6-tool-return-not-decision",
+      "choices": {
+        "refute": {
+          "viewed": true,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R7",
+      "state": {
+        "round": 7,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:52",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "11:58:54",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R8",
+      "state": {
+        "round": 8,
+        "passDisposition": "two-stage-pruned",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": "tighten-v3"
+          },
+          "fork": {
+            "viewed": true,
+            "choice": "fork-fastpath"
+          }
+        },
+        "records": [
+          {
+            "ts": "11:58:52",
+            "kind": "human",
+            "title": "专家确认两级流水与剪枝",
+            "detail": "#5 Pass 核查已记录；继续第4轮 R4。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "11:58:54",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "11:58:54",
+            "kind": "human",
+            "title": "专家拍板 · 边界收紧与路线分岔",
+            "detail": "收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "replay",
+      "state": {
+        "round": 0,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "url": "http://127.0.0.1:4186/Design/full-stroy/v2/?act=2&round=0"
+    }
+  ],
+  "pageErrors": []
+}

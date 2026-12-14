@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "size": 1440,
+      "entry": "Compressed KV Read",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "progress": "100",
+      "button": "重播",
+      "origin": "示例索引 · 示意映射"
+    },
+    {
+      "size": 1440,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "progress": "100",
+      "button": "重播",
+      "origin": "示例索引 · 示意映射"
+    },
+    {
+      "size": 1280,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "progress": "100",
+      "button": "重播",
+      "origin": "示例索引 · 示意映射"
+    },
+    {
+      "size": 1280,
+      "entry": "Compressed KV Read",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "progress": "100",
+      "button": "重播",
+      "origin": "示例索引 · 示意映射"
+    }
+  ],
+  "pageErrors": []
+}

@@ -535,7 +535,12 @@
       lens.setAttribute('role', 'group');
       lens.setAttribute('aria-label', '观察视角');
       lens.innerHTML = '<button type="button" data-global-lens="runtime">Runtime</button><button type="button" data-global-lens="static">Static</button>';
-      lens.addEventListener('click', event => { const b = event.target.closest('[data-global-lens]'); if(b) window.PtoCsaExplorer.setAnalysisLens(b.dataset.globalLens); });
+      lens.addEventListener('click', event => {
+        const scale = event.target.closest('[data-global-incore-scale]');
+        if(scale){root.querySelector('.csa-qp-item-top [data-qp-scale="'+scale.dataset.globalIncoreScale+'"]')?.click();return;}
+        const b = event.target.closest('[data-global-lens]');
+        if(b) window.PtoCsaExplorer.setAnalysisLens(b.dataset.globalLens);
+      });
       let peekTimer = 0, peekActive = false, suppressClick = false;
       lens.addEventListener('pointerdown', event => {
         if(!event.target.closest('[data-global-lens="static"]') || root.dataset.analysisLens !== 'runtime')return;
@@ -621,6 +626,13 @@
         }
       });
     }
+    const globalLens = rightGroup.querySelector('.csa-global-lens');
+    const localScale = root.dataset.activeTab==='pipeline' ? root.querySelector('.csa-qp-item-top .viz2-pipeline-scale') : null;
+    const mergedHtml = localScale ? [...localScale.querySelectorAll('[data-qp-scale]')].map(b=>
+      '<button type="button" data-global-incore-scale="'+b.dataset.qpScale+'" class="'+(b.classList.contains('is-selected')?'is-selected':'')+'" aria-pressed="'+b.classList.contains('is-selected')+'">'+(b.dataset.qpScale==='runtime'?'Runtime':b.textContent)+'</button>'
+    ).join('') : '<button type="button" data-global-lens="runtime">Runtime</button><button type="button" data-global-lens="static">Static</button>';
+    if(globalLens.innerHTML!==mergedHtml && (localScale || globalLens.querySelector('[data-global-incore-scale]')))globalLens.innerHTML=mergedHtml;
+    root.classList.toggle('csa-incore-controls-merged',!!localScale);
     rightGroup.querySelectorAll('[data-global-lens]').forEach(button => {
       const active = button.dataset.globalLens === (root.dataset.analysisLens || 'runtime');
       button.classList.toggle('is-selected', active);

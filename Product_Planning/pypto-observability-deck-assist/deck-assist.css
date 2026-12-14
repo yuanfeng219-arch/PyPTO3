@@ -133,6 +133,7 @@ html.ppto-assist-deck-speaker #ppto-assist-presenter-side { bottom:calc(var(--pp
     .ppto-assist-deck-resize{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#1953fc;border:2px solid white;z-index:10;cursor:nwse-resize}
     html.ppto-assist-deck-layout [data-ppto-assist-object]{cursor:move}html.ppto-assist-deck-layout #deckStage.ppto-assist-content .proto-iframe{pointer-events:none}
     [data-ppto-assist-step]{transition:opacity .2s ease,filter .2s ease}
+    .ppto-assist-step-instant [data-ppto-assist-step]{transition:none!important}
     html.ppto-assist-enabled[data-view=slide]:not(.ppto-assist-deck-editing) [data-ppto-assist-step].ppto-assist-step-hidden{opacity:0!important;visibility:hidden;pointer-events:none}
 #ppto-assist-overviewModal {
   position:fixed;

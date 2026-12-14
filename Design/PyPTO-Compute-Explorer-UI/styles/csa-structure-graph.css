@@ -1,7 +1,5 @@
 /* Scoped to Structure: no Instance or shared Tensor Stage rules. */
 .csa-canonical-template .viz2-instance-viewport{background:#101113}
-.csa-canonical-template .viz2-instance-toolbar{min-height:38px}
-.csa-canonical-template [data-csa-ig-summary]{font-size:12px;color:#b4bac4}
 .csa-structure-node{position:absolute;display:block;padding:0;border:0;background:none;color:#eceef1;cursor:pointer;isolation:isolate;font-family:inherit}
 .csa-structure-node>svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
 .csa-structure-node .ai-role-tensor{height:64px}
@@ -22,5 +20,16 @@
 .csa-canonical-template .has-focus .csa-structure-loop{opacity:.35}
 /* Keep enough upper canvas for readable operands even with multi-input stages. */
 .viz2-instance-graph.has-tensor-stage>.csa-tensor-stage{top:max(48%, 370px)}
-.viz2-instance-graph.has-tensor-stage>.viz2-instance-viewport{bottom:0!important;height:calc(max(48%, 370px) - 38px)!important}
+.viz2-instance-graph.has-tensor-stage>.viz2-instance-viewport{bottom:0!important;height:calc(max(48%, 370px))!important}
 .viz2-instance-scene.has-focus .viz2-instance-node.is-related{opacity:1!important}
+/* A paged Dump needs enough room for all eight rows; transformation geometry stays unchanged. */
+.viz2-instance-graph.has-tensor-stage.has-dump-stage>.csa-tensor-stage{top:max(180px,calc(100% - 440px))}
+.viz2-instance-graph.has-tensor-stage.has-dump-stage>.viz2-instance-viewport{bottom:0!important;height:calc(max(180px,100% - 440px))!important}
+
+/* Reuse paged-attention-graph zoom-dock geometry + the host's Liquid Glass control preset. */
+.viz2-instance-graph>.viz2-instance-viewport,.viz2-instance-graph.has-tensor-stage>.viz2-instance-viewport,.viz2-instance-graph.has-tensor-stage:has(.has-kv-context)>.viz2-instance-viewport{top:0!important}
+.viz2-instance-graph .graph-zoom-dock{position:absolute;right:28px;bottom:28px;z-index:8;display:flex;align-items:center;gap:2px;padding:8px;border-radius:999px}
+.viz2-instance-graph .graph-zoom-dock button{display:grid;place-items:center;height:36px;min-height:36px;min-width:36px;padding:7px 10px;border:0;border-radius:999px;background:transparent;color:var(--foreground);font:12px var(--font-sans,system-ui);cursor:pointer}
+.viz2-instance-graph .graph-zoom-dock button:hover{background:var(--surface-3)}.viz2-instance-graph .graph-zoom-dock button:focus-visible{outline:2px solid var(--foreground);outline-offset:2px}.graph-zoom-dock svg{width:18px;height:18px}.graph-zoom-dock output{min-width:44px;padding:0 4px;text-align:center;font:12px ui-monospace,monospace;color:var(--foreground-secondary)}.graph-zoom-dock>span{height:16px;width:1px;background:var(--border-strong);margin:0 6px}
+.viz2-instance-graph .csa-ig-context-controls{position:absolute;left:28px;bottom:28px;z-index:8;display:flex;align-items:center;gap:8px;max-width:calc(100% - 330px);overflow:auto;white-space:nowrap;padding-block:8px}.viz2-instance-graph .csa-ig-context-controls[hidden]{display:none}.csa-ig-context-controls .csa-memory-toggle{flex:none;margin:0}.csa-ig-context-controls .viz2-preset-btn{flex:none}
+@media(max-width:760px){.viz2-instance-graph .graph-zoom-dock{right:14px;bottom:14px;padding:6px}.viz2-instance-graph .csa-ig-context-controls{left:14px;bottom:14px}}

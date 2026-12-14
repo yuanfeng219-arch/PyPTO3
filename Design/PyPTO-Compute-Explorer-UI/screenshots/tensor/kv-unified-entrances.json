@@ -1,0 +1,731 @@
+{
+  "records": [
+    {
+      "host": "structure",
+      "sb": 0,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "instance",
+      "sb": 0,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "memory",
+      "sb": 0,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "structure",
+      "sb": 0,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 0,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 0,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 0,
+      "entry": "Read",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "instance",
+      "sb": 0,
+      "entry": "Read",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "memory",
+      "sb": 0,
+      "entry": "Read",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "structure",
+      "sb": 0,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 0,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 0,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 1,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "instance",
+      "sb": 1,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "memory",
+      "sb": 1,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "structure",
+      "sb": 1,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 1,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 1,
+      "entry": "replay-pause",
+      "before": "5.23",
+      "after": "5.23"
+    },
+    {
+      "host": "memory",
+      "sb": 1,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 1,
+      "entry": "replay-pause",
+      "before": "5.19",
+      "after": "5.19"
+    },
+    {
+      "host": "memory",
+      "sb": 1,
+      "entry": "replay-pause",
+      "before": "5.23",
+      "after": "5.23"
+    },
+    {
+      "host": "structure",
+      "sb": 1,
+      "entry": "Read",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "instance",
+      "sb": 1,
+      "entry": "Read",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "memory",
+      "sb": 1,
+      "entry": "Read",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "structure",
+      "sb": 1,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 1,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 1,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 2,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "instance",
+      "sb": 2,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "memory",
+      "sb": 2,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "structure",
+      "sb": 2,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 2,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 2,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 2,
+      "entry": "Read",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "instance",
+      "sb": 2,
+      "entry": "Read",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "memory",
+      "sb": 2,
+      "entry": "Read",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "structure",
+      "sb": 2,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 2,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 2,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 3,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "instance",
+      "sb": 3,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "memory",
+      "sb": 3,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "structure",
+      "sb": 3,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 3,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 3,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 3,
+      "entry": "Read",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "instance",
+      "sb": 3,
+      "entry": "Read",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "memory",
+      "sb": 3,
+      "entry": "Read",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "structure",
+      "sb": 3,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 3,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 3,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 4,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "instance",
+      "sb": 4,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "memory",
+      "sb": 4,
+      "entry": "qk_kv",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "origin": "example",
+      "play": "暂停",
+      "frames": 3,
+      "rulers": [
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ],
+        [
+          "16",
+          "64"
+        ]
+      ]
+    },
+    {
+      "host": "structure",
+      "sb": 4,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 4,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 4,
+      "entry": "qk_kv-stop",
+      "progressBefore": "100",
+      "progressAfter": "100",
+      "button": "重播"
+    },
+    {
+      "host": "structure",
+      "sb": 4,
+      "entry": "Read",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "instance",
+      "sb": 4,
+      "entry": "Read",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "memory",
+      "sb": 4,
+      "entry": "Read",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "sameMapping": true,
+      "play": "暂停",
+      "frames": 2
+    },
+    {
+      "host": "structure",
+      "sb": 4,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "instance",
+      "sb": 4,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "memory",
+      "sb": 4,
+      "entry": "Read-stop",
+      "progress": "100",
+      "button": "重播"
+    }
+  ],
+  "pageErrors": []
+}

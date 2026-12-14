@@ -14,7 +14,7 @@
   const contentRevision=canonicalSource(sourceTemplate);
   document.documentElement.classList.add('ppto-assist-enabled');stageRoot.classList.add('ppto-assist-content');
   const shell=document.createElement('template');
-  shell.innerHTML="  <!-- Reference deck shell: one footer, no top overlay or duplicate navigation. -->\n  <footer data-ppto-assist-ui=\"\" id=\"ppto-assist-deck-nav\" class=\"ppto-assist-deck-footer\" aria-label=\"演示控制\">\n    <div class=\"ppto-assist-local-nav\" role=\"group\" aria-label=\"页内导航\">\n      <span id=\"ppto-assist-deck-current-chapter\" class=\"ppto-assist-chapter-label\"></span>\n      <div class=\"ppto-assist-local-actions\"><button id=\"ppto-assist-deckBack\" type=\"button\" title=\"上一步（↑）\">上一段</button><span id=\"ppto-assist-deckStep\"></span><button id=\"ppto-assist-deckForward\" type=\"button\" title=\"下一步（↓）\">下一段</button><button id=\"ppto-assist-deckReplay\" type=\"button\">重置</button><div id=\"ppto-assist-deckEditActions\" class=\"ppto-assist-control-group\"></div></div>\n    </div>\n    <div class=\"ppto-assist-control-bar\">\n      <div id=\"ppto-assist-deckTools\" class=\"ppto-assist-control-group ppto-assist-deck-editor-controls\"><button id=\"ppto-assist-deckPresenter\" type=\"button\" title=\"演讲者模式（P）\">演讲者模式</button><button id=\"ppto-assist-deckEdit\" type=\"button\" title=\"开启编辑模式\" aria-pressed=\"false\">编辑</button><button id=\"ppto-assist-deckSave\" type=\"button\" hidden>保存原文件</button><details id=\"ppto-assist-deckMore\" class=\"ppto-assist-deck-menu\"><summary>更多</summary><div class=\"ppto-assist-deck-menu-panel\"><strong>章节导航</strong><nav class=\"ppto-assist-chapter-nav\" id=\"ppto-assist-chapterNav\" aria-label=\"章节导航\"></nav><hr><button id=\"ppto-assist-draftRestore\" type=\"button\" hidden>恢复同版本草稿</button><button id=\"ppto-assist-draftDownload\" type=\"button\" hidden>下载隔离草稿</button><button id=\"ppto-assist-btnNotes\" type=\"button\" title=\"讲稿（N）\">讲稿</button><button id=\"ppto-assist-btnView\" type=\"button\">长文审阅</button><button id=\"ppto-assist-btnFullscreen\" type=\"button\" title=\"全屏（F）\">全屏</button><button id=\"ppto-assist-btnTheme\" type=\"button\">深色</button><button id=\"ppto-assist-deckLaser\" type=\"button\" title=\"激光笔（L）\">激光笔</button><button id=\"ppto-assist-deckExport\" type=\"button\">导出 HTML</button><button id=\"ppto-assist-deckPdf\" type=\"button\">打印 / PDF</button><button id=\"ppto-assist-deckHelpBtn\" type=\"button\">快捷键 ?</button></div></details><span id=\"ppto-assist-deckStatus\" role=\"status\" aria-live=\"polite\"></span></div>\n      <div class=\"ppto-assist-global-nav ppto-assist-control-group\" role=\"navigation\" aria-label=\"幻灯片定位\"><div id=\"ppto-assist-deck-page-dots\" class=\"ppto-assist-deck-page-dots\"></div><button id=\"ppto-assist-btnOverview\" type=\"button\" title=\"看片台（G）\" aria-controls=\"ppto-assist-overviewModal\" aria-expanded=\"false\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"2.5\" width=\"5\" height=\"4\"/><rect x=\"9.5\" y=\"2.5\" width=\"5\" height=\"4\"/><rect x=\"1.5\" y=\"9.5\" width=\"5\" height=\"4\"/><rect x=\"9.5\" y=\"9.5\" width=\"5\" height=\"4\"/></svg>看片台</button></div>\n      <div class=\"ppto-assist-control-group\"><button id=\"ppto-assist-btnPrev\" type=\"button\" title=\"上一页（←）\" aria-label=\"上一页\">←</button><button id=\"ppto-assist-btnNext\" type=\"button\" title=\"下一页（→）\" aria-label=\"下一页\">→</button><output id=\"ppto-assist-dockCounter\" aria-live=\"polite\"></output><span id=\"ppto-assist-slideCounter\" hidden></span></div>\n    </div>\n  </footer>\n  <section data-ppto-assist-ui=\"\" class=\"ppto-assist-overview\" id=\"ppto-assist-overviewModal\" role=\"dialog\" aria-modal=\"true\" aria-label=\"看片台\" aria-hidden=\"true\">\n    <header class=\"ppto-assist-overview-head\"><h2>Slide Overview</h2><span id=\"ppto-assist-light-table-count\"></span><button id=\"ppto-assist-btnCloseOverview\" type=\"button\" title=\"返回演讲（Esc）\">返回演讲</button></header>\n    <div id=\"ppto-assist-light-table-scroll\"><div class=\"ppto-assist-overview-grid\" id=\"ppto-assist-overviewGrid\"></div></div>\n  </section>\n\n";
+  shell.innerHTML="  <!-- Reference deck shell: one footer, no top overlay or duplicate navigation. -->\n  <footer data-ppto-assist-ui=\"\" id=\"ppto-assist-deck-nav\" class=\"ppto-assist-deck-footer\" aria-label=\"演示控制\">\n    <div class=\"ppto-assist-local-nav\" role=\"group\" aria-label=\"页内导航\">\n      <span id=\"ppto-assist-deck-current-chapter\" class=\"ppto-assist-chapter-label\"></span>\n      <div class=\"ppto-assist-local-actions\"><button id=\"ppto-assist-deckBack\" type=\"button\" title=\"当前页上一步\">上一段</button><span id=\"ppto-assist-deckStep\"></span><button id=\"ppto-assist-deckForward\" type=\"button\" title=\"当前页下一步\">下一段</button><button id=\"ppto-assist-deckReplay\" type=\"button\">重置</button><div id=\"ppto-assist-deckEditActions\" class=\"ppto-assist-control-group\"></div></div>\n    </div>\n    <div class=\"ppto-assist-control-bar\">\n      <div id=\"ppto-assist-deckTools\" class=\"ppto-assist-control-group ppto-assist-deck-editor-controls\"><button id=\"ppto-assist-deckPresenter\" type=\"button\" title=\"演讲者模式（P）\">演讲者模式</button><button id=\"ppto-assist-deckEdit\" type=\"button\" title=\"开启编辑模式\" aria-pressed=\"false\">编辑</button><button id=\"ppto-assist-deckSave\" type=\"button\" hidden>保存原文件</button><details id=\"ppto-assist-deckMore\" class=\"ppto-assist-deck-menu\"><summary>更多</summary><div class=\"ppto-assist-deck-menu-panel\"><strong>章节导航</strong><nav class=\"ppto-assist-chapter-nav\" id=\"ppto-assist-chapterNav\" aria-label=\"章节导航\"></nav><hr><button id=\"ppto-assist-draftRestore\" type=\"button\" hidden>恢复同版本草稿</button><button id=\"ppto-assist-draftDownload\" type=\"button\" hidden>下载隔离草稿</button><button id=\"ppto-assist-btnNotes\" type=\"button\" title=\"讲稿（N）\">讲稿</button><button id=\"ppto-assist-btnView\" type=\"button\">长文审阅</button><button id=\"ppto-assist-btnFullscreen\" type=\"button\" title=\"全屏（F）\">全屏</button><button id=\"ppto-assist-btnTheme\" type=\"button\">深色</button><button id=\"ppto-assist-deckLaser\" type=\"button\" title=\"激光笔（L）\">激光笔</button><button id=\"ppto-assist-deckExport\" type=\"button\">导出 HTML</button><button id=\"ppto-assist-deckPdf\" type=\"button\">打印 / PDF</button><button id=\"ppto-assist-deckHelpBtn\" type=\"button\">快捷键 ?</button></div></details><span id=\"ppto-assist-deckStatus\" role=\"status\" aria-live=\"polite\"></span></div>\n      <div class=\"ppto-assist-global-nav ppto-assist-control-group\" role=\"navigation\" aria-label=\"幻灯片定位\"><div id=\"ppto-assist-deck-page-dots\" class=\"ppto-assist-deck-page-dots\"></div><button id=\"ppto-assist-btnOverview\" type=\"button\" title=\"看片台（G）\" aria-controls=\"ppto-assist-overviewModal\" aria-expanded=\"false\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"2.5\" width=\"5\" height=\"4\"/><rect x=\"9.5\" y=\"2.5\" width=\"5\" height=\"4\"/><rect x=\"1.5\" y=\"9.5\" width=\"5\" height=\"4\"/><rect x=\"9.5\" y=\"9.5\" width=\"5\" height=\"4\"/></svg>看片台</button></div>\n      <div class=\"ppto-assist-control-group\"><button id=\"ppto-assist-btnPrev\" type=\"button\" title=\"上一页（←）\" aria-label=\"上一页\">←</button><button id=\"ppto-assist-btnNext\" type=\"button\" title=\"下一页（→）\" aria-label=\"下一页\">→</button><output id=\"ppto-assist-dockCounter\" aria-live=\"polite\"></output><span id=\"ppto-assist-slideCounter\" hidden></span></div>\n    </div>\n  </footer>\n  <section data-ppto-assist-ui=\"\" class=\"ppto-assist-overview\" id=\"ppto-assist-overviewModal\" role=\"dialog\" aria-modal=\"true\" aria-label=\"看片台\" aria-hidden=\"true\">\n    <header class=\"ppto-assist-overview-head\"><h2>Slide Overview</h2><span id=\"ppto-assist-light-table-count\"></span><button id=\"ppto-assist-btnCloseOverview\" type=\"button\" title=\"返回演讲（Esc）\">返回演讲</button></header>\n    <div id=\"ppto-assist-light-table-scroll\"><div class=\"ppto-assist-overview-grid\" id=\"ppto-assist-overviewGrid\"></div></div>\n  </section>\n\n";
   document.body.append(shell.content);
   let deckApi;
     (() => {
@@ -362,6 +362,7 @@ const DeckLocalEditor = (() => {
   const session = params.get('session') || (crypto.randomUUID?.() || String(Date.now()));
   const draftKey = 'ppto-deck-assist:v2:' + location.pathname;
   let editing = false, layout = false, selection = [], step = 0, popup = null;
+  let pageEntry = 'start';
   let applying = false, dirty = false, saveHandle = null, savedFileText = null, busy = false;
   let changeVersion=0;
   let undo = [], redo = [], pendingInput = null, drag = null, timerStart = Date.now();
@@ -374,7 +375,7 @@ const DeckLocalEditor = (() => {
   const tools = $('ppto-assist-deckTools');
   $('ppto-assist-deckEditActions').innerHTML='<button id="ppto-assist-deckLayout" hidden>调整布局</button><button id="ppto-assist-deckUndo" hidden>撤销</button><button id="ppto-assist-deckRedo" hidden>重做</button><button id="ppto-assist-deckAdd" hidden>添加文字</button><button id="ppto-assist-deckDone" hidden>完成</button>';
   const help = document.createElement('div'); help.id = 'ppto-assist-deckHelp'; help.dataset.pptoAssistUi = ''; help.hidden = true; help.setAttribute('role','dialog'); help.setAttribute('aria-modal','true'); help.setAttribute('aria-label','操作说明');
-  help.innerHTML = `<button id="ppto-assist-deckHelpClose" class="ppto-assist-ctrl-btn">关闭 (Esc)</button><h3>演示与编辑</h3><p>← / →、PageUp / PageDown：上一页 / 下一页；↑ / ↓：当前页上一步 / 下一步，到达边界后停留在当前页；Space：下一步，末步后翻页；Home / End：首尾页；R：重播当前页。</p><p>G：看片台（四个方向键选择缩略图、Enter 跳转、Esc 返回；看片台中不推进动画步骤）；P：演讲者窗口；F：全屏；L：激光笔；N：原有讲稿；E：编辑；?：本说明。</p><p>编辑时双击文字输入，Enter 确认，Esc 取消，点击空白确认。调整布局后拖动内容块，Ctrl / Cmd + 点击多选，拖右下角调整大小。Ctrl / Cmd + Z 撤销，Ctrl / Cmd + Shift + Z 或 Ctrl / Cmd + Y 重做。</p><p>关联原文件按钮或 Ctrl / Cmd + S 保存浏览器草稿，并在支持的浏览器中选择 HTML 文件写入；其他浏览器下载更新文件。导出 HTML 保留修改和讲稿，并通过相对路径加载独立辅助文件、原型与截图；请放在原目录打开，移动时需一同保留资源目录结构。打印 / PDF 导出全部页面的完整步骤。</p><p>滚轮逐步推进，编辑和看片台中不接管滚轮。原型内的键盘由原型处理，点击页面空白后可继续控制汇报。</p>`;
+  help.innerHTML = `<button id="ppto-assist-deckHelpClose" class="ppto-assist-ctrl-btn">关闭 (Esc)</button><h3>演示与编辑</h3><p>← / →：直接上一页 / 下一页，完整显示内容；PageUp / PageDown：上一页 / 下一页；↑ / ↓：上一步 / 下一步，页首回到上一页末步，末步后进入下一页；整页显示的页面直接翻页；Space：下一步，末步后翻页；Home / End：首尾页；R：重播当前页。</p><p>G：看片台（四个方向键选择缩略图、Enter 跳转、Esc 返回；看片台中不推进动画步骤）；P：演讲者窗口；F：全屏；L：激光笔；N：原有讲稿；E：编辑；?：本说明。</p><p>编辑时双击文字输入，Enter 确认，Esc 取消，点击空白确认。调整布局后拖动内容块，Ctrl / Cmd + 点击多选，拖右下角调整大小。Ctrl / Cmd + Z 撤销，Ctrl / Cmd + Shift + Z 或 Ctrl / Cmd + Y 重做。</p><p>关联原文件按钮或 Ctrl / Cmd + S 保存浏览器草稿，并在支持的浏览器中选择 HTML 文件写入；其他浏览器下载更新文件。导出 HTML 保留修改和讲稿，并通过相对路径加载独立辅助文件、原型与截图；请放在原目录打开，移动时需一同保留资源目录结构。打印 / PDF 导出全部页面的完整步骤。</p><p>滚轮逐步推进，编辑和看片台中不接管滚轮。原型内的键盘由原型处理，点击页面空白后可继续控制汇报。</p>`;
   document.body.append(help);
   const panel = document.createElement('aside'); panel.id = 'ppto-assist-speakerPanel'; panel.dataset.pptoAssistUi = ''; panel.hidden = !speaker;
   panel.innerHTML = `<header id="ppto-assist-speakerToolbar"><strong>演讲者模式</strong><span id="ppto-assist-speakerSync" role="status">观众屏未连接</span><span id="ppto-assist-speakerTimer" aria-label="演讲计时">00:00</span><button id="ppto-assist-speakerReset">计时归零</button><button id="ppto-assist-speakerAudience">切到观众屏</button><button id="ppto-assist-speakerImport">导入演讲词</button><input id="ppto-assist-speakerNotesFile" type="file" accept=".json,application/json" hidden><button id="ppto-assist-speakerExport">下载演讲词备份</button><button id="ppto-assist-speakerExit">退出演讲者模式</button></header><span id="ppto-assist-speakerTitle"></span><div id="ppto-assist-speakerSide"><span id="ppto-assist-speakerNextLabel"></span><div id="ppto-assist-speakerNext"></div><label for="ppto-assist-speakerNotes">本页演讲词</label><textarea id="ppto-assist-speakerNotes" aria-describedby="ppto-assist-speakerSaveStatus"></textarea><span id="ppto-assist-speakerSaveStatus">演讲词保存在当前浏览器，由观众屏保存或导出 HTML</span></div>`;
@@ -438,7 +439,10 @@ const DeckLocalEditor = (() => {
       groups.forEach(g=>{const kids=[...g.children].filter(n=>!n.matches('script,style'));if(kids.length>=2 && kids.length<=6 && !g.matches('svg,.proto-viewport,.proto-frame,.shot-gallery'))blocks.push(...kids);else blocks.push(g);});
       blocks=blocks.filter(n=>!n.closest('svg')&&!n.matches('svg path,defs'));
       blocks.forEach((n,j)=>{n.dataset.pptoAssistObject='';n.dataset.pptoAssistOid ||= wrap.id+'-object-'+j;});
-      const steps=groups.filter(n=>!n.matches('style,script'));
+      const contentGroups=groups.filter(n=>!n.matches('style,script'));
+      // A single content block (and the cover) is a complete page, not an entrance step.
+      const steps=body?.matches('.cover-layout')||contentGroups.length<2?[]:contentGroups;
+      wrap.querySelectorAll('[data-ppto-assist-step]').forEach(n=>{setStepHidden(n,false);delete n.dataset.pptoAssistStep;});
       // Reveal semantic blocks in their authored order; hide without changing layout geometry.
       steps.forEach((n,j)=>{n.dataset.pptoAssistOriginalFlags ||= JSON.stringify({'inert':n.getAttribute('inert'),'aria-hidden':n.getAttribute('aria-hidden')});n.dataset.pptoAssistStep=String(j+1);});
     });
@@ -449,23 +453,32 @@ const DeckLocalEditor = (() => {
     const flags=JSON.parse(node.dataset.pptoAssistOriginalFlags||'{"inert":null,"aria-hidden":null}');
     for(const attr of ['inert','aria-hidden']){const value=hidden?(attr==='inert'?'':'true'):flags[attr];if(value===null)node.removeAttribute(attr);else node.setAttribute(attr,value);}
   }
-  function renderSteps(){
+  function renderSteps(instant=false){
+    const wrap=active();
+    if(instant)wrap?.classList.add('ppto-assist-step-instant');
     step=Math.max(0,Math.min(maxStep(),step));
     if(editing||root.dataset.view!=='slide')stage.querySelectorAll('[data-ppto-assist-step]').forEach(n=>setStepHidden(n,false));
     active()?.querySelectorAll('[data-ppto-assist-step]').forEach(n=>{const hidden=!editing&&root.dataset.view==='slide'&&Number(n.dataset.pptoAssistStep)>step;setStepHidden(n,hidden);});
-    $('ppto-assist-deckStep').textContent=`步骤 ${step} / ${maxStep()}`;
+    $('ppto-assist-deckStep').textContent=maxStep()?`步骤 ${step} / ${maxStep()}`:'整页显示';
     updateShell();if(speaker)updateSpeaker();
+    if(instant&&wrap){void wrap.offsetWidth;wrap.classList.remove('ppto-assist-step-instant');}
+  }
+  function goWithSteps(index,entry){
+    if(index<0||index>=slides().length)return;
+    pageEntry=entry;
+    try{api.go(index,true);}finally{pageEntry='start';}
   }
   function action(kind){
     if(speaker){send(opener,'action',{kind});return;}
     commitText();
     if(kind.startsWith('goto:'))api.go(Number(kind.slice(5)),true);
     else if(kind==='prev'||kind==='next'){const next=api.current+(kind==='prev'?-1:1);if(next>=0&&next<slides().length)api.go(next,true);}
+    else if(kind==='prev-full'||kind==='next-full')goWithSteps(api.current+(kind==='prev-full'?-1:1),'end');
     else if(kind==='first')api.go(0,true);else if(kind==='last')api.go(slides().length-1,true);
     else if(kind==='forward'){step=Math.min(maxStep(),step+1);renderSteps();publish();}
     else if(kind==='back'){step=Math.max(0,step-1);renderSteps();publish();}
-    else if(kind==='advance'){if(step<maxStep())action('forward');else action('next');}
-    else if(kind==='retreat'){if(step>0)action('back');else if(api.current>0){action('prev');step=maxStep();renderSteps();publish();}}
+    else if(kind==='advance'){if(step<maxStep())action('forward');else goWithSteps(api.current+1,'start');}
+    else if(kind==='retreat'){if(step>0)action('back');else goWithSteps(api.current-1,'end');}
     else if(kind==='replay'){step=0;renderSteps();publish();}
   }
   api.navigate=action;
@@ -498,7 +511,7 @@ const DeckLocalEditor = (() => {
       const button=document.createElement('button');button.type='button';button.className='ppto-assist-light-table-tile';button.dataset.ov=String(i);
       if(i===api.current)button.setAttribute('aria-current','page');
       const caption=document.createElement('span');caption.className='ppto-assist-light-table-caption';
-      const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');
+      const number=document.createElement('span');number.textContent=slide.dataset.pageLabel || String(document.getElementById('p06b-architecture') && i>=7 ? i : i+1).padStart(2,'0');
       const title=document.createElement('span');title.textContent=slide.dataset.title;
       const chapter=document.createElement('small');chapter.className='ppto-assist-light-table-chapter';chapter.textContent=chapterName(slide);
       caption.append(number,title,chapter);button.append(caption);button.title=slide.dataset.title;
@@ -678,7 +691,7 @@ const DeckLocalEditor = (() => {
   window.addEventListener('message',e=>{
     const m=e.data;if(m?.pyptoUxDeck!==1||m.session!==session)return;
     if(speaker&&e.source===opener&&m.type==='state'){
-      applying=true;if(m.html){stage.innerHTML=m.html;api.refresh(m.page);prepare();}noteDrafts=m.notes||{};root.dataset.theme=m.theme;api.go(m.page);step=m.step;renderSteps();applying=false;$('ppto-assist-speakerSync').textContent='已同步观众屏';
+      const pageChanged=api.current!==m.page||Boolean(m.html);applying=true;if(m.html){stage.innerHTML=m.html;api.refresh(m.page);prepare();}noteDrafts=m.notes||{};root.dataset.theme=m.theme;api.go(m.page);step=m.step;renderSteps(pageChanged);applying=false;$('ppto-assist-speakerSync').textContent='已同步观众屏';
     }else if(!speaker&&e.source===popup){
       if(m.type==='ready')publish(true);
       else if(m.type==='action')action(m.kind);
@@ -711,7 +724,7 @@ const DeckLocalEditor = (() => {
     if(key==='n'&&!speaker){$('ppto-assist-btnNotes').click();return;}if(key==='?'){e.preventDefault();$('ppto-assist-deckHelpBtn').click();return;}
     if(editing||root.dataset.view!=='slide')return;
     if(e.target.closest?.('button,a')&&(e.key===' '||e.key==='Enter'))return;
-    const kind={ArrowLeft:'prev',PageUp:'prev',ArrowRight:'next',PageDown:'next',ArrowUp:'back',ArrowDown:'forward',' ':'advance',Home:'first',End:'last',r:'replay'}[e.key==='R'?'r':e.key];
+    const kind={ArrowLeft:'prev-full',PageUp:'prev',ArrowRight:'next-full',PageDown:'next',ArrowUp:'retreat',ArrowDown:'advance',' ':'advance',Home:'first',End:'last',r:'replay'}[e.key==='R'?'r':e.key];
     if(kind){e.preventDefault();action(kind);}
   });
   let wheelAt=0;
@@ -719,7 +732,7 @@ const DeckLocalEditor = (() => {
   let touchX=null;
   stage.addEventListener('touchstart',e=>{touchX=editing?null:e.touches[0].clientX;},{passive:true});
   stage.addEventListener('touchend',e=>{if(touchX===null||editing||root.dataset.view!=='slide')return;const dx=touchX-e.changedTouches[0].clientX;if(Math.abs(dx)>60)action(dx>0?'next':'prev');touchX=null;},{passive:true});
-  window.addEventListener('ppto-assist-page-change',()=>{if(!api.slides.length)return;clearSelection();prepare();step=active().querySelector('.cover-layout')?1:0;renderSteps();if(!applying)publish();});
+  window.addEventListener('ppto-assist-page-change',()=>{if(!api.slides.length)return;clearSelection();prepare();step=pageEntry==='end'?maxStep():0;renderSteps(true);if(!applying)publish();});
   window.addEventListener('beforeunload',e=>{if(dirty&&!speaker){e.preventDefault();e.returnValue='';}});
   window.addEventListener('storage',e=>{if(e.key===draftKey&&e.newValue){storageConflict=true;status('另一窗口更新了草稿；请导出本窗口副本后再继续');}});
   window.addEventListener('hashchange',()=>{const match=location.hash.match(/^#p(\d+)$/i);if(match)api.go(Number(match[1])-1);});
@@ -739,7 +752,7 @@ const DeckLocalEditor = (() => {
   $('ppto-assist-draftDownload').onclick=()=>{
     if(!availableDraft)return;const url=URL.createObjectURL(new Blob([JSON.stringify(availableDraft,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='PyPTO-isolated-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  prepare();step=active().querySelector('.cover-layout')?1:0;renderSteps();updateButtons();api.fit();
+  prepare();step=0;renderSteps(true);updateButtons();api.fit();
   document.querySelectorAll('#ppto-assist-btnTheme,#ppto-assist-btnView').forEach(b=>b.addEventListener('click',()=>{renderSteps();publish();}));
   window.addEventListener('resize',()=>{if(speaker)api.fit();});
   // Keep the original deck navigation and prototype behavior in its own controller.

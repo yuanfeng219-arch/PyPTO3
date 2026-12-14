@@ -22,21 +22,21 @@
       </aside>
       <div class="codex-main-stage">
         <span class="codex-panel-icon" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z M13 4v12"/></svg></span>
-        <div class="codex-hero" id="codexIntroHero"><svg class="codex-cloud" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 47C7 45 5 30 14 24c-1-12 15-17 23-10 11-4 21 6 18 16 9 9 2 23-10 23-7 8-20 6-23-3z"/><path d="m23 27 5 8-5 8m11 0h10"/></svg><h1>我们要构建什么？</h1></div>
+        <div class="codex-hero" id="codexIntroHero"><svg class="codex-cloud" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 47C7 45 5 30 14 24c-1-12 15-17 23-10 11-4 21 6 18 16 9 9 2 23-10 23-7 8-20 6-23-3z"/><path d="m23 27 5 8-5 8m11 0h10"/></svg><h1>我们要构建什么？</h1><p class="codex-initial-scope">验收范围：主性能 ≤220 μs、Golden 与 FP32 中间链、小 Shape、5%/20%/50% 稀疏分布、+64 尾块；探索最多 30 轮。历史场景记录，非本次设备测量。</p></div>
         <div class="codex-conversation" id="codexIntroConversation" hidden aria-live="polite"><p class="codex-user-prompt"></p>
           <section class="codex-reply" aria-label="Codex 结构化需求">
-            <p class="codex-lead">已识别目标硬件与需求，生成首版开发约束 <strong>v1</strong>。确认后将先从头写出初版算子并实测 <code>#0</code> 基线，随后在演进画布中逐轮优化。</p>
+            <p class="codex-lead">已识别目标硬件与需求，生成首版开发约束 <strong>v1</strong>。确认后从 <code>#0</code> 历史基线开始逐轮核查；耗时沿用场景记录，本次不启动设备测量。</p>
             <div class="codex-contract" aria-label="约束 v1">
               <header><div><strong>任务与约束</strong><span class="codex-version mono">v1</span></div><span>自动结构化</span></header>
               <dl class="codex-constraint-grid">
                 <div><dt>目标算子</dt><dd><code>decode_sparse_attn_csa</code><small>从头实现 · FP16/BF16</small></dd></div>
                 <div><dt>目标硬件</dt><dd>Ascend 910B2 · 24 核组</dd></div>
                 <div><dt>主性能目标</dt><dd class="mono">[32, 4096] ≤ 220 μs</dd></div>
-                <div><dt>精度与内存</dt><dd>精度零回退 · 硬件内存不越界</dd></div>
-                <div><dt>泛化防回退</dt><dd>默认 ≤ +10%<small>未单独指定，沿用默认</small></dd></div>
+                <div><dt>精度与内存</dt><dd>Golden 对拍 · FP32 中间链<small>atol=1e-4，rtol=1/128；Vec 案例预算 192 KB</small></dd></div>
+                <div><dt>泛化防回退</dt><dd>v1 回归 ≤ +10%<small>小 Shape [4,2048] / [1,128]、稀疏 5%/20%/50%、+64 尾块；后续收紧保留版本</small></dd></div>
                 <div><dt>探索预算</dt><dd>最多 30 轮</dd></div>
               </dl>
-              <footer class="codex-launch-row"><button id="codexLaunchCanvasBtn" type="button">确认约束，打开演进画布 →</button><span>先生成初版并实测 #0 基线</span></footer>
+              <footer class="codex-launch-row"><button id="codexLaunchCanvasBtn" type="button">确认约束，打开演进画布 →</button><span>核查 #0：482 μs 场景基线</span></footer>
             </div>
           </section>
 
@@ -470,6 +470,7 @@
 
   <script defer src="./liquid-glass-controls/liquid-glass.js"></script>
   <script src="./data.js?v=80"></script>
+  <script src="./story-flow.js?v=1"></script>
   <script src="./app.js?v=80"></script>
 </body>
 </html>

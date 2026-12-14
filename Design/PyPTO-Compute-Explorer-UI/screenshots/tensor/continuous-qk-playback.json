@@ -1,0 +1,35 @@
+{
+  "errors": [],
+  "autoplayStart": "2.8",
+  "autoplayLater": "5.93",
+  "paused": "6.28",
+  "stillPaused": "6.28",
+  "regions": [
+    {
+      "progress": 0,
+      "regions": [
+        "<rect x=\"0\" y=\"0\" width=\"352\" height=\"24\"></rect>",
+        "<rect x=\"0\" y=\"0\" width=\"352\" height=\"96\"></rect>"
+      ]
+    },
+    {
+      "progress": 55,
+      "regions": [
+        "<rect x=\"0\" y=\"24\" width=\"352\" height=\"24\"></rect>",
+        "<rect x=\"0\" y=\"0\" width=\"352\" height=\"96\"></rect>"
+      ]
+    },
+    {
+      "progress": 100,
+      "regions": [
+        "<rect x=\"0\" y=\"24\" width=\"352\" height=\"24\"></rect>",
+        "<rect x=\"0\" y=\"96\" width=\"352\" height=\"96\"></rect>"
+      ]
+    }
+  ],
+  "endButton": "重播",
+  "replayProgress": "0.99",
+  "fixedBottomReadout": 0,
+  "sourceLines": 1,
+  "dumpCells": 64
+}

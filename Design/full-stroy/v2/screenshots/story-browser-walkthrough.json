@@ -1,0 +1,600 @@
+{
+  "kind": "browser-walkthrough-not-test-suite",
+  "records": [
+    {
+      "size": 1440,
+      "step": "R0",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R1",
+      "state": {
+        "round": 1,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2"
+        ],
+        "contract": "v1",
+        "selection": "#1",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R2",
+      "state": {
+        "round": 2,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "precision-context",
+      "url": "../../PyPTO-Compute-Explorer-UI/csa.html?view=graph&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%234%22%2C%22run%22%3A%22scenario-exp-4%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22precision-seed-42-v1%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22operator_output%22%2C%22reference%22%3A%22same-input-fp64-path-v1%22%2C%22investigation%22%3A%22precision%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A2%7D"
+    },
+    {
+      "size": 1440,
+      "step": "precision-close",
+      "blocked": true
+    },
+    {
+      "size": 1440,
+      "step": "fixed",
+      "reading": "通过：0/32 个元素超差\n最大绝对误差 1.82051e-7 · 最大容差比 0.000 · NaN/Inf 0"
+    },
+    {
+      "size": 1440,
+      "step": "R3",
+      "state": {
+        "round": 3,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "pass",
+      "url": "../../pass-object-inspector/pass-unified-optimized.html?storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%235%22%2C%22run%22%3A%22scenario-exp-5%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22capacity%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A3%7D",
+      "body": "qk_pv\n跨核流水\n内存水位\nTask 编排\nISA 指令\n数据流\n跨核交接 / 控制\n存储绑定\n指令降级\n参数\n重置\nHead Tile (M)\n32\n−\n+\nPipe Slots\n2\n−\n+\nDual AIV (P25)\nqk_hb Iters\n2\nPipe Buf\n48 KiB\nC2V / V2C\n16/8 K"
+    },
+    {
+      "size": 1440,
+      "step": "R4",
+      "state": {
+        "round": 4,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R5",
+      "state": {
+        "round": 5,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R6",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "stagnation-assignment",
+      "url": "../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment&embed=1&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%239%22%2C%22run%22%3A%22scenario-exp-9%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22stagnation%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A2%2C%22returnRound%22%3A6%7D"
+    },
+    {
+      "size": 1440,
+      "step": "stagnation-pipeline",
+      "url": "../../PyPTO-Compute-Explorer-UI/csa.html?view=pipeline&embed=1&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%239%22%2C%22run%22%3A%22scenario-exp-9%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22stagnation%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A2%2C%22returnRound%22%3A6%7D"
+    },
+    {
+      "size": 1440,
+      "step": "stagnation-perf-lane",
+      "url": "../../PyPTO-Compute-Explorer-UI/perf-lane-slz/result.html?storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%239%22%2C%22run%22%3A%22scenario-exp-9%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22stagnation%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A2%2C%22returnRound%22%3A6%7D"
+    },
+    {
+      "size": 1440,
+      "step": "R7",
+      "state": {
+        "round": 7,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R8",
+      "state": {
+        "round": 8,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#10",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#10 泛化修复已记录",
+            "detail": "保留错峰分核，小 Shape 直通与尾块有效范围适配；后续 R8 加载历史复验，无新测量。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "compare",
+      "text": "记录来源 data.js · 原始设备采集、硬件与源码声明待核验\n\n对比轮次\n#0\n基准\n×\n#10\n×\n#11\n×\n+ 添加\n里程碑\n#10 vs #11\n仅高亮差异项\n总览 · 胜负与取舍\n目标 ≤220 μs · 泛化 ≤+2.0% · v3\n端到端延迟\nmin–max 包络 · Δ vs #0\n0 μs\n220 μs\n520 μs\n#0 基准\n482 μs\n基准\n#10\n206.1 μs\n-57.2%\n#11\n214 μs\n-55.6%\n六项门禁对照\n性能 · 硬件 · 精度 · 泛化 · 核均衡 · 规范\n性能\n硬件\n精度\n泛化\n核均衡\n规范\n#0\n基准\n未达 220 μs\n#10\n"
+    },
+    {
+      "size": 1440,
+      "step": "replay",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      },
+      "iframe": "about:blank"
+    },
+    {
+      "size": 1280,
+      "step": "R0",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R1",
+      "state": {
+        "round": 1,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2"
+        ],
+        "contract": "v1",
+        "selection": "#1",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R2",
+      "state": {
+        "round": 2,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "precision-context",
+      "url": "../../PyPTO-Compute-Explorer-UI/csa.html?view=graph&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%234%22%2C%22run%22%3A%22scenario-exp-4%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22precision-seed-42-v1%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22operator_output%22%2C%22reference%22%3A%22same-input-fp64-path-v1%22%2C%22investigation%22%3A%22precision%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A2%7D"
+    },
+    {
+      "size": 1280,
+      "step": "precision-close",
+      "blocked": true
+    },
+    {
+      "size": 1280,
+      "step": "fixed",
+      "reading": "通过：0/32 个元素超差\n最大绝对误差 1.82051e-7 · 最大容差比 0.000 · NaN/Inf 0"
+    },
+    {
+      "size": 1280,
+      "step": "R3",
+      "state": {
+        "round": 3,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "pass",
+      "url": "../../pass-object-inspector/pass-unified-optimized.html?storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%235%22%2C%22run%22%3A%22scenario-exp-5%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22capacity%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A3%7D",
+      "body": "qk_pv\n跨核流水\n内存水位\nTask 编排\nISA 指令\n数据流\n跨核交接 / 控制\n存储绑定\n指令降级\n参数\n重置\nHead Tile (M)\n32\n−\n+\nPipe Slots\n2\n−\n+\nDual AIV (P25)\nqk_hb Iters\n2\nPipe Buf\n48 KiB\nC2V / V2C\n16/8 K"
+    },
+    {
+      "size": 1280,
+      "step": "R4",
+      "state": {
+        "round": 4,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R5",
+      "state": {
+        "round": 5,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R6",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "stagnation-assignment",
+      "url": "../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment&embed=1&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%239%22%2C%22run%22%3A%22scenario-exp-9%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22stagnation%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A2%2C%22returnRound%22%3A6%7D"
+    },
+    {
+      "size": 1280,
+      "step": "stagnation-pipeline",
+      "url": "../../PyPTO-Compute-Explorer-UI/csa.html?view=pipeline&embed=1&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%239%22%2C%22run%22%3A%22scenario-exp-9%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22stagnation%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A2%2C%22returnRound%22%3A6%7D"
+    },
+    {
+      "size": 1280,
+      "step": "stagnation-perf-lane",
+      "url": "../../PyPTO-Compute-Explorer-UI/perf-lane-slz/result.html?storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%239%22%2C%22run%22%3A%22scenario-exp-9%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22stagnation%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A2%2C%22returnRound%22%3A6%7D"
+    },
+    {
+      "size": 1280,
+      "step": "R7",
+      "state": {
+        "round": 7,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R8",
+      "state": {
+        "round": 8,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#10",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#10 泛化修复已记录",
+            "detail": "保留错峰分核，小 Shape 直通与尾块有效范围适配；后续 R8 加载历史复验，无新测量。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "compare",
+      "text": "记录来源 data.js · 原始设备采集、硬件与源码声明待核验\n\n对比轮次\n#0\n基准\n×\n#10\n×\n#11\n×\n+ 添加\n里程碑\n#10 vs #11\n仅高亮差异项\n总览 · 胜负与取舍\n目标 ≤220 μs · 泛化 ≤+2.0% · v3\n端到端延迟\nmin–max 包络 · Δ vs #0\n0 μs\n220 μs\n520 μs\n#0 基准\n482 μs\n基准\n#10\n206.1 μs\n-57.2%\n#11\n214 μs\n-55.6%\n六项门禁对照\n性能 · 硬件 · 精度 · 泛化 · 核均衡 · 规范\n性能\n硬件\n精度\n泛化\n核均衡\n规范\n#0\n基准\n未达 220 μs\n#10\n"
+    },
+    {
+      "size": 1280,
+      "step": "replay",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      },
+      "iframe": "about:blank"
+    }
+  ],
+  "pageErrors": []
+}

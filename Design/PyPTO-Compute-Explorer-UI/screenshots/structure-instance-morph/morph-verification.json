@@ -1,0 +1,100 @@
+{
+  "errors": [],
+  "checks": {
+    "forward": {
+      "expansions": 20,
+      "gathers": 0,
+      "enters": 0,
+      "exits": 4,
+      "rejected": [],
+      "nodes": {
+        "source": 29,
+        "target": 51,
+        "items": 55
+      },
+      "edges": {
+        "source": 34,
+        "target": 60,
+        "items": 66
+      }
+    },
+    "reverse": {
+      "expansions": 0,
+      "gathers": 20,
+      "enters": 4,
+      "exits": 0,
+      "rejected": [],
+      "nodes": {
+        "source": 51,
+        "target": 29,
+        "items": 55
+      },
+      "edges": {
+        "source": 60,
+        "target": 34,
+        "items": 66
+      }
+    },
+    "tensorDump": {
+      "before": {
+        "tab": "dump",
+        "mode": "golden",
+        "row": "8",
+        "scope": "region",
+        "sym": "qk_scores"
+      },
+      "after": {
+        "tab": "dump",
+        "mode": "golden",
+        "row": "8",
+        "scope": "region",
+        "sym": "qk_scores"
+      },
+      "preserved": true
+    },
+    "hbSelection": {
+      "hb1Before": "qk-hb1",
+      "structureSelection": "qk-hb0",
+      "hb1After": "qk-hb1",
+      "retained": true
+    },
+    "memory": {
+      "memory": true,
+      "nodes": 51
+    },
+    "invalid": {
+      "nodes": 5,
+      "symbols": [
+        "Invalid Block Neutral",
+        "qk_oi_zero",
+        "sparse_blk_oi",
+        "sparse_blk_mi",
+        "sparse_blk_li"
+      ]
+    },
+    "rapid": {
+      "scale": "instances",
+      "morph": false,
+      "instanceVisible": true,
+      "nodes": 51,
+      "inlineVisibility": [
+        ""
+      ]
+    },
+    "reducedMotion": {
+      "scale": "structure",
+      "morph": false,
+      "structureVisible": true
+    },
+    "precision": {
+      "transform": "translate(-142.8px, -23.6px) scale(0.9)",
+      "scale": 0.9
+    },
+    "embed": {
+      "scale": "structure",
+      "structureNodes": 29,
+      "scaleBar": true
+    },
+    "errors": []
+  }
+}

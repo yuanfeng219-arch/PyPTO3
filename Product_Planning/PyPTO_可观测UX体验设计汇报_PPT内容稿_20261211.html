@@ -748,6 +748,12 @@
       <button class="chap-btn is-active" data-goto="0">封面</button>
       <button class="chap-btn" data-goto="1">目录</button>
       <button class="chap-btn" data-goto="2">01 洞察与架构</button>
+      <button class="chap-btn" data-goto="7">02 全栈体验方案</button>
+      <button class="chap-btn" data-goto="13">03 AI-Native 范式</button>
+      <button class="chap-btn" data-goto="16">04 价值与落地</button>
+    </nav>
+    <div class="controls">
+      <span class="counter" id="slideCounter">01 / 19</span>
       <button class="chap-btn" data-goto="13">02 全栈体验方案</button>
       <button class="chap-btn" data-goto="22">03 AI-Native 范式</button>
       <button class="chap-btn" data-goto="25">04 价值与落地</button>
@@ -903,7 +909,7 @@
 
         <div class="s-foot">
           <span>PyPTO 体验设计团队</span>
-          <span><strong>← / →</strong> 翻页 · <strong>F</strong> 全屏 · <strong>G</strong> 全览 · <strong>N</strong> 讲稿</span>
+          <span><strong>↑ / ↓</strong> 逐步回退 / 前进（含翻页） · <strong>← / →</strong> 整页切换 · <strong>F</strong> 全屏 · <strong>G</strong> 全览 · <strong>N</strong> 讲稿</span>
         </div>
       </article>
       <aside class="notes">
@@ -924,20 +930,27 @@
         <div class="s-body">
           <div class="agenda-grid">
             <button type="button" class="agenda-card" data-goto="2">
+              <div class="agenda-top"><span class="agenda-num">01</span><span class="agenda-pages">P03 – P06B</span></div>
               <div class="agenda-top"><span class="agenda-num">01</span><span class="agenda-pages">P03 – P13</span></div>
               <h3>洞察与体验架构</h3>
               <p>趋势与范式洞察 → PyPTO 用户问题分析 → 差异化护城河与体验总图</p>
             </button>
+            <button type="button" class="agenda-card" data-goto="7">
+              <div class="agenda-top"><span class="agenda-num">02</span><span class="agenda-pages">P07 – P12</span></div>
             <button type="button" class="agenda-card" data-goto="13">
               <div class="agenda-top"><span class="agenda-num">02</span><span class="agenda-pages">P14 – P22</span></div>
               <h3>全栈可观测体验方案</h3>
               <p>三层穿透原型（整网 → 泳道 → 编译）+ 底层可观测图元与对象体系</p>
             </button>
+            <button type="button" class="agenda-card" data-goto="13">
+              <div class="agenda-top"><span class="agenda-num">03</span><span class="agenda-pages">P13 – P15</span></div>
             <button type="button" class="agenda-card" data-goto="22">
               <div class="agenda-top"><span class="agenda-num">03</span><span class="agenda-pages">P23 – P25</span></div>
               <h3>AI-Native 研发新范式</h3>
               <p>人机共享证据画布 → V1 对话闭环 + V2 多轮探索画布</p>
             </button>
+            <button type="button" class="agenda-card" data-goto="16">
+              <div class="agenda-top"><span class="agenda-num">04</span><span class="agenda-pages">P16 – P18</span></div>
             <button type="button" class="agenda-card" data-goto="25">
               <div class="agenda-top"><span class="agenda-num">04</span><span class="agenda-pages">P26 – P28</span></div>
               <h3>业务价值与落地共建</h3>
@@ -947,6 +960,7 @@
         </div>
         <div class="s-foot">
           <span><strong>洞察定方向（01） → 方案解痛点（02） → 范式看未来（03） → 价值促落地（04）</strong></span>
+          <span>共 19 页 · 约 25 分钟</span>
           <span>共 28 页 · 约 25 分钟</span>
         </div>
       </article>
@@ -3044,6 +3058,107 @@
       </aside>
     </section>
 
+    <!-- ==================== P06B · 体验总体架构方案 ==================== -->
+    <section class="slide-wrap" id="p06b-architecture" data-chapter="2" data-page-label="06B" data-title="PyPTO 体验总体架构：贯通观测诊断与算子开发的人机协同">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">02 顶层架构与方法论 · P06B · 总体方案</div>
+            <h2 class="s-title" style="font-size:29px">PyPTO 体验总体架构：贯通观测诊断与算子开发的人机协同</h2>
+          </div>
+        </div>
+        <div class="s-body">
+          <svg viewBox="0 0 1328 580" width="100%" height="100%" role="img" aria-labelledby="p06b-title p06b-desc" style="color:var(--text);font-family:var(--font-sans)">
+            <title id="p06b-title">硬件空间、观测诊断场景与贯穿全场景的人机协作</title>
+            <desc id="p06b-desc">左侧 Device 包含 Core 或 Core Group，后者包含 InCore。中间四类场景按问题关联，不是必经流程。右侧 Human–Agent 通过意图表达、协同调查、专家判断、结果反馈双向支撑全部场景。底部两条方向分别为从推理问题定位解释，以及从目标开发算子再回整网。</desc>
+            <defs>
+              <marker id="p06b-blue-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--primary)" stroke-width="1.7"/></marker>
+              <marker id="p06b-amber-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--amber)" stroke-width="1.7"/></marker>
+            </defs>
+            <!-- Three independent dimensions; the hardware nesting does not align to scenario rows. -->
+            <g font-size="14" font-weight="700" fill="var(--muted)" letter-spacing="1">
+              <text x="0" y="22">01 / 硬件在哪里</text>
+              <text x="286" y="22">02 / 观察什么</text>
+              <text x="994" y="22" fill="var(--amber)">03 / 人机如何协作</text>
+            </g>
+            <path d="M0 40 H252 M286 40 H900" stroke="var(--border-strong)"/>
+            <path d="M994 40 H1328" stroke="var(--amber)" stroke-opacity=".5"/>
+
+            <!-- Hardware: true spatial containment, not a diagnostic pipeline. -->
+            <rect x="0" y="76" width="252" height="327" rx="16" fill="var(--surface-2)" stroke="var(--border-strong)"/>
+            <text x="20" y="111" font-size="23" font-weight="800" fill="var(--primary)">Device</text>
+            <text x="20" y="136" font-size="14" fill="var(--muted)">设备空间</text>
+            <rect x="20" y="158" width="214" height="225" rx="12" fill="var(--primary-soft)" stroke="var(--primary-border)"/>
+            <text x="36" y="191" font-size="18" font-weight="750">Core / Core Group</text>
+            <text x="36" y="215" font-size="14" fill="var(--text-2)">核 / 核组</text>
+            <rect x="38" y="239" width="178" height="126" rx="10" fill="var(--surface)" stroke="var(--primary-border)"/>
+            <text x="55" y="270" font-size="22" font-weight="800">InCore</text>
+            <g font-size="16" fill="var(--text-2)">
+              <text x="55" y="306">核内计算 · 搬运</text>
+              <text x="55" y="335">同步 · 存储</text>
+            </g>
+
+            <!-- Four observation surfaces share one field, with no mandatory path through Pass. -->
+            <rect x="286" y="60" width="614" height="361" rx="16" fill="var(--primary-soft)"/>
+            <text x="310" y="90" font-size="14" fill="var(--primary)" font-weight="700">观测诊断 · 按问题关联场景</text>
+            <g fill="currentColor">
+              <a href="../Design/critical-path-swimlane/index.html#view=timeline&amp;step=D09" target="_blank" rel="noopener"><text x="310" y="130" font-size="23" font-weight="800">整网模型推理</text><text x="866" y="130" text-anchor="end" font-size="14" fill="var(--muted)">模型表现与异常 ↗</text></a>
+              <path d="M310 151 H876" stroke="var(--primary-border)"/>
+              <a href="../Design/device-perf-lane/index.html" target="_blank" rel="noopener"><text x="310" y="188" font-size="23" font-weight="800">设备运行泳道</text><text x="866" y="188" text-anchor="end" font-size="14" fill="var(--muted)">执行、等待与瓶颈 ↗</text></a>
+              <path d="M310 210 H876" stroke="var(--primary-border)"/>
+              <a href="../Design/csa-pass-field/dist/index.html#pass=1&amp;callable=csa_merge_pack_publish&amp;palette=identity&amp;layout=horizontal&amp;view=compile" target="_blank" rel="noopener"><text x="310" y="247" font-size="23" font-weight="800">Pass 编译</text><text x="866" y="247" text-anchor="end" font-size="14" fill="var(--muted)">变换与编译证据 ↗</text></a>
+              <path d="M310 269 H876" stroke="var(--primary-border)"/>
+              <a href="../Design/PyPTO-Compute-Explorer-UI/csa.html" target="_blank" rel="noopener"><text x="310" y="307" font-size="23" font-weight="800">源码 ↔ Compute Explorer</text><text x="866" y="307" text-anchor="end" font-size="14" fill="var(--muted)">↗</text></a>
+              <text x="310" y="336" font-size="16" fill="var(--text-2)">代码与可视化，一体两面</text>
+              <text x="866" y="336" text-anchor="end" font-size="14" fill="var(--primary)">Static / Runtime</text>
+            </g>
+            <path d="M310 357 H876" stroke="var(--primary-border)"/>
+            <text x="310" y="393" font-size="15" fill="var(--text-2)">跨范围关联证据 · 解释问题 · 回到源码</text>
+
+            <!-- One full-height interaction mode supports the entire observation field. -->
+            <path d="M916 242 H977" stroke="var(--amber)" stroke-width="2" marker-start="url(#p06b-amber-arrow)" marker-end="url(#p06b-amber-arrow)"/>
+            <text x="946" y="217" text-anchor="middle" font-size="13" fill="var(--amber)" font-weight="700">双向支撑</text>
+            <text x="946" y="270" text-anchor="middle" font-size="13" fill="var(--muted)">全部场景</text>
+            <rect x="994" y="60" width="334" height="361" rx="16" fill="var(--amber-soft)" stroke="var(--amber)" stroke-opacity=".55"/>
+            <text x="1018" y="103" font-size="27" font-weight="800">Human–Agent</text>
+            <text x="1018" y="131" font-size="16" fill="var(--text-2)">共享上下文与证据，共同推进任务</text>
+            <path d="M1018 153 H1304" stroke="var(--amber)" stroke-opacity=".3"/>
+            <g font-size="18">
+              <text x="1018" y="188" font-weight="750">意图表达</text><text x="1112" y="188" fill="var(--text-2)" font-size="16">目标与约束</text>
+              <text x="1018" y="228" font-weight="750">协同调查</text><text x="1112" y="228" fill="var(--text-2)" font-size="16">关联证据与解释</text>
+              <text x="1018" y="268" font-weight="750">专家判断</text><text x="1112" y="268" fill="var(--text-2)" font-size="16">确认原因与取舍</text>
+              <text x="1018" y="308" font-weight="750">结果反馈</text><text x="1112" y="308" fill="var(--text-2)" font-size="16">验证效果与修正方向</text>
+            </g>
+            <text x="1018" y="351" font-size="15" fill="var(--text-2)">支持从推理层出发定位问题</text>
+            <a href="../Design/full-stroy/v2/index.html?act=2&amp;round=2" target="_blank" rel="noopener"><text x="1018" y="391" font-size="14" fill="var(--amber)">生成算子示例：演进画布 ↗</text></a>
+
+            <!-- Two directions only: no drill-down sequence or tuning rounds. -->
+            <path d="M0 450 H1328" stroke="var(--border)"/>
+            <text x="0" y="488" font-size="17" font-weight="800" fill="var(--primary)">① 观测诊断</text>
+            <text x="190" y="488" font-size="19" font-weight="700">推理问题</text>
+            <path d="M295 481 H381" stroke="var(--primary)" stroke-width="2" marker-end="url(#p06b-blue-arrow)"/>
+            <text x="403" y="488" font-size="19">跨范围定位与解释</text>
+            <text x="994" y="488" font-size="14" fill="var(--muted)">按问题选择证据与场景</text>
+            <text x="0" y="548" font-size="17" font-weight="800" fill="var(--amber)">② 算子开发</text>
+            <text x="190" y="548" font-size="19" font-weight="700">开发目标</text>
+            <path d="M295 541 H381" stroke="var(--amber)" stroke-width="2" marker-end="url(#p06b-amber-arrow)"/>
+            <text x="403" y="548" font-size="19">生成 / 验证 / 优化算子</text>
+            <path d="M650 541 H735" stroke="var(--amber)" stroke-width="2" marker-end="url(#p06b-amber-arrow)"/>
+            <text x="757" y="548" font-size="19" font-weight="700">回到整网</text>
+            <text x="994" y="548" font-size="14" fill="var(--muted)">人机协作贯穿两条主线</text>
+          </svg>
+        </div>
+        <div class="s-foot">
+          <span><strong>空间定义观察范围，场景组织问题证据，人机协作贯穿全过程。</strong></span>
+          <span>P06B · 总体架构方案</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P06B 演讲备注</span><span>1 min</span></div>
+        三列回答不同问题，不按行一一对应。硬件表达包含关系；观测场景按问题关联，Pass 并非所有诊断的必经路径；Human–Agent 同时支持从推理问题定位解释和从目标开发算子，演进画布只是生成算子的一个例子。两条主线只表达方向，本页整体呈现。
+      </aside>
+    </section>
+
     <!-- ==================== P07 · 宏观层：整网推理痛点与解法 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="宏观层（L3）：整网推理透视——破解单算子全过但整网异常">
       <article class="slide">
@@ -3936,6 +4051,7 @@
 
   <div class="dock" role="navigation" aria-label="翻页控制">
     <button id="btnPrev" type="button" title="上一页 (←)">←</button>
+    <span class="counter" id="dockCounter">01 / 19</span>
     <span class="counter" id="dockCounter">01 / 28</span>
     <button id="btnNext" type="button" title="下一页 (→)">→</button>
     <span class="dock-sep"></span>
@@ -3946,6 +4062,7 @@
   <div class="overview" id="overviewModal" aria-hidden="true">
     <div class="overview-box">
       <div class="overview-head">
+        <h3 style="margin:0; font-size:16px;">全览导航（19 页）</h3>
         <h3 style="margin:0; font-size:16px;">全览导航（26 页）</h3>
         <button class="ctrl-btn" id="btnCloseOverview" type="button">关闭 (Esc)</button>
       </div>
@@ -4156,7 +4273,7 @@
       function renderOverview() {
         overviewGrid.innerHTML = slides.map((s, idx) => `
           <button type="button" class="ov-item ${idx === current ? 'is-current' : ''}" data-ov="${idx}">
-            <div class="ov-num">P${pad(idx + 1)}</div>
+            <div class="ov-num">P${s.dataset.pageLabel || pad(idx >= 7 ? idx : idx + 1)}</div>
             <div class="ov-title">${s.dataset.title || ''}</div>
             <div class="ov-mod">${chapterNames[s.dataset.chapter] || ''}</div>
           </button>
@@ -4249,6 +4366,7 @@
       });
 
       window.addEventListener('keydown', (e) => {
+        if (html.classList.contains('ppto-assist-enabled')) return;
         if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
         if (e.key === 'Escape' && overviewModal.classList.contains('is-open')) { toggleOverview(false); return; }
         if (e.key === 'g' || e.key === 'G') { toggleOverview(); return; }

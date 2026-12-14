@@ -1,0 +1,1178 @@
+{
+  "kind": "browser-walkthrough-not-test-suite",
+  "records": [
+    {
+      "size": 1440,
+      "step": "R0",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R1",
+      "state": {
+        "round": 1,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2"
+        ],
+        "contract": "v1",
+        "selection": "#1",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R2",
+      "state": {
+        "round": 2,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "precision-fixed",
+      "reading": "通过：0/32 个元素超差\n最大绝对误差 1.82051e-7 · 最大容差比 0.000 · NaN/Inf 0"
+    },
+    {
+      "size": 1440,
+      "step": "R3",
+      "state": {
+        "round": 3,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "capacity-before-tool",
+      "blocked": true
+    },
+    {
+      "size": 1440,
+      "step": "capacity-return",
+      "blocked": false
+    },
+    {
+      "size": 1440,
+      "step": "R4",
+      "state": {
+        "round": 4,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R5",
+      "state": {
+        "round": 5,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R6",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "stagnation-assignment",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [
+          "assignment"
+        ],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "blocked": true
+    },
+    {
+      "size": 1440,
+      "step": "stagnation-pipeline",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [
+          "assignment",
+          "pipeline"
+        ],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "blocked": true
+    },
+    {
+      "size": 1440,
+      "step": "stagnation-perf-lane",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [
+          "assignment",
+          "pipeline",
+          "perf-lane"
+        ],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "blocked": false
+    },
+    {
+      "size": 1440,
+      "step": "R7",
+      "state": {
+        "round": 7,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R8",
+      "state": {
+        "round": 8,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#10 泛化修复已记录",
+            "detail": "保留错峰分核，小 Shape 直通与尾块有效范围适配；后续 R8 加载历史复验，无新测量。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "compare",
+      "visible": true
+    },
+    {
+      "size": 1440,
+      "step": "replay",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      },
+      "iframe": "about:blank"
+    },
+    {
+      "size": 1280,
+      "step": "R0",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R1",
+      "state": {
+        "round": 1,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2"
+        ],
+        "contract": "v1",
+        "selection": "#1",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R2",
+      "state": {
+        "round": 2,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "precision-fixed",
+      "reading": "通过：0/32 个元素超差\n最大绝对误差 1.82051e-7 · 最大容差比 0.000 · NaN/Inf 0"
+    },
+    {
+      "size": 1280,
+      "step": "R3",
+      "state": {
+        "round": 3,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "capacity-before-tool",
+      "blocked": true
+    },
+    {
+      "size": 1280,
+      "step": "capacity-return",
+      "blocked": false
+    },
+    {
+      "size": 1280,
+      "step": "R4",
+      "state": {
+        "round": 4,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R5",
+      "state": {
+        "round": 5,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R6",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "stagnation-assignment",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [
+          "assignment"
+        ],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "blocked": true
+    },
+    {
+      "size": 1280,
+      "step": "stagnation-pipeline",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [
+          "assignment",
+          "pipeline"
+        ],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "blocked": true
+    },
+    {
+      "size": 1280,
+      "step": "stagnation-perf-lane",
+      "state": {
+        "round": 6,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [
+          "assignment",
+          "pipeline",
+          "perf-lane"
+        ],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "blocked": false
+    },
+    {
+      "size": 1280,
+      "step": "R7",
+      "state": {
+        "round": 7,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R8",
+      "state": {
+        "round": 8,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#5 调查返回 · pass-inspector",
+            "detail": "scenario-exp-5 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · assignment",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#10 泛化修复已记录",
+            "detail": "保留错峰分核，小 Shape 直通与尾块有效范围适配；后续 R8 加载历史复验，无新测量。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "compare",
+      "visible": true
+    },
+    {
+      "size": 1280,
+      "step": "replay",
+      "state": {
+        "round": 0,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "records": []
+      },
+      "iframe": "about:blank"
+    },
+    {
+      "size": 1440,
+      "embed": false,
+      "step": "normal-tensor-qk_kv",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_kv"
+    },
+    {
+      "size": 1440,
+      "embed": false,
+      "step": "KV-SB0",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB0\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充\nori_"
+    },
+    {
+      "size": 1440,
+      "embed": false,
+      "step": "KV-SB1",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB1\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入"
+    },
+    {
+      "size": 1440,
+      "embed": false,
+      "step": "normal-tensor-qk_raw",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_raw"
+    },
+    {
+      "size": 1440,
+      "embed": false,
+      "step": "normal-tensor-qk_oi",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_oi"
+    },
+    {
+      "size": 1440,
+      "embed": true,
+      "step": "normal-tensor-qk_kv",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_kv"
+    },
+    {
+      "size": 1440,
+      "embed": true,
+      "step": "KV-SB0",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB0\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充\nori_"
+    },
+    {
+      "size": 1440,
+      "embed": true,
+      "step": "KV-SB1",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB1\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入"
+    },
+    {
+      "size": 1440,
+      "embed": true,
+      "step": "normal-tensor-qk_raw",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_raw"
+    },
+    {
+      "size": 1440,
+      "embed": true,
+      "step": "normal-tensor-qk_oi",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_oi"
+    },
+    {
+      "size": 1280,
+      "embed": false,
+      "step": "normal-tensor-qk_kv",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_kv"
+    },
+    {
+      "size": 1280,
+      "embed": false,
+      "step": "KV-SB0",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB0\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充\nori_"
+    },
+    {
+      "size": 1280,
+      "embed": false,
+      "step": "KV-SB1",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB1\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入"
+    },
+    {
+      "size": 1280,
+      "embed": false,
+      "step": "normal-tensor-qk_raw",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_raw"
+    },
+    {
+      "size": 1280,
+      "embed": false,
+      "step": "normal-tensor-qk_oi",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_oi"
+    },
+    {
+      "size": 1280,
+      "embed": true,
+      "step": "normal-tensor-qk_kv",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_kv"
+    },
+    {
+      "size": 1280,
+      "embed": true,
+      "step": "KV-SB0",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB0\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充\nori_"
+    },
+    {
+      "size": 1280,
+      "embed": true,
+      "step": "KV-SB1",
+      "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n同一 Query · 五个读取 / 计算块\nQ2 · position 8194 · 当前 SB1\n原始 KV · SB0 近期窗口，最多 128 槽\n滑窗起点 8067 · 历史段省略\n终点 8194 · 当前 token\n128 窗口位置 · 0 填充槽 · 随 position 增长，最多 WIN=128\n压缩 KV 候选缓存 → 稀疏索引选取\n\nidx_topk → 范围筛选 → 512 个选择槽\n\n每 128 槽一组 → SB1 / SB2 / SB3 / SB4\n\n槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同\nSB0\n滑动窗口\nSB1\n选择槽 0–127\nSB2\n选择槽 128–255\nSB3\n选择槽 256–383\nSB4\n选择槽 384–511\n↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入"
+    },
+    {
+      "size": 1280,
+      "embed": true,
+      "step": "normal-tensor-qk_raw",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_raw"
+    },
+    {
+      "size": 1280,
+      "embed": true,
+      "step": "normal-tensor-qk_oi",
+      "matrices": 3,
+      "investigationPresent": 0,
+      "title": "qk_oi"
+    }
+  ],
+  "pageErrors": []
+}

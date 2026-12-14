@@ -1,0 +1,238 @@
+{
+  "records": [
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": false,
+      "symbol": "qk_kv",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": false,
+      "symbol": "KV DataDump",
+      "numericCells": 0,
+      "text": "OLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n当前 KV 数值待载入\n\n载入设备 Data Dump 后查看槽位数值与 Golden 对比"
+    },
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": false,
+      "symbol": "qk_raw",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": false,
+      "symbol": "qk_oi",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": true,
+      "symbol": "qk_kv",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": true,
+      "symbol": "KV DataDump",
+      "numericCells": 0,
+      "text": "OLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n当前 KV 数值待载入\n\n载入设备 Data Dump 后查看槽位数值与 Golden 对比"
+    },
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": true,
+      "symbol": "qk_raw",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "pipeline",
+      "sb": 0,
+      "entry": "tensor",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "normal",
+      "size": 1440,
+      "embed": true,
+      "symbol": "qk_oi",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": false,
+      "symbol": "qk_kv",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": false,
+      "symbol": "KV DataDump",
+      "numericCells": 0,
+      "text": "OLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n当前 KV 数值待载入\n\n载入设备 Data Dump 后查看槽位数值与 Golden 对比"
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": false,
+      "symbol": "qk_raw",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": false,
+      "symbol": "qk_oi",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": true,
+      "symbol": "qk_kv",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": true,
+      "symbol": "KV DataDump",
+      "numericCells": 0,
+      "text": "OLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\n当前 KV 数值待载入\n\n载入设备 Data Dump 后查看槽位数值与 Golden 对比"
+    },
+    {
+      "host": "pipeline",
+      "sb": 0,
+      "entry": "Read",
+      "key": "0/Q2/SB0/8194/example/ac8a181f",
+      "sameMapping": true,
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": true,
+      "symbol": "qk_raw",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "normal",
+      "size": 1280,
+      "embed": true,
+      "symbol": "qk_oi",
+      "precisionNodes": 0,
+      "tab": "true",
+      "frames": 3
+    },
+    {
+      "host": "pipeline",
+      "sb": 1,
+      "entry": "tensor",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "pipeline",
+      "sb": 1,
+      "entry": "Read",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "sameMapping": true,
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "pipeline",
+      "sb": 1,
+      "entry": "Pipe",
+      "key": "0/Q2/SB1/8194/example/927477a4",
+      "sameMapping": true,
+      "play": "暂停"
+    },
+    {
+      "host": "pipeline",
+      "sb": 2,
+      "entry": "tensor",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "pipeline",
+      "sb": 2,
+      "entry": "Read",
+      "key": "0/Q2/SB2/8194/example/3aade7ab",
+      "sameMapping": true,
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "pipeline",
+      "sb": 3,
+      "entry": "tensor",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "pipeline",
+      "sb": 3,
+      "entry": "Read",
+      "key": "0/Q2/SB3/8194/example/8237c3eb",
+      "sameMapping": true,
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "pipeline",
+      "sb": 4,
+      "entry": "tensor",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "progress": "100",
+      "button": "重播"
+    },
+    {
+      "host": "pipeline",
+      "sb": 4,
+      "entry": "Read",
+      "key": "0/Q2/SB4/8194/example/97b5f86a",
+      "sameMapping": true,
+      "progress": "100",
+      "button": "重播"
+    }
+  ],
+  "pageErrors": []
+}

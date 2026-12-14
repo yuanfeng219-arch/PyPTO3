@@ -1,0 +1,122 @@
+[
+  {
+    "step": "intro-launch-auto-r2",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "step": "embedded-precision-open-r2",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "step": "precision-confirm-r3-final-code",
+    "state": {
+      "round": 3,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": "rollback-2",
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#5",
+        "#7"
+      ],
+      "contract": "v1",
+      "selection": "#5",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": [
+        {
+          "ts": "调查返回",
+          "kind": "human",
+          "title": "#4 精度调查已处置 → #2",
+          "detail": "seed42：故障块输出 7/32 超差，修复 0/32；非设备 Dump，无性能复测。"
+        }
+      ]
+    }
+  }
+]

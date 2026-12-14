@@ -13,6 +13,9 @@
   const effectiveLens=()=>state.peekStatic?'static':state.analysisLens;
   const tabs=['graph','assignment','pipeline'];
   let root, controller, semanticController, qkController, qkPipelineController, stageViewsController, graphInstanceController, trigger, previousInert=[], graph;
+  // Remembers the concrete hb/segment behind a canonical symbol while the
+  // structure view (which has no multiplicity) is showing.
+  let retainedInstanceSelection=null;
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const titles={assignment:'Rank / Data Assignment',pipeline:'Distributed Execution',graph:'CSA Graph'};
 
@@ -699,6 +702,48 @@
     return g;
   }
 
+  // The Tensor stage is per-graph; these helpers carry its visible tab, dump
+  // mode and paging across a Structure <-> Instance transition instead of
+  // reopening every stage at its default page.
+  function captureTensorStage(host){
+    const stage=host?.querySelector('.csa-tensor-stage:not([hidden])');
+    if(!stage)return null;
+    const tab=stage.querySelector('[data-tensor-tab][aria-pressed="true"]')?.dataset.tensorTab||'transform';
+    const saved={tab,symbol:stage.querySelector('.tensor-stage-identity b')?.textContent||null};
+    if(tab!=='dump')return saved;
+    saved.mode=stage.querySelector('[data-dump-mode][aria-pressed="true"]')?.dataset.dumpMode||null;
+    saved.scope=stage.querySelector('[data-dump-scope]')?.value||null;
+    saved.rowAxis=stage.querySelector('[data-dump-axis="rowAxis"]')?.value||null;
+    saved.colAxis=stage.querySelector('[data-dump-axis="colAxis"]')?.value||null;
+    saved.row=stage.querySelector('[data-dump-page-select="row"]')?.value||null;
+    saved.col=stage.querySelector('[data-dump-page-select="col"]')?.value||null;
+    saved.fixed=[...stage.querySelectorAll('[data-dump-fixed]')].map(i=>i.value);
+    saved.selected=stage.querySelector('[data-dump-cell].is-selected')?.dataset.dumpCell||null;
+    return saved;
+  }
+  function restoreTensorStage(host,saved){
+    if(!saved)return;
+    const stage=host?.querySelector('.csa-tensor-stage:not([hidden])');
+    if(!stage)return;
+    if(saved.symbol&&stage.querySelector('.tensor-stage-identity b')?.textContent!==saved.symbol)return;
+    if(saved.tab==='dump')stage.querySelector('[data-tensor-tab="dump"]')?.click();
+    if(saved.tab!=='dump')return;
+    if(saved.mode)stage.querySelector(`[data-dump-mode="${saved.mode}"]`)?.click();
+    const setSelect=(selector,value)=>{if(value==null)return;const el=stage.querySelector(selector);if(!el||el.value===String(value))return;el.value=String(value);el.dispatchEvent(new Event('change',{bubbles:true}));};
+    setSelect('[data-dump-scope]',saved.scope);
+    setSelect('[data-dump-axis="rowAxis"]',saved.rowAxis);
+    setSelect('[data-dump-axis="colAxis"]',saved.colAxis);
+    (saved.fixed||[]).forEach((value,index)=>{setSelect(`[data-dump-fixed="${index}"]`,value);});
+    setSelect('[data-dump-page-select="row"]',saved.row);
+    setSelect('[data-dump-page-select="col"]',saved.col);
+    if(saved.selected)stage.querySelector(`[data-dump-cell="${saved.selected}"]`)?.click();
+  }
+  function setGraphHostVisibility(hidden){
+    // Keep the shared Tensor stage mounted and visible below the graph; only
+    // the graph viewport itself is handed to the motion layer.
+    root?.querySelectorAll('.csa-graph-instance-host .viz2-instance-viewport,.csa-canonical-template-host .viz2-instance-viewport').forEach(el=>{el.style.visibility=hidden?'hidden':'';});
+  }
+
   function mount(){
     root=document.createElement('section');root.id='csaExplorer';root.className='pto-ide-frame__pane viz2 csa-explorer';root.hidden=true;
     root.setAttribute('aria-label','DeepSeek V4 CSA Compute Explorer');
@@ -752,38 +797,70 @@
       if(b.dataset.csaKernelStage){if(sharedGraphStages[b.dataset.csaKernelStage])enterSharedStage(b.dataset.csaKernelStage);else{activeKernelStage=b.dataset.csaKernelStage;}render();return;}
       if(b.dataset.csaGraphScale){
         const next=b.dataset.csaGraphScale;
-        const graphSelection=(state.graphScale==='instances'?graphInstanceController:semanticController)?.getSelection?.();
-        if(next!==state.graphScale){
-          const shared=activeSharedStage();
-          state.graphScale=next;
-          if(next==='instances')state.graphStage=shared?shared.id:qkPvId;
-          if(shared){
-            const v=state.views.graph;
-            v.camera=null;
-            if(next==='instances'&&!v.expanded.some(id=>id.split('/').length>=3)){
-              const cur=semanticNodes.get(graphIdForFocus());
-              const ctx=cur?.stageContext||cur?.compressor;
-              const info=ctx?.kernel?shared.model?.kernels?.get(ctx.kernel):null;
-              const focusKernel=info?shared.kernelPath(info):null;
-              const targetKernel=focusKernel&&semanticNodes.has(focusKernel)?focusKernel:shared.defaultInstanceKernel;
-              v.expanded=[...new Set([...shared.baseExpanded,...ancestorsOf(targetKernel),targetKernel])];
-              v.scope='local';
-            }
-            const id=graphIdForFocus();
-            if(id){
-              let normalized=id;
-              if(next==='structure'){
-                const zeroed=id.replace(/:([sq]\d*):(\d+)(?=-acc$|$)/,':$1:0');
-                const stripped=id.replace(/:(\d+)(?=-acc$|$)/,'');
-                normalized=semanticNodes.has(zeroed)?zeroed:semanticNodes.has(stripped)?stripped:id;
-              }else{
-                normalized=semanticNodes.has(id+':0')?id+':0':id;
-              }
-              if(semanticNodes.has(normalized)){const open=v.inspectorOpen;setFocus(graphFocus(normalized));v.nodeId=normalized;v.inspectorOpen=open;}
-            }
+        if(next===state.graphScale)return;
+        const fromScale=state.graphScale,morph=global.PtoCsaGraphMorph;
+        const sourceController=fromScale==='instances'?graphInstanceController:semanticController;
+        const selectionDetail=sourceController?.getSelectionDetail?.()||null;
+        const graphSelection=selectionDetail?.symbol||sourceController?.getSelection?.()||null;
+        const graphCamera=sourceController?.getCamera?.();
+        const sourceHost=fromScale==='instances'?root.querySelector('.csa-graph-instance-host'):root.querySelector('.csa-canonical-template-host');
+        const tensorState=captureTensorStage(sourceHost||root);
+        // Capture the objects that are on screen right now. If a previous
+        // transition is still running, its current interpolation is the
+        // start frame, so a rapid second click continues instead of jumping.
+        let sourceFrame=null;
+        if(morph?.isActive()){sourceFrame=morph.interrupt();setGraphHostVisibility(false);}
+        else if(sourceController?.getMorphFrame)sourceFrame=sourceController.getMorphFrame();
+        if(fromScale==='instances'&&selectionDetail)retainedInstanceSelection=selectionDetail;
+        else if(next==='structure'&&retainedInstanceSelection&&retainedInstanceSelection.symbol!==graphSelection)retainedInstanceSelection=null;
+
+        const shared=activeSharedStage();
+        state.graphScale=next;
+        if(next==='instances')state.graphStage=shared?shared.id:qkPvId;
+        if(shared){
+          const v=state.views.graph;
+          v.camera=null;
+          if(next==='instances'&&!v.expanded.some(id=>id.split('/').length>=3)){
+            const cur=semanticNodes.get(graphIdForFocus());
+            const ctx=cur?.stageContext||cur?.compressor;
+            const info=ctx?.kernel?shared.model?.kernels?.get(ctx.kernel):null;
+            const focusKernel=info?shared.kernelPath(info):null;
+            const targetKernel=focusKernel&&semanticNodes.has(focusKernel)?focusKernel:shared.defaultInstanceKernel;
+            v.expanded=[...new Set([...shared.baseExpanded,...ancestorsOf(targetKernel),targetKernel])];
+            v.scope='local';
           }
-          render();
-          if(graphSelection)(next==='instances'?graphInstanceController:semanticController)?.selectSymbol?.(graphSelection);
+          const id=graphIdForFocus();
+          if(id){
+            let normalized=id;
+            if(next==='structure'){
+              const zeroed=id.replace(/:([sq]\d*):(\d+)(?=-acc$|$)/,':$1:0');
+              const stripped=id.replace(/:(\d+)(?=-acc$|$)/,'');
+              normalized=semanticNodes.has(zeroed)?zeroed:semanticNodes.has(stripped)?stripped:id;
+            }else{
+              normalized=semanticNodes.has(id+':0')?id+':0':id;
+            }
+            if(semanticNodes.has(normalized)){const open=v.inspectorOpen;setFocus(graphFocus(normalized));v.nodeId=normalized;v.inspectorOpen=open;}
+          }
+        }
+        render();
+        const targetController=next==='instances'?graphInstanceController:semanticController;
+        if(graphSelection){
+          const wanted=next==='instances'&&retainedInstanceSelection&&retainedInstanceSelection.symbol===graphSelection?retainedInstanceSelection:null;
+          targetController?.selectSymbol?.(graphSelection,{
+            hb:wanted?.hb,segment:wanted?.segment,
+            precisionEntry:global.PtoCsaStoryInvestigation?.getContext?.().investigation==='precision'&&!graphCamera?.manual,
+            precisionScale:global.PtoCsaStoryInvestigation?.getContext?.().investigation==='precision'&&graphCamera?.manual?graphCamera.scale:undefined
+          });
+        }
+        const targetFrame=targetController?.prepareMorphFrame?.()||targetController?.getMorphFrame?.()||null;
+        const targetHost=next==='instances'?root.querySelector('.csa-graph-instance-host'):root.querySelector('.csa-canonical-template-host');
+        if(tensorState)restoreTensorStage(targetHost||root,tensorState);
+        if(morph&&sourceFrame&&targetFrame&&global.PtoCsaCanonicalQk){
+          setGraphHostVisibility(true);
+          morph.play(sourceFrame,targetFrame,{onDone:()=>setGraphHostVisibility(false)});
+          chrome();
+        }else{
+          setGraphHostVisibility(false);
         }
         return;
       }
@@ -1376,6 +1453,8 @@
     qkPipelineController.update(isQkFocus(state.focus)?state.focus:null,context,qkController?.getScenario(),state.pipelineScale,state.activeStoryAct,effectiveLens());
   }
   function render(){
+    if(global.PtoCsaGraphMorph?.isActive())global.PtoCsaGraphMorph.cancel();
+    setGraphHostVisibility(false);
     syncP9Slider(state.tab);
     controller?.destroy();controller=null;semanticController?.destroy();semanticController=null;const stage=root.querySelector('.csa-stage'),view=state.views[state.tab];stage.replaceChildren();
     const kernelStageModel=activeKernelStage===qProjectionId?global.PtoCsaQProjectionModel
@@ -1474,8 +1553,9 @@
       root.querySelector('.csa-inspector').hidden=true;
       const templateHost=document.createElement('div');templateHost.className='csa-canonical-template-host';stage.append(templateHost);
       const sc=qkController?.getScenario()||global.PtoCsaQkWork.deriveScenario({mode:'source',workload:global.PTO_CSA_QK_RUNTIME_TRACE?'trace':'mixed',position:8192,rank:state.rank});
-      semanticController=global.PtoCsaInstanceGraph.mount(templateHost,{template:true,onSource:qkSource,onOpenPipeline:()=>{state.tab='pipeline';state.pipelineStage=qkPvId;state.pipelineScale='instances';render();}});
-      semanticController.update(sc);chrome();return;
+      const selectTemplateItem=itemId=>{const it=sc.byId.get(itemId);if(!it)return;const d=global.PtoCsaQkWork.getWorkItemDetails(it.id,sc.queue,sc.blockCount);setFocus({kind:'work-item',rank:state.rank,scenarioId:it.scenarioId,moduleId:qkPvId,operationId:qkPvId+'/dispatch',workItemId:it.id,requestIndex:it.requestIndex,tokenIndex:it.token,positionId:it.positionId,sparseBlockIndex:it.sparseBlock,valid:it.valid,validKvCount:it.validKvCount,queuePosition:d.queuePosition,laneId:d.block,laneIteration:d.iteration});chrome();};
+      semanticController=global.PtoCsaInstanceGraph.mount(templateHost,{template:true,onSource:qkSource,onSelectItem:selectTemplateItem,onOpenPipeline:itemId=>{selectTemplateItem(itemId);state.tab='pipeline';state.pipelineStage=qkPvId;state.pipelineScale='instances';render();}});
+      semanticController.update(sc,state.focus?.workItemId);chrome();return;
     }
     if(qkActive){
       ensureQkController(qkHost);
@@ -1687,7 +1767,7 @@
     if(state.tab!=='graph')details();chrome();
   }
   function open(button){if(!root)mount();if(state.open)return;trigger=button;state.open=true;root.hidden=false;const area=document.getElementById('ideWorkarea');area.dataset.visualization2='open';previousInert=[...area.children].filter(el=>el!==root).map(el=>[el,el.inert]);previousInert.forEach(([el])=>el.inert=true);render();root.querySelector('[data-csa-tab="'+state.tab+'"]').focus();}
-  function close(){if(!state.open)return;cancelActiveMorph();saveCamera();navigationReturn=null;qkController?.pause();stageControllers.get(activeKernelStage)?.pause();semanticController?.destroy();semanticController=null;state.open=false;root.hidden=true;delete document.getElementById('ideWorkarea').dataset.visualization2;previousInert.forEach(([el,inert])=>el.inert=inert);previousInert=[];trigger?.isConnected&&trigger.focus({preventScroll:true});}
+  function close(){if(!state.open)return;global.PtoCsaGraphMorph?.cancel();setGraphHostVisibility(false);cancelActiveMorph();saveCamera();navigationReturn=null;qkController?.pause();stageControllers.get(activeKernelStage)?.pause();semanticController?.destroy();semanticController=null;state.open=false;root.hidden=true;delete document.getElementById('ideWorkarea').dataset.visualization2;previousInert.forEach(([el,inert])=>el.inert=inert);previousInert=[];trigger?.isConnected&&trigger.focus({preventScroll:true});}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-visualization2-open]');if(b&&global.PtoComputeIDE.getScene()==='csa')open(b);});
   function getActiveKernel(){
     const visibleStage=activeKernelStage||(state.tab==='graph'?state.graphStage:state.tab==='pipeline'?state.pipelineStage:state.assignmentStage);
@@ -1847,6 +1927,14 @@
     selectStageKernel,
     getActiveKernel,
     getStages:()=>assignmentStages.map(s=>({...s})),
+    selectCanonicalTensor:(symbol,selectionOptions)=>{(state.graphScale==='instances'?graphInstanceController:semanticController)?.selectSymbol?.(symbol,selectionOptions);},
+    focusWorkItem:itemId=>{
+      const sc=qkController?.getScenario()||global.PtoCsaQkWork.deriveScenario({mode:'source',workload:global.PTO_CSA_QK_RUNTIME_TRACE?'trace':'mixed',position:8192,rank:state.rank});
+      const item=sc.byId.get(itemId);if(!item)return false;
+      const d=global.PtoCsaQkWork.getWorkItemDetails(itemId,sc.queue,sc.blockCount);
+      setFocus({kind:'work-item',rank:state.rank,scenarioId:item.scenarioId,moduleId:qkPvId,operationId:qkPvId+'/dispatch',workItemId:item.id,requestIndex:item.requestIndex,tokenIndex:item.token,positionId:item.positionId,sparseBlockIndex:item.sparseBlock,valid:item.valid,validKvCount:item.validKvCount,queuePosition:d.queuePosition,laneId:d.block,laneIteration:d.iteration});
+      render();return true;
+    },
     getQkState:()=>qkController?.getState?.()||null,
     getQkScenario:()=>qkController?.getScenario?.()||null,
     setQkWorkload:w=>{qkController?.setWorkload?.(w);},

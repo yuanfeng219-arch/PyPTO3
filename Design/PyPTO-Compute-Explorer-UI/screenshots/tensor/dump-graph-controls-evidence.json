@@ -1,0 +1,1051 @@
+[
+  {
+    "name": "graph-controls-standalone-1440-entry",
+    "scale": "90%",
+    "transform": "translate(-54.6px, -749.5px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 364,
+        "width": 237,
+        "height": 52,
+        "top": 364,
+        "right": 1388,
+        "bottom": 416,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-5\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 372,
+        "width": 38,
+        "height": 36,
+        "top": 372,
+        "right": 1197,
+        "bottom": 408,
+        "left": 1159
+      }
+    },
+    "stageTop": 444
+  },
+  {
+    "name": "graph-controls-standalone-1440-fit-stage",
+    "scale": "13%",
+    "transform": "translate(596px, 12px) scale(0.131544)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 364,
+        "width": 237,
+        "height": 52,
+        "top": 364,
+        "right": 1388,
+        "bottom": 416,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-5\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 372,
+        "width": 38,
+        "height": 36,
+        "top": 372,
+        "right": 1197,
+        "bottom": 408,
+        "left": 1159
+      }
+    },
+    "stageTop": 444
+  },
+  {
+    "name": "graph-controls-standalone-1440-zoom",
+    "scale": "16%",
+    "transform": "translate(571px, -22px) scale(0.16443)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 364,
+        "width": 237,
+        "height": 52,
+        "top": 364,
+        "right": 1388,
+        "bottom": 416,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-5\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 372,
+        "width": 38,
+        "height": 36,
+        "top": 372,
+        "right": 1197,
+        "bottom": 408,
+        "left": 1159
+      }
+    },
+    "stageTop": 444
+  },
+  {
+    "name": "graph-controls-standalone-1440-manual-scale-switch",
+    "scale": "113%",
+    "transform": "translate(-733.875px, -95.875px) scale(1.125)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 364,
+        "width": 237,
+        "height": 52,
+        "top": 364,
+        "right": 1388,
+        "bottom": 416,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 372,
+        "width": 38,
+        "height": 36,
+        "top": 372,
+        "right": 1197,
+        "bottom": 408,
+        "left": 1159
+      }
+    },
+    "stageTop": 444
+  },
+  {
+    "name": "graph-controls-standalone-1440-tiers",
+    "scale": "90%",
+    "transform": "translate(-227.4px, -243.7px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 364,
+        "width": 237,
+        "height": 52,
+        "top": 364,
+        "right": 1388,
+        "bottom": 416,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 372,
+        "width": 38,
+        "height": 36,
+        "top": 372,
+        "right": 1197,
+        "bottom": 408,
+        "left": 1159
+      }
+    },
+    "stageTop": 444
+  },
+  {
+    "name": "graph-controls-standalone-1440-tiers-fit",
+    "scale": "26%",
+    "transform": "translate(458px, 12px) scale(0.261333)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 364,
+        "width": 237,
+        "height": 52,
+        "top": 364,
+        "right": 1388,
+        "bottom": 416,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 372,
+        "width": 38,
+        "height": 36,
+        "top": 372,
+        "right": 1197,
+        "bottom": 408,
+        "left": 1159
+      }
+    },
+    "stageTop": 444
+  },
+  {
+    "name": "graph-controls-standalone-1440-full-fit",
+    "scale": "82%",
+    "transform": "translate(14px, 15px) scale(0.823671)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 804,
+        "width": 237,
+        "height": 52,
+        "top": 804,
+        "right": 1388,
+        "bottom": 856,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 812,
+        "width": 38,
+        "height": 36,
+        "top": 812,
+        "right": 1197,
+        "bottom": 848,
+        "left": 1159
+      }
+    }
+  },
+  {
+    "name": "graph-controls-embed-1440-entry",
+    "scale": "90%",
+    "transform": "translate(93.9px, -744.9px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 312,
+        "width": 237,
+        "height": 52,
+        "top": 312,
+        "right": 1388,
+        "bottom": 364,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-4\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 320,
+        "width": 38,
+        "height": 36,
+        "top": 320,
+        "right": 1197,
+        "bottom": 356,
+        "left": 1159
+      }
+    },
+    "stageTop": 392
+  },
+  {
+    "name": "graph-controls-embed-1440-fit-stage",
+    "scale": "10%",
+    "transform": "translate(623px, 12px) scale(0.0966443)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 312,
+        "width": 237,
+        "height": 52,
+        "top": 312,
+        "right": 1388,
+        "bottom": 364,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-4\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 320,
+        "width": 38,
+        "height": 36,
+        "top": 320,
+        "right": 1197,
+        "bottom": 356,
+        "left": 1159
+      }
+    },
+    "stageTop": 392
+  },
+  {
+    "name": "graph-controls-embed-1440-zoom",
+    "scale": "12%",
+    "transform": "translate(604.75px, -15.5px) scale(0.120805)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 312,
+        "width": 237,
+        "height": 52,
+        "top": 312,
+        "right": 1388,
+        "bottom": 364,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-4\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 320,
+        "width": 38,
+        "height": 36,
+        "top": 320,
+        "right": 1197,
+        "bottom": 356,
+        "left": 1159
+      }
+    },
+    "stageTop": 392
+  },
+  {
+    "name": "graph-controls-embed-1440-manual-scale-switch",
+    "scale": "113%",
+    "transform": "translate(-733.875px, -123.875px) scale(1.125)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 312,
+        "width": 237,
+        "height": 52,
+        "top": 312,
+        "right": 1388,
+        "bottom": 364,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-6\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 320,
+        "width": 38,
+        "height": 36,
+        "top": 320,
+        "right": 1197,
+        "bottom": 356,
+        "left": 1159
+      }
+    },
+    "stageTop": 392
+  },
+  {
+    "name": "graph-controls-embed-1440-tiers",
+    "scale": "90%",
+    "transform": "translate(-227.4px, -300.5px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 312,
+        "width": 237,
+        "height": 52,
+        "top": 312,
+        "right": 1388,
+        "bottom": 364,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-6\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 320,
+        "width": 38,
+        "height": 36,
+        "top": 320,
+        "right": 1197,
+        "bottom": 356,
+        "left": 1159
+      }
+    },
+    "stageTop": 392
+  },
+  {
+    "name": "graph-controls-embed-1440-tiers-fit",
+    "scale": "19%",
+    "transform": "translate(526px, 12px) scale(0.186667)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 312,
+        "width": 237,
+        "height": 52,
+        "top": 312,
+        "right": 1388,
+        "bottom": 364,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-6\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 320,
+        "width": 38,
+        "height": 36,
+        "top": 320,
+        "right": 1197,
+        "bottom": 356,
+        "left": 1159
+      }
+    },
+    "stageTop": 392
+  },
+  {
+    "name": "graph-controls-embed-1440-full-fit",
+    "scale": "76%",
+    "transform": "translate(69px, 12px) scale(0.75718)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 1151,
+        "y": 752,
+        "width": 237,
+        "height": 52,
+        "top": 752,
+        "right": 1388,
+        "bottom": 804,
+        "left": 1151
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-6\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 1159,
+        "y": 760,
+        "width": 38,
+        "height": 36,
+        "top": 760,
+        "right": 1197,
+        "bottom": 796,
+        "left": 1159
+      }
+    }
+  },
+  {
+    "name": "graph-controls-standalone-1280-entry",
+    "scale": "90%",
+    "transform": "translate(13.9px, -768.9px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 264,
+        "width": 237,
+        "height": 52,
+        "top": 264,
+        "right": 1228,
+        "bottom": 316,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-5\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 272,
+        "width": 38,
+        "height": 36,
+        "top": 272,
+        "right": 1037,
+        "bottom": 308,
+        "left": 999
+      }
+    },
+    "stageTop": 344
+  },
+  {
+    "name": "graph-controls-standalone-1280-fit-stage",
+    "scale": "6%",
+    "transform": "translate(567px, 12px) scale(0.0644295)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 264,
+        "width": 237,
+        "height": 52,
+        "top": 264,
+        "right": 1228,
+        "bottom": 316,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-5\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 272,
+        "width": 38,
+        "height": 36,
+        "top": 272,
+        "right": 1037,
+        "bottom": 308,
+        "left": 999
+      }
+    },
+    "stageTop": 344
+  },
+  {
+    "name": "graph-controls-standalone-1280-zoom",
+    "scale": "8%",
+    "transform": "translate(554.75px, -9.5px) scale(0.0805369)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 264,
+        "width": 237,
+        "height": 52,
+        "top": 264,
+        "right": 1228,
+        "bottom": 316,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-5\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 272,
+        "width": 38,
+        "height": 36,
+        "top": 272,
+        "right": 1037,
+        "bottom": 308,
+        "left": 999
+      }
+    },
+    "stageTop": 344
+  },
+  {
+    "name": "graph-controls-standalone-1280-manual-scale-switch",
+    "scale": "113%",
+    "transform": "translate(-813.875px, -145.875px) scale(1.125)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 264,
+        "width": 237,
+        "height": 52,
+        "top": 264,
+        "right": 1228,
+        "bottom": 316,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 272,
+        "width": 38,
+        "height": 36,
+        "top": 272,
+        "right": 1037,
+        "bottom": 308,
+        "left": 999
+      }
+    },
+    "stageTop": 344
+  },
+  {
+    "name": "graph-controls-standalone-1280-tiers",
+    "scale": "90%",
+    "transform": "translate(-307.4px, -322.5px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 264,
+        "width": 237,
+        "height": 52,
+        "top": 264,
+        "right": 1228,
+        "bottom": 316,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 272,
+        "width": 38,
+        "height": 36,
+        "top": 272,
+        "right": 1037,
+        "bottom": 308,
+        "left": 999
+      }
+    },
+    "stageTop": 344
+  },
+  {
+    "name": "graph-controls-standalone-1280-tiers-fit",
+    "scale": "13%",
+    "transform": "translate(500px, 12px) scale(0.128)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 264,
+        "width": 237,
+        "height": 52,
+        "top": 264,
+        "right": 1228,
+        "bottom": 316,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 272,
+        "width": 38,
+        "height": 36,
+        "top": 272,
+        "right": 1037,
+        "bottom": 308,
+        "left": 999
+      }
+    },
+    "stageTop": 344
+  },
+  {
+    "name": "graph-controls-standalone-1280-full-fit",
+    "scale": "70%",
+    "transform": "translate(37px, 12px) scale(0.699739)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 704,
+        "width": 237,
+        "height": 52,
+        "top": 704,
+        "right": 1228,
+        "bottom": 756,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-7\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 712,
+        "width": 38,
+        "height": 36,
+        "top": 712,
+        "right": 1037,
+        "bottom": 748,
+        "left": 999
+      }
+    }
+  },
+  {
+    "name": "graph-controls-embed-1280-entry",
+    "scale": "90%",
+    "transform": "translate(13.9px, -776.9px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 248,
+        "width": 237,
+        "height": 52,
+        "top": 248,
+        "right": 1228,
+        "bottom": 300,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-4\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 256,
+        "width": 38,
+        "height": 36,
+        "top": 256,
+        "right": 1037,
+        "bottom": 292,
+        "left": 999
+      }
+    },
+    "stageTop": 328
+  },
+  {
+    "name": "graph-controls-embed-1280-fit-stage",
+    "scale": "5%",
+    "transform": "translate(575px, 12px) scale(0.0536913)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 248,
+        "width": 237,
+        "height": 52,
+        "top": 248,
+        "right": 1228,
+        "bottom": 300,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-4\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 256,
+        "width": 38,
+        "height": 36,
+        "top": 256,
+        "right": 1037,
+        "bottom": 292,
+        "left": 999
+      }
+    },
+    "stageTop": 328
+  },
+  {
+    "name": "graph-controls-embed-1280-zoom",
+    "scale": "7%",
+    "transform": "translate(564.75px, -7.5px) scale(0.0671141)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 248,
+        "width": 237,
+        "height": 52,
+        "top": 248,
+        "right": 1228,
+        "bottom": 300,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-4\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 256,
+        "width": 38,
+        "height": 36,
+        "top": 256,
+        "right": 1037,
+        "bottom": 292,
+        "left": 999
+      }
+    },
+    "stageTop": 328
+  },
+  {
+    "name": "graph-controls-embed-1280-manual-scale-switch",
+    "scale": "113%",
+    "transform": "translate(-813.875px, -153.875px) scale(1.125)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 252,
+        "width": 237,
+        "height": 52,
+        "top": 252,
+        "right": 1228,
+        "bottom": 304,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-13\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 260,
+        "width": 38,
+        "height": 36,
+        "top": 260,
+        "right": 1037,
+        "bottom": 296,
+        "left": 999
+      }
+    },
+    "stageTop": 332
+  },
+  {
+    "name": "graph-controls-embed-1280-tiers",
+    "scale": "90%",
+    "transform": "translate(-307.4px, -330.5px) scale(0.9)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": false,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 252,
+        "width": 237,
+        "height": 52,
+        "top": 252,
+        "right": 1228,
+        "bottom": 304,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-13\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 260,
+        "width": 38,
+        "height": 36,
+        "top": 260,
+        "right": 1037,
+        "bottom": 296,
+        "left": 999
+      }
+    },
+    "stageTop": 332
+  },
+  {
+    "name": "graph-controls-embed-1280-tiers-fit",
+    "scale": "11%",
+    "transform": "translate(519px, 12px) scale(0.106667)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 252,
+        "width": 237,
+        "height": 52,
+        "top": 252,
+        "right": 1228,
+        "bottom": 304,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-13\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 260,
+        "width": 38,
+        "height": 36,
+        "top": 260,
+        "right": 1037,
+        "bottom": 296,
+        "left": 999
+      }
+    },
+    "stageTop": 332
+  },
+  {
+    "name": "graph-controls-embed-1280-full-fit",
+    "scale": "63%",
+    "transform": "translate(97px, 12px) scale(0.626632)",
+    "noSummaryRow": true,
+    "viewportTopGap": 0,
+    "selectedVisible": true,
+    "fitWithinCanvas": true,
+    "dock": {
+      "rect": {
+        "x": 991,
+        "y": 652,
+        "width": 237,
+        "height": 52,
+        "top": 652,
+        "right": 1228,
+        "bottom": 704,
+        "left": 991
+      },
+      "insideViewport": true,
+      "border": "0px",
+      "backdrop": "url(\"#liquid-glass-13\") saturate(1)",
+      "preset": "control",
+      "buttonSize": {
+        "x": 999,
+        "y": 660,
+        "width": 38,
+        "height": 36,
+        "top": 660,
+        "right": 1037,
+        "bottom": 696,
+        "left": 999
+      }
+    }
+  },
+  {
+    "name": "expert-r2-hold",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    },
+    "buttons": [
+      "<button type=\"button\" class=\"ads-opt \" data-ads-opt=\"1\">\n        <span class=\"ads-keycap mono\">2</span>\n        <span class=\"ads-opt-label\">采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进</span>\n        <span class=\"badge-pill badge-recommend ads-recommend\">推荐</span>\n        <span class=\"ads-arrow\" aria-hidden=\"true\">→</span>\n      </button>",
+      "<button type=\"submit\" class=\"ads-send-btn\" id=\"alertDockSendBtn\" disabled=\"\">发送</button>"
+    ]
+  },
+  {
+    "name": "errors",
+    "errors": []
+  }
+]

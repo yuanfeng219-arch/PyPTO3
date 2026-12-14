@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一个 token 的 KV 是怎么读进来的</title>
+<style>
+  :root{
+    --bg:#0e1014; --panel:#171a20; --line:#262c35; --text:#e6eaf0; --dim:#8b94a3;
+    --cell:#242a33; --window:#85A894; --cmp:#E3C463; --out:#8DAED4; --q:#5f6b7d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #1a1f27 0%, var(--bg) 60%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:32px 24px;
+  }
+  .wrap{width:100%;max-width:1180px}
+  header{margin-bottom:26px}
+  h1{font-size:22px;font-weight:600;margin:0 0 8px;letter-spacing:.2px}
+  .sub{color:var(--dim);font-size:14px;line-height:1.6;margin:0}
+  .sub b{color:#c9d3e0;font-weight:500}
+
+  .stage{
+    display:grid;
+    grid-template-columns:minmax(300px,1fr) 34px auto 34px 290px;
+    grid-template-rows:auto auto;
+    gap:16px 0;
+    align-items:center;
+  }
+  .panic{grid-column:1;grid-row:1}
+  .pamp{grid-column:1;grid-row:2}
+  .railA{grid-column:2;grid-row:1}
+  .railB{grid-column:2;grid-row:2}
+  .kvbox{grid-column:3;grid-row:1/3;align-self:center}
+  .railC{grid-column:4;grid-row:1/3;align-self:center}
+  .outbox{grid-column:5;grid-row:1/3;align-self:center}
+
+  .panel{
+    background:linear-gradient(180deg,#191d24,#15181e);
+    border:1px solid var(--line);border-radius:14px;padding:13px 15px 15px;
+    transition:border-color .35s, box-shadow .35s, opacity .35s;
+  }
+  .panel.on{border-color:#3a4658;box-shadow:0 0 0 1px rgba(120,150,190,.12), 0 12px 30px -18px #000}
+  .phead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
+  .pname{font-size:12.5px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+  .pmeta{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rows{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+  .row{height:13px;border-radius:2px;background:var(--cell);transition:background .3s, transform .3s}
+  .row.hot{background:var(--window)}
+  .row.hotc{background:var(--cmp)}
+  .row.dim{opacity:.35}
+
+  .rail{position:relative;display:flex;align-items:center;justify-content:center}
+  .rail::before{content:"";position:absolute;left:0;right:0;height:1px;background:var(--line)}
+  .rail.lit::before{background:linear-gradient(90deg,transparent,#4a5a70,transparent)}
+  .dot{
+    position:absolute;width:6px;height:6px;border-radius:50%;background:#cfd8e4;
+    box-shadow:0 0 10px currentColor;opacity:0;left:0;
+  }
+  .rail.lit .dot{opacity:1;animation:travel .55s linear}
+  @keyframes travel{from{left:2px}to{left:calc(100% - 8px)}}
+
+  .kvbox .panel{background:linear-gradient(180deg,#1a2029,#141821);border-color:#314055;padding:13px 15px 13px}
+  .kvgrid{display:grid;grid-template-columns:repeat(16,13px);gap:3px;justify-content:start}
+  .kv{width:13px;height:11px;border-radius:2px;background:var(--cell);transition:background .22s}
+  .kv.fw{background:var(--window)}
+  .kv.fc{background:var(--cmp)}
+  .kv.pulse{background:#c8d6e8}
+
+  .outbox .panel{background:linear-gradient(180deg,#191d24,#141719)}
+  .bar{height:11px;border-radius:3px;background:linear-gradient(90deg,#3b4a5e,#556a84);margin-bottom:9px}
+  .bar.small{height:6px;background:#39424f;margin-bottom:12px}
+  .scores{display:grid;grid-template-columns:repeat(8,15px);gap:4px;justify-content:start}
+  .score{width:15px;height:15px;border-radius:2px;background:var(--cell);transition:background .2s, opacity .2s}
+  .score.hit{background:var(--out)}
+  .tags{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .tag{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+
+  footer{margin-top:24px;display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:start}
+  .cap{min-height:78px}
+  .captitle{font-size:14px;font-weight:600;margin:0 0 6px}
+  .captitle .badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:2px;background:#2a2f1c;color:#e3c463;border:1px solid #4a4326}
+  .capdesc{color:var(--dim);font-size:13px;line-height:1.65;margin:0}
+  .capdesc em{color:#cfd8e4;font-style:normal}
+
+  .chips{display:flex;gap:8px;align-items:flex-end;margin-top:4px}
+  .chip{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#14171c;transition:.3s}
+  .chip b{display:block;font-size:11px;color:var(--dim);font-weight:500;letter-spacing:.3px}
+  .chip i{display:block;height:4px;border-radius:2px;background:#2b323c;margin:6px 0 5px;transition:.4s}
+  .chip span{font-size:10px;color:#5f6875;font-variant-numeric:tabular-nums}
+  .chip.done{border-color:#3c4a3f;background:#161b18}
+  .chip.done b{color:#a9c0b0}
+  .chip.done i{background:var(--window)}
+  .chip.done.c i{background:var(--cmp)}
+  .chip.done span{color:#94a1ad}
+
+  .hud{display:flex;gap:22px;font-size:12px;color:var(--dim);margin-top:16px;font-variant-numeric:tabular-nums}
+  .hud b{color:#dfe7f1;font-weight:600}
+  .hud .u{color:#6f7a89}
+  .note{margin-top:14px;font-size:11px;color:#5f6875;line-height:1.7}
+  @media (max-width:900px){
+    .stage{grid-template-columns:1fr;grid-template-rows:none;gap:14px}
+    .panic,.pamp,.railA,.railB,.kvbox,.railC,.outbox{grid-column:1;grid-row:auto}
+    .rail{height:24px}
+    .rail::before{width:1px;height:100%;left:50%;right:auto}
+    footer{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>一个 token 的 KV，是怎么读进来的</h1>
+    <p class="sub">CSA decode 阶段每个 token 不读整段历史，只读 <b>5 块 · 共 640 行</b>：1 块近期窗口 + 4 块选中的压缩历史。下面就是这 5 次读取的循环。</p>
+  </header>
+
+  <div class="stage">
+    <!-- 原始 KV -->
+    <div class="panel panic" id="pOri">
+      <div class="phead"><span class="pname">原始 KV 缓存 · ori_kv_flat</span><span class="pmeta">BF16 · GM</span></div>
+      <div class="rows" id="oriRows"></div>
+    </div>
+
+    <div class="rail railA" id="railA"><i class="dot"></i></div>
+
+    <!-- 压缩 KV -->
+    <div class="panel pamp" id="pCmp">
+      <div class="phead"><span class="pname">压缩 KV 缓存 · cmp_kv_flat</span><span class="pmeta">4:1 压缩 · GM</span></div>
+      <div class="rows" id="cmpRows"></div>
+    </div>
+
+    <div class="rail railB" id="railB"><i class="dot"></i></div>
+
+    <!-- 片上缓冲 -->
+    <div class="kvbox">
+      <div class="panel" id="pKv">
+        <div class="phead"><span class="pname">片上缓冲 · qk_kv</span><span class="pmeta">128 行 × 512 维 · L1</span></div>
+        <div class="kvgrid" id="kvGrid"></div>
+        <div class="tags"><span class="tag">只有 128 行</span><span class="tag">五块轮流用</span></div>
+      </div>
+    </div>
+
+    <div class="rail railC" id="railC"><i class="dot"></i></div>
+
+    <!-- 计算 -->
+    <div class="outbox">
+      <div class="panel" id="pOut">
+        <div class="phead"><span class="pname">QK 矩阵乘</span><span class="pmeta">Q 32×512</span></div>
+        <div class="bar"></div>
+        <div class="bar small"></div>
+        <div class="scores" id="scores"></div>
+        <div class="tags"><span class="tag">32 个 query × 128 个 key</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="cap">
+      <p class="captitle" id="capTitle">准备开始<span class="badge" id="capBadge" hidden></span></p>
+      <p class="capdesc" id="capDesc">同一个 query，连续读 5 块历史，每读完一块就算一次 QK 分。</p>
+    </div>
+    <div>
+      <div class="chips" id="chips"></div>
+      <div class="hud">
+        <span>已读 KV <b id="hRows">0</b> <span class="u">/ 640 行</span></span>
+        <span>累计搬运 <b id="hUs">0.0</b> <span class="u">µs</span></span>
+      </div>
+    </div>
+  </footer>
+  <p class="note">示意动画：块数与相对耗时按实测比例简化（滑窗一块约 8µs，压缩一块约 39µs，慢 4–5 倍且要跑 4 次）。读不到的槽位先补 0，后面用有效位掩码中和，不影响分数。</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const CELLS = 128;
+
+/* ---------- 构建格子 ---------- */
+const oriRows = [], cmpRows = [], kvCells = [], scores = [];
+for (let i = 0; i < 16; i++) {
+  const a = document.createElement('i'); a.className = 'row'; $('oriRows').append(a); oriRows.push(a);
+  const b = document.createElement('i'); b.className = 'row'; $('cmpRows').append(b); cmpRows.push(b);
+}
+for (let i = 0; i < CELLS; i++) {
+  const c = document.createElement('i'); c.className = 'kv'; $('kvGrid').append(c); kvCells.push(c);
+  if (i < 32) { const s = document.createElement('i'); s.className = 'score'; $('scores').append(s); scores.push(s); }
+}
+
+/* ---------- 轮次条 ---------- */
+const ROUNDS = [
+  { name: 'SB0 滑窗', us: 8.1, cmp: false },
+  { name: 'SB1 索引', us: 38.6, cmp: true },
+  { name: 'SB2 索引', us: 39.4, cmp: true },
+  { name: 'SB3 索引', us: 37.9, cmp: true },
+  { name: 'SB4 索引', us: 40.3, cmp: true }
+];
+const chipEls = [];
+ROUNDS.forEach((r, i) => {
+  const d = document.createElement('div');
+  d.className = 'chip' + (r.cmp ? ' c' : '');
+  d.innerHTML = `<b>${r.name}</b><i style="width:${Math.round(r.us / 40 * 100)}%"></i><span>${r.us.toFixed(1)} µs</span>`;
+  d.querySelector('i').style.width = '0%';
+  $('chips').append(d);
+  chipEls.push(d);
+});
+
+/* ---------- 小工具 ---------- */
+let usShown = 0, rowsShown = 0;
+function countUp(el, from, to, dur, digits) {
+  const t0 = performance.now();
+  return new Promise(res => {
+    (function step(t) {
+      const k = Math.min(1, (t - t0) / dur);
+      const v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      el.textContent = v.toFixed(digits);
+      if (k < 1) requestAnimationFrame(step); else res();
+    })(t0);
+  });
+}
+function lit(id) {
+  const r = $(id); r.classList.remove('lit'); void r.offsetWidth; r.classList.add('lit');
+  setTimeout(() => r.classList.remove('lit'), 620);
+}
+function clearKv() { kvCells.forEach(c => c.className = 'kv'); }
+
+/* ---------- 动画主体 ---------- */
+async function windowBlock(i) {
+  ROUNDS[0].name = 'SB0 滑窗';
+  $('capTitle').innerHTML = '第 1 块 · 最近 128 个 token<span class="badge">SB0</span>';
+  $('capDesc').innerHTML = '最近 128 个 token 在缓存里是<em>连着放的</em>。不用查表，整段分几次搬运进片上缓冲，一块就完事。';
+  $('pOri').classList.add('on'); $('pCmp').classList.remove('on');
+
+  // 源：高亮最近 16 格（代表 128 行窗口）
+  oriRows.forEach((r, k) => { if (k < 16) r.className = 'row hot'; });
+  await sleep(260);
+
+  // 搬入 qk_kv：分 4 段连续写
+  $('pKv').classList.add('on');
+  for (let chunk = 0; chunk < 4; chunk++) {
+    for (let k = chunk * 32; k < (chunk + 1) * 32; k++) kvCells[k].className = 'kv fw';
+    lit('railA');
+    await sleep(105);
+  }
+  oriRows.forEach(r => r.className = 'row dim');
+  $('pOri').classList.remove('on');
+
+  usShown += 8.1; rowsShown += 128;
+  await countUp($('hUs'), usShown - 8.1, usShown, 300, 1);
+  $('hRows').textContent = rowsShown;
+  chipEls[0].classList.add('done');
+  chipEls[0].querySelector('i').style.width = Math.round(ROUNDS[0].us / 40 * 100) + '%';
+  await matmul();
+}
+
+async function compressedBlock(idx) {
+  const round = ROUNDS[idx];
+  $('capTitle').innerHTML = `第 ${idx + 1} 块 · 选中的压缩历史<span class="badge">SB${idx} · 压缩第 ${idx}/4 次</span>`;
+  $('capDesc').innerHTML = '这块历史被选中了，但它在缓存里<em>散落各处</em>：先读索引、查块表换算出物理位置，再一行一行捞。所以慢，而且每个 token 要重复 4 次。';
+  $('pCmp').classList.add('on'); $('pOri').classList.remove('on');
+  $('pKv').classList.add('on');
+  clearKv();
+
+  // 索引 → 块表：高亮散落的 4 组源行
+  const groups = [[2, 3], [6, 7], [10, 11, 12], [14, 15]];
+  const g = groups[idx - 1] || groups[0];
+  g.forEach(k => { cmpRows[k].className = 'row hotc'; });
+  await sleep(210);
+  lit('railB');
+  await sleep(180);
+
+  // 逐行 gather：一格格点亮，节奏比滑窗碎得多
+  for (let r = 0; r < CELLS; r++) {
+    kvCells[r].className = 'kv fc';
+    if (r % 24 === 0) await sleep(34);
+    else await sleep(5);
+  }
+  cmpRows.forEach(r => r.className = 'row dim');
+  $('pCmp').classList.remove('on');
+
+  usShown += round.us; rowsShown += 128;
+  await countUp($('hUs'), usShown - round.us, usShown, 320, 1);
+  $('hRows').textContent = rowsShown;
+  const chip = chipEls[idx];
+  chip.classList.add('done');
+  chip.querySelector('i').style.width = Math.round(round.us / 40 * 100) + '%';
+  await matmul();
+}
+
+async function matmul() {
+  lit('railC');
+  $('pOut').classList.add('on');
+  scores.forEach(s => s.classList.add('hit'));
+  kvCells.forEach(c => c.classList.add('pulse'));
+  await sleep(230);
+  kvCells.forEach(c => c.classList.remove('pulse'));
+  await sleep(90);
+  scores.forEach(s => s.classList.remove('hit'));
+  $('pOut').classList.remove('on');
+  await sleep(80);
+}
+
+function reset() {
+  oriRows.forEach(r => r.className = 'row');
+  cmpRows.forEach(r => r.className = 'row');
+  clearKv();
+  scores.forEach(s => s.className = 'score');
+  chipEls.forEach(c => { c.classList.remove('done'); c.querySelector('i').style.width = '0%'; });
+  usShown = 0; rowsShown = 0;
+  $('hUs').textContent = '0.0'; $('hRows').textContent = '0';
+  ['pOri', 'pCmp', 'pKv', 'pOut'].forEach(id => $(id).classList.remove('on'));
+}
+
+async function loop() {
+  while (true) {
+    reset();
+    $('capTitle').innerHTML = '准备开始<span class="badge" hidden></span>';
+    $('capDesc').innerHTML = '同一个 query，连续读 5 块历史，每读完一块就算一次 QK 分。';
+    await sleep(900);
+    await windowBlock();
+    for (let i = 1; i <= 4; i++) await compressedBlock(i);
+
+    $('capTitle').innerHTML = '五块读完 · 一次完整注意力';
+    $('capDesc').innerHTML = '640 行历史、5 轮读取，压缩那 4 轮吃掉了绝大部分时间——这就是这个 kernel 的优化重心。';
+    await sleep(2400);
+  }
+}
+loop();
+</script>
+</body>
+</html>
