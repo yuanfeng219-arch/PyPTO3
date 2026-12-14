@@ -2922,14 +2922,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       green:{baseTop:'#101916',baseMid:'#060b09',glowDeep:'#065236',glowMid:'#18b95c',glowHot:'#a7f342',glowCore:'#f4ffc2',rimBottom:'#e6ffa3',bloom:'#5ee64d'},
       red:{baseTop:'#181316',baseMid:'#080608',glowDeep:'#7d150e',glowMid:'#f04218',glowHot:'#ff9d3b',glowCore:'#fff2cc',rimBottom:'#ffd99e',bloom:'#ff5c21'},
       pending:{baseTop:'#181b22',baseMid:'#0a0c10',glowDeep:'#334155',glowMid:'#64748b',glowHot:'#cbd5e1',glowCore:'#f8fafc',rimBottom:'#e2e8f0',bloom:'#94a3b8'},
-      stall:{hi:'rgba(251,191,36,0.20)',lo:'rgba(245,158,11,0.08)'}
     },
     light:{
       blue:{baseTop:'#1a2234',baseMid:'#0b101b',glowDeep:'#1d4ed8',glowMid:'#3b82f6',glowHot:'#38bdf8',glowCore:'#eef9ff',rimBottom:'#bae6fd',bloom:'#2563eb',warmMid:'#38bdf8',warmHot:'#7dd3fc'},
       green:{baseTop:'#15221d',baseMid:'#0a120f',glowDeep:'#046c4e',glowMid:'#16a34a',glowHot:'#84cc16',glowCore:'#f4ffc2',rimBottom:'#d9f99d',bloom:'#16a34a'},
       red:{baseTop:'#23181a',baseMid:'#100a0b',glowDeep:'#991b1b',glowMid:'#ea580c',glowHot:'#fb923c',glowCore:'#fff2cc',rimBottom:'#fed7aa',bloom:'#ea580c'},
       pending:{baseTop:'#252a34',baseMid:'#13161d',glowDeep:'#475569',glowMid:'#64748b',glowHot:'#cbd5e1',glowCore:'#f8fafc',rimBottom:'#e2e8f0',bloom:'#64748b'},
-      stall:{hi:'rgba(245,158,11,0.22)',lo:'rgba(251,191,36,0.09)'}
     }
   };
   function mixHexColor(a,b,t){
@@ -2986,7 +2984,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     out.push(glassOrbDefs('green',pal.green,isLight));
     out.push(glassOrbDefs('red',pal.red,isLight));
     out.push(glassOrbDefs('pending',pal.pending,isLight));
-    out.push(`<linearGradient id="ls-stall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${pal.stall.hi}"/><stop offset="100%" stop-color="${pal.stall.lo}"/></linearGradient>`);
     // Fixed-size userSpaceOnUse arrowhead so rollback arcs keep a crisp tip at any stroke width.
     out.push(`<marker id="ls-rollback-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="var(--ss-anomaly)"/></marker>`);
     for(const [kind,ink] of Object.entries({blue:'var(--primary)',red:'var(--ss-anomaly)',green:'var(--ss-pass)',pending:'var(--ss-text-muted)'}))out.push(`<marker id="ls-arrow-${kind}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="${ink}"/></marker>`);
@@ -3449,10 +3446,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         const a=curPos[edge.from], p=curPos[edge.to];
         if(a && p)edge.el.setAttribute('d',buildEdgePath(a,p));
       });
-      if(eng.stallPath && curPos['#6'] && curPos['#8'] && curPos['#9']){
-        const hull=buildStallHullPath(curPos['#6'],curPos['#8'],curPos['#9']);
-        eng.stallPath.setAttribute('d',hull.d);
-        if(eng.stallLabel){eng.stallLabel.setAttribute('x',hull.labelX);eng.stallLabel.setAttribute('y',hull.labelY);}
+      if(eng.stallLabel && curPos['#6'] && curPos['#8'] && curPos['#9']){
+        const anchor=stallLabelPosition(curPos['#6'],curPos['#8'],curPos['#9']);
+        eng.stallLabel.setAttribute('x',anchor.labelX);
+        eng.stallLabel.setAttribute('y',anchor.labelY);
       }
       if(eng.targetLine && m.prev.targetY!=null){
         const ty=lerp(m.prev.targetY,m.next.targetY,k);
@@ -3672,7 +3669,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       m.g.setAttribute('opacity',m.curOp.toFixed(3));
     });
 
-    // 4. Stagnation hull, whiskers, and right-side callouts
+    // 4. Stagnation label, whiskers, and right-side callouts
     if(eng.stallLayer){
       const targetStall=!hovId?1:(['#6','#8','#9'].includes(hovId)?0.45:0.25);
       eng.stallOpacity=lerp(eng.stallOpacity,targetStall,kFade);
@@ -3760,38 +3757,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
   // gentle rim "kiss" instead of a gap. Band widths come from maxSlotCount AND the
   // real (scaled) bubble radii, so full-lush circles stay framed inside their own
   // band while every 2-line label stays dead-centre (no tuck nudge, no clipping).
-  // Stagnation underlay (#6 / #8 / #9): an exact C1-continuous "organic capsule".
-  // True semicircular end caps + cubic Beziers whose handles always share their
-  // anchor's Y, so all six joins have a horizontal tangent — ZERO sharp cusps.
-  // The waist dips gently (still padding #8 by >=12px) while the taller right lobe
-  // hugs the larger #9. Recomputed every rAF frame on lens morph / viewport change.
-  function buildStallHullPath(pL,pM,pR) {
-    if(!pL || !pR) return {d:'',labelX:0,labelY:0};
-
-    const xL=pL.cx, yL=pL.cy, RL=pL.r+22;
-    const xR=pR.cx, yR=pR.cy, RR=pR.r+24;
-    const xMid=pM ? pM.cx : (xL+xR)*0.5;
-    const yMid=pM ? pM.cy : (yL+yR)/2;
-    const RM=Math.max((pM ? pM.r+12 : 0), Math.min(RL,RR)*0.90);
-
-    const topL=yL-RL, botL=yL+RL;
-    const topM=yMid-RM, botM=yMid+RM;
-    const topR=yR-RR, botR=yR+RR;
-    const dx1=(xMid-xL)*0.48, dx2=(xR-xMid)*0.48;
-
-    const f=n=>Number(n.toFixed(2));
-    const d=[
-      `M ${f(xL)} ${f(topL)}`,
-      `C ${f(xL+dx1)} ${f(topL)}, ${f(xMid-dx1)} ${f(topM)}, ${f(xMid)} ${f(topM)}`,
-      `C ${f(xMid+dx2)} ${f(topM)}, ${f(xR-dx2)} ${f(topR)}, ${f(xR)} ${f(topR)}`,
-      `A ${f(RR)} ${f(RR)} 0 0 1 ${f(xR)} ${f(botR)}`,
-      `C ${f(xR-dx2)} ${f(botR)}, ${f(xMid+dx2)} ${f(botM)}, ${f(xMid)} ${f(botM)}`,
-      `C ${f(xMid-dx1)} ${f(botM)}, ${f(xL+dx1)} ${f(botL)}, ${f(xL)} ${f(botL)}`,
-      `A ${f(RL)} ${f(RL)} 0 0 1 ${f(xL)} ${f(topL)}`,
-      'Z'
-    ].join(' ');
-    const labelX=(xL+xR)/2, labelY=Math.min(topL,topM,topR)-12;
-    return {d,labelX,labelY};
+  function stallLabelPosition(left, middle, right) {
+    const top = Math.min(left.cy-left.r-22, middle.cy-middle.r-12, right.cy-right.r-24);
+    return {labelX:(left.cx+right.cx)/2, labelY:top-12};
   }
   function buildEdgePath(a,p) {
     const mx=(a.cx+p.cx)/2;
@@ -3975,7 +3943,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const rows = [
       { label: '[1, 128]', pct: 5.5, y: 19, warn: true },
       { label: '+64 尾块', pct: 4.8, y: 37, warn: true },
-      { label: '常规 shape', pct: 0.0, y: 55, warn: false },
+      { label: '常规 Shape', pct: 0.0, y: 55, warn: false },
     ];
     const rowEls = rows.map((r) => {
       const barW = r.pct > 0 ? Math.max(4, r.pct * scale) : 3;
@@ -3986,7 +3954,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         <rect x="${x0}" y="${r.y}" width="${barW.toFixed(1)}" height="10" rx="2" fill="${fill}" opacity="${r.warn ? '0.88' : '0.78'}"/>
         <text x="${valX.toFixed(1)}" y="${r.y + 8.5}" text-anchor="start" fill="${r.warn ? coral : axisInk}" font-size="10" font-weight="600" class="mono">${valText}</text>`;
     }).join('');
-    return `<svg class="ev-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="#10 边界 shape 退化对照：[1,128] 退化 +5.5%，+64 尾块退化 +4.8%，常规 shape 0.0%，均超过 v3 硬门禁 +2.0%">
+    return `<svg class="ev-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="#10 边界 shape 退化对照：[1,128] 退化 +5.5%，+64 尾块退化 +4.8%，常规 Shape 0.0%，仅前两项超过 v3 上限 +2.0%">
       <text x="${gateX}" y="10" text-anchor="middle" fill="${coral}" font-size="9.5" font-weight="600">v3 硬门禁 +2.0%</text>
       <line x1="${x0}" y1="15" x2="${x0}" y2="68" stroke="${divider}" stroke-width="1"/>
       <line x1="${gateX}" y1="14" x2="${gateX}" y2="68" stroke="${coral}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.85"/>
@@ -4220,8 +4188,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     if (state.activeView === 'canvas' && state.act === 1 && state.alertEvidenceOpen) {
       card.innerHTML = `<header class="ev-head"><h3 class="ev-title">编译期 UB 越界拦截</h3><span class="ev-metric mono">#5 · +42 KB</span><button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
         <div class="ev-svg-wrap"><svg width="100%" height="56" viewBox="0 0 400 70" role="img" aria-label="Vec 需求 234 KB，超过 192 KB 预算 42 KB"><text x="10" y="13" fill="var(--ss-text-secondary)" font-size="10">Vec 需求 234 KB</text><text x="292" y="13" text-anchor="middle" fill="var(--ss-coral, #ed907e)" font-size="10">192 KB 预算上限</text><rect x="10" y="27" width="282" height="16" fill="var(--ss-text-secondary)" opacity=".5"/><rect x="292" y="27" width="62" height="16" fill="var(--ss-coral, #ed907e)"/><path d="M292 20V53" stroke="var(--ss-coral, #ed907e)" stroke-dasharray="3 3"/><text x="354" y="65" text-anchor="end" fill="var(--ss-coral, #ed907e)" font-size="10">+42 KB · 编译拦截</text></svg></div>
-        <p class="ev-cause">三级预取在 P36 分配内存地址阶段超出 192 KB 预算 +42 KB，未上板即被编译拦截。</p>
-        <footer class="ev-foot"><a class="ev-card-link" href="../../pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector">在 Pass 编译观测排查 P36 内存分配 ↗</a></footer>`;
+        <p class="ev-cause">三级预取需要 <strong>234 KB</strong>，P36 在分配内存时拦截了 #5。</p>
+        <footer class="ev-foot"><a class="ev-card-link" href="../../pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector">查看 P36 内存分配 ↗</a></footer>`;
       card.hidden = false;
       return;
     }
@@ -4238,7 +4206,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       const footHtml = splitFooter
         ? `<a class="ev-card-link" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">Compute Explorer · Assignment ↗</a>
            <button type="button" class="ev-primary-cta" data-ev-action="commit-prune-dispatch" data-tip="剪枝当前停滞的 InCore 路径，转向 24 核 SPMD 错峰编排">剪枝并转核间调度 →</button>`
-        : `<a class="ev-card-link" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">在 Compute Explorer 查看核间 Assignment ↗</a>`;
+        : `<a class="ev-card-link" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">在 Compute Explorer 查看分核明细 ↗</a>`;
       card.innerHTML = `
         <header class="ev-head">
           <h3 class="ev-title">核间负载失衡</h3>
@@ -4248,24 +4216,24 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
           </button>
         </header>
         <div class="ev-svg-wrap">${buildStageEvidenceSvg(2)}</div>
-        <p class="ev-cause">单核优化已触顶，24 核呈 12 慢 / 12 快失衡，瓶颈在核间分配。</p>
+        <p class="ev-cause"><strong>12 个核先跑完。</strong>把部分任务从慢核分给空闲核。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
     } else {
       const footHtml = splitFooter
         ? `<button type="button" class="ev-card-link" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">多轮对照 · 边界明细 ↗</button>
            <button type="button" class="ev-primary-cta" data-ev-action="commit-fork-fastpath" data-tip="收紧至 v3（≤ +2.0%）并基于 #10 Fork t_dim≤4 快路径">收紧 v3 并 Fork 快路径 →</button>`
-        : `<button type="button" class="ev-card-link" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">在多轮对照查看边界明细 ↗</button>`;
+        : `<button type="button" class="ev-card-link" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">对比各 Shape 的耗时 ↗</button>`;
       card.innerHTML = `
         <header class="ev-head">
-          <h3 class="ev-title">边界泛化过拟合</h3>
+          <h3 class="ev-title">小 Shape 和尾块超限</h3>
           <span class="ev-metric mono">#10 · 最大退化 +5.5%</span>
           <button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡" data-tip="关闭诊断证据卡">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
           </button>
         </header>
         <div class="ev-svg-wrap">${buildStageEvidenceSvg(3)}</div>
-        <p class="ev-cause">24 核静态切分在小 Shape 和尾块退化超限，收紧至 v3 后 #10 失效。</p>
+        <p class="ev-cause"><strong>#10 未通过 v3。</strong>24 核静态切分下，两组耗时涨幅超过 2%。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
     }
@@ -4482,7 +4450,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     return innerWidth<=1100 || (state.contractDrawerOpen && innerWidth<=1480);
   }
   function plotBounds(w,h) {
-    // Extra breathing room around the enlarged sculptural spheres and the organic stall underlay.
+    // Extra breathing room around the enlarged sculptural spheres and the stall label.
     const compact=w<=1100 || separateCanvasFooter();
     const left=compact?76:(state.contractDrawerOpen?84:118);
     const right=w-(compact?144:w<1360?228:290);
@@ -4560,11 +4528,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const dropBar=svgEl('line',{x1:0,y1:xAxisY,x2:0,y2:xAxisY,'stroke-width':2.5,'stroke-linecap':'round',class:'axis-drop-bar'},axisDropLayer);
     const dropYDot=svgEl('circle',{cx:b.left,cy:0,r:3,opacity:0,class:'axis-drop-ydot'},axisDropLayer);
 
-    let stallPath=null, stallLabel=null;
+    let stallLabel=null;
     if(evolutionSettled() && positions['#6'] && positions['#8'] && positions['#9']) {
-      const hull=buildStallHullPath(positions['#6'],positions['#8'],positions['#9']);
-      stallPath=svgEl('path',{d:hull.d,fill:'url(#ls-stall)',stroke:'none'},stallLayer);
-      stallLabel=stageText(stallLayer,hull.labelX,hull.labelY,'停滞 · #6 / #8 / #9 样本包络重叠',{class:'stage-stall-label','text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
+      const anchor=stallLabelPosition(positions['#6'],positions['#8'],positions['#9']);
+      stallLabel=stageText(stallLayer,anchor.labelX,anchor.labelY,'停滞 · #6 / #8 / #9 样本包络重叠',{class:'stage-stall-label','text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
     }
 
     const edges=[];
@@ -4708,7 +4675,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       nodesLayer,
       stallLayer,
       whiskersLayer,
-      stallPath,
       stallLabel,
       targetZoneRect,
       targetLine,
@@ -4835,7 +4801,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const ex=b.curCx-dx/len*(Math.max(0,b.curR)+4),ey=b.curCy-dy/len*(Math.max(0,b.curR)+4);
     return { x: (a.curCx + 2 * qx + ex) / 4, y: (a.curCy + 2 * qy + ey) / 4, qx, qy };
   }
-  function buildBullseyeStallPillow(cx, cy, pts, dialR) {
+  function bullseyeStallLabel(cx, cy, pts, dialR) {
     if (pts.length < 2) return null;
     const sorted = pts.slice().sort((a, b) => a.angle - b.angle);
     const rad = d => d * Math.PI / 180;
@@ -4858,50 +4824,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       return base * waist;
     };
 
-    const steps = 28, capSteps = 10;
-    const ring = [];
-    // Outer curve from start (#6) to end (#9)
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps, a = rad(a0 + span * t);
-      const rr = rAt(t) + hAt(t);
-      ring.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
-    }
-    // Semicircular C1 end-cap around end node (#9)
-    const endA = rad(aEnd), endRc = rAt(1), endH = hAt(1);
-    const endCx = cx + Math.cos(endA) * endRc, endCy = cy + Math.sin(endA) * endRc;
-    for (let i = 1; i < capSteps; i++) {
-      const phi = endA + (Math.PI * i) / capSteps;
-      ring.push([endCx + Math.cos(phi) * endH, endCy + Math.sin(phi) * endH]);
-    }
-    // Inner curve from end (#9) back to start (#6)
-    for (let i = steps; i >= 0; i--) {
-      const t = i / steps, a = rad(a0 + span * t);
-      const rr = rAt(t) - hAt(t);
-      ring.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
-    }
-    // Semicircular C1 end-cap around start node (#6)
-    const startA = rad(a0), startRc = rAt(0), startH = hAt(0);
-    const startCx = cx + Math.cos(startA) * startRc, startCy = cy + Math.sin(startA) * startRc;
-    for (let i = 1; i < capSteps; i++) {
-      const phi = startA + Math.PI + (Math.PI * i) / capSteps;
-      ring.push([startCx + Math.cos(phi) * startH, startCy + Math.sin(phi) * startH]);
-    }
-
-    // Closed Catmull-Rom -> cubic Bezier for guaranteed C1 smoothness, zero sharp corners
-    const n = ring.length, f = v => v.toFixed(2);
-    let d = `M ${f(ring[0][0])} ${f(ring[0][1])}`;
-    for (let i = 0; i < n; i++) {
-      const p0 = ring[(i - 1 + n) % n], p1 = ring[i], p2 = ring[(i + 1) % n], p3 = ring[(i + 2) % n];
-      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += ` C ${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(p2[0])} ${f(p2[1])}`;
-    }
-    d += ' Z';
     // Place label cleanly between Round 4 and Round 5 outside the arc so it never overlaps Round 4.
     const labelAngle = sorted.length === 3 ? (sorted[1].angle + sorted[2].angle) / 2 : (a0 + aEnd) / 2;
     const labelR = Math.max(dialR + 22, rAt(0.75) + hAt(0.75) + 18);
     return {
-      d,
       labelX: cx + Math.cos(rad(labelAngle)) * labelR,
       labelY: cy + Math.sin(rad(labelAngle)) * labelR
     };
@@ -5463,7 +5389,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       });
     }
 
-    // Mode A (时钟螺旋): major bezel ticks at wave anchors, quiet perimeter labels, 220 μs gap readout, C1 organic stall pillow, hover radial drop-line & bezel highlight.
+    // Mode A (时钟螺旋): major bezel ticks at wave anchors, quiet perimeter labels, 220 μs gap readout, stall label, hover radial drop-line & bezel highlight.
     const waveLabels = {};
     spokes.forEach(s => {
       const a = s.angle * Math.PI / 180;
@@ -5487,10 +5413,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     let stallGroup = null;
     const stallPts = ['#6', '#8', '#9'].map(id => positions[id]).filter(Boolean);
     if (evolutionSettled() && stallPts.length === 3) {
-      const pillow = buildBullseyeStallPillow(cx, cy, stallPts, R);
+      const anchor = bullseyeStallLabel(cx, cy, stallPts, R);
       stallGroup = svgEl('g', { class: 'bs-stall-layer' }, spiralDecor);
-      svgEl('path', { d: pillow.d, fill: 'url(#ls-stall)', stroke: 'none' }, stallGroup);
-      stageText(stallGroup, pillow.labelX, pillow.labelY, '停滞 · 同半径原地绕圈', { class: 'stage-stall-label', 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ss-warning)', opacity: .9 });
+      stageText(stallGroup, anchor.labelX, anchor.labelY, '停滞 · 同半径原地绕圈', { class: 'stage-stall-label', 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ss-warning)', opacity: .9 });
     }
     const radialDropLine = svgEl('line', { class: 'bs-radial-drop', 'stroke-dasharray': '3 3', 'stroke-width': 1.4, opacity: 0 }, spiralDecor);
     const bezelArcHighlight = svgEl('path', { class: 'bs-bezel-highlight', fill: 'none', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 }, spiralDecor);
@@ -5736,8 +5661,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     Object.values(collisionCounts).forEach(rs=>{if(rs.length>1)rs.forEach((r,i)=>stagePositions[r.id].y+=(i-(rs.length-1)/2)*46);});
     const stall=state.runs.filter(r=>['#6','#8','#9'].includes(r.id)).map(r=>stagePositions[r.id]);
     if(evolutionSettled() && stall.length===3){
-      const a=stall[0].x-49,b=stall[2].x+51,cy=y('lane-incore'),mid=(a+b)/2;
-      svgEl('path',{d:`M ${a} ${cy} C ${a} ${cy-35},${mid-60} ${cy-24},${mid} ${cy-24} C ${mid+60} ${cy-24},${b} ${cy-38},${b} ${cy} C ${b} ${cy+38},${mid+50} ${cy+30},${mid} ${cy+30} C ${mid-50} ${cy+30},${a} ${cy+35},${a} ${cy} Z`,fill:'var(--ss-stall-fill)',stroke:'none'},root);
+      const a=stall[0].x-49,b=stall[2].x+51,cy=y('lane-incore');
       stageText(root,(a+b)/2,cy-38,'停滞 · 3 轮 <1%',{class:'stage-stall-label','text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
     }
     state.runs.forEach(r=>{

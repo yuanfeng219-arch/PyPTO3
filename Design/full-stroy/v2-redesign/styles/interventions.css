@@ -9,22 +9,8 @@
 .sw-human-mark:focus {
   outline: none;
 }
-.ls-human-mark .intervention-pill,
-.bs-human-mark .intervention-pill,
-.sw-human-mark .intervention-pill {
-  transition: stroke-width 140ms ease, filter 140ms ease, fill 140ms ease;
-}
-.ls-human-mark:hover .intervention-pill,
-.bs-human-mark:hover .intervention-pill,
-.sw-human-mark:hover .intervention-pill {
-  stroke-width: 1.35;
-  filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.42));
-}
-:root[data-theme="light"] .ls-human-mark:hover .intervention-pill,
-:root[data-theme="light"] .bs-human-mark:hover .intervention-pill,
-:root[data-theme="light"] .sw-human-mark:hover .intervention-pill {
-  filter: drop-shadow(0 0 5px rgba(126, 34, 206, 0.28));
-}
+.intervention-pill { transition: fill 140ms ease; }
+:is(.ls-human-mark,.bs-human-mark,.sw-human-mark):hover .intervention-pill { fill:#D7B9FF; }
 .ls-human-mark:hover path,
 .bs-human-mark:hover path,
 .sw-human-mark:hover .sw-human-diamond {

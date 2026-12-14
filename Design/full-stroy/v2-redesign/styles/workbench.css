@@ -2780,10 +2780,10 @@ body:has(#canvasMain[data-scheme="bullseye"]) .canvas-utilities { top:194px; }
 .canvas-main,.canvas-main.is-panning { cursor:crosshair; }
 
 /* v41: readable, top-layer intervention and contract annotations. */
-:root { --intervention-ink:#C084FC; --intervention-pill:rgba(32,24,48,.88); --intervention-text:#E9D5FF; }
-[data-theme="light"] { --intervention-ink:#7E22CE; --intervention-pill:#F3E8FF; --intervention-text:#581C87; }
-.intervention-pill { fill:var(--intervention-pill); stroke:var(--intervention-ink); stroke-width:.65; }
-.intervention-label { fill:var(--intervention-text); font-weight:600; }
+:root { --intervention-ink:#C084FC; --intervention-pill:#C69BFF; }
+[data-theme="light"] { --intervention-ink:#7E22CE; }
+.intervention-pill { fill:var(--intervention-pill); stroke:none; }
+.intervention-label { fill:#000; font-weight:600; }
 .ls-interventions-top .ls-human-mark { isolation:isolate; }
 .ls-chain-step,.ls-breadcrumb { pointer-events:none; }
 .bs-contract-sectors .bs-contract-badge rect { fill:rgba(30,58,138,.42);stroke:#60A5FA;stroke-opacity:.85; }

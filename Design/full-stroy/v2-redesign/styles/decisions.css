@@ -332,6 +332,8 @@
   position: absolute;
   z-index: 26;
   width: 400px;
+  box-sizing: border-box;
+  padding: 16px 20px;
   max-width: calc(100% - 24px);
   color: var(--ss-text);
   overflow: hidden;
@@ -341,11 +343,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 12px 4px 14px;
+  margin-bottom: 8px;
 }
 .ev-title {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ss-text);
 }
@@ -360,28 +362,36 @@
   color: #c24136;
 }
 .ev-svg-wrap {
-  padding: 2px 20px 4px;
+  margin-bottom: 8px;
   display: flex;
   justify-content: center;
 }
 .ev-svg {
   display: block;
-  flex: 0 0 auto;
+  max-width: 100%;
+  height: auto;
 }
 .ev-cause {
   margin: 0;
-  padding: 2px 14px 8px;
+  text-wrap: pretty;
   font-size: 12.5px;
   line-height: 1.48;
   color: var(--ss-text-secondary);
 }
+.ev-cause strong { font-weight: 600; color: var(--ss-text); }
 .ev-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 4px 14px 12px;
+  margin-top: 10px;
   border: 0;
+}
+@media (max-height: 840px) {
+  .stage-evidence-card { padding: 13px 18px; }
+  .ev-head, .ev-svg-wrap { margin-bottom: 5px; }
+  .ev-foot { margin-top: 6px; }
 }
 .ev-card-link {
   display: inline-flex;
@@ -392,8 +402,8 @@
   padding: 2px 0;
   font: inherit;
   font-size: 12px;
-  font-weight: 500;
-  color: var(--ss-text-secondary);
+  font-weight: 600;
+  color: var(--ss-text);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -401,8 +411,8 @@
 }
 .ev-card-link:hover,
 .ev-card-link:focus-visible {
-  color: var(--ss-text);
-  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 :root[data-theme="light"] .ev-card-link:hover,
 :root[data-theme="light"] .ev-card-link:focus-visible {

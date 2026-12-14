@@ -96,7 +96,7 @@
   font-size: var(--ui-fs-xs) !important;
 }
 
-/* Compact single-row borderless canvas legend (>=12px) */
+/* Two compact columns: four statuses, three axes and help */
 .legend {
   max-width: none !important;
   font-size: var(--ui-fs-xs) !important;
@@ -104,36 +104,20 @@
 }
 
 .legend-bar {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  padding: 8px 7px;
+  display: inline-grid;
+  grid-template-columns: max-content max-content;
+  grid-template-rows: repeat(4, 24px);
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 1px 6px;
+  padding: 7px;
   border-radius: 14px;
   background: var(--ui-popover);
   box-shadow: var(--ui-popover-shadow);
 }
 
 .legend-filters,
-.legend-axes {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
-  max-width: none !important;
-}
-
-.legend-axes {
-  padding-left: 0;
-  padding-top: 6px;
-  margin-left: 0;
-  margin-top: 2px;
-  border-top: 0;
-  position: relative;
-}
-:root[data-theme="light"] .legend-axes {
-  border-top-color: rgba(0, 0, 0, 0.06);
-}
+.legend-axes { display: contents; }
 
 .legend-filters button,
 .legend-axes button {
@@ -141,7 +125,7 @@
   align-items: center;
   text-align: left;
   font-size: var(--ui-fs-xs) !important;
-  padding: 4px 8px !important;
+  padding: 3px 6px !important;
   border-radius: 8px !important;
   color: var(--ss-text-secondary);
   transition: background 0.15s ease, color 0.15s ease;
@@ -166,6 +150,7 @@
 }
 
 .legend-info-btn {
+  margin-left: 5px;
   width: 22px;
   height: 22px;
   border: 0;
