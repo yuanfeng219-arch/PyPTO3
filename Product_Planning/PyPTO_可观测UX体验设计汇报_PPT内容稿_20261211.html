@@ -2972,6 +2972,185 @@
       </aside>
     </section>
 
+    <!-- ==================== P11 · 体验设计总图：PyPTO UX 顶层蓝图 ==================== -->
+    <section class="slide-wrap" data-chapter="3" data-title="全栈可观测体验总图：三层穿透、AI-Native 闭环与开放事实底座">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">03 体验战略与总体架构 · 体验总图</div>
+            <h2 class="s-title">全栈可观测体验总图：三层穿透、AI-Native 闭环与开放事实底座</h2>
+          </div>
+        </div>
+        <div class="s-body" style="gap: 10px;">
+          <div style="flex: 1; min-height: 0; display: flex; align-items: center;">
+            <svg viewBox="20 14 1240 506" width="100%" height="100%" aria-label="PyPTO 全栈可观测体验设计总蓝图（2.5D 穿透架构）">
+              <defs>
+                <pattern id="p11Grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="0.85" fill="currentColor" fill-opacity="0.1"/>
+                </pattern>
+                <linearGradient id="p11Beam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.95"/>
+                  <stop offset="50%" stop-color="#1953fc" stop-opacity="0.95"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0.95"/>
+                </linearGradient>
+                <linearGradient id="p11SlabL3" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.04"/>
+                </linearGradient>
+                <linearGradient id="p11SlabL2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.24"/>
+                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0.04"/>
+                </linearGradient>
+                <linearGradient id="p11SlabL1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#059669" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0.04"/>
+                </linearGradient>
+                <linearGradient id="p11BaseSlab" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.14"/>
+                  <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.07"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0.08"/>
+                </linearGradient>
+                <linearGradient id="p11AiPillar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d97706" stop-opacity="0.14"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.05"/>
+                </linearGradient>
+                <filter id="p11Glow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="5" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- Clean Open Canvas -->
+
+              <g transform="translate(34, 24)">
+                <!-- ════════ LEFT: 2.5D ISOMETRIC PENETRATION STACK (ECHOING P01 COVER) ════════ -->
+                <text x="0" y="14" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.45" letter-spacing="1.4" class="mono">FULL-STACK DRILL-DOWN</text>
+
+                <!-- Vertical Optical Penetration Beam piercing L3 -> L2 -> L1 -> Base -->
+                <line x1="138" y1="42" x2="138" y2="394" stroke="url(#p11Beam)" stroke-width="2.4"/>
+
+                <!-- L3 Isometric Slab -->
+                <g transform="translate(138, 86)">
+                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL3)" stroke="#7c3aed" stroke-opacity="0.72" stroke-width="1.4"/>
+                  <circle r="5.5" fill="#7c3aed" filter="url(#p11Glow)"/><circle r="2" fill="#fff"/>
+                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#7c3aed" class="mono">L3 · MACRO</text>
+                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">整网层栈</text>
+                </g>
+
+                <!-- L2 Isometric Slab -->
+                <g transform="translate(138, 198)">
+                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL2)" stroke="#1953fc" stroke-opacity="0.78" stroke-width="1.5"/>
+                  <circle r="6" fill="#1953fc" filter="url(#p11Glow)"/><circle r="2.2" fill="#fff"/>
+                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#1953fc" class="mono">L2 · MESO</text>
+                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1953fc">72 核运行态</text>
+                </g>
+
+                <!-- L1 Isometric Slab -->
+                <g transform="translate(138, 310)">
+                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL1)" stroke="#059669" stroke-opacity="0.75" stroke-width="1.4"/>
+                  <circle r="5.5" fill="#059669" filter="url(#p11Glow)"/><circle r="2" fill="#fff"/>
+                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#059669" class="mono">L1 · MICRO</text>
+                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">编译与硅片</text>
+                </g>
+
+                <text x="138" y="382" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.62">空间连续下钻 · 证据直达源码</text>
+
+                <!-- ════════ CENTER: 3 OPEN PRECISION SOLUTION TRACKS ════════ -->
+                <text x="312" y="14" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.45" letter-spacing="1.4" class="mono">THREE-TIER WORKBENCH ARCHITECTURE</text>
+
+                <!-- L3 Track -->
+                <line x1="264" y1="86" x2="306" y2="86" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <g transform="translate(312, 42)">
+                  <circle cx="8" cy="44" r="4.5" fill="#7c3aed" filter="url(#p11Glow)"/>
+                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Layer Atlas · 整网推理层栈</text>
+                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">逐层误差拐点标红 · 三口径空间穿透</text>
+                  <line x1="26" y1="80" x2="612" y2="80" stroke="currentColor" stroke-opacity="0.1"/>
+                </g>
+
+                <!-- L2 Track -->
+                <line x1="264" y1="198" x2="306" y2="198" stroke="#1953fc" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <g transform="translate(312, 154)">
+                  <circle cx="8" cy="44" r="4.5" fill="#1953fc" filter="url(#p11Glow)"/>
+                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Device Perf Lane · 72 核设备泳道</text>
+                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">瓶颈结论前置 · 关键路径与热区聚焦</text>
+                  <line x1="26" y1="80" x2="612" y2="80" stroke="currentColor" stroke-opacity="0.1"/>
+                </g>
+
+                <!-- L1 Track -->
+                <line x1="264" y1="310" x2="306" y2="310" stroke="#059669" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="3 3"/>
+                <g transform="translate(312, 266)">
+                  <circle cx="8" cy="44" r="4.5" fill="#059669" filter="url(#p11Glow)"/>
+                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Pass 工作台 · 编译期透明诊断</text>
+                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">五类错误左移拦截 · 源码/IR/内存溯源</text>
+                </g>
+
+                <!-- ════════ RIGHT: CROSS-CUTTING AI-NATIVE VERTICAL ENGINE ════════ -->
+                <line x1="948" y1="22" x2="948" y2="386" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 4"/>
+                <g transform="translate(972, 24)">
+                  <rect x="0" y="0" width="240" height="360" rx="16" fill="url(#p11AiPillar)" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.5"/>
+                  <circle cx="24" cy="26" r="4.5" fill="#d97706" filter="url(#p11Glow)"/><circle cx="24" cy="26" r="1.8" fill="#fff"/>
+                  <text x="38" y="30" font-size="10.5" font-weight="800" fill="#d97706" class="mono">AI-NATIVE LOOP</text>
+
+                  <text x="24" y="72" font-size="21" font-weight="800" fill="currentColor">人机共读闭环</text>
+                  <line x1="24" y1="94" x2="216" y2="94" stroke="#d97706" stroke-opacity="0.25"/>
+
+                  <line x1="34" y1="126" x2="34" y2="316" stroke="#d97706" stroke-opacity="0.35" stroke-width="1.6"/>
+
+                  <circle cx="34" cy="140" r="5" fill="var(--surface)" stroke="#d97706" stroke-width="1.8"/>
+                  <text x="50" y="138" font-size="14.5" font-weight="800" fill="currentColor">V1 对话闭环</text>
+                  <text x="50" y="158" font-size="11.5" fill="currentColor" opacity="0.65">归因 · 重构 · 复测</text>
+
+                  <circle cx="34" cy="224" r="5" fill="var(--surface)" stroke="#d97706" stroke-width="1.8"/>
+                  <text x="50" y="222" font-size="14.5" font-weight="800" fill="currentColor">V2 探索画布</text>
+                  <text x="50" y="242" font-size="11.5" fill="currentColor" opacity="0.65">多分支 · 门禁验收</text>
+
+                  <circle cx="34" cy="308" r="6" fill="#d97706" filter="url(#p11Glow)"/><circle cx="34" cy="308" r="2" fill="#fff"/>
+                  <text x="50" y="306" font-size="14.5" font-weight="800" fill="#d97706">BYOK 开放挂载</text>
+                  <text x="50" y="326" font-size="11.5" font-weight="600" fill="currentColor" opacity="0.72">兼容外部前沿模型</text>
+                </g>
+
+                <!-- ════════ BOTTOM: 2.5D UNIFIED OPEN OBSERVABILITY FOUNDATION ════════ -->
+                <g transform="translate(0, 404)">
+                  <polygon points="0,24 22,0 1190,0 1212,24 1190,82 22,82" fill="url(#p11BaseSlab)" stroke="#1953fc" stroke-opacity="0.58" stroke-width="1.5"/>
+                  <circle cx="36" cy="26" r="4.5" fill="#1953fc" filter="url(#p11Glow)"/><circle cx="36" cy="26" r="1.8" fill="#fff"/>
+                  <text x="52" y="30" font-size="11.5" font-weight="800" fill="#1953fc" class="mono">OPEN FOUNDATION</text>
+                  <text x="184" y="30" font-size="13" font-weight="800" fill="currentColor">统一开放事实底座</text>
+
+                  <text x="52" y="61" font-size="13" font-weight="800" fill="#1953fc">五对象事实模型（Task → Decision）</text>
+                  <line x1="418" y1="44" x2="418" y2="68" stroke="currentColor" stroke-opacity="0.18"/>
+                  <circle cx="446" cy="56" r="3.5" fill="#7c3aed"/>
+                  <text x="462" y="61" font-size="13" font-weight="700" fill="currentColor">统一视觉图元与六环节编译模型</text>
+                  <line x1="794" y1="44" x2="794" y2="68" stroke="currentColor" stroke-opacity="0.18"/>
+                  <circle cx="822" cy="56" r="3.5" fill="#059669"/>
+                  <text x="838" y="61" font-size="13" font-weight="700" fill="#059669">轻量 CLI 契约 · 独立准入门禁</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Integrated Dual Business Mainlines (Unified from P15) -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex-shrink: 0;">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; background: var(--primary-soft); border: 1px solid var(--primary-border);">
+              <span class="mono" style="font-size: 11px; font-weight: 800; color: var(--primary); white-space: nowrap;">① 观测诊断主线</span>
+              <span style="font-size: 12.5px; font-weight: 700; color: var(--text);">整网推理异常 → 跨层穿透定位 → 证据直达源码</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.3);">
+              <span class="mono" style="font-size: 11px; font-weight: 800; color: var(--amber); white-space: nowrap;">② 算子开发主线</span>
+              <span style="font-size: 12.5px; font-weight: 700; color: var(--text);">定义目标约束 → 人机协同生成验证 → 回归整网验收</span>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>架构范围：<strong>覆盖 L3 宏观层栈、L2 中观泳道、L1 微观编译与横切 AI-Native 闭环</strong></span>
+          <span>UX-1 ~ UX-6 完整覆盖</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P11 演讲备注</span><span>1 min</span></div>
+        这是整场汇报的体验总蓝图：左侧 2.5D 三层空间穿透呼应封面视觉，中间对应三大核心工作台，右侧是横切全栈的 AI-Native 人机共读闭环，最底部由五对象事实链、统一语义图元与轻量 CLI 契约构成开放事实底座。接下来按 L3 → L2 → L1 逐层进入实机演示。
+      </aside>
+    </section>
+
     <!-- ==================== P12 · 战略定调：Agent 时代 PyPTO 的四大差异化 UX 护城河 ==================== -->
     <section class="slide-wrap" data-chapter="3" data-title="Agent 时代 PyPTO 可观测体验的四大核心护城河">
       <article class="slide">
@@ -3167,185 +3346,6 @@
       <aside class="notes">
         <div class="notes-label"><span>P12 演讲备注</span><span>2 min</span></div>
         在进入具体设计总图前，这一页先回答最核心的战略问题：Agent 时代，PyPTO 的 UX 护城河到底是什么？首先打破误区——内嵌聊天框和写初版代码很容易被强基模平权，不是护城河。PyPTO 真正不可复制的差异化竞争力有四条：第一，单棵 IR 同时编译 InCore 与 Orchestration，天然具备 L3↔L2↔L1 全栈因果穿透；第二，用轻量 CLI 与结构化真机事实契约把全球强基模变成 PyPTO 的免费放大器；第三，用可验证决策画布替代滚屏聊天框，释放人机杠杆；第四，把昇腾 A3/A5 硬件暗坑左移到编译期诊断，让新手和外部 Agent 直接站上 80 分起跑线。
-      </aside>
-    </section>
-
-    <!-- ==================== P11 · 体验设计总图：PyPTO UX 顶层蓝图 ==================== -->
-    <section class="slide-wrap" data-chapter="3" data-title="全栈可观测体验总图：三层穿透、AI-Native 闭环与开放事实底座">
-      <article class="slide">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">03 体验战略与总体架构 · 体验总图</div>
-            <h2 class="s-title">全栈可观测体验总图：三层穿透、AI-Native 闭环与开放事实底座</h2>
-          </div>
-        </div>
-        <div class="s-body" style="gap: 10px;">
-          <div style="flex: 1; min-height: 0; display: flex; align-items: center;">
-            <svg viewBox="20 14 1240 506" width="100%" height="100%" aria-label="PyPTO 全栈可观测体验设计总蓝图（2.5D 穿透架构）">
-              <defs>
-                <pattern id="p11Grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <circle cx="1" cy="1" r="0.85" fill="currentColor" fill-opacity="0.1"/>
-                </pattern>
-                <linearGradient id="p11Beam" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.95"/>
-                  <stop offset="50%" stop-color="#1953fc" stop-opacity="0.95"/>
-                  <stop offset="100%" stop-color="#059669" stop-opacity="0.95"/>
-                </linearGradient>
-                <linearGradient id="p11SlabL3" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.04"/>
-                </linearGradient>
-                <linearGradient id="p11SlabL2" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.24"/>
-                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0.04"/>
-                </linearGradient>
-                <linearGradient id="p11SlabL1" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#059669" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#059669" stop-opacity="0.04"/>
-                </linearGradient>
-                <linearGradient id="p11BaseSlab" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.14"/>
-                  <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.07"/>
-                  <stop offset="100%" stop-color="#059669" stop-opacity="0.08"/>
-                </linearGradient>
-                <linearGradient id="p11AiPillar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#d97706" stop-opacity="0.14"/>
-                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.05"/>
-                </linearGradient>
-                <filter id="p11Glow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="5" result="b"/>
-                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-              </defs>
-
-              <!-- Clean Open Canvas -->
-
-              <g transform="translate(34, 24)">
-                <!-- ════════ LEFT: 2.5D ISOMETRIC PENETRATION STACK (ECHOING P01 COVER) ════════ -->
-                <text x="0" y="14" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.45" letter-spacing="1.4" class="mono">FULL-STACK DRILL-DOWN</text>
-
-                <!-- Vertical Optical Penetration Beam piercing L3 -> L2 -> L1 -> Base -->
-                <line x1="138" y1="42" x2="138" y2="394" stroke="url(#p11Beam)" stroke-width="2.4"/>
-
-                <!-- L3 Isometric Slab -->
-                <g transform="translate(138, 86)">
-                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL3)" stroke="#7c3aed" stroke-opacity="0.72" stroke-width="1.4"/>
-                  <circle r="5.5" fill="#7c3aed" filter="url(#p11Glow)"/><circle r="2" fill="#fff"/>
-                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#7c3aed" class="mono">L3 · MACRO</text>
-                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">整网层栈</text>
-                </g>
-
-                <!-- L2 Isometric Slab -->
-                <g transform="translate(138, 198)">
-                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL2)" stroke="#1953fc" stroke-opacity="0.78" stroke-width="1.5"/>
-                  <circle r="6" fill="#1953fc" filter="url(#p11Glow)"/><circle r="2.2" fill="#fff"/>
-                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#1953fc" class="mono">L2 · MESO</text>
-                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1953fc">72 核运行态</text>
-                </g>
-
-                <!-- L1 Isometric Slab -->
-                <g transform="translate(138, 310)">
-                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL1)" stroke="#059669" stroke-opacity="0.75" stroke-width="1.4"/>
-                  <circle r="5.5" fill="#059669" filter="url(#p11Glow)"/><circle r="2" fill="#fff"/>
-                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#059669" class="mono">L1 · MICRO</text>
-                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">编译与硅片</text>
-                </g>
-
-                <text x="138" y="382" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.62">空间连续下钻 · 证据直达源码</text>
-
-                <!-- ════════ CENTER: 3 OPEN PRECISION SOLUTION TRACKS ════════ -->
-                <text x="312" y="14" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.45" letter-spacing="1.4" class="mono">THREE-TIER WORKBENCH ARCHITECTURE</text>
-
-                <!-- L3 Track -->
-                <line x1="264" y1="86" x2="306" y2="86" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3 3"/>
-                <g transform="translate(312, 42)">
-                  <circle cx="8" cy="44" r="4.5" fill="#7c3aed" filter="url(#p11Glow)"/>
-                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Layer Atlas · 整网推理层栈</text>
-                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">逐层误差拐点标红 · 三口径空间穿透</text>
-                  <line x1="26" y1="80" x2="612" y2="80" stroke="currentColor" stroke-opacity="0.1"/>
-                </g>
-
-                <!-- L2 Track -->
-                <line x1="264" y1="198" x2="306" y2="198" stroke="#1953fc" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="3 3"/>
-                <g transform="translate(312, 154)">
-                  <circle cx="8" cy="44" r="4.5" fill="#1953fc" filter="url(#p11Glow)"/>
-                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Device Perf Lane · 72 核设备泳道</text>
-                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">瓶颈结论前置 · 关键路径与热区聚焦</text>
-                  <line x1="26" y1="80" x2="612" y2="80" stroke="currentColor" stroke-opacity="0.1"/>
-                </g>
-
-                <!-- L1 Track -->
-                <line x1="264" y1="310" x2="306" y2="310" stroke="#059669" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="3 3"/>
-                <g transform="translate(312, 266)">
-                  <circle cx="8" cy="44" r="4.5" fill="#059669" filter="url(#p11Glow)"/>
-                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Pass 工作台 · 编译期透明诊断</text>
-                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">五类错误左移拦截 · 源码/IR/内存溯源</text>
-                </g>
-
-                <!-- ════════ RIGHT: CROSS-CUTTING AI-NATIVE VERTICAL ENGINE ════════ -->
-                <line x1="948" y1="22" x2="948" y2="386" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 4"/>
-                <g transform="translate(972, 24)">
-                  <rect x="0" y="0" width="240" height="360" rx="16" fill="url(#p11AiPillar)" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.5"/>
-                  <circle cx="24" cy="26" r="4.5" fill="#d97706" filter="url(#p11Glow)"/><circle cx="24" cy="26" r="1.8" fill="#fff"/>
-                  <text x="38" y="30" font-size="10.5" font-weight="800" fill="#d97706" class="mono">AI-NATIVE LOOP</text>
-
-                  <text x="24" y="72" font-size="21" font-weight="800" fill="currentColor">人机共读闭环</text>
-                  <line x1="24" y1="94" x2="216" y2="94" stroke="#d97706" stroke-opacity="0.25"/>
-
-                  <line x1="34" y1="126" x2="34" y2="316" stroke="#d97706" stroke-opacity="0.35" stroke-width="1.6"/>
-
-                  <circle cx="34" cy="140" r="5" fill="var(--surface)" stroke="#d97706" stroke-width="1.8"/>
-                  <text x="50" y="138" font-size="14.5" font-weight="800" fill="currentColor">V1 对话闭环</text>
-                  <text x="50" y="158" font-size="11.5" fill="currentColor" opacity="0.65">归因 · 重构 · 复测</text>
-
-                  <circle cx="34" cy="224" r="5" fill="var(--surface)" stroke="#d97706" stroke-width="1.8"/>
-                  <text x="50" y="222" font-size="14.5" font-weight="800" fill="currentColor">V2 探索画布</text>
-                  <text x="50" y="242" font-size="11.5" fill="currentColor" opacity="0.65">多分支 · 门禁验收</text>
-
-                  <circle cx="34" cy="308" r="6" fill="#d97706" filter="url(#p11Glow)"/><circle cx="34" cy="308" r="2" fill="#fff"/>
-                  <text x="50" y="306" font-size="14.5" font-weight="800" fill="#d97706">BYOK 开放挂载</text>
-                  <text x="50" y="326" font-size="11.5" font-weight="600" fill="currentColor" opacity="0.72">兼容外部前沿模型</text>
-                </g>
-
-                <!-- ════════ BOTTOM: 2.5D UNIFIED OPEN OBSERVABILITY FOUNDATION ════════ -->
-                <g transform="translate(0, 404)">
-                  <polygon points="0,24 22,0 1190,0 1212,24 1190,82 22,82" fill="url(#p11BaseSlab)" stroke="#1953fc" stroke-opacity="0.58" stroke-width="1.5"/>
-                  <circle cx="36" cy="26" r="4.5" fill="#1953fc" filter="url(#p11Glow)"/><circle cx="36" cy="26" r="1.8" fill="#fff"/>
-                  <text x="52" y="30" font-size="11.5" font-weight="800" fill="#1953fc" class="mono">OPEN FOUNDATION</text>
-                  <text x="184" y="30" font-size="13" font-weight="800" fill="currentColor">统一开放事实底座</text>
-
-                  <text x="52" y="61" font-size="13" font-weight="800" fill="#1953fc">五对象事实模型（Task → Decision）</text>
-                  <line x1="418" y1="44" x2="418" y2="68" stroke="currentColor" stroke-opacity="0.18"/>
-                  <circle cx="446" cy="56" r="3.5" fill="#7c3aed"/>
-                  <text x="462" y="61" font-size="13" font-weight="700" fill="currentColor">统一视觉图元与六环节编译模型</text>
-                  <line x1="794" y1="44" x2="794" y2="68" stroke="currentColor" stroke-opacity="0.18"/>
-                  <circle cx="822" cy="56" r="3.5" fill="#059669"/>
-                  <text x="838" y="61" font-size="13" font-weight="700" fill="#059669">轻量 CLI 契约 · 独立准入门禁</text>
-                </g>
-              </g>
-            </svg>
-          </div>
-
-          <!-- Integrated Dual Business Mainlines (Unified from P15) -->
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex-shrink: 0;">
-            <div style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; background: var(--primary-soft); border: 1px solid var(--primary-border);">
-              <span class="mono" style="font-size: 11px; font-weight: 800; color: var(--primary); white-space: nowrap;">① 观测诊断主线</span>
-              <span style="font-size: 12.5px; font-weight: 700; color: var(--text);">整网推理异常 → 跨层穿透定位 → 证据直达源码</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.3);">
-              <span class="mono" style="font-size: 11px; font-weight: 800; color: var(--amber); white-space: nowrap;">② 算子开发主线</span>
-              <span style="font-size: 12.5px; font-weight: 700; color: var(--text);">定义目标约束 → 人机协同生成验证 → 回归整网验收</span>
-            </div>
-          </div>
-        </div>
-        <div class="s-foot">
-          <span>架构范围：<strong>覆盖 L3 宏观层栈、L2 中观泳道、L1 微观编译与横切 AI-Native 闭环</strong></span>
-          <span>UX-1 ~ UX-6 完整覆盖</span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P11 演讲备注</span><span>1 min</span></div>
-        这是整场汇报的体验总蓝图：左侧 2.5D 三层空间穿透呼应封面视觉，中间对应三大核心工作台，右侧是横切全栈的 AI-Native 人机共读闭环，最底部由五对象事实链、统一语义图元与轻量 CLI 契约构成开放事实底座。接下来按 L3 → L2 → L1 逐层进入实机演示。
       </aside>
     </section>
 
