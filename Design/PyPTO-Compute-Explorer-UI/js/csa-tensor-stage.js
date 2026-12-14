@@ -158,9 +158,22 @@
   }
   function layout(d, side, index=0) {
     const model=operands(d),o=(side==='input'?model.inputs:model.outputs)[index],shape=o.shape;
-    const unitRows=16,unitCols=model.unitCols;
+    const unitRows=Math.min(16,shape[0]),unitCols=Math.min(model.unitCols,shape[1]);
     return {...o,rows:Math.ceil(shape[0]/unitRows),cols:Math.ceil(shape[1]/unitCols),unitRows,unitCols,
-      cellWidth:44*(d.pixelScale||1),cellHeight:24*(d.pixelScale||1),width:shape[1]*44/unitCols*(d.pixelScale||1),height:shape[0]*24/unitRows*(d.pixelScale||1)};
+      cellWidth:unitCols*44/model.unitCols*(d.pixelScale||1),cellHeight:unitRows*(d.cellHeight||24)/16*(d.pixelScale||1),width:shape[1]*44/model.unitCols*(d.pixelScale||1),height:shape[0]*(d.cellHeight||24)/16*(d.pixelScale||1)};
+  }
+  // These groups express output dependencies inside a single input matrix.
+  function tiling(d,side,index,g) {
+    if(side!=='input')return null;
+    let axis='row',size=1,label='R';
+    if(d.key==='qk'){size=index===0?1:4;label=index===0?'M':'N';}
+    else if(d.key==='pv'){axis=index===0?'row':'col';label=index===0?'M':'N';}
+    else if(d.key==='query'){size=2;label='HB';}
+    else if(d.key==='partial')label='H';
+    else if(!['row-max','row-sum'].includes(d.key))return null;
+    const count=Math.ceil((axis==='row'?g.rows:g.cols)/size);
+    if(count<2)return null;
+    return {axis,size,label,count,gap:axis==='col'?4:8,pad:6};
   }
   // Each output block owns an ordered list of its actual source dependencies.
   function steps(d) {
@@ -242,20 +255,25 @@
     return edges.map(path=>`<path d="${path}"/>`).join('');
   }
   function grid(d,side,index,sequence) {
-    const g=layout(d,side,index),width=g.width,height=g.height;
-    const partitions=partitionEdges(d,side,index,sequence),partitioned=!!partitions;
+    const g=layout(d,side,index),t=tiling(d,side,index,g),width=g.width+(t?12+(t.axis==='col'?(t.count-1)*t.gap:0):0),height=g.height+(t?12+(t.axis==='row'?(t.count-1)*t.gap:0):0);
+    const cells=Array.from({length:g.rows*g.cols},(_,i)=>i);
+    const partitions=t?'':partitionEdges(d,side,index,sequence),partitioned=!!partitions||!!t;
     const kvRows=d.kvContext?(d.sourceRows||kvSourceMap(d.item,d.sb)):null;
     const unknown=kvRows&&side==='output'?kvRows.map((r,i)=>r.source===null?`<rect x="0" y="${i/g.unitRows*g.cellHeight}" width="${width}" height="${g.cellHeight/g.unitRows}"/>`:'').join(''):'';
     const fills=kvRows&&side==='output'?kvRows.map((r,i)=>r.fallback?`<rect x="0" y="${i/g.unitRows*g.cellHeight}" width="${width}" height="${g.cellHeight/g.unitRows}"/>`:'').join(''):'';
     return `<div class="tensor-volume${partitioned?' tensor-partitioned':''}${g.inactive?' is-inactive-source':''}" data-side="${side}" data-operand="${index}" data-shape="${g.shape.join('×')}" data-cell-rows="${g.unitRows}" data-cell-cols="${g.unitCols}" data-grid-rows="${g.rows}" data-grid-cols="${g.cols}" style="--tensor-grid-width:${width}px">
       <div class="tensor-volume-title"><b>${esc(g.name)}</b><span>${esc(g.location)}</span>${g.sourceState?`<small>${esc(g.sourceState)}</small>`:''}</div>
-      <div class="tensor-grid-zone"><svg class="tensor-grid" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(g.name+' '+g.shape.join('×'))}">${Array.from({length:g.rows*g.cols},(_,i)=>{
+      <div class="tensor-grid-zone"><svg class="tensor-grid" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-label="${esc(g.name+' '+g.shape.join('×'))}">${(()=>{const cell=i=>{
         const row=Math.floor(i/g.cols),col=i%g.cols;
         const pad=!d.kvContext&&((side==='input'&&index===1&&['qk','pv'].includes(d.key)&&row*g.unitRows>=d.valid)||(side==='output'&&d.key==='qk'&&col*g.unitCols>=d.valid)||(['gather','reuse','cache'].includes(d.key)&&row*g.unitRows>=d.valid)||(['scale','softmax','exp','scores','bias','exponential','cast'].includes(d.key)&&g.shape[1]>1&&col*g.unitCols>=d.valid));
         const label=`${side==='input'?'输入':'输出'} ${g.name} · 行 ${row*g.unitRows}…${Math.min(g.shape[0],(row+1)*g.unitRows)-1} · 列 ${col*g.unitCols}…${Math.min(g.shape[1],(col+1)*g.unitCols)-1}${pad?' · PAD':''}`;
         const w=Math.min(g.cellWidth,width-col*g.cellWidth),h=Math.min(g.cellHeight,height-row*g.cellHeight);
-        return `<g class="tensor-tile${pad?' is-pad':''}" tabindex="0" role="button" aria-label="${esc(label)}" data-tensor-tile="${i}" data-side="${side}" data-operand="${index}" transform="translate(${col*g.cellWidth} ${row*g.cellHeight})"><title>${esc(label)}</title><rect width="${w}" height="${h}"/>${w>=24&&h>=16?`<text x="${w/2}" y="${h/2+3}" text-anchor="middle">${pad?'PAD':row+','+col}</text>`:''}</g>`;
-      }).join('')}<g class="tensor-kv-padding" aria-hidden="true">${fills}</g><g class="tensor-partition-lines" aria-hidden="true">${partitions}</g><g class="tensor-participation" aria-hidden="true" data-tensor-participation="${index}" data-side="${side}"></g><g class="tensor-kv-unknown" aria-hidden="true">${unknown}</g><rect class="tensor-matrix-frame" x="0" y="0" width="${width}" height="${height}" aria-hidden="true"/></svg></div><div class="tensor-axis">${g.shape.join(' × ')} · 逻辑格 ${g.unitRows}×${g.unitCols} · ${g.dtype}${kvRows&&side==='output'?`<br>${kvRows.some(r=>r.source===null)?'逐槽来源待载入':kvRows.some(r=>r.fallback)?`${kvRows.filter(r=>!r.fallback).length} 有效槽 · ${kvRows.filter(r=>r.fallback).length} 填充槽（浅色）`:'当前 128 槽 · 每槽 512 列'}`:''}</div></div>`;
+        return `<g class="tensor-tile${pad?' is-pad':''}" tabindex="0" role="button" aria-label="${esc(label)}" data-tensor-tile="${i}" data-side="${side}" data-operand="${index}" transform="translate(${col*g.cellWidth} ${row*g.cellHeight})"><rect width="${w}" height="${h}"/>${w>=24&&h>=16?`<text x="${w/2}" y="${h/2+3}" text-anchor="middle">${pad?'PAD':row+','+col}</text>`:''}</g>`;
+      };return t?Array.from({length:t.count},(_,n)=>{
+        const row=t.axis==='row'?n*t.size:0,col=t.axis==='col'?n*t.size:0,rows=t.axis==='row'?Math.min(t.size,g.rows-row):g.rows,cols=t.axis==='col'?Math.min(t.size,g.cols-col):g.cols;
+        const x=t.pad+col*g.cellWidth+(t.axis==='col'?n*t.gap:0),y=t.pad+row*g.cellHeight+(t.axis==='row'?n*t.gap:0),w=cols*g.cellWidth,h=rows*g.cellHeight;
+        return `<g class="tensor-input-tile" data-input-tile="${n}" data-tile-label="${t.label}${n}" transform="translate(${x} ${y})"><rect class="tensor-input-tile-frame" width="${w}" height="${h}"/><g transform="translate(${-col*g.cellWidth} ${-row*g.cellHeight})">${cells.filter(i=>Math.floor(i/g.cols)>=row&&Math.floor(i/g.cols)<row+rows&&i%g.cols>=col&&i%g.cols<col+cols).map(cell).join('')}</g><text class="tensor-input-tile-label" x="${t.axis==='row'?-3:w/2}" y="${t.axis==='row'?h/2:-2}" text-anchor="${t.axis==='row'?'end':'middle'}">${t.label}${n}</text></g>`;
+      }).join(''):cells.map(cell).join('');})()}<g class="tensor-kv-padding" aria-hidden="true">${fills}</g><g class="tensor-partition-lines" aria-hidden="true">${partitions}</g><g class="tensor-participation" aria-hidden="true" data-tensor-participation="${index}" data-side="${side}"></g><g class="tensor-kv-unknown" aria-hidden="true">${unknown}</g><rect class="tensor-matrix-frame" x="0" y="0" width="${width}" height="${height}" aria-hidden="true"/></svg></div><div class="tensor-axis">${g.shape.join(' × ')} · 逻辑格 ${g.unitRows}×${g.unitCols} · ${g.dtype}${kvRows&&side==='output'?`<br>${kvRows.some(r=>r.source===null)?'逐槽来源待载入':kvRows.some(r=>r.fallback)?`${kvRows.filter(r=>!r.fallback).length} 有效槽 · ${kvRows.filter(r=>r.fallback).length} 填充槽（浅色）`:'当前 128 槽 · 每槽 512 列'}`:''}</div></div>`;
   }
 
   function mount(container, {onClose, onResize, onSelectBlock, onOpenPipeline} = {}) {
@@ -278,7 +296,7 @@
       const count=mapping.valid;
       return `<section class="tensor-kv-context" aria-label="KV 读取上下文"><div class="tensor-kv-heading"><b>同一 Query · 五个读取 / 计算块</b><span>Q${d.item.token??'—'} · position ${known?p:'待载入'} · 当前 SB${d.sb}</span></div><div class="tensor-kv-overview"><div class="tensor-kv-window ${d.sb!==0?'is-possible-source':''}"><b>原始 KV · SB0 近期窗口，最多 128 槽</b><div class="tensor-kv-time" role="img" aria-label="${known?`时间轴：滑窗 ${start} 至 ${p}，含当前 token，共 ${len} 个位置`:'滑窗位置待载入'}"><i style="left:${offset}%;width:${visible}%"></i><em></em></div><div class="tensor-kv-time-labels"><span>${known?`滑窗起点 ${start}${start>128?' · 历史段省略':''}`:'滑窗起点 —'}</span><span>${known?`终点 ${p} · 当前 token`:'终点 —'}</span></div><div class="tensor-kv-slots" aria-label="SB0 的 128 个目标槽"><i style="width:${known?len/128*100:0}%"></i></div><small>${known?`${len} 窗口位置 · ${128-len} 填充槽`:'有效长度待载入'} · 随 position 增长，最多 WIN=128</small></div><div class="tensor-kv-compressed ${d.sb===0?'is-possible-source':''}"><b>压缩 KV 候选缓存 → 稀疏索引选取</b><p>idx_topk → 范围筛选 → 512 个选择槽</p><p>每 128 槽一组 → SB1 / SB2 / SB3 / SB4</p><small>槽号是选择列表的顺序，具体缓存位置由索引决定；每组有效数量可不同</small></div></div><div class="tensor-kv-blocks" role="group" aria-label="选择当前 Sparse Block">${sbButtons}</div><div class="tensor-kv-reading"><b>↓ 当前 SB${d.sb} → qk_kv · 128×512</b><span><strong class="tensor-kv-origin">${esc(mapping.label)}</strong> · ${mapping.empty?'本块无有效槽 · 跳过读取':`${count}/128 有效槽${unknown?' · '+unknown+' 槽缺失 / 不可用':''}`}</span><details><summary>索引与填充 · ${imported?'已载入':'示例'}</summary><p>${imported?esc(mapping.indexSource||'当前工作项显式提供的索引；缺失范围保留，不以示例覆盖。'):'可复现示例：syntheticTopk(position)，有效槽依次取 (slot×37) mod floor((position+1)/4)，不足 512 槽填 −1。仅用于机制示意，不是设备索引或数值 Dump。'} ${known?`压缩索引需满足 0 ≤ index < ${Math.floor((p+1)/4)}。`:''} ${fallback?`${fallback} 槽有限值回退。`:''} ${d.sb===0?'窗口尾部或未映射页从原始 KV 行 0 起读取一段有限值':'无效压缩槽读取 ori 行 0'}，并由 sparse_bias 屏蔽；空块跳过。源矩阵是按目标槽对齐的逻辑读取窗口，不代表物理地址。</p><p class="mono">映射 ${esc(mapping.key)}</p><p>${rows.slice(0,8).map((r,i)=>`槽${i} → ${r.source===null?'缺失':r.source===1?'cmp['+r.index+']':r.fallback?'ori[0] 回退':'ori['+r.index+']'}`).join(' · ')}</p></details></div></section>`;
     }
-    function transform(){if(d.kvContext&&d.kvMapping?.empty){sequence=[];return kvOverview()+'<div class="tensor-kv-empty"><b>当前块没有有效槽</b><p>跳过 KV 读取与 QK / PV，写入中性 Partial 结果</p></div>';}const m=operands(d);sequence=steps(d);return kvOverview()+`<div class="tensor-transform"><div class="tensor-operands" data-mode="${m.mode}" data-side="input">${m.inputs.map((_,i)=>grid(d,'input',i,sequence)).join('')}</div><div class="tensor-choreography"><span class="tensor-transform-arrow">⟶</span><b>${esc(m.mode==='merge'?'Merge · 归一化与写回':d.op)}</b><small>${m.mode==='gather-context'?'选源 → 写入当前槽':m.mode==='gather-read'?'当前 Read 来源；回退行在统一映射中标识':m.mode==='handshake'?'有效区域 0×0 · 仅同步，无矩阵读写':['qk','pv'].includes(m.mode)?'按输出格归约 · A 行 × B '+(m.mode==='qk'?'行（转置后为列）':'列'):m.mode==='merge'?'SB0–4 → 当前 H_TILE · Inverse RoPE':m.mode==='slice'?'按源码行范围切片':'按真实依赖逐格推进'}</small><small>${d.key==='query'&&!d.pipeline?'HB0–1':'HB'+d.hb} · SB${d.sb}${d.reductionSegment!==null?' · K'+d.reductionSegment:''}</small>${`<div class="tensor-ruler" aria-label="共享逻辑格与像素比例尺"><span style="width:${44*d.pixelScale}px;height:${24*d.pixelScale}px"></span><small>16×${m.unitCols} = ${Number((44*d.pixelScale).toFixed(2))}×${Number((24*d.pixelScale).toFixed(2))} px</small></div>`}<small>${['qk','pv'].includes(m.mode)?'内部 K 分段 · 输出依赖分区':m.mode==='gather-context'?(d.sourceRows.some(r=>r.source===null)?'缺失范围保留 · 仅播放已知映射':'原始 KV / 压缩 KV · 按槽写入'):m.mode==='handshake'?'无计算分区':['copy','elementwise','neutral'].includes(m.mode)?'普通逻辑网格 · 按依赖对应':'内部逻辑分区 · 按依赖范围'}<br>${['qk','pv'].includes(m.mode)?'细网格为显示逻辑格':'非硬件 tile'}</small><button data-tensor-play>暂停</button><input data-tensor-progress aria-label="映射进度" type="range" min="0" max="100" step="0.01" value="${progress}"><span class="tensor-progress-label">${progress}%</span></div><div class="tensor-operands" data-mode="${m.mode}" data-count="${m.outputs.length}" data-side="output">${m.outputs.map((_,i)=>grid(d,'output',i,sequence)).join('')}</div><svg class="tensor-correspondence" aria-hidden="true"><g data-tensor-hover></g><g data-tensor-arcs></g></svg></div>`;}
+    function transform(){if(d.kvContext&&d.kvMapping?.empty){sequence=[];return kvOverview()+'<div class="tensor-kv-empty"><b>当前块没有有效槽</b><p>跳过 KV 读取与 QK / PV，写入中性 Partial 结果</p></div>';}const m=operands(d);sequence=steps(d);return kvOverview()+`<div class="tensor-transform"><div class="tensor-operands" data-mode="${m.mode}" data-side="input">${m.inputs.map((_,i)=>grid(d,'input',i,sequence)).join('')}</div><div class="tensor-choreography"><span class="tensor-transform-arrow">⟶</span><b>${esc(m.mode==='merge'?'Merge · 归一化与写回':d.op)}</b><small>${m.mode==='gather-context'?'选源 → 写入当前槽':m.mode==='gather-read'?'当前 Read 来源；回退行在统一映射中标识':m.mode==='handshake'?'有效区域 0×0 · 仅同步，无矩阵读写':['qk','pv'].includes(m.mode)?'按输出格归约 · A 行 × B '+(m.mode==='qk'?'行（转置后为列）':'列'):m.mode==='merge'?'SB0–4 → 当前 H_TILE · Inverse RoPE':m.mode==='slice'?'按源码行范围切片':'按真实依赖逐格推进'}</small><small>${d.key==='query'&&!d.pipeline?'HB0–1':'HB'+d.hb} · SB${d.sb}${d.reductionSegment!==null?' · K'+d.reductionSegment:''}</small>${`<div class="tensor-ruler" aria-label="共享逻辑格与像素比例尺"><span style="width:${44*d.pixelScale}px;height:${(d.cellHeight||24)*d.pixelScale}px"></span><small>16×${m.unitCols} = ${Number((44*d.pixelScale).toFixed(2))}×${Number(((d.cellHeight||24)*d.pixelScale).toFixed(2))} px</small></div>`}<small>${['qk','pv'].includes(m.mode)?'M 行分块 · N 输出列分块':m.mode==='gather-context'?(d.sourceRows.some(r=>r.source===null)?'缺失范围保留 · 仅播放已知映射':'原始 KV / 压缩 KV · 按槽写入'):m.mode==='handshake'?'无计算分区':['copy','elementwise','neutral'].includes(m.mode)?'普通逻辑网格 · 按依赖对应':'内部逻辑分区 · 按依赖范围'}<br>${['qk','pv'].includes(m.mode)?'细网格为显示逻辑格':'非硬件 tile'}</small><button data-tensor-play>暂停</button><input data-tensor-progress aria-label="映射进度" type="range" min="0" max="100" step="0.01" value="${progress}"><span class="tensor-progress-label">${progress}%</span></div><div class="tensor-operands" data-mode="${m.mode}" data-count="${m.outputs.length}" data-side="output">${m.outputs.map((_,i)=>grid(d,'output',i,sequence)).join('')}</div><svg class="tensor-correspondence" aria-hidden="true"><g data-tensor-hover></g><g data-tensor-arcs></g></svg><div data-tensor-tooltip role="tooltip" hidden></div></div>`;}
     const dumpView=global.PtoCsaTensorDump.controller(stage,()=>render(),coordinate=>{const g=layout(d,'output'),r=coordinate.at(-2)||0,c=coordinate.at(-1)||0;tile=Math.min(g.rows-1,Math.floor(r/g.unitRows))*g.cols+Math.min(g.cols-1,Math.floor(c/g.unitCols));tileSide='output';tab='transform';render();highlight(tile,tileSide);});
     let sampleDump=null;
     function dump(){
@@ -297,15 +315,22 @@
     function stop(){cancelAnimationFrame(raf);raf=0;playing=false;}
     function render(){if(!d)return;stage.classList.toggle('is-dump',tab==='dump');container.classList.toggle('has-dump-stage',tab==='dump');if(d.kvContext){const mapping=resolveKvMapping(d.item,d.sb);if(d.kvMapping?.key!==mapping.key){stop();progress=0;playing=tab==='transform'&&!mapping.empty&&mapping.missing<128;}d.kvMapping=mapping;d.sourceRows=mapping.rows;}if(d.kvMapping){stage.dataset.kvMapKey=d.kvMapping.key;stage.dataset.kvOrigin=d.kvMapping.origin;stage.dataset.kvMissing=String(d.kvMapping.missing);}else{delete stage.dataset.kvMapKey;delete stage.dataset.kvOrigin;delete stage.dataset.kvMissing;}cancelAnimationFrame(raf);rendering=true;stage.innerHTML=header()+`<div class="tensor-stage-body">${tab==='transform'?transform():dump()}${sourceHtml()}</div>`;rendering=false;if(tab==='transform'){paintProgress();if(playing)play();}}
     const selector=p=>`[data-tensor-tile="${p.tile}"][data-side="${p.side}"][data-operand="${p.operand}"]`;
-    function arc(a,b){const area=stage.querySelector('.tensor-transform')?.getBoundingClientRect(),ra=stage.querySelector(selector(a))?.getBoundingClientRect(),rb=stage.querySelector(selector(b))?.getBoundingClientRect();
+    function sourceElement(p){const cell=stage.querySelector(selector(p));return cell?.closest('.tensor-input-tile')||cell;}
+    function routes(list){const seen=new Set();return list.filter(({a,b})=>{const el=sourceElement(a),key=a.operand+':'+(el?.dataset.inputTile??a.tile)+':'+b.operand+':'+b.tile+':'+(el?.classList.contains('tensor-input-tile')?'':JSON.stringify(a.bounds));if(seen.has(key))return false;seen.add(key);return true;});}
+    function arc(a,b){const area=stage.querySelector('.tensor-transform')?.getBoundingClientRect(),el=sourceElement(a),ra=(el?.querySelector('.tensor-input-tile-frame')||el)?.getBoundingClientRect(),rb=stage.querySelector(selector(b))?.getBoundingClientRect();
       if(!area?.width||!ra||!rb)return '';
-      const grid=a.bounds&&stage.querySelector(selector(a))?.closest('svg')?.getBoundingClientRect(),g=a.bounds&&layout(d,a.side,a.operand);
-      const x=grid?grid.x+(a.bounds[1]+a.bounds[3])/2/g.unitCols*g.cellWidth-area.x:ra.x+ra.width/2-area.x,y=grid?grid.y+(a.bounds[0]+a.bounds[2])/2/g.unitRows*g.cellHeight-area.y:ra.y+ra.height/2-area.y,X=rb.x+rb.width/2-area.x,Y=rb.y+rb.height/2-area.y;
-      return `M${x} ${y} Q${(x+X)/2} ${Math.min(y,Y)-Math.min(80,Math.abs(X-x)*.2)} ${X} ${Y}`;
+      const grouped=el.classList.contains('tensor-input-tile'),grid=!grouped&&a.bounds&&el.closest('svg')?.getBoundingClientRect(),g=grid&&layout(d,a.side,a.operand);
+      const x=grid?grid.x+(a.bounds[1]+a.bounds[3])/2/g.unitCols*g.cellWidth-area.x:ra.x+(grouped?ra.width:ra.width/2)-area.x,y=grid?grid.y+(a.bounds[0]+a.bounds[2])/2/g.unitRows*g.cellHeight-area.y:ra.y+ra.height/2-area.y,X=rb.x+rb.width/2-area.x,Y=rb.y+rb.height/2-area.y;
+      return `M${x} ${y} Q${(x+X)/2} ${Math.min(y,Y)-Math.min(50,Math.abs(X-x)*.12)} ${X} ${Y}`;
     }
     function paintParticipation(points){
       stage.querySelectorAll('[data-tensor-participation]').forEach(group=>{
         const operand=Number(group.dataset.tensorParticipation),side=group.dataset.side,g=layout(d,side,operand);
+        if(tiling(d,side,operand,g)){
+          group.innerHTML='';
+          group.closest('.tensor-volume').querySelectorAll('.tensor-input-tile').forEach(tile=>tile.classList.toggle('is-active',points.some(p=>p.side===side&&p.operand===operand&&tile.contains(stage.querySelector(selector(p))))));
+          return;
+        }
         const rects=points.filter(p=>p.side===side&&p.operand===operand).map(p=>{
           const r=Math.floor(p.tile/g.cols)*g.unitRows,c=p.tile%g.cols*g.unitCols;
           return p.bounds||[r,c,Math.min(g.shape[0],r+g.unitRows),Math.min(g.shape[1],c+g.unitCols)];
@@ -320,18 +345,21 @@
         group.innerHTML=runs.map(a=>`<rect x="${a[1]/g.unitCols*g.cellWidth}" y="${a[0]/g.unitRows*g.cellHeight}" width="${(a[3]-a[1])/g.unitCols*g.cellWidth}" height="${(a[2]-a[0])/g.unitRows*g.cellHeight}"/>`).join('');
       });
     }
-    function highlight(i,side,operand=0){inspection=true;tile=i;tileSide=side;const selected={tile:i,side,operand},matches=sequence.filter(s=>side==='output'?s.target.tile===i&&s.target.operand===operand:s.refs.some(p=>p.tile===i&&p.operand===operand));
+    function highlight(i,side,operand=0){inspection=true;tile=i;tileSide=side;const selected={tile:i,side,operand},matches=sequence.filter(s=>side==='output'?s.target.tile===i&&s.target.operand===operand:s.refs.some(p=>p.operand===operand&&(p.tile===i||sourceElement(p)===sourceElement(selected))));
       paintParticipation(matches.flatMap(s=>[...s.refs,s.target]));
       const points=[selected,...matches.flatMap(s=>side==='output'?s.refs:[s.target])];stage.querySelectorAll('[data-tensor-tile]').forEach(e=>e.classList.toggle('is-corresponding',points.some(p=>e.matches(selector(p)))));
-      const hover=stage.querySelector('[data-tensor-hover]');if(hover)hover.innerHTML=matches.flatMap(s=>s.refs.filter(p=>side==='output'||(p.tile===i&&p.operand===operand)).map(p=>`<path d="${arc(p,s.target)}"/>`)).join('');
+      const hover=stage.querySelector('[data-tensor-hover]');if(hover)hover.innerHTML=routes(matches.flatMap(s=>s.refs.filter(p=>side==='output'||(p.operand===operand&&sourceElement(p)===sourceElement(selected))).map(p=>({a:p,b:s.target})))).map(({a,b})=>`<path d="${arc(a,b)}"/>`).join('');
+      stage.querySelector('[data-tensor-arcs]').innerHTML='';
+      const cell=stage.querySelector(selector(selected)),tip=stage.querySelector('[data-tensor-tooltip]');
+      if(cell&&tip){tip.textContent=cell.getAttribute('aria-label');tip.hidden=false;const r=cell.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(global.innerWidth-350,r.x))+'px';tip.style.top=(r.bottom+10)+'px';}
     }
     function awaitingIndices(){return !!(d.kvContext&&!d.kvMapping?.empty&&d.kvMapping?.missing===128);}
     function paintProgress(){const group=stage.querySelector('[data-tensor-arcs]');
       if(group&&sequence.length&&!awaitingIndices()){
         const position=progress/100*sequence.length,index=Math.min(sequence.length-1,Math.floor(position)),step=sequence[index],phase=progress===100?1:position-index;
         if(!inspection)paintParticipation([...step.refs,step.target]);
-        const edge=phase*step.refs.length;
-        group.innerHTML=step.refs.map((p,j)=>{const t=Math.max(0,Math.min(1,edge-j));return t?`<path d="${arc(p,step.target)}" style="opacity:${t===1?.3:1}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-t}"/>`:'';}).join('');
+        const activeRoutes=routes(step.refs.map(a=>({a,b:step.target}))),edge=phase*step.refs.length;
+        group.innerHTML=inspection?'':activeRoutes.map(({a,b},j)=>{const t=Math.max(0,Math.min(1,phase*activeRoutes.length-j));return t?`<path d="${arc(a,b)}" style="opacity:${t===1?.3:1}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-t}"/>`:'';}).join('');
         stage.querySelectorAll('[data-tensor-tile]').forEach(e=>{const output=e.dataset.side==='output',n=sequence.findIndex(s=>e.matches(selector(s.target)));e.classList.toggle('is-complete',output&&n>=0&&(n<index||progress===100));e.classList.toggle('is-current',output&&e.matches(selector(step.target))&&progress<100);e.classList.toggle('is-feeding',!output&&step.refs.some((p,j)=>e.matches(selector(p))&&edge>=j&&edge<j+1));});
       }
       const label=stage.querySelector('.tensor-progress-label');if(label)label.textContent=awaitingIndices()?'已载入索引缺失，保留未知范围':`${Math.round(progress)}%`;
@@ -356,9 +384,9 @@
 
       if(b.hasAttribute('data-tensor-play')){if(playing){stop();paintProgress();}else{if(progress>=100)progress=0;play();}}
     });
-    stage.addEventListener('input',e=>{if(e.target.hasAttribute('data-tensor-progress')){stop();progress=Number(e.target.value);paintProgress();}});
+    stage.addEventListener('input',e=>{if(e.target.hasAttribute('data-tensor-progress')){stop();inspection=false;stage.querySelector('[data-tensor-hover]').innerHTML='';stage.querySelector('[data-tensor-tooltip]').hidden=true;progress=Number(e.target.value);paintProgress();}});
     const inspect=e=>{const t=e.target.closest('[data-tensor-tile]');if(t)highlight(Number(t.dataset.tensorTile),t.dataset.side,Number(t.dataset.operand));};
-    const clearInspection=e=>{if(rendering||!d||tab!=='transform')return;if(e.relatedTarget?.closest?.('[data-tensor-tile]'))return;inspection=false;stage.querySelectorAll('.is-corresponding').forEach(el=>el.classList.remove('is-corresponding'));const hover=stage.querySelector('[data-tensor-hover]');if(hover)hover.innerHTML='';paintProgress();};
+    const clearInspection=e=>{if(rendering||!d||tab!=='transform')return;if(e.relatedTarget?.closest?.('[data-tensor-tile]'))return;inspection=false;const tip=stage.querySelector('[data-tensor-tooltip]');if(tip)tip.hidden=true;stage.querySelectorAll('.is-corresponding').forEach(el=>el.classList.remove('is-corresponding'));const hover=stage.querySelector('[data-tensor-hover]');if(hover)hover.innerHTML='';paintProgress();};
     stage.addEventListener('pointerout',e=>{if(e.target.closest('[data-tensor-tile]'))clearInspection(e);});stage.addEventListener('focusout',clearInspection);
     stage.addEventListener('pointerover',inspect);stage.addEventListener('focusin',inspect);stage.addEventListener('click',inspect);
     const onKey=e=>{if(e.key==='Escape'&&d&&!container.closest('[hidden]'))close();},onLens=()=>{if(d)render();};
@@ -371,7 +399,7 @@
       return Math.min(base*.8,Math.max(.22,(available-header-context-95)/192));
     };
     const observer=new ResizeObserver(()=>{if(d&&tab==='transform'){if(d.pixelScale!==pixelScale()){d.pixelScale=pixelScale();render();}else paintProgress();}});observer.observe(stage);
-    const api={open(node,item){stop();d=describe(node,item);d.pixelScale=pixelScale();tab=global.PtoCsaStoryInvestigation?.getTensor?.(d)?'dump':'transform';source=false;inspection=false;progress=0;block=0;tile=0;tileSide='output';stage.hidden=false;stage.classList.toggle('has-kv-context',d.kvContext);container.classList.add('has-tensor-stage');container.classList.toggle('has-multiple-tensors',operands(d).inputs.length>1||operands(d).outputs.length>1);playing=!awaitingIndices()&&!d.kvMapping?.empty;render();resize();},close,refresh:render,destroy(){observer.disconnect();cancelAnimationFrame(raf);d=null;controllers.delete(api);document.removeEventListener('keydown',onKey);global.removeEventListener('csa:tensor-lens',onLens);document.removeEventListener('csa:precision-change',onLens);stage.remove();}};controllers.add(api);return api;
+    const api={open(node,item){stop();d=describe(node,item);d.cellHeight=['qk','pv'].includes(d.key)?18:24;d.pixelScale=pixelScale();tab=global.PtoCsaStoryInvestigation?.getTensor?.(d)?'dump':'transform';source=false;inspection=false;progress=0;block=0;tile=0;tileSide='output';stage.hidden=false;stage.classList.toggle('has-kv-context',d.kvContext);container.classList.add('has-tensor-stage');container.classList.toggle('has-multiple-tensors',operands(d).inputs.length>1||operands(d).outputs.length>1);playing=!awaitingIndices()&&!d.kvMapping?.empty;render();resize();},close,refresh:render,destroy(){observer.disconnect();cancelAnimationFrame(raf);d=null;controllers.delete(api);document.removeEventListener('keydown',onKey);global.removeEventListener('csa:tensor-lens',onLens);document.removeEventListener('csa:precision-change',onLens);stage.remove();}};controllers.add(api);return api;
   }
   global.PtoCsaTensorStage={mount,describe,resolveKvMapping,registerKvIndices(item,payload){
     payload=payload&&typeof payload==='object'?payload:{};const data={};

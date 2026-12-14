@@ -571,6 +571,47 @@ body.csa-visual .csa-qp-instance-host {
 }
 body.csa-visual .csa-qp-instance-host[hidden] { display: none !important; }
 
+/* Keep Instance controls inside the clipped canvas, above the Tensor stage. */
+.csa-qp-instance.viz2-pipeline-instance {
+  position: relative;
+  display: block;
+}
+.csa-qp-instance.viz2-pipeline-instance > .viz2-pi-viewport {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.csa-qp-instance-host .csa-qp-instance.viz2-pipeline-instance.has-tensor-stage > .viz2-pi-viewport {
+  top: 0 !important;
+  transition: none;
+}
+.csa-qp-instance.has-tensor-stage:has(.tensor-transform):not(:has(.has-kv-context)) > .viz2-pi-viewport {
+  bottom: min(430px, calc(100% - 120px)) !important;
+}
+.csa-qp-instance.has-tensor-stage:has(.tensor-transform):not(:has(.has-kv-context)) > .csa-tensor-stage {
+  top: max(120px, calc(100% - 430px));
+}
+.csa-qp-instance .viz2-pi-scene { transition: none; }
+.csa-qp-instance .viz2-pi-tools.csa-qp-footer-tools {
+  position: absolute;
+  bottom: 16px;
+  right: 20px;
+  z-index: 15;
+  padding: 5px 10px;
+  border-radius: 28px;
+  background: rgba(36, 36, 36, .88);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09);
+  font: var(--type-micro);
+  white-space: nowrap;
+  cursor: default;
+}
+.csa-qp-instance .csa-qp-item-stepper {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
 /* Unified Inspector panel styling for both Pipeline Instance and Graph Instance */
 .csa-qp-instance-host .viz2-pi-inspector,
 .csa-graph-instance-host .viz2-pi-inspector {

@@ -826,7 +826,7 @@
     };
   }
 
-  function renderSvg(layout, layers, selection) {
+  function renderSvg(layout, selection) {
     const { width, height, labelW, xOrigin, maxT, cores, blocks, groups, syncEdges, reuseArcs } = layout;
     const marks = [];
     const gridlines = [];
@@ -868,7 +868,7 @@
       return `<div class="viz2-pi-stage-frame" style="left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px;${slotStyle}">
         <div class="viz2-pi-stage-frame__head">
           <span>${esc(g.label)}</span>
-          ${layers.slot ? `<span class="viz2-pi-slot-tag" style="${slotStyle}">Slot ${g.slot ?? 0}</span>` : ''}
+          <span class="viz2-pi-slot-tag" style="${slotStyle}">Slot ${g.slot ?? 0}</span>
         </div>
       </div>`;
     }).join('');
@@ -884,7 +884,7 @@
         isSelected ? 'is-selected' : '',
         b.core === 'aiv1' ? 'is-tail' : '',
       ].filter(Boolean).join(' ');
-      const dot = b.syncOut && layers.sync && EVENT_META[b.syncOut]
+      const dot = b.syncOut && EVENT_META[b.syncOut]
         ? `<i class="viz2-pi-ev-dot" style="--ev-color:${EVENT_META[b.syncOut].color}"></i>`
         : '';
       return `<button type="button" class="${cls}" data-csa-pi-uid="${esc(b.uid)}" data-pipe="${esc(b.pipe || '')}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px" title="${esc(b.debugTip)}">
@@ -894,7 +894,7 @@
     }).join('');
 
     let syncSvg = '';
-    if (layers.sync && syncEdges.length) {
+    if (syncEdges.length) {
       const paths = syncEdges.map(edge => {
         const active = selectedSync === edge.id;
         const d = `M ${edge.from.x} ${edge.from.y} V ${edge.busY} H ${edge.to.x} V ${edge.to.y}`;
@@ -914,7 +914,7 @@
     }
 
     let reuseSvg = '';
-    if (layers.slot && reuseArcs.length) {
+    if (reuseArcs.length) {
       const arcs = reuseArcs.map(arc => {
         const midX = (arc.fromX + arc.toX) / 2;
         const topY = arc.y - 22;
@@ -974,7 +974,6 @@
   }
 
   function mount(host, options) {
-    const layers = { op: true, pipe: false, sync: true, slot: true };
     let currentItem = null;
     let kvMode = false;
     let currentDetail = null;
@@ -983,33 +982,20 @@
     let cam = { x: 16, y: 12, scale: 0.85 };
     let drag = null;
 
-    host.innerHTML = `<div class="viz2-pipeline-instance">
-      <div class="viz2-pi-toolbar">
-        <div class="viz2-pi-toolbar__left">
-          <span class="viz2-pi-summary" data-csa-pi-summary></span>
-          <div class="viz2-pi-layers" role="group" aria-label="因果泳道图层">
-            <button type="button" class="btn btn-ghost btn-sm viz2-pi-layer-btn is-selected" data-csa-pi-mode="op" aria-pressed="true">Op</button>
-            <button type="button" class="btn btn-ghost btn-sm viz2-pi-layer-btn" data-csa-pi-mode="pipe" aria-pressed="false">Pipe</button>
-            <button type="button" class="btn btn-ghost btn-sm viz2-pi-layer-btn is-selected" data-csa-pi-toggle="sync" aria-pressed="true">Sync</button>
-            <button type="button" class="btn btn-ghost btn-sm viz2-pi-layer-btn is-selected" data-csa-pi-toggle="slot" aria-pressed="true">Slot 复用</button>
-          </div>
-        </div>
-        <div class="viz2-pi-tools">
+    host.innerHTML = `<div class="viz2-pipeline-instance csa-qp-instance">
+      <div class="viz2-pi-viewport" tabindex="0">
+        <div class="viz2-pi-scene" data-csa-pi-scene></div>
+        <div class="viz2-pi-tools csa-qp-footer-tools">
           <button type="button" class="btn btn-ghost btn-sm" data-csa-pi-zoom="0.85" aria-label="缩小">−</button>
           <output data-csa-pi-scale>85%</output>
           <button type="button" class="btn btn-ghost btn-sm" data-csa-pi-zoom="1.18" aria-label="放大">＋</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-csa-pi-fit>Fit to View</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-csa-pi-fit>适应</button>
         </div>
-      </div>
-      <div class="viz2-pi-boundary-note" data-csa-pi-note></div>
-      <div class="viz2-pi-viewport" tabindex="0" role="region" aria-label="CSA qk_pv AIC/AIV 因果执行泳道">
-        <div class="viz2-pi-scene" data-csa-pi-scene></div>
       </div>
       <aside class="pto-ide-frame__pane viz2-pi-inspector" data-csa-pi-inspector hidden></aside>
     </div>`;
 
-    const summaryEl = host.querySelector('[data-csa-pi-summary]');
-    const noteEl = host.querySelector('[data-csa-pi-note]');
+    if (options.stepper) host.querySelector('.viz2-pi-tools').prepend(options.stepper);
     const viewport = host.querySelector('.viz2-pi-viewport');
     const scene = host.querySelector('[data-csa-pi-scene]');
     const scaleOut = host.querySelector('[data-csa-pi-scale]');
@@ -1020,15 +1006,32 @@
       scaleOut.textContent = `${Math.round(cam.scale * 100)}%`;
     }
 
+    const minScale = 0.08;
+    function zoomAt(factor, x, y) {
+      const next = Math.max(minScale, Math.min(2.4, cam.scale * factor));
+      const ratio = next / cam.scale;
+      cam.x = x - (x - cam.x) * ratio;
+      cam.y = y - (y - cam.y) * ratio;
+      cam.scale = next;
+      applyCamera();
+    }
+
     function fit() {
       if (!layout || !viewport.clientWidth || !viewport.clientHeight) return;
-      const sx = (viewport.clientWidth - 28) / layout.width;
-      const sy = (viewport.clientHeight - 28) / layout.height;
-      const s = Math.max(0.12, Math.min(1.15, Math.min(sx, sy)));
+      // Short split views fit beside the floating toolbar, taller views fit above it.
+      const compact = viewport.clientHeight < 220;
+      const tools = viewport.querySelector('.viz2-pi-tools');
+      const left = 14;
+      const top = compact ? 6 : 12;
+      const right = compact ? tools.offsetWidth + 32 : 14;
+      const bottom = compact ? 6 : tools.offsetHeight + 24;
+      const width = viewport.clientWidth - left - right;
+      const height = viewport.clientHeight - top - bottom;
+      const s = Math.max(minScale, Math.min(1.15, width / layout.width, height / layout.height));
       cam = {
         scale: s,
-        x: Math.max(12, Math.round((viewport.clientWidth - layout.width * s) / 2)),
-        y: Math.max(10, Math.round((viewport.clientHeight - layout.height * s) / 2)),
+        x: Math.round(left + (width - layout.width * s) / 2),
+        y: Math.round(top + (height - layout.height * s) / 2),
       };
       applyCamera();
     }
@@ -1049,13 +1052,10 @@
 
     function redraw(refit = false) {
       if (!currentItem || !currentDetail) return;
-      layout = buildLayout(currentItem, currentDetail, layers);
-      const ref = measuredRef();
-      summaryEl.textContent = `AIC / AIV 因果泳道 · Work Item ${currentItem.id} (Q${currentItem.token} / SB${currentItem.sparseBlock}) · ${currentItem.valid ? '2 Head Batches · C2V/V2C 双槽' : 'Invalid 中性分支'}`;
-      noteEl.textContent = `理论因果执行序 · 同核严格单行串行（单次 qk_pv SPMD 24 组 DFX 实测：AIC 中位 ${ref.aic?.medDurUs ?? '783.2'} µs / AIV 中位 ${ref.aiv?.medDurUs ?? '782.3'} µs；核内子操作按逻辑单元推进，真实气泡需对接核内仿真 Trace）。`;
+      layout = buildLayout(currentItem, currentDetail, { pipe: true });
       scene.style.width = `${layout.width}px`;
       scene.style.height = `${layout.height}px`;
-      scene.innerHTML = renderSvg(layout, layers, selection);
+      scene.innerHTML = renderSvg(layout, selection);
       global.PtoCsaTensorLoops.decorate(scene,layout.blocks);
       syncInspector();
       if (refit) requestAnimationFrame(fit);
@@ -1063,32 +1063,11 @@
     }
 
     host.addEventListener('click', event => {
+      if (event.target.closest('.viz2-pi-tools') && !event.target.closest('[data-csa-pi-zoom],[data-csa-pi-fit]')) return;
       if(event.target.closest('[data-csa-pi-uid]'))kvMode=false;
-      const modeBtn = event.target.closest('[data-csa-pi-mode]');
-      if (modeBtn) {
-        layers.pipe = modeBtn.dataset.csaPiMode === 'pipe';
-        layers.op = !layers.pipe;
-        host.querySelectorAll('[data-csa-pi-mode]').forEach(b => {
-          const on = (b.dataset.csaPiMode === 'pipe') === layers.pipe;
-          b.classList.toggle('is-selected', on);
-          b.setAttribute('aria-pressed', String(on));
-        });
-        redraw(true);
-        return;
-      }
-      const toggleBtn = event.target.closest('[data-csa-pi-toggle]');
-      if (toggleBtn) {
-        const key = toggleBtn.dataset.csaPiToggle;
-        layers[key] = !layers[key];
-        toggleBtn.classList.toggle('is-selected', layers[key]);
-        toggleBtn.setAttribute('aria-pressed', String(layers[key]));
-        redraw(false);
-        return;
-      }
       const zoomBtn = event.target.closest('[data-csa-pi-zoom]');
       if (zoomBtn) {
-        cam.scale = Math.max(0.3, Math.min(2.4, cam.scale * Number(zoomBtn.dataset.csaPiZoom)));
-        applyCamera();
+        zoomAt(Number(zoomBtn.dataset.csaPiZoom), viewport.clientWidth / 2, viewport.clientHeight / 2);
         return;
       }
       if (event.target.closest('[data-csa-pi-fit]')) {
@@ -1113,22 +1092,29 @@
         redraw(false);
         return;
       }
-      if(event.target.closest('.viz2-pi-viewport')&&!event.target.closest('[data-tensor-loop]')){selection=null;tensorStage.close();}
+
       const syncEl = event.target.closest('[data-csa-pi-sync]');
       if (syncEl) {
         const id = syncEl.dataset.csaPiSync;
         selection = selection?.id === id ? null : { kind: 'sync', id };
         redraw(false);
+      } else if (!moved && (selection || kvMode) && event.target.closest('.viz2-pi-viewport') &&
+                 !event.target.closest('[data-tensor-loop]')) {
+        tensorStage.close();
       }
     });
 
+    let moved = false;
     viewport.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || event.target.closest('button,[data-csa-pi-sync]')) return;
+      moved = false;
+      if (event.button !== 0 || event.target.closest('button,[data-csa-pi-sync],[data-tensor-loop],.viz2-pi-tools')) return;
       drag = { x: event.clientX, y: event.clientY, camX: cam.x, camY: cam.y, pid: event.pointerId };
       viewport.setPointerCapture(event.pointerId);
     });
     viewport.addEventListener('pointermove', event => {
-      if (!drag) return;
+      if (!drag || drag.pid !== event.pointerId) return;
+      if (!moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 3) return;
+      moved = true;
       cam.x = drag.camX + (event.clientX - drag.x);
       cam.y = drag.camY + (event.clientY - drag.y);
       applyCamera();
@@ -1136,18 +1122,15 @@
     const endDrag = () => { drag = null; };
     viewport.addEventListener('pointerup', endDrag);
     viewport.addEventListener('pointercancel', endDrag);
+    viewport.addEventListener('dblclick', event => {
+      if (!moved && !event.target.closest('button,[data-csa-pi-sync],[data-tensor-loop],.viz2-pi-tools')) fit();
+    });
     viewport.addEventListener('wheel', event => {
-      if (!(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
       const rect = viewport.getBoundingClientRect();
-      const mx = event.clientX - rect.left;
-      const my = event.clientY - rect.top;
-      const next = Math.max(0.3, Math.min(2.4, cam.scale * Math.exp(Math.max(-0.25, Math.min(0.25, -event.deltaY * 0.002)))));
-      const ratio = next / cam.scale;
-      cam.x = mx - (mx - cam.x) * ratio;
-      cam.y = my - (my - cam.y) * ratio;
-      cam.scale = next;
-      applyCamera();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1;
+      const delta = -event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.002);
+      zoomAt(Math.exp(Math.max(-0.25, Math.min(0.25, delta))), event.clientX - rect.left, event.clientY - rect.top);
     }, { passive: false });
 
     return {

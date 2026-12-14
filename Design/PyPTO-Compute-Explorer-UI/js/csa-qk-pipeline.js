@@ -30,7 +30,19 @@
     function itemFocus(item){const d=detail(item);return {kind:'work-item',rank:context.rank,scenarioId:scenarioId(),moduleId,operationId:moduleId+'/dispatch',workItemId:item.id,requestIndex:item.requestIndex,tokenIndex:item.token,positionId:item.positionId,sparseBlockIndex:item.sparseBlock,valid:item.valid,validKvCount:item.validKvCount,queuePosition:d.queuePosition,laneId:d.block,laneIteration:d.iteration};}
     const laneFocus=index=>({kind:'lane',rank:context.rank,scenarioId:scenarioId(),moduleId,operationId:moduleId+'/dispatch',blockId:index,laneId:index});
     const currentItem=()=>focus?.kind==='work-item'&&focus.scenarioId===scenarioId()&&focus.rank===context.rank?scenario.byId.get(focus.workItemId):null;
-    function pickItem(id){const item=scenario.byId.get(id);if(!item)return;if(level!=='item')itemReturn={overviewMode,selectedGroup,lane,focus};if(focus?.workItemId!==id)camera=null;focus=itemFocus(item);lane=focus.laneId;lastItemId=id;level='item';selection=null;options.onFocus(focus);render();}
+    function pickItem(id){
+      const item=scenario.byId.get(id);
+      if(!item)return;
+      if(level!=='item'){
+        itemReturn={overviewMode,selectedGroup,lane,focus};
+        intraScale=analysisLens==='static'?'structure':(global.PtoCsaQkIncoreTimeline?'runtime':'instances');
+        options.onScaleChange?.(intraScale);
+      }
+      if(focus?.workItemId!==id)camera=null;
+      focus=itemFocus(item);lane=focus.laneId;lastItemId=id;
+      level='item';selection=null;
+      options.onFocus(focus);render();
+    }
     function returnToPipeline(){
       const previous=itemReturn;
       overviewMode=previous?.overviewMode||'runtime';
@@ -226,7 +238,7 @@
       timelineLink('mask','neutral',stepX(0)+134,97,stepX(1),497)+
       timelineLink('neutral','partial',stepX(1)+134,497,stepX(2),587)+
       label(stepX(3)+15,551,'qk_tid + attn_rope_tid','boundary-note');}
-    function itemView(){const item=currentItem();if(!item)return laneView();bounds.width=item.valid?2150:850;const d=detail(item),graph=(item.valid?validTimeline(item):invalidTimeline(item)),selectedBatch=selection?.batchIndex,entries=scenario.blocks[lane].entries,position=entries.findIndex(entry=>entry.id===item.id),windowStart=Math.max(0,Math.min(position-2,entries.length-5)),nearby=entries.slice(windowStart,windowStart+5);
+    function itemView(){const item=currentItem();if(!item)return laneView();bounds.width=item.valid?2150:850;const graph=(item.valid?validTimeline(item):invalidTimeline(item)),selectedBatch=selection?.batchIndex,entries=scenario.blocks[lane].entries,position=entries.findIndex(entry=>entry.id===item.id),windowStart=Math.max(0,Math.min(position-2,entries.length-5)),nearby=entries.slice(windowStart,windowStart+5);
       const itemNav='<label class="csa-qp-item-picker"><span aria-hidden="true">/</span><select data-qp-select-item aria-label="Lane '+String(lane).padStart(2,'0')+' 工作项">'+entries.map(entry=>'<option value="'+entry.id+'"'+(entry.id===item.id?' selected':'')+'>Lane '+String(lane).padStart(2,'0')+' · Work Item '+entry.id+'</option>').join('')+'</select></label>';
       const incoreReady=!!global.PtoCsaQkIncoreTimeline;
       const scaleToggle=(global.PtoCsaQkPipelineInstance||incoreReady)?'<div class="segmented-control segmented-control-muted viz2-pipeline-scale csa-scale-bar" role="group" aria-label="Pipeline 观察尺度">'+((global.PtoCsaQkRuntimeTrace&&incoreReady)?'<button type="button" class="btn btn-sm'+(intraScale==='runtime'?' is-selected':'')+'" data-qp-scale="runtime" aria-pressed="'+(intraScale==='runtime')+'">Runtime Trace</button>':'')+'<button type="button" class="btn btn-sm'+(intraScale==='structure'?' is-selected':'')+'" data-qp-scale="structure" aria-pressed="'+(intraScale==='structure')+'">Structure</button><button type="button" class="btn btn-sm'+(intraScale==='instances'?' is-selected':'')+'" data-qp-scale="instances" aria-pressed="'+(intraScale==='instances')+'">Instance</button></div>':'';
@@ -234,7 +246,7 @@
       const showRuntime=intraScale==='runtime'&&incoreReady;
       const itemStepper='<div class="csa-qp-item-stepper"><button class="btn btn-ghost btn-sm" data-qp-prev aria-label="上一个 Work Item" '+(position<=0?'disabled':'')+'>←</button><output>'+(position+1)+' / '+entries.length+'</output><button class="btn btn-ghost btn-sm" data-qp-next aria-label="下一个 Work Item" '+(position>=entries.length-1?'disabled':'')+'>→</button></div>';
       return '<div class="csa-qp-unit-nav">'+itemNav+'<button class="btn btn-ghost btn-sm" data-qp-back>← 返回 Pipeline</button></div>'+
-      '<div class="csa-qp-item-top"><div class="csa-qp-item-top-left">'+scaleToggle+'<b>'+((global.document?.body.classList.contains('csa-visual')&&global.PtoAIInfraPresentation?.taskGlyph)?global.PtoAIInfraPresentation.taskGlyph(item.id,24,24):'')+'Work Item '+item.id+'</b><span class="csa-qp-item-meta">Request '+item.requestIndex+' · Q'+item.token+' · SB'+item.sparseBlock+' · '+(item.valid?'Valid':'Invalid')+' · '+item.validKvCount+'/128 KV Rows</span></div><div class="csa-qp-item-top-right">'+(showInstance?itemStepper:'')+'<details class="csa-qp-item-details"><summary>工作项详情</summary><div class="csa-qp-item-details-body"><dl><dt>Rank</dt><dd>'+context.rank+'</dd><dt>Lane ID</dt><dd>'+lane+'</dd><dt>Lane Iteration</dt><dd>'+d.iteration+'</dd><dt>Work Item ID</dt><dd>'+item.id+'</dd><dt>Request / Query</dt><dd>'+item.requestIndex+' / Q'+item.token+'</dd><dt>Sparse Block</dt><dd>SB'+item.sparseBlock+'</dd><dt>qk_order Queue Position</dt><dd>'+d.queuePosition+'</dd><dt>Validity</dt><dd>'+(item.valid?'Valid':'Invalid')+'</dd><dt>Valid KV Rows</dt><dd>'+item.validKvCount+'/128</dd></dl><button class="btn btn-ghost btn-sm" data-qp-nav="sparse/attention/qk-order">查看 qk_order ↗</button><button class="btn btn-ghost btn-sm" data-qp-nav="sparse/attention/valid-block-mask">查看 valid_block_mask ↗</button></div></details></div></div>'+
+      '<div class="csa-qp-item-top"><div class="csa-qp-item-top-left">'+scaleToggle+'<b>'+((global.document?.body.classList.contains('csa-visual')&&global.PtoAIInfraPresentation?.taskGlyph)?global.PtoAIInfraPresentation.taskGlyph(item.id,24,24):'')+'Work Item '+item.id+'</b><span class="csa-qp-item-meta">Request '+item.requestIndex+' · Q'+item.token+' · SB'+item.sparseBlock+' · '+(item.valid?'Valid':'Invalid')+' · '+item.validKvCount+'/128 KV Rows</span></div>'+(showInstance?itemStepper:'')+'</div>'+
       '<div class="csa-qp-stage"'+(showInstance||showRuntime?' hidden':'')+'><div class="csa-qp-stage-inner" tabindex="0" role="group" aria-label="计算画布，点击节点高亮依赖，拖拽或触控板平移，方向键移动，Ctrl 或 Command 滚轮缩放"><svg class="csa-qp-svg" viewBox="0 0 '+bounds.width+' '+bounds.height+'" data-selected-operation="'+esc(selection?.operation||'')+'" data-selected-batch="'+(selectedBatch??'')+'" aria-label="Work Item Logical Pipeline"><defs><marker id="csa-qp-arrow" viewBox="0 0 8 8" markerUnits="userSpaceOnUse" markerWidth="5" markerHeight="5" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z"/></marker></defs>'+graph+'</svg></div><aside class="csa-qp-inspector" aria-label="计算详情" hidden></aside></div>'+
       '<div class="csa-qp-instance-host"'+(showInstance?'':' hidden')+'></div>'+
       '<div class="csa-qp-incore-host"'+(showRuntime?'':' hidden')+'></div>'+
@@ -257,7 +269,7 @@
         const instHost=host.querySelector('.csa-qp-instance-host');
         if(intraScale==='instances'&&instHost&&global.PtoCsaQkPipelineInstance){
           const item=currentItem();
-          const ctrl=global.PtoCsaQkPipelineInstance.mount(instHost,{onSource:options.onSource,onSelectBlock:sb=>{const found=scenario.items.find(it=>it.token===currentItem()?.token&&it.sparseBlock===sb);if(found){kvContinue=true;pickItem(found.id);}}});
+          const ctrl=global.PtoCsaQkPipelineInstance.mount(instHost,{stepper:host.querySelector('.csa-qp-item-stepper'),onSource:options.onSource,onSelectBlock:sb=>{const found=scenario.items.find(it=>it.token===currentItem()?.token&&it.sparseBlock===sb);if(found){kvContinue=true;pickItem(found.id);}}});
           ctrl.update(item,detail(item));
           if(kvContinue){kvContinue=false;ctrl.openKv();}
           requestAnimationFrame(()=>applyCamera());
@@ -295,7 +307,7 @@
               options.onNavigate?.(targetId);
             },
             onOpenLane:g=>{overviewMode='lane';selectedGroup=g;pickLane(g);},
-            onOpenInstance:(g,itemId,physicalGroup)=>{intraScale=global.PtoCsaQkIncoreTimeline?'runtime':'instances';options.onScaleChange?.(intraScale);selectedGroup=physicalGroup;const targetId=itemId??scenario?.blocks?.[g]?.entries?.[0]?.id;if(targetId!=null)pickItem(targetId);}
+            onOpenInstance:(g,itemId,physicalGroup)=>{selectedGroup=physicalGroup;const targetId=itemId??scenario?.blocks?.[g]?.entries?.[0]?.id;if(targetId!=null)pickItem(targetId);}
           });
           rtCtrl.update({rank:context.rank,scenario,selectedGroup,selectedAct,lens:analysisLens});
         }
@@ -325,7 +337,7 @@
     host.addEventListener('click',event=>{const target=event.target.closest('button,[data-qp-operation],[data-qp-pick-batch],[data-qp-item],[data-qp-lane]');if(!target)return;
       if(target.dataset.qpLens){const next=target.dataset.qpLens==='static'?'static':'runtime';if(next!==analysisLens){analysisLens=next;options.onLensChange?.(next);setLens(next);}return;}
       if(target.dataset.qpOverview){const next=target.dataset.qpOverview;if(next!==overviewMode){const fromRuntime=overviewMode==='runtime';overviewMode=next;if(fromRuntime&&next==='lane'){const synced=options.onSyncRuntimeInput?.();if(synced){context={...context,workload:'trace'};scenario=synced;}}if(next==='runtime'){if(focus?.kind==='lane'||focus?.kind==='work-item')selectedGroup=focus.laneId;}else if(next==='lane'&&selectedGroup!=null&&!['lane','work-item','request','query'].includes(focus?.kind)){lane=selectedGroup;focus=laneFocus(selectedGroup);options.onFocus(focus);}render();}return;}
-      if(target.hasAttribute('data-qp-open-causal')){intraScale='instances';options.onScaleChange?.(intraScale);const targetLane=overviewMode==='runtime'&&selectedGroup!=null?selectedGroup:lane;const candidate=scenario?.blocks?.[targetLane]?.entries?.find(e=>scenario.byId.get(e.id)?.valid)?.id??scenario?.blocks?.[targetLane]?.entries?.[0]?.id??scenario?.items?.find(it=>it.valid)?.id??scenario?.items?.[0]?.id;if(candidate!=null)pickItem(candidate);return;}
+      if(target.hasAttribute('data-qp-open-causal')){const targetLane=overviewMode==='runtime'&&selectedGroup!=null?selectedGroup:lane;const candidate=scenario?.blocks?.[targetLane]?.entries?.find(e=>scenario.byId.get(e.id)?.valid)?.id??scenario?.blocks?.[targetLane]?.entries?.[0]?.id??scenario?.items?.find(it=>it.valid)?.id??scenario?.items?.[0]?.id;if(candidate!=null)pickItem(candidate);return;}
       if(target.dataset.qpScale){const next=target.dataset.qpScale;if(next!==intraScale){intraScale=next;options.onScaleChange?.(intraScale);render();}return;}
       if(target.dataset.qpLane!=null)return pickLane(Number(target.dataset.qpLane));
       if(target.dataset.qpItem!=null)return pickItem(Number(target.dataset.qpItem));
