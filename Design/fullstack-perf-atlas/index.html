@@ -35,12 +35,12 @@
     <div class="atlas-e2e-ribbon" id="atlas-e2e-ribbon" role="group" aria-label="单步端到端三口径分解条"></div>
   </header>
 
-  <!-- Floating Top-Right: Profiling Level / Probe Overhead + Diagnostic Drawer + Theme -->
-  <div class="atlas-hud-right" aria-label="采集级别与工作台工具">
-    <button type="button" class="probe-toggle" id="probe-toggle" title="点击切换 L1 轻量采样 / L4 全量打点，观察探针引入延迟">
-      <i class="probe-dot" aria-hidden="true"></i>
-      <span id="probe-label">L1 轻量 · +0.08ms</span>
-    </button>
+  <!-- Floating Top-Right: Execution Run / Case Selector + Info + Theme -->
+  <div class="atlas-hud-right" aria-label="执行任务切换与工作台工具">
+    <select id="case-select" class="atlas-case-select" aria-label="切换执行任务案例" title="切换不同采集级别与场景的执行任务">
+      <option value="L1" selected>DSpark GBS1 · Decode (L1 轻量采集)</option>
+      <option value="L4">DSpark GBS1 · Decode (L4 全量打点 · 含探针延迟)</option>
+    </select>
     <button type="button" class="hud-icon-btn" id="drawer-toggle" aria-label="调查脉络与数据口径" aria-expanded="false" aria-controls="atlas-drawer" title="调查脉络与数据口径">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/></svg>
     </button>
@@ -49,8 +49,6 @@
     </button>
   </div>
 
-  <!-- Anchored Object-Level Drill-Down Popover (appears beside clicked SVG object) -->
-  <div class="atlas-object-lens" id="atlas-object-lens" role="dialog" aria-label="对象下钻" hidden></div>
 
   <!-- Slide-Over Diagnostic Trail & Provenance Drawer -->
   <aside class="atlas-drawer" id="atlas-drawer" role="dialog" aria-label="调查脉络与数据口径" hidden>
@@ -66,7 +64,7 @@
     <div class="provenance-note">
       <strong>跨层级数据口径边界：</strong>
       <ul>
-        <li><b>请求时间轴 (D09)</b>：DSpark GBS1 服务端 54 步实测 STRACE（<code>serving-strace-swimlane</code>）。</li>
+        <li><b>请求时间轴</b>：DSpark GBS1 服务端 54 步实测 STRACE（<code>serving-strace-swimlane</code>）。</li>
         <li><b>模型层栈 (43 层)</b>：DeepSeek-V4 Flash 结构与 <code>trace_view_pto_tp1_dp16_8k_16b</code> 调度映射。</li>
         <li><b>72 核设备泳道 &amp; Pass</b>：<code>_jit_l3_decode_csa</code> 单算子实测 4038 blocks 与 51 Pass 编译产物。</li>
       </ul>
