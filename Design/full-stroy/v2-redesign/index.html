@@ -6,25 +6,82 @@
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=100" />
+  <link rel="stylesheet" href="./styles.css?v=122" />
 </head>
 <body class="codex-intro">
   <div class="app-shell" id="appShell">
 
     <main id="codexIntroStage" class="codex-intro-stage" aria-label="Codex 新建算子工作区">
-      <div class="codex-window-bar"><span class="codex-traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="codex-window-tools"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z M7 4v12"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></span></div>
-      <nav class="codex-icon-rail" aria-label="Codex 导航"><div><button type="button" aria-label="主页" class="is-active"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10 7-6 7 6v7h-5v-5H8v5H3z"/></svg></button><button type="button" aria-label="会话" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5h12v10H9l-4 3z M3 8H2v9h3"/></svg></button><button type="button" aria-label="任务清单" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4H4v14h12V4h-2 M7 3h6v3H7z m0 8 2 2 4-5"/></svg></button><button type="button" aria-label="自动化" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 1 0 7 7 M10 6v4l3 2 M14 3h4v4"/></svg></button><button type="button" aria-label="更多" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h.01 M10 10h.01 M16 10h.01"/></svg></button><button type="button" aria-label="工作树" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4v12 M5 8h7a3 3 0 0 1 3 3v5 M3 2h4v4H3z M3 15h4v4H3z M13 15h4v4h-4z"/></svg></button><button type="button" aria-label="技能" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h5v5H3z M12 3h5v5h-5z M3 12h5v5H3z M12 12h5v5h-5z"/></svg></button></div><div><button type="button" aria-label="下载更新" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4 M3 13v4h14v-4"/></svg></button><span class="codex-avatar" aria-label="PY 账户">PY</span></div></nav>
+      <div class="codex-window-bar">
+        <span class="codex-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="codex-window-tools">
+          <button type="button" class="codex-win-btn" aria-label="切换侧边栏"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7.5 4v12"/></svg></button>
+          <span class="codex-nav-arrows">
+            <button type="button" class="codex-win-btn" aria-label="后退"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
+            <button type="button" class="codex-win-btn" aria-label="前进"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+          </span>
+        </span>
+      </div>
+      <nav class="codex-icon-rail" aria-label="Codex 导航">
+        <div class="codex-rail-top">
+          <button type="button" aria-label="主页" class="is-active"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5 10 4l6.5 5.5v6.5a1 1 0 0 1-1 1h-3.5v-4.5h-4V17H4.5a1 1 0 0 1-1-1z" fill="currentColor" stroke="none"/></svg></button>
+          <button type="button" aria-label="会话"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 5.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-6l-3.5 2.5v-2.5h-1.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/><path d="M7.5 9.5h5M7.5 12h3"/></svg></button>
+          <button type="button" aria-label="文件"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9l1.5 1.5h4A1.5 1.5 0 0 1 16 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5z"/></svg></button>
+          <button type="button" aria-label="任务清单"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3.5" width="12" height="13" rx="2"/><path d="m7.5 10 1.8 1.8 3.5-3.8"/></svg></button>
+          <button type="button" aria-label="自动化"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.8v3.4l2.3 1.5"/></svg></button>
+          <button type="button" aria-label="更多"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="10" r="1" fill="currentColor" stroke="none"/></svg></button>
+          <span class="codex-rail-sep" aria-hidden="true"></span>
+          <button type="button" aria-label="工作树"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="5" r="1.8"/><circle cx="6" cy="15" r="1.8"/><circle cx="14" cy="15" r="1.8"/><path d="M6 6.8v6.4M6 9h5a3 3 0 0 1 3 3v1.2"/></svg></button>
+        </div>
+        <div class="codex-rail-bottom">
+          <button type="button" class="codex-download-btn" aria-label="下载更新"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v8m-3.2-3 3.2 3.2 3.2-3.2M5.5 15h9"/></svg></button>
+          <span class="codex-avatar" aria-label="PY 账户">PY</span>
+        </div>
+      </nav>
       <aside class="codex-sidebar" aria-label="项目与最近会话">
-        <header><strong>Codex <small>⌄</small></strong><span><button type="button" aria-label="筛选项目" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14 M5 9h10 M8 13h4"/></svg></button><button type="button" aria-label="搜索会话" ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 14l4 4 M15 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0"/></svg></button></span></header>
-        <button id="codexNewChatBtn" class="codex-new-chat" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4H4v13h13v-8 M8 12l1-4 6-6 3 3-6 6z"/></svg>新聊天</button>
-        <section><h2>项目</h2><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>pypto-kernels</span><small>⌄</small></button><button type="button" class="codex-context-item codex-project-thread">decode_sparse_attn_csa 新建</button><button type="button" class="codex-context-item codex-project-thread">flash_mla_prefill 核均衡</button><button type="button" class="codex-context-item codex-project-thread">rms_norm_fused 尾块优化</button><button type="button" class="codex-context-item codex-project-thread">moe_gating_topk 内存排布</button><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>ascend-910b2-bench</span></button><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>pto-compiler-pass</span></button><button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg><span>sparse-attn-eval</span></button></section>
-        <section><h2>最近</h2><button type="button" class="codex-context-item">排查 paged_attn 910B2 核间不均</button><button type="button" class="codex-context-item">核对 FP16 累加精度漂移</button><button type="button" class="codex-context-item">生成 qk_pv 24 核错峰排程</button><button type="button" class="codex-context-item">评估 Ring 复用 Workspace 上限</button><button type="button" class="codex-context-item">对比 FlashMLA 与 CSA 尾块开销</button><button type="button" class="codex-context-item">整理 910B2 UB 双缓冲规范</button><button type="button" class="codex-context-item">复现 [1,128] 小 Shape 延迟回退</button><button type="button" class="codex-context-item">导出多轮实验门禁核查报告</button></section>
+        <header>
+          <button type="button" class="codex-brand-btn"><strong>Codex</strong><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg></button>
+          <span>
+            <button type="button" aria-label="筛选项目"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M6 10h8M8.5 14.5h3"/></svg></button>
+            <button type="button" aria-label="搜索会话"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg></button>
+          </span>
+        </header>
+        <div class="codex-quick-nav">
+          <button id="codexNewChatBtn" class="codex-new-chat" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 4.5H5.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 5.5 16h8.5a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M13.8 3.8a1.4 1.4 0 0 1 2 2l-6.2 6.2-2.6.6.6-2.6z"/></svg><span>新聊天</span></button>
+        </div>
+        <section class="codex-side-group">
+          <h2>项目</h2>
+          <button type="button" class="codex-context-item codex-project is-selected"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6a1.5 1.5 0 0 1 1.5-1.5h3.5l1.5 1.5h5A1.5 1.5 0 0 1 16.5 7.5v7a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>pypto-kernels</span></button>
+          <button type="button" class="codex-context-item codex-project-thread">decode_sparse_attn_csa 新建</button>
+          <button type="button" class="codex-context-item codex-project-thread">flash_mla_prefill 核均衡</button>
+          <button type="button" class="codex-context-item codex-project-thread">rms_norm_fused 尾块优化</button>
+          <button type="button" class="codex-context-item codex-project-thread">moe_gating_topk 内存排布</button>
+          <button type="button" class="codex-show-more">显示更多</button>
+          <button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6a1.5 1.5 0 0 1 1.5-1.5h3.5l1.5 1.5h5A1.5 1.5 0 0 1 16.5 7.5v7a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>ascend-910b2-bench</span></button>
+          <button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6a1.5 1.5 0 0 1 1.5-1.5h3.5l1.5 1.5h5A1.5 1.5 0 0 1 16.5 7.5v7a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>pto-compiler-pass</span></button>
+          <button type="button" class="codex-context-item codex-project"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6a1.5 1.5 0 0 1 1.5-1.5h3.5l1.5 1.5h5A1.5 1.5 0 0 1 16.5 7.5v7a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg><span>sparse-attn-eval</span></button>
+        </section>
+        <section class="codex-side-group">
+          <h2>最近</h2>
+          <button type="button" class="codex-context-item">排查 paged_attn 910B2 核间不均</button>
+          <button type="button" class="codex-context-item">核对 FP16 累加精度漂移</button>
+          <button type="button" class="codex-context-item">生成 qk_pv 24 核错峰排程</button>
+          <button type="button" class="codex-context-item">评估 Ring 复用 Workspace 上限</button>
+          <button type="button" class="codex-context-item">对比 FlashMLA 与 CSA 尾块开销</button>
+          <button type="button" class="codex-context-item">整理 910B2 UB 双缓冲规范</button>
+        </section>
       </aside>
       <div class="codex-main-stage">
-        <span class="codex-panel-icon" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z M13 4v12"/></svg></span>
-        <div class="codex-hero" id="codexIntroHero"><svg class="codex-cloud" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 47C7 45 5 30 14 24c-1-12 15-17 23-10 11-4 21 6 18 16 9 9 2 23-10 23-7 8-20 6-23-3z"/><path d="m23 27 5 8-5 8m11 0h10"/></svg><h1>我们要构建什么？</h1></div>
+        <div class="codex-hero" id="codexIntroHero">
+          <svg class="codex-cloud" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M23.5 14.2c3.2-5.4 13.8-5.4 17 0 5.9-2.2 12.6 4.5 10.4 10.4 5.4 3.2 5.4 13.8 0 17 2.2 5.9-4.5 12.6-10.4 10.4-3.2 5.4-13.8 5.4-17 0-5.9 2.2-12.6-4.5-10.4-10.4-5.4-3.2-5.4-13.8 0-17-2.2-5.9 4.5-12.6 10.4-10.4z"/>
+            <path d="m24.5 26 5.5 6-5.5 6M33 38h7.5"/>
+          </svg>
+          <h1>我们要在 <span class="codex-hero-project">pypto-kernels</span> 中构建什么？</h1>
+        </div>
         <div class="codex-conversation" id="codexIntroConversation" hidden aria-live="polite"><p class="codex-user-prompt"></p>
-          <section class="codex-reply" aria-label="Codex 结构化需求">
+          <div class="codex-thinking" id="codexThinking" hidden><span class="codex-thinking-dot" aria-hidden="true"></span><span class="codex-thinking-text" id="codexThinkingText">正在解析目标算子与硬件规格…</span></div>
+          <section class="codex-reply" id="codexIntroReply" aria-label="Codex 结构化需求">
             <p class="codex-lead">已识别目标硬件与需求，生成首版开发约束 <strong>v1</strong>。确认后将先从头写出初版算子并实测 <code>#0</code> 基线，随后在演进画布中逐轮优化。</p>
             <div class="codex-contract" aria-label="约束 v1">
               <header><div><strong>任务与约束</strong><span class="codex-version mono">v1</span></div><span>自动结构化</span></header>
@@ -41,10 +98,6 @@
           </section>
 
         </div>
-        <section id="codexIntroComposer" class="codex-intro-composer" aria-label="开发需求输入">
-          <div class="codex-composer-shelf"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h12v10H4z M2 17h16"/></svg>此计算机</span><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h5l2 2h7v10H3z"/></svg>pypto-kernels</span></div>
-          <form id="codexIntroForm"><textarea id="codexIntroInput" aria-label="补充约束或调整目标" placeholder="补充约束或调整目标..." rows="3">从头帮我写一个 decode_sparse_attn_csa 算子，跑在 Ascend 910B2 24 核上。主场景 [32, 4096] 端到端耗时压到 220 μs 以内，精度不能回退，最多自动探索 30 轮。</textarea><div class="codex-composer-toolbar"><span class="codex-approval"><span aria-hidden="true">+</span><span>帮我批准</span></span><span class="codex-model-tools"><span>GPT-5.4 中</span><span class="codex-mic" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M4 9v1a6 6 0 0 0 12 0V9 M10 16v3"/></svg></span><button id="codexSendBtn" type="submit" aria-label="发送需求"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4m-5 5 5-5 5 5"/></svg></button></span></div></form>
-        </section>
       </div>
     </main>
     <!-- Top-Left Editorial Identity Group (Spatial Systems UI §3.2 & §4) -->
@@ -68,7 +121,7 @@
       <strong class="subview-op-name">Decode 稀疏注意力 <span class="mono" id="subviewContractBadge">v3</span></strong>
     </div>
 
-    <!-- Top-Center Floating Capsule Bar (Single data-liquid-glass="control" container, zero nested boxes) -->
+    <!-- Top-Center Floating Capsule Bar (Single data-liquid-glass="control" container) -->
     <nav class="top-center-bar" id="topCenterBar" data-liquid-glass="control" aria-label="主视图与画布配置">
       <button class="cap-tab is-active" type="button" data-view="canvas" id="viewBtnCanvas" aria-current="page" data-tip="切换至 100dvh 开放演进画布">演进画布</button>
       <button class="cap-tab" type="button" data-view="diff" id="viewBtnDiff" data-tip="并排核对 2–4 轮实验的样本、硬件计数器与源码差异">多轮对照</button>
@@ -93,15 +146,13 @@
     </div>
 
     <!-- Whisper-quiet expand trigger when the borderless left 约束 column is collapsed -->
-    <button class="cd-expand-trigger" id="contractExpandBtn" type="button" aria-controls="contractDrawer" aria-expanded="false" data-tip="展开左侧约束栏">约束 <span class="cd-expand-ver mono" id="cdExpandVer">v3</span> <span aria-hidden="true">▸</span></button>
+    <button class="cd-expand-trigger" id="contractExpandBtn" type="button" aria-controls="contractDrawer" aria-expanded="false" aria-label="展开约束栏">约束 <span class="cd-expand-ver mono" id="cdExpandVer">v3</span> <span aria-hidden="true">▸</span></button>
 
     <!-- Scheme 2 (Bullseye) Contextual 6-Gate Violation Filter Strip (Single flat Liquid Glass container) -->
     <div class="bullseye-gate-bar" id="bullseyeGateBar" data-liquid-glass="control" role="group" aria-label="按六项门禁筛选违例实验" hidden></div>
 
     <!-- Top-Right Standalone Circular 38x38 SVG Icon Buttons (ui-delivery.md §20 order) -->
     <div class="top-actions" id="topActions" role="toolbar" aria-label="调查与全局操作">
-      <button class="text-action-btn" id="proposalQuickBtn" type="button">提案</button>
-      <a class="version-switch-link" href="../index.html" aria-label="切换到 V1 对话工作台">V1 对话工作台 ↗</a>
       <button class="icon-btn" id="auditToggle" type="button" data-liquid-glass="icon" aria-expanded="false" aria-controls="auditPanel" aria-label="核查候选与待决策项" data-tip="核查候选与待决策项（停滞、尾块退化、待确认约束）">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 1.5 1.5L7 5M10 6h11M3 12l1.5 1.5L7 11M10 12h11M3 18l1.5 1.5L7 17M10 18h11"/></svg>
         <span class="icon-badge mono" id="auditBadge">3</span>
@@ -118,9 +169,14 @@
           <path d="M12 3v2m0 14v2M3 12h2m14 0h2m-2.6-6.4-1.4 1.4M7 17l-1.4 1.4m0-12.8L7 7m10 10 1.4 1.4"/>
         </svg>
       </button>
-      <button class="icon-btn" id="infoToggle" type="button" data-liquid-glass="icon" aria-expanded="false" aria-controls="infoPanel" aria-label="来源与前提" data-tip="查看数据来源、比较口径、资产清单与使用教程">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>
+      <button type="button" class="icon-btn" data-liquid-glass="icon" id="moreActionsBtn" popovertarget="moreActions" aria-label="更多操作" title="更多操作">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
       </button>
+    </div>
+    <div id="moreActions" popover aria-label="更多操作">
+      <button id="infoToggle" type="button" aria-expanded="false" aria-controls="infoPanel">来源与前提</button>
+      <button id="proposalQuickBtn" type="button">设计提案</button>
+      <a href="../index.html">V1 对话工作台 ↗</a>
     </div>
 
     <!-- Squeeze workbench: borderless left 约束 column pushes 演进画布 in real time -->
@@ -182,56 +238,72 @@
       <button class="cap-tab" id="compareSelectedClearBtn" type="button" data-tip="清空多选集合">清空</button>
     </div>
 
-    <!-- Persistent business conversation; only the history area expands. -->
+    <!-- Unified Persistent Composer (Act 1 Codex Intro + Act 2–5 Spatial Workbench) -->
     <section class="agent-dock" id="composerPopover" aria-label="Agent 对话">
-      <!-- v61 · ChatGPT/Codex-style Bottom Dock Approval Sheet & Re-open Pill -->
+      <!-- Act 1 Context Shelf -->
+      <div class="codex-composer-shelf">
+        <span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="10" rx="1.5"/><path d="M2 16.5h16"/></svg>此计算机</span>
+        <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6a1.5 1.5 0 0 1 1.5-1.5h3.5l1.5 1.5h5A1.5 1.5 0 0 1 16.5 7.5v7a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>pypto-kernels</span>
+        <span class="codex-shelf-more" aria-hidden="true">···</span>
+      </div>
+      <!-- v61 · ChatGPT/Codex-style Bottom Dock Approval Sheet & Re-open Pill (Act 2–5) -->
       <div class="alert-dock-sheet" id="alertDockSheet" role="region" aria-label="阶段决策提示" hidden></div>
       <button class="alert-reopen-pill" id="alertReopenPill" type="button" hidden></button>
-      <button class="agent-dock-head" id="composerHeaderToggle" type="button" aria-expanded="false" aria-controls="composerHistory" data-tip="展开或收起对话记录，输入窗口保持常驻">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5h5l1.5 2h8.5v9h-15z"/></svg>
-        <strong>decode_sparse_attn_csa <span>· 调优讨论</span></strong>
-        <svg class="agent-history-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-        <span class="agent-dock-scope mono" id="composerPopScope">#11 · v3</span>
-      </button>
-      <div id="composerHistory" class="agent-history" hidden>
-        <div class="composer-thread" id="composerThreadBody" aria-live="polite"></div>
-
-      </div>
+      <div class="agent-dock-surface">
+        <button class="agent-dock-head" id="composerHeaderToggle" type="button" aria-expanded="false" aria-controls="composerHistory" data-tip="展开或收起对话记录，输入窗口保持常驻">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.5h5l1.5 2h8.5v9h-15z"/></svg>
+          <strong>decode_sparse_attn_csa <span>· 调优讨论</span></strong>
+          <svg class="agent-history-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          <span class="agent-dock-scope mono" id="composerPopScope">#11 · v3</span>
+        </button>
+        <div id="composerHistory" class="agent-history" hidden>
+          <div class="composer-thread" id="composerThreadBody" aria-live="polite"></div>
+        </div>
         <div class="composer-quick-row" id="composerQuickRow" aria-label="快捷调优假设">
           <button class="quick-chip" type="button" data-quick-cmd="从 #11 派生极稀疏 Ring 复用分支">派生 Ring 分支</button>
           <button class="quick-chip" type="button" data-quick-cmd="剪枝停滞的 InCore 路径">剪枝停滞路径</button>
           <button class="quick-chip" type="button" data-action="open-perf-lane">发起反证</button>
         </div>
-      <form class="agent-dock-form" id="composerForm">
-        <div class="composer-chips" id="composerChips"></div>
-        <div class="agent-dock-input-row">
-          <div class="agent-attach-wrap">
-            <button class="agent-tool-btn" id="composerAttachBtn" type="button" aria-label="附加调查上下文" aria-expanded="false" aria-controls="composerAttachMenu" data-tip="附加当前实验或契约">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
-            </button>
-            <div class="agent-attach-menu" id="composerAttachMenu" hidden>
-              <button type="button" data-attach-context="run">附加当前实验</button>
-              <button type="button" data-attach-context="contract">附加当前契约</button>
+        <form class="agent-dock-form" id="composerForm">
+          <div class="composer-chips" id="composerChips"></div>
+          <textarea class="agent-dock-input" id="composerInput" rows="1" autocomplete="off" placeholder="和 PyPTO Agent 一起工作" aria-label="向 Agent 输入调优假设或分支指令"></textarea>
+          <div class="agent-dock-toolbar">
+            <div class="agent-dock-tools-left">
+              <div class="agent-attach-wrap">
+                <button class="agent-tool-btn" id="composerAttachBtn" type="button" aria-label="附加调查上下文" aria-expanded="false" aria-controls="composerAttachMenu" data-tip="附加当前实验或契约">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11"/></svg>
+                </button>
+                <div class="agent-attach-menu" id="composerAttachMenu" hidden>
+                  <button type="button" data-attach-context="run">附加当前实验</button>
+                  <button type="button" data-attach-context="contract">附加当前契约</button>
+                </div>
+              </div>
+              <span class="codex-approval-label">帮我批准</span>
+            </div>
+            <div class="agent-dock-tools-right">
+              <span class="codex-model-meta">
+                <span class="codex-model-label"><strong>GPT-5.4</strong> <small>Medium</small></span>
+                <span class="codex-mic" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5a2.5 2.5 0 0 1 5 0v5a2.5 2.5 0 0 1-5 0zM4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg></span>
+              </span>
+              <button class="agent-tool-btn" id="composerSettingsBtn" type="button" aria-label="目标与预算设置" data-tip="调整目标、约束与实验预算">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+              </button>
+              <button class="agent-send-btn" id="composerSubmitBtn" type="submit" aria-label="提交指令" data-tip="提交调优假设并记录候选分支">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15.5V4.5m-4.5 4.5L10 4.5l4.5 4.5"/></svg>
+              </button>
             </div>
           </div>
-          <input class="agent-dock-input" id="composerInput" type="text" autocomplete="off" placeholder="和 PyPTO Agent 一起工作" aria-label="向 Agent 输入调优假设或分支指令" />
-          <button class="agent-tool-btn" id="composerSettingsBtn" type="button" aria-label="目标与预算设置" data-tip="调整目标、约束与实验预算">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
-          </button>
-          <button class="agent-send-btn" id="composerSubmitBtn" type="submit" aria-label="提交调优指令" data-tip="提交调优假设并记录候选分支">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5"/></svg>
-          </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </section>
 
     <!-- Ultra-quiet bottom-right Act switcher (v53) -->
     <aside class="act-switcher" id="actSwitcher" aria-label="故事阶段切换">
-      <button class="act-play-btn" id="playbackBtn" type="button" aria-label="播放故事回放" data-tip="播放 Act 1–4 故事快照">
+      <button class="act-play-btn" id="playbackBtn" type="button" aria-label="播放故事回放" data-tip="播放 Act 1–5 故事快照">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg>
       </button>
       <span class="act-label">Act</span>
-      <div class="seq-track" id="seqTrack" role="group" aria-label="故事阶段 Act 1–4"></div>
+      <div class="seq-track" id="seqTrack" role="group" aria-label="故事阶段 Act 1–5"></div>
     </aside>
 
     <!-- Floating Panel 1: Exception Audit & Decision Candidates (data-liquid-glass="panel") -->
@@ -473,6 +545,6 @@
   <script src="./glyphs/op-icons.js?v=81"></script>
   <script src="./glyphs/op-glyph.js?v=81"></script>
   <script src="./data.js?v=81"></script>
-  <script src="./app.js?v=100"></script>
+  <script type="module" src="./app.js?v=122"></script>
 </body>
 </html>
