@@ -39,10 +39,11 @@ async function assertCorrespondence(scope){
    if(!refs.length)errors.push('output without dependencies');
    refs.forEach(e=>inverse.get(key(e)).add(key(output)));
    const arcs=[...stage.querySelectorAll('[data-tensor-hover] path')];
-   if(arcs.length!==refs.length)errors.push('dependency arc count mismatch');
+   const sources=[...new Set(refs.map(e=>e.closest('.tensor-input-tile')||e))];
+   if(arcs.length!==sources.length)errors.push('dependency arc count mismatch');
    for(const [index,p] of arcs.entries()){
-    const d=p.getAttribute('d'),nums=d.match(/-?\d+(?:\.\d+)?/g).map(Number),area=stage.querySelector('.tensor-transform').getBoundingClientRect(),a=refs[index].getBoundingClientRect(),b=output.getBoundingClientRect();
-    const expected=[a.x+a.width/2-area.x,a.y+a.height/2-area.y,b.x+b.width/2-area.x,b.y+b.height/2-area.y];
+    const d=p.getAttribute('d'),nums=d.match(/-?\d+(?:\.\d+)?/g).map(Number),area=stage.querySelector('.tensor-transform').getBoundingClientRect(),source=sources[index],a=(source.querySelector('.tensor-input-tile-frame')||source).getBoundingClientRect(),b=output.getBoundingClientRect();
+    const expected=[a.x+(source.classList.contains('tensor-input-tile')?a.width:a.width/2)-area.x,a.y+a.height/2-area.y,b.x+b.width/2-area.x,b.y+b.height/2-area.y];
     if([nums[0],nums[1],nums[4],nums[5]].some((v,i)=>Math.abs(v-expected[i])>.1))errors.push('dependency arc endpoints mismatch');
     if(!/^M[-\d.]+ [-\d.]+ Q[-\d.]+ [-\d.]+ [-\d.]+ [-\d.]+$/.test(d)||/NaN|undefined/.test(d))errors.push('invalid screen-space path');
    }
@@ -50,9 +51,10 @@ async function assertCorrespondence(scope){
   for(const input of inputs){
    hover(input);
    const actual=outputs.filter(e=>e.classList.contains('is-corresponding')).map(key).sort();
-   if(JSON.stringify(actual)!==JSON.stringify([...inverse.get(key(input))].sort()))errors.push('inverse dependency mismatch');
+   const siblings=input.closest('.tensor-input-tile')?.querySelectorAll('.tensor-tile')||[input],expected=[...new Set([...siblings].flatMap(e=>[...inverse.get(key(e))]))].sort();
+   if(JSON.stringify(actual)!==JSON.stringify(expected))errors.push('inverse dependency mismatch');
   }
-  for(const t of tiles)if(!t.querySelector('title')?.textContent)errors.push('missing tooltip');
+  for(const t of tiles)if(t.hasAttribute('title')||t.querySelector('title')||!t.getAttribute('aria-label'))errors.push('native or missing tooltip');
   const slider=stage.querySelector('[data-tensor-progress]');
   for(const progress of [0,50.25,100]){
    slider.value=progress;slider.dispatchEvent(new Event('input',{bubbles:true}));
@@ -67,4 +69,14 @@ async function assertCorrespondence(scope){
  assert.ok(results.outputs>0);assert.deepEqual(results.errors,[]);
  await scope.locator('.tensor-tile[data-side="output"]').last().hover();
 }
-module.exports={assertScale,assertCorrespondence};
+async function assertTiling(scope,{counts,visible=false}={}){
+ const metrics=await scope.evaluate(host=>{
+  const volumes=[...host.querySelectorAll('.tensor-volume[data-side="input"]')],area=host.querySelector('.tensor-stage-body').getBoundingClientRect();
+  return volumes.map(v=>{const frames=[...v.querySelectorAll('.tensor-input-tile-frame')].map(e=>e.getBoundingClientRect()),r=v.getBoundingClientRect();const cols=+v.dataset.gridCols,blocks=[...v.querySelectorAll('.tensor-input-tile')].map(t=>{const ids=[...t.querySelectorAll('.tensor-tile')].map(e=>+e.dataset.tensorTile);return {rows:new Set(ids.map(i=>Math.floor(i/cols))).size,cols:new Set(ids.map(i=>i%cols)).size,cells:ids.length};});return {shape:v.dataset.shape,cols,blocks,count:frames.length,outer:v.querySelectorAll('.tensor-matrix-frame').length,cells:v.querySelectorAll('.tensor-tile').length,gaps:frames.slice(1).map((r,i)=>Math.max(r.top-frames[i].bottom,r.left-frames[i].right)),visible:r.top>=area.top-.5&&r.bottom<=area.bottom+.5};});
+ });
+ if(counts)assert.deepEqual(metrics.map(m=>m.count),counts);
+ for(const m of metrics){if(m.count){assert.equal(m.outer,1);assert.ok(m.gaps.every(g=>g>0),'visible tile gaps');const rows=m.count===8?8:m.shape.startsWith('128')?4:m.shape.startsWith('64')?2:1,cols=m.count===8?1:m.cols;assert.ok(m.blocks.every(b=>b.rows===rows&&b.cols===cols&&b.cells===rows*cols),'tile follows its real logical axis and range');}if(visible)assert.ok(m.visible,'all input rows fit vertically');}
+ assert.equal(await scope.locator('.tensor-tile[title],.tensor-tile title').count(),0);
+ return metrics;
+}
+module.exports={assertScale,assertCorrespondence,assertTiling};

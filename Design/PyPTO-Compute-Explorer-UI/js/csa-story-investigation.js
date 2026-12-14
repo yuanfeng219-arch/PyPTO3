@@ -7,7 +7,7 @@
   let data=evidence.generate(43);
   const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   const fmt=x=>String(x);
-  let fixed=false,completed=false,selectedSymbol=null,toolbar,banner;
+  let fixed=false,completed=false,selectedSymbol=null,toolbar;
   // Source canonical names, never a second graph. Unknown coverage stays unknown.
   const mapping={qk_q_tile:['q',[32,512]],qk_kv:['kv',[128,512]],sparse_bias:['bias',[1,128]],'QK Matmul':['raw',[32,128]],qk_raw:['sent',[32,128]],'Scale + Bias':['scores',[32,128]],qk_scores:['scores',[32,128]],'Row Max':['max',[32,1]],qk_mi:['max',[32,1]],Exponential:['exp',[32,128]],qk_exp:['exp',[32,128]],'Row Sum':['sum',[32,1]],qk_li:['sum',[32,1]],'BF16 Cast':['expBf16',[32,128]],qk_exp_bf16:['expBf16',[32,128]],'PV Matmul':['oi',[32,512]],qk_oi:['oi',[32,512]],sparse_blk_oi:['oi',[16,512]],sparse_blk_mi:['max',[16,1]],sparse_blk_li:['sum',[16,1]]};
   const tensorFor={raw:'qk-raw',sent:'qk-raw',scores:'qk-scores',max:'qk-mi',exp:'qk-exp',sum:'qk-li',expBf16:'qk-exp-bf16',oi:'qk-oi'};
@@ -66,7 +66,7 @@
     toolbar.querySelector('[data-precision-return]').onclick=finish;
   }
   function mount(){
-    if(!precision){banner=document.createElement('aside');banner.className='story-context-banner';banner.textContent=`${context.candidate} · ${context.version} · 场景上下文，工具设备采集未自动匹配`;document.body.append(banner);return;}
+    if(!precision)return;
     global.PtoCsaExplorer?.setView('graph');global.PtoCsaExplorer?.setAnalysisLens?.('runtime');global.PtoCsaExplorer?.focusWorkItem?.(0);
     toolbar=document.createElement('div');toolbar.className='precision-graph-actions';toolbar.setAttribute('aria-label','#4 精度演算操作');
     document.querySelector('#csaExplorer .csa-toolbar')?.append(toolbar);renderToolbar();decorate();const initialize=()=>requestAnimationFrame(()=>requestAnimationFrame(selectFirst));if(document.readyState==='complete')initialize();else global.addEventListener('load',initialize,{once:true});

@@ -23,6 +23,29 @@
   // Exactly one morph/scrub may be in flight. Both live slider scrubbing and click-triggered
   // auto-play share the same applyMorphProgress(t) renderer for 100% consistent visual curves.
   let activeMorph=null;
+  const incoreMorph=global.PtoCsaIncoreMorph;
+  let scrubOrigin=null;
+  function captureIncore(view){
+    if(activeKernelStage||!incoreMorph)return null;
+    if(view==='graph'?state.graphStage!==qkPvId:
+      view!=='pipeline'||state.pipelineStage!==qkPvId||state.pipelineScale!=='instances')return null;
+    return incoreMorph.capture(root,view,state.graphScale==='structure');
+  }
+  function playIncore(source){
+    if(!source||activeKernelStage||state.tab==='assignment')return;
+    const template=state.graphScale==='structure';
+    incoreMorph.play(source,root,state.tab,template,template?semanticController:graphInstanceController);
+  }
+  function openStaticItem(itemId,selectItem){
+    cancelActiveMorph();
+    const source=captureIncore('graph');
+    selectItem(itemId);
+    state.tab='pipeline';
+    state.pipelineStage=qkPvId;
+    state.pipelineScale='instances';
+    render();
+    playIncore(source);
+  }
   const clamp01=v=>v<0?0:v>1?1:v;
   const lerp=(a,b,t)=>a+(b-a)*t;
   const easeOutCubic=p=>1-Math.pow(1-clamp01(p),3);
@@ -54,6 +77,8 @@
     }
   }
   function cancelActiveMorph(restoreTab){
+    incoreMorph?.cancel();
+    scrubOrigin=null;
     if(!activeMorph)return;
     const m=activeMorph;activeMorph=null;
     m.settled=true;
@@ -174,7 +199,7 @@
     const prevTab=state.tab;
     state.tab=target;
     if(root)root.dataset.csaMorphJustSettled='1';
-    const needsFullRender=(target==='graph'&&!semanticController)||(m.kind==='crossfade'&&m.fromView==='graph'&&target==='assignment')||(m.kind==='crossfade'&&m.toView==='graph'&&target==='assignment');
+    const needsFullRender=!!m.incoreSource||(target==='graph'&&!semanticController)||(m.kind==='crossfade'&&m.fromView==='graph'&&target==='assignment')||(m.kind==='crossfade'&&m.toView==='graph'&&target==='assignment');
     if(needsFullRender){
       try{delete document.documentElement.dataset.csaMorphActive;}catch(_){}
       render();
@@ -188,17 +213,23 @@
       chrome();
       try{delete document.documentElement.dataset.csaMorphActive;}catch(_){}
     }
+    if(target===m.toView)playIncore(m.incoreSource);
     if(typeof m.onDone==='function'){try{m.onDone(target,prevTab);}catch(_){}}
   }
   function beginViewScrub(fromView,toView,opts){
     if(!root||!tabs.includes(fromView)||!tabs.includes(toView)||fromView===toView)return false;
     const reduced=!!(global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(reduced)return false;
+    // Both slider hosts pivot through an instant Assignment switch. Only
+    // consume that origin for the immediately following cross-track drag.
+    const origin=scrubOrigin;
     cancelActiveMorph();
+    const incoreSource=fromView==='assignment'&&origin?.view!==toView&&
+      (toView==='graph'||toView==='pipeline')?origin:null;
     const isApPair=(fromView==='assignment'&&toView==='pipeline')||(fromView==='pipeline'&&toView==='assignment');
     const isGaPair=(fromView==='graph'&&toView==='assignment')||(fromView==='assignment'&&toView==='graph');
     if(!isApPair&&!isGaPair)return false;
-    if(isApPair){
+    if(isApPair&&!incoreSource){
       const qkReady=state.assignmentStage===qkPvId&&state.pipelineStage===qkPvId&&!activeKernelStage;
       if(!qkReady)return false;
       const fromHost=root.querySelector(fromView==='assignment'?'.csa-qk-host':'.csa-qk-pipeline-host');
@@ -285,7 +316,8 @@
       return true;
     }
     // Graph <-> Assignment lightweight crossfade + subtle scale scrub
-    const graphHost=root.querySelector('.csa-workspace');
+    const graphHost=root.querySelector(incoreSource&&toView==='pipeline'?'.csa-qk-pipeline-host':
+      incoreSource&&state.graphScale==='instances'?'.csa-graph-instance-host':'.csa-workspace');
     const assignHost=state.assignmentStage===qkPvId&&!activeKernelStage?root.querySelector('.csa-qk-host'):root.querySelector('.csa-stage-host:not(.csa-kvsp-host)');
     if(!graphHost||!assignHost)return false;
     const fromHost=fromView==='graph'?graphHost:assignHost;
@@ -294,6 +326,9 @@
     root.dataset.csaScrubbing='1';
     if(toView==='assignment'&&state.assignmentStage===qkPvId&&!activeKernelStage){
       ensureQkController(assignHost);
+    }else if(incoreSource&&toView==='pipeline'){
+      state.pipelineStage=qkPvId;
+      ensureQkPipelineController(toHost);
     }else if(toView==='graph'){
       // Render graph into .csa-workspace without destroying assignment host DOM.
       // Sync the shared stage scope before render so the scoped model, camera fit
@@ -317,7 +352,7 @@
     fromHost.style.willChange='opacity, transform';
     toHost.style.willChange='opacity, transform';
     activeMorph={
-      kind:'crossfade',fromView,toView,fromHost,toHost,stage:null,items:[],hiddenTargets:[],
+      kind:'crossfade',incoreSource,fromView,toView,fromHost,toHost,stage:null,items:[],hiddenTargets:[],
       t:0,targetT:0,rafId:0,settleRafId:0,settled:false,
       onProgress:opts?.onProgress||null,onDone:opts?.onDone||null
     };
@@ -514,6 +549,7 @@
   }else{
     const viewParam=(urlParams.get('view')||'').toLowerCase();
     if(tabs.includes(viewParam))state.tab=viewParam;
+    if(viewParam==='pipeline')applyPipelineScale(Object.fromEntries(urlParams));
   }
   const semanticNodes=new Map();
   function indexSemantic(nodes,parentId=null){for(const n of nodes){const id=parentId?parentId+'/'+n.id:n.id;semanticNodes.set(id,{...n,parentId});if(n.composite?.subgraph)indexSemantic(n.composite.subgraph.nodes,id);}}
@@ -1252,15 +1288,8 @@
       const entry=d.entry;
       let fromView=state.tab;
       // Cross-track drag: pivot to Assignment first so scrub always runs between adjacent views.
-      if(entry.view==='pipeline'&&fromView==='graph'){
-        cancelActiveMorph();
-        state.tab='assignment';
-        render();
-        fromView='assignment';
-      }else if(entry.view==='graph'&&fromView==='pipeline'){
-        cancelActiveMorph();
-        state.tab='assignment';
-        render();
+      if((entry.view==='pipeline'&&fromView==='graph')||(entry.view==='graph'&&fromView==='pipeline')){
+        switchTab('assignment',{instant:true});
         fromView='assignment';
       }
       const toView=entry.view==='pipeline'
@@ -1453,6 +1482,7 @@
     qkPipelineController.update(isQkFocus(state.focus)?state.focus:null,context,qkController?.getScenario(),state.pipelineScale,state.activeStoryAct,effectiveLens());
   }
   function render(){
+    incoreMorph?.cancel();
     if(global.PtoCsaGraphMorph?.isActive())global.PtoCsaGraphMorph.cancel();
     setGraphHostVisibility(false);
     syncP9Slider(state.tab);
@@ -1536,13 +1566,7 @@
         graphInstanceController=global.PtoCsaInstanceGraph.mount(graphInstanceHost,{
           onSource:qkSource,
           onSelectItem:itemId=>{syncInstanceItem(itemId);chrome();},
-          onOpenPipeline:itemId=>{
-            state.tab='pipeline';
-            state.pipelineStage=qkPvId;
-            state.pipelineScale='instances';
-            syncInstanceItem(itemId);
-            render();
-          }
+          onOpenPipeline:itemId=>openStaticItem(itemId,syncInstanceItem)
         });
       }
       graphInstanceController.update(sc,state.focus?.workItemId);
@@ -1554,7 +1578,7 @@
       const templateHost=document.createElement('div');templateHost.className='csa-canonical-template-host';stage.append(templateHost);
       const sc=qkController?.getScenario()||global.PtoCsaQkWork.deriveScenario({mode:'source',workload:global.PTO_CSA_QK_RUNTIME_TRACE?'trace':'mixed',position:8192,rank:state.rank});
       const selectTemplateItem=itemId=>{const it=sc.byId.get(itemId);if(!it)return;const d=global.PtoCsaQkWork.getWorkItemDetails(it.id,sc.queue,sc.blockCount);setFocus({kind:'work-item',rank:state.rank,scenarioId:it.scenarioId,moduleId:qkPvId,operationId:qkPvId+'/dispatch',workItemId:it.id,requestIndex:it.requestIndex,tokenIndex:it.token,positionId:it.positionId,sparseBlockIndex:it.sparseBlock,valid:it.valid,validKvCount:it.validKvCount,queuePosition:d.queuePosition,laneId:d.block,laneIteration:d.iteration});chrome();};
-      semanticController=global.PtoCsaInstanceGraph.mount(templateHost,{template:true,onSource:qkSource,onSelectItem:selectTemplateItem,onOpenPipeline:itemId=>{selectTemplateItem(itemId);state.tab='pipeline';state.pipelineStage=qkPvId;state.pipelineScale='instances';render();}});
+      semanticController=global.PtoCsaInstanceGraph.mount(templateHost,{template:true,onSource:qkSource,onSelectItem:selectTemplateItem,onOpenPipeline:itemId=>openStaticItem(itemId,selectTemplateItem)});
       semanticController.update(sc,state.focus?.workItemId);chrome();return;
     }
     if(qkActive){
@@ -1809,13 +1833,17 @@
     if(fromTab===nextTab){syncP9Slider(state.tab);return;}
     const prevStage=activeKernelStage||(fromTab==='assignment'?state.assignmentStage:fromTab==='pipeline'?state.pipelineStage:state.graphStage);
     const instant=!!opts?.instant;
+    const cross=(fromTab==='graph'&&nextTab==='pipeline')||(fromTab==='pipeline'&&nextTab==='graph');
+    const pivot=instant&&nextTab==='assignment';
+    const source=((cross&&!instant)||pivot)&&state.pipelineScale==='instances'&&state.focus?.kind==='work-item'
+      ?captureIncore(fromTab):null;
     const canUnifiedMorph=!instant&&((fromTab==='assignment'&&nextTab==='pipeline')||(fromTab==='pipeline'&&nextTab==='assignment'));
     if(canUnifiedMorph&&state.assignmentStage===qkPvId&&state.pipelineStage===qkPvId&&!activeKernelStage){
       navigationReturn=null;
       if(playMorph(fromTab,nextTab,640))return;
     }
     state.tab=nextTab;
-    renderWithMorph(fromTab,nextTab,()=>{
+    const renderTarget=()=>{
       // One computation scope across all three perspectives: the graph opens on
       // the stage the user was just looking at, and returning carries that scope
       // back to Assignment / Pipeline.
@@ -1863,11 +1891,27 @@
         }
       }
       render();
-    });
+      if(pivot&&source){
+        scrubOrigin=source;
+        // postMessage delivers the embedded scrub-begin in a separate task.
+        setTimeout(()=>{if(scrubOrigin===source)scrubOrigin=null;},150);
+      }else playIncore(source);
+    };
+    if(instant)renderTarget();
+    else renderWithMorph(fromTab,nextTab,renderTarget);
+  }
+  function applyPipelineScale(opts){
+    const scale=opts?.pipelineScale??opts?.intraScale??opts?.scale;
+    if(!['runtime','static','instances','structure'].includes(scale))return false;
+    const next=global.PtoCsaQkPipeline.normalizeScale(scale,state.rank);
+    if(next===state.pipelineScale)return false;
+    state.pipelineScale=next;
+    return true;
   }
   function setView(view,opts){
     const next=tabs.includes(view)?view:null;
     if(!next)return;
+    const scaleChanged=next==='pipeline'&&applyPipelineScale(opts);
     if(!state.open){
       state.tab=next;
       open();
@@ -1876,6 +1920,7 @@
     if(state.tab===next){
       if(activeMorph)cancelActiveMorph(next);
       if(root)root.dataset.activeTab=state.tab;
+      if(scaleChanged&&state.pipelineStage===qkPvId&&state.focus?.kind==='work-item')render();
       syncP9Slider(state.tab);
       return;
     }
@@ -1886,7 +1931,7 @@
     if(!msg||typeof msg.type!=='string')return;
     if(msg.type==='pto-csa-set-view'&&typeof msg.view==='string'){
       if(tabs.includes(msg.view)){
-        setView(msg.view,{instant:!!msg.instant});
+        setView(msg.view,{instant:!!msg.instant,pipelineScale:msg.pipelineScale??msg.intraScale??msg.scale});
         try{
           const target=event.source||global.parent;
           if(target&&target!==global&&typeof target.postMessage==='function'){

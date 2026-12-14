@@ -811,30 +811,6 @@
         '<details><summary>显式任务依赖</summary><p>qk_plan_tid → qk_pv ← cache_ready_dep。这里是源码中的静态依赖，执行时序请在 Pipeline 视图查看。</p><button type="button" data-qk-source="decode_csa.py:384:393">查看调用处 ↗</button></details>'+
         (selection.type==='item'?'<details><summary>Advanced Simulation · 手动覆盖</summary><p>仅用于观察规则变化，不代表 Indexer 真实输出。SB0 固定有效。</p><button type="button" data-qk-advanced>'+(state.advanced?'关闭手动覆盖':'启用手动覆盖')+'</button>'+(state.advanced&&d.byId.get(selection.id).sparseBlock!==0?'<button type="button" data-qk-toggle="'+selection.id+'">切换当前 Work Item 有效性</button><button type="button" data-qk-reset>清除覆盖</button>':'')+'</details>':'')+'</aside>';
     }
-    function buildGuideCopy(d){
-      if(state.viewMode==='static'){
-        const minV=Math.min(...d.blocks.map(b=>b.validCount)), maxV=Math.max(...d.blocks.map(b=>b.validCount));
-        return '<b>Static 等权分配</b> · 1,280 项按 <code>mod 24</code> 分配（L00–07: 54 槽，L08–23: 53 槽）· 有效块 <b>'+minV+'–'+maxV+' valid</b>（'+(maxV/Math.max(1,minV)).toFixed(2)+'× 表面均衡），无实测代价';
-      }
-      const s=state.selection, phase=state.phase, layout=state.layout;
-      if(layout==='flatten')return '<b>40×32 展开矩阵</b> · 每行 = 1 Request (8 Query × 5 SB)，无效灰块将移至队尾';
-      if(layout==='stride24')return '<b>24×54 步长折行</b> · 每列 = 1 颗 AI Core（下标 = Lane + 轮次 × 24），按列领活';
-      if(s?.type==='request'||s?.type==='query'){
-        const m=requestMeta(d,s.requestIndex);
-        return '<b>Request '+s.requestIndex+'</b>'+(m.pos!=null?' (pos='+m.pos+')':'')+' · '+m.valid.length+' valid ('+m.sb0+' SB0 + '+m.cmp+' CMP) · '+m.invalid.length+' invalid → 队尾';
-      }
-      if(s?.type==='block'){
-        const b=d.blocks[s.block], pg=physicalGroupOf(s.block);
-        return '<b>Lane '+String(s.block).padStart(2,'0')+'</b> (核组 '+String(pg).padStart(2,'0')+') · <code>下标 = '+s.block+' + 轮次 × 24</code> · '+b.validCount+' valid ('+b.sb0Count+' SB0 + '+b.cmpCount+' CMP)';
-      }
-      if(s?.type==='item'){
-        const it=d.byId.get(s.id), info=itemDetails(d,s.id);
-        return '<b>Work Item '+it.id+'</b> · R'+it.requestIndex+' Q'+it.token+'·S'+it.sparseBlock+' → qk_order['+info.queuePosition+'] → Lane '+String(info.block).padStart(2,'0')+' (it '+info.iteration+')';
-      }
-      if(phase==='generation')return '<b>第 1 步 · Work Generation</b> · 256 Queries × 5 Sparse Blocks = 1,280 Work Items，点击 Request 固定追踪';
-      if(phase==='ordering')return '<b>第 2 步 · qk_order 队列</b> · '+(state.orderPolicy==='balanced'?'优化入队：CMP 连续在前，SB0 居中，invalid 在尾':'源码行主序：valid 向前压实，invalid 移至队尾');
-      return '<b>第 3 步 · 24 颗 AI Core 领活</b> · 由 24×54 步长矩阵按列分配（<code>下标 = Lane + 轮次 × 24</code>），底部色条按访存代价加权';
-    }
     function buildVisualInlineSlotHtml(d){
       const s=state.selection, layout=state.layout;
       const parts=[];
@@ -912,7 +888,7 @@
         : '<label><input type="checkbox" data-qk-loop'+(state.loop?' checked':'')+'> 循环</label>';
       let topChromeHtml='';
       if(visualUI){
-        topChromeHtml=buildVisualTier2Html(d)+'<div class="csa-qk-guide-strip" data-qk-guide-strip aria-live="polite">'+buildGuideCopy(d)+'</div>';
+        topChromeHtml=buildVisualTier2Html(d);
       }else{
         const colorSwitch='<div class="segmented-control segmented-control-muted csa-qp-mode-switch" role="group" aria-label="方块着色维度">'+
           '<button type="button" class="btn btn-sm'+(!showType?' is-selected':'')+'" data-qk-color="validity" aria-pressed="'+(!showType)+'">有效 / 无效</button>'+
@@ -1000,8 +976,6 @@
         }
         const morePop=host.querySelector('[data-qk-more-popover]');
         if(morePop)morePop.innerHTML=buildVisualMoreMenuHtml(d);
-        const guideStrip=host.querySelector('[data-qk-guide-strip]');
-        if(guideStrip)guideStrip.innerHTML=buildGuideCopy(d);
       }
       for(let id=0;id<itemNodes.length;id++){
         const node=itemNodes[id];

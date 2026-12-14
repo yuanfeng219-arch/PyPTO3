@@ -1172,10 +1172,6 @@ textarea:focus-visible {
   width: min(426px, calc(100vw - 36px));
 }
 
-.info-panel {
-  width: min(368px, calc(100vw - 36px));
-}
-
 .fp-head {
   display: flex;
   align-items: flex-start;
@@ -1547,44 +1543,6 @@ textarea:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--ss-text-secondary);
-}
-
-/* Info Panel */
-.info-body p {
-  margin: 0 0 10px;
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--ss-text-secondary) !important;
-  opacity: 1 !important;
-}
-
-.info-body strong {
-  color: var(--ss-text);
-}
-
-.info-body code {
-  font-family: var(--ss-font-data);
-  font-size: 11px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--ss-card-solid);
-  color: var(--ss-text);
-}
-
-.info-links-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 0 12px;
-  border-top: 1px solid var(--ss-divider);
-}
-
-.info-link {
-  font-size: 12px;
-  color: var(--ss-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ==========================================================================
@@ -2025,147 +1983,6 @@ textarea:focus-visible {
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-}
-
-/* ==========================================================================
-   9. Tutorial <dialog id="usageWindow"> & Modals
-   ========================================================================== */
-.demo-tutorial {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(820px, calc(100vw - 32px));
-  height: fit-content;
-  max-height: calc(100dvh - 48px);
-  padding: 22px 24px;
-  border: 1px solid var(--ss-divider);
-  border-radius: 18px;
-  background: var(--tutorial-bg);
-  color: var(--ss-text);
-  overflow: auto;
-  font-size: 13px;
-  line-height: 1.72;
-  z-index: 90;
-}
-
-.demo-tutorial::backdrop {
-  background: rgba(0, 0, 0, 0.62);
-}
-
-.demo-tutorial .panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--ss-divider);
-}
-
-.demo-tutorial h2 {
-  margin: 3px 0 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.demo-tutorial h3 {
-  font-size: 15px;
-  font-weight: 600;
-  margin: 20px 0 8px;
-}
-
-.demo-tutorial h4 {
-  font-size: 12.5px;
-  font-weight: 600;
-  margin: 14px 0 6px;
-  color: var(--ss-text-secondary);
-}
-
-.demo-tutorial p {
-  margin: 0 0 10px;
-  color: var(--ss-text-secondary);
-}
-
-.demo-tutorial code {
-  font-family: var(--ss-font-data);
-  font-size: 11.5px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--code-bg);
-  color: var(--ss-text);
-}
-
-.demo-tutorial .prompt-block {
-  position: relative;
-  margin: 8px 0 14px;
-  background: var(--code-bg);
-  border-radius: 10px;
-}
-
-.demo-tutorial pre {
-  margin: 0;
-  padding: 38px 16px 14px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-family: var(--ss-font-data);
-  font-size: 12px;
-  line-height: 1.65;
-  color: var(--ss-text);
-}
-
-.demo-tutorial .prompt-copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 30px;
-  height: 30px;
-  min-height: 30px;
-  border-radius: 7px;
-  background: var(--ss-surface-elevated);
-  color: var(--ss-text);
-  display: grid;
-  place-items: center;
-}
-
-.demo-tutorial .prompt-copy:hover {
-  background: var(--ss-surface-hover);
-}
-
-.demo-tutorial .prompt-copy svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.demo-tutorial table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-  margin-top: 8px;
-}
-
-.demo-tutorial th,
-.demo-tutorial td {
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--ss-divider);
-  vertical-align: top;
-}
-
-.demo-tutorial th {
-  color: var(--ss-text-muted);
-  font-weight: 600;
-}
-
-.copy-live-status {
-  min-height: 18px;
-  font-size: 11.5px;
-  color: var(--ss-pass) !important;
-  margin: 8px 0 0 !important;
 }
 
 /* Modals */
@@ -7108,7 +6925,6 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
 
 /* Round-level investigation, using the incumbent workbench surfaces and controls. */
 .codex-initial-scope{max-width:650px;color:var(--ss-text-muted);font-size:12px;line-height:1.8;margin:16px auto 0;text-align:center}
-.story-tool-context{flex:none;font-size:10px;line-height:1.5;margin:0;padding:5px 24px;background:var(--surface-1);color:var(--ss-text-muted);overflow-wrap:anywhere}
 /* One investigation card replaces overlapping legacy alert/evidence cards. */
 /* Evidence tools remain inside the original Codex expert question. */
 .ads-investigation-tools{display:flex;gap:8px;padding:0 20px 10px;flex-wrap:wrap}.ads-feedback{white-space:normal}.composer-quick-row #storyContinueBtn{color:var(--ss-text);border:1px solid var(--ss-boundary)}

@@ -1,5 +1,5 @@
 const {exerciseFocus}=require('./graph-focus-helpers.cjs');
-const {assertScale}=require('./tensor-scale-helpers.cjs');
+const {assertScale,assertTiling}=require('./tensor-scale-helpers.cjs');
 // PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chromium node tests/graph-scale.test.cjs
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict');
@@ -107,7 +107,7 @@ async function run(browser,embedded,width,height){
   if(scope!=='all'&&width===1440)await p.screenshot({path:path.join(out,embedded?'graph-embed-toggle.png':'graph-instance-1440.png')});
   // A proportional Tensor stage preserves the graph's instance scope.
   await p.locator('[data-csa-ig-node="q-in"]').evaluate(e=>e.click());await settle(p);
-  const tensor=p.locator('.csa-tensor-stage:visible');await assertScale(tensor);
+  const tensor=p.locator('.csa-tensor-stage:visible');await assertScale(tensor);await assertTiling(tensor,{counts:[2]});
   assert.equal(await tensor.locator('.tensor-tile[data-side="input"]').count(),32);
   assert.equal(await tensor.locator('.tensor-volume[data-side="output"]').count(),2);
   assert.deepEqual(await tensor.locator('.tensor-volume[data-side="output"]').evaluateAll(es=>es.map(e=>e.querySelectorAll('[data-tensor-tile]').length)),[16,16]);
@@ -122,4 +122,4 @@ async function run(browser,embedded,width,height){
  for(const name of ['assignment','pipeline']){await view(name);assert.ok(!await bar.isVisible());assert.equal(await p.locator('.csa-toolbar:visible').count(),0);}
  assert.deepEqual(errors,[]);await p.close();return {embedded,viewport:[width,height],geometry,signatures,parityResults,focusResults,errors};
 }
-(async()=>{fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});try{const results=[];for(const embedded of [false,true])for(const [w,h] of [[1440,900],[1280,800]])results.push(await run(browser,embedded,w,h));fs.writeFileSync(path.join(out,'graph-verification.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});try{const results=[];for(const embedded of [false,true])for(const [w,h] of [[1440,900],[1280,800]]){try{results.push(await run(browser,embedded,w,h));}catch(error){results.push({embedded,viewport:[w,h],error:error.stack});process.exitCode=1;for(const context of browser.contexts())await context.close();}}fs.writeFileSync(path.join(out,'graph-verification.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

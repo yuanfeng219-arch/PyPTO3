@@ -118,9 +118,6 @@
           <path d="M12 3v2m0 14v2M3 12h2m14 0h2m-2.6-6.4-1.4 1.4M7 17l-1.4 1.4m0-12.8L7 7m10 10 1.4 1.4"/>
         </svg>
       </button>
-      <button class="icon-btn" id="infoToggle" type="button" data-liquid-glass="icon" aria-expanded="false" aria-controls="infoPanel" aria-label="来源与前提" data-tip="查看数据来源、比较口径、资产清单与使用教程">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>
-      </button>
     </div>
 
     <!-- Squeeze workbench: borderless left 约束 column pushes 演进画布 in real time -->
@@ -255,94 +252,7 @@
     <aside class="floating-panel inspector-panel" id="inspectorPanel" data-liquid-glass="panel" hidden aria-label="当前选择证据检查器">
       <div id="inspectorPanelContent"></div>
     </aside>
-
-    <!-- Floating Panel 3: Provenance & Comparison Premise Info Panel (data-liquid-glass="panel") -->
-    <aside class="floating-panel info-panel" id="infoPanel" data-liquid-glass="panel" hidden aria-label="来源与比较前提">
-      <div class="fp-head">
-        <div>
-          <h2 class="fp-title">来源与比较口径</h2>
-          <span class="fp-sub mono">hw-native-sys/pypto @ 910b2-a5c8e41d</span>
-        </div>
-        <button class="panel-close-btn" id="closeInfoPanelBtn" type="button" aria-label="关闭来源与前提面板" data-tip="关闭来源与前提面板 (Esc)">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-        </button>
-      </div>
-      <div class="info-body">
-        <p><strong>数据来源：</strong>当前读取同目录 <code>data.js</code> 中的场景记录；未接入设备运行或原始采集文件。声明的硬件、源码 revision 与测量样本尚未核验，不能作为硬件实测结论。</p>
-        <p><strong>比较口径：</strong>主 Shape <code>[32, 4096]</code>，字段 <code>device_wall_us</code>，基线 <code>#0 = 482.0 μs</code>。三套图使用当前「目标与约束」中的同一耗时目标，径向和纵轴不混用门禁状态。</p>
-        <p><strong>样本范围：</strong>历史字段 <code>latencyRangeUs</code> 表示记录的 min–max，不是置信区间。#6 / #8 / #9 的范围重叠提示收益停滞；它不能独立证明硬件瓶颈。</p>
-        <p><strong>缺失与候选：</strong>#5 没有耗时样本；Vec 234 KB 是场景中的静态容量记录，源码映射待核验。页面内 Fork 只创建待采样候选，不自动生成性能、设备回传或验收结果。</p>
-        <div class="info-links-row">
-          <a class="info-link mono" href="./manifest.json" target="_blank" rel="noopener" data-tip="在新标签页查看 AI_Infra v1.3.1 资产与 SHA-256 指纹清单">manifest.json ↗</a>
-          <button class="text-action-btn" id="proposalOpenBtn" type="button" data-tip="查看 v2.5 空间调查工作台产品提案">产品提案</button>
-          <a class="info-link" href="../index.html" data-tip="前往 Full-Story 1.0 回合制工作台（只读保留）">返回 1.0 ↗</a>
-        </div>
-        <div class="info-foot-actions">
-          <button class="solid-action-btn full-width" id="usageOpen" type="button" data-tip="打开居中教程窗口：价值、使用、扩展与证据边界">教程</button>
-        </div>
-      </div>
-    </aside>
   </div>
-
-  <!-- Centered In-Page Tutorial Modal (<dialog id="usageWindow">, ui-delivery.md §13) -->
-  <dialog id="usageWindow" class="demo-tutorial" aria-labelledby="usageTitle">
-    <div class="panel-head">
-      <div>
-        <small class="ed-scope mono">AI_INFRA WORKFLOW v1.3.1 · TUTORIAL</small>
-        <h2 id="usageTitle">教程 · PyPTO 稀疏注意力多维演进调查工作台</h2>
-      </div>
-      <button class="panel-close-btn" id="usageClose" type="button" aria-label="关闭教程窗口" data-tip="关闭教程窗口 (Esc)">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-      </button>
-    </div>
-    <div class="usage-body">
-      <h3>1 · 价值</h3>
-      <p>在 Ascend NPU 算子自主调优中，单看主 Shape 端到端均值极易陷入两类误判：一是在样本噪声区间内反复微调分块参数（如 <code>#6–#9</code> 围绕 <code>395 μs</code> 停滞，下一步需核查 24 核组分核分布）；二是主 Shape 冲进门禁圈却引入尾块与小批量退化（如 <code>#10</code> 达 <code>206.1 μs</code>，但 <code>[1, 128]</code> 与 <code>[+64 尾块]</code> 退化 <code>+5.5%</code>）。本工作台将性能包络、片上 <code>Vec/Mat</code> 容量与 6 项契约门禁（<code>硬件 · 正确性 · 精度 · 泛化 · 性能 · 规范</code>）绑定到同一套 <code>{scope, id}</code> 证据对象上，支持从现象直达源码与 Trace 反证。</p>
-
-      <h3>2 · 使用</h3>
-      <p>画布左上角切换 <code>演进地形</code>（对比波次演进与样本 <code>min–max</code> 包络）、<code>时钟螺旋</code>（顺时针轮次 × 径向收敛耗时）、<code>动态扇区</code>（按方向轮数比例动态切分扇区）和 <code>分支泳道</code>（追踪同轨推进、主干晋升与共享 X 轴门禁裕度）。点击任一实验查看右侧三级证据检查器，按住 <code>Shift</code> 拖拽空白处框选多轮进入 <code>多轮对照</code>，或通过底部指令栏派生 <code>#12</code> 分支。打开浮层与本教程均保持当前选择和缩放视角不变。</p>
-
-      <h4>调用 AI_Infra 总 workflow</h4>
-      <div class="prompt-block">
-        <button class="prompt-copy" type="button" aria-label="复制 workflow 调用代码" data-tip="复制 workflow 调用 Prompt">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-        <pre id="tutorialPromptWorkflow">读取已安装的 AI_Infra v1.3.1 六技能（ai-infra-investigation、observability-design-style、design-spatial-systems-ui、ai-infra-glyphs、operator-mapping-investigation、llm-compute-diagrams）。
-针对 hw-native-sys/pypto 固定版本 910b2-a5c8e41d 的 decode_sparse_attn_csa（Ascend 910B2，主 Shape [32, 4096] FP16/BF16，计时口径 device_wall_us，基线 #0 = 482.0 μs）：
-1. 建立带 {scope, id}、样本极值包络 latencyRangeUs、片上 Vec/Mat 容量与源码行号锚点的领域证据模型；
-2. 复用 RSFA 样本包络比较、Critical-Path Swimlane 1:1 像素波次列与 Liquid Glass v2 悬浮控件契约；
-3. 分别验证静态契约边界、跨范式选择/缩放保持与真实浏览器联合操作路径。</pre>
-      </div>
-
-      <h4>带当前实验证据继续调查</h4>
-      <div class="prompt-block">
-        <button class="prompt-copy" type="button" aria-label="复制继续调查代码" data-tip="复制带证据继续调查 Prompt">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg>
-        </button>
-        <pre id="tutorialPromptHandoff">请基于下方从 PyPTO 演进工作台导出的 {scope, id} 实验证据包，继续核查我的问题：
-1. 先核对 activeContract、shapeScope、计时口径 device_wall_us 与源码区间是否匹配当前分支；
-2. 区分已观测设备样本 (observed)、编译器静态上界 (derived) 与待上板候选假设 (candidate)；
-3. 给出最小可验证的 PyPTO 源码修改点（pl.spmd / pl.pipeline / Vec-Mat Ring）及回归 Shape 清单。
-[在此粘贴检查器「继续调查 · 交接预览」复制或导出的证据 JSON]</pre>
-      </div>
-
-      <h3>3 · 扩展</h3>
-      <p>接入新算子或新芯片（如 910B3、新稀疏分桶或新序列长度）时，在 <code>data.js</code> 更新 <code>CASE_CONTRACT</code> 的 <code>scope</code>、<code>revision</code>、<code>vecLimitKB</code> 与基线样本。不同硬件指纹、不同计时时钟或未对齐契约版本的测量批次须分作用域展示，禁止将跨时钟或跨 Shape 数据直接混算加速比。</p>
-
-      <h3>4 · 方法与证据边界</h3>
-      <table>
-        <thead>
-          <tr><th>证据等级 / 模块</th><th>数据来源与生成机制</th><th>能力边界与必要外部输入</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="mono">observed (历史样本)</td><td>Ascend 910B2 真机 20 次运行采样 (<code>device_wall_us</code>) 与 Golden 对拍误差</td><td>依赖真机 Profiling 与固定输入种子；单靠静态源码无法自动推导核组双峰耗时</td></tr>
-          <tr><td class="mono">derived (推导)</td><td>PyPTO 编译期静态 Pass 推导的 <code>Vec / Mat</code> 峰值容量与缓冲生命周期（如 <code>#5</code> 234KB 越界）</td><td>可精确拦截容量越界与静态地址重叠，但不等价于动态流水泡泡实测时长</td></tr>
-          <tr><td class="mono">candidate (待复核)</td><td>Agent 结合历史样本与源码锚点生成的新分支方案（如页面内派生的 <code>#12</code>）</td><td>属于待验证工程方案；必须经编译器构建与设备端采样复核后才可升级为 <code>observed</code></td></tr>
-        </tbody>
-      </table>
-      <p class="copy-live-status mono" id="usageCopyStatus" role="status" aria-live="polite"></p>
-    </div>
-  </dialog>
 
   <!-- Modal: Checkpoint Fork (#12+) with Custom Capsule Axis Picker (Zero native <select>) -->
   <div class="modal-backdrop" id="forkModalBackdrop" hidden>
