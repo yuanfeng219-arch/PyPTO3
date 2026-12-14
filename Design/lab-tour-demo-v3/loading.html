@@ -1140,6 +1140,84 @@ searchEl.addEventListener('input', () => applySearch(false));
 searchEl.addEventListener('keydown', e => { if (e.key === 'Enter') applySearch(true); });
 new ResizeObserver(() => { if (laneShown) { const ta = T(LW); layout(); scroller.scrollLeft = Math.max(0, ta * ppu()); draw(); } }).observe(chart);
 
+/* P19 presentation hook: drive native slide-in Agent dialog & right view across 3 granularity scenarios */
+window.addEventListener('message', (event) => {
+  if (event.data?.type !== 'ppt-p19:scenario' || !resultShell) return;
+  const idx = Number(event.data.index) || 0;
+  const log = resultShell.querySelector('[data-chat-log]');
+  const frame = resultShell.querySelector('.lb-view iframe');
+  const tabTitle = resultShell.querySelector('.lb-tab b');
+  const addr = resultShell.querySelector('.lb-addr b');
+  if (!log || !frame) return;
+
+  // Clean previous simulated follow-up turns
+  log.querySelectorAll('[data-p19-sim]').forEach(n => n.remove());
+
+  const appendTurn = (userText, label, strongTitle, bullets, callTag) => {
+    const u = document.createElement('p');
+    u.className = 'analysis-message is-user';
+    u.dataset.p19Sim = '1';
+    u.textContent = userText;
+    const out = document.createElement('div');
+    out.className = 'analysis-output';
+    out.dataset.p19Sim = '1';
+    out.innerHTML =
+      '<span class="analysis-output-label">' + label + '</span>' +
+      '<strong>' + strongTitle + '</strong>' +
+      '<ul>' + bullets.map(b => '<li>' + b + '</li>').join('') + '</ul>' +
+      '<p style="font-family:var(--mono);font-size:11.5px;color:#88EC30;margin-top:6px;">→ ' + callTag + '</p>';
+    log.append(u, out);
+  };
+
+  if (idx >= 1) {
+    appendTurn(
+      '聚焦 qk_pv 的块负载不均，展开三口径耗时与尾块分布。',
+      '局部特征组件 · qk_pv',
+      '已按需聚焦 qk_pv 热区与证据抽屉',
+      [
+        '最慢块 / 平均块达 2.3×，尾块核时上界占计算核时 46.9%。',
+        '右侧已高亮关键路径第 17 / 30 步（1.55 ms · 占 28%），并展开三口径耗时拆解。'
+      ],
+      'perf_lane.focus_widget(op="qk_pv", widgets=["heat","tail_hist","3caliber"])'
+    );
+  }
+  if (idx >= 2) {
+    appendTurn(
+      '对照 qk_pv 对应编译 Pass 的内存分配与源码落点，给出调优方向。',
+      '跨层编译切片 · Pass 36',
+      '已唤起 Pass 36 内存分配与源码切片',
+      [
+        '64 个叶子 Kernel 与 86 个 Task 核数全量对齐，直连 AllocateMemoryAddr 变换。',
+        '右侧已切换至编译诊断切片，可承接当前实测证据直接进入代码重构与复测。'
+      ],
+      'compile_lens.open_slice(kernel="qk_pv", pass=36, link_source=true)'
+    );
+  }
+  log.scrollTop = log.scrollHeight;
+
+  const targetSrc = idx === 2 ? 'compile.html' : (analysisPage + '#from-lane');
+  const currentSrc = frame.getAttribute('src') || '';
+  const needSwap = (idx === 2 && !currentSrc.includes('compile.html')) || (idx !== 2 && currentSrc.includes('compile.html'));
+  if (needSwap) {
+    frame.setAttribute('src', targetSrc);
+  }
+  if (tabTitle) {
+    tabTitle.textContent = idx === 0
+      ? 'PyPTO Toolkit 泳道图'
+      : (idx === 1 ? 'qk_pv · 局部特征组件聚焦' : 'Pass 36 · 跨层编译与源码切片');
+  }
+  if (addr) {
+    addr.textContent = idx === 2 ? 'qk_pv · pass_36' : 'decode_csa';
+  }
+  if (idx !== 2) {
+    const sendFocus = () => {
+      try { frame.contentWindow.postMessage({ type: 'ppt-p19:focus-lead', active: idx === 1 }, '*'); } catch {}
+    };
+    if (needSwap) frame.addEventListener('load', () => setTimeout(sendFocus, 260), { once: true });
+    else sendFocus();
+  }
+});
+
 /* #lane 直达泳道（讲解时跳过 loading） */
 if (location.hash === analysisHash) {
   showLane();

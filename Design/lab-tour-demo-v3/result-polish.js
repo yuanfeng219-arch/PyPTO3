@@ -241,3 +241,13 @@
  else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,0));
  else setTimeout(mount,0);
 })();
+
+/* P19 presentation hook: allow parent shell to focus/unfocus lead finding live. */
+window.addEventListener('message', (event) => {
+  if (event.data?.type !== 'ppt-p19:focus-lead') return;
+  const host = document.getElementById('lead-finding');
+  if (!host) return;
+  const want = Boolean(event.data.active);
+  const isNow = host.getAttribute('aria-pressed') === 'true';
+  if (want !== isNow) host.click();
+});
