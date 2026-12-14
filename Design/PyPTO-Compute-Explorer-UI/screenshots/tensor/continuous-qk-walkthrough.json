@@ -1,0 +1,278 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "mode": "structure",
+    "errors": [],
+    "geometry": [
+      {
+        "shape": "32×512",
+        "rect": {
+          "x": 320,
+          "y": 560,
+          "width": 352,
+          "height": 48,
+          "top": 560,
+          "right": 672,
+          "bottom": 608,
+          "left": 320
+        },
+        "frames": 1
+      },
+      {
+        "shape": "128×512",
+        "rect": {
+          "x": 320,
+          "y": 668,
+          "width": 352,
+          "height": 192,
+          "top": 668,
+          "right": 672,
+          "bottom": 860,
+          "left": 320
+        },
+        "frames": 1
+      },
+      {
+        "shape": "32×128",
+        "rect": {
+          "x": 971,
+          "y": 686,
+          "width": 88,
+          "height": 48,
+          "top": 686,
+          "right": 1059,
+          "bottom": 734,
+          "left": 971
+        },
+        "frames": 1
+      }
+    ],
+    "ruler": "16×64 = 44×24 px",
+    "outputHover": {
+      "corresponding": 41,
+      "regions": [
+        {
+          "x": "0",
+          "y": "24",
+          "width": "352",
+          "height": "24"
+        },
+        {
+          "x": "0",
+          "y": "96",
+          "width": "352",
+          "height": "96"
+        }
+      ]
+    },
+    "inputHover": 2
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "mode": "structure",
+    "errors": [],
+    "geometry": [
+      {
+        "shape": "32×512",
+        "rect": {
+          "x": 273,
+          "y": 454,
+          "width": 352,
+          "height": 48,
+          "top": 454,
+          "right": 625,
+          "bottom": 502,
+          "left": 273
+        },
+        "frames": 1
+      },
+      {
+        "shape": "128×512",
+        "rect": {
+          "x": 273,
+          "y": 562,
+          "width": 352,
+          "height": 192,
+          "top": 562,
+          "right": 625,
+          "bottom": 754,
+          "left": 273
+        },
+        "frames": 1
+      },
+      {
+        "shape": "32×128",
+        "rect": {
+          "x": 873,
+          "y": 580,
+          "width": 88,
+          "height": 48,
+          "top": 580,
+          "right": 961,
+          "bottom": 628,
+          "left": 873
+        },
+        "frames": 1
+      }
+    ],
+    "ruler": "16×64 = 44×24 px",
+    "outputHover": {
+      "corresponding": 41,
+      "regions": [
+        {
+          "x": "0",
+          "y": "24",
+          "width": "352",
+          "height": "24"
+        },
+        {
+          "x": "0",
+          "y": "96",
+          "width": "352",
+          "height": "96"
+        }
+      ]
+    },
+    "inputHover": 2
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "mode": "instance",
+    "errors": [],
+    "geometry": [
+      {
+        "shape": "32×512",
+        "rect": {
+          "x": 320,
+          "y": 560,
+          "width": 352,
+          "height": 48,
+          "top": 560,
+          "right": 672,
+          "bottom": 608,
+          "left": 320
+        },
+        "frames": 1
+      },
+      {
+        "shape": "128×512",
+        "rect": {
+          "x": 320,
+          "y": 668,
+          "width": 352,
+          "height": 192,
+          "top": 668,
+          "right": 672,
+          "bottom": 860,
+          "left": 320
+        },
+        "frames": 1
+      },
+      {
+        "shape": "32×128",
+        "rect": {
+          "x": 971,
+          "y": 686,
+          "width": 88,
+          "height": 48,
+          "top": 686,
+          "right": 1059,
+          "bottom": 734,
+          "left": 971
+        },
+        "frames": 1
+      }
+    ],
+    "ruler": "16×64 = 44×24 px",
+    "outputHover": {
+      "corresponding": 41,
+      "regions": [
+        {
+          "x": "0",
+          "y": "24",
+          "width": "352",
+          "height": "24"
+        },
+        {
+          "x": "0",
+          "y": "96",
+          "width": "352",
+          "height": "96"
+        }
+      ]
+    },
+    "inputHover": 2
+  },
+  {
+    "width": 1280,
+    "height": 800,
+    "mode": "instance",
+    "errors": [],
+    "geometry": [
+      {
+        "shape": "32×512",
+        "rect": {
+          "x": 273,
+          "y": 454,
+          "width": 352,
+          "height": 48,
+          "top": 454,
+          "right": 625,
+          "bottom": 502,
+          "left": 273
+        },
+        "frames": 1
+      },
+      {
+        "shape": "128×512",
+        "rect": {
+          "x": 273,
+          "y": 562,
+          "width": 352,
+          "height": 192,
+          "top": 562,
+          "right": 625,
+          "bottom": 754,
+          "left": 273
+        },
+        "frames": 1
+      },
+      {
+        "shape": "32×128",
+        "rect": {
+          "x": 873,
+          "y": 580,
+          "width": 88,
+          "height": 48,
+          "top": 580,
+          "right": 961,
+          "bottom": 628,
+          "left": 873
+        },
+        "frames": 1
+      }
+    ],
+    "ruler": "16×64 = 44×24 px",
+    "outputHover": {
+      "corresponding": 41,
+      "regions": [
+        {
+          "x": "0",
+          "y": "24",
+          "width": "352",
+          "height": "24"
+        },
+        {
+          "x": "0",
+          "y": "96",
+          "width": "352",
+          "height": "96"
+        }
+      ]
+    },
+    "inputHover": 2
+  }
+]

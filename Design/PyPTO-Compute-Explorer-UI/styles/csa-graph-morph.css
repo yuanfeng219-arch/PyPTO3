@@ -1,0 +1,143 @@
+/* Structure <-> Instance motion layer. One element per canonical object; the
+ * two host views are hidden only while their objects are in flight. */
+.csa-graph-morph {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.csa-graph-morph[hidden] { display: none !important; }
+
+.cgm-scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.cgm-edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cgm-edge {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: none;
+}
+
+.cgm-edge[data-style="structure"] {
+  stroke: #808691;
+  stroke-width: 1.25;
+}
+
+.cgm-edge[data-style="instance"] {
+  stroke: rgba(220, 224, 232, .42);
+  stroke-width: 1.4;
+}
+
+.cgm-chrome-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.cgm-chrome-layer > * {
+  pointer-events: none;
+}
+
+.cgm-chrome-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.cgm-nodes {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.cgm-node {
+  position: absolute;
+  transform-origin: center;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.cgm-layer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The source/target clones keep their own inline box coordinates in the host;
+ * inside the motion layer they fill the moving canonical box instead. */
+.cgm-layer > * {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+  cursor: default !important;
+}
+
+.cgm-layer .csa-structure-node .ai-role-tensor {
+  height: 100% !important;
+}
+
+/* Mirror the host-scoped card skin so the final frame matches the real host. */
+.cgm-layer .viz2-instance-node[data-role="activation"] {
+  border-left-width: 1px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.cgm-layer .viz2-instance-node[data-role="operation"] {
+  border-radius: 24px;
+}
+
+.cgm-layer .viz2-inst-unit {
+  position: absolute;
+  right: 10px;
+  bottom: 5px;
+  font-size: 8px;
+  padding: 0 3px;
+}
+
+.cgm-layer .viz2-inst-head b {
+  font-size: 12px;
+}
+
+.cgm-layer .viz2-instance-node[data-role="operation"] small {
+  max-width: calc(100% - 65px);
+}
+
+.cgm-layer .viz2-instance-node small {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.cgm-layer .viz2-instance-band__header {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csa-graph-morph { display: none !important; }
+}

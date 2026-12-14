@@ -1,0 +1,168 @@
+{
+  "records": [
+    {
+      "size": 1280,
+      "step": "standalone-initial",
+      "context": {
+        "schema": "pto-story-context-v1",
+        "scope": "pypto-case-32x4096-r910b2",
+        "candidate": "#4",
+        "run": "scenario-exp-4",
+        "version": "v1",
+        "input": "precision-seed-42-v1",
+        "workItem": "rank0/token0/SB0/HB0",
+        "tensor": "operator_output",
+        "reference": "same-input-fp64-path-v1",
+        "investigation": "precision",
+        "sourceKind": "scenario-record",
+        "returnAct": 1,
+        "returnRound": 2
+      },
+      "state": {
+        "selected": "final",
+        "fixed": false,
+        "visited": [
+          "final"
+        ],
+        "completed": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "standalone-fold",
+      "originalGraph": 29
+    },
+    {
+      "size": 1280,
+      "step": "standalone-return",
+      "url": "http://127.0.0.1:4186/Design/full-stroy/v2/index.html?act=2&precisionDisposition=rollback-2",
+      "state": {
+        "round": 2,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "close-then-switch",
+      "oldFrame": "about:blank",
+      "state": {
+        "round": 3,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "reopened-precision",
+      "state": "Runtime · #4 精度调查\n故障注入数值演算 · 非设备 Dump\n收起调查，查看原图\n\nscenario-exp-4 · v1 · precision-seed-42-v1 · rank0/token0/SB0/HB0 · same-input-fp64-path-v1"
+    },
+    {
+      "size": 1440,
+      "step": "standalone-initial",
+      "context": {
+        "schema": "pto-story-context-v1",
+        "scope": "pypto-case-32x4096-r910b2",
+        "candidate": "#4",
+        "run": "scenario-exp-4",
+        "version": "v1",
+        "input": "precision-seed-42-v1",
+        "workItem": "rank0/token0/SB0/HB0",
+        "tensor": "operator_output",
+        "reference": "same-input-fp64-path-v1",
+        "investigation": "precision",
+        "sourceKind": "scenario-record",
+        "returnAct": 1,
+        "returnRound": 2
+      },
+      "state": {
+        "selected": "final",
+        "fixed": false,
+        "visited": [
+          "final"
+        ],
+        "completed": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "standalone-fold",
+      "originalGraph": 29
+    },
+    {
+      "size": 1440,
+      "step": "standalone-return",
+      "url": "http://127.0.0.1:4186/Design/full-stroy/v2/index.html?act=2&precisionDisposition=rollback-2",
+      "state": {
+        "round": 2,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "close-then-switch",
+      "oldFrame": "about:blank",
+      "state": {
+        "round": 3,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "reopened-precision",
+      "state": "Runtime · #4 精度调查\n故障注入数值演算 · 非设备 Dump\n收起调查，查看原图\n\nscenario-exp-4 · v1 · precision-seed-42-v1 · rank0/token0/SB0/HB0 · same-input-fp64-path-v1"
+    }
+  ],
+  "pageErrors": [],
+  "note": "工具全屏时阶段导航由遮罩保护，按返回画布后切幕；没有强制点击遮罩后的控件。"
+}

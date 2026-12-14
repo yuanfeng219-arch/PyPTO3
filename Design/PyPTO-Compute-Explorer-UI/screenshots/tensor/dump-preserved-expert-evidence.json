@@ -1,0 +1,140 @@
+[
+  {
+    "name": "r2-held",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "name": "r3-original-expert",
+    "state": {
+      "round": 3,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": "rollback-2",
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#5",
+        "#7"
+      ],
+      "contract": "v1",
+      "selection": "#5",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": [
+        {
+          "ts": "专家处置",
+          "kind": "human",
+          "title": "#4 专家采用推荐处置 → #2",
+          "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+        }
+      ]
+    },
+    "text": "PYPTO · [32, 4096] · 910B2 · FP16/BF16\nDecode 稀疏注意力\n398.0 μs\n↗ 1.21×\n基线 482.0 μs\n演进画布\n多轮对照\n验收门禁\n演进地形\n约束\nv1\n▸\n提案\nV1 对话工作台 ↗\n1\n0\n100\n200\n300\n400\n500\nR0 基线\nRound 1\nRound 2\nRound 3\nv1 耗时目标 220.0 μs · 2.19×\n回退至 #2\n回退至 #3\n#7 内存与 Ring · 片上驻留复用 ↗\n#5\n× 拦截\n#5 · InCore 调优\n× 拦截\nVec 234KB 越界拦截\n点击查看详情\n#0\n482μs\n#0 · 基线实现\n482.0 μs\n1.00× · 核组极差 2.50×\n点击查看详情\n#1\n436μs\n#1 · InCore 调优\n436.4 μs\nQK_M=32 双缓冲 · 1.10×\n点击查看详情\n#2\n452μs\n#2 · 内存与 Ring\n452.0 μs\nRing 槽位复用 · 1.07×\n点击查看详情\n★ #3\n398μs\n#3 · InCore 调优\n398.0 μs\nK=128 双缓冲预取 · 1.21×\n曾任 v1 合规最优 · 点击详情\n#4\n410μs\n#4 · 内存与 Ring\n410.0 μs\nGolden 未过 · 根因待核查\n点击查看详情\n#7\n422μs\n#7 · 内存与 Ring\n421.5 μs\n原位写回 · v1 低裕度\n点击查看详情\n编译期 UB 越界拦截\n#5 · +42 KB\nVec 需求 234 KB\n192 KB 预算上限\n+42 KB · 编译拦截\n\n三级预取在 P36 分配内存地址阶段超出 192 KB 预算 +42 KB，未上板即被编译拦截。\n\n在 Pass 编译观测排查 P36 内存分配 ↗\n端到端耗时 · μs\n预算 7/30 轮\n正常演进\n最终采纳\n性能回退\n停滞\nInCore\n内存\n编排\n圆圈随轮次递增 · 悬停原地展开详情并垂落定位至轮次轴 · min–max 样本范围\n\n#5 编译期内存越界被拦截，你想如何处理？\n\n1\n保持三级预取思路，尝试调小分块继续\n→\n2\n沉淀 UB 内存禁区（≤2 槽位），继续演进\n推荐\n→\n跳过\n发送\ndecode_sparse_attn_csa · 调优讨论\n#5 · v1\nAct\n1\n2\n3\n4\n5"
+  },
+  {
+    "name": "r4-r5-auto-to-r6",
+    "state": {
+      "round": 6,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": "expert-ub-ban",
+      "precisionDisposition": "rollback-2",
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4",
+        "#5",
+        "#6",
+        "#7",
+        "#8",
+        "#9"
+      ],
+      "contract": "v1",
+      "selection": "#9",
+      "expertChoices": {
+        "refute": {
+          "viewed": true,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": [
+        {
+          "ts": "专家处置",
+          "kind": "human",
+          "title": "#4 专家采用推荐处置 → #2",
+          "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+        }
+      ]
+    },
+    "text": "PYPTO · [32, 4096] · 910B2 · FP16/BF16\nDecode 稀疏注意力\n393.1 μs\n↗ 1.23×\n基线 482.0 μs\n演进画布\n多轮对照\n验收门禁\n演进地形\n约束\nv1\n▸\n提案\nV1 对话工作台 ↗\n1\n0\n100\n200\n300\n400\n500\nR0 基线\nRound 1\nRound 2\nRound 3\nRound 4\nRound 5\nRound 6\nv1 耗时目标 220.0 μs · 2.19×\n停滞 · #6 / #8 / #9 样本包络重叠\n回退至 #2\n回退至 #3\n#9 InCore 调优 · 双缓冲与切分 ↗\n#7 内存与 Ring · 片上驻留复用 ↗\n#5\n× 拦截\n#5 · InCore 调优\n× 拦截\nVec 234KB 越界拦截\n点击查看详情\n#0\n482μs\n#0 · 基线实现\n482.0 μs\n1.00× · 核组极差 2.50×\n点击查看详情\n#1\n436μs\n#1 · InCore 调优\n436.4 μs\nQK_M=32 双缓冲 · 1.10×\n点击查看详情\n#2\n452μs\n#2 · 内存与 Ring\n452.0 μs\nRing 槽位复用 · 1.07×\n点击查看详情\n★ #3\n398μs\n#3 · InCore 调优\n398.0 μs\nK=128 双缓冲预取 · 1.21×\n曾任 v1 合规最优 · 点击详情\n#4\n410μs\n#4 · 内存与 Ring\n410.0 μs\nGolden 未过 · 根因待核查\n点击查看详情\n#6\n395μs\n#6 · InCore 调优\n394.6 μs\n偏置折叠 · 1.22×\n点击查看详情\n#7\n422μs\n#7 · 内存与 Ring\n421.5 μs\n原位写回 · v1 低裕度\n点击查看详情\n#8\n396μs\n#8 · InCore 调优\n396.2 μs\nTile 8↔16 回摆 · 1.22×\n点击查看详情\n#9\n393μs\n#9 · InCore 调优\n393.1 μs\nMTE2 预取微调 · 1.23×\n点击查看详情\n核间负载失衡\n#9 · 极差 2.46×\nCG 0–11\nCG 12–23\n\n单核优化已触顶，24 核呈 12 慢 / 12 快失衡，瓶颈在核间分配。\n\n在 Compute Explorer 查看核间 Assignment ↗\n端到端耗时 · μs\n预算 10/30 轮\n正常演进\n最终采纳\n性能回退\n停滞\nInCore\n内存\n编排\n圆圈随轮次递增 · 悬停原地展开详情并垂落定位至轮次轴 · min–max 样本范围\n\n#6 / #8 / #9 连续停滞，你想如何继续实验？\n\n1\n维持当前方向，不演进\n→\n2\n当前优化方向剪枝，转向核间调度优化\n推荐\n→\n跳过\n发送\ndecode_sparse_attn_csa · 调优讨论\n#9 · v1\nAct\n1\n2\n3\n4\n5"
+  },
+  {
+    "name": "errors",
+    "errors": []
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "name": "mi-last",
+    "text": "qk_mi\nROLE TENSOR\nLOCATION UB\nLOGICAL 32×1\nPHYSICAL ND\nFP32\n128 B\n形变与结构\n数值与精度 (Data Dump)\n因果泳道 ↗\n源码 ↗\n×\nqk_mi · 32 × 1\n故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0\nQK/Scale/Bias/exp FP32，原 exp BF16 Cast 保留。\n类型与源码差异 ↗\n演算来源 · seed43 ↗\nActual\nGolden\nDelta Δ\n行 ‹\n24..31\n› 4/4 页\n列 0..0 · 1/1 页\n全局行 24..31 · 列 0..0\n方向键逐格 · PageUp / Down 翻行页 · Home / End 首末区域\n首个异常 ↗\n下个异常 ↗\n最大绝对差 ↗\n全 Tensor 判定 通过 · 0/32\nabs(Δ) ≤ 0.0001 + 0.0078125 × abs(Golden)；任一侧 NaN/Inf 判失败\n追溯形变来源 →\n统计与色阶范围\n整个 Tensor\nactual · 32 元素 · 有限 32 · 全量超差 0/32\nMIN\n2.2429\nMAX\n6.0988\nMEAN\n3.4613\nSTD DEV\n0.75804\nZEROS\n0\nNANS\n0\nINFS\n0\n负 -6.0988\n0\n正 6.0988\n以 0 为中心；超差用 ! 角标和轮廓 · 当前无负值\n[31, 0] · Actual 3.336660146713257 · Golden 3.329399667889333 · Δ 0.007260478823923666 · 允许 0.026110934905385415 · 通过 · 存储偏移 31\n行 / 列\t0\n24\t\n4.1101\n\n25\t\n2.8947\n\n26\t\n3.6902\n\n27\t\n3.3588\n\n28\t\n3.2262\n\n29\t\n3.7123\n\n30\t\n6.0988\n\n31\t\n3.3367",
+    "shape": 0
+  },
+  {
+    "name": "oi-last",
+    "text": "qk_oi\nROLE TENSOR\nLOCATION L0C\nLOGICAL 32×512\nPHYSICAL FRACTAL_NZ\nFP32\n64 KB\n形变与结构\n数值与精度 (Data Dump)\n因果泳道 ↗\n源码 ↗\n×\nqk_oi · 32 × 512\n故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0\nQK/Scale/Bias/exp FP32，原 exp BF16 Cast 保留。 qk_oi 是块内未归一化加权和，非最终输出。\n类型与源码差异 ↗\n演算来源 · seed43 ↗\nActual\nGolden\nDelta Δ\n行 ‹\n24..31\n› 4/4 页\n列 ‹\n504..511\n› 64/64 页\n全局行 24..31 · 列 504..511\n方向键逐格 · PageUp / Down 翻行页 · Home / End 首末区域\n首个异常 ↗\n下个异常 ↗\n最大绝对差 ↗\n全 Tensor 判定 超差 · 4821/16384\nabs(Δ) ≤ 0.0001 + 0.0078125 × abs(Golden)；任一侧 NaN/Inf 判失败\n追溯形变来源 →\n统计与色阶范围\n整个 Tensor\nactual · 16384 元素 · 有限 16384 · 全量超差 4821/16384\nMIN\n-14.769\nMAX\n10.962\nMEAN\n0.041609\nSTD DEV\n2.29\nZEROS\n0\nNANS\n0\nINFS\n0\n负 -14.769\n0\n正 14.769\n以 0 为中心；超差用 ! 角标和轮廓\n[31, 511] · Actual -4.398202896118164 · Golden -4.419512212276459 · Δ 0.021309316158294678 · 允许 0.03462743915840984 · 通过 · 存储偏移 16383\n行 / 列\t504\t505\t506\t507\t508\t509\t510\t511\n24\t\n-0.95816\n\t\n0.80374\n!\n\t\n-4.4554\n\t\n-1.9693\n\t\n1.9663\n\t\n2.3613\n\t\n-1.0036\n\t\n-1.4933\n\n25\t\n0.090045\n\t\n0.22615\n!\n\t\n-3.3063\n\t\n4.5344\n\t\n-1.5375\n\t\n2.5407\n\t\n-2.3439\n\t\n0.39461\n\n26\t\n0.57999\n!\n\t\n0.61016\n\t\n-3.0469\n\t\n-2.8442\n\t\n2.4183\n\t\n0.16054\n!\n\t\n-2.5956\n\t\n-4.1879\n\n27\t\n1.6551\n\t\n-1.8356\n\t\n-2.3961\n\t\n-1.6274\n\t\n1.956\n\t\n2.1994\n\t\n-0.73707\n!\n\t\n2.0604\n\n28\t\n1.7092\n\t\n1.4361\n\t\n-1.2912\n\t\n-0.21984\n!\n\t\n-4.0834\n\t\n-1.1526\n\t\n-0.4557\n!\n\t\n0.44712\n!\n\n29\t\n1.5767\n\t\n-0.096331\n!\n\t\n-1.2385\n\t\n-3.3581\n\t\n1.3276\n\t\n-0.51901\n\t\n-2.9616\n\t\n-0.73953\n\n30\t\n-1.6919\n\t\n1.2478\n\t\n0.63137\n\t\n0.74176\n\t\n1.8696\n\t\n-1.9139\n\t\n1.7648\n\t\n0.038945\n!\n\n31\t\n0.78237\n\t\n-3.3724\n\t\n-2.7932\n\t\n-2.0372\n\t\n2.5113\n\t\n1.1731\n\t\n-1.2356\n!\n\t\n-4.3982",
+    "shape": 0
+  },
+  {
+    "name": "h-tile-segment-1",
+    "text": "sparse_blk_oi\nROLE TENSOR\nLOCATION GM (Out)\nLOGICAL 2 outputs\nPHYSICAL ND\nFP32\n64 KB\n形变与结构\n数值与精度 (Data Dump)\n因果泳道 ↗\n源码 ↗\n×\nsparse_blk_oi · 16 × 512\n故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0\nQK/Scale/Bias/exp FP32，原 exp BF16 Cast 保留。 qk_oi 是块内未归一化加权和，非最终输出。\n类型与源码差异 ↗\n演算来源 · seed43 ↗\nActual\nGolden\nDelta Δ\n行 ‹\n16..23\n› 1/2 页\n列 ‹\n0..7\n› 1/64 页\n全局行 16..23 · 列 0..7\n方向键逐格 · PageUp / Down 翻行页 · Home / End 首末区域\n首个异常 ↗\n下个异常 ↗\n最大绝对差 ↗\n全 Tensor 判定 超差 · 2478/8192\nabs(Δ) ≤ 0.0001 + 0.0078125 × abs(Golden)；任一侧 NaN/Inf 判失败\n追溯形变来源 →\n统计与色阶范围\n整个 Tensor\nactual · 8192 元素 · 有限 8192 · 全量超差 2478/8192\nMIN\n-10.462\nMAX\n10.241\nMEAN\n0.049238\nSTD DEV\n2.0992\nZEROS\n0\nNANS\n0\nINFS\n0\n负 -10.462\n0\n正 10.462\n以 0 为中心；超差用 ! 角标和轮廓\n[16, 0] · Actual -6.562735557556152 · Golden -6.560717791318893 · Δ -0.002017766237258911 · 允许 0.05135560774467886 · 通过 · 存储偏移 0\n行 / 列\t0\t1\t2\t3\t4\t5\t6\t7\n16\t\n-6.5627\n\t\n0.52011\n!\n\t\n0.043872\n!\n\t\n-2.0903\n\t\n3.219\n\t\n0.30237\n!\n\t\n0.063206\n!\n\t\n3.0605\n\n17\t\n0.43014\n!\n\t\n0.95408\n\t\n2.7221\n\t\n-2.6735\n\t\n-2.8303\n\t\n-3.9447\n\t\n3.1348\n\t\n1.2596\n!\n\n18\t\n-1.9404\n\t\n-1.5491\n\t\n1.4399\n\t\n-2.202\n\t\n1.4335\n\t\n-0.42973\n\t\n1.996\n\t\n1.1888\n\n19\t\n-0.33348\n!\n\t\n-1.5487\n\t\n1.2708\n\t\n-4.1467\n\t\n3.447\n\t\n0.17554\n!\n\t\n1.8097\n!\n\t\n0.075493\n!\n\n20\t\n0.38569\n!\n\t\n-2.0183\n\t\n-1.3001\n\t\n-2.2111\n!\n\t\n1.618\n\t\n-0.87631\n\t\n-1.3137\n\t\n-0.51544\n!\n\n21\t\n-2.4305\n\t\n0.22399\n!\n\t\n1.5242\n\t\n-1.5657\n\t\n0.13537\n!\n\t\n-0.70058\n!\n\t\n-1.4985\n\t\n1.163\n\n22\t\n1.5029\n\t\n-0.48838\n!\n\t\n-1.9592\n!\n\t\n-3.1395\n\t\n-0.64787\n!\n\t\n1.7274\n\t\n2.6289\n\t\n2.1213\n\n23\t\n0.51541\n\t\n2.8032\n\t\n0.92039\n!\n\t\n-1.3144\n\t\n-2.5747\n\t\n1.8793\n\t\n-0.97513\n\t\n1.4792",
+    "shape": 0
+  },
+  {
+    "name": "sb1-unknown",
+    "text": "qk_exp\nROLE TENSOR\nLOCATION UB\nLOGICAL 32×128\nPHYSICAL ND\nFP32\n16 KB\n形变与结构\n数值与精度 (Data Dump)\n因果泳道 ↗\n源码 ↗\n×\n未采集\n\n此 canonical 对象 / HB / SB 不在 seed43 的 rank0/token0/SB0/HB0 覆盖内，没有对应数值。完整算子最终输出也未采集。",
+    "shape": 0
+  },
+  {
+    "name": "ordinary-tool-entry-count",
+    "count": 1
+  },
+  {
+    "name": "ordinary-real-host-embed",
+    "text": "qk_exp\nROLE TENSOR\nLOCATION UB\nLOGICAL 32×128\nPHYSICAL ND\nFP32\n16 KB\n形变与结构\n数值与精度 (Data Dump)\n因果泳道 ↗\n源码 ↗\n×\nqk_exp · 32 × 128\n完整形状数学示例 · 非设备 Dump；不代表算子实际计算\nActual\nGolden\nDelta Δ\n行 ‹\n0..7\n› 1/4 页\n列 ‹\n0..7\n› 1/16 页\n全局行 0..7 · 列 0..7\n方向键逐格 · PageUp / Down 翻行页 · Home / End 首末区域\n首个异常 ↗\n下个异常 ↗\n最大绝对差 ↗\n全 Tensor 判定 超差 · 806/4096\nabs(Δ) ≤ 0.0001 + 0.0078125 × abs(Golden)；任一侧 NaN/Inf 判失败\n追溯形变来源 →\n统计与色阶范围\n整个 Tensor\nactual · 4096 元素 · 有限 4096 · 全量超差 806/4096\nMIN\n-0.79688\nMAX\n0.79688\nMEAN\n-6.47e-4\nSTD DEV\n0.56572\nZEROS\n12\nNANS\n0\nINFS\n0\n负 -0.79688\n0\n正 0.79688\n以 0 为中心；超差用 ! 角标和轮廓\n[0, 0] · Actual -0.640625 · Golden -0.6405334257406542 · Δ -0.00009157425934580576 · 允许 0.005104167388598861 · 通过 · 存储偏移 0\n行 / 列\t0\t1\t2\t3\t4\t5\t6\t7\n0\t\n-0.64063\n\t\n-0.77344\n\t\n-0.79688\n\t\n-0.71094\n\t\n-0.53906\n\t\n-0.28125\n!\n\t\n0.0078125\n!\n\t\n0.29688\n!\n\n1\t\n0.73438\n\t\n0.79688\n\t\n0.75781\n\t\n0.60938\n\t\n0.38281\n\t\n0.10156\n\t\n-0.19531\n!\n\t\n-0.46094\n\n2\t\n-0.78906\n\t\n-0.78125\n\t\n-0.67188\n\t\n-0.46875\n\t\n-0.20313\n!\n\t\n0.085938\n!\n\t\n0.36719\n\t\n0.60156\n\n3\t\n0.79688\n\t\n0.72656\n\t\n0.55469\n\t\n0.30469\n!\n\t\n0.023438\n!\n\t\n-0.27344\n!\n\t\n-0.52344\n\t\n-0.71094\n\n4\t\n-0.76563\n\t\n-0.625\n\t\n-0.40625\n\t\n-0.125\n!\n\t\n0.16406\n!\n\t\n0.4375\n\t\n0.64844\n\t\n0.77344\n\n5\t\n0.6875\n\t\n0.49219\n\t\n0.23438\n!\n\t\n-0.0625\n!\n\t\n-0.34375\n\t\n-0.58594\n\t\n-0.74219\n\t\n-0.79688\n\n6\t\n-0.57031\n\t\n-0.32813\n!\n\t\n-0.046875\n!\n\t\n0.25\n!\n\t\n0.50781\n\t\n0.69531\n\t\n0.78906\n\t\n0.78125\n\n7\t\n0.42188\n\t\n0.14844\n!\n\t\n-0.14063\n!\n\t\n-0.41406\n!\n\t\n-0.63281\n\t\n-0.76563\n\t\n-0.79688\n\t\n-0.71875",
+    "precisionButtons": 0
+  },
+  {
+    "name": "negative-stride-origin",
+    "readouts": [
+      "[5, 10] · Actual 4 · 存储偏移 3",
+      "[5, 11] · Actual 5 · 存储偏移 4",
+      "[5, 12] · Actual 6 · 存储偏移 5",
+      "[6, 10] · Actual 1 · 存储偏移 0",
+      "[6, 11] · Actual 2 · 存储偏移 1",
+      "[6, 12] · Actual 3 · 存储偏移 2"
+    ]
+  },
+  {
+    "name": "errors",
+    "errors": []
+  }
+]

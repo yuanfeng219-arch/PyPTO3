@@ -134,7 +134,7 @@
   const GATE_NUMBERED = ['1. 硬件', '2. 正确性', '3. 精度', '4. 泛化', '5. 性能', '6. 规范'];
 
   const EVIDENCE_GRADE_META = Object.freeze({
-    observed: { id: 'observed', label: '实测 observed', short: '实测', desc: 'Ascend 910B2 设备端 20 次采样实测 (device_wall_us)' },
+    observed: { id: 'observed', label: '历史场景 observed', short: '场景记录', desc: 'data.js 场景读数；原始设备采集尚未独立核验' },
     derived: { id: 'derived', label: '推导 derived', short: '推导', desc: 'PyPTO 编译期静态 Pass 容量与生命周期上界推导' },
     candidate: { id: 'candidate', label: '待复核 candidate', short: '待复核', desc: 'Agent 依据源码与前序样本派生的候选分支，待真机上板复核' },
   });
@@ -163,12 +163,12 @@
     rtol: '1/128 (7.8e-3)',
     p0TargetLatencyUs: 220.0,
     p0TargetSpeedup: 482.0 / 220.0,
-    p1GuardrailEnabled: false,
+    p1GuardrailEnabled: true,
     p1MaxRegressionPct: 10.0,
     minPrecisionMarginPct: 15,
     maxWorkspaceKB: 128,
     vecLimitKB: 192,
-    sparseCoverageMode: '20% 均匀稀疏 (主 Shape)',
+    sparseCoverageMode: '5% / 20% / 50% + [+64 尾块]（立项范围）',
     forbidTopologyChange: true,
     requireZeroFallback: true,
     maxRuns: 30,
@@ -475,7 +475,7 @@
       seq: 4,
       round: 2,
       waveSubSlot: 0,
-      shortLabel: 'Acc 降精度越界',
+      shortLabel: '提前降精度 · Golden 未过',
       bullseyeQuadrant: 'NE',
       bullseyeAngleOffset: -42,
       laneId: 'lane-memory',
@@ -484,7 +484,7 @@
       parentId: '#2',
       edgeKind: 'confirmed',
       actIntro: 1,
-      title: 'Acc 提前降精度至 BF16（Golden 越界回退）',
+      title: '提前降精度（Golden 失败，根因待核查）',
       p0Latency: 410.0,
       latencyRangeUs: [404.8, 416.5],
       p0MidLatency: 168.0,
@@ -495,9 +495,9 @@
       vecKB: 84,
       matKB: 128,
       workspaceKB: 8,
-      onChipBind: 'Vec 84KB · Mat 128KB · Acc BF16 (违例)',
+      onChipBind: 'Vec 84KB · Mat 128KB · 原始类型链待核验',
       precisionMarginPct: -42,
-      maxRelErr: '1.9e-2 (>7.8e-3)',
+      maxRelErr: '1.9e-2',
       compileSec: 18.6,
       coreSkew: 2.48,
       evidenceGrade: 'observed',
@@ -510,16 +510,16 @@
         contractVersion: '正确性/精度门禁拦截',
         shapeScope: '[32, 4096] Golden 对拍失败',
         comparableToBaseline: false,
-        note: '设备端虽完成计时 (410.0μs)，但 rtol=1.9e-2 超出 1/128 红线，不纳入有效候选',
+        note: '设备端虽完成计时 (410.0μs)，但历史 maxRelErr=1.9e-2、Golden 未通过（逐元素数据待核验），不纳入有效候选',
       },
       counters: { aiv_time: 3.92, core_skew: 2.48, vec_resc_cflt: 102, mte2: 8.4, mte3: 8.8, icache_miss: 13.5 },
       buildOk: true,
       testsOk: false,
-      failReason: 'Golden 对拍 rtol=1.9e-2 > 7.8e-3（长尾指数溢出，自动退回 #2）',
+      failReason: 'Golden 对拍失败；maxRelErr 1.9e-2 为历史摘要，调查后回退 #2',
       failShort: '精度越界',
       rollbackTo: '#2',
       topologyOk: true,
-      summary: '跳过 FP32 Acc 累加直接截断为 BF16，引发 softmax 分母下溢，触发正确性与精度门禁拦截。',
+      summary: '相对父 #2 性能改善 9.3%，但 Golden 失败。用同输入故障注入演算核查 QK 提前 BF16 舍入，不将演算根因当作已核实设备结论。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -688,7 +688,7 @@
       buildOk: true,
       testsOk: true,
       topologyOk: true,
-      summary: '压缩 Vec 中转槽位至 80KB (421.5μs)，但提前舍入使极端值精度裕度降至 16%（低于 v3 20% 下限）。',
+      summary: '压缩 Vec 中转槽位至 80KB (421.5μs)，场景记录精度裕度 16%，v1 通过但低裕度，v3 收紧至 20% 后失效；原因未由逐元素数据核实。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -1220,7 +1220,7 @@
       dims.generalization = 'fail';
       risks.push(`[1,128] 与 +64 尾块退化 +${worstGen.toFixed(1)}% > ≤${contract.p1MaxRegressionPct.toFixed(1)}%`);
     } else if (worstGen > 2.0) {
-      dims.generalization = contract.p1GuardrailEnabled ? 'fail' : 'warn';
+      dims.generalization = 'warn';
       risks.push(`小 Shape / 尾块退化 +${worstGen.toFixed(1)}%`);
     }
 

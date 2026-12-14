@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-12T07:13:51.428Z",
+  "url": "http://127.0.0.1:4186/Design/PyPTO-Compute-Explorer-UI/csa.html",
+  "forward": {
+    "scale": "instances",
+    "nodes": 51,
+    "edges": 60,
+    "expansions": 20,
+    "gathers": 0,
+    "enters": 0,
+    "exits": 4,
+    "rejected": 0
+  },
+  "reverse": {
+    "scale": "structure",
+    "nodes": 29,
+    "expansions": 0,
+    "gathers": 20,
+    "enters": 4,
+    "exits": 0,
+    "rejected": 0
+  },
+  "tensorDump": {
+    "before": {
+      "tab": "dump",
+      "mode": "golden",
+      "row": "8",
+      "scope": "region",
+      "sym": "qk_scores"
+    },
+    "after": {
+      "tab": "dump",
+      "mode": "golden",
+      "row": "8",
+      "scope": "region",
+      "sym": "qk_scores"
+    },
+    "preserved": true,
+    "panelMid": {
+      "panelVisible": true,
+      "morph": true,
+      "clip": "inset(148px 24px 449.41px)",
+      "tab": "dump"
+    }
+  },
+  "rapid": {
+    "scale": "instances",
+    "morph": false,
+    "nodes": 51,
+    "viewportVisibility": [
+      ""
+    ]
+  },
+  "reduced": {
+    "scale": "structure",
+    "morph": false
+  },
+  "precision": 0.9,
+  "errors": []
+}

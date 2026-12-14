@@ -5848,6 +5848,10 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44);
   color: var(--ss-text);
   overflow: hidden;
+  /* Floating sheet: capped to the viewport it covers instead of pushing the canvas. */
+  max-height: calc(100dvh - 200px);
+  display: flex;
+  flex-direction: column;
   z-index: 34;
 }
 :root[data-theme="light"] .alert-dock-sheet {
@@ -5864,6 +5868,7 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
   justify-content: space-between;
   gap: 10px;
   padding: 12px 12px 8px 14px;
+  flex: 0 0 auto;
 }
 .ads-head-main {
   display: flex;
@@ -5927,6 +5932,10 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
   flex-direction: column;
   gap: 2px;
   padding: 0 8px 8px;
+  /* Short viewports scroll the option list inside the sheet; the canvas keeps its size. */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .ads-opt {
   display: flex;
@@ -6033,6 +6042,7 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
   gap: 8px;
   padding: 8px 12px 10px 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex: 0 0 auto;
 }
 :root[data-theme="light"] .ads-footer {
   border-top-color: rgba(15, 23, 42, 0.08);
@@ -7095,3 +7105,12 @@ body.cd-collapsed .cd-head-actions { opacity: 0; pointer-events: none; }
 
 /* Full-screen tools own the lower-right controls while open. */
 body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
+
+/* Round-level investigation, using the incumbent workbench surfaces and controls. */
+.codex-initial-scope{max-width:650px;color:var(--ss-text-muted);font-size:12px;line-height:1.8;margin:16px auto 0;text-align:center}
+.story-tool-context{flex:none;font-size:10px;line-height:1.5;margin:0;padding:5px 24px;background:var(--surface-1);color:var(--ss-text-muted);overflow-wrap:anywhere}
+/* One investigation card replaces overlapping legacy alert/evidence cards. */
+/* Evidence tools remain inside the original Codex expert question. */
+.ads-investigation-tools{display:flex;gap:8px;padding:0 20px 10px;flex-wrap:wrap}.ads-feedback{white-space:normal}.composer-quick-row #storyContinueBtn{color:var(--ss-text);border:1px solid var(--ss-boundary)}
+/* The same #5 alert uses a compact readout above the upper spiral node. */
+.stage-evidence-card.is-compact-pass-anchor .ev-svg-wrap{display:none}.stage-evidence-card.is-compact-pass-anchor .ev-head{padding:6px 12px 2px}.stage-evidence-card.is-compact-pass-anchor .ev-cause{padding:0 12px 4px;font-size:11px;white-space:nowrap}.stage-evidence-card.is-compact-pass-anchor .ev-foot{padding:4px 12px 6px}

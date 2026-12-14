@@ -1,0 +1,1265 @@
+{
+  "records": [
+    {
+      "size": 1440,
+      "step": "standalone-canonical",
+      "context": {
+        "schema": "pto-story-context-v1",
+        "scope": "pypto-case-32x4096-r910b2",
+        "candidate": "#4",
+        "run": "scenario-exp-4",
+        "version": "v1",
+        "input": "precision-seed-42-v1",
+        "workItem": "rank0/token0/SB0/HB0",
+        "tensor": "operator_output",
+        "reference": "same-input-fp64-path-v1",
+        "investigation": "precision",
+        "sourceKind": "scenario-record",
+        "returnAct": 1,
+        "returnRound": 2
+      },
+      "nodes": 29
+    },
+    {
+      "size": 1440,
+      "step": "instance-HB-coverage",
+      "hb0": "超差",
+      "hb1": "未采集"
+    },
+    {
+      "size": 1440,
+      "step": "instance-numeric",
+      "reading": "首个数值超差\n超差 · 1/64\n最大绝对误差\n5.89056e-3\n最大容差比\n1.104\nNaN / Inf\n0"
+    },
+    {
+      "size": 1440,
+      "step": "instance-repair",
+      "errors": 0,
+      "hb1": "未采集"
+    },
+    {
+      "size": 1440,
+      "step": "standalone-return",
+      "state": {
+        "round": 2,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "独立工具返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "precision-seed-42-v1 同输入演算修复恢复；保留 Ring 与 qk_exp_bf16，未复测性能。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "standalone-canonical",
+      "context": {
+        "schema": "pto-story-context-v1",
+        "scope": "pypto-case-32x4096-r910b2",
+        "candidate": "#4",
+        "run": "scenario-exp-4",
+        "version": "v1",
+        "input": "precision-seed-42-v1",
+        "workItem": "rank0/token0/SB0/HB0",
+        "tensor": "operator_output",
+        "reference": "same-input-fp64-path-v1",
+        "investigation": "precision",
+        "sourceKind": "scenario-record",
+        "returnAct": 1,
+        "returnRound": 2
+      },
+      "nodes": 29
+    },
+    {
+      "size": 1280,
+      "step": "instance-HB-coverage",
+      "hb0": "超差",
+      "hb1": "未采集"
+    },
+    {
+      "size": 1280,
+      "step": "instance-numeric",
+      "reading": "首个数值超差\n超差 · 1/64\n最大绝对误差\n5.89056e-3\n最大容差比\n1.104\nNaN / Inf\n0"
+    },
+    {
+      "size": 1280,
+      "step": "instance-repair",
+      "errors": 0,
+      "hb1": "未采集"
+    },
+    {
+      "size": 1280,
+      "step": "standalone-return",
+      "state": {
+        "round": 2,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "独立工具返回",
+            "kind": "human",
+            "title": "#4 精度调查已处置 → #2",
+            "detail": "precision-seed-42-v1 同输入演算修复恢复；保留 Ring 与 qk_exp_bf16，未复测性能。"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R2-landscape",
+      "geometry": {
+        "card": {
+          "x": 802,
+          "y": 226,
+          "width": 360,
+          "height": 124,
+          "top": 226,
+          "right": 1162,
+          "bottom": 350,
+          "left": 802
+        },
+        "sheet": {
+          "x": 380,
+          "y": 578.5,
+          "width": 680,
+          "height": 175,
+          "top": 578.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": null,
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R2-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 329,
+          "y": 90,
+          "width": 360,
+          "height": 124,
+          "top": 90,
+          "right": 689,
+          "bottom": 214,
+          "left": 329
+        },
+        "sheet": {
+          "x": 380,
+          "y": 578.5,
+          "width": 680,
+          "height": 175,
+          "top": 578.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": null,
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R2-swimlane",
+      "geometry": {
+        "card": {
+          "x": 1064,
+          "y": 173,
+          "width": 360,
+          "height": 124,
+          "top": 173,
+          "right": 1424,
+          "bottom": 297,
+          "left": 1064
+        },
+        "sheet": {
+          "x": 380,
+          "y": 578.5,
+          "width": 680,
+          "height": 175,
+          "top": 578.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": null,
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R3-landscape",
+      "geometry": {
+        "card": {
+          "x": 985,
+          "y": 218,
+          "width": 360,
+          "height": 186,
+          "top": 218,
+          "right": 1345,
+          "bottom": 404,
+          "left": 985
+        },
+        "sheet": {
+          "x": 380,
+          "y": 578.5,
+          "width": 680,
+          "height": 175,
+          "top": 578.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 1036.7183837890625,
+          "y": 414.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 414.29998779296875,
+          "right": 1137.9215087890625,
+          "bottom": 498.29998779296875,
+          "left": 1036.7183837890625
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R3-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 186,
+          "y": 110,
+          "width": 360,
+          "height": 186,
+          "top": 110,
+          "right": 546,
+          "bottom": 296,
+          "left": 186
+        },
+        "sheet": {
+          "x": 380,
+          "y": 578.5,
+          "width": 680,
+          "height": 175,
+          "top": 578.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 541.0449829101562,
+          "y": 218.99000549316406,
+          "width": 85.75,
+          "height": 89.99998474121094,
+          "top": 218.99000549316406,
+          "right": 626.7949829101562,
+          "bottom": 308.989990234375,
+          "left": 541.0449829101562
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R3-swimlane",
+      "geometry": {
+        "card": {
+          "x": 1064,
+          "y": 110,
+          "width": 360,
+          "height": 186,
+          "top": 110,
+          "right": 1424,
+          "bottom": 296,
+          "left": 1064
+        },
+        "sheet": {
+          "x": 380,
+          "y": 578.5,
+          "width": 680,
+          "height": 175,
+          "top": 578.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 1331,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 1393,
+          "bottom": 355,
+          "left": 1331
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R6-landscape",
+      "geometry": {
+        "card": {
+          "x": 777,
+          "y": 72,
+          "width": 400,
+          "height": 216.5,
+          "top": 72,
+          "right": 1177,
+          "bottom": 288.5,
+          "left": 777
+        },
+        "sheet": {
+          "x": 380,
+          "y": 542.5,
+          "width": 680,
+          "height": 211,
+          "top": 542.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 716.3584594726562,
+          "y": 414.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 414.29998779296875,
+          "right": 817.5615844726562,
+          "bottom": 498.29998779296875,
+          "left": 716.3584594726562
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R6-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 167,
+          "y": 110,
+          "width": 400,
+          "height": 216.5,
+          "top": 110,
+          "right": 567,
+          "bottom": 326.5,
+          "left": 167
+        },
+        "sheet": {
+          "x": 380,
+          "y": 542.5,
+          "width": 680,
+          "height": 211,
+          "top": 542.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 765.7084350585938,
+          "y": 430.7900085449219,
+          "width": 90.703125,
+          "height": 89.99996948242188,
+          "top": 430.7900085449219,
+          "right": 856.4115600585938,
+          "bottom": 520.7899780273438,
+          "left": 765.7084350585938
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R6-swimlane",
+      "geometry": {
+        "card": {
+          "x": 918,
+          "y": 72,
+          "width": 400,
+          "height": 216.5,
+          "top": 72,
+          "right": 1318,
+          "bottom": 288.5,
+          "left": 918
+        },
+        "sheet": {
+          "x": 380,
+          "y": 542.5,
+          "width": 680,
+          "height": 211,
+          "top": 542.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 785,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 847,
+          "bottom": 355,
+          "left": 785
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R7-landscape",
+      "geometry": {
+        "card": {
+          "x": 620,
+          "y": 84,
+          "width": 400,
+          "height": 202,
+          "top": 84,
+          "right": 1020,
+          "bottom": 286,
+          "left": 620
+        },
+        "sheet": {
+          "x": 380,
+          "y": 542.5,
+          "width": 680,
+          "height": 211,
+          "top": 542.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 649.1884155273438,
+          "y": 414.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 414.29998779296875,
+          "right": 750.3915405273438,
+          "bottom": 498.29998779296875,
+          "left": 649.1884155273438
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R7-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 163,
+          "y": 192,
+          "width": 400,
+          "height": 202,
+          "top": 192,
+          "right": 563,
+          "bottom": 394,
+          "left": 163
+        },
+        "sheet": {
+          "x": 380,
+          "y": 542.5,
+          "width": 680,
+          "height": 211,
+          "top": 542.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 810.6950073242188,
+          "y": 386.54998779296875,
+          "width": 85.75,
+          "height": 90,
+          "top": 386.54998779296875,
+          "right": 896.4450073242188,
+          "bottom": 476.54998779296875,
+          "left": 810.6950073242188
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1440,
+      "step": "R7-swimlane",
+      "geometry": {
+        "card": {
+          "x": 918,
+          "y": 95,
+          "width": 400,
+          "height": 202,
+          "top": 95,
+          "right": 1318,
+          "bottom": 297,
+          "left": 918
+        },
+        "sheet": {
+          "x": 380,
+          "y": 542.5,
+          "width": 680,
+          "height": 211,
+          "top": 542.5,
+          "right": 1060,
+          "bottom": 753.5,
+          "left": 380
+        },
+        "node5": {
+          "x": 707,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 769,
+          "bottom": 355,
+          "left": 707
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R2-landscape",
+      "geometry": {
+        "card": {
+          "x": 722,
+          "y": 162,
+          "width": 360,
+          "height": 124,
+          "top": 162,
+          "right": 1082,
+          "bottom": 286,
+          "left": 722
+        },
+        "sheet": {
+          "x": 330,
+          "y": 485,
+          "width": 620,
+          "height": 175,
+          "top": 485,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": null,
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R2-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 181,
+          "y": 110,
+          "width": 360,
+          "height": 124,
+          "top": 110,
+          "right": 541,
+          "bottom": 234,
+          "left": 181
+        },
+        "sheet": {
+          "x": 330,
+          "y": 485,
+          "width": 620,
+          "height": 175,
+          "top": 485,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": null,
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R2-swimlane",
+      "geometry": {
+        "card": {
+          "x": 904,
+          "y": 173,
+          "width": 360,
+          "height": 124,
+          "top": 173,
+          "right": 1264,
+          "bottom": 297,
+          "left": 904
+        },
+        "sheet": {
+          "x": 330,
+          "y": 485,
+          "width": 620,
+          "height": 175,
+          "top": 485,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": null,
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R3-landscape",
+      "geometry": {
+        "card": {
+          "x": 900,
+          "y": 122,
+          "width": 360,
+          "height": 186,
+          "top": 122,
+          "right": 1260,
+          "bottom": 308,
+          "left": 900
+        },
+        "sheet": {
+          "x": 330,
+          "y": 485,
+          "width": 620,
+          "height": 175,
+          "top": 485,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 952.0484619140625,
+          "y": 318.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 318.29998779296875,
+          "right": 1053.2515869140625,
+          "bottom": 402.29998779296875,
+          "left": 952.0484619140625
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R3-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 146,
+          "y": 110,
+          "width": 360,
+          "height": 186,
+          "top": 110,
+          "right": 506,
+          "bottom": 296,
+          "left": 146
+        },
+        "sheet": {
+          "x": 330,
+          "y": 485,
+          "width": 620,
+          "height": 175,
+          "top": 485,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 501.125,
+          "y": 196.32000732421875,
+          "width": 85.75,
+          "height": 90,
+          "top": 196.32000732421875,
+          "right": 586.875,
+          "bottom": 286.32000732421875,
+          "left": 501.125
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R3-swimlane",
+      "geometry": {
+        "card": {
+          "x": 904,
+          "y": 110,
+          "width": 360,
+          "height": 186,
+          "top": 110,
+          "right": 1264,
+          "bottom": 296,
+          "left": 904
+        },
+        "sheet": {
+          "x": 330,
+          "y": 485,
+          "width": 620,
+          "height": 175,
+          "top": 485,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 1171,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 1233,
+          "bottom": 355,
+          "left": 1171
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R6-landscape",
+      "geometry": {
+        "card": {
+          "x": 699,
+          "y": 72,
+          "width": 400,
+          "height": 216.5,
+          "top": 72,
+          "right": 1099,
+          "bottom": 288.5,
+          "left": 699
+        },
+        "sheet": {
+          "x": 330,
+          "y": 449,
+          "width": 620,
+          "height": 211,
+          "top": 449,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 659.41845703125,
+          "y": 318.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 318.29998779296875,
+          "right": 760.62158203125,
+          "bottom": 402.29998779296875,
+          "left": 659.41845703125
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R6-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 125,
+          "y": 110,
+          "width": 400,
+          "height": 216.5,
+          "top": 110,
+          "right": 525,
+          "bottom": 326.5,
+          "left": 125
+        },
+        "sheet": {
+          "x": 330,
+          "y": 449,
+          "width": 620,
+          "height": 211,
+          "top": 449,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 658.888427734375,
+          "y": 345.75,
+          "width": 90.703125,
+          "height": 90,
+          "top": 345.75,
+          "right": 749.591552734375,
+          "bottom": 435.75,
+          "left": 658.888427734375
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R6-swimlane",
+      "geometry": {
+        "card": {
+          "x": 758,
+          "y": 72,
+          "width": 400,
+          "height": 216.5,
+          "top": 72,
+          "right": 1158,
+          "bottom": 288.5,
+          "left": 758
+        },
+        "sheet": {
+          "x": 330,
+          "y": 449,
+          "width": 620,
+          "height": 211,
+          "top": 449,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 694,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 756,
+          "bottom": 355,
+          "left": 694
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R7-landscape",
+      "geometry": {
+        "card": {
+          "x": 425,
+          "y": 72,
+          "width": 400,
+          "height": 202,
+          "top": 72,
+          "right": 825,
+          "bottom": 274,
+          "left": 425
+        },
+        "sheet": {
+          "x": 330,
+          "y": 449,
+          "width": 620,
+          "height": 211,
+          "top": 449,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 572.5284423828125,
+          "y": 318.29998779296875,
+          "width": 101.203125,
+          "height": 84,
+          "top": 318.29998779296875,
+          "right": 673.7315673828125,
+          "bottom": 402.29998779296875,
+          "left": 572.5284423828125
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R7-bullseye-spiral",
+      "geometry": {
+        "card": {
+          "x": 121,
+          "y": 129,
+          "width": 400,
+          "height": 202,
+          "top": 129,
+          "right": 521,
+          "bottom": 331,
+          "left": 121
+        },
+        "sheet": {
+          "x": 330,
+          "y": 449,
+          "width": 620,
+          "height": 211,
+          "top": 449,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 691.35498046875,
+          "y": 314.5299987792969,
+          "width": 85.75,
+          "height": 90,
+          "top": 314.5299987792969,
+          "right": 777.10498046875,
+          "bottom": 404.5299987792969,
+          "left": 691.35498046875
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "R7-swimlane",
+      "geometry": {
+        "card": {
+          "x": 758,
+          "y": 95,
+          "width": 400,
+          "height": 202,
+          "top": 95,
+          "right": 1158,
+          "bottom": 297,
+          "left": 758
+        },
+        "sheet": {
+          "x": 330,
+          "y": 449,
+          "width": 620,
+          "height": 211,
+          "top": 449,
+          "right": 950,
+          "bottom": 660,
+          "left": 330
+        },
+        "node5": {
+          "x": 625.8571166992188,
+          "y": 313,
+          "width": 62,
+          "height": 42,
+          "top": 313,
+          "right": 687.8571166992188,
+          "bottom": 355,
+          "left": 625.8571166992188
+        },
+        "cardVisible": true,
+        "sheetVisible": true,
+        "rightWindow": false
+      }
+    },
+    {
+      "size": 1280,
+      "step": "optional-pipeline",
+      "choices": {
+        "refute": {
+          "viewed": true,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      }
+    },
+    {
+      "size": 1280,
+      "step": "optional-perf-lane",
+      "choices": {
+        "refute": {
+          "viewed": true,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      }
+    },
+    {
+      "size": 1280,
+      "step": "expert-keep-incore",
+      "state": {
+        "round": 6,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [
+          "pipeline",
+          "perf-lane"
+        ],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "keep-incore"
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          }
+        ]
+      },
+      "strip": true
+    },
+    {
+      "size": 1280,
+      "step": "expert-prune-from-original-card",
+      "state": {
+        "round": 7,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "12:00:45",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "size": 1280,
+      "step": "expert-fork-from-original-card",
+      "state": {
+        "round": 8,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": "tighten-v3"
+          },
+          "fork": {
+            "viewed": true,
+            "choice": "fork-fastpath"
+          }
+        },
+        "records": [
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · pipeline",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "调查返回",
+            "kind": "human",
+            "title": "#9 调查返回 · perf-lane",
+            "detail": "scenario-exp-9 / v1 / scenario-32x4096；工具设备数据未自动匹配该候选，保留证据缺口。"
+          },
+          {
+            "ts": "12:00:45",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "12:00:45",
+            "kind": "human",
+            "title": "专家拍板 · 边界收紧与路线分岔",
+            "detail": "收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径"
+          }
+        ]
+      }
+    }
+  ],
+  "pageErrors": []
+}

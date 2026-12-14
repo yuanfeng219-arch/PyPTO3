@@ -1,0 +1,2197 @@
+[
+  {
+    "name": "standalone-1440-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-golden",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.64e-5MAX1MEAN0.085021STD DEV0.14671ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensorgolden · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-delta",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 1/16 页",
+    "stats": "MIN-0.0085348MAX0.011418MEAN4.28e-5STD DEV7.32e-4ZEROS32NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域delta · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-actual",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-last",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..3124..31› 4/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127120..127› 16/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[24, 120] · Actual 0.015954332426190376 · Golden 0.015975633672038327 · Δ -0.000021301245847950984 · 允许 0.00022480963806279945 · 通过 · 存储偏移 3192",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-region",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..3124..31› 4/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127120..127› 16/16 页",
+    "stats": "MIN6.55e-4MAX1MEAN0.069908STD DEV0.18244ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域当前区域actual · 64 元素 · 有限 64 · 全量超差 132/4096",
+    "readout": "[24, 120] · Actual 0.015954332426190376 · Golden 0.015975633672038327 · Δ -0.000021301245847950984 · 允许 0.00022480963806279945 · 通过 · 存储偏移 3192",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-first-error",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 15/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[1, 113] · Actual 0.5884107947349548 · Golden 0.5939608046909102 · Δ -0.005550009955955337 · 允许 0.004740318786647736 · 超差 · 存储偏移 241",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-next-error",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 13/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[2, 97] · Actual 0.47699347138404846 · Golden 0.47280181060316884 · Δ 0.004191660780879625 · 允许 0.0037937641453372564 · 超差 · 存储偏移 353",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-max-error",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 3/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 5/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[22, 39] · Actual 0.7503149509429932 · Golden 0.7388968254875096 · Δ 0.011418125455483596 · 允许 0.005872631449121169 · 超差 · 存储偏移 2855",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-keyboard-end",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..3124..31› 4/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127120..127› 16/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[31, 127] · Actual 1 · Golden 1 · Δ 0 · 允许 0.0079125 · 通过 · 存储偏移 4095",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-keyboard-move",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-54.6px, -749.5px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..318..15› 2/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[8, 1] · Actual 0.05749550089240074 · Golden 0.05705049318992894 · Δ 0.0004450077024718002 · 允许 0.0005457069780463199 · 通过 · 存储偏移 1025",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 450.8999938964844,
+        "y": 195.89996337890625,
+        "width": 234.00003051757812,
+        "height": 57.60003662109375,
+        "top": 195.89996337890625,
+        "right": 684.9000244140625,
+        "bottom": 253.5,
+        "left": 450.8999938964844
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-manual-zoom-preserved",
+    "title": "qk_exp",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-242.25px, -973.875px) scale(1.125)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..318..15› 2/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.64e-5MAX1MEAN0.085021STD DEV0.14671ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensorgolden · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[8, 1] · Actual 0.05749550089240074 · Golden 0.05705049318992894 · Δ 0.0004450077024718002 · 允许 0.0005457069780463199 · 通过 · 存储偏移 1025",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 383.625,
+        "y": 170.875,
+        "width": 292.5,
+        "height": 72,
+        "top": 170.875,
+        "right": 676.125,
+        "bottom": 242.875,
+        "left": 383.625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-qk-oi",
+    "title": "qk_oi",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-242.25px, -973.875px) scale(1.125)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127128..135136..143144..151152..159160..167168..175176..183184..191192..199200..207208..215216..223224..231232..239240..247248..255256..263264..271272..279280..287288..295296..303304..311312..319320..327328..335336..343344..351352..359360..367368..375376..383384..391392..399400..407408..415416..423424..431432..439440..447448..455456..463464..471472..479480..487488..495496..503504..5110..7› 1/64 页",
+    "stats": "MIN-14.769MAX10.962MEAN0.041609STD DEV2.29ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 16384 元素 · 有限 16384 · 全量超差 4821/16384",
+    "readout": "[0, 0] · Actual -4.537580966949463 · Golden -4.54884497076273 · Δ 0.011264003813266754 · 允许 0.03563785133408383 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 383.625,
+        "y": 548.875,
+        "width": 292.5,
+        "height": 72,
+        "top": 548.875,
+        "right": 676.125,
+        "bottom": 620.875,
+        "left": 383.625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-qk-mi",
+    "title": "qk_mi",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-242.25px, -973.875px) scale(1.125)"
+    ],
+    "cells": 8,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 0..0 · 1/1 页",
+    "stats": "MIN2.2429MAX6.0988MEAN3.4613STD DEV0.75804ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 32 元素 · 有限 32 · 全量超差 0/32",
+    "readout": "[0, 0] · Actual 3.646019458770752 · Golden 3.645441501931695 · Δ 0.0005779568390571477 · 允许 0.028580011733841365 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": false,
+      "y": false,
+      "rect": {
+        "x": 12.375,
+        "y": 76.375,
+        "width": 292.5,
+        "height": 72,
+        "top": 76.375,
+        "right": 304.875,
+        "bottom": 148.375,
+        "left": 12.375
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1440-sparse-bias",
+    "title": "sparse_bias",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-242.25px, -973.875px) scale(1.125)"
+    ],
+    "cells": 8,
+    "range": "行 0..0 · 1/1 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN0MAX0MEAN0STD DEV0ZEROS128NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 128 元素 · 有限 128 · 全量超差 0/128",
+    "readout": "[0, 0] · Actual 0 · Golden 0 · Δ 0 · 允许 0.0001 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 816.75,
+        "y": -301.625,
+        "width": 292.5,
+        "height": 72,
+        "top": -301.625,
+        "right": 1109.25,
+        "bottom": -229.625,
+        "left": 816.75
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1440-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-244.5px, -28.6px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 834.2999267578125,
+        "y": 261.6000061035156,
+        "width": 171,
+        "height": 39.5999755859375,
+        "top": 261.6000061035156,
+        "right": 1005.2999267578125,
+        "bottom": 301.1999816894531,
+        "left": 834.2999267578125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1440-hb1-unknown",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-244.5px, -28.6px) scale(0.9)"
+    ],
+    "cells": 0,
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 834.2999267578125,
+        "y": 576.5999755859375,
+        "width": 171,
+        "height": 39.5999755859375,
+        "top": 576.5999755859375,
+        "right": 1005.2999267578125,
+        "bottom": 616.199951171875,
+        "left": 834.2999267578125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1440-fixed",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-244.5px, -28.6px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.64e-5MAX1MEAN0.085021STD DEV0.14671ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 0/4096",
+    "readout": "[0, 0] · Actual 0.005606095306575298 · Golden 0.00560609255074033 · Δ 2.7558349682127448e-9 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "修复后完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 834.2999267578125,
+        "y": 261.5968017578125,
+        "width": 171,
+        "height": 39.5999755859375,
+        "top": 261.5968017578125,
+        "right": 1005.2999267578125,
+        "bottom": 301.19677734375,
+        "left": 834.2999267578125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1440-oi-fixed",
+    "title": "qk_oi",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-244.5px, -28.6px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127128..135136..143144..151152..159160..167168..175176..183184..191192..199200..207208..215216..223224..231232..239240..247248..255256..263264..271272..279280..287288..295296..303304..311312..319320..327328..335336..343344..351352..359360..367368..375376..383384..391392..399400..407408..415416..423424..431432..439440..447448..455456..463464..471472..479480..487488..495496..503504..5110..7› 1/64 页",
+    "stats": "MIN-14.753MAX10.976MEAN0.04174STD DEV2.2901ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 16384 元素 · 有限 16384 · 全量超差 0/16384",
+    "readout": "[0, 0] · Actual -4.5488457679748535 · Golden -4.54884497076273 · Δ -7.972121238708496e-7 · 允许 0.03563785133408383 · 通过 · 存储偏移 0",
+    "source": "修复后完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 427.5,
+        "y": 382.1999816894531,
+        "width": 171,
+        "height": 39.600006103515625,
+        "top": 382.1999816894531,
+        "right": 598.5,
+        "bottom": 421.79998779296875,
+        "left": 427.5
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 296,
+        "top": 148,
+        "right": 1416,
+        "bottom": 444,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "embed-1440-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(93.9px, -744.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 599.4000244140625,
+        "y": 200.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 200.49993896484375,
+        "right": 833.4000244140625,
+        "bottom": 258.0999755859375,
+        "left": 599.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1392,
+        "height": 244,
+        "top": 148,
+        "right": 1416,
+        "bottom": 392,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "embed-instance-1440-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-244.5px, -56.6px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 834.2999267578125,
+        "y": 237.60000610351562,
+        "width": 171,
+        "height": 39.5999755859375,
+        "top": 237.60000610351562,
+        "right": 1005.2999267578125,
+        "bottom": 277.1999816894531,
+        "left": 834.2999267578125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 152,
+        "width": 1392,
+        "height": 240,
+        "top": 152,
+        "right": 1416,
+        "bottom": 392,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "embed-1440-return",
+    "round": 2,
+    "paused": true,
+    "pendingExpertRound": null,
+    "autoPlaying": false,
+    "passDisposition": null,
+    "precisionDisposition": "rollback-2",
+    "generalizationDisposition": null,
+    "stagnationVisited": [],
+    "visibleRuns": [
+      "#0",
+      "#1",
+      "#2",
+      "#3",
+      "#4"
+    ],
+    "contract": "v1",
+    "selection": "#4",
+    "expertChoices": {
+      "refute": {
+        "viewed": false,
+        "choice": null
+      },
+      "gate": {
+        "viewed": false,
+        "choice": null
+      },
+      "fork": {
+        "viewed": false,
+        "choice": null
+      }
+    },
+    "records": [
+      {
+        "ts": "调查返回",
+        "kind": "human",
+        "title": "#4 精度调查已处置 → #2",
+        "detail": "seed43 全尺寸：qk_exp 首个超差；qk_oi 故障 4821/16384，修复 0/16384；块内未归一化中间输出，非设备 Dump，最终输出未采集，无性能复测。"
+      }
+    ]
+  },
+  {
+    "name": "embed-1440-expert",
+    "text": "PYPTO · [32, 4096] · 910B2 · FP16/BF16\nDecode 稀疏注意力\n398.0 μs\n↗ 1.21×\n基线 482.0 μs\n演进画布\n多轮对照\n验收门禁\n演进地形\n约束\nv1\n▸\n提案\nV1 对话工作台 ↗\n1\n0\n100\n200\n300\n400\n500\nR0 基线\nRound 1\nRound 2\nv1 耗时目标 220.0 μs · 2.19×\n回退至 #2\n#0\n482μs\n#0 · 基线实现\n482.0 μs\n1.00× · 核组极差 2.50×\n点击查看详情\n#1\n436μs\n#1 · InCore 调优\n436.4 μs\nQK_M=32 双缓冲 · 1.10×\n点击查看详情\n#2\n452μs\n#2 · 内存与 Ring\n452.0 μs\nRing 槽位复用 · 1.07×\n点击查看详情\n★ #3\n398μs\n#3 · InCore 调优\n398.0 μs\nK=128 双缓冲预取 · 1.21×\n曾任 v1 合规最优 · 点击详情\n#4\n410μs\n#4 · 内存与 Ring\n410.0 μs\nGolden 未过 · 根因待核查\n点击查看详情\nGolden 对拍未通过\n#4 · 410 μs\n×\n\n比父 #2 改善 9.3%，但精度未通过。先在原计算图定位超差 Tensor，查看数值与源码；历史根因待核查。\n\n在计算图定位精度 ↗\n端到端耗时 · μs\n预算 5/30 轮\n正常演进\n最终采纳\n性能回退\n停滞\nInCore\n内存\n编排\n圆圈随轮次递增 · 悬停原地展开详情并垂落定位至轮次轴 · min–max 样本范围\n\n#4 性能改善但 Golden 未通过，你想如何处理？\n\n1\n在原计算图诊断精度，核查 Tensor 与源码\n→\n2\n采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进\n推荐\n→\n精度处置已记录：回退 #2，同输入复验恢复，未复测性能。请确认继续 R3。\n跳过\n发送\ndecode_sparse_attn_csa · 调优讨论\n#4 · v1\nAct\n1\n2\n3\n4\n5\n已记录 #4 处置，等待专家确认继续 R3"
+  },
+  {
+    "name": "standalone-1280-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-golden",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.64e-5MAX1MEAN0.085021STD DEV0.14671ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensorgolden · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-delta",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 1/16 页",
+    "stats": "MIN-0.0085348MAX0.011418MEAN4.28e-5STD DEV7.32e-4ZEROS32NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域delta · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-actual",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-last",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..3124..31› 4/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127120..127› 16/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[24, 120] · Actual 0.015954332426190376 · Golden 0.015975633672038327 · Δ -0.000021301245847950984 · 允许 0.00022480963806279945 · 通过 · 存储偏移 3192",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-region",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..3124..31› 4/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127120..127› 16/16 页",
+    "stats": "MIN6.55e-4MAX1MEAN0.069908STD DEV0.18244ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域当前区域actual · 64 元素 · 有限 64 · 全量超差 132/4096",
+    "readout": "[24, 120] · Actual 0.015954332426190376 · Golden 0.015975633672038327 · Δ -0.000021301245847950984 · 允许 0.00022480963806279945 · 通过 · 存储偏移 3192",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-first-error",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..31› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127› 15/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[1, 113] · Actual 0.5884107947349548 · Golden 0.5939608046909102 · Δ -0.005550009955955337 · 允许 0.004740318786647736 · 超差 · 存储偏移 241",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-next-error",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..12796..103› 13/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[2, 97] · Actual 0.47699347138404846 · Golden 0.47280181060316884 · Δ 0.004191660780879625 · 允许 0.0037937641453372564 · 超差 · 存储偏移 353",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-max-error",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..3116..23› 3/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..12732..39› 5/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[22, 39] · Actual 0.7503149509429932 · Golden 0.7388968254875096 · Δ 0.011418125455483596 · 允许 0.005872631449121169 · 超差 · 存储偏移 2855",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-keyboard-end",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..3124..31› 4/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127120..127› 16/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[31, 127] · Actual 1 · Golden 1 · Δ 0 · 允许 0.0079125 · 通过 · 存储偏移 4095",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-keyboard-move",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -768.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..318..15› 2/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[8, 1] · Actual 0.05749550089240074 · Golden 0.05705049318992894 · Δ 0.0004450077024718002 · 允许 0.0005457069780463199 · 通过 · 存储偏移 1025",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 176.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 176.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 234.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-manual-zoom-preserved",
+    "title": "qk_exp",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-136.625px, -985.625px) scale(1.125)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..318..15› 2/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.64e-5MAX1MEAN0.085021STD DEV0.14671ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensorgolden · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[8, 1] · Actual 0.05749550089240074 · Golden 0.05705049318992894 · Δ 0.0004450077024718002 · 允许 0.0005457069780463199 · 通过 · 存储偏移 1025",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 489.25,
+        "y": 159.125,
+        "width": 292.5,
+        "height": 72,
+        "top": 159.125,
+        "right": 781.75,
+        "bottom": 231.125,
+        "left": 489.25
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-qk-oi",
+    "title": "qk_oi",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-136.625px, -985.625px) scale(1.125)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127128..135136..143144..151152..159160..167168..175176..183184..191192..199200..207208..215216..223224..231232..239240..247248..255256..263264..271272..279280..287288..295296..303304..311312..319320..327328..335336..343344..351352..359360..367368..375376..383384..391392..399400..407408..415416..423424..431432..439440..447448..455456..463464..471472..479480..487488..495496..503504..5110..7› 1/64 页",
+    "stats": "MIN-14.769MAX10.962MEAN0.041609STD DEV2.29ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 16384 元素 · 有限 16384 · 全量超差 4821/16384",
+    "readout": "[0, 0] · Actual -4.537580966949463 · Golden -4.54884497076273 · Δ 0.011264003813266754 · 允许 0.03563785133408383 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 489.25,
+        "y": 537.125,
+        "width": 292.5,
+        "height": 72,
+        "top": 537.125,
+        "right": 781.75,
+        "bottom": 609.125,
+        "left": 489.25
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-qk-mi",
+    "title": "qk_mi",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-136.625px, -985.625px) scale(1.125)"
+    ],
+    "cells": 8,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 0..0 · 1/1 页",
+    "stats": "MIN2.2429MAX6.0988MEAN3.4613STD DEV0.75804ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 32 元素 · 有限 32 · 全量超差 0/32",
+    "readout": "[0, 0] · Actual 3.646019458770752 · Golden 3.645441501931695 · Δ 0.0005779568390571477 · 允许 0.028580011733841365 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 118,
+        "y": 64.625,
+        "width": 292.5,
+        "height": 72,
+        "top": 64.625,
+        "right": 410.5,
+        "bottom": 136.625,
+        "left": 118
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "standalone-1280-sparse-bias",
+    "title": "sparse_bias",
+    "scale": [
+      "113%"
+    ],
+    "transform": [
+      "translate(-136.625px, -985.625px) scale(1.125)"
+    ],
+    "cells": 8,
+    "range": "行 0..0 · 1/1 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN0MAX0MEAN0STD DEV0ZEROS128NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 128 元素 · 有限 128 · 全量超差 0/128",
+    "readout": "[0, 0] · Actual 0 · Golden 0 · Δ 0 · 允许 0.0001 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 922.375,
+        "y": -313.375,
+        "width": 292.5,
+        "height": 72,
+        "top": -313.375,
+        "right": 1214.875,
+        "bottom": -241.375,
+        "left": 922.375
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1280-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-324.5px, -104.7px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 754.2999267578125,
+        "y": 185.5,
+        "width": 171,
+        "height": 39.59999084472656,
+        "top": 185.5,
+        "right": 925.2999267578125,
+        "bottom": 225.09999084472656,
+        "left": 754.2999267578125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1280-hb1-unknown",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-324.5px, -104.7px) scale(0.9)"
+    ],
+    "cells": 0,
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 754.2999267578125,
+        "y": 500.5,
+        "width": 171,
+        "height": 39.5999755859375,
+        "top": 500.5,
+        "right": 925.2999267578125,
+        "bottom": 540.0999755859375,
+        "left": 754.2999267578125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1280-fixed",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-324.5px, -104.7px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.64e-5MAX1MEAN0.085021STD DEV0.14671ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 0/4096",
+    "readout": "[0, 0] · Actual 0.005606095306575298 · Golden 0.00560609255074033 · Δ 2.7558349682127448e-9 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "修复后完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 754.2999267578125,
+        "y": 185.5,
+        "width": 171,
+        "height": 39.59999084472656,
+        "top": 185.5,
+        "right": 925.2999267578125,
+        "bottom": 225.09999084472656,
+        "left": 754.2999267578125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "instance-1280-oi-fixed",
+    "title": "qk_oi",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-324.5px, -104.7px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..127128..135136..143144..151152..159160..167168..175176..183184..191192..199200..207208..215216..223224..231232..239240..247248..255256..263264..271272..279280..287288..295296..303304..311312..319320..327328..335336..343344..351352..359360..367368..375376..383384..391392..399400..407408..415416..423424..431432..439440..447448..455456..463464..471472..479480..487488..495496..503504..5110..7› 1/64 页",
+    "stats": "MIN-14.753MAX10.976MEAN0.04174STD DEV2.2901ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 16384 元素 · 有限 16384 · 全量超差 0/16384",
+    "readout": "[0, 0] · Actual -4.5488457679748535 · Golden -4.54884497076273 · Δ -7.972121238708496e-7 · 允许 0.03563785133408383 · 通过 · 存储偏移 0",
+    "source": "修复后完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": false,
+      "rect": {
+        "x": 347.5,
+        "y": 306.0999755859375,
+        "width": 171,
+        "height": 39.60003662109375,
+        "top": 306.0999755859375,
+        "right": 518.5,
+        "bottom": 345.70001220703125,
+        "left": 347.5
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "embed-1280-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(13.9px, -776.9px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 519.4000244140625,
+        "y": 168.49993896484375,
+        "width": 234,
+        "height": 57.60003662109375,
+        "top": 168.49993896484375,
+        "right": 753.4000244140625,
+        "bottom": 226.0999755859375,
+        "left": 519.4000244140625
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 180,
+        "top": 148,
+        "right": 1256,
+        "bottom": 328,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "embed-instance-1280-entry",
+    "title": "qk_exp",
+    "scale": [
+      "90%"
+    ],
+    "transform": [
+      "translate(-527.9px, -112.7px) scale(0.9)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN9.74e-5MAX1MEAN0.085064STD DEV0.14669ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 132/4096",
+    "readout": "[0, 0] · Actual 0.0056180707179009914 · Golden 0.00560609255074033 · Δ 0.000011978167160661343 · 允许 0.00014379759805265883 · 通过 · 存储偏移 0",
+    "source": "故障注入完整形状计算示例 · 非设备 Dump · precision-seed-43-full-v2 · rank0/token0/SB0/HB0",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 550.89990234375,
+        "y": 181.5,
+        "width": 171,
+        "height": 39.59999084472656,
+        "top": 181.5,
+        "right": 721.89990234375,
+        "bottom": 221.09999084472656,
+        "left": 550.89990234375
+      },
+      "viewport": {
+        "x": 24,
+        "y": 152,
+        "width": 1232,
+        "height": 180,
+        "top": 152,
+        "right": 1256,
+        "bottom": 332,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "embed-1280-return",
+    "round": 2,
+    "paused": true,
+    "pendingExpertRound": null,
+    "autoPlaying": false,
+    "passDisposition": null,
+    "precisionDisposition": "rollback-2",
+    "generalizationDisposition": null,
+    "stagnationVisited": [],
+    "visibleRuns": [
+      "#0",
+      "#1",
+      "#2",
+      "#3",
+      "#4"
+    ],
+    "contract": "v1",
+    "selection": "#4",
+    "expertChoices": {
+      "refute": {
+        "viewed": false,
+        "choice": null
+      },
+      "gate": {
+        "viewed": false,
+        "choice": null
+      },
+      "fork": {
+        "viewed": false,
+        "choice": null
+      }
+    },
+    "records": [
+      {
+        "ts": "调查返回",
+        "kind": "human",
+        "title": "#4 精度调查已处置 → #2",
+        "detail": "seed43 全尺寸：qk_exp 首个超差；qk_oi 故障 4821/16384，修复 0/16384；块内未归一化中间输出，非设备 Dump，最终输出未采集，无性能复测。"
+      }
+    ]
+  },
+  {
+    "name": "embed-1280-expert",
+    "text": "PYPTO · [32, 4096] · 910B2 · FP16/BF16\nDecode 稀疏注意力\n398.0 μs\n↗ 1.21×\n基线 482.0 μs\n演进画布\n多轮对照\n验收门禁\n演进地形\n约束\nv1\n▸\n提案\nV1 对话工作台 ↗\n1\n0\n100\n200\n300\n400\n500\nR0 基线\nRound 1\nRound 2\nv1 耗时目标 220.0 μs · 2.19×\n回退至 #2\n#0\n482μs\n#0 · 基线实现\n482.0 μs\n1.00× · 核组极差 2.50×\n点击查看详情\n#1\n436μs\n#1 · InCore 调优\n436.4 μs\nQK_M=32 双缓冲 · 1.10×\n点击查看详情\n#2\n452μs\n#2 · 内存与 Ring\n452.0 μs\nRing 槽位复用 · 1.07×\n点击查看详情\n★ #3\n398μs\n#3 · InCore 调优\n398.0 μs\nK=128 双缓冲预取 · 1.21×\n曾任 v1 合规最优 · 点击详情\n#4\n410μs\n#4 · 内存与 Ring\n410.0 μs\nGolden 未过 · 根因待核查\n点击查看详情\nGolden 对拍未通过\n#4 · 410 μs\n×\n\n比父 #2 改善 9.3%，但精度未通过。先在原计算图定位超差 Tensor，查看数值与源码；历史根因待核查。\n\n在计算图定位精度 ↗\n端到端耗时 · μs\n预算 5/30 轮\n正常演进\n最终采纳\n性能回退\n停滞\nInCore\n内存\n编排\n圆圈随轮次递增 · 悬停原地展开详情并垂落定位至轮次轴 · min–max 样本范围\n\n#4 性能改善但 Golden 未通过，你想如何处理？\n\n1\n在原计算图诊断精度，核查 Tensor 与源码\n→\n2\n采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进\n推荐\n→\n精度处置已记录：回退 #2，同输入复验恢复，未复测性能。请确认继续 R3。\n跳过\n发送\ndecode_sparse_attn_csa · 调优讨论\nAct\n1\n2\n3\n4\n5\n已记录 #4 处置，等待专家确认继续 R3"
+  },
+  {
+    "name": "ordinary-sample",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 64,
+    "range": "行 ‹0..78..1516..2324..310..7› 1/4 页列 ‹0..78..1516..2324..3132..3940..4748..5556..6364..7172..7980..8788..9596..103104..111112..119120..1270..7› 1/16 页",
+    "stats": "MIN-0.79688MAX0.79688MEAN-6.47e-4STD DEV0.56572ZEROS12NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 4096 元素 · 有限 4096 · 全量超差 806/4096",
+    "readout": "[0, 0] · Actual -0.640625 · Golden -0.6405334257406542 · Δ -0.00009157425934580576 · 允许 0.005104167388598861 · 通过 · 存储偏移 0",
+    "source": "完整形状数学示例 · 非设备 Dump；不代表算子实际计算",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 516.36474609375,
+        "y": 180.84161376953125,
+        "width": 239.81414794921875,
+        "height": 59.03118896484375,
+        "top": 180.84161376953125,
+        "right": 756.1788940429688,
+        "bottom": 239.872802734375,
+        "left": 516.36474609375
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-import-strides",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 24,
+    "range": "行 10..12 · 1/1 页列 ‹20..2728..2920..27› 1/2 页",
+    "stats": "MIN-5MAX24MEAN9.4444STD DEV8.9787ZEROS2NANS1INFS2",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 30 元素 · 有限 27 · 全量超差 28/30",
+    "readout": "[10, 20] · Actual NaN · Golden 0 · Δ NaN · 允许 0.0001 · 超差 · 存储偏移 1",
+    "source": "浏览器核对导入 · 非设备采集",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 520.220458984375,
+        "y": 180.3582763671875,
+        "width": 232.354736328125,
+        "height": 57.19500732421875,
+        "top": 180.3582763671875,
+        "right": 752.5751953125,
+        "bottom": 237.55328369140625,
+        "left": 520.220458984375
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-import-edge",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 6,
+    "range": "行 10..12 · 1/1 页列 ‹20..2728..2928..29› 2/2 页",
+    "stats": "MIN-5MAX24MEAN9.4444STD DEV8.9787ZEROS2NANS1INFS2",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 30 元素 · 有限 27 · 全量超差 28/30",
+    "readout": "[10, 28] · Actual -1 · Golden 0 · Δ -1 · 允许 0.0001 · 超差 · 存储偏移 9",
+    "source": "浏览器核对导入 · 非设备采集",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 529.44287109375,
+        "y": 179.20208740234375,
+        "width": 214.51263427734375,
+        "height": 52.8031005859375,
+        "top": 179.20208740234375,
+        "right": 743.9555053710938,
+        "bottom": 232.00518798828125,
+        "left": 529.44287109375
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-import-delta",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 6,
+    "range": "行 10..12 · 1/1 页列 ‹20..2728..29› 2/2 页",
+    "stats": "MIN-5MAX24MEAN9.4444STD DEV8.9787ZEROS2NANS1INFS2",
+    "scope": "统计与色阶范围 整个 Tensor当前区域delta · 30 元素 · 有限 27 · 全量超差 28/30",
+    "readout": "[10, 28] · Actual -1 · Golden 0 · Δ -1 · 允许 0.0001 · 超差 · 存储偏移 9",
+    "source": "浏览器核对导入 · 非设备采集",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 529.572998046875,
+        "y": 179.185791015625,
+        "width": 214.260986328125,
+        "height": 52.74114990234375,
+        "top": 179.185791015625,
+        "right": 743.833984375,
+        "bottom": 231.92694091796875,
+        "left": 529.572998046875
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-all-nonfinite",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 3,
+    "range": "行 0..0 · 1/1 页列 0..2 · 1/1 页",
+    "stats": "MIN—MAX—MEAN—STD DEV—ZEROS0NANS1INFS2",
+    "scope": "统计与色阶范围 整个 Tensor当前区域整个 Tensoractual · 3 元素 · 有限 0 · 全量超差 3/3",
+    "readout": "[0, 0] · Actual NaN · Golden 0 · Δ NaN · 允许 0.0001 · 超差 · 存储偏移 0",
+    "source": "非有限值边界 · 浏览器核对",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 529.606689453125,
+        "y": 179.1815185546875,
+        "width": 214.19573974609375,
+        "height": 52.72509765625,
+        "top": 179.1815185546875,
+        "right": 743.8024291992188,
+        "bottom": 231.9066162109375,
+        "left": 529.606689453125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-zero-constant",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 3,
+    "range": "行 0..0 · 1/1 页列 0..2 · 1/1 页",
+    "stats": "MIN0MAX0MEAN0STD DEV0ZEROS3NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 3 元素 · 有限 3 · 全量超差 0/3",
+    "readout": "[0, 0] · Actual 0 · Golden 0 · Δ 0 · 允许 0.0001 · 通过 · 存储偏移 0",
+    "source": "零常数边界 · 浏览器核对",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 529.606689453125,
+        "y": 179.1815185546875,
+        "width": 214.19573974609375,
+        "height": 52.72509765625,
+        "top": 179.1815185546875,
+        "right": 743.8024291992188,
+        "bottom": 231.9066162109375,
+        "left": 529.606689453125
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-multi-axis",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 8,
+    "range": "行 0..1 · 1/1 页列 0..3 · 1/1 页",
+    "stats": "MIN0MAX23MEAN11.5STD DEV6.9222ZEROS1NANS0INFS0",
+    "scope": "统计与色阶范围 整个 Tensor当前区域actual · 24 元素 · 有限 24",
+    "readout": "[0, 2, 0] · Actual 8 · 存储偏移 8",
+    "source": "多轴核对 · 非设备采集",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 529.6470336914062,
+        "y": 179.176513671875,
+        "width": 214.11767578125,
+        "height": 52.70587158203125,
+        "top": 179.176513671875,
+        "right": 743.7647094726562,
+        "bottom": 231.88238525390625,
+        "left": 529.6470336914062
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-legacy",
+    "title": "qk_exp",
+    "scale": [
+      "82%"
+    ],
+    "transform": [
+      "translate(65.0588px, -698.471px) scale(0.823529)"
+    ],
+    "cells": 64,
+    "range": "行 0..7 · 1/1 页列 0..7 · 1/1 页",
+    "stats": "MIN1MAX1MEAN1STD DEV0ZEROS0NANS0INFS0",
+    "scope": "统计与色阶范围 全部已载入切片当前区域全部已载入切片actual · 640 元素 · 有限 640 · 全量超差 0/640",
+    "readout": "[0, 0, 0, 0] · Actual 1 · Golden 1 · Δ 0 · 允许 0.0079125 · 通过 · 存储偏移 0",
+    "source": "旧接口核对 · 2×5 个 8×8 切片，不代表完整 Tensor",
+    "selectedVisible": {
+      "x": true,
+      "y": true,
+      "rect": {
+        "x": 529.6470336914062,
+        "y": 179.176513671875,
+        "width": 214.11767578125,
+        "height": 52.70587158203125,
+        "top": 179.176513671875,
+        "right": 743.7647094726562,
+        "bottom": 231.88238525390625,
+        "left": 529.6470336914062
+      },
+      "viewport": {
+        "x": 24,
+        "y": 148,
+        "width": 1232,
+        "height": 196,
+        "top": 148,
+        "right": 1256,
+        "bottom": 344,
+        "left": 24
+      }
+    },
+    "cellOverflow": false,
+    "bodyOverflow": false
+  },
+  {
+    "name": "ordinary-kv-unknown",
+    "text": "qk_kv\nROLE TENSOR\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n因果泳道 ↗\n源码 ↗\n×\n当前 KV 数值待载入\n\n载入设备 Data Dump 后查看槽位数值与 Golden 对比；索引示例不生成设备数值。"
+  },
+  {
+    "name": "kv-preserved",
+    "mapping": "0/Q0/SB0/8192/example/417278ff",
+    "frames": 192
+  },
+  {
+    "name": "errors",
+    "errors": []
+  }
+]

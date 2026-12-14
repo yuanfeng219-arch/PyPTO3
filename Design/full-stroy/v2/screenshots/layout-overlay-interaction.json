@@ -1,0 +1,128 @@
+{
+  "checks": {
+    "hitTest": [
+      {
+        "label": "upper canvas",
+        "x": 720,
+        "y": 160,
+        "hit": {
+          "tag": "#stageSvg",
+          "inSvg": true,
+          "inSheet": false,
+          "inDock": false
+        }
+      },
+      {
+        "label": "left canvas",
+        "x": 200,
+        "y": 300,
+        "hit": {
+          "tag": "#stageSvg",
+          "inSvg": true,
+          "inSheet": false,
+          "inDock": false
+        }
+      },
+      {
+        "label": "canvas under no overlay",
+        "x": 300,
+        "y": 600,
+        "hit": {
+          "tag": "#stageSvg",
+          "inSvg": true,
+          "inSheet": false,
+          "inDock": false
+        }
+      },
+      {
+        "label": "sheet input",
+        "x": 674,
+        "y": 728,
+        "hit": {
+          "tag": "#alertDockInput",
+          "inSvg": false,
+          "inSheet": true,
+          "inDock": true
+        }
+      },
+      {
+        "label": "sheet send",
+        "x": 1021,
+        "y": 728,
+        "hit": {
+          "tag": "#alertDockSendBtn",
+          "inSvg": false,
+          "inSheet": true,
+          "inDock": true
+        }
+      }
+    ],
+    "sheetTyping": {
+      "value": "检查精度超差的 Tensor",
+      "sendDisabled": false,
+      "focused": "alertDockInput"
+    },
+    "marquee": {
+      "bar": true,
+      "text": "已选 3 轮：#0 · #1 · #2"
+    },
+    "nodeClick": {
+      "inspector": true,
+      "title": "实验 #0 · 波次 0基线关闭\n      静"
+    },
+    "escClose": {
+      "sheetHidden": true,
+      "pillVisible": true
+    },
+    "reopen": {
+      "sheetHidden": false
+    },
+    "shortViewports": [
+      {
+        "sheetTop": 305,
+        "sheetBottom": 480,
+        "sheetH": 175,
+        "optionsScroll": 82,
+        "optionsClient": 82,
+        "overflow": "auto",
+        "dockTop": 487,
+        "viewBox": "0 0 1280 620",
+        "height": 620
+      },
+      {
+        "sheetTop": 205,
+        "sheetBottom": 380,
+        "sheetH": 175,
+        "optionsScroll": 82,
+        "optionsClient": 82,
+        "overflow": "auto",
+        "dockTop": 387,
+        "viewBox": "0 0 1280 520",
+        "height": 520
+      },
+      {
+        "sheetTop": 85,
+        "sheetBottom": 260,
+        "sheetH": 175,
+        "optionsScroll": 82,
+        "optionsClient": 82,
+        "overflow": "auto",
+        "dockTop": 267,
+        "viewBox": "0 0 1280 400",
+        "height": 400
+      },
+      {
+        "sheetTop": 60,
+        "sheetBottom": 200,
+        "sheetH": 140,
+        "optionsScroll": 82,
+        "optionsClient": 47,
+        "overflow": "auto",
+        "dockTop": 207,
+        "viewBox": "0 0 1280 360",
+        "height": 340
+      }
+    ]
+  },
+  "errors": []
+}

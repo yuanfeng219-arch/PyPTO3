@@ -1,0 +1,1290 @@
+{
+  "records": [
+    {
+      "step": "r2-option1-graph",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "question": "#4 性能改善但 Golden 未通过，你想如何处理？",
+      "options": [
+        "在原计算图诊断精度，核查 Tensor 与源码",
+        "采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进"
+      ],
+      "toolVisible": true,
+      "toolRequests": [
+        "http://127.0.0.1:4186/Design/PyPTO-Compute-Explorer-UI/csa.html?view=graph&embed=1&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%234%22%2C%22run%22%3A%22scenario-exp-4%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22precision-seed-42-v1%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22operator_output%22%2C%22reference%22%3A%22same-input-fp64-path-v1%22%2C%22investigation%22%3A%22precision%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A2%7D"
+      ]
+    },
+    {
+      "step": "r2-graph-close-still-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "question": "#4 性能改善但 Golden 未通过，你想如何处理？",
+      "options": [
+        "在原计算图诊断精度，核查 Tensor 与源码",
+        "采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": [
+        "http://127.0.0.1:4186/Design/PyPTO-Compute-Explorer-UI/csa.html?view=graph&embed=1&v=79&storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%234%22%2C%22run%22%3A%22scenario-exp-4%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22precision-seed-42-v1%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22operator_output%22%2C%22reference%22%3A%22same-input-fp64-path-v1%22%2C%22investigation%22%3A%22precision%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A2%7D"
+      ]
+    },
+    {
+      "step": "r2-option2-direct-r3",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          }
+        ]
+      },
+      "question": "#5 编译期内存越界被拦截，你想如何处理？",
+      "options": [
+        "保持三级预取思路，尝试调小分块继续",
+        "沉淀 UB 内存禁区（≤2 槽位），继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r3-option1-original-hold",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          }
+        ]
+      },
+      "question": "#5 编译期内存越界被拦截，你想如何处理？",
+      "options": [
+        "保持三级预取思路，尝试调小分块继续",
+        "沉淀 UB 内存禁区（≤2 槽位），继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r3-custom-original-record-only",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          }
+        ]
+      },
+      "question": "#5 编译期内存越界被拦截，你想如何处理？",
+      "options": [
+        "保持三级预取思路，尝试调小分块继续",
+        "沉淀 UB 内存禁区（≤2 槽位），继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r3-pass-optional-open",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          }
+        ]
+      },
+      "question": "#5 编译期内存越界被拦截，你想如何处理？",
+      "options": [
+        "保持三级预取思路，尝试调小分块继续",
+        "沉淀 UB 内存禁区（≤2 槽位），继续演进"
+      ],
+      "toolVisible": true,
+      "toolRequests": [
+        "http://127.0.0.1:4186/Design/pass-object-inspector/pass-unified-optimized.html?storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%235%22%2C%22run%22%3A%22scenario-exp-5%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22capacity%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A3%7D",
+        "http://127.0.0.1:4186/Design/pass-object-inspector/pass-unified-data.js?v=1"
+      ]
+    },
+    {
+      "step": "r3-pass-close-no-decision",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          }
+        ]
+      },
+      "question": "#5 编译期内存越界被拦截，你想如何处理？",
+      "options": [
+        "保持三级预取思路，尝试调小分块继续",
+        "沉淀 UB 内存禁区（≤2 槽位），继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": [
+        "http://127.0.0.1:4186/Design/pass-object-inspector/pass-unified-optimized.html?storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%235%22%2C%22run%22%3A%22scenario-exp-5%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22capacity%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A3%7D",
+        "http://127.0.0.1:4186/Design/pass-object-inspector/pass-unified-data.js?v=1"
+      ]
+    },
+    {
+      "step": "r3-option2-rule-auto-r6",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          }
+        ]
+      },
+      "question": "#6 / #8 / #9 连续停滞，你想如何继续实验？",
+      "options": [
+        "维持当前方向，不演进",
+        "当前优化方向剪枝，转向核间调度优化"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r6-custom-original-record-only",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          },
+          {
+            "ts": "13:53:05",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "先保留当前分析"
+          }
+        ]
+      },
+      "question": "#6 / #8 / #9 连续停滞，你想如何继续实验？",
+      "options": [
+        "维持当前方向，不演进",
+        "当前优化方向剪枝，转向核间调度优化"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r6-option1-original-hold",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "keep-incore"
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          },
+          {
+            "ts": "13:53:05",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "先保留当前分析"
+          }
+        ]
+      },
+      "question": "#6 / #8 / #9 连续停滞，你想如何继续实验？",
+      "options": [
+        "维持当前方向，不演进",
+        "当前优化方向剪枝，转向核间调度优化"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r6-original-card-confirm-r7",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          },
+          {
+            "ts": "13:53:05",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "先保留当前分析"
+          },
+          {
+            "ts": "13:53:06",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      },
+      "question": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+      "options": [
+        "回退 #3 / #9 保守重搜，放弃 #10 核间方案",
+        "保留 #10 24核收益，Fork t_dim≤4 快路径"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r7-custom-original-record-only",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          },
+          {
+            "ts": "13:53:05",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "先保留当前分析"
+          },
+          {
+            "ts": "13:53:06",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "13:53:07",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留边界契约"
+          }
+        ]
+      },
+      "question": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+      "options": [
+        "回退 #3 / #9 保守重搜，放弃 #10 核间方案",
+        "保留 #10 24核收益，Fork t_dim≤4 快路径"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r7-option1-v3-rollback-hold",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v3",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": "tighten-v3"
+          },
+          "fork": {
+            "viewed": true,
+            "choice": "rollback-base"
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          },
+          {
+            "ts": "13:53:05",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "先保留当前分析"
+          },
+          {
+            "ts": "13:53:06",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "13:53:07",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留边界契约"
+          }
+        ]
+      },
+      "question": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+      "options": [
+        "回退 #3 / #9 保守重搜，放弃 #10 核间方案",
+        "保留 #10 24核收益，Fork t_dim≤4 快路径"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r7-original-card-fork-r8",
+      "state": {
+        "round": 8,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": "tighten-v3"
+          },
+          "fork": {
+            "viewed": true,
+            "choice": "fork-fastpath"
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          },
+          {
+            "ts": "13:53:02",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留原分块方向"
+          },
+          {
+            "ts": "13:53:05",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "先保留当前分析"
+          },
+          {
+            "ts": "13:53:06",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "13:53:07",
+            "kind": "human",
+            "title": "专家补充方向",
+            "detail": "保留边界契约"
+          },
+          {
+            "ts": "13:53:08",
+            "kind": "human",
+            "title": "专家拍板 · 边界收紧与路线分岔",
+            "detail": "收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径"
+          }
+        ]
+      },
+      "question": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+      "options": [
+        "回退 #3 / #9 保守重搜，放弃 #10 核间方案",
+        "保留 #10 24核收益，Fork t_dim≤4 快路径"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r3-option2-without-pass-r6",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "question": "#6 / #8 / #9 连续停滞，你想如何继续实验？",
+      "options": [
+        "维持当前方向，不演进",
+        "当前优化方向剪枝，转向核间调度优化"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r6-option2-direct-r7",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "13:53:12",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      },
+      "question": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+      "options": [
+        "回退 #3 / #9 保守重搜，放弃 #10 核间方案",
+        "保留 #10 24核收益，Fork t_dim≤4 快路径"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r7-option2-direct-r8",
+      "state": {
+        "round": 8,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": "tighten-v3"
+          },
+          "fork": {
+            "viewed": true,
+            "choice": "fork-fastpath"
+          }
+        },
+        "records": [
+          {
+            "ts": "13:53:12",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          },
+          {
+            "ts": "13:53:13",
+            "kind": "human",
+            "title": "专家拍板 · 边界收紧与路线分岔",
+            "detail": "收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径"
+          }
+        ]
+      },
+      "question": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+      "options": [
+        "回退 #3 / #9 保守重搜，放弃 #10 核间方案",
+        "保留 #10 24核收益，Fork t_dim≤4 快路径"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "replay-auto-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      },
+      "question": "#4 性能改善但 Golden 未通过，你想如何处理？",
+      "options": [
+        "在原计算图诊断精度，核查 Tensor 与源码",
+        "采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "r2-direct-while-paused-stays-r2",
+      "state": {
+        "round": 2,
+        "paused": true,
+        "pendingExpertRound": 3,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          }
+        ]
+      },
+      "question": "#4 性能改善但 Golden 未通过，你想如何处理？",
+      "options": [
+        "在原计算图诊断精度，核查 Tensor 与源码",
+        "采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "resume-r3",
+      "state": {
+        "round": 3,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#5",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          }
+        ]
+      },
+      "question": "#5 编译期内存越界被拦截，你想如何处理？",
+      "options": [
+        "保持三级预取思路，尝试调小分块继续",
+        "沉淀 UB 内存禁区（≤2 槽位），继续演进"
+      ],
+      "toolVisible": false,
+      "toolRequests": []
+    },
+    {
+      "step": "pass-original-action-label",
+      "label": "沉淀禁区并继续"
+    },
+    {
+      "step": "pass-original-adopt-auto-r6",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": "expert-ub-ban",
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "专家处置",
+            "kind": "human",
+            "title": "#4 专家采用推荐处置 → #2",
+            "detail": "保留 Ring、撤销提前舍入并回退 #2；记录处置动作，未执行设备精度复验或性能复测。"
+          }
+        ]
+      },
+      "question": "#6 / #8 / #9 连续停滞，你想如何继续实验？",
+      "options": [
+        "维持当前方向，不演进",
+        "当前优化方向剪枝，转向核间调度优化"
+      ],
+      "toolVisible": false,
+      "toolRequests": [
+        "http://127.0.0.1:4186/Design/pass-object-inspector/pass-unified-optimized.html?storyContext=%7B%22schema%22%3A%22pto-story-context-v1%22%2C%22scope%22%3A%22pypto-case-32x4096-r910b2%22%2C%22candidate%22%3A%22%235%22%2C%22run%22%3A%22scenario-exp-5%22%2C%22version%22%3A%22v1%22%2C%22input%22%3A%22scenario-32x4096%22%2C%22workItem%22%3A%22rank0%2Ftoken0%2FSB0%2FHB0%22%2C%22tensor%22%3A%22qk_kv%22%2C%22reference%22%3A%22data.js-scenario-record%22%2C%22investigation%22%3A%22capacity%22%2C%22sourceKind%22%3A%22scenario-record%22%2C%22returnAct%22%3A1%2C%22returnRound%22%3A3%7D",
+        "http://127.0.0.1:4186/Design/pass-object-inspector/pass-unified-data.js?v=1"
+      ]
+    }
+  ],
+  "errors": []
+}

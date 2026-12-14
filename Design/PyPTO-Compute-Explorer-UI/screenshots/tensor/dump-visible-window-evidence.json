@@ -1,0 +1,20 @@
+[
+  {
+    "width": 1280,
+    "lastBottom": 700.984375,
+    "zoneBottom": 702.984375,
+    "bodyBottom": 732,
+    "innerHeight": 748,
+    "all8RowsVisible": true,
+    "textVerticalOverflow": false
+  },
+  {
+    "width": 1440,
+    "lastBottom": 764.984375,
+    "zoneBottom": 766.984375,
+    "bodyBottom": 832,
+    "innerHeight": 848,
+    "all8RowsVisible": true,
+    "textVerticalOverflow": false
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "historicalSource": "e500a962:Design/full-stroy/v2/app.js",
+  "currentHEAD": "0cd1625d091fa7793b483d309b0d62e30df32f72",
+  "expertTextFields": [
+    {
+      "text": "#5 编译期内存越界 · 展开诊断与决策",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "#5 编译期内存越界被拦截，你想如何处理？",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "保持三级预取思路，尝试调小分块继续",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "沉淀 UB 内存禁区（≤2 槽位），继续演进",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "填写其他优化方向...",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "#9 停滞告警 · 展开诊断与决策",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "#6 / #8 / #9 连续停滞，你想如何继续实验？",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "维持当前方向，不演进",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "当前优化方向剪枝，转向核间调度优化",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "填写其他优化方向...",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "#10 边界告警 · 展开诊断与决策",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "回退 #3 / #9 保守重搜，放弃 #10 核间方案",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "保留 #10 24核收益，Fork t_dim≤4 快路径",
+      "exactInCurrentConfig": true
+    },
+    {
+      "text": "填写其他优化方向...",
+      "exactInCurrentConfig": true
+    }
+  ],
+  "customSubmitExact": true,
+  "notes": "Act-to-round dispatch and chapter hops only are adapted to automatic scheduler; historical choice state updates/audits/order retained.",
+  "renderAlertDockExact": true,
+  "historicalExpertHandlerExactAfterDocumentedSchedulerAdaptation": true
+}

@@ -1,0 +1,123 @@
+{
+  "records": [
+    {
+      "size": 1280,
+      "step": "standalone-generalization-return",
+      "state": {
+        "round": 7,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": "fork-fastpath-tail",
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "standalone-R8",
+      "state": {
+        "round": 8,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "records": []
+      }
+    },
+    {
+      "size": 1280,
+      "step": "early-contract",
+      "visibleFutureMarkers": 0,
+      "stepControls": 4
+    },
+    {
+      "size": 1440,
+      "step": "standalone-generalization-return",
+      "state": {
+        "round": 7,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": "fork-fastpath-tail",
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "standalone-R8",
+      "state": {
+        "round": 8,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10",
+          "#11"
+        ],
+        "contract": "v3",
+        "selection": "#11",
+        "records": []
+      }
+    },
+    {
+      "size": 1440,
+      "step": "early-contract",
+      "visibleFutureMarkers": 0,
+      "stepControls": 4
+    }
+  ],
+  "pageErrors": []
+}

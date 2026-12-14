@@ -1,0 +1,215 @@
+[
+  {
+    "scheme": "landscape",
+    "visiblePicker": "演进地形",
+    "step": "auto-r2",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "scheme": "landscape",
+    "step": "rapid-switch-intro",
+    "state": {
+      "round": 0,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": false,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [],
+      "contract": "v1",
+      "selection": "#0",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "scheme": "bullseye-spiral",
+    "visiblePicker": "时钟螺旋",
+    "step": "auto-r2",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "scheme": "bullseye-spiral",
+    "step": "rapid-switch-intro",
+    "state": {
+      "round": 0,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": false,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [],
+      "contract": "v1",
+      "selection": "#0",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "scheme": "swimlane",
+    "visiblePicker": "分支泳道",
+    "step": "auto-r2",
+    "state": {
+      "round": 2,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": true,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [
+        "#0",
+        "#1",
+        "#2",
+        "#3",
+        "#4"
+      ],
+      "contract": "v1",
+      "selection": "#4",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  },
+  {
+    "scheme": "swimlane",
+    "step": "rapid-switch-intro",
+    "state": {
+      "round": 0,
+      "paused": false,
+      "pendingExpertRound": null,
+      "autoPlaying": false,
+      "passDisposition": null,
+      "precisionDisposition": null,
+      "generalizationDisposition": null,
+      "stagnationVisited": [],
+      "visibleRuns": [],
+      "contract": "v1",
+      "selection": "#0",
+      "expertChoices": {
+        "refute": {
+          "viewed": false,
+          "choice": null
+        },
+        "gate": {
+          "viewed": false,
+          "choice": null
+        },
+        "fork": {
+          "viewed": false,
+          "choice": null
+        }
+      },
+      "records": []
+    }
+  }
+]

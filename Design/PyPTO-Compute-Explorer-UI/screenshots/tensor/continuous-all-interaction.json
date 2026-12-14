@@ -1,0 +1,112 @@
+{
+  "interaction": {
+    "autoStart": "0",
+    "autoLater": "1.6",
+    "paused": "2.41",
+    "pauseLater": "2.41",
+    "outputHover": {
+      "op": "QK Matmul",
+      "matrices": [
+        {
+          "name": "qk_q_tile · A",
+          "shape": "32×512",
+          "unit": [
+            "16",
+            "64"
+          ],
+          "width": 352,
+          "height": 48,
+          "within": true,
+          "frames": 1,
+          "partitions": 11,
+          "participation": "<rect x=\"0\" y=\"24\" width=\"352\" height=\"24\"></rect>"
+        },
+        {
+          "name": "qk_kv · B (b_trans=True)",
+          "shape": "128×512",
+          "unit": [
+            "16",
+            "64"
+          ],
+          "width": 352,
+          "height": 192,
+          "within": true,
+          "frames": 1,
+          "partitions": 11,
+          "participation": "<rect x=\"0\" y=\"96\" width=\"352\" height=\"96\"></rect>"
+        },
+        {
+          "name": "qk_raw",
+          "shape": "32×128",
+          "unit": [
+            "16",
+            "64"
+          ],
+          "width": 88,
+          "height": 48,
+          "within": true,
+          "frames": 1,
+          "partitions": 4,
+          "participation": "<rect x=\"44\" y=\"24\" width=\"44\" height=\"24\"></rect>"
+        }
+      ],
+      "fixedReadouts": 0
+    },
+    "corresponding": 41,
+    "inputHover": {
+      "op": "QK Matmul",
+      "matrices": [
+        {
+          "name": "qk_q_tile · A",
+          "shape": "32×512",
+          "unit": [
+            "16",
+            "64"
+          ],
+          "width": 352,
+          "height": 48,
+          "within": true,
+          "frames": 1,
+          "partitions": 11,
+          "participation": "<rect x=\"0\" y=\"0\" width=\"352\" height=\"24\"></rect>"
+        },
+        {
+          "name": "qk_kv · B (b_trans=True)",
+          "shape": "128×512",
+          "unit": [
+            "16",
+            "64"
+          ],
+          "width": 352,
+          "height": 192,
+          "within": true,
+          "frames": 1,
+          "partitions": 11,
+          "participation": "<rect x=\"0\" y=\"0\" width=\"352\" height=\"192\"></rect>"
+        },
+        {
+          "name": "qk_raw",
+          "shape": "32×128",
+          "unit": [
+            "16",
+            "64"
+          ],
+          "width": 88,
+          "height": 48,
+          "within": true,
+          "frames": 1,
+          "partitions": 4,
+          "participation": "<rect x=\"0\" y=\"0\" width=\"88\" height=\"24\"></rect>"
+        }
+      ],
+      "fixedReadouts": 0
+    },
+    "finishButton": "重播",
+    "replay": "0.79",
+    "sourceLines": 1,
+    "runtimeCells": 64,
+    "staticCells": 0,
+    "staticText": "Static 模式仅含静态形状与形变推导，无实测数值\n\n切至 Runtime 查看 Data Dump\n\n切至 Runtime 查看实测数值"
+  },
+  "errors": []
+}

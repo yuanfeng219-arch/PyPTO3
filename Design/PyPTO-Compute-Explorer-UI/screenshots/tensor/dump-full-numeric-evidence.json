@@ -1,0 +1,289 @@
+{
+  "id": "precision-seed-43-full-v2",
+  "seed": 43,
+  "dimensions": {
+    "M": 32,
+    "N": 128,
+    "K": 512,
+    "D": 512
+  },
+  "firstFailure": "exp",
+  "checkpoints": {
+    "q": {
+      "shapeLength": 16384,
+      "fault": {
+        "failed": 0,
+        "count": 16384,
+        "maxAbs": 0,
+        "maxRatio": 0,
+        "worst": 0,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      },
+      "normal": {
+        "failed": 0,
+        "count": 16384,
+        "maxAbs": 0,
+        "maxRatio": 0,
+        "worst": 0,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "kv": {
+      "shapeLength": 65536,
+      "fault": {
+        "failed": 0,
+        "count": 65536,
+        "maxAbs": 0,
+        "maxRatio": 0,
+        "worst": 0,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      },
+      "normal": {
+        "failed": 0,
+        "count": 65536,
+        "maxAbs": 0,
+        "maxRatio": 0,
+        "worst": 0,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "bias": {
+      "shapeLength": 128,
+      "fault": {
+        "failed": 0,
+        "count": 128,
+        "maxAbs": 0,
+        "maxRatio": 0,
+        "worst": 0,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      },
+      "normal": {
+        "failed": 0,
+        "count": 128,
+        "maxAbs": 0,
+        "maxRatio": 0,
+        "worst": 0,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "raw": {
+      "shapeLength": 4096,
+      "fault": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0.00002905726432800293,
+        "maxRatio": 0.020487859526100813,
+        "worst": 540,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      },
+      "normal": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0.00002905726432800293,
+        "maxRatio": 0.020487859526100813,
+        "worst": 540,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "sent": {
+      "shapeLength": 4096,
+      "fault": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0.24624723196029663,
+        "maxRatio": 0.49339568100387915,
+        "worst": 2468,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      },
+      "normal": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0.00002905726432800293,
+        "maxRatio": 0.020487859526100813,
+        "worst": 540,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "scores": {
+      "shapeLength": 4096,
+      "fault": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0.010882622254847707,
+        "maxRatio": 0.4892152491663164,
+        "worst": 2468,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      },
+      "normal": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0.0000011866764157986154,
+        "maxRatio": 0.0024427843190848123,
+        "worst": 540,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "max": {
+      "shapeLength": 32,
+      "fault": {
+        "failed": 0,
+        "count": 32,
+        "maxAbs": 0.010500600065529664,
+        "maxRatio": 0.34354386042934454,
+        "worst": 21,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      },
+      "normal": {
+        "failed": 0,
+        "count": 32,
+        "maxAbs": 0.00000116700232943856,
+        "maxRatio": 0.00004157764099914139,
+        "worst": 19,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "exp": {
+      "shapeLength": 4096,
+      "fault": {
+        "failed": 132,
+        "count": 4096,
+        "maxAbs": 0.011418125455483596,
+        "maxRatio": 2.0699276254791052,
+        "worst": 731,
+        "first": 241,
+        "nonfinite": 0,
+        "pass": false
+      },
+      "normal": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0.0000011695324788618677,
+        "maxRatio": 0.0002786043328958029,
+        "worst": 2532,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "sum": {
+      "shapeLength": 32,
+      "fault": {
+        "failed": 1,
+        "count": 32,
+        "maxAbs": 0.07965525616897651,
+        "maxRatio": 1.1427290207496075,
+        "worst": 21,
+        "first": 21,
+        "nonfinite": 0,
+        "pass": false
+      },
+      "normal": {
+        "failed": 0,
+        "count": 32,
+        "maxAbs": 0.000010189288667916685,
+        "maxRatio": 0.00016128991543033275,
+        "worst": 19,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "expBf16": {
+      "shapeLength": 4096,
+      "fault": {
+        "failed": 183,
+        "count": 4096,
+        "maxAbs": 0.01171875,
+        "maxRatio": 2.097132171755125,
+        "worst": 2752,
+        "first": 214,
+        "nonfinite": 0,
+        "pass": false
+      },
+      "normal": {
+        "failed": 0,
+        "count": 4096,
+        "maxAbs": 0,
+        "maxRatio": 0,
+        "worst": 0,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "oi": {
+      "shapeLength": 16384,
+      "fault": {
+        "failed": 4821,
+        "count": 16384,
+        "maxAbs": 0.07079130783677101,
+        "maxRatio": 165.67692913096388,
+        "worst": 8553,
+        "first": 13,
+        "nonfinite": 0,
+        "pass": false
+      },
+      "normal": {
+        "failed": 0,
+        "count": 16384,
+        "maxAbs": 0.0000028312206268310547,
+        "maxRatio": 0.0027673556190115,
+        "worst": 11475,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    },
+    "output": {
+      "shapeLength": 16384,
+      "fault": {
+        "failed": 4109,
+        "count": 16384,
+        "maxAbs": 0.007346006933701799,
+        "maxRatio": 22.99876611599198,
+        "worst": 15544,
+        "first": 24,
+        "nonfinite": 0,
+        "pass": false
+      },
+      "normal": {
+        "failed": 0,
+        "count": 16384,
+        "maxAbs": 0.0000012163139067045137,
+        "maxRatio": 0.00039459734588315806,
+        "worst": 11475,
+        "first": -1,
+        "nonfinite": 0,
+        "pass": true
+      }
+    }
+  }
+}

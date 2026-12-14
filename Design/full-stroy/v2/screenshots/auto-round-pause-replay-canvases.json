@@ -1,0 +1,1172 @@
+{
+  "records": [
+    {
+      "step": "landscape-paused-initial",
+      "state": {
+        "round": 0,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "landscape-paused-refresh",
+      "state": {
+        "round": 0,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "landscape-auto-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "landscape-precision-cancel",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "landscape-rapid-switch-intro",
+      "state": {
+        "round": 0,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "landscape-pause-r4",
+      "state": {
+        "round": 4,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "landscape-resume-r6",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "landscape-confirm-while-paused",
+      "state": {
+        "round": 6,
+        "paused": true,
+        "pendingExpertRound": 7,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "13:42:34",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "step": "landscape-resume-approved-r7",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "13:42:34",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "step": "landscape-terminal-replay-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-paused-initial",
+      "state": {
+        "round": 0,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-paused-refresh",
+      "state": {
+        "round": 0,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-auto-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-precision-cancel",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-rapid-switch-intro",
+      "state": {
+        "round": 0,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-pause-r4",
+      "state": {
+        "round": 4,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-resume-r6",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "bullseye-spiral-confirm-while-paused",
+      "state": {
+        "round": 6,
+        "paused": true,
+        "pendingExpertRound": 7,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "13:42:51",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "step": "bullseye-spiral-resume-approved-r7",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "13:42:51",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "step": "bullseye-spiral-terminal-replay-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-paused-initial",
+      "state": {
+        "round": 0,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-paused-refresh",
+      "state": {
+        "round": 0,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0"
+        ],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-auto-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-precision-cancel",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-rapid-switch-intro",
+      "state": {
+        "round": 0,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [],
+        "contract": "v1",
+        "selection": "#0",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-pause-r4",
+      "state": {
+        "round": 4,
+        "paused": true,
+        "pendingExpertRound": null,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7"
+        ],
+        "contract": "v1",
+        "selection": "#6",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-resume-r6",
+      "state": {
+        "round": 6,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    },
+    {
+      "step": "swimlane-confirm-while-paused",
+      "state": {
+        "round": 6,
+        "paused": true,
+        "pendingExpertRound": 7,
+        "autoPlaying": false,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9"
+        ],
+        "contract": "v1",
+        "selection": "#9",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "13:43:08",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "step": "swimlane-resume-approved-r7",
+      "state": {
+        "round": 7,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": "rollback-2",
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4",
+          "#5",
+          "#6",
+          "#7",
+          "#8",
+          "#9",
+          "#10"
+        ],
+        "contract": "v1",
+        "selection": "#10",
+        "expertChoices": {
+          "refute": {
+            "viewed": true,
+            "choice": "prune-dispatch"
+          },
+          "gate": {
+            "viewed": true,
+            "choice": null
+          },
+          "fork": {
+            "viewed": true,
+            "choice": null
+          }
+        },
+        "records": [
+          {
+            "ts": "13:43:08",
+            "kind": "human",
+            "title": "专家拍板 · 停滞反证",
+            "detail": "剪枝停滞 InCore，转向 24 核 SPMD 错峰编排"
+          }
+        ]
+      }
+    },
+    {
+      "step": "swimlane-terminal-replay-r2",
+      "state": {
+        "round": 2,
+        "paused": false,
+        "pendingExpertRound": null,
+        "autoPlaying": true,
+        "passDisposition": null,
+        "precisionDisposition": null,
+        "generalizationDisposition": null,
+        "stagnationVisited": [],
+        "visibleRuns": [
+          "#0",
+          "#1",
+          "#2",
+          "#3",
+          "#4"
+        ],
+        "contract": "v1",
+        "selection": "#4",
+        "expertChoices": {
+          "refute": {
+            "viewed": false,
+            "choice": null
+          },
+          "gate": {
+            "viewed": false,
+            "choice": null
+          },
+          "fork": {
+            "viewed": false,
+            "choice": null
+          }
+        },
+        "records": []
+      }
+    }
+  ],
+  "errors": []
+}

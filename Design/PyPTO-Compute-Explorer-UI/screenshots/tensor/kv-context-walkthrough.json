@@ -1,0 +1,4428 @@
+{
+  "records": [
+    {
+      "width": 1440,
+      "name": "structure-sb0",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb1",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb2",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "2",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb3",
+      "text": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "3",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb4",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "instance-flow",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "instance-tiers",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-read",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 30.71×16.75 px"
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb0",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 30.71×16.75 px"
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb1",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 30.71×16.75 px"
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb2",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "2",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 30.71×16.75 px"
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb3",
+      "text": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "3",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 30.71×16.75 px"
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb4",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 30.71×16.75 px"
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-pipe",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            245.65625,
+            133.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 30.71×16.75 px"
+    },
+    {
+      "width": 1440,
+      "name": "short-window",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–9\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "partial-unknown",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px"
+    },
+    {
+      "width": 1440,
+      "name": "empty",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n本块无有效槽 · 不读取，写中性结果\n索引与填充",
+      "selection": "2",
+      "grids": [],
+      "scroll": 0
+    },
+    {
+      "width": 1440,
+      "name": "window-read",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px"
+    },
+    {
+      "width": 1440,
+      "name": "compressed-read",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px"
+    },
+    {
+      "width": 1440,
+      "name": "dump-unavailable",
+      "fabricatedCells": 64,
+      "text": "Compressed KV Read\nROLE OP\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\nSlice · 128 × 512\nBatch ‹ 0 / 1 ›\nBlock ‹ 0 / 4 ›\n实测数值\n标杆误差 (Δ vs Golden)\n参考切片 · 未载入设备 Data Dump\n追溯形变来源 →\nMIN\n-0.797\nMAX\n0.797\nMEAN\n-0.030\nSTD\n0.566\nMAX Δ\n0.003803\nZEROS\n0\nNANS\n0\nINFS\n0\n(r=4, c=2) · value -0.164062500 · Golden -0.160532040 · Δ -0.00353046\n-0.15\n-0.42\n-0.64\n-0.77\n-0.80\n-0.71\n-0.54\n-0.28\n0.01\n0.30\n0.55\n0.72\n0.80\n0.77\n0.63\n0.41\n0.14\n-0.16\n-0.43\n-0.64\n-0.77\n-0.80\n-0.71\n-0.53\n-0.28\n0.01\n0.30\n0.55\n0.72\n0.80\n0.77\n0.63\n0.41\n0.13\n-0.16\n-0.43\n-0.65\n-0.77\n-0.80\n-0.71\n-0.52\n-0.27\n0.02\n0.30\n0.55\n0.73\n0.80\n0.77\n0.63\n0.41\n0.13\n-0.16\n-0.44\n-0.65\n-0.77\n-0.80\n-0.70\n-0.52\n-0.27\n0.02\n0.31\n0.55\n0.73\n0.80"
+    },
+    {
+      "width": 1440,
+      "name": "source",
+      "visible": true
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb0",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 31.17×17 px"
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb1",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 31.17×17 px"
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb2",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "2",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 31.17×17 px"
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb3",
+      "text": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "3",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 31.17×17 px"
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb4",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 31.17×17 px"
+    },
+    {
+      "width": 1280,
+      "name": "instance-flow",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1280,
+      "name": "instance-tiers",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-read",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 28,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb0",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 28,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb1",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 28,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb2",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "2",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 28,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb3",
+      "text": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "3",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 28,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb4",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 28,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-pipe",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 28,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1280,
+      "name": "short-window",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–9\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 31.17×17 px"
+    },
+    {
+      "width": 1280,
+      "name": "partial-unknown",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            249.296875,
+            135.96875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 31.17×17 px"
+    },
+    {
+      "width": 1280,
+      "name": "empty",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n本块无有效槽 · 不读取，写中性结果\n索引与填充",
+      "selection": "2",
+      "grids": [],
+      "scroll": 0
+    },
+    {
+      "width": 1280,
+      "name": "window-read",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px"
+    },
+    {
+      "width": 1280,
+      "name": "compressed-read",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px"
+    },
+    {
+      "width": 1280,
+      "name": "dump-unavailable",
+      "fabricatedCells": 64,
+      "text": "Compressed KV Read\nROLE OP\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\nSlice · 128 × 512\nBatch ‹ 0 / 1 ›\nBlock ‹ 0 / 4 ›\n实测数值\n标杆误差 (Δ vs Golden)\n参考切片 · 未载入设备 Data Dump\n追溯形变来源 →\nMIN\n-0.797\nMAX\n0.797\nMEAN\n-0.030\nSTD\n0.566\nMAX Δ\n0.003803\nZEROS\n0\nNANS\n0\nINFS\n0\n(r=1, c=2) · value 0.546875000 · Golden 0.543443722 · Δ 0.00343128\n-0.15\n-0.42\n-0.64\n-0.77\n-0.80\n-0.71\n-0.54\n-0.28\n0.01\n0.30\n0.55\n0.72\n0.80\n0.77\n0.63\n0.41\n0.14\n-0.16\n-0.43\n-0.64\n-0.77\n-0.80\n-0.71\n-0.53\n-0.28\n0.01\n0.30\n0.55\n0.72\n0.80\n0.77\n0.63\n0.41\n0.13\n-0.16\n-0.43\n-0.65\n-0.77\n-0.80\n-0.71\n-0.52\n-0.27\n0.02\n0.30\n0.55\n0.73\n0.80\n0.77\n0.63\n0.41\n0.13\n-0.16\n-0.44\n-0.65\n-0.77\n-0.80\n-0.70\n-0.52\n-0.27\n0.02\n0.31\n0.55\n0.73\n0.80"
+    },
+    {
+      "width": 1280,
+      "name": "source",
+      "visible": true
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb0",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 6,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb1",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 6,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb2",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "2",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 6,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb3",
+      "text": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "3",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 6,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb4",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 6,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1024,
+      "name": "instance-flow",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            110,
+            60
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            110,
+            60
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            110,
+            60
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 14,
+      "ruler": "16×64 = 13.75×7.5 px"
+    },
+    {
+      "width": 1024,
+      "name": "instance-tiers",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            110,
+            60
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            110,
+            60
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            110,
+            60
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 14,
+      "ruler": "16×64 = 13.75×7.5 px"
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-read",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 108,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb0",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 72,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb1",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 72,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb2",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "2",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 72,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb3",
+      "text": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "3",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 72,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb4",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 72,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-pipe",
+      "text": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selection": "4",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 72,
+      "ruler": "16×64 = 9.68×5.28 px"
+    },
+    {
+      "width": 1024,
+      "name": "short-window",
+      "text": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–9\n索引与填充",
+      "selection": "0",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 6,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1024,
+      "name": "partial-unknown",
+      "text": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "selection": "1",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": true
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            179.65625,
+            97.984375
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 6,
+      "ruler": "16×64 = 22.46×12.25 px"
+    },
+    {
+      "width": 1024,
+      "name": "empty",
+      "text": "↓ 当前 SB2 → qk_kv · 128×512\n本块无有效槽 · 不读取，写中性结果\n索引与填充",
+      "selection": "2",
+      "grids": [],
+      "scroll": 0
+    },
+    {
+      "width": 1024,
+      "name": "window-read",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 8,
+      "ruler": "16×64 = 33×18 px"
+    },
+    {
+      "width": 1024,
+      "name": "compressed-read",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1,
+          "inactive": false
+        }
+      ],
+      "scroll": 8,
+      "ruler": "16×64 = 33×18 px"
+    },
+    {
+      "width": 1024,
+      "name": "dump-unavailable",
+      "fabricatedCells": 64,
+      "text": "Compressed KV Read\nROLE OP\nLOCATION L1\nLOGICAL 128×512\nPHYSICAL ND\nBF16\n128 KB\n形变与结构\n数值与精度 (Data Dump)\n源码 ↗\n×\nSlice · 128 × 512\nBatch ‹ 0 / 1 ›\nBlock ‹ 0 / 4 ›\n实测数值\n标杆误差 (Δ vs Golden)\n参考切片 · 未载入设备 Data Dump\n追溯形变来源 →\nMIN\n-0.797\nMAX\n0.797\nMEAN\n-0.030\nSTD\n0.566\nMAX Δ\n0.003803\nZEROS\n0\nNANS\n0\nINFS\n0\n(r=1, c=2) · value 0.546875000 · Golden 0.543443722 · Δ 0.00343128\n-0.15\n-0.42\n-0.64\n-0.77\n-0.80\n-0.71\n-0.54\n-0.28\n0.01\n0.30\n0.55\n0.72\n0.80\n0.77\n0.63\n0.41\n0.14\n-0.16\n-0.43\n-0.64\n-0.77\n-0.80\n-0.71\n-0.53\n-0.28\n0.01\n0.30\n0.55\n0.72\n0.80\n0.77\n0.63\n0.41\n0.13\n-0.16\n-0.43\n-0.65\n-0.77\n-0.80\n-0.71\n-0.52\n-0.27\n0.02\n0.30\n0.55\n0.73\n0.80\n0.77\n0.63\n0.41\n0.13\n-0.16\n-0.44\n-0.65\n-0.77\n-0.80\n-0.70\n-0.52\n-0.27\n0.02\n0.31\n0.55\n0.73\n0.80"
+    },
+    {
+      "width": 1024,
+      "name": "source",
+      "visible": true
+    }
+  ],
+  "errors": [],
+  "finalLayoutRecords": [
+    {
+      "width": 1440,
+      "name": "structure-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb2",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb3",
+      "reading": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "3",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "instance-flow",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "instance-tiers",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-read",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 14,
+      "ruler": "16×64 = 34.38×18.75 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 34.38×18.75 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 34.38×18.75 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb2",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "ruler": "16×64 = 34.38×18.75 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb3",
+      "reading": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "3",
+      "scroll": 0,
+      "ruler": "16×64 = 34.38×18.75 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 34.38×18.75 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-pipe",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 34.38×18.75 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            275,
+            150
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "short-window",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–9\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "partial-unknown",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 35.2×19.2 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            281.578125,
+            153.578125
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "empty",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n本块无有效槽 · 不读取，写中性结果\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "grids": [],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "window-read",
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1440,
+      "name": "compressed-read",
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 34.83×19 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 34.83×19 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb2",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "ruler": "16×64 = 34.83×19 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb3",
+      "reading": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "3",
+      "scroll": 0,
+      "ruler": "16×64 = 34.83×19 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 34.83×19 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "instance-flow",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 26.13×14.25 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            209,
+            114
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            209,
+            114
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            209,
+            114
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "instance-tiers",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 26.13×14.25 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            209,
+            114
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            209,
+            114
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            209,
+            114
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-read",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 14,
+      "ruler": "16×64 = 12.83×7 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 12.83×7 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 12.83×7 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb2",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "ruler": "16×64 = 12.83×7 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb3",
+      "reading": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "3",
+      "scroll": 0,
+      "ruler": "16×64 = 12.83×7 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 12.83×7 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-pipe",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 12.83×7 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            102.65625,
+            55.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "short-window",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–9\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 34.83×19 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "partial-unknown",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 34.83×19 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            278.65625,
+            151.984375
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "empty",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n本块无有效槽 · 不读取，写中性结果\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "grids": [],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "window-read",
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1280,
+      "name": "compressed-read",
+      "scroll": 0,
+      "ruler": "16×64 = 44×24 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            352,
+            192
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 26.4×14.4 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 26.4×14.4 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb2",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "ruler": "16×64 = 26.4×14.4 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb3",
+      "reading": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "3",
+      "scroll": 0,
+      "ruler": "16×64 = 26.4×14.4 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 0,
+      "ruler": "16×64 = 26.4×14.4 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "instance-flow",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 6,
+      "ruler": "16×64 = 21.31×11.63 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            170.5,
+            93
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            170.5,
+            93
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            170.5,
+            93
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "instance-tiers",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 6,
+      "ruler": "16×64 = 21.31×11.63 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            170.5,
+            93
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            170.5,
+            93
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            170.5,
+            93
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-read",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 27,
+      "ruler": "16×64 = 9.68×5.28 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "selected": "0",
+      "scroll": 13,
+      "ruler": "16×64 = 9.68×5.28 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "1",
+      "scroll": 13,
+      "ruler": "16×64 = 9.68×5.28 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb2",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "2",
+      "scroll": 13,
+      "ruler": "16×64 = 9.68×5.28 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb3",
+      "reading": "↓ 当前 SB3 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "3",
+      "scroll": 13,
+      "ruler": "16×64 = 9.68×5.28 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 13,
+      "ruler": "16×64 = 9.68×5.28 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-pipe",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入\n索引与填充",
+      "selected": "4",
+      "scroll": 13,
+      "ruler": "16×64 = 9.68×5.28 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            77.421875,
+            42.21875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "short-window",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–9\n索引与填充",
+      "selected": "0",
+      "scroll": 0,
+      "ruler": "16×64 = 26.4×14.4 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "partial-unknown",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "selected": "1",
+      "scroll": 0,
+      "ruler": "16×64 = 26.4×14.4 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            211.171875,
+            115.171875
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "empty",
+      "reading": "↓ 当前 SB2 → qk_kv · 128×512\n本块无有效槽 · 不读取，写中性结果\n索引与填充",
+      "selected": "2",
+      "scroll": 0,
+      "grids": [],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "window-read",
+      "scroll": 8,
+      "ruler": "16×64 = 33×18 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    },
+    {
+      "width": 1024,
+      "name": "compressed-read",
+      "scroll": 8,
+      "ruler": "16×64 = 33×18 px",
+      "grids": [
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1
+        },
+        {
+          "shape": "128×512",
+          "size": [
+            264,
+            144
+          ],
+          "within": true,
+          "frames": 1
+        }
+      ],
+      "playVisible": true
+    }
+  ],
+  "finalLayoutErrors": [],
+  "finalIntegrationChecks": [
+    {
+      "width": 1440,
+      "focus": {
+        "kind": "work-item",
+        "rank": 0,
+        "scenarioId": "source-trace-r0",
+        "moduleId": "sparse/attention/qk-pv",
+        "operationId": "sparse/attention/qk-pv/dispatch",
+        "workItemId": 14,
+        "requestIndex": 0,
+        "tokenIndex": 2,
+        "positionId": 8194,
+        "sparseBlockIndex": 4,
+        "valid": true,
+        "validKvCount": 128,
+        "queuePosition": 14,
+        "laneId": 14,
+        "laneIteration": 0
+      },
+      "path": [
+        "SB0 · 近期滑窗",
+        "当前 SB4 · 按选择索引"
+      ]
+    },
+    {
+      "width": 1440,
+      "retainedQkFrames": 3,
+      "dependencyCells": 41,
+      "ruler": "16×64 = 44×24 px"
+    },
+    {
+      "width": 1280,
+      "focus": {
+        "kind": "work-item",
+        "rank": 0,
+        "scenarioId": "source-trace-r0",
+        "moduleId": "sparse/attention/qk-pv",
+        "operationId": "sparse/attention/qk-pv/dispatch",
+        "workItemId": 14,
+        "requestIndex": 0,
+        "tokenIndex": 2,
+        "positionId": 8194,
+        "sparseBlockIndex": 4,
+        "valid": true,
+        "validKvCount": 128,
+        "queuePosition": 14,
+        "laneId": 14,
+        "laneIteration": 0
+      },
+      "path": [
+        "SB0 · 近期滑窗",
+        "当前 SB4 · 按选择索引"
+      ]
+    },
+    {
+      "width": 1280,
+      "retainedQkFrames": 3,
+      "dependencyCells": 41,
+      "ruler": "16×64 = 44×24 px"
+    }
+  ],
+  "evidenceGateRecords": [
+    {
+      "width": 1440,
+      "name": "structure-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sources": [
+        "可能回退来源 · 槽位待载入",
+        "当前路径 · 逐槽索引待载入"
+      ],
+      "play": "等待索引",
+      "disabled": true,
+      "arcs": 0,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "structure-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "instance-flow",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "instance-tiers",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "pipeline-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sources": [
+        "可能回退来源 · 槽位待载入",
+        "当前路径 · 逐槽索引待载入"
+      ],
+      "play": "等待索引",
+      "disabled": true,
+      "arcs": 0,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sources": [
+        "可能回退来源 · 槽位待载入",
+        "当前路径 · 逐槽索引待载入"
+      ],
+      "play": "等待索引",
+      "disabled": true,
+      "arcs": 0,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1280,
+      "name": "structure-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1280,
+      "name": "instance-flow",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1280,
+      "name": "instance-tiers",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1280,
+      "name": "pipeline-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sources": [
+        "可能回退来源 · 槽位待载入",
+        "当前路径 · 逐槽索引待载入"
+      ],
+      "play": "等待索引",
+      "disabled": true,
+      "arcs": 0,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb4",
+      "reading": "↓ 当前 SB4 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sources": [
+        "可能回退来源 · 槽位待载入",
+        "当前路径 · 逐槽索引待载入"
+      ],
+      "play": "等待索引",
+      "disabled": true,
+      "arcs": 0,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1024,
+      "name": "structure-sb0",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1024,
+      "name": "instance-flow",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1024,
+      "name": "instance-tiers",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 8067–8194\n索引与填充",
+      "sources": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "play": "播放",
+      "disabled": false,
+      "arcs": 3,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "width": 1024,
+      "name": "pipeline-sb1",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n128/128 有效槽 · 工作项计数，逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sources": [
+        "可能回退来源 · 槽位待载入",
+        "当前路径 · 逐槽索引待载入"
+      ],
+      "play": "等待索引",
+      "disabled": true,
+      "arcs": 0,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "rows": [
+    {
+      "kind": "mixed-fallback",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 条件输入 · 槽位映射核查\n索引与填充",
+      "sourceStates": [
+        "当前来源 · 126 槽",
+        "当前来源 · 2 槽"
+      ],
+      "fills": 126,
+      "grids": [
+        {
+          "within": true
+        },
+        {
+          "within": true
+        },
+        {
+          "within": true
+        }
+      ]
+    },
+    {
+      "kind": "mixed-fallback",
+      "name": "dependency-hover",
+      "sourceOperands": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "kind": "mixed-fallback",
+      "name": "playback",
+      "moving": "0.86",
+      "stopped": "0.91",
+      "afterPause": "0.91"
+    },
+    {
+      "kind": "mixed-fallback",
+      "name": "source",
+      "visible": true
+    },
+    {
+      "kind": "all-unknown",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sourceStates": [
+        "可能来源 · 槽位待载入",
+        "可能来源 · 槽位待载入"
+      ],
+      "fills": 0,
+      "grids": [
+        {
+          "within": true
+        },
+        {
+          "within": true
+        },
+        {
+          "within": true
+        }
+      ]
+    },
+    {
+      "kind": "all-unknown",
+      "name": "source",
+      "visible": true
+    },
+    {
+      "kind": "window-page-fallback",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–7\n索引与填充",
+      "sourceStates": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "fills": 122,
+      "grids": [
+        {
+          "within": true
+        },
+        {
+          "within": true
+        },
+        {
+          "within": true
+        }
+      ]
+    },
+    {
+      "kind": "window-page-fallback",
+      "name": "source",
+      "visible": true
+    }
+  ],
+  "errors": [],
+  "finalRows": [
+    {
+      "kind": "mixed-fallback",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n2/128 有效槽 · 条件输入 · 槽位映射核查\n索引与填充",
+      "sourceStates": [
+        "当前来源 · 126 槽",
+        "当前来源 · 2 槽"
+      ],
+      "fills": 126,
+      "playDisabled": false,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "kind": "all-unknown",
+      "reading": "↓ 当前 SB1 → qk_kv · 128×512\n逐槽索引待载入 · 来源待确认\n索引与填充",
+      "sourceStates": [
+        "可能回退来源 · 槽位待载入",
+        "当前路径 · 逐槽索引待载入"
+      ],
+      "fills": 0,
+      "playDisabled": true,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "kind": "window-page-fallback",
+      "reading": "↓ 当前 SB0 → qk_kv · 128×512\n读取近期窗口 0–7\n索引与填充",
+      "sourceStates": [
+        "当前来源 · 128 槽",
+        "当前未参与 · 可能来源"
+      ],
+      "fills": 128,
+      "playDisabled": false,
+      "grids": [
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}
