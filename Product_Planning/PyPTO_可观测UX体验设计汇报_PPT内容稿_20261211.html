@@ -367,7 +367,7 @@
     .agenda-card h3 { margin: 6px 0 0; font-size: 25px; font-weight: 800; letter-spacing: -0.015em; }
     .agenda-card p { margin: 0; font-size: 15.5px; color: var(--text-2); line-height: 1.5; }
 
-    /* ── Gallery for V2 Screenshots (P16) ── */
+    /* ── Gallery for 多轮探索画布 Screenshots (P15) ── */
     .gallery-grid {
       flex: 1; min-height: 0;
       display: grid; grid-template-columns: 1.48fr 0.52fr; gap: 14px;
@@ -490,6 +490,336 @@
 
     svg text { font-family: var(--font-sans); }
     svg .mono { font-family: var(--font-mono); }
+
+    /* ── P14B · 未来愿景：统一计算语义与诊断闭环（浅色适配） ── */
+    .p14v-board {
+      --p14v-gutter: 16px;
+      --p14v-hub-width: min(1080px, 100%);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .p14v-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--p14v-gutter);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .p14v-input {
+      padding: 15px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .p14v-input h3,
+    .p14v-compile h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+    .p14v-input p {
+      margin: 6px 0 0;
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .p14v-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .p14v-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+    }
+    .p14v-status.is-ready {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .p14v-status.is-ready::before {
+      background: currentColor;
+    }
+    .p14v-runtime-existing {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .p14v-compile {
+      margin: 0;
+      padding: 12px 14px 10px;
+      text-align: center;
+      position: relative;
+      background: color-mix(in srgb, var(--violet) 6%, var(--surface));
+    }
+    .p14v-compile::before,
+    .p14v-compile::after {
+      content: "";
+      position: absolute;
+      inset-block: 10px;
+      width: 1px;
+      background: color-mix(in srgb, var(--violet) 22%, var(--border));
+    }
+    .p14v-compile::before { left: calc(var(--p14v-gutter) / -2); }
+    .p14v-compile::after { right: calc(var(--p14v-gutter) / -2); }
+    .p14v-compile figcaption {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .p14v-compile figcaption span {
+      color: var(--violet);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .p14v-compile svg {
+      display: block;
+      width: 100%;
+      height: 58px;
+      margin: 4px auto 2px;
+    }
+    .p14v-compile p {
+      margin: 0;
+      color: var(--text-2);
+      font-size: 12.5px;
+    }
+    .p14v-compile-links {
+      fill: none;
+      stroke: var(--violet);
+      stroke-opacity: 0.65;
+      stroke-width: 1.6;
+    }
+    .p14v-compile-nodes {
+      fill: var(--surface);
+      stroke: var(--violet);
+      stroke-width: 1.5;
+    }
+    .p14v-compile-labels {
+      fill: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+    .p14v-compile-op {
+      fill: var(--violet);
+      font-size: 12px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+    .p14v-bridge {
+      width: 100%;
+      height: 26px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .p14v-bridge path {
+      stroke: var(--primary);
+      stroke-opacity: 0.52;
+      stroke-width: 1.5;
+      fill: none;
+    }
+    .p14v-bridge .p14v-bridge-planned {
+      stroke: var(--amber);
+      stroke-opacity: 0.78;
+      stroke-dasharray: 4 4;
+    }
+    .p14v-bridge .p14v-bridge-joint {
+      fill: var(--primary);
+    }
+    .p14v-model {
+      width: var(--p14v-hub-width);
+      margin: 0 auto;
+      padding: 13px 28px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--r-lg);
+      background: linear-gradient(180deg, var(--primary-soft), color-mix(in srgb, var(--primary) 3%, var(--surface)));
+    }
+    .p14v-model-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--primary);
+      letter-spacing: 0.1em;
+      margin-bottom: 5px;
+    }
+    .p14v-model strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .p14v-model p {
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin: 5px 0 0;
+    }
+    .p14v-arrow {
+      height: 46px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .p14v-arrow::before {
+      content: "";
+      width: 1.5px;
+      height: 9px;
+      background: var(--primary-border);
+    }
+    .p14v-arrow strong {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .p14v-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--p14v-gutter);
+    }
+    .p14v-card {
+      display: grid;
+      grid-template-columns: 152px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-height: 132px;
+      padding: 14px 14px 12px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: linear-gradient(155deg, color-mix(in srgb, var(--p14v-accent) 6%, var(--surface)), var(--surface) 72%);
+    }
+    .p14v-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--p14v-accent), transparent 85%);
+    }
+    .p14v-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--p14v-accent);
+    }
+    .p14v-card-bottom { margin-top: 8px; }
+    .p14v-card-q {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .p14v-card-copy {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+    .p14v-card-visual {
+      min-height: 82px;
+      display: grid;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid color-mix(in srgb, var(--p14v-accent) 24%, var(--border));
+      border-radius: var(--r-sm);
+      padding: 2px;
+    }
+    .p14v-card-visual svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .p14v-outcome {
+      width: var(--p14v-hub-width);
+      margin: 12px auto 0;
+      padding: 13px 22px;
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--r-md);
+      background: linear-gradient(90deg, var(--primary-soft), var(--surface-2) 48%);
+    }
+    .p14v-outcome-status {
+      display: inline-block;
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .p14v-outcome h3 {
+      margin: 3px 0 0;
+      color: var(--text);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .p14v-outcome-steps {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      position: relative;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      text-align: center;
+    }
+    .p14v-outcome-steps::before {
+      content: "";
+      position: absolute;
+      inset-inline: calc(100% / 12);
+      top: 5px;
+      height: 1.5px;
+      background: var(--primary-border);
+    }
+    .p14v-outcome-steps li {
+      position: relative;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .p14v-outcome-steps li::before {
+      content: "";
+      display: block;
+      width: 10px;
+      height: 10px;
+      margin: 0 auto 8px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      background: var(--surface);
+    }
+    .p14v-outcome-steps li:last-child::before {
+      background: var(--primary);
+    }
 
     /* ── Persistent Magic Move Stage (P12 Full <-> P13 Left-Dock, Pixel-Aligned) ── */
     .shared-atlas-layer {
@@ -4095,6 +4425,44 @@
         <div class="s-body">
           <div class="hero-box">
             <svg viewBox="0 0 1280 435" width="100%" height="100%" aria-label="人机共享证据画布闭环图">
+              <g transform="translate(113 0)">
+                <!-- Left limitation -->
+                <rect x="28" y="34" width="290" height="165" rx="16" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16"/>
+                <text x="52" y="72" font-size="14" font-weight="800" fill="#64748b" class="mono">CHAT-ONLY 局限</text>
+                <text x="52" y="108" font-size="22" font-weight="800" fill="currentColor">纯对话</text>
+                <text x="52" y="142" font-size="14.5" fill="currentColor" opacity="0.72">线性文本看不清 72 核空间拓扑</text>
+                <text x="52" y="168" font-size="14.5" fill="#dc2626" font-weight="700">人类难审查、难信任</text>
+
+                <!-- Bottom-left limitation -->
+                <rect x="28" y="232" width="290" height="165" rx="16" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16"/>
+                <text x="52" y="270" font-size="14" font-weight="800" fill="#64748b" class="mono">TOOL-ONLY 局限</text>
+                <text x="52" y="306" font-size="22" font-weight="800" fill="currentColor">纯图形工具</text>
+                <text x="52" y="340" font-size="14.5" fill="currentColor" opacity="0.72">能看清瓶颈，但无法自动改码</text>
+                <text x="52" y="366" font-size="14.5" fill="#dc2626" font-weight="700">看图与重构仍然割裂</text>
+
+                <!-- Converging arrows -->
+                <path d="M 326,116 C 390,116 390,216 446,216" fill="none" stroke="#d97706" stroke-width="3"/>
+                <path d="M 326,314 C 390,314 390,216 446,216" fill="none" stroke="#d97706" stroke-width="3"/>
+
+                <!-- Center Convergence: Evidence Canvas + 4-Step Loop -->
+                <circle cx="720" cy="216" r="185" fill="#d97706" fill-opacity="0.06" stroke="#d97706" stroke-width="2" stroke-dasharray="8 6"/>
+                <circle cx="720" cy="216" r="96" fill="#1953fc" fill-opacity="0.12" stroke="#1953fc" stroke-width="2.5"/>
+                <text x="720" y="206" text-anchor="middle" font-size="21" font-weight="800" fill="#1953fc">人机共享</text>
+                <text x="720" y="236" text-anchor="middle" font-size="21" font-weight="800" fill="#1953fc">证据画布</text>
+
+                <!-- 4 Loop Nodes -->
+                <rect x="634" y="14" width="172" height="46" rx="23" fill="var(--surface)" stroke="#1953fc" stroke-width="2"/>
+                <text x="720" y="43" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">1. 生成 & 静态审查</text>
+
+                <rect x="854" y="193" width="172" height="46" rx="23" fill="var(--surface)" stroke="#7c3aed" stroke-width="2"/>
+                <text x="940" y="222" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">2. 上板诊断下钻</text>
+
+                <rect x="634" y="374" width="172" height="46" rx="23" fill="var(--surface)" stroke="#d97706" stroke-width="2"/>
+                <text x="720" y="403" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">3. 多轮探索 & 决策</text>
+
+                <rect x="414" y="193" width="172" height="46" rx="23" fill="var(--surface)" stroke="#059669" stroke-width="2"/>
+                <text x="500" y="222" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">4. 改码 & 门禁复验</text>
+              </g>
               <!-- Left limitation -->
               <rect x="28" y="34" width="290" height="165" rx="16" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16"/>
               <text x="52" y="72" font-size="14" font-weight="800" fill="#64748b" class="mono">CHAT-ONLY 局限</text>
@@ -4146,6 +4514,8 @@
           </div>
         </div>
         <div class="s-foot">
+          <span>一线趋势：开发者已在用 AI 做 <code>git bisect</code> / 画图 / 改码，下一步需升级为原生共享画布</span>
+          <span>紧接演示 AI-Native 多轮探索画布</span>
           <span>实践趋势：开发者已广泛应用 AI 辅助定位、可视化与重构，亟需升级为原生共享画布</span>
           <span>落地形态：V1 对话闭环工作台 × V2 多轮探索画布</span>
         </div>
@@ -4156,6 +4526,15 @@
       </aside>
     </section>
 
+    <!-- ==================== P14B · 未来愿景：问题驱动的诊断与优化闭环 ==================== -->
+    <section class="slide-wrap" id="p14b-vision" data-chapter="4" data-page-label="14B" data-title="未来愿景 · 让运行问题沿计算语义追溯到源码">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 未来愿景 · P14B</div>
+            <h2 class="s-title">让运行问题沿计算语义追溯到源码</h2>
+          </div>
+          <span class="s-tag tag-violet">未来愿景 · 统一计算语义</span>
     <!-- ==================== P07 · 角色与工具使用变化（新增页） ==================== -->
     <section class="slide-wrap" data-chapter="5" data-title="V1 对话闭环工作台：三轮贯通生成审查、上板诊断与代码重构">
       <article class="slide">
@@ -4167,19 +4546,156 @@
           <span class="s-tag tag-amber">交互原型</span>
         </div>
         <div class="s-body">
-          <div class="proto-frame">
-            <div class="proto-bar">
-              <div class="proto-dots"><i></i><i></i><i></i></div>
-              <div class="proto-url">Design/full-stroy/index.html</div>
-              <div class="proto-actions">
-                <a class="proto-btn proto-btn--primary" href="../Design/full-stroy/index.html" target="_blank">新窗口全屏 ↗</a>
+          <div class="p14v-board">
+            <div class="p14v-inputs" role="group" aria-label="静态分析、编译优化与动态信息">
+              <div class="p14v-input">
+                <h3>静态分析</h3>
+                <p>源码与计算规则<br/>计算关系、数据划分与逻辑执行</p>
+                <p><span class="p14v-status is-ready">已完成</span></p>
+              </div>
+              <figure class="p14v-compile">
+                <figcaption><h3>编译优化</h3><span>白盒化愿景 · 示例</span></figcaption>
+                <svg viewBox="0 0 450 64" role="img" aria-label="原始操作 A 和 B 融合为操作 AB，再拆分为 AB₁ 和 AB₂。连线表示各操作之间的来源映射。">
+                  <g class="p14v-compile-links">
+                    <path d="M62 15C119 15 146 32 204 32"/>
+                    <path d="M62 49C119 49 146 32 204 32"/>
+                    <path d="M246 32C304 32 331 15 388 15"/>
+                    <path d="M246 32C304 32 331 49 388 49"/>
+                  </g>
+                  <g class="p14v-compile-nodes">
+                    <rect x="22" y="3" width="40" height="24" rx="12"/><rect x="22" y="37" width="40" height="24" rx="12"/>
+                    <rect x="204" y="20" width="42" height="24" rx="12"/>
+                    <rect x="388" y="3" width="40" height="24" rx="12"/><rect x="388" y="37" width="40" height="24" rx="12"/>
+                  </g>
+                  <g class="p14v-compile-labels">
+                    <text x="42" y="19">A</text><text x="42" y="53">B</text><text x="225" y="36">AB</text>
+                    <text x="408" y="19">AB₁</text><text x="408" y="53">AB₂</text>
+                  </g>
+                  <g class="p14v-compile-op">
+                    <text x="126" y="54">融合</text><text x="324" y="54">拆分</text>
+                  </g>
+                </svg>
+                <p>从执行对象回看优化变换与源码来源</p>
+              </figure>
+              <div class="p14v-input">
+                <h3>运行仿真 / 动态信息</h3>
+                <p><span class="p14v-status">仿真与实测证据待接入统一模型</span></p>
+                <p class="p14v-runtime-existing">已有运行调优能力，持续建设中</p>
               </div>
             </div>
-            <div class="proto-viewport">
-              <iframe id="iframe-v1" class="proto-iframe" data-src="../Design/full-stroy/index.html" title="V1 对话驱动算子开发闭环"></iframe>
-            </div>
-          </div>
 
+            <svg class="p14v-bridge" viewBox="0 0 1492 32" aria-hidden="true">
+              <path d="M242 0Q242 15 264 15H746M746 0V32"/>
+              <path class="p14v-bridge-planned" d="M1250 0Q1250 15 1228 15H746"/>
+              <circle class="p14v-bridge-joint" cx="746" cy="15" r="3.5"/>
+            </svg>
+
+            <div class="p14v-model" role="group" aria-label="统一计算语义模型">
+              <div>
+                <div class="p14v-model-kicker">SHARED COMPUTE SEMANTICS</div>
+                <strong>统一计算语义模型</strong>
+                <p>对象身份、关系映射与证据来源保持一致</p>
+              </div>
+            </div>
+
+            <div class="p14v-arrow">
+              <strong id="p14v-views-title">三个核心观察视角 · 动态静态切换溯源问题</strong>
+              <svg width="16" height="16" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1V15M3 10L8 15L13 10" stroke="var(--primary)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+
+            <div class="p14v-cards" role="group" aria-labelledby="p14v-views-title">
+              <div class="p14v-card" style="--p14v-accent:var(--emerald)">
+                <div>
+                  <h3 class="p14v-card-title">Assignment / 数据</h3>
+                  <div class="p14v-card-bottom">
+                    <div class="p14v-card-q">计算被分配到哪里？</div>
+                    <div class="p14v-card-copy">逻辑分配 ⇄ 运行时任务与资源映射</div>
+                  </div>
+                </div>
+                <div class="p14v-card-visual">
+                  <svg viewBox="0 0 320 83" aria-hidden="true">
+                    <g class="mono" font-size="9" fill="var(--muted)"><text x="11" y="19">RANK 0</text><text x="11" y="47">RANK 1</text></g>
+                    <rect x="72" y="8" width="228" height="23" rx="5" fill="var(--surface)" stroke="var(--border-strong)"/>
+                    <rect x="72" y="36" width="228" height="23" rx="5" fill="var(--surface)" stroke="var(--border-strong)"/>
+                    <rect x="81" y="13" width="45" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 22%, var(--surface))" stroke="var(--p14v-accent)"/>
+                    <rect x="131" y="13" width="45" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 10%, var(--surface))"/>
+                    <rect x="181" y="13" width="45" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 10%, var(--surface))"/>
+                    <rect x="81" y="41" width="45" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 10%, var(--surface))"/>
+                    <rect x="131" y="41" width="45" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 10%, var(--surface))"/>
+                    <rect x="181" y="41" width="45" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 10%, var(--surface))"/>
+                    <text x="90" y="23" font-size="9" font-weight="700" class="mono" fill="var(--p14v-accent)">QK</text>
+                    <path d="M104 26V33L152 38" stroke="var(--p14v-accent)" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+                    <text x="228" y="74" font-size="9" font-weight="700" class="mono" fill="var(--p14v-accent)">TASK → CORE</text>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="p14v-card" style="--p14v-accent:var(--amber)">
+                <div>
+                  <h3 class="p14v-card-title">Pipeline / 时间</h3>
+                  <div class="p14v-card-bottom">
+                    <div class="p14v-card-q">计算何时、如何执行？</div>
+                    <div class="p14v-card-copy">逻辑执行时序 ⇄ 真实运行中的对应事件</div>
+                  </div>
+                </div>
+                <div class="p14v-card-visual">
+                  <svg viewBox="0 0 320 83" aria-hidden="true">
+                    <g class="mono" font-size="9" fill="var(--muted)"><text x="11" y="22">AIC</text><text x="11" y="45">AIV</text><text x="11" y="67">DMA</text></g>
+                    <g stroke="var(--border-strong)" stroke-width="1"><path d="M49 17H304M49 40H304M49 63H304"/></g>
+                    <rect x="52" y="11" width="93" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 24%, var(--surface))" stroke="var(--p14v-accent)"/>
+                    <rect x="151" y="11" width="39" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 13%, var(--surface))"/>
+                    <rect x="78" y="34" width="47" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 20%, var(--surface))" stroke="var(--p14v-accent)"/>
+                    <rect x="196" y="34" width="80" height="13" rx="3" fill="color-mix(in srgb, var(--p14v-accent) 20%, var(--surface))" stroke="var(--p14v-accent)"/>
+                    <rect x="54" y="57" width="47" height="13" rx="3" fill="var(--border-strong)"/>
+                    <rect x="115" y="57" width="55" height="13" rx="3" fill="var(--border-strong)"/>
+                    <path d="M145 5V75" stroke="var(--p14v-accent)" stroke-dasharray="3 3" stroke-width="1.6"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="p14v-card" style="--p14v-accent:var(--primary)">
+                <div>
+                  <h3 class="p14v-card-title">Graph / 计算</h3>
+                  <div class="p14v-card-bottom">
+                    <div class="p14v-card-q">为什么形成这条路径？</div>
+                    <div class="p14v-card-copy">计算规则与依赖 ⇄ 对应的实际执行证据</div>
+                  </div>
+                </div>
+                <div class="p14v-card-visual">
+                  <svg viewBox="0 0 320 83" aria-hidden="true">
+                    <g stroke="color-mix(in srgb, var(--p14v-accent) 60%, var(--border-strong))" fill="none" stroke-width="1.5">
+                      <path d="M63 42H109M167 42H209M236 42H273M137 30V12H202V30"/>
+                    </g>
+                    <rect x="17" y="28" width="47" height="29" rx="6" fill="var(--surface)" stroke="color-mix(in srgb, var(--p14v-accent) 45%, var(--border-strong))"/>
+                    <rect x="109" y="28" width="58" height="29" rx="6" fill="color-mix(in srgb, var(--p14v-accent) 18%, var(--surface))" stroke="var(--p14v-accent)" stroke-width="1.5"/>
+                    <rect x="209" y="28" width="49" height="29" rx="6" fill="var(--surface)" stroke="color-mix(in srgb, var(--p14v-accent) 45%, var(--border-strong))"/>
+                    <rect x="274" y="28" width="36" height="29" rx="6" fill="var(--surface)" stroke="color-mix(in srgb, var(--p14v-accent) 45%, var(--border-strong))"/>
+                    <g fill="var(--text)" text-anchor="middle" class="mono" font-size="10" font-weight="600">
+                      <text x="40" y="46">Load</text>
+                      <text x="138" y="46" fill="var(--p14v-accent)" font-weight="800">QK</text>
+                      <text x="234" y="46">Norm</text>
+                      <text x="292" y="46">PV</text>
+                    </g>
+                    <path d="M167 12H202" stroke="var(--p14v-accent)" stroke-width="1.5" stroke-dasharray="3 4"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="p14v-outcome" role="group" aria-labelledby="p14v-outcome-title">
+              <div>
+                <span class="p14v-outcome-status">未来目标</span>
+                <h3 id="p14v-outcome-title">问题驱动的诊断与优化闭环</h3>
+              </div>
+              <ol class="p14v-outcome-steps">
+                <li>发现问题</li>
+                <li>定位执行</li>
+                <li>追溯编译优化</li>
+                <li>关联源码</li>
+                <li>针对性优化</li>
+                <li>验证效果</li>
+              </ol>
+            </div>
           <div class="strip-3">
             <div class="chip-card"><span class="chip-num">T1</span><div><b>上板前透明审查</b><span>决策路径 + Graph/Pipeline/Assignment</span></div></div>
             <div class="chip-card"><span class="chip-num">T2</span><div><b>回传产物包定位 2.5× 双峰</b><span>直指 <code>qk_order</code> 24 核组同余碰撞</span></div></div>
@@ -4187,11 +4703,23 @@
           </div>
         </div>
         <div class="s-foot">
-          <span>本地原型：<code>Design/full-stroy/index.html</code></span>
-          <span>定位：单算子高效迭代标准工作台</span>
+          <span><strong>静态分析、编译优化白盒化与动态仿真汇入统一计算语义模型，支撑问题驱动的诊断与优化闭环。</strong></span>
+          <span>P14B · 未来愿景</span>
         </div>
       </article>
       <aside class="notes">
+        <div class="notes-label"><span>P14B 演讲备注</span><span>1.5 min</span></div>
+        未来愿景的核心在于建立“统一计算语义模型”：将已完成的静态分析、白盒化编译优化变换以及待接入的运行仿真与实测证据收敛到同一套对象身份与映射关系上，通过 Assignment、Pipeline、Graph 三个核心视角实现动静态自由切换溯源，最终跑通“发现问题 → 定位执行 → 追溯编译优化 → 关联源码 → 针对性优化 → 验证效果”的完整诊断优化闭环。
+      </aside>
+    </section>
+
+    <!-- ==================== P15 · 多轮探索画布实机截图拼图 ==================== -->
+    <section class="slide-wrap" data-chapter="4" data-page-label="15" data-title="AI-Native 多轮探索画布">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">04 AI-NATIVE 研发闭环 · 多轮探索画布 · P15</div>
+            <h2 class="s-title">多轮探索画布：面向极致调优的多分支演进、靶心门禁与 A/B 对照</h2>
         <div class="notes-label"><span>P22 演讲备注 / 实机演示</span><span>2 min</span></div>
         演示建议：左栏点顶部 01→02→03 阶段跳转，重点展示 Turn 2 中拖入运行产物包后，右侧画布直接展开 72 核泳道并下钻到 Assignment，勾选建议 1 即可触发 Turn 3 重构。
       </aside>
@@ -4205,12 +4733,12 @@
             <div class="s-kicker">05 AI-Native 研发新范式 · 范式二</div>
             <h2 class="s-title">V2 多轮探索画布：面向高阶调优的多分支演进、靶心门禁与 A/B 对照</h2>
           </div>
-          <a class="s-tag tag-blue" style="text-decoration:none;" href="../Design/full-stroy/v2/index.html" target="_blank">打开 V2 实机交互 ↗</a>
+          <a class="s-tag tag-blue" style="text-decoration:none;" href="../Design/full-stroy/v2/index.html" target="_blank">打开实机交互 ↗</a>
         </div>
         <div class="s-body">
           <div class="gallery-grid" id="v2Gallery">
             <div class="shot-main">
-              <img id="v2MainImg" src="../Design/full-stroy/v2/screenshots/landscape-bubbles-dark.png" alt="V2 演进地形画布实机截图" />
+              <img id="v2MainImg" src="../Design/full-stroy/v2/screenshots/landscape-bubbles-dark.png" alt="多轮探索画布的演进地形实机截图" />
               <div class="shot-caption" id="v2MainCap">演进地形（Landscape）· 气泡节点记录多轮实验演化 + 框选 A/B 对照</div>
             </div>
             <div class="shot-side">
@@ -4232,6 +4760,13 @@
           </div>
         </div>
         <div class="s-foot">
+          <span>实机截图来源：<code>Design/full-stroy/v2/screenshots/</code>（点击右侧缩略图可切换主图）</span>
+          <span>地形 / 靶心 / 泳道三视图共享同一实验谱系</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P15 演讲备注</span><span>2 min</span></div>
+        高难度算子调优往往需要 10+ 轮并行探索，纯对话流会淹没历史上下文。多轮探索画布通过演进地形、靶心门禁、分支泳道三视图，把个人隐性试错沉淀为可追溯的团队实验资产。
           <span>实机截图来源：<code>Design/full-stroy/v2/screenshots/</code></span>
           <span>支持与 V1 一键互跳</span>
         </div>
@@ -4243,6 +4778,7 @@
     </section>
 
     <!-- ==================== P16 · 业务价值账与北极星指标 ==================== -->
+    <section class="slide-wrap" data-chapter="5" data-page-label="16" data-title="业务价值账与北极星指标">
     <section class="slide-wrap" data-chapter="6" data-title="将体验体系投入转化为可量化的研发交付效率">
       <article class="slide">
         <div class="s-head">
@@ -4306,6 +4842,7 @@
     </section>
 
     <!-- ==================== P17 · 三阶段落地路线图 ==================== -->
+    <section class="slide-wrap" data-chapter="6" data-page-label="17" data-title="落地路线图：复用现有资产，三阶段演进">
     <section class="slide-wrap" data-chapter="6" data-title="复用现有工程资产，分三阶段稳步推进演进落地">
       <article class="slide">
         <div class="s-head">
@@ -4353,7 +4890,7 @@
               <text x="896" y="148" font-size="22" font-weight="800" fill="#059669">Agent 闭环</text>
               <text x="896" y="182" font-size="14.5" font-weight="700" fill="currentColor">1. 人机共读观测数据契约</text>
               <text x="896" y="206" font-size="13" fill="currentColor" opacity="0.68">关键路径 / 死锁环 / IR Diff 标准化</text>
-              <text x="896" y="246" font-size="14.5" font-weight="700" fill="currentColor">2. V1 对话 + V2 探索画布产品化</text>
+              <text x="896" y="246" font-size="14.5" font-weight="700" fill="currentColor">2. 对话闭环 + 多轮探索画布产品化</text>
               <text x="896" y="270" font-size="13" fill="currentColor" opacity="0.68">沉淀团队级实验谱系与门禁资产</text>
               <text x="896" y="310" font-size="14.5" font-weight="700" fill="currentColor">3. 诊断 → 重构 → 验证闭环</text>
               <text x="896" y="334" font-size="13" fill="currentColor" opacity="0.68">Agent 自动产出修复 PR 并 A/B 复测</text>
@@ -4372,6 +4909,7 @@
     </section>
 
     <!-- ==================== P18 · 协同机制与拍板事项 ==================== -->
+    <section class="slide-wrap" data-chapter="6" data-page-label="18" data-title="协同机制与需业务团队拍板的 3 件事">
     <section class="slide-wrap" data-chapter="6" data-title="跨团队协同机制与核心待决策事项">
       <article class="slide">
         <div class="s-head">
@@ -4617,6 +5155,7 @@
         });
       });
 
+      // 多轮探索画布 Screenshot Gallery switcher (P15)
       // P05 Two-Stage Sliding Stage (Stage 0: Closed Copilot + Analysis -> Stage 1: Analysis + 2.5D Open Base)
       const p5Viewport = document.getElementById('p5Viewport');
       let p5Stage = 0;
@@ -4735,13 +5274,16 @@
         });
       }
       function renderOverview() {
-        overviewGrid.innerHTML = slides.map((s, idx) => `
+        overviewGrid.innerHTML = slides.map((s, idx) => {
+          const insertedBefore = slides.slice(0, idx).filter((n) => n.dataset.pageLabel).length;
+          return `
           <button type="button" class="ov-item ${idx === current ? 'is-current' : ''}" data-ov="${idx}">
-            <div class="ov-num">P${s.dataset.pageLabel || pad(idx >= 7 ? idx : idx + 1)}</div>
+            <div class="ov-num">P${s.dataset.pageLabel || pad(idx + 1 - insertedBefore)}</div>
             <div class="ov-title">${s.dataset.title || ''}</div>
             <div class="ov-mod">${chapterNames[s.dataset.chapter] || ''}</div>
           </button>
-        `).join('');
+        `;
+        }).join('');
       }
 
       function go(idx, scrollInto = false) {
