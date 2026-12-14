@@ -350,22 +350,23 @@
     }
     .cover-meta strong { color: var(--text); }
 
-    /* ── Agenda Grid (P02 · High-Level 4 Chapters) ── */
+    /* ── Agenda Grid (P02 · 6 Chapters · 3x2) ── */
     .agenda-grid {
-      flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; align-content: center;
+      flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-content: center;
     }
     .agenda-card {
-      text-align: left; padding: 34px 36px;
+      text-align: left; padding: 26px 26px;
       border-radius: var(--r-lg); background: var(--surface-2); border: 1px solid var(--border);
-      cursor: pointer; display: flex; flex-direction: column; gap: 12px;
+      cursor: pointer; display: flex; flex-direction: column; gap: 10px;
       transition: all 0.16s ease; font-family: var(--font-sans); color: var(--text);
+      min-height: 196px;
     }
     .agenda-card:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
     .agenda-top { display: flex; align-items: center; justify-content: space-between; }
-    .agenda-num { font-family: var(--font-mono); font-size: 34px; font-weight: 800; color: var(--primary); line-height: 1; }
-    .agenda-pages { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
-    .agenda-card h3 { margin: 6px 0 0; font-size: 25px; font-weight: 800; letter-spacing: -0.015em; }
-    .agenda-card p { margin: 0; font-size: 15.5px; color: var(--text-2); line-height: 1.5; }
+    .agenda-num { font-family: var(--font-mono); font-size: 28px; font-weight: 800; color: var(--primary); line-height: 1; }
+    .agenda-pages { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--muted); padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+    .agenda-card h3 { margin: 6px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.015em; }
+    .agenda-card p { margin: 0; font-size: 14px; color: var(--text-2); line-height: 1.55; }
 
     /* ── Gallery for V2 Screenshots (P16) ── */
     .gallery-grid {
@@ -734,32 +735,500 @@
       border-radius: 14px;
       transform-origin: top left;
     }
-    /* When arriving at P14 from P13: expand smoothly from P13's left-dock rect (52,124,836x612) to P12/P14 full rect (40,96,1360x650) */
-    .slide-wrap.is-expanding-from-p13 .p14-demo-frame {
-      animation: p14ExpandFromLeft 0.64s cubic-bezier(0.22, 1, 0.36, 1) both;
+    /* ── P18 Pain -> Need Refinement ── */
+    .p13-context-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(220, 38, 38, 0.22);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rose);
+      flex-shrink: 0;
     }
-    @keyframes p14ExpandFromLeft {
-      from {
-        opacity: 0.2;
-        transform: translate(12px, 28px) scale(0.6147, 0.9415);
-      }
-      to {
-        opacity: 1;
-        transform: translate(0, 0) scale(1, 1);
-      }
+    .p13-pain-card {
+      padding: 14px 16px;
+      gap: 12px;
     }
-    /* Outgoing P13 shared atlas layer expands back to full P12 rect while fading out */
-    .shared-atlas-layer.is-expanding-out {
-      visibility: visible !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    .p13-pain-card b {
+      font-size: 15.5px;
+      margin-bottom: 4px;
     }
-    .shared-atlas-layer.is-expanding-out .shared-atlas-frame {
-      left: 40px !important;
-      top: 100px !important;
-      width: 1360px !important;
-      height: 646px !important;
+    .p13-pain-card span {
+      font-size: 12.5px;
+      line-height: 1.48;
+    }
+    .p13-need-row {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .p13-need-row em {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* ── P19 Split-Stage Live Demo + Deep UX Highlights Panel ── */
+    .p14-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 392px;
+      gap: 16px;
+      transition: grid-template-columns 0.42s cubic-bezier(0.22, 1, 0.36, 1), gap 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .p14-grid.is-expanded {
+      grid-template-columns: minmax(0, 1fr) 0px !important;
+      gap: 0 !important;
+    }
+    .p14-hl-col {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      transition: opacity 0.28s ease;
+    }
+    .p14-grid.is-expanded .p14-hl-col {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .p14-hl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 4px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .p14-hl-header span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.08em;
+    }
+    .p14-hl-header small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .p14-hl-card {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--font-sans);
+      transition: all 0.18s ease;
+      flex: 1;
+      min-height: 0;
+      justify-content: center;
+    }
+    .p14-hl-card:hover {
+      border-color: var(--primary-border);
+      background: var(--surface);
+    }
+    .p14-hl-card.is-active {
+      border-color: var(--primary-border);
+      border-left-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px rgba(25, 83, 252, 0.08);
+    }
+    .p14-hl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .p14-hl-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .p14-hl-card i {
+      font-style: normal;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .p14-hl-card.is-active i {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .p14-hl-card .hl-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p14-hl-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .p14-hl-card.is-active .p14-hl-tag {
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+    .p14-hl-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text-2);
+    }
+    .p14-hl-metric {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      opacity: 0.88;
+    }
+    .p20-prompt-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      line-height: 1.45;
+    }
+    .p14-hl-card.is-active .p20-prompt-chip {
+      border-color: var(--primary-border);
+      background: var(--surface);
+    }
+    .p20-render-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text-2);
+    }
+    .p20-render-row em {
+      font-style: normal;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    #p20Grid .p14-hl-card {
+      padding: 8px 11px;
+      gap: 6px;
+    }
+    #p20Grid .p20-prompt-chip {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #p20Grid .p20-render-row {
+      font-size: 11.5px;
+      line-height: 1.38;
+    }
+    .p20-wf-box {
+      width: 100%;
+      height: 88px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .p14-hl-card.is-active .p20-wf-box {
+      border-color: var(--primary-border);
+      box-shadow: inset 0 0 0 1px rgba(25, 83, 252, 0.08);
+    }
+    /* ── P18 Full-Width Demo + Single-Highlight Stepper (Matches P16 Proportions) ── */
+    .p18-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .p18-step-dot {
+      height: 28px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .p18-step-dot:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .p18-step-dot.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(25, 83, 252, 0.22);
+    }
+    .p18-spotlight {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .p18-spot-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .p18-spot-text {
+      font-size: 13px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p18-spot-text strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+    /* ── P19 Slide-In Left Agent Dialog + Right Corresponding Demo Stage (Seamless from P18) ── */
+    .p19-shell {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 400px minmax(0, 1fr);
+      gap: 14px;
+    }
+    .p19-agent {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    html[data-view="slide"] .slide-wrap.is-current .p19-agent {
+      animation: p19AgentSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes p19AgentSlideIn {
+      from { opacity: 0; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .p19-agent-head {
+      height: 40px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .p19-agent-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .p19-agent-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .p19-agent-thread {
+      flex: 1;
+      min-height: 0;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .p19-turn {
+      text-align: left;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-left: 3px solid transparent;
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--font-sans);
+      opacity: 0.62;
+      transition: all 0.2s ease;
+    }
+    .p19-turn:hover {
+      opacity: 0.92;
+      border-color: var(--primary-border);
+    }
+    .p19-turn.is-active {
+      opacity: 1;
+      border-color: var(--primary-border);
+      border-left-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 6px 18px rgba(25, 83, 252, 0.08);
+    }
+    .p19-turn-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .p19-turn-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .p19-turn.is-active .p19-turn-tag { color: var(--primary); }
+    .p19-turn-level {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .p19-turn.is-active .p19-turn-level {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .p19-user-msg {
+      align-self: flex-end;
+      max-width: 94%;
+      padding: 8px 11px;
+      border-radius: 11px 11px 3px 11px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .p19-agent-reply {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-2);
+    }
+    .p19-turn:not(.is-active) .p19-agent-reply,
+    .p19-turn:not(.is-active) .p19-call-pill {
+      display: none;
+    }
+    .p19-call-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--surface-2);
+      border: 1px dashed var(--primary-border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p19-agent-input {
+      padding: 9px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .p19-send-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .p19-stage {
+      min-width: 0;
+      min-height: 0;
+      border-radius: 14px;
     }
     /* ── P05 Two-Stage Horizontal Sliding Stage (Col1+Col2 -> Slide Left -> Col2+Col3) ── */
     .p5-viewport {
@@ -945,12 +1414,12 @@
       <button class="chap-btn" data-goto="2">01 趋势与标杆</button>
       <button class="chap-btn" data-goto="8">02 问题与矛盾</button>
       <button class="chap-btn" data-goto="12">03 战略与架构</button>
-      <button class="chap-btn" data-goto="15">04 全栈方案</button>
-      <button class="chap-btn" data-goto="24">05 AI-Native</button>
-      <button class="chap-btn" data-goto="27">06 价值与落地</button>
+      <button class="chap-btn" data-goto="14">04 全栈方案</button>
+      <button class="chap-btn" data-goto="21">05 AI-Native</button>
+      <button class="chap-btn" data-goto="25">06 体系与落地</button>
     </nav>
     <div class="controls">
-      <span class="counter" id="slideCounter">01 / 28</span>
+      <span class="counter" id="slideCounter">01 / 33</span>
       <button class="ctrl-btn" id="btnOverview" title="快捷键 G">全览</button>
       <button class="ctrl-btn" id="btnNotes" title="快捷键 N">讲稿</button>
       <button class="ctrl-btn" id="btnView">长文审阅</button>
@@ -1004,51 +1473,52 @@
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">AGENDA · P02</div>
+            <div class="s-kicker">AGENDA · CONTENTS</div>
             <h2 class="s-title">汇报目录</h2>
           </div>
-          <span class="s-tag tag-blue">点击卡片直达章节</span>
         </div>
         <div class="s-body">
           <div class="agenda-grid">
             <button type="button" class="agenda-card" data-goto="2">
-              <div class="agenda-top"><span class="agenda-num">01</span><span class="agenda-pages">P03 – P06B</span></div>
-              <div class="agenda-top"><span class="agenda-num">01</span><span class="agenda-pages">P03 – P13</span></div>
-              <h3>洞察与体验架构</h3>
-              <p>趋势与范式洞察 → PyPTO 用户问题分析 → 差异化护城河与体验总图</p>
+              <div class="agenda-top"><span class="agenda-num">01</span><span class="agenda-pages">P03 – P08</span></div>
+              <h3>趋势与标杆洞察</h3>
+              <p>开发流程重构、可观测演进、开放原子底座与行业前沿标杆拆解</p>
             </button>
-            <button type="button" class="agenda-card" data-goto="7">
-              <div class="agenda-top"><span class="agenda-num">02</span><span class="agenda-pages">P07 – P12</span></div>
-            <button type="button" class="agenda-card" data-goto="13">
-              <div class="agenda-top"><span class="agenda-num">02</span><span class="agenda-pages">P14 – P22</span></div>
+            <button type="button" class="agenda-card" data-goto="8">
+              <div class="agenda-top"><span class="agenda-num">02</span><span class="agenda-pages">P09 – P12</span></div>
+              <h3>用户问题与核心矛盾</h3>
+              <p>内部研发痛点分布、外部生态 AI 协作成态与 L3/L2/L1 三层断层</p>
+            </button>
+            <button type="button" class="agenda-card" data-goto="12">
+              <div class="agenda-top"><span class="agenda-num">03</span><span class="agenda-pages">P13 – P14</span></div>
+              <h3>体验战略与总体架构</h3>
+              <p>全栈可观测体验总图与同一算子四形态总体架构映射</p>
+            </button>
+            <button type="button" class="agenda-card" data-goto="14">
+              <div class="agenda-top"><span class="agenda-num">04</span><span class="agenda-pages">P15 – P21</span></div>
               <h3>全栈可观测体验方案</h3>
-              <p>三层穿透原型（整网 → 泳道 → 编译）+ 底层可观测图元与对象体系</p>
+              <p>L3 整网层栈 → L2 设备泳道与对话交互 → L1 编译诊断工作台</p>
             </button>
-            <button type="button" class="agenda-card" data-goto="13">
-              <div class="agenda-top"><span class="agenda-num">03</span><span class="agenda-pages">P13 – P15</span></div>
-            <button type="button" class="agenda-card" data-goto="22">
-              <div class="agenda-top"><span class="agenda-num">03</span><span class="agenda-pages">P23 – P25</span></div>
+            <button type="button" class="agenda-card" data-goto="21">
+              <div class="agenda-top"><span class="agenda-num">05</span><span class="agenda-pages">P22 – P25</span></div>
               <h3>AI-Native 研发新范式</h3>
-              <p>人机共享证据画布 → V1 对话闭环 + V2 多轮探索画布</p>
+              <p>人机共享证据画布、V1/V2 实机工作台与 Agent 时代四大核心护城河</p>
             </button>
-            <button type="button" class="agenda-card" data-goto="16">
-              <div class="agenda-top"><span class="agenda-num">04</span><span class="agenda-pages">P16 – P18</span></div>
             <button type="button" class="agenda-card" data-goto="25">
-              <div class="agenda-top"><span class="agenda-num">04</span><span class="agenda-pages">P26 – P28</span></div>
-              <h3>业务价值与落地共建</h3>
-              <p>效率收益、体验北极星指标、分阶段演进路线与协同决策事项</p>
+              <div class="agenda-top"><span class="agenda-num">06</span><span class="agenda-pages">P26 – P33</span></div>
+              <h3>体系沉淀与落地协同</h3>
+              <p>五层 UX 可观测体系沉淀（至 Skill 封装）、业务价值、三阶段路线与待决策</p>
             </button>
           </div>
         </div>
         <div class="s-foot">
-          <span><strong>趋势与架构（01） → 全栈方案（02） → AI-Native 范式（03） → 价值与落地（04）</strong></span>
-          <span>共 19 页 · 约 25 分钟</span>
-          <span>共 28 页 · 约 25 分钟</span>
+          <span><strong>趋势洞察（01） → 问题矛盾（02） → 战略架构（03） → 全栈方案（04） → AI-Native（05） → 体系与落地（06）</strong></span>
+          <span>共 33 页 · 6 大章节</span>
         </div>
       </article>
       <aside class="notes">
         <div class="notes-label"><span>P02 目录</span><span>30 sec</span></div>
-        用四个高层议题收拢全篇：第一部分讲洞察与 UX 顶层架构，第二部分按自顶向下顺序演示全栈三层方案，第三部分独立升维讲 AI-Native 人机协同范式，第四部分对齐业务价值与共建节奏。
+        全篇分为六个章节：先从行业趋势与标杆切入，再结合内外部调研收敛三层断层矛盾，随后给出体验战略总图与总体架构，再按 L3→L2→L1 自顶向下展开全栈方案、AI-Native 新范式并收束四大核心护城河，最后展示五层 UX 可观测体系沉淀，并对齐业务价值与三阶段落地协同。
       </aside>
     </section>
 
@@ -1353,12 +1823,12 @@
     </section>
 
     <!-- ==================== P04 · 趋势二：工具三代跃迁与人机共读事实层 ==================== -->
-    <section class="slide-wrap" data-chapter="1" data-title="可观测工具三代演进：从单向报表迈向人机共读事实层">
+    <section class="slide-wrap" data-chapter="1" data-title="可观测工具诉求持续升级，从单向数据呈现迈向人机共读事实层">
       <article class="slide">
         <div class="s-head">
           <div>
             <div class="s-kicker">01 趋势与标杆洞察 · 趋势 2 / 3</div>
-            <h2 class="s-title">可观测工具三代演进：从单向报表迈向人机共读事实层</h2>
+            <h2 class="s-title">可观测工具诉求持续升级，从单向数据呈现迈向人机共读事实层</h2>
           </div>
         </div>
         <div class="s-body">
@@ -3272,204 +3742,6 @@
       </aside>
     </section>
 
-    <!-- ==================== P12 · 战略定调：Agent 时代 PyPTO 的四大差异化 UX 护城河 ==================== -->
-    <section class="slide-wrap" data-chapter="3" data-title="Agent 时代 PyPTO 可观测体验的四大核心护城河">
-      <article class="slide">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">03 体验战略与总体架构 · 差异化竞争力</div>
-            <h2 class="s-title">Agent 时代 PyPTO 可观测体验的四大核心护城河</h2>
-          </div>
-        </div>
-        <div class="s-body">
-          <div style="flex: 1; min-height: 0; display: flex; align-items: center;">
-            <svg viewBox="20 14 1240 412" width="100%" height="100%" aria-label="Agent 时代 PyPTO 四大差异化 UX 护城河：全栈因果穿透、Agent 亲和事实底座、可验证决策画布、硬件约束左移">
-              <defs>
-                <pattern id="p12MoatGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <circle cx="1" cy="1" r="0.85" fill="currentColor" fill-opacity="0.1"/>
-                </pattern>
-                <linearGradient id="p12Shaft1" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.12"/>
-                  <stop offset="60%" stop-color="#1953fc" stop-opacity="0.03"/>
-                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0"/>
-                </linearGradient>
-                <linearGradient id="p12Shaft2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.12"/>
-                  <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.03"/>
-                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
-                </linearGradient>
-                <linearGradient id="p12Shaft3" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#059669" stop-opacity="0.12"/>
-                  <stop offset="60%" stop-color="#059669" stop-opacity="0.03"/>
-                  <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
-                </linearGradient>
-                <linearGradient id="p12Shaft4" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#d97706" stop-opacity="0.12"/>
-                  <stop offset="60%" stop-color="#d97706" stop-opacity="0.03"/>
-                  <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
-                </linearGradient>
-                <filter id="p12MoatGlow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="4.5" result="b"/>
-                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-                </filter>
-              </defs>
-
-              <!-- Clean Open Canvas -->
-
-              <!-- ══════════════════════════════════════════════════════════════════ -->
-              <!-- TOP PREMISE BAR: NON-MOAT (COMMODITIZED) vs TRUE MOAT (STRUCTURAL) -->
-              <!-- ══════════════════════════════════════════════════════════════════ -->
-              <g transform="translate(34, 24)">
-                <!-- Left: Commoditized -->
-                <rect x="0" y="0" width="494" height="44" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="4 3"/>
-                <circle cx="22" cy="22" r="7" fill="currentColor" fill-opacity="0.18"/>
-                <text x="22" y="25.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor" opacity="0.6">×</text>
-                <text x="38" y="26.5" font-size="12.5" font-weight="700" fill="currentColor" opacity="0.62">非护城河：内嵌聊天窗 / 单核语法生成（易被前沿模型平权）</text>
-
-                <!-- Center Pivot Arrow -->
-                <line x1="504" y1="22" x2="548" y2="22" stroke="#1953fc" stroke-width="1.8"/>
-                <circle cx="526" cy="22" r="10" fill="var(--surface)" stroke="#1953fc" stroke-width="1.4"/>
-                <path d="M 523,22 L 529,22 M 526.5,19.5 L 529.5,22 L 526.5,24.5" fill="none" stroke="#1953fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-                <!-- Right: True Structural Moat -->
-                <rect x="556" y="0" width="656" height="44" rx="10" fill="#1953fc" fill-opacity="0.07" stroke="#1953fc" stroke-opacity="0.38" stroke-width="1.2"/>
-                <circle cx="578" cy="22" r="5" fill="#1953fc" filter="url(#p12MoatGlow)"/><circle cx="578" cy="22" r="2" fill="#fff"/>
-                <text x="594" y="26.5" font-size="13" font-weight="800" fill="#1953fc">核心护城河：把 PyPTO 全栈架构优势，转化为人机共享的确定性反馈与决策体验</text>
-              </g>
-
-              <!-- ══════════════════════════════════════════════════════════════════ -->
-              <!-- CENTER STAGE: 4 OPTICAL MOAT SHAFTS (DECLUTTERED & CRISP)          -->
-              <!-- ══════════════════════════════════════════════════════════════════ -->
-              <g transform="translate(34, 92)">
-                <line x1="303" y1="10" x2="303" y2="314" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
-                <line x1="606" y1="10" x2="606" y2="314" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
-                <line x1="909" y1="10" x2="909" y2="314" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
-
-                <!-- ════════ MOAT 01: 全栈因果穿透 ════════ -->
-                <g transform="translate(0, 0)">
-                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft1)"/>
-                  <line x1="0" y1="0" x2="288" y2="0" stroke="#1953fc" stroke-width="2.4" stroke-linecap="round"/>
-
-                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#1953fc" letter-spacing="1.2" class="mono">MOAT 01 · STRUCTURAL</text>
-                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">全栈因果穿透</text>
-
-                  <g transform="translate(18, 78)">
-                    <circle cx="126" cy="18" r="14" fill="#1953fc" fill-opacity="0.12"/>
-                    <circle cx="126" cy="18" r="6" fill="#1953fc" filter="url(#p12MoatGlow)"/><circle cx="126" cy="18" r="2.2" fill="#fff"/>
-                    <text x="126" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#1953fc">同一棵 IR</text>
-                    <path d="M 116,48 C 92,66 64,64 56,82" fill="none" stroke="#1953fc" stroke-width="1.6"/>
-                    <path d="M 136,48 C 160,66 188,64 196,82" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
-                    <rect x="6" y="84" width="102" height="30" rx="15" fill="var(--surface)" stroke="#1953fc" stroke-opacity="0.48"/>
-                    <text x="57" y="103" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1953fc">InCore 核内</text>
-                    <rect x="144" y="84" width="102" height="30" rx="15" fill="var(--surface)" stroke="#7c3aed" stroke-opacity="0.48"/>
-                    <text x="195" y="103" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7c3aed">Orch 核间</text>
-                    <text x="126" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#1953fc" class="mono">L3 ↔ L2 ↔ L1</text>
-                  </g>
-
-                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
-                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">单 IR 贯通核内与核间</text>
-                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">终结单算子快、整网慢的断层盲区</text>
-                </g>
-
-                <!-- ════════ MOAT 02: Agent 亲和底座 ════════ -->
-                <g transform="translate(318, 0)">
-                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft2)"/>
-                  <line x1="0" y1="0" x2="288" y2="0" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/>
-
-                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#7c3aed" letter-spacing="1.2" class="mono">MOAT 02 · ECOSYSTEM</text>
-                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">Agent 亲和底座</text>
-
-                  <g transform="translate(18, 78)">
-                    <rect x="4" y="6" width="72" height="22" rx="11" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.22"/>
-                    <text x="40" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" class="mono">Claude</text>
-                    <rect x="90" y="6" width="72" height="22" rx="11" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.22"/>
-                    <text x="126" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" class="mono">Gemini</text>
-                    <rect x="176" y="6" width="72" height="22" rx="11" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.22"/>
-                    <text x="212" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" class="mono">Codex</text>
-                    <path d="M 40,28 C 40,62 96,74 126,90" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.5"/>
-                    <line x1="126" y1="28" x2="126" y2="90" stroke="#7c3aed" stroke-width="1.8"/>
-                    <path d="M 212,28 C 212,62 156,74 126,90" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.5"/>
-                    <text x="126" y="66" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7c3aed" class="mono">CLI · JSON · PMU</text>
-                    <rect x="34" y="92" width="184" height="36" rx="18" fill="#7c3aed" fill-opacity="0.12" stroke="#7c3aed" stroke-width="1.4"/>
-                    <circle cx="54" cy="110" r="4" fill="#7c3aed" filter="url(#p12MoatGlow)"/>
-                    <text x="134" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7c3aed">开放真机事实契约</text>
-                  </g>
-
-                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
-                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">轻量 CLI 直输真机实测</text>
-                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">开放接入前沿模型，告别盲测探针</text>
-                </g>
-
-                <!-- ════════ MOAT 03: 可验证决策画布 ════════ -->
-                <g transform="translate(621, 0)">
-                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft3)"/>
-                  <line x1="0" y1="0" x2="288" y2="0" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
-
-                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#059669" letter-spacing="1.2" class="mono">MOAT 03 · HUMAN LEVERAGE</text>
-                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">可验证决策画布</text>
-
-                  <g transform="translate(18, 78)">
-                    <path d="M 16,58 C 52,58 58,24 98,24 L 146,24" fill="none" stroke="currentColor" stroke-opacity="0.24" stroke-dasharray="3 3" stroke-width="1.4"/>
-                    <path d="M 16,58 C 52,58 58,92 98,92 L 154,92" fill="none" stroke="#059669" stroke-width="2"/>
-                    <circle cx="16" cy="58" r="8" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.35"/>
-                    <circle cx="98" cy="24" r="7" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.28"/>
-                    <circle cx="98" cy="92" r="8" fill="var(--surface)" stroke="#059669" stroke-width="1.6"/>
-                    <circle cx="158" cy="92" r="14" fill="#059669" fill-opacity="0.14"/>
-                    <circle cx="158" cy="92" r="7" fill="#059669" filter="url(#p12MoatGlow)"/><circle cx="158" cy="92" r="2.4" fill="#fff"/>
-                    <rect x="176" y="76" width="76" height="32" rx="16" fill="#059669" fill-opacity="0.12" stroke="#059669" stroke-opacity="0.5"/>
-                    <text x="214" y="96" text-anchor="middle" font-size="10.5" font-weight="800" fill="#059669">✓ 门禁采纳</text>
-                    <text x="126" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">谱系树 · A/B 差分 · 门禁</text>
-                  </g>
-
-                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
-                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">证据画布替代线性滚屏</text>
-                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">支撑高并发 AI 探索的可信验收</text>
-                </g>
-
-                <!-- ════════ MOAT 04: 硬件约束左移 ════════ -->
-                <g transform="translate(924, 0)">
-                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft4)"/>
-                  <line x1="0" y1="0" x2="288" y2="0" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
-
-                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#d97706" letter-spacing="1.2" class="mono">MOAT 04 · LEFT-SHIFT</text>
-                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">硬件约束左移</text>
-
-                  <g transform="translate(18, 78)">
-                    <rect x="2" y="12" width="76" height="22" rx="11" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-opacity="0.4"/>
-                    <text x="40" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">UB 越界</text>
-                    <rect x="2" y="44" width="76" height="22" rx="11" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-opacity="0.4"/>
-                    <text x="40" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">32B 对齐</text>
-                    <rect x="2" y="76" width="76" height="22" rx="11" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-opacity="0.4"/>
-                    <text x="40" y="91" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">Mix 握手</text>
-                    <path d="M 118,8 Q 140,56 118,104" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linecap="round" filter="url(#p12MoatGlow)"/>
-                    <g stroke="#d97706" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="2 2">
-                      <line x1="78" y1="23" x2="122" y2="23"/><line x1="78" y1="55" x2="126" y2="55"/><line x1="78" y1="87" x2="122" y2="87"/>
-                    </g>
-                    <rect x="148" y="32" width="102" height="48" rx="12" fill="var(--surface)" stroke="#d97706" stroke-opacity="0.5"/>
-                    <text x="199" y="53" text-anchor="middle" font-size="11.5" font-weight="800" fill="#d97706">编译期左移</text>
-                    <text x="199" y="70" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">确定性指引</text>
-                    <text x="126" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d97706">A3 / A5 约束内建诊断</text>
-                  </g>
-
-                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
-                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">专家经验沉淀为内建规则</text>
-                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">前置拦截硬件隐性约束，降低门槛</text>
-                </g>
-              </g>
-            </svg>
-          </div>
-        </div>
-        <div class="s-foot">
-          <span>架构依据：<code>PyPTO</code> 单棵 IR 双路径编译架构（InCore × Orchestration）</span>
-          <span>差异化竞争力</span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P12 演讲备注</span><span>2 min</span></div>
-        在进入具体设计总图前，这一页先回答最核心的战略问题：Agent 时代，PyPTO 的 UX 护城河到底是什么？首先打破误区——内嵌聊天框和写初版代码很容易被强基模平权，不是护城河。PyPTO 真正不可复制的差异化竞争力有四条：第一，单棵 IR 同时编译 InCore 与 Orchestration，天然具备 L3↔L2↔L1 全栈因果穿透；第二，用轻量 CLI 与结构化真机事实契约把全球强基模变成 PyPTO 的免费放大器；第三，用可验证决策画布替代滚屏聊天框，释放人机杠杆；第四，把昇腾 A3/A5 硬件暗坑左移到编译期诊断，让新手和外部 Agent 直接站上 80 分起跑线。
-      </aside>
-    </section>
-
     <!-- ==================== P06B · 体验总体架构方案 ==================== -->
     <section class="slide-wrap" id="p06b-architecture" data-chapter="2" data-page-label="06B" data-title="PyPTO 总体架构 · 同一算子的四种形态">
       <article class="slide">
@@ -3666,49 +3938,57 @@
 
     <section class="slide-wrap" data-chapter="4" data-title="设备泳道数据全量呈现，但瓶颈结论高度依赖人工检索">
       <article class="slide" style="padding: 26px 52px 26px;">
-        <div class="s-head" style="margin-bottom: 24px;">
+        <div class="s-head" style="margin-bottom: 18px;">
           <div>
-            <div class="s-kicker">04 全栈可观测体验方案 · L2 中观层痛点</div>
+            <div class="s-kicker">04 全栈可观测体验方案 · L2 中观层痛点与诉求</div>
             <h2 class="s-title">设备泳道数据全量呈现，但瓶颈结论高度依赖人工检索</h2>
           </div>
         </div>
         <div class="s-body" style="margin-top: 0;">
-          <div class="p13-pain-pane">
-            <div class="p13-pain-list" style="gap: 20px;">
+          <div class="p13-pain-pane" style="gap: 10px;">
+            <div class="p13-context-strip">
+              <span>呼应内部调研 · 44% 痛点集中于运行态性能与调度</span>
+              <span class="mono" style="font-size: 11px;">200–450 MB</span>
+            </div>
+
+            <div class="p13-pain-list" style="gap: 12px;">
               <div class="p13-pain-card">
                 <span class="p13-pain-num">01</span>
-                <div>
-                  <b>4,038 个任务块缺乏视觉分级，瓶颈难以快速识别</b>
-                  <span>72 核任务块平铺展示，200–450MB 大体量文件反复缩放后仍难锁定慢速区段。</span>
+                <div style="min-width: 0; flex: 1;">
+                  <b>满屏内部编号与 4,038 块平铺，热点无从下手</b>
+                  <span>原始泳道充斥内部任务编号，72 核任务块同色平铺，大文件反复缩放仍难锁定慢速区段。</span>
+                  <div class="p13-need-row"><em>诉求</em><span>结论前置 + 热区自浮：首屏直出 Top 1 瓶颈，按耗时自动分级高亮</span></div>
                 </div>
               </div>
 
               <div class="p13-pain-card">
                 <span class="p13-pain-num">02</span>
-                <div>
-                  <b>关键路径与核间依赖断裂</b>
-                  <span>仅呈现执行起止时间，缺失核间阻塞因果、2.3× 负载偏斜与调度空泡归因。</span>
+                <div style="min-width: 0; flex: 1;">
+                  <b>关键路径与核间依赖断裂，倒逼研发自研补位</b>
+                  <span>仅列起止时间，缺失阻塞因果、2.3× 负载偏斜与空泡归因，一线被迫手写 285 节点 Deps 视图自救。</span>
+                  <div class="p13-need-row"><em>诉求</em><span>主线显性化 + 因果归因：映射关键路径与三口径耗时拆解，指明优化方向</span></div>
                 </div>
               </div>
 
               <div class="p13-pain-card">
                 <span class="p13-pain-num">03</span>
-                <div>
-                  <b>采集失真且观测与源码修改割裂</b>
-                  <span>L4 采集开销引发性能失真；完成分析后仍需手工整理文档、截图沟通并人工检索源码。</span>
+                <div style="min-width: 0; flex: 1;">
+                  <b>运行态观测与编译/源码割裂，难以闭环复测</b>
+                  <span>分析后仍需截图跨仓沟通、人工反查编译 Pass 与源码，且缺少结构化事实供 Agent 协同调优。</span>
+                  <div class="p13-need-row"><em>诉求</em><span>编运一体 + 人机协同：从瓶颈任务一键下钻 IR/Pass，无缝承接 Agent 重构</span></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="s-foot" style="margin-top: 14px;">
+        <div class="s-foot" style="margin-top: 12px;">
           <span>数据基准：DeepSeek-V4 CSA 真实上板 Trace（rank0/d0 · 4.82 ms · 72 核 · 86 launch · 4,038 blocks）</span>
           <span>UX-1 全栈时间轴 + UX-2 关键路径</span>
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P14 演讲备注</span><span>1.5 min</span></div>
-        左侧正是刚才 P12 操作停下来的实时画面（例如打开了 Traceview/泳道），直接指着左侧画面抛出中观层的三大痛点：块太多看不出重点、关键路径和负载不均看不出来、看完图还得人工找代码。点击右侧蓝色按钮或按右键进入 P14，展示我们如何让泳道“自己开口”。
+        <div class="notes-label"><span>P18 演讲备注</span><span>1.5 min</span></div>
+        左侧承接上一页停靠的实时画面，右侧结合前文调研（44% 痛点集中在运行态性能与调度）拆解现状泳道的三大症结，并逐一引出中观层体验设计的三项核心诉求：结论前置与热区自浮、主线显性化与因果归因、编运一体与人机协同。
       </aside>
     </section>
 
@@ -3716,33 +3996,32 @@
       <article class="slide" style="padding: 22px 40px 20px;">
         <div class="s-head">
           <div>
-            <div class="s-kicker" style="margin-bottom: 6px;">04 全栈可观测体验方案 · L2 中观层方案</div>
+            <div class="s-kicker" style="margin-bottom: 6px;">04 全栈可观测体验方案 · L2 中观层体验亮点</div>
             <h2 class="s-title" style="font-size: 26px;">Device Perf Lane：结论先行的 72 核设备泳道诊断工作台</h2>
           </div>
 
-          <!-- 3 Compact Interactive UX Highlight Pills (Same Header Row -> Demo Area Identical to P12!) -->
-          <div class="p14-hl-pills" role="tablist" aria-label="中观层体验亮点切换">
-            <button type="button" class="p14-hl-pill is-active" role="tab" aria-selected="true"
-              data-hl-target="iframe-lane"
-              data-hl-src="../Design/lab-tour-demo-v3/result.html"
-              data-hl-url="Design/lab-tour-demo-v3/result.html"
-              data-hl-desc="顶部默认结论条直出 Top 1 瓶颈（qk_pv · 1.55ms · 占 28%），联动点亮真实关键路径">
-              <i>01</i><span>主线聚焦 · 结论先行</span>
-            </button>
-            <button type="button" class="p14-hl-pill" role="tab" aria-selected="false"
-              data-hl-target="iframe-lane"
-              data-hl-src="../Design/lab-tour-demo-v3/result.html"
-              data-hl-url="Design/lab-tour-demo-v3/result.html"
-              data-hl-desc="4,038 个块按 75%/95% 耗时分位三档明度自动浮现热区，打标 2.3× 块负载不均">
-              <i>02</i><span>分层高亮 · 热区聚焦</span>
-            </button>
-            <button type="button" class="p14-hl-pill" role="tab" aria-selected="false"
-              data-hl-target="iframe-lane"
-              data-hl-src="../Design/lab-tour-demo-v3/loading.html#analysis"
-              data-hl-url="Design/lab-tour-demo-v3/loading.html#analysis"
-              data-hl-desc="左侧 Agent 诊断侧栏承接当前泳道瓶颈上下文，实现从瓶颈定位到优化建议的无缝衔接">
-              <i>03</i><span>诊断联动 · Agent 协同</span>
-            </button>
+          <!-- Compact Single-Highlight Stepper (Zero Vertical Overhead, Matches P16 Demo Area) -->
+          <div class="p18-stepper" id="p18Stepper" role="tablist" aria-label="Device Perf Lane 体验亮点切换">
+            <button type="button" class="p18-step-dot is-active" role="tab" aria-selected="true"
+              data-p18-idx="0"
+              data-p18-tag="01 · 抓主线"
+              data-p18-title="结论前置 · 首屏直出瓶颈"
+              data-p18-desc="顶部 50px 默认结论条直出 Top 1 瓶颈（qk_pv · 1.55 ms · 占关键路径 28% · 2.3× 偏斜），联动点亮真实关键路径段且切 Rank 实时重算">01</button>
+            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+              data-p18-idx="1"
+              data-p18-tag="02 · 看重点"
+              data-p18-title="分位明度 · 4,038 块热区自浮"
+              data-p18-desc="克制单色标尺仅保留红/琥珀用于空泡与低并行告警；4,038 块按 75%/95% 耗时分位 13 ms 动态提亮，配合底栏常驻图例零悬停识热区">02</button>
+            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+              data-p18-idx="2"
+              data-p18-tag="03 · 追证据"
+              data-p18-title="多维透镜 · 证据与优化候选"
+              data-p18-desc="右侧分析栏按“关键路径优先 + 分布异常补位”排序优化候选，提供槽位占用/真正计算/槽内等待三口径拆解、尾块浪费核算与可验证证据抽屉">03</button>
+            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+              data-p18-idx="3"
+              data-p18-tag="04 · 溯根因"
+              data-p18-title="编运一体 · 泳道直达编译 Pass"
+              data-p18-desc="在泳道选中瓶颈任务即可分屏展开编译期 Pass 演化视图，64 个叶子 Kernel 与 86 个 Task 核数全量对齐，直接对照运行态与编译变换">04</button>
           </div>
         </div>
 
@@ -3762,13 +4041,74 @@
         </div>
 
         <div class="s-foot" style="margin-top: 8px; padding-top: 8px;">
-          <span id="p14FootDesc"><strong>01 主线聚焦 · 结论先行</strong>：顶部默认结论条直出 Top 1 瓶颈（qk_pv · 1.55ms · 占 28%），联动点亮真实关键路径</span>
-          <span>Device Perf Lane · 72 核</span>
+          <div class="p18-spotlight" id="p18Spotlight">
+            <span class="p18-spot-badge" id="p18SpotBadge">01 · 抓主线</span>
+            <span class="p18-spot-text" id="p18SpotText"><strong>结论前置 · 首屏直出瓶颈</strong>：顶部 50px 默认结论条直出 Top 1 瓶颈（qk_pv · 1.55 ms · 占关键路径 28% · 2.3× 偏斜），联动点亮真实关键路径段且切 Rank 实时重算</span>
+          </div>
+          <span class="mono" id="p18SpotCounter" style="flex-shrink: 0; margin-left: 16px;">01 / 04</span>
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P15 演讲备注 / 实机演示</span><span>2.5 min</span></div>
-        从 P13 翻到 P14 时，左侧停靠画布平滑放大回与 P12 完全相同的全宽大画布位置并切入 Device Perf Lane。顶部右上角 01/02/03 胶囊用于依次讲解三项核心亮点（抓主线 / 看重点 / 连动作）并同步切换底部说明与右侧 Agent 侧栏视图。
+        <div class="notes-label"><span>P18 演讲备注 / 产品体验亮点</span><span>2 min</span></div>
+        全宽画布直接展示 Device Perf Lane 实机原型（与 P16 尺寸完全一致），按方向键依次切出 4 项核心体验亮点：01 首屏默认结论条与关键路径联动、02 75%/95% 分位明度热区自浮、03 优化候选与三口径证据抽屉、04 泳道直达编译 Pass 演化。
+      </aside>
+    </section>
+
+    <!-- ==================== P19 · 中观层开发者使用方式：对话驱动多颗粒度 UI 调用 ==================== -->
+    <section class="slide-wrap" data-chapter="4" data-title="对话驱动观测：通过与 Agent 灵活交互，按需调用多颗粒度 UI 与可视化渲染">
+      <article class="slide" style="padding: 22px 40px 20px;">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker" style="margin-bottom: 6px;">04 全栈可观测体验方案 · L2 开发者使用方式</div>
+            <h2 class="s-title" style="font-size: 26px;">对话驱动观测：通过与 Agent 灵活交互，按需调用多颗粒度 UI 与可视化渲染</h2>
+          </div>
+
+          <!-- Compact 3-Scenario Stepper (Matches P18, Drives Native Slide-In Agent Dialog) -->
+          <div class="p18-stepper" id="p19Stepper" role="tablist" aria-label="三种对话调用场景切换">
+            <button type="button" class="p18-step-dot is-active" role="tab" aria-selected="true"
+              data-p19-idx="0"
+              data-p19-tag="01 · 整屏工作台级"
+              data-p19-title="宏观初筛"
+              data-p19-desc="原生左侧 Agent 对话框推入，一句话触发全局性能分析，右侧自动拉起完整 72 核泳道工作台与 30 步关键路径">01</button>
+            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+              data-p19-idx="1"
+              data-p19-tag="02 · 局部特征组件"
+              data-p19-title="中观聚焦"
+              data-p19-desc="在左侧继续追问 qk_pv 块负载不均，右侧实时聚焦目标算子热区、2.3× 尾块分布与三口径耗时拆解">02</button>
+            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+              data-p19-idx="2"
+              data-p19-tag="03 · 跨层编译切片"
+              data-p19-title="微观溯源"
+              data-p19-desc="由运行态证据直追编译期根因，右侧按需切换至 Pass 36 内存分配与源码切片，无缝承接代码重构与复测">03</button>
+          </div>
+        </div>
+
+        <div class="s-body" style="gap: 0;">
+          <div class="proto-frame p14-demo-frame" id="p19DemoFrame">
+            <div class="proto-bar" style="height: 36px;">
+              <div class="proto-dots"><i></i><i></i><i></i></div>
+              <div class="proto-url" id="p19ProtoUrl">Design/lab-tour-demo-v3/loading.html#analysis · 原生 Agent 侧栏推入 × 多颗粒度视图</div>
+              <div class="proto-actions">
+                <a class="proto-btn proto-btn--primary" id="p19OpenFull" href="../Design/lab-tour-demo-v3/loading.html#analysis" target="_blank">新窗口全屏 ↗</a>
+              </div>
+            </div>
+            <div class="proto-viewport">
+              <iframe id="iframe-p19-stage" class="proto-iframe" data-src="../Design/lab-tour-demo-v3/loading.html#analysis" title="原生 Agent 侧栏推入与多颗粒度调用演示"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="s-foot" style="margin-top: 8px; padding-top: 8px;">
+          <div class="p18-spotlight" id="p19Spotlight">
+            <span class="p18-spot-badge" id="p19SpotBadge">01 · 整屏工作台级</span>
+            <span class="p18-spot-text" id="p19SpotText"><strong>宏观初筛</strong>：原生左侧 Agent 对话框推入，一句话触发全局性能分析，右侧自动拉起完整 72 核泳道工作台与 30 步关键路径</span>
+          </div>
+          <span class="mono" id="p19Counter" style="flex-shrink: 0; margin-left: 16px;">01 / 03</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P19 演讲备注 / 开发者使用方式</span><span>2 min</span></div>
+        直接复用 Demo 原生的左侧 Agent 对话框推入动效（与 P18 保持完全一致的全宽主舞台），按方向键在左侧原生对话框中依次触发三种不同颗粒度的调用诉求：01 整屏工作台初筛、02 局部特征组件实时聚焦 qk_pv、03 跨层切换至 Pass 36 编译切片。
       </aside>
     </section>
 
@@ -3896,190 +4236,6 @@
       <aside class="notes">
         <div class="notes-label"><span>P17 演讲备注 / 实机演示</span><span>2.5 min</span></div>
         演示建议：点右侧「错误与预警」切换内存 OOM / 同步死锁案例，开启顶部「内存水位」与「跨核流水」开关，再拉起底部「对照」抽屉展示 IR / .pto / .cpp Diff。
-      </aside>
-    </section>
-
-    <!-- ==================== P14 · V1 对话闭环实机原型 ==================== -->
-    <section class="slide-wrap" data-chapter="4" data-title="编译认知抽象：将多阶段 Pass 收敛为六环节通用决策流水线">
-      <article class="slide">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">04 全栈可观测体验方案 · 底层设计体系 1 / 3</div>
-            <h2 class="s-title">编译认知抽象：将多阶段 Pass 收敛为六环节通用决策流水线</h2>
-          </div>
-          <a class="s-tag tag-emerald" style="text-decoration:none;" href="../repo/AI_Infra/ai-infra-research/reports/llm-compute/pypto-compilation-guide/index.html" target="_blank">打开编译图解 ↗</a>
-        </div>
-        <div class="s-body">
-          <div style="flex:1; min-height:0; display:grid; grid-template-rows: 1fr auto; gap:14px;">
-            <!-- Hero Real Preview Image -->
-            <div class="hero-box hero-box--dark" style="padding:10px; display:flex; align-items:center; justify-content:center;">
-              <img src="assets/guides/pipeline-preview.jpg" alt="编译 Pass 六环节通用流程预览" style="width:100%; height:100%; object-fit:contain; border-radius:10px;" />
-            </div>
-
-            <!-- 6-Stage PyPTO Pass Mapping Bar -->
-            <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:10px;">
-              <div style="padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
-                <b style="display:block; font-size:13.5px; color:var(--primary); margin-bottom:3px;">01 语义规范化</b>
-                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">OutlineIncoreScopes</span>
-              </div>
-              <div style="padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
-                <b style="display:block; font-size:13.5px; color:var(--primary); margin-bottom:3px;">02 计算降级</b>
-                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">ConvertTensorToTile</span>
-              </div>
-              <div style="padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
-                <b style="display:block; font-size:13.5px; color:var(--violet); margin-bottom:3px;">03 分块并行</b>
-                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">AutoTileL0 · MixedKernel</span>
-              </div>
-              <div style="padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
-                <b style="display:block; font-size:13.5px; color:var(--emerald); margin-bottom:3px;">04 存储组织</b>
-                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">MemoryReuse · Addr</span>
-              </div>
-              <div style="padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
-                <b style="display:block; font-size:13.5px; color:var(--amber); margin-bottom:3px;">05 执行依赖</b>
-                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">AutoDeriveTaskDeps</span>
-              </div>
-              <div style="padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
-                <b style="display:block; font-size:13.5px; color:var(--text); margin-bottom:3px;">06 目标交付</b>
-                <span style="font-size:11.5px; color:var(--muted); font-family:var(--font-mono);">PTO-ISA · CCE Codegen</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="s-foot">
-          <span>核心价值：<strong>建立跨角色的六环节编译认知模型，降低多阶段 Pass 的理解成本</strong></span>
-          <span>依据：<code>pass-observability-guide</code> & PyPTO 官方 Pass 源码</span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P18 演讲备注</span><span>1.5 min</span></div>
-        看完前面的实机原型后，用三页向业务团队展示我们背后的体系化沉淀。第一层是“流程抽象”：把 PyPTO 几十个具体 Pass 归纳为 6 个通用编译决策环节，并锚定官网和源码中的核心 Pass，帮助新开发者和跨团队角色快速对齐认知。
-      </aside>
-    </section>
-
-    <section class="slide-wrap" data-chapter="4" data-title="观测对象模型：12 类跨 Pass 演化对象与 5 种联动视图统一身份">
-      <article class="slide">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">04 全栈可观测体验方案 · 底层设计体系 2 / 3</div>
-            <h2 class="s-title">观测对象模型：12 类跨 Pass 演化对象与 5 种联动视图统一身份</h2>
-          </div>
-          <a class="s-tag tag-emerald" style="text-decoration:none;" href="../repo/AI_Infra/ai-infra-research/reports/llm-compute/pass-observability-guide/index.html" target="_blank">打开对象可观测图解 ↗</a>
-        </div>
-        <div class="s-body">
-          <div style="flex:1; min-height:0; display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-            <div class="hero-box hero-box--dark" style="padding:12px; gap:8px;">
-              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:#93c5fd;">12 类跨 Pass 演化对象（Tensor / Tile / OP / Kernel / Task / MemRef…）</div>
-              <div style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center;">
-                <img src="assets/guides/objects-preview.jpg" alt="12 类跨 Pass 观测对象" style="width:100%; height:100%; object-fit:contain; border-radius:8px;" />
-              </div>
-            </div>
-
-            <div class="hero-box hero-box--dark" style="padding:12px; gap:8px;">
-              <div style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:#c4b5fd;">5 种联动视图共享：构建身份 · 执行实例 · 对象身份 · 证据身份</div>
-              <div style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center;">
-                <img src="assets/guides/views-preview.jpg" alt="五种联动视图共享对象身份" style="width:100%; height:100%; object-fit:contain; border-radius:8px;" />
-              </div>
-            </div>
-          </div>
-
-          <div class="strip-3">
-            <div class="chip-card"><span class="chip-num">12</span><div><b>12 类标准观测对象</b><span>从逻辑 Tensor 到片上地址全程可追踪</span></div></div>
-            <div class="chip-card"><span class="chip-num">5</span><div><b>5 种视图共享同一 ID</b><span>切换计算图/泳道/内存/IR 上下文不丢</span></div></div>
-            <div class="chip-card"><span class="chip-num">✓</span><div><b>严格区分静态与实测</b><span>不把静态依赖或生命周期伪装成运行耗时</span></div></div>
-          </div>
-        </div>
-        <div class="s-foot">
-          <span>核心价值：<strong>所有可观测工作台均构建于统一的对象与证据身份模型之上，确保跨视图切换不丢失上下文</strong></span>
-          <span>来源：<code>pass-observability-guide</code></span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P19 演讲备注</span><span>1.5 min</span></div>
-        这是实现“全栈钻取不断层”的工程与设计根基：12 类对象跨越多个 Pass 演化，5 种视图共享同一构建/执行/对象/证据身份。同时明确口径边界——静态依赖图与地址生命周期绝不伪装成真实上板耗时。
-      </aside>
-    </section>
-
-    <section class="slide-wrap" data-chapter="4" data-title="视觉图元契约：跨工具复用的 PyPTO 可观测统一设计语言">
-      <article class="slide">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">04 全栈可观测体验方案 · 底层设计体系 3 / 3</div>
-            <h2 class="s-title">视觉图元契约：跨工具复用的 PyPTO 可观测统一设计语言</h2>
-          </div>
-          <span class="s-tag tag-violet">可复用设计资产</span>
-        </div>
-        <div class="s-body">
-          <div style="flex:1; min-height:0; display:grid; grid-template-columns: 1.08fr 0.92fr; gap:18px;">
-            <!-- Left: Real Cover SVG from pypto-compilation-guide -->
-            <div class="hero-box hero-box--dark" style="padding:14px; display:flex; align-items:center; justify-content:center;">
-              <img src="assets/guides/compilation-cover.svg" alt="PyPTO 编译图元与关系预览" style="width:100%; height:100%; object-fit:contain;" />
-            </div>
-
-            <!-- Right: Clean Visual Grammar Contract -->
-            <div class="hero-box" style="padding:18px 20px;">
-              <svg viewBox="0 0 540 460" width="100%" height="100%" aria-label="PyPTO 视觉图元与关系线契约">
-                <text x="8" y="26" font-size="15" font-weight="800" fill="currentColor">1. 数据与对象色板契约（跨阶段角色不变）</text>
-
-                <!-- Swatch Row 1 -->
-                <rect x="8" y="44" width="252" height="58" rx="10" fill="#131313" stroke="#B1EF6B" stroke-width="1.8"/>
-                <text x="26" y="70" font-size="14" font-weight="800" fill="#B1EF6B">输入 / 中间值 · Tensor & Tile</text>
-                <text x="26" y="90" font-size="11.5" fill="#94a3b8" class="mono">#B1EF6B · Tile 化后角色色不变</text>
-
-                <rect x="276" y="44" width="256" height="58" rx="10" fill="#131313" stroke="#BCA0F3" stroke-width="1.8"/>
-                <text x="294" y="70" font-size="14" font-weight="800" fill="#BCA0F3">模型参数 / 权重 · Weight</text>
-                <text x="294" y="90" font-size="11.5" fill="#94a3b8" class="mono">#BCA0F3 · 保持参数身份</text>
-
-                <!-- Swatch Row 2 -->
-                <rect x="8" y="114" width="252" height="58" rx="10" fill="#685CF0" fill-opacity="0.16" stroke="#685CF0" stroke-width="1.8"/>
-                <text x="26" y="140" font-size="14" font-weight="800" fill="#685CF0">计算 OP · 循环 · Kernel</text>
-                <text x="26" y="160" font-size="11.5" fill="currentColor" opacity="0.7" class="mono">#685CF0 · 严格区分定义与调用</text>
-
-                <rect x="276" y="114" width="256" height="58" rx="10" fill="#C7AD88" fill-opacity="0.18" stroke="#C7AD88" stroke-width="1.8"/>
-                <text x="294" y="140" font-size="14" font-weight="800" fill="#a68a5c">存储 · MemRef & 地址区间</text>
-                <text x="294" y="160" font-size="11.5" fill="currentColor" opacity="0.7" class="mono">#C7AD88 · 逻辑值绑定存储槽</text>
-
-                <!-- Relation Lines Contract -->
-                <text x="8" y="216" font-size="15" font-weight="800" fill="currentColor">2. 四种标准关系线（仅用横竖折线，零歧义）</text>
-
-                <g transform="translate(8, 236)">
-                  <rect x="0" y="0" width="524" height="44" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-                  <line x1="20" y1="22" x2="112" y2="22" stroke="currentColor" stroke-width="2.5"/>
-                  <polygon points="118,22 108,16 108,28" fill="currentColor"/>
-                  <text x="142" y="27" font-size="14" font-weight="700" fill="currentColor">实线箭头 · 数据流 / 明确先后约束</text>
-                </g>
-
-                <g transform="translate(8, 290)">
-                  <rect x="0" y="0" width="524" height="44" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-                  <line x1="20" y1="22" x2="112" y2="22" stroke="#64748b" stroke-width="2.2" stroke-dasharray="10 6"/>
-                  <polygon points="118,22 108,16 108,28" fill="none" stroke="#64748b" stroke-width="2"/>
-                  <text x="142" y="27" font-size="14" font-weight="700" fill="currentColor">长虚线空心箭头 · Task 调用 / 同步关系</text>
-                </g>
-
-                <g transform="translate(8, 344)">
-                  <rect x="0" y="0" width="524" height="44" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-                  <line x1="20" y1="22" x2="106" y2="22" stroke="#a68a5c" stroke-width="2.2"/>
-                  <circle cx="112" cy="22" r="5.5" fill="var(--surface)" stroke="#a68a5c" stroke-width="2.2"/>
-                  <text x="142" y="27" font-size="14" font-weight="700" fill="currentColor">空心圆端点 · 逻辑值 ↔ MemRef 存储绑定</text>
-                </g>
-
-                <g transform="translate(8, 398)">
-                  <rect x="0" y="0" width="524" height="44" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-                  <line x1="20" y1="22" x2="104" y2="22" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="3 4"/>
-                  <polygon points="112,15 119,22 112,29 105,22" fill="var(--surface)" stroke="#7c3aed" stroke-width="2"/>
-                  <text x="142" y="27" font-size="14" font-weight="700" fill="currentColor">点线空心菱形 · 跨阶段 IR 来源对应</text>
-                </g>
-              </svg>
-            </div>
-          </div>
-        </div>
-        <div class="s-foot">
-          <span>设计资产沉淀：<strong>统一图元契约确保 Layer Atlas、泳道、Pass 诊断与未来 Toolkit 共用一套视觉语言</strong></span>
-          <span>规范体系：色板、对象形态与四类标准关系线</span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P20 演讲备注</span><span>1.5 min</span></div>
-        这一页收口第二章：前面所有可观测工具之所以视觉统一、读图零学习成本，背后是我们已经沉淀好的 PyPTO 图元契约——数据角色色不变、计算/函数/任务/存储/Pass 严格区分、4 种标准关系线各司其职，可直接复用到 Toolkit 产品化中。
       </aside>
     </section>
 
@@ -4242,12 +4398,618 @@
       </aside>
     </section>
 
+    <!-- ==================== P25 · 方案总收束：Agent 时代 PyPTO 的四大核心护城河 ==================== -->
+    <section class="slide-wrap" data-chapter="5" data-title="Agent 时代 PyPTO 可观测体验的四大核心护城河">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">05 AI-Native 研发新范式 · 方案总收束</div>
+            <h2 class="s-title">Agent 时代 PyPTO 可观测体验的四大核心护城河</h2>
+          </div>
+        </div>
+        <div class="s-body">
+          <div style="flex: 1; min-height: 0; display: flex; align-items: center;">
+            <svg viewBox="20 14 1240 412" width="100%" height="100%" aria-label="Agent 时代 PyPTO 四大差异化 UX 护城河：全栈因果穿透、Agent 亲和事实底座、可验证决策画布、硬件约束左移">
+              <defs>
+                <pattern id="p12MoatGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="0.85" fill="currentColor" fill-opacity="0.1"/>
+                </pattern>
+                <linearGradient id="p12Shaft1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.12"/>
+                  <stop offset="60%" stop-color="#1953fc" stop-opacity="0.03"/>
+                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="p12Shaft2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.12"/>
+                  <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.03"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="p12Shaft3" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#059669" stop-opacity="0.12"/>
+                  <stop offset="60%" stop-color="#059669" stop-opacity="0.03"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="p12Shaft4" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d97706" stop-opacity="0.12"/>
+                  <stop offset="60%" stop-color="#d97706" stop-opacity="0.03"/>
+                  <stop offset="100%" stop-color="#d97706" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="p12MoatGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4.5" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- Clean Open Canvas -->
+
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <!-- TOP PREMISE BAR: NON-MOAT (COMMODITIZED) vs TRUE MOAT (STRUCTURAL) -->
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <g transform="translate(34, 24)">
+                <!-- Left: Commoditized -->
+                <rect x="0" y="0" width="494" height="44" rx="10" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="4 3"/>
+                <circle cx="22" cy="22" r="7" fill="currentColor" fill-opacity="0.18"/>
+                <text x="22" y="25.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor" opacity="0.6">×</text>
+                <text x="38" y="26.5" font-size="12.5" font-weight="700" fill="currentColor" opacity="0.62">非护城河：内嵌聊天窗 / 单核语法生成（易被前沿模型平权）</text>
+
+                <!-- Center Pivot Arrow -->
+                <line x1="504" y1="22" x2="548" y2="22" stroke="#1953fc" stroke-width="1.8"/>
+                <circle cx="526" cy="22" r="10" fill="var(--surface)" stroke="#1953fc" stroke-width="1.4"/>
+                <path d="M 523,22 L 529,22 M 526.5,19.5 L 529.5,22 L 526.5,24.5" fill="none" stroke="#1953fc" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Right: True Structural Moat -->
+                <rect x="556" y="0" width="656" height="44" rx="10" fill="#1953fc" fill-opacity="0.07" stroke="#1953fc" stroke-opacity="0.38" stroke-width="1.2"/>
+                <circle cx="578" cy="22" r="5" fill="#1953fc" filter="url(#p12MoatGlow)"/><circle cx="578" cy="22" r="2" fill="#fff"/>
+                <text x="594" y="26.5" font-size="13" font-weight="800" fill="#1953fc">核心护城河：把 PyPTO 全栈架构优势，转化为人机共享的确定性反馈与决策体验</text>
+              </g>
+
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <!-- CENTER STAGE: 4 OPTICAL MOAT SHAFTS (DECLUTTERED & CRISP)          -->
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <g transform="translate(34, 92)">
+                <line x1="303" y1="10" x2="303" y2="314" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
+                <line x1="606" y1="10" x2="606" y2="314" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
+                <line x1="909" y1="10" x2="909" y2="314" stroke="currentColor" stroke-opacity="0.1" stroke-dasharray="3 4"/>
+
+                <!-- ════════ MOAT 01: 全栈因果穿透 ════════ -->
+                <g transform="translate(0, 0)">
+                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft1)"/>
+                  <line x1="0" y1="0" x2="288" y2="0" stroke="#1953fc" stroke-width="2.4" stroke-linecap="round"/>
+
+                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#1953fc" letter-spacing="1.2" class="mono">MOAT 01 · STRUCTURAL</text>
+                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">全栈因果穿透</text>
+
+                  <g transform="translate(18, 78)">
+                    <circle cx="126" cy="18" r="14" fill="#1953fc" fill-opacity="0.12"/>
+                    <circle cx="126" cy="18" r="6" fill="#1953fc" filter="url(#p12MoatGlow)"/><circle cx="126" cy="18" r="2.2" fill="#fff"/>
+                    <text x="126" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#1953fc">同一棵 IR</text>
+                    <path d="M 116,48 C 92,66 64,64 56,82" fill="none" stroke="#1953fc" stroke-width="1.6"/>
+                    <path d="M 136,48 C 160,66 188,64 196,82" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
+                    <rect x="6" y="84" width="102" height="30" rx="15" fill="var(--surface)" stroke="#1953fc" stroke-opacity="0.48"/>
+                    <text x="57" y="103" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1953fc">InCore 核内</text>
+                    <rect x="144" y="84" width="102" height="30" rx="15" fill="var(--surface)" stroke="#7c3aed" stroke-opacity="0.48"/>
+                    <text x="195" y="103" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7c3aed">Orch 核间</text>
+                    <text x="126" y="142" text-anchor="middle" font-size="11" font-weight="800" fill="#1953fc" class="mono">L3 ↔ L2 ↔ L1</text>
+                  </g>
+
+                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
+                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">单 IR 贯通核内与核间</text>
+                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">终结单算子快、整网慢的断层盲区</text>
+                </g>
+
+                <!-- ════════ MOAT 02: Agent 亲和底座 ════════ -->
+                <g transform="translate(318, 0)">
+                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft2)"/>
+                  <line x1="0" y1="0" x2="288" y2="0" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/>
+
+                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#7c3aed" letter-spacing="1.2" class="mono">MOAT 02 · ECOSYSTEM</text>
+                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">Agent 亲和底座</text>
+
+                  <g transform="translate(18, 78)">
+                    <rect x="4" y="6" width="72" height="22" rx="11" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.22"/>
+                    <text x="40" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" class="mono">Claude</text>
+                    <rect x="90" y="6" width="72" height="22" rx="11" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.22"/>
+                    <text x="126" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" class="mono">Gemini</text>
+                    <rect x="176" y="6" width="72" height="22" rx="11" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.22"/>
+                    <text x="212" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" class="mono">Codex</text>
+                    <path d="M 40,28 C 40,62 96,74 126,90" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.5"/>
+                    <line x1="126" y1="28" x2="126" y2="90" stroke="#7c3aed" stroke-width="1.8"/>
+                    <path d="M 212,28 C 212,62 156,74 126,90" fill="none" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.5"/>
+                    <text x="126" y="66" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7c3aed" class="mono">CLI · JSON · PMU</text>
+                    <rect x="34" y="92" width="184" height="36" rx="18" fill="#7c3aed" fill-opacity="0.12" stroke="#7c3aed" stroke-width="1.4"/>
+                    <circle cx="54" cy="110" r="4" fill="#7c3aed" filter="url(#p12MoatGlow)"/>
+                    <text x="134" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7c3aed">开放真机事实契约</text>
+                  </g>
+
+                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
+                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">轻量 CLI 直输真机实测</text>
+                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">开放接入前沿模型，告别盲测探针</text>
+                </g>
+
+                <!-- ════════ MOAT 03: 可验证决策画布 ════════ -->
+                <g transform="translate(621, 0)">
+                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft3)"/>
+                  <line x1="0" y1="0" x2="288" y2="0" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+
+                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#059669" letter-spacing="1.2" class="mono">MOAT 03 · HUMAN LEVERAGE</text>
+                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">可验证决策画布</text>
+
+                  <g transform="translate(18, 78)">
+                    <path d="M 16,58 C 52,58 58,24 98,24 L 146,24" fill="none" stroke="currentColor" stroke-opacity="0.24" stroke-dasharray="3 3" stroke-width="1.4"/>
+                    <path d="M 16,58 C 52,58 58,92 98,92 L 154,92" fill="none" stroke="#059669" stroke-width="2"/>
+                    <circle cx="16" cy="58" r="8" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.35"/>
+                    <circle cx="98" cy="24" r="7" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.28"/>
+                    <circle cx="98" cy="92" r="8" fill="var(--surface)" stroke="#059669" stroke-width="1.6"/>
+                    <circle cx="158" cy="92" r="14" fill="#059669" fill-opacity="0.14"/>
+                    <circle cx="158" cy="92" r="7" fill="#059669" filter="url(#p12MoatGlow)"/><circle cx="158" cy="92" r="2.4" fill="#fff"/>
+                    <rect x="176" y="76" width="76" height="32" rx="16" fill="#059669" fill-opacity="0.12" stroke="#059669" stroke-opacity="0.5"/>
+                    <text x="214" y="96" text-anchor="middle" font-size="10.5" font-weight="800" fill="#059669">✓ 门禁采纳</text>
+                    <text x="126" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">谱系树 · A/B 差分 · 门禁</text>
+                  </g>
+
+                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
+                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">证据画布替代线性滚屏</text>
+                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">支撑高并发 AI 探索的可信验收</text>
+                </g>
+
+                <!-- ════════ MOAT 04: 硬件约束左移 ════════ -->
+                <g transform="translate(924, 0)">
+                  <rect x="0" y="0" width="288" height="314" rx="14" fill="url(#p12Shaft4)"/>
+                  <line x1="0" y1="0" x2="288" y2="0" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+
+                  <text x="18" y="28" font-size="10.5" font-weight="800" fill="#d97706" letter-spacing="1.2" class="mono">MOAT 04 · LEFT-SHIFT</text>
+                  <text x="18" y="58" font-size="20" font-weight="800" fill="currentColor">硬件约束左移</text>
+
+                  <g transform="translate(18, 78)">
+                    <rect x="2" y="12" width="76" height="22" rx="11" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-opacity="0.4"/>
+                    <text x="40" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">UB 越界</text>
+                    <rect x="2" y="44" width="76" height="22" rx="11" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-opacity="0.4"/>
+                    <text x="40" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">32B 对齐</text>
+                    <rect x="2" y="76" width="76" height="22" rx="11" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-opacity="0.4"/>
+                    <text x="40" y="91" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">Mix 握手</text>
+                    <path d="M 118,8 Q 140,56 118,104" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linecap="round" filter="url(#p12MoatGlow)"/>
+                    <g stroke="#d97706" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="2 2">
+                      <line x1="78" y1="23" x2="122" y2="23"/><line x1="78" y1="55" x2="126" y2="55"/><line x1="78" y1="87" x2="122" y2="87"/>
+                    </g>
+                    <rect x="148" y="32" width="102" height="48" rx="12" fill="var(--surface)" stroke="#d97706" stroke-opacity="0.5"/>
+                    <text x="199" y="53" text-anchor="middle" font-size="11.5" font-weight="800" fill="#d97706">编译期左移</text>
+                    <text x="199" y="70" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.65">确定性指引</text>
+                    <text x="126" y="138" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d97706">A3 / A5 约束内建诊断</text>
+                  </g>
+
+                  <line x1="18" y1="242" x2="270" y2="242" stroke="currentColor" stroke-opacity="0.1"/>
+                  <text x="18" y="270" font-size="13" font-weight="800" fill="currentColor">专家经验沉淀为内建规则</text>
+                  <text x="18" y="294" font-size="12" fill="currentColor" opacity="0.68">前置拦截硬件隐性约束，降低门槛</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>架构依据：<code>PyPTO</code> 单棵 IR 双路径编译架构（InCore × Orchestration）</span>
+          <span>差异化竞争力总结</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P25 演讲备注</span><span>2 min</span></div>
+        看完前两章从 L3/L2/L1 到 AI-Native 画布的完整方案后，这一页将其收束为 PyPTO 在 Agent 时代的四大核心护城河：首先打破误区——内嵌聊天框和写初版代码很容易被强基模平权，不是护城河。PyPTO 真正不可复制的竞争力有四条：第一，单棵 IR 同时编译 InCore 与 Orchestration，天然具备 L3↔L2↔L1 全栈因果穿透；第二，用轻量 CLI 与结构化真机事实契约把全球强基模变成 PyPTO 的免费放大器；第三，用可验证决策画布替代滚屏聊天框，释放人机杠杆；第四，把昇腾 A3/A5 硬件暗坑左移到编译期诊断，让新手和外部 Agent 直接站上 80 分起跑线。接下来进入第六章，先看支撑这四条护城河的五层 UX 底层体系沉淀，再对齐业务价值与三阶段落地协同。
+      </aside>
+    </section>
+
+    <!-- ==================== P26 · UX 体系沉淀 1/5：认知模型（六环节决策流水线） ==================== -->
+    <section class="slide-wrap" data-chapter="6" data-title="认知模型沉淀：将多阶段 Pass 收敛为六环节通用决策流水线">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · UX 体系沉淀 1 / 5 · 认知层</div>
+            <h2 class="s-title">认知模型沉淀：将多阶段 Pass 收敛为六环节通用决策流水线</h2>
+          </div>
+          <a class="s-tag tag-emerald" style="text-decoration:none;" href="../repo/AI_Infra/ai-infra-research/reports/llm-compute/pypto-compilation-guide/index.html" target="_blank">打开编译图解 ↗</a>
+        </div>
+        <div class="s-body">
+          <div style="flex:1; min-height:0; display:grid; grid-template-rows: 1fr auto; gap:12px;">
+            <!-- Hero Real Preview Image -->
+            <div class="hero-box hero-box--dark" style="padding:10px; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/guides/pipeline-preview.jpg" alt="编译 Pass 六环节通用流程预览" style="width:100%; height:100%; object-fit:contain; border-radius:10px;" />
+            </div>
+
+            <!-- 6-Stage UX Cognitive & Decision Mapping Bar -->
+            <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:10px;">
+              <div style="padding:10px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); border-top:2.5px solid var(--primary);">
+                <b style="display:block; font-size:13px; color:var(--primary); margin-bottom:3px;">01 语义规范化</b>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.38; margin-bottom:4px;">回答：哪些子图进核内？是否存在隐式 Cast？</div>
+                <span style="font-size:10.5px; color:var(--muted); font-family:var(--font-mono);">OutlineIncoreScopes</span>
+              </div>
+              <div style="padding:10px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); border-top:2.5px solid var(--primary);">
+                <b style="display:block; font-size:13px; color:var(--primary); margin-bottom:3px;">02 计算降级</b>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.38; margin-bottom:4px;">回答：张量如何降级为 Tile 与核内计算原语？</div>
+                <span style="font-size:10.5px; color:var(--muted); font-family:var(--font-mono);">ConvertTensorToTile</span>
+              </div>
+              <div style="padding:10px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); border-top:2.5px solid var(--violet);">
+                <b style="display:block; font-size:13px; color:var(--violet); margin-bottom:3px;">03 分块并行</b>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.38; margin-bottom:4px;">回答：L0/UB 切分是否退化？Cube/Vec 如何分工？</div>
+                <span style="font-size:10.5px; color:var(--muted); font-family:var(--font-mono);">AutoTileL0 · MixedKernel</span>
+              </div>
+              <div style="padding:10px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); border-top:2.5px solid var(--emerald);">
+                <b style="display:block; font-size:13px; color:var(--emerald); margin-bottom:3px;">04 存储组织</b>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.38; margin-bottom:4px;">回答：片上水位是否超限？地址复用有无冲突？</div>
+                <span style="font-size:10.5px; color:var(--muted); font-family:var(--font-mono);">MemoryReuse · Addr</span>
+              </div>
+              <div style="padding:10px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); border-top:2.5px solid var(--amber);">
+                <b style="display:block; font-size:13px; color:var(--amber); margin-bottom:3px;">05 执行依赖</b>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.38; margin-bottom:4px;">回答：核间同步是否成环？Task 依赖是否最优？</div>
+                <span style="font-size:10.5px; color:var(--muted); font-family:var(--font-mono);">AutoDeriveTaskDeps</span>
+              </div>
+              <div style="padding:10px 11px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); border-top:2.5px solid var(--text-2);">
+                <b style="display:block; font-size:13px; color:var(--text); margin-bottom:3px;">06 目标交付</b>
+                <div style="font-size:11px; color:var(--text-2); line-height:1.38; margin-bottom:4px;">回答：寄存器是否溢出？指令是否可追溯源码？</div>
+                <span style="font-size:10.5px; color:var(--muted); font-family:var(--font-mono);">PTO-ISA · CCE Codegen</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>UX 沉淀价值：<strong>将 40+ 底层编译 Pass 抽象为面向开发者决策的 6 步心智模型，让排障入口与信息架构有章可循</strong></span>
+          <span>依据：<code>pass-observability-guide</code> &amp; PyPTO Pass 源码</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P26 演讲备注 · UX 体系沉淀 1/5</span><span>1.5 min</span></div>
+        从这一页开始，用五页系统汇报 UX 团队为建立 PyPTO 可视化与可观测体系所做的五层底层沉淀：认知层、对象层、图元层、Pattern 组件层、以及 AI 可执行 Skill 治理层。第一层是“认知模型沉淀”：不把几十个底层 Pass 原封不动丢给用户，而是收敛为 6 个面向开发者决策提问的通用阶段，让每一类异常都有清晰的归属环节与排查入口。
+      </aside>
+    </section>
+
+    <!-- ==================== P27 · UX 体系沉淀 2/5：对象与证据身份契约 ==================== -->
+    <section class="slide-wrap" data-chapter="6" data-title="对象与证据契约：12 类跨 Pass 演化对象与 5 种联动视图统一身份">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · UX 体系沉淀 2 / 5 · 对象与语义层</div>
+            <h2 class="s-title">对象与证据契约：12 类跨 Pass 演化对象与 5 种联动视图统一身份</h2>
+          </div>
+          <a class="s-tag tag-emerald" style="text-decoration:none;" href="../repo/AI_Infra/ai-infra-research/reports/llm-compute/pass-observability-guide/index.html" target="_blank">打开对象可观测图解 ↗</a>
+        </div>
+        <div class="s-body">
+          <div style="flex:1; min-height:0; display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+            <div class="hero-box hero-box--dark" style="padding:12px; gap:8px;">
+              <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:#93c5fd;">12 类跨 Pass 演化对象：逻辑态（Tensor/Tile/OP）→ 硬件态（Kernel/Task/MemRef）</div>
+              <div style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center;">
+                <img src="assets/guides/objects-preview.jpg" alt="12 类跨 Pass 观测对象" style="width:100%; height:100%; object-fit:contain; border-radius:8px;" />
+              </div>
+            </div>
+
+            <div class="hero-box hero-box--dark" style="padding:12px; gap:8px;">
+              <div style="font-family:var(--font-mono); font-size:11.5px; font-weight:700; color:#c4b5fd;">5 种联动视图（计算图 / 泳道 / 内存 / IR / 源码）共享四重统一身份</div>
+              <div style="flex:1; min-height:0; display:flex; align-items:center; justify-content:center;">
+                <img src="assets/guides/views-preview.jpg" alt="五种联动视图共享对象身份" style="width:100%; height:100%; object-fit:contain; border-radius:8px;" />
+              </div>
+            </div>
+          </div>
+
+          <div class="strip-4">
+            <div class="chip-card"><span class="chip-num">ID1</span><div><b>构建身份</b><span>绑定六仓 Pin 与编译配置指纹</span></div></div>
+            <div class="chip-card"><span class="chip-num">ID2</span><div><b>执行实例</b><span>对齐 Rank / Step / Core 实测上下文</span></div></div>
+            <div class="chip-card"><span class="chip-num">ID3</span><div><b>对象身份</b><span>12 类对象跨 Pass 切视图不丢焦点</span></div></div>
+            <div class="chip-card"><span class="chip-num">ID4</span><div><b>证据口径</b><span>严分静态与实测，显性标出未确认项</span></div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>UX 沉淀价值：<strong>定义跨视图统一对象 ID 与三态证据口径（已确认 / 候选 / 证据不足），消除跨工具切换断层与误导性归因</strong></span>
+          <span>来源：<code>pass-observability-guide</code> &amp; <code>observability-design-style</code></span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P27 演讲备注 · UX 体系沉淀 2/5</span><span>1.5 min</span></div>
+        第二层是“对象与证据身份契约”：之所以能做到计算图、泳道、内存、IR 和源码五视图丝滑联动，是因为 UX 联合底层明确了 12 类跨 Pass 演化对象与四重统一身份（构建、执行、对象、证据）。同时立下口径铁律：绝不把静态依赖或地址生命周期伪装成真实上板耗时，并对候选、失败与证据不足做显性区分。
+      </aside>
+    </section>
+
+    <!-- ==================== P28 · UX 体系沉淀 3/5：视觉图元与关系线契约 ==================== -->
+    <section class="slide-wrap" data-chapter="6" data-title="视觉图元契约：跨工具零歧义的 AI Infra 统一读图语言">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · UX 体系沉淀 3 / 5 · 视觉语言层</div>
+            <h2 class="s-title">视觉图元契约：跨工具零歧义的 AI Infra 统一读图语言</h2>
+          </div>
+          <span class="s-tag tag-violet">AI Infra 图元规范</span>
+        </div>
+        <div class="s-body">
+          <div style="flex:1; min-height:0; display:grid; grid-template-columns: 1.04fr 0.96fr; gap:16px;">
+            <!-- Left: Real Cover SVG from pypto-compilation-guide -->
+            <div class="hero-box hero-box--dark" style="padding:14px; display:flex; align-items:center; justify-content:center;">
+              <img src="assets/guides/compilation-cover.svg" alt="PyPTO 编译图元与关系预览" style="width:100%; height:100%; object-fit:contain;" />
+            </div>
+
+            <!-- Right: Clean Visual Grammar Contract -->
+            <div class="hero-box" style="padding:16px 18px;">
+              <svg viewBox="0 0 540 436" width="100%" height="100%" aria-label="PyPTO 视觉图元与关系线契约">
+                <text x="8" y="24" font-size="14.5" font-weight="800" fill="currentColor">1. 数据与对象色板契约（跨阶段角色不变，不与交互高亮混用）</text>
+
+                <!-- Swatch Row 1 -->
+                <rect x="8" y="40" width="252" height="54" rx="10" fill="#131313" stroke="#B1EF6B" stroke-width="1.8"/>
+                <text x="24" y="64" font-size="13.5" font-weight="800" fill="#B1EF6B">输入 / 中间值 · Tensor &amp; Tile</text>
+                <text x="24" y="83" font-size="11" fill="#94a3b8" class="mono">#B1EF6B · Tile 化后角色色不变</text>
+
+                <rect x="276" y="40" width="256" height="54" rx="10" fill="#131313" stroke="#BCA0F3" stroke-width="1.8"/>
+                <text x="292" y="64" font-size="13.5" font-weight="800" fill="#BCA0F3">模型参数 / 权重 · Weight</text>
+                <text x="292" y="83" font-size="11" fill="#94a3b8" class="mono">#BCA0F3 · 保持参数身份</text>
+
+                <!-- Swatch Row 2 -->
+                <rect x="8" y="106" width="252" height="54" rx="10" fill="#685CF0" fill-opacity="0.16" stroke="#685CF0" stroke-width="1.8"/>
+                <text x="24" y="130" font-size="13.5" font-weight="800" fill="#685CF0">计算 OP · 循环 · Kernel</text>
+                <text x="24" y="149" font-size="11" fill="currentColor" opacity="0.7" class="mono">#685CF0 · 显式类别图标，区分定义与调用</text>
+
+                <rect x="276" y="106" width="256" height="54" rx="10" fill="#C7AD88" fill-opacity="0.18" stroke="#C7AD88" stroke-width="1.8"/>
+                <text x="292" y="130" font-size="13.5" font-weight="800" fill="#a68a5c">存储 · MemRef &amp; 地址区间</text>
+                <text x="292" y="149" font-size="11" fill="currentColor" opacity="0.7" class="mono">#C7AD88 · 逻辑值绑定片上存储槽</text>
+
+                <!-- Relation Lines Contract -->
+                <text x="8" y="200" font-size="14.5" font-weight="800" fill="currentColor">2. 四种标准关系线（仅用横竖折线，不将所有箭头混为时序）</text>
+
+                <g transform="translate(8, 218)">
+                  <rect x="0" y="0" width="524" height="42" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+                  <line x1="20" y1="21" x2="112" y2="21" stroke="currentColor" stroke-width="2.4"/>
+                  <polygon points="118,21 108,15 108,27" fill="currentColor"/>
+                  <text x="142" y="26" font-size="13.5" font-weight="700" fill="currentColor">实线箭头 · 数据流 / 明确先后约束</text>
+                </g>
+
+                <g transform="translate(8, 270)">
+                  <rect x="0" y="0" width="524" height="42" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+                  <line x1="20" y1="21" x2="112" y2="21" stroke="#64748b" stroke-width="2.2" stroke-dasharray="10 6"/>
+                  <polygon points="118,21 108,15 108,27" fill="none" stroke="#64748b" stroke-width="2"/>
+                  <text x="142" y="26" font-size="13.5" font-weight="700" fill="currentColor">长虚线空心箭头 · Task 调用 / 核间同步关系</text>
+                </g>
+
+                <g transform="translate(8, 322)">
+                  <rect x="0" y="0" width="524" height="42" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+                  <line x1="20" y1="21" x2="106" y2="21" stroke="#a68a5c" stroke-width="2.2"/>
+                  <circle cx="112" cy="21" r="5.5" fill="var(--surface)" stroke="#a68a5c" stroke-width="2.2"/>
+                  <text x="142" y="26" font-size="13.5" font-weight="700" fill="currentColor">空心圆端点 · 逻辑值 ↔ MemRef 存储绑定</text>
+                </g>
+
+                <g transform="translate(8, 374)">
+                  <rect x="0" y="0" width="524" height="42" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+                  <line x1="20" y1="21" x2="104" y2="21" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="3 4"/>
+                  <polygon points="112,14 119,21 112,28 105,21" fill="var(--surface)" stroke="#7c3aed" stroke-width="2"/>
+                  <text x="142" y="26" font-size="13.5" font-weight="700" fill="currentColor">点线空心菱形 · 跨阶段 IR 来源对应</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="strip-3">
+            <div class="chip-card"><span class="chip-num">R1</span><div><b>角色与选中分离</b><span>数据色、选中态、告警态各用独立视觉通道</span></div></div>
+            <div class="chip-card"><span class="chip-num">R2</span><div><b>抽象与逐元素分离</b><span>不将示意张量格数混充真实索引矩阵</span></div></div>
+            <div class="chip-card"><span class="chip-num">R3</span><div><b>正式图元零漂移</b><span>统一复用 SVG / Renderer，禁止凭截图手绘近似件</span></div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>UX 沉淀价值：<strong>建立正式图元库与读图语法，确保 Layer Atlas、泳道、Pass 诊断与未来 Toolkit 共用一套零歧义视觉语言</strong></span>
+          <span>依据：<code>ai-infra-glyphs</code> · 正式图例库与版本指纹</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P28 演讲备注 · UX 体系沉淀 3/5</span><span>1.5 min</span></div>
+        第三层是“视觉图元与关系线契约”：为了避免每个工具各画各的图例，我们沉淀了正式的 AI Infra 图元库——不仅规定了 Tensor、Weight、OP、存储的色板和 4 种零歧义横竖折线关系，还明确了三条治理规则：数据角色色与选中高亮通道分离、抽象张量与逐元素矩阵严格区分、复用正式 SVG/Renderer 杜绝样式漂移。
+      </aside>
+    </section>
+
+    <!-- ==================== P29 · UX 体系沉淀 4/5：PTO Design System 与 19 类可观测 Pattern 积木库 ==================== -->
+    <section class="slide-wrap" data-chapter="6" data-title="组件与 Pattern 积木库：19 类领域可视化 Pattern 与工程化设计系统">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · UX 体系沉淀 4 / 5 · 工程组件层</div>
+            <h2 class="s-title">组件与 Pattern 积木库：19 类领域可视化 Pattern 与工程化设计系统</h2>
+          </div>
+          <a class="s-tag tag-blue" style="text-decoration:none;" href="../vendor/pto-design-system/design-system-preview.html" target="_blank">打开 PTO 设计系统 ↗</a>
+        </div>
+        <div class="s-body">
+          <!-- 4-Domain Reusable Pattern Matrix -->
+          <div style="flex:1; min-height:0; display:grid; grid-template-columns: repeat(4, 1fr); gap:14px;">
+            <!-- Col 1: Workbench & Spatial Shell -->
+            <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:14px; background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--primary);">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mono" style="font-size:11px; font-weight:800; color:var(--primary);">01 · WORKBENCH</span>
+                <span class="mono" style="font-size:11px; font-weight:700; color:var(--muted);">4 Patterns</span>
+              </div>
+              <h3 style="margin:0; font-size:17px; font-weight:800; color:var(--text);">工作台与空间壳层</h3>
+              <p style="margin:0; font-size:12.5px; color:var(--text-2); line-height:1.45;">沉淀 IDE 级多分屏框架、回放控制条与硬件架构视口缩放协议，开箱即用。</p>
+              <div style="display:flex; flex-direction:column; gap:6px; margin-top:auto;">
+                <div style="padding:6px 9px; border-radius:8px; background:var(--primary-soft); border:1px solid var(--primary-border); font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--primary);">ide-frame</div>
+                <div style="padding:6px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">workbench-shell</div>
+                <div style="padding:6px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">floating-playback-control</div>
+                <div style="padding:6px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">hardware-architecture-viewport</div>
+              </div>
+            </div>
+
+            <!-- Col 2: Model & Parallel Topology -->
+            <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:14px; background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--violet);">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mono" style="font-size:11px; font-weight:800; color:var(--violet);">02 · MODEL &amp; RANK</span>
+                <span class="mono" style="font-size:11px; font-weight:700; color:var(--muted);">6 Patterns</span>
+              </div>
+              <h3 style="margin:0; font-size:17px; font-weight:800; color:var(--text);">模型与并行拓扑</h3>
+              <p style="margin:0; font-size:12.5px; color:var(--text-2); line-height:1.45;">覆盖 Graphviz 计算图、2.5D/3D 层栈、Rank 并行放置与指标异常刷选。</p>
+              <div style="display:flex; flex-direction:column; gap:5px; margin-top:auto;">
+                <div style="padding:5px 9px; border-radius:8px; background:var(--violet-soft); border:1px solid rgba(124,58,237,0.3); font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--violet);">model-architecture-3d-deck</div>
+                <div style="padding:5px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">model-parallel-rank-deck</div>
+                <div style="padding:5px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">model-graphviz · training</div>
+                <div style="padding:5px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">training-metrics-chart · sidecar</div>
+              </div>
+            </div>
+
+            <!-- Col 3: Runtime Swimlane & Memory -->
+            <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:14px; background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--emerald);">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mono" style="font-size:11px; font-weight:800; color:var(--emerald);">03 · RUNTIME &amp; MEM</span>
+                <span class="mono" style="font-size:11px; font-weight:700; color:var(--muted);">5 Patterns</span>
+              </div>
+              <h3 style="margin:0; font-size:17px; font-weight:800; color:var(--text);">运行泳道与片上存储</h3>
+              <p style="margin:0; font-size:12.5px; color:var(--text-2); line-height:1.45;">沉淀高性能 Canvas 泳道任务条、910B/950 内存通路、UB/L1 复用与核内结构。</p>
+              <div style="display:flex; flex-direction:column; gap:5px; margin-top:auto;">
+                <div style="padding:5px 9px; border-radius:8px; background:var(--emerald-soft); border:1px solid rgba(5,150,105,0.3); font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--emerald);">swimlane-task</div>
+                <div style="padding:5px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">memory-architecture</div>
+                <div style="padding:5px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">memory-reuse-viewer</div>
+                <div style="padding:5px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">aic-core-object · aiv-core-object</div>
+              </div>
+            </div>
+
+            <!-- Col 4: Compile IR & Tensor Canvas -->
+            <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:14px; background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--amber);">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mono" style="font-size:11px; font-weight:800; color:var(--amber);">04 · IR &amp; TENSOR</span>
+                <span class="mono" style="font-size:11px; font-weight:700; color:var(--muted);">4 Patterns</span>
+              </div>
+              <h3 style="margin:0; font-size:17px; font-weight:800; color:var(--text);">编译 IR 与张量画布</h3>
+              <p style="margin:0; font-size:12.5px; color:var(--text-2); line-height:1.45;">沉淀 Pass-IR 节点卡、三维体素张量、二维矩阵索引格与证据调查地图。</p>
+              <div style="display:flex; flex-direction:column; gap:6px; margin-top:auto;">
+                <div style="padding:6px 9px; border-radius:8px; background:var(--amber-soft); border:1px solid rgba(217,119,6,0.3); font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--amber);">pass-ir-graph-node</div>
+                <div style="padding:6px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">tensor-volume-canvas</div>
+                <div style="padding:6px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">matrix-canvas</div>
+                <div style="padding:6px 9px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--font-mono); font-size:11px; color:var(--text);">investigation-map</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Engineering Token & Audit Strip -->
+          <div class="strip-3">
+            <div class="chip-card"><span class="chip-num">T3</span><div><b>三层 Token 单一事实源</b><span>foundation → semantic → components 自动生成 JSON/JS</span></div></div>
+            <div class="chip-card"><span class="chip-num">QA</span><div><b>自动化主题与排版门禁</b><span>内建 audit-theme 对比度与 audit-typography 14px 校验</span></div></div>
+            <div class="chip-card"><span class="chip-num">19</span><div><b>领域 Pattern 优先复用</b><span>新工具直接命中页面级积木，杜绝手工拼凑与风格漂移</span></div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>UX 沉淀价值：<strong>超越静态设计稿，直接交付代码级可观测 Pattern 积木库、设计令牌与自动化质量审计脚本</strong></span>
+          <span>资产位置：<code>vendor/pto-design-system/</code>（19 Patterns · <code>patterns.json</code>）</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P29 演讲备注 · UX 体系沉淀 4/5</span><span>1.5 min</span></div>
+        第四层是“工程组件与 Pattern 积木库”：我们没有停留在 Figma 静态图，而是把前面高频出现的可观测视图全部代码化，沉淀在 PTO Design System 里——涵盖工作台壳层、模型并行拓扑、泳道与片上存储、IR 与张量画布共 19 类领域 Pattern，配合三层 Token 自动生成与主题/排版自动化审计脚本，让业务和工具链团队拿来即用。
+      </aside>
+    </section>
+
+    <!-- ==================== P30 · UX 体系沉淀 5/5：AI 可执行设计规范（6 大 Agent Skill） ==================== -->
+    <section class="slide-wrap" data-chapter="6" data-title="AI 可执行设计规范：将 UX 体系封装为 6 大 Agent Skill，实现“规范即代码”">
+      <article class="slide">
+        <div class="s-head">
+          <div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · UX 体系沉淀 5 / 5 · AI-Native 治理层</div>
+            <h2 class="s-title">AI 可执行设计规范：将 UX 体系封装为 6 大 Agent Skill，实现“规范即代码”</h2>
+          </div>
+          <span class="s-tag tag-violet">规范即代码 · 规模复用</span>
+        </div>
+        <div class="s-body">
+          <div class="hero-box" style="padding: 14px 18px;">
+            <svg viewBox="0 0 1240 370" width="100%" height="100%" aria-label="UX 体系沉淀封装为 6 大 Agent Skill 的三段式自动化流水线">
+              <defs>
+                <marker id="p26Arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M1,1.5 L8.5,5 L1,8.5" fill="none" stroke="#1953fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </marker>
+              </defs>
+
+              <!-- Top Paradigm Shift Banner -->
+              <rect x="16" y="8" width="1208" height="38" rx="10" fill="#1953fc" fill-opacity="0.07" stroke="#1953fc" stroke-opacity="0.3"/>
+              <text x="36" y="32" font-size="13.5" font-weight="800" fill="#1953fc">核心范式升级：UX 规范不再是无人翻阅的静态 PDF，而是封装为 AI 编程工具可直接读取、校验、执行的标准 Skill 资产包</text>
+
+              <!-- ════ STAGE 1: UPSTREAM DOMAIN & SOURCE EVIDENCE ════ -->
+              <g transform="translate(16, 64)">
+                <rect x="0" y="0" width="374" height="214" rx="14" fill="var(--surface)" stroke="#1953fc" stroke-opacity="0.38" stroke-width="1.4"/>
+                <rect x="0" y="0" width="374" height="34" rx="14" fill="#1953fc" fill-opacity="0.1"/>
+                <text x="16" y="22" font-size="12.5" font-weight="800" fill="#1953fc" class="mono">STAGE 01 · 上游领域核查与事实建模</text>
+
+                <!-- Skill 1 -->
+                <rect x="14" y="48" width="346" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+                <text x="26" y="70" font-size="13.5" font-weight="800" fill="#1953fc" class="mono">operator-mapping-investigation</text>
+                <text x="26" y="90" font-size="12" fill="currentColor" opacity="0.78">核查算子源码多维索引、线性地址、分块与搬运布局</text>
+                <text x="26" y="108" font-size="11" fill="currentColor" opacity="0.56">输出：可独立验证的映射模型 + 源码行级证据</text>
+
+                <!-- Skill 2 -->
+                <rect x="14" y="128" width="346" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+                <text x="26" y="150" font-size="13.5" font-weight="800" fill="#1953fc" class="mono">ai-infra-investigation</text>
+                <text x="26" y="170" font-size="12" fill="currentColor" opacity="0.78">覆盖模型架构、训练/推理、编译、Rank 与性能调优</text>
+                <text x="26" y="188" font-size="11" fill="currentColor" opacity="0.56">输出：结构化领域模型 + 稳定对象 ID 与任务契约</text>
+              </g>
+
+              <!-- Arrow 1 -> 2 -->
+              <line x1="396" y1="171" x2="426" y2="171" stroke="#1953fc" stroke-width="2" marker-end="url(#p26Arr)"/>
+
+              <!-- ════ STAGE 2: MIDSTREAM PRESENTATION & GLYPH CONTRACT ════ -->
+              <g transform="translate(433, 64)">
+                <rect x="0" y="0" width="374" height="214" rx="14" fill="var(--surface)" stroke="#7c3aed" stroke-opacity="0.4" stroke-width="1.4"/>
+                <rect x="0" y="0" width="374" height="34" rx="14" fill="#7c3aed" fill-opacity="0.1"/>
+                <text x="16" y="22" font-size="12.5" font-weight="800" fill="#7c3aed" class="mono">STAGE 02 · 中游呈现契约与图元绑定</text>
+
+                <!-- Skill 3 -->
+                <rect x="14" y="48" width="346" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+                <text x="26" y="70" font-size="13.5" font-weight="800" fill="#7c3aed" class="mono">observability-design-style</text>
+                <text x="26" y="90" font-size="12" fill="currentColor" opacity="0.78">定义总览定位 → 详情核查 → 候选复核 → 证据返回契约</text>
+                <text x="26" y="108" font-size="11" fill="currentColor" opacity="0.56">约束：显性区分已确认 / 候选 / 失败 / 证据不足</text>
+
+                <!-- Skill 4 -->
+                <rect x="14" y="128" width="346" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+                <text x="26" y="150" font-size="13.5" font-weight="800" fill="#7c3aed" class="mono">ai-infra-glyphs</text>
+                <text x="26" y="170" font-size="12" fill="currentColor" opacity="0.78">从正式图例库选型 Tensor / OP / 存储 / 任务 / 关系线</text>
+                <text x="26" y="188" font-size="11" fill="currentColor" opacity="0.56">约束：核对 Renderer 与版本指纹，杜绝样式漂移</text>
+              </g>
+
+              <!-- Arrow 2 -> 3 -->
+              <line x1="813" y1="171" x2="843" y2="171" stroke="#1953fc" stroke-width="2" marker-end="url(#p26Arr)"/>
+
+              <!-- ════ STAGE 3: DOWNSTREAM SPATIAL UI & DESIGN SYSTEM ════ -->
+              <g transform="translate(850, 64)">
+                <rect x="0" y="0" width="374" height="214" rx="14" fill="var(--surface)" stroke="#059669" stroke-opacity="0.4" stroke-width="1.4"/>
+                <rect x="0" y="0" width="374" height="34" rx="14" fill="#059669" fill-opacity="0.1"/>
+                <text x="16" y="22" font-size="12.5" font-weight="800" fill="#059669" class="mono">STAGE 03 · 下游空间界面与工程验收</text>
+
+                <!-- Skill 5 -->
+                <rect x="14" y="48" width="346" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+                <text x="26" y="70" font-size="13.5" font-weight="800" fill="#059669" class="mono">design-spatial-systems-ui</text>
+                <text x="26" y="90" font-size="12" fill="currentColor" opacity="0.78">开放主体舞台、原地 Zoom-In 锚点与精密数据交互</text>
+                <text x="26" y="108" font-size="11" fill="currentColor" opacity="0.56">约束：零视觉噪音、跨视图色标一致、可返回状态</text>
+
+                <!-- Skill 6 -->
+                <rect x="14" y="128" width="346" height="70" rx="10" fill="var(--surface-2)" stroke="var(--border)"/>
+                <text x="26" y="150" font-size="13.5" font-weight="800" fill="#059669" class="mono">pto-design-system</text>
+                <text x="26" y="170" font-size="12" fill="currentColor" opacity="0.78">绑定 19 类领域 Pattern、三层 Token 与自动化质检脚本</text>
+                <text x="26" y="188" font-size="11" fill="currentColor" opacity="0.56">交付：直接生成符合 PyPTO 规范的可运行观测页面</text>
+              </g>
+
+              <!-- ════ BOTTOM ADOPTION BUS ════ -->
+              <g transform="translate(16, 296)">
+                <rect x="0" y="0" width="1208" height="62" rx="12" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.16"/>
+                <text x="22" y="25" font-size="12" font-weight="800" fill="currentColor" opacity="0.6" class="mono">MULTI-AGENT CONSUMERS · 一键复用</text>
+                <text x="22" y="46" font-size="13" font-weight="700" fill="currentColor">Claude Code · Codex · Cursor · 内部研发团队接入 Skill 包 → 自动产出「同口径 · 同图元 · 同交互」的新可观测工具</text>
+                <rect x="984" y="15" width="204" height="32" rx="16" fill="#059669" fill-opacity="0.14" stroke="#059669" stroke-opacity="0.5"/>
+                <text x="1086" y="35" text-anchor="middle" font-size="12" font-weight="800" fill="#059669">✓ 体系化沉淀 · 规模放大</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="strip-3">
+            <div class="chip-card"><span class="chip-num">01</span><div><b>规范即代码</b><span>AI 按 Skill 约束生成工具，消除人工走查瓶颈</span></div></div>
+            <div class="chip-card"><span class="chip-num">02</span><div><b>跨仓体验收敛</b><span>编译、Runtime、推理工具共享统一视觉与证据口径</span></div></div>
+            <div class="chip-card"><span class="chip-num">03</span><div><b>持续演进飞轮</b><span>一线新痛点反哺 Pattern 与 Skill，体系越用越厚</span></div></div>
+          </div>
+        </div>
+        <div class="s-foot">
+          <span>UX 沉淀总结：<strong>认知模型（P26）→ 对象契约（P27）→ 视觉图元（P28）→ 19 类 Pattern（P29）→ 6 大 Agent Skill（P30）完整闭环</strong></span>
+          <span>资产位置：<code>.agents/skills/</code> &amp; <code>vendor/pto-design-system/SKILL.md</code></span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P30 演讲备注 · UX 体系沉淀 5/5</span><span>1.5 min</span></div>
+        最后一层是我们面向 Agent 时代最关键的治理沉淀：把前面四层所有 UX 规范、对象契约、正式图元和 19 类 Pattern，全部封装成 6 个机器可读、可执行的 Agent Skill。无论哪个业务团队用 Claude Code、Codex 还是 Cursor 开发新的可视化诊断工具，只要加载这套 Skill，就能自动对齐统一口径、统一图元和统一交互，真正把 UX 体系变成可持续放大的工程基础设施。
+      </aside>
+    </section>
     <!-- ==================== P16 · 业务价值账与北极星指标 ==================== -->
     <section class="slide-wrap" data-chapter="6" data-title="将体验体系投入转化为可量化的研发交付效率">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">06 业务价值与落地协同 · 价值度量</div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · 价值度量</div>
             <h2 class="s-title">将体验体系投入转化为可量化的研发交付效率</h2>
           </div>
           <span class="s-tag tag-emerald">ROI & 北极星</span>
@@ -4310,7 +5072,7 @@
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">06 业务价值与落地协同 · 演进路线</div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · 演进路线</div>
             <h2 class="s-title">复用现有工程资产，分三阶段稳步推进演进落地</h2>
           </div>
           <span class="s-tag tag-blue">务实落地</span>
@@ -4376,7 +5138,7 @@
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">06 业务价值与落地协同 · 协同与决策</div>
+            <div class="s-kicker">06 体系沉淀与落地协同 · 协同与决策</div>
             <h2 class="s-title">跨团队协同机制与核心待决策事项</h2>
           </div>
           <span class="s-tag tag-emerald">决策与推进</span>
@@ -4477,7 +5239,7 @@
           <div class="proto-dots"><i></i><i></i><i></i></div>
           <div class="proto-url">repo/AI_Infra/layer_stack/inference-layer-stack.html</div>
           <div class="proto-actions">
-            <button type="button" class="proto-btn shared-dock-back" data-goto="14">← 放大回 P15</button>
+            <button type="button" class="proto-btn shared-dock-back" data-goto="15">← 放大回 P16</button>
             <a class="proto-btn" href="https://yinyucheng0601.github.io/AI_Infra/layer_stack/inference-layer-stack.html" target="_blank" rel="noopener">在线版 ↗</a>
             <a class="proto-btn proto-btn--primary" href="../repo/AI_Infra/layer_stack/inference-layer-stack.html" target="_blank">新窗口全屏 ↗</a>
           </div>
@@ -4537,7 +5299,7 @@
 
       const chapterNames = {
         '0': '封面', 'toc': '目录', '1': '01 趋势与标杆洞察', '2': '02 用户问题与核心矛盾',
-        '3': '03 体验战略与总体架构', '4': '04 全栈可观测体验方案', '5': '05 AI-Native 研发新范式', '6': '06 业务价值与落地协同'
+        '3': '03 体验战略与总体架构', '4': '04 全栈可观测体验方案', '5': '05 AI-Native 研发新范式', '6': '06 体系沉淀与落地协同'
       };
 
       function scaleIframes() {
@@ -4588,26 +5350,31 @@
           if (urlEl && tab.dataset.hlUrl) urlEl.textContent = tab.dataset.hlUrl;
           const openBtn = document.getElementById('p14OpenFull');
           if (openBtn && tab.dataset.hlSrc) openBtn.setAttribute('href', tab.dataset.hlSrc);
-          const footDesc = document.getElementById('p14FootDesc');
-          if (footDesc && tab.dataset.hlDesc) { const num = tab.querySelector('i')?.textContent || ''; const lbl = tab.querySelector('span')?.textContent || ''; footDesc.innerHTML = '<strong>' + num + ' ' + lbl + '</strong>：' + tab.dataset.hlDesc; }
+          const footDesc = document.getElementById(tab.dataset.hlFoot || 'p14FootDesc');
+          if (footDesc && tab.dataset.hlDesc) { const num = tab.querySelector('i')?.textContent || ''; const lbl = (tab.querySelector('.hl-name') || tab.querySelector('span'))?.textContent || ''; footDesc.innerHTML = '<strong>' + num + ' ' + lbl + '</strong>：' + tab.dataset.hlDesc; }
           setTimeout(scaleIframes, 40);
         });
       });
 
-      const p14Grid = document.getElementById('p14Grid');
-      const p14DemoFrame = document.getElementById('p14DemoFrame');
-      const p14ExpandBtn = document.getElementById('p14ExpandBtn');
-      if (p14ExpandBtn && p14Grid) {
-        p14ExpandBtn.addEventListener('click', () => {
-          const exp = p14Grid.classList.toggle('is-expanded');
-          p14ExpandBtn.textContent = exp ? '⤡ 恢复分栏' : '⤢ 全屏展开';
-          setTimeout(scaleIframes, 60);
-          setTimeout(scaleIframes, 520);
-        });
-      }
-      if (window.ResizeObserver && p14DemoFrame) {
-        new ResizeObserver(() => scaleIframes()).observe(p14DemoFrame);
-      }
+      [
+        ['p14Grid', 'p14DemoFrame', 'p14ExpandBtn'],
+        ['p20Grid', 'p20DemoFrame', 'p20ExpandBtn']
+      ].forEach(([gridId, frameId, btnId]) => {
+        const g = document.getElementById(gridId);
+        const fr = document.getElementById(frameId);
+        const btn = document.getElementById(btnId);
+        if (btn && g) {
+          btn.addEventListener('click', () => {
+            const exp = g.classList.toggle('is-expanded');
+            btn.textContent = exp ? '⤡ 恢复分栏' : '⤢ 全屏展开';
+            setTimeout(scaleIframes, 60);
+            setTimeout(scaleIframes, 520);
+          });
+        }
+        if (window.ResizeObserver && fr) {
+          new ResizeObserver(() => scaleIframes()).observe(fr);
+        }
+      });
 
       // Switch iframe src buttons (e.g. #lane <-> #analysis)
       document.querySelectorAll('[data-iframe-target]').forEach((btn) => {
@@ -4655,6 +5422,68 @@
         });
       });
 
+      // P18 Single-Highlight Stepper (Arrow keys + click, full-width demo stage)
+      const p18Stepper = document.getElementById('p18Stepper');
+      const p18Dots = Array.from(document.querySelectorAll('#p18Stepper .p18-step-dot'));
+      const p18SpotBadge = document.getElementById('p18SpotBadge');
+      const p18SpotText = document.getElementById('p18SpotText');
+      const p18SpotCounter = document.getElementById('p18SpotCounter');
+      let p18ActiveIdx = 0;
+      function activateP18(idx) {
+        if (idx < 0 || idx >= p18Dots.length) return;
+        p18ActiveIdx = idx;
+        p18Dots.forEach((d, i) => {
+          const active = i === idx;
+          d.classList.toggle('is-active', active);
+          d.setAttribute('aria-selected', String(active));
+        });
+        const cur = p18Dots[idx];
+        if (p18SpotBadge && cur.dataset.p18Tag) p18SpotBadge.textContent = cur.dataset.p18Tag;
+        if (p18SpotText && cur.dataset.p18Title) {
+          p18SpotText.innerHTML = '<strong>' + cur.dataset.p18Title + '</strong>：' + (cur.dataset.p18Desc || '');
+        }
+        if (p18SpotCounter) p18SpotCounter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(p18Dots.length).padStart(2, '0');
+      }
+      function isOnP18() {
+        return Boolean(p18Stepper && slides[current]?.contains(p18Stepper));
+      }
+      p18Dots.forEach((d, i) => d.addEventListener('click', () => activateP18(i)));
+
+      // P19 Native Slide-In Agent Dialog (loading.html#analysis) -> 3 Interactive Scenarios via postMessage
+      const p19Stepper = document.getElementById('p19Stepper');
+      const p19Panels = Array.from(document.querySelectorAll('#p19Stepper .p18-step-dot'));
+      const p19SpotBadge = document.getElementById('p19SpotBadge');
+      const p19SpotText = document.getElementById('p19SpotText');
+      const p19Counter = document.getElementById('p19Counter');
+      const p19Iframe = document.getElementById('iframe-p19-stage');
+      let p19ActiveIdx = 0;
+      function sendP19Scenario(idx) {
+        if (!p19Iframe || !p19Iframe.contentWindow) return;
+        try { p19Iframe.contentWindow.postMessage({ type: 'ppt-p19:scenario', index: idx }, '*'); } catch {}
+      }
+      if (p19Iframe) {
+        p19Iframe.addEventListener('load', () => setTimeout(() => sendP19Scenario(p19ActiveIdx), 180));
+      }
+      function activateP19(idx) {
+        if (idx < 0 || idx >= p19Panels.length) return;
+        p19ActiveIdx = idx;
+        p19Panels.forEach((d, i) => {
+          const active = i === idx;
+          d.classList.toggle('is-active', active);
+          d.setAttribute('aria-selected', String(active));
+        });
+        const cur = p19Panels[idx];
+        if (p19SpotBadge && cur.dataset.p19Tag) p19SpotBadge.textContent = cur.dataset.p19Tag;
+        if (p19SpotText && cur.dataset.p19Title) {
+          p19SpotText.innerHTML = '<strong>' + cur.dataset.p19Title + '</strong>：' + (cur.dataset.p19Desc || '');
+        }
+        if (p19Counter) p19Counter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(p19Panels.length).padStart(2, '0');
+        sendP19Scenario(idx);
+      }
+      function isOnP19() {
+        return Boolean(p19Stepper && slides[current]?.contains(p19Stepper));
+      }
+      p19Panels.forEach((d, i) => d.addEventListener('click', () => activateP19(i)));
       // V2 Screenshot Gallery switcher (P16)
       const v2MainImg = document.getElementById('v2MainImg');
       const v2MainCap = document.getElementById('v2MainCap');
@@ -4752,6 +5581,12 @@
         }
         if (isOnP10() && prevSlide !== current) {
           activateP10(prevSlide > current ? p10Panels.length - 1 : 0);
+        }
+        if (isOnP18() && prevSlide !== current) {
+          activateP18(prevSlide > current ? p18Dots.length - 1 : 0);
+        }
+        if (isOnP19() && prevSlide !== current) {
+          activateP19(prevSlide > current ? p19Panels.length - 1 : 0);
         }
         syncSharedAtlas(current);
         slides.forEach((s, i) => s.classList.toggle('is-current', i === current));
@@ -4851,12 +5686,16 @@
           e.preventDefault();
           if (isOnP05() && p5Stage === 0) { setP5Stage(1); return; }
           if (isOnP10() && p10ActiveIdx < p10Panels.length - 1) { activateP10(p10ActiveIdx + 1); return; }
+          if (isOnP18() && p18ActiveIdx < p18Dots.length - 1) { activateP18(p18ActiveIdx + 1); return; }
+          if (isOnP19() && p19ActiveIdx < p19Panels.length - 1) { activateP19(p19ActiveIdx + 1); return; }
           go(current + 1);
         }
         else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
           e.preventDefault();
           if (isOnP05() && p5Stage === 1) { setP5Stage(0); return; }
           if (isOnP10() && p10ActiveIdx > 0) { activateP10(p10ActiveIdx - 1); return; }
+          if (isOnP18() && p18ActiveIdx > 0) { activateP18(p18ActiveIdx - 1); return; }
+          if (isOnP19() && p19ActiveIdx > 0) { activateP19(p19ActiveIdx - 1); return; }
           go(current - 1);
         }
         else if (e.key === 'Home') go(0);
