@@ -2983,158 +2983,279 @@
         </div>
         <div class="s-body" style="gap: 10px;">
           <div style="flex: 1; min-height: 0; display: flex; align-items: center;">
-            <svg viewBox="20 14 1240 506" width="100%" height="100%" aria-label="PyPTO 全栈可观测体验设计总蓝图（2.5D 穿透架构）">
+            <svg viewBox="0 16 1280 434" width="100%" height="100%" aria-label="PyPTO 全栈可观测体验总图：承接 P12 同位演进的蓝图视图">
               <defs>
-                <pattern id="p11Grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <circle cx="1" cy="1" r="0.85" fill="currentColor" fill-opacity="0.1"/>
-                </pattern>
-                <linearGradient id="p11Beam" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="p13GlassL3" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.03"/>
+                </linearGradient>
+                <linearGradient id="p13GlassL2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0.03"/>
+                </linearGradient>
+                <linearGradient id="p13GlassL1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#059669" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0.03"/>
+                </linearGradient>
+                <linearGradient id="p13Beam" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.95"/>
                   <stop offset="50%" stop-color="#1953fc" stop-opacity="0.95"/>
                   <stop offset="100%" stop-color="#059669" stop-opacity="0.95"/>
                 </linearGradient>
-                <linearGradient id="p11SlabL3" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.04"/>
+                <linearGradient id="p13CanopyBlue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.13"/>
+                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0.01"/>
                 </linearGradient>
-                <linearGradient id="p11SlabL2" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.24"/>
-                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0.04"/>
+                <linearGradient id="p13OrbitGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.85"/>
+                  <stop offset="50%" stop-color="#4f7fff" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.85"/>
                 </linearGradient>
-                <linearGradient id="p11SlabL1" x1="0" y1="0" x2="1" y2="1">
+                <radialGradient id="p13AuraBlue" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.22"/>
+                  <stop offset="60%" stop-color="#1953fc" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#1953fc" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="p13AuraEmerald" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#059669" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#059669" stop-opacity="0.04"/>
-                </linearGradient>
-                <linearGradient id="p11BaseSlab" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#1953fc" stop-opacity="0.14"/>
-                  <stop offset="60%" stop-color="#7c3aed" stop-opacity="0.07"/>
-                  <stop offset="100%" stop-color="#059669" stop-opacity="0.08"/>
-                </linearGradient>
-                <linearGradient id="p11AiPillar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#d97706" stop-opacity="0.14"/>
-                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.05"/>
-                </linearGradient>
-                <filter id="p11Glow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="5" result="b"/>
+                  <stop offset="60%" stop-color="#059669" stop-opacity="0.06"/>
+                  <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="p13AuraViolet" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="p13Glow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4.5" result="b"/>
                   <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
                 </filter>
               </defs>
 
-              <!-- Clean Open Canvas -->
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <!-- LEFT ZONE (58%): SAME 3-STRATA GEOMETRY AS P12 — HEALED & PIERCED  -->
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <g transform="translate(34, 34)">
+                <text x="0" y="14" font-size="11" font-weight="700" fill="#1953fc" letter-spacing="1.4" class="mono">01 / FULL-STACK PENETRATION · L3 ↔ L2 ↔ L1</text>
+                <text x="0" y="44" font-size="21" font-weight="700" fill="currentColor">三层执行栈贯通：现象直达根因，证据回溯源码</text>
+                <line x1="0" y1="60" x2="728" y2="60" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
 
-              <g transform="translate(34, 24)">
-                <!-- ════════ LEFT: 2.5D ISOMETRIC PENETRATION STACK (ECHOING P01 COVER) ════════ -->
-                <text x="0" y="14" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.45" letter-spacing="1.4" class="mono">FULL-STACK DRILL-DOWN</text>
+                <!-- Left Vertical Precision Scale Axis (x=22, identical to P12) -->
+                <line x1="22" y1="92" x2="22" y2="394" stroke="url(#p13Beam)" stroke-opacity="0.38" stroke-width="1.4"/>
+                <circle cx="22" cy="116" r="4" fill="#7c3aed"/>
+                <text x="34" y="112" font-size="10.5" font-weight="800" fill="#7c3aed" class="mono">L3</text>
+                <text x="34" y="126" font-size="9.5" fill="currentColor" opacity="0.45" class="mono">100ms</text>
 
-                <!-- Vertical Optical Penetration Beam piercing L3 -> L2 -> L1 -> Base -->
-                <line x1="138" y1="42" x2="138" y2="394" stroke="url(#p11Beam)" stroke-width="2.4"/>
+                <circle cx="22" cy="240" r="4" fill="#1953fc"/>
+                <text x="34" y="236" font-size="10.5" font-weight="800" fill="#1953fc" class="mono">L2</text>
+                <text x="34" y="250" font-size="9.5" fill="currentColor" opacity="0.45" class="mono">100us</text>
 
-                <!-- L3 Isometric Slab -->
-                <g transform="translate(138, 86)">
-                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL3)" stroke="#7c3aed" stroke-opacity="0.72" stroke-width="1.4"/>
-                  <circle r="5.5" fill="#7c3aed" filter="url(#p11Glow)"/><circle r="2" fill="#fff"/>
-                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#7c3aed" class="mono">L3 · MACRO</text>
-                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7c3aed">整网层栈</text>
+                <circle cx="22" cy="364" r="4" fill="#059669"/>
+                <text x="34" y="360" font-size="10.5" font-weight="800" fill="#059669" class="mono">L1</text>
+                <text x="34" y="374" font-size="9.5" fill="currentColor" opacity="0.45" class="mono">Cycle</text>
+
+                <!-- Continuous Luminous Penetration Beam (x=378, heals P12's broken red beam) -->
+                <line x1="378" y1="86" x2="378" y2="396" stroke="url(#p13Beam)" stroke-opacity="0.16" stroke-width="10" stroke-linecap="round"/>
+                <line x1="378" y1="86" x2="378" y2="396" stroke="url(#p13Beam)" stroke-width="2.6" stroke-linecap="round"/>
+
+                <!-- ─── STRATUM 1: L3 · Layer Atlas (y=80..154, identical to P12) ─── -->
+                <g transform="translate(82, 80)">
+                  <polygon points="0,16 20,0 644,0 624,72 0,72" fill="url(#p13GlassL3)" stroke="#7c3aed" stroke-opacity="0.58" stroke-width="1.3"/>
+                  <text x="24" y="29" font-size="16" font-weight="800" fill="#7c3aed">L3 · Layer Atlas（整网层栈）</text>
+                  <text x="24" y="52" font-size="12.5" font-weight="600" fill="currentColor" opacity="0.72">逐层误差拐点标红 · 三口径空间穿透</text>
+
+                  <!-- Center Luminous Node on Beam (x=296) -->
+                  <circle cx="296" cy="36" r="11" fill="#7c3aed" fill-opacity="0.16"/>
+                  <circle cx="296" cy="36" r="5" fill="#7c3aed" filter="url(#p13Glow)"/><circle cx="296" cy="36" r="2" fill="#fff"/>
+
+                  <!-- Right Healed Multi-Caliber & Pinpoint Glyph -->
+                  <g transform="translate(364, 18)">
+                    <line x1="0" y1="10" x2="104" y2="10" stroke="#7c3aed" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="0" y1="22" x2="104" y2="22" stroke="#1953fc" stroke-width="2.6" stroke-linecap="round"/>
+                    <line x1="0" y1="34" x2="104" y2="34" stroke="#059669" stroke-opacity="0.8" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M 136,28 L 166,28 L 176,10 L 184,32 L 192,24 L 212,26" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="176" cy="10" r="4" fill="#7c3aed" filter="url(#p13Glow)"/><circle cx="176" cy="10" r="1.5" fill="#fff"/>
+                  </g>
                 </g>
 
-                <!-- L2 Isometric Slab -->
-                <g transform="translate(138, 198)">
-                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL2)" stroke="#1953fc" stroke-opacity="0.78" stroke-width="1.5"/>
-                  <circle r="6" fill="#1953fc" filter="url(#p11Glow)"/><circle r="2.2" fill="#fff"/>
-                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#1953fc" class="mono">L2 · MESO</text>
-                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1953fc">72 核运行态</text>
+                <!-- ─── LUMINOUS PENETRATION BRIDGE 1 (y=178, heals P12 Fracture 1) ─── -->
+                <g transform="translate(378, 178)">
+                  <circle r="24" fill="url(#p13AuraBlue)"/>
+                  <circle r="11" fill="var(--surface)" stroke="#1953fc" stroke-opacity="0.8" stroke-width="1.5"/>
+                  <path d="M 0,-5 L 0,5 M -3.5,1.5 L 0,5.2 L 3.5,1.5" fill="none" stroke="#1953fc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="-260" y1="0" x2="-14" y2="0" stroke="#1953fc" stroke-opacity="0.24" stroke-width="1"/>
+                  <line x1="14" y1="0" x2="348" y2="0" stroke="#1953fc" stroke-opacity="0.24" stroke-width="1"/>
+                  <text x="24" y="4" font-size="11.5" font-weight="800" fill="#1953fc">打通一 · 异常层一键下钻 72 核运行态</text>
                 </g>
 
-                <!-- L1 Isometric Slab -->
-                <g transform="translate(138, 310)">
-                  <polygon points="0,-42 126,0 0,42 -126,0" fill="url(#p11SlabL1)" stroke="#059669" stroke-opacity="0.75" stroke-width="1.4"/>
-                  <circle r="5.5" fill="#059669" filter="url(#p11Glow)"/><circle r="2" fill="#fff"/>
-                  <text x="-120" y="-22" font-size="11" font-weight="800" fill="#059669" class="mono">L1 · MICRO</text>
-                  <text x="0" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">编译与硅片</text>
+                <!-- ─── STRATUM 2: L2 · Device Perf Lane (y=204..278, identical to P12) ─── -->
+                <g transform="translate(82, 204)">
+                  <polygon points="0,16 20,0 644,0 624,72 0,72" fill="url(#p13GlassL2)" stroke="#1953fc" stroke-opacity="0.62" stroke-width="1.3"/>
+                  <text x="24" y="29" font-size="16" font-weight="800" fill="#1953fc">L2 · Device Perf Lane（72 核泳道）</text>
+                  <text x="24" y="52" font-size="12.5" font-weight="600" fill="currentColor" opacity="0.72">瓶颈结论前置 · 关键路径与热区聚焦</text>
+
+                  <!-- Center Luminous Node on Beam -->
+                  <circle cx="296" cy="36" r="11" fill="#1953fc" fill-opacity="0.16"/>
+                  <circle cx="296" cy="36" r="5" fill="#1953fc" filter="url(#p13Glow)"/><circle cx="296" cy="36" r="2" fill="#fff"/>
+
+                  <!-- Right Healed Critical-Path Swimlane Glyph -->
+                  <g transform="translate(364, 16)">
+                    <line x1="0" y1="8" x2="54" y2="8" stroke="#1953fc" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="64" y1="8" x2="146" y2="8" stroke="#1953fc" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="0" y1="22" x2="48" y2="22" stroke="#4f7fff" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="56" y1="22" x2="152" y2="22" stroke="#1953fc" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="0" y1="36" x2="128" y2="36" stroke="#059669" stroke-opacity="0.8" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 54,8 L 64,22 L 152,22" fill="none" stroke="#1953fc" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="2 2"/>
+                    <g transform="translate(184, 22)">
+                      <circle r="10" fill="#1953fc" fill-opacity="0.12"/>
+                      <circle r="4.5" fill="#1953fc" filter="url(#p13Glow)"/><circle r="1.6" fill="#fff"/>
+                    </g>
+                  </g>
                 </g>
 
-                <text x="138" y="382" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity="0.62">空间连续下钻 · 证据直达源码</text>
-
-                <!-- ════════ CENTER: 3 OPEN PRECISION SOLUTION TRACKS ════════ -->
-                <text x="312" y="14" font-size="10.5" font-weight="700" fill="currentColor" opacity="0.45" letter-spacing="1.4" class="mono">THREE-TIER WORKBENCH ARCHITECTURE</text>
-
-                <!-- L3 Track -->
-                <line x1="264" y1="86" x2="306" y2="86" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3 3"/>
-                <g transform="translate(312, 42)">
-                  <circle cx="8" cy="44" r="4.5" fill="#7c3aed" filter="url(#p11Glow)"/>
-                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Layer Atlas · 整网推理层栈</text>
-                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">逐层误差拐点标红 · 三口径空间穿透</text>
-                  <line x1="26" y1="80" x2="612" y2="80" stroke="currentColor" stroke-opacity="0.1"/>
+                <!-- ─── LUMINOUS PENETRATION BRIDGE 2 (y=302, heals P12 Fracture 2) ─── -->
+                <g transform="translate(378, 302)">
+                  <circle r="24" fill="url(#p13AuraEmerald)"/>
+                  <circle r="11" fill="var(--surface)" stroke="#059669" stroke-opacity="0.8" stroke-width="1.5"/>
+                  <path d="M 0,-5 L 0,5 M -3.5,1.5 L 0,5.2 L 3.5,1.5" fill="none" stroke="#059669" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="-260" y1="0" x2="-14" y2="0" stroke="#059669" stroke-opacity="0.24" stroke-width="1"/>
+                  <line x1="14" y1="0" x2="348" y2="0" stroke="#059669" stroke-opacity="0.24" stroke-width="1"/>
+                  <text x="24" y="4" font-size="11.5" font-weight="800" fill="#059669">打通二 · 泳道热点直达 IR 与源码行</text>
                 </g>
 
-                <!-- L2 Track -->
-                <line x1="264" y1="198" x2="306" y2="198" stroke="#1953fc" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="3 3"/>
-                <g transform="translate(312, 154)">
-                  <circle cx="8" cy="44" r="4.5" fill="#1953fc" filter="url(#p11Glow)"/>
-                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Device Perf Lane · 72 核设备泳道</text>
-                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">瓶颈结论前置 · 关键路径与热区聚焦</text>
-                  <line x1="26" y1="80" x2="612" y2="80" stroke="currentColor" stroke-opacity="0.1"/>
+                <!-- ─── STRATUM 3: L1 · Pass 诊断工作台 (y=328..402, identical to P12) ─── -->
+                <g transform="translate(82, 328)">
+                  <polygon points="0,16 20,0 644,0 624,72 0,72" fill="url(#p13GlassL1)" stroke="#059669" stroke-opacity="0.58" stroke-width="1.3"/>
+                  <text x="24" y="29" font-size="16" font-weight="800" fill="#059669">L1 · Pass 诊断工作台（编译与硅片）</text>
+                  <text x="24" y="52" font-size="12.5" font-weight="600" fill="currentColor" opacity="0.72">五类错误左移拦截 · 源码 / IR / 内存溯源</text>
+
+                  <!-- Center Luminous Node on Beam -->
+                  <circle cx="296" cy="36" r="11" fill="#059669" fill-opacity="0.16"/>
+                  <circle cx="296" cy="36" r="5" fill="#059669" filter="url(#p13Glow)"/><circle cx="296" cy="36" r="2" fill="#fff"/>
+
+                  <!-- Right Healed DSL -> IR ✓ -> Safe Memory Glyph -->
+                  <g transform="translate(364, 18)">
+                    <text x="0" y="16" font-size="11" font-weight="800" fill="#059669" class="mono">DSL</text>
+                    <line x1="32" y1="12" x2="62" y2="12" stroke="#059669" stroke-opacity="0.65" stroke-width="1.5"/>
+                    <rect x="66" y="0" width="52" height="22" rx="11" fill="#059669" fill-opacity="0.12" stroke="#059669" stroke-opacity="0.65"/>
+                    <text x="92" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#059669" class="mono">IR ✓</text>
+                    <line x1="124" y1="12" x2="162" y2="12" stroke="#059669" stroke-opacity="0.65" stroke-width="1.5"/>
+                    <circle cx="170" cy="12" r="4.5" fill="#059669" filter="url(#p13Glow)"/>
+
+                    <line x1="0" y1="36" x2="148" y2="36" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="152" y1="36" x2="196" y2="36" stroke="#059669" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="168" y1="29" x2="168" y2="43" stroke="#059669" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="2 2"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <!-- CENTER ARCHITECTURAL DATUM DIVIDER (x=792, IDENTICAL TO P12)       -->
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <line x1="792" y1="26" x2="792" y2="438" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" stroke-dasharray="3 4"/>
+              <g transform="translate(792, 232)">
+                <circle r="20" fill="var(--surface)" stroke="#1953fc" stroke-opacity="0.65" stroke-width="1.4"/>
+                <path d="M -5,0 L 5,0 M 1,-4 L 5.5,0 L 1,4" fill="none" stroke="#1953fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <!-- RIGHT ZONE (36%): SAME DUAL-CANOPY AS P12 — HUMAN CANVAS × AI LOOP -->
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <g transform="translate(826, 34)">
+                <text x="0" y="14" font-size="11" font-weight="700" fill="#1953fc" letter-spacing="1.4" class="mono">02 / UNIFIED EXPERIENCE · HUMAN × AI</text>
+                <text x="0" y="44" font-size="21" font-weight="700" fill="currentColor">人机共读：共享证据画布，开放事实闭环</text>
+                <line x1="0" y1="60" x2="420" y2="60" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
+
+                <!-- UPPER CANOPY: 5 ROLES ON ONE UNIFIED EVIDENCE CANVAS (identical coords to P12) -->
+                <g transform="translate(0, 74)">
+                  <path d="M 18,128 Q 210,16 402,128 Z" fill="url(#p13CanopyBlue)"/>
+                  <path d="M 18,128 Q 210,16 402,128" fill="none" stroke="#1953fc" stroke-opacity="0.58" stroke-width="1.6"/>
+
+                  <!-- Solid converging filaments from 5 role pins into unified canvas -->
+                  <g fill="none" stroke="#1953fc" stroke-opacity="0.42" stroke-width="1.3">
+                    <path d="M 38,128 C 78,86 150,74 210,64"/>
+                    <path d="M 124,128 C 148,96 178,78 210,64"/>
+                    <path d="M 210,128 L 210,64"/>
+                    <path d="M 296,128 C 272,96 242,78 210,64"/>
+                    <path d="M 382,128 C 342,86 270,74 210,64"/>
+                  </g>
+
+                  <!-- Apex Focal Pin (Healed to Brand Blue) -->
+                  <g transform="translate(210, 62)">
+                    <circle r="15" fill="#1953fc" fill-opacity="0.15"/>
+                    <circle r="5.5" fill="#1953fc" filter="url(#p13Glow)"/><circle r="2" fill="#fff"/>
+                    <text y="-28" text-anchor="middle" font-size="10" font-weight="800" fill="#1953fc" letter-spacing="1" class="mono">FOR HUMANS · 5 ROLES</text>
+                    <text y="-12" text-anchor="middle" font-size="14.5" font-weight="800" fill="currentColor">统一可视化证据画布 · 告别跨仓接力</text>
+                  </g>
+
+                  <!-- Exact same 5 Crisp Circular Role Pins along baseline -->
+                  <g transform="translate(0, 128)">
+                    <circle cx="38" cy="0" r="13" fill="var(--surface)" stroke="#7c3aed" stroke-width="1.5"/>
+                    <text x="38" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#7c3aed" class="mono">P1</text>
+                    <text x="38" y="25" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.68">交付</text>
+
+                    <circle cx="124" cy="0" r="13" fill="var(--surface)" stroke="#7c3aed" stroke-width="1.5"/>
+                    <text x="124" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#7c3aed" class="mono">P3</text>
+                    <text x="124" y="25" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.68">Serving</text>
+
+                    <circle cx="210" cy="0" r="14" fill="#1953fc"/>
+                    <text x="210" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" class="mono">P2</text>
+                    <text x="210" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#1953fc">算子主力</text>
+
+                    <circle cx="296" cy="0" r="13" fill="var(--surface)" stroke="#1953fc" stroke-width="1.5"/>
+                    <text x="296" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#1953fc" class="mono">P5</text>
+                    <text x="296" y="25" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.68">DFX</text>
+
+                    <circle cx="382" cy="0" r="13" fill="var(--surface)" stroke="#059669" stroke-width="1.5"/>
+                    <text x="382" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#059669" class="mono">P4</text>
+                    <text x="382" y="25" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.68">编译器</text>
+                  </g>
                 </g>
 
-                <!-- L1 Track -->
-                <line x1="264" y1="310" x2="306" y2="310" stroke="#059669" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="3 3"/>
-                <g transform="translate(312, 266)">
-                  <circle cx="8" cy="44" r="4.5" fill="#059669" filter="url(#p11Glow)"/>
-                  <text x="26" y="26" font-size="19" font-weight="800" fill="currentColor">Pass 工作台 · 编译期透明诊断</text>
-                  <text x="26" y="54" font-size="13" font-weight="600" fill="currentColor" opacity="0.68">五类错误左移拦截 · 源码/IR/内存溯源</text>
-                </g>
+                <!-- LOWER CANOPY: CLOSED AI-NATIVE FEEDBACK ORBIT (identical coords to P12) -->
+                <g transform="translate(0, 260)">
+                  <circle cx="210" cy="70" r="96" fill="url(#p13AuraViolet)"/>
+                  <!-- Closed continuous orbital loop (heals P12's dashed broken ellipse) -->
+                  <ellipse cx="210" cy="70" rx="164" ry="48" fill="none" stroke="url(#p13OrbitGrad)" stroke-width="2"/>
+                  <!-- Directional flow chevrons on top & bottom arcs -->
+                  <path d="M 206,18 L 214,22 L 206,26" fill="none" stroke="#1953fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M 214,114 L 206,118 L 214,122" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 
-                <!-- ════════ RIGHT: CROSS-CUTTING AI-NATIVE VERTICAL ENGINE ════════ -->
-                <line x1="948" y1="22" x2="948" y2="386" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 4"/>
-                <g transform="translate(972, 24)">
-                  <rect x="0" y="0" width="240" height="360" rx="16" fill="url(#p11AiPillar)" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.5"/>
-                  <circle cx="24" cy="26" r="4.5" fill="#d97706" filter="url(#p11Glow)"/><circle cx="24" cy="26" r="1.8" fill="#fff"/>
-                  <text x="38" y="30" font-size="10.5" font-weight="800" fill="#d97706" class="mono">AI-NATIVE LOOP</text>
+                  <!-- Left Orbital Station: L3-L1 Real Facts -->
+                  <g transform="translate(52, 70)">
+                    <circle r="24" fill="var(--surface)" stroke="#1953fc" stroke-width="1.6"/>
+                    <text y="-2" text-anchor="middle" font-size="10" font-weight="800" fill="#1953fc" class="mono">L3-L1</text>
+                    <text y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#1953fc">实测事实</text>
+                  </g>
 
-                  <text x="24" y="72" font-size="21" font-weight="800" fill="currentColor">人机共读闭环</text>
-                  <line x1="24" y1="94" x2="216" y2="94" stroke="#d97706" stroke-opacity="0.25"/>
+                  <!-- Right Orbital Station: AI-Native Agent (V1 · V2 · BYOK) -->
+                  <g transform="translate(368, 70)">
+                    <circle r="30" fill="#7c3aed" fill-opacity="0.12"/>
+                    <circle r="24" fill="var(--surface)" stroke="#7c3aed" stroke-width="1.6"/>
+                    <text y="-2" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7c3aed" class="mono">Agent</text>
+                    <text y="11" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7c3aed">V1·V2·BYOK</text>
+                  </g>
 
-                  <line x1="34" y1="126" x2="34" y2="316" stroke="#d97706" stroke-opacity="0.35" stroke-width="1.6"/>
+                  <!-- Center Open Foundation Hub (heals P12's red X into unified contract hub) -->
+                  <g transform="translate(210, 70)">
+                    <rect x="-74" y="-20" width="148" height="40" rx="20" fill="var(--surface)" stroke="#1953fc" stroke-width="1.6"/>
+                    <text y="-2" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1953fc">统一开放事实底座</text>
+                    <text y="12" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" opacity="0.6" class="mono">五对象模型 · CLI 契约</text>
+                  </g>
 
-                  <circle cx="34" cy="140" r="5" fill="var(--surface)" stroke="#d97706" stroke-width="1.8"/>
-                  <text x="50" y="138" font-size="14.5" font-weight="800" fill="currentColor">V1 对话闭环</text>
-                  <text x="50" y="158" font-size="11.5" fill="currentColor" opacity="0.65">归因 · 重构 · 复测</text>
-
-                  <circle cx="34" cy="224" r="5" fill="var(--surface)" stroke="#d97706" stroke-width="1.8"/>
-                  <text x="50" y="222" font-size="14.5" font-weight="800" fill="currentColor">V2 探索画布</text>
-                  <text x="50" y="242" font-size="11.5" fill="currentColor" opacity="0.65">多分支 · 门禁验收</text>
-
-                  <circle cx="34" cy="308" r="6" fill="#d97706" filter="url(#p11Glow)"/><circle cx="34" cy="308" r="2" fill="#fff"/>
-                  <text x="50" y="306" font-size="14.5" font-weight="800" fill="#d97706">BYOK 开放挂载</text>
-                  <text x="50" y="326" font-size="11.5" font-weight="600" fill="currentColor" opacity="0.72">兼容外部前沿模型</text>
-                </g>
-
-                <!-- ════════ BOTTOM: 2.5D UNIFIED OPEN OBSERVABILITY FOUNDATION ════════ -->
-                <g transform="translate(0, 404)">
-                  <polygon points="0,24 22,0 1190,0 1212,24 1190,82 22,82" fill="url(#p11BaseSlab)" stroke="#1953fc" stroke-opacity="0.58" stroke-width="1.5"/>
-                  <circle cx="36" cy="26" r="4.5" fill="#1953fc" filter="url(#p11Glow)"/><circle cx="36" cy="26" r="1.8" fill="#fff"/>
-                  <text x="52" y="30" font-size="11.5" font-weight="800" fill="#1953fc" class="mono">OPEN FOUNDATION</text>
-                  <text x="184" y="30" font-size="13" font-weight="800" fill="currentColor">统一开放事实底座</text>
-
-                  <text x="52" y="61" font-size="13" font-weight="800" fill="#1953fc">五对象事实模型（Task → Decision）</text>
-                  <line x1="418" y1="44" x2="418" y2="68" stroke="currentColor" stroke-opacity="0.18"/>
-                  <circle cx="446" cy="56" r="3.5" fill="#7c3aed"/>
-                  <text x="462" y="61" font-size="13" font-weight="700" fill="currentColor">统一视觉图元与六环节编译模型</text>
-                  <line x1="794" y1="44" x2="794" y2="68" stroke="currentColor" stroke-opacity="0.18"/>
-                  <circle cx="822" cy="56" r="3.5" fill="#059669"/>
-                  <text x="838" y="61" font-size="13" font-weight="700" fill="#059669">轻量 CLI 契约 · 独立准入门禁</text>
+                  <text x="210" y="136" text-anchor="middle" font-size="14" font-weight="800" fill="#1953fc">开放事实闭环 · 支撑自主归因与验收</text>
+                  <text x="210" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" opacity="0.45" letter-spacing="1" class="mono">FOR AI AGENTS · CLOSED LOOP</text>
                 </g>
               </g>
             </svg>
           </div>
 
-          <!-- Integrated Dual Business Mainlines (Unified from P15) -->
+          <!-- Integrated Dual Business Mainlines (Aligned with P12 bottom bar rhythm) -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex-shrink: 0;">
-            <div style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; background: var(--primary-soft); border: 1px solid var(--primary-border);">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px; background: var(--primary-soft); border: 1px solid var(--primary-border);">
               <span class="mono" style="font-size: 11px; font-weight: 800; color: var(--primary); white-space: nowrap;">① 观测诊断主线</span>
               <span style="font-size: 12.5px; font-weight: 700; color: var(--text);">整网推理异常 → 跨层穿透定位 → 证据直达源码</span>
             </div>
-            <div style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.3);">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px; background: var(--amber-soft); border: 1px solid rgba(217,119,6,0.3);">
               <span class="mono" style="font-size: 11px; font-weight: 800; color: var(--amber); white-space: nowrap;">② 算子开发主线</span>
               <span style="font-size: 12.5px; font-weight: 700; color: var(--text);">定义目标约束 → 人机协同生成验证 → 回归整网验收</span>
             </div>
@@ -3356,15 +3477,7 @@
           <div>
             <div class="s-kicker">02 顶层架构与方法论 · P06B · 总体方案</div>
             <h2 class="s-title">PyPTO 总体架构 · 同一算子的四种形态</h2>
-    <!-- ==================== P06B · 体验总体架构方案（备选保留 · 整页置灰） ==================== -->
-    <section class="slide-wrap" id="p06b-architecture" data-chapter="3" data-page-label="06B" data-title="PyPTO 体验总体架构：贯通观测诊断与算子开发的人机协同（备选置灰）">
-      <article class="slide" style="filter: grayscale(1); opacity: 0.38;">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker">03 体验战略与总体架构 · 总体架构方案（备选保留）</div>
-            <h2 class="s-title" style="font-size:29px">PyPTO 体验总体架构：贯通观测诊断与算子开发的人机协同</h2>
           </div>
-          <span class="s-tag" style="background: var(--surface-3); color: var(--muted);">暂置灰保留</span>
         </div>
         <div class="s-body">
           <svg viewBox="0 0 1328 580" width="100%" height="100%" role="group" aria-labelledby="p06b-title p06b-desc" font-family="var(--font-sans)" fill="var(--text)" text-anchor="middle">
@@ -3385,18 +3498,6 @@
                 <rect x="48" y="325" width="104" height="120" rx="4" fill="var(--border-strong)" fill-opacity=".65"/>
                 <text x="100" y="393">InCore</text>
               </g>
-          <svg viewBox="0 0 1328 580" width="100%" height="100%" role="img" aria-labelledby="p06b-title p06b-desc" style="color:var(--text);font-family:var(--font-sans)">
-            <title id="p06b-title">硬件空间、观测诊断场景与贯穿全场景的人机协作</title>
-            <desc id="p06b-desc">左侧 Device 包含 Core 或 Core Group，后者包含 InCore。中间四类场景按问题关联，不是必经流程。右侧 Human–Agent 通过意图表达、协同调查、专家判断、结果反馈双向支撑全部场景。底部两条方向分别为从推理问题定位解释，以及从目标开发算子再回整网。</desc>
-            <defs>
-              <marker id="p06b-blue-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--primary)" stroke-width="1.7"/></marker>
-              <marker id="p06b-amber-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--amber)" stroke-width="1.7"/></marker>
-            </defs>
-            <!-- Three independent dimensions; the hardware nesting does not align to scenario rows. -->
-            <g font-size="14" font-weight="700" fill="var(--muted)" letter-spacing="1">
-              <text x="0" y="22">01 / 硬件空间层级</text>
-              <text x="286" y="22">02 / 观测诊断场景</text>
-              <text x="994" y="22" fill="var(--amber)">03 / 人机协同模式</text>
             </g>
             <g fill="var(--primary)">
               <text x="297" y="60" font-size="25" font-weight="700">观测</text>
