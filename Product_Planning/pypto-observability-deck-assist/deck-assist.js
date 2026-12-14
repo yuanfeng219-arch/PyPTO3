@@ -511,7 +511,7 @@ const DeckLocalEditor = (() => {
       const button=document.createElement('button');button.type='button';button.className='ppto-assist-light-table-tile';button.dataset.ov=String(i);
       if(i===api.current)button.setAttribute('aria-current','page');
       const caption=document.createElement('span');caption.className='ppto-assist-light-table-caption';
-      const number=document.createElement('span');number.textContent=slide.dataset.pageLabel || String(document.getElementById('p06b-architecture') && i>=7 ? i : i+1).padStart(2,'0');
+      const number=document.createElement('span');const insertedBefore=slides().slice(0,i).filter(s=>s.dataset.pageLabel).length;number.textContent=slide.dataset.pageLabel || String(i+1-insertedBefore).padStart(2,'0');
       const title=document.createElement('span');title.textContent=slide.dataset.title;
       const chapter=document.createElement('small');chapter.className='ppto-assist-light-table-chapter';chapter.textContent=chapterName(slide);
       caption.append(number,title,chapter);button.append(caption);button.title=slide.dataset.title;
