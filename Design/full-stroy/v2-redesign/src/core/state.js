@@ -6,6 +6,7 @@ export function createState(D) {
   // ---------- Reactive Application State ----------
   return {
     theme: 'dark',
+    skin: 'neon-glass',
     act: 0,
     activeView: 'canvas', // 'canvas' | 'diff' | 'gate' (contract lives in the borderless left rail)
     contractDrawerOpen: false,

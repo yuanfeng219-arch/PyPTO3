@@ -1,12 +1,14 @@
+import { lineageCurves, pointOnLineage } from './src/layouts/lineage.js?v=144';
+import { createInterventionPreview } from './src/views/intervention-preview.js?v=130';
 import { computeSwimlane } from './src/layouts/swimlane.js';
-import { computeDialFrame } from './src/layouts/bullseye.js';
-import { computeLandscapeLayout } from './src/layouts/landscape.js';
+import { computeDialFrame } from './src/layouts/bullseye.js?v=125';
+import { computeLandscapeLayout } from './src/layouts/landscape.js?v=126';
 import { createPlayback } from './src/scenario/playback.js';
 import { applyScenario } from './src/scenario/snapshot.js';
 import { createDiffView } from './src/views/diff.js';
 import { createGateView } from './src/views/gate.js';
-import { createState, cloneContract } from './src/core/state.js';
-import { persistView, loadSavedViewState } from './src/core/session.js';
+import { createState, cloneContract } from './src/core/state.js?v=132';
+import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 /* ==========================================================================
    PyPTO Autonomous Operator Workbench (v2.2 Canvas-First)
    Dark Default · Plain-Spoken Copy · Unified Contract & Budget Page ·
@@ -62,7 +64,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       state.threadMessages = settled ? [...sourceThread] : [{role:'agent',ts:'14:02',text:rounds[n]===0 ? '#0 基线已完成，开始逐轮探索。' : `Round ${rounds[n]} 实验完成，继续探索下一轮。`}];
       const incore = state.lanes.find(l=>l.id==='lane-incore');
       if (incore) incore.status = settled && !isPass ? 'plateau' : 'active';
-      landscapeReplayNeeded = n === 0;
       landscapeMorphPending = n > 0 && !settled;
       renderAll();
       if (n < last) evolutionTimer = setTimeout(()=>step(n+1), n===last-1 ? 550 : isPass ? 720 : 700);
@@ -192,7 +193,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     return 0;
   }
 
-  let landscapeReplayNeeded = true;
+  const orbStarts = new Map();
   let landscapeMorphPending = false;
   let lastLandscapeSnapshot = null;
   let landscapeEngine = null;
@@ -237,7 +238,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const at = state.humanAnchors.findIndex((a) => a.id === 'ha-fork');
     if (hasFork && at === -1) {
       state.humanAnchors.push({
-        id: 'ha-fork', x: 7.68, laneId: 'lane-fork', nearRunId: '#11', shortLabel: 'Fork 快路径',
+        id: 'ha-fork', x: 7.68, laneId: 'lane-fork', nearRunId: '#11', shortLabel: '路线分岔',
         detail: '保留 #10 错峰分核，为 t_dim<=4 派生直通快路径并压缩 Workspace 至 32KB。', ts: '14:20:05',
       });
     } else if (!hasFork && at !== -1) {
@@ -344,7 +345,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     document.body.classList.remove('evolution-alert-arriving');
     state.evolutionStep = [1, 2].includes(actNum) ? 0 : 6;
     state.passDecision = actNum >= 2 ? 'ub-ban' : null;
-    landscapeReplayNeeded = true;
+    if(actNum===0)orbStarts.clear();
     lastLandscapeSnapshot = null;
     introTransitionId += 1;
     $('composerPopover').getAnimations().forEach(animation => animation.cancel());
@@ -528,6 +529,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
   const saveViewState = () => persistView(state);
   // ---------- Render: Single Top Rail & Shell ----------
   function renderShell() {
+    interventionPreview.dismiss();
     if(state.activeView==='contract'){state.activeView='canvas';state.contractDrawerOpen=true;}
     saveViewState();
     document.documentElement.dataset.theme = state.theme;
@@ -551,8 +553,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     $('canvasMain').hidden = !canvas;
     $('bullseyeGateBar').hidden = !canvas || state.canvasScheme !== 'bullseye';
     $('structuredMain').hidden = canvas;
-    $('editorialIdentity').hidden = !canvas;
-    $('subviewIdentity').hidden = canvas;
+    $('edFocalRow').hidden = !canvas;
+    $('subviewContractBadge').hidden = canvas;
     ['contract','diff','gate'].forEach(v => { $('view-'+v).hidden = state.activeView !== v; });
     document.querySelectorAll('[data-view]').forEach(b => {
       b.classList.toggle('is-active',b.dataset.view === state.activeView);
@@ -578,13 +580,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     if ($('actSwitcher')) $('actSwitcher').hidden = false;
     if ($('stageBudgetWrap')) $('stageBudgetWrap').hidden = !canvas;
     if (!canvas) closeBudgetPopover();
-    $('themeToggleBtn').setAttribute('aria-label',state.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题');
     const best = getIncumbentBestRun();
     // v59: Act 3 的读数聚焦当前 #10（主场景 206.1 μs），不回退到停滞阶段的最优值。
     const act4Run = state.act === 3 ? state.runs.find((r) => r.id === '#10') : null;
     const focalRun = act4Run || best;
     $('edScopeLine').textContent = `PYPTO · [32, 4096] · 910B2 · FP16/BF16`;
-    $('edFocalLatency').textContent = focalRun ? focalRun.p0Latency.toFixed(1)+' μs' : '待采样';
+    $('edFocalValue').textContent = focalRun ? focalRun.p0Latency.toFixed(1) : '待采样';
+    $('edFocalUnit').hidden = !focalRun;
     if (act4Run) {
       const tightened = state.story.gate.choice === 'tighten-v3' || state.contract.version !== 'v1';
       $('edFocalSpeedup').textContent = tightened ? '主场景达标 · 边界失效' : '主场景达标 · 边界告警';
@@ -952,12 +954,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         <section class="cd-tile cd-tile-hw cd-widget" data-constraint-group="hardware" data-tip="${hwTip}">
           <div class="cd-tile-top">
             <span class="cd-dim-label">硬件</span>
-            <span class="cd-hw-scope mono">Ascend 910B2 · 型号约束</span>
+            <span class="cd-hw-scope mono">Ascend 910B2</span>
             <button type="button" class="cd-chip-badge mono ${state.cdCubeOpen?'is-active':''}" id="cdCubeBtn" aria-expanded="${state.cdCubeOpen}" data-tip="查看 Ascend 910B2 片上 Cube 存储参考">Cube 参考 ↗</button>
           </div>
           <div class="cd-tile-metric is-hw">
             <div class="cd-hw-row"><span class="cd-hw-key">Vec</span><span class="cd-hw-track">${vecBar}</span><b class="mono">≤ 192 KB</b></div>
-            <div class="cd-hw-row"><span class="cd-hw-key">Workspace</span><span class="cd-hw-track">${wsBar}</span><b class="mono">≤ ${wsMax} KB · ${wsVer}</b></div>
+            <div class="cd-hw-row"><span class="cd-hw-key">Workspace</span><span class="cd-hw-track">${wsBar}</span><b class="mono">≤ ${wsMax} KB</b></div>
           </div>
           ${state.cdCubeOpen?`<div class="cd-popover cd-cube-popover" id="cdCubePopover" role="dialog" aria-label="片上 Cube 存储参考">
             <div class="cd-pop-head"><span>Ascend 910B2 · 24 AIC / 48 AIV</span><button type="button" class="cd-pop-close" id="cdCubeClose" aria-label="关闭存储参考">×</button></div>
@@ -1860,7 +1862,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     if (bd) bd.hidden = false;
   }
 
+  const interventionPreview=createInterventionPreview({
+    card:$('interventionCard'),render:renderInterventionCard,close:closeInterventionCard
+  });
   function closeInterventionCard() {
+    interventionPreview.reset();
     const bd = $('interventionBackdrop');
     if (bd) bd.hidden = true;
     state.activeInterventionId = null;
@@ -1958,6 +1964,35 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     </svg>`;
   }
 
+  // Shared 16-unit glyphs for staggered scheduling, a locked gate and a fork.
+  const interventionIcons = {
+    refute: 'M2 3h6v2H2z M8 7h6v2H8z M4 11h7v2H4z',
+    gate: 'M5 7V5a3 3 0 0 1 6 0v2 M4 7h8q1 0 1 1v5q0 1-1 1H4q-1 0-1-1V8q0-1 1-1Z M8 10v1.5',
+    fork: 'M8 14v-3C8 7 3 9 3 4V2 M1 4l2-2 2 2 M8 11c0-4 5-2 5-7V2 M11 4l2-2 2 2'
+  };
+  function interventionIcon(key) {
+    return `<svg class="iv-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="${interventionIcons[key]}" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function interventionTag(mark,id,text) {
+    const key=IV_TO_STORY[id];
+    const group=svgEl('g',{},mark);
+    const pad=8, gap=4, height=26;
+    const rect=svgEl('rect',{y:-height/2,height,rx:height/2,class:'intervention-pill'},group);
+    group.insertAdjacentHTML('beforeend',interventionIcon(key));
+    const icon=group.querySelector('svg');
+    const size=icon.width.baseVal.value;
+    icon.setAttribute('x',pad);
+    icon.setAttribute('y',-size/2);
+    const label=stageText(group,pad+size+gap,0,text,{class:'intervention-label','font-size':12,'font-family':'inherit'});
+    const width=Math.ceil(pad*2+size+gap+label.getComputedTextLength());
+    rect.setAttribute('width',width);
+    interventionPreview.bind(mark,id);
+    return {width,height,place(x,y){
+      group.setAttribute('transform',`translate(${x-width/2} ${y})`);
+    }};
+  }
+
   // 聚焦介入卡：未确认时提供选择，确认后仅展示证据与结论。
   // 所有选项都写入 state.story；打开卡片或查看原因都不写 choice。
   function renderInterventionCard(id) {
@@ -1969,7 +2004,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const hasDispatch = chosen === 'prune-dispatch' || state.act >= 3;
     const m = {
       refute: {
-        pill: '◆ 反证转编排', ctx: '#9 → #10',
+        pill: '反证转编排', ctx: '#9 → #10',
         title: '单核调优停滞', readout: '#9 核极差 2.46×',
         chips: hasDispatch ? ['3 轮停滞 ~395 μs', '核极差 2.46× → 1.08×'] : ['3 轮停滞 ~395 μs', '核极差 2.46×'],
         reason: chosen === 'prune-dispatch'
@@ -1981,7 +2016,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         ],
       },
       gate: {
-        pill: '◆ 收紧门禁',
+        pill: '收紧门禁',
         ctx: chosen === 'tighten-v3' ? '#10 · v3 生效' : chosen === 'ship-v1' ? '#10 · v1 放行' : '#10 · v1',
         title: '边界退化告警', readout: '[1,128] +5.5% · 尾块 +4.8%',
         chips: [chosen === 'tighten-v3' ? 'v3 ≤ +2.0%' : 'v1 ≤ +10%', '[1,128] +5.5%', '+64 尾块 +4.8%'],
@@ -1994,7 +2029,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         ],
       },
       fork: {
-        pill: '◆ 路线分岔', ctx: '#10 → #11',
+        pill: '路线分岔', ctx: '#10 → #11',
         title: 'v3 失效，需选恢复路线', readout: '保留 24 核或回退基线',
         chips: ['保留 24 核收益', '新增快路径分支'],
         reason: chosen === 'fork-fastpath'
@@ -2051,7 +2086,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       <header class="cc-head">
         <div class="cc-head-left">
           <h2 class="cc-title" id="ivCardTitle">专家介入</h2>
-          <span class="iv-pill">${m.pill}</span>
+          <span class="iv-pill">${interventionIcon(key)}${m.pill}</span>
           <span class="cc-ctx mono">${m.ctx}</span>
         </div>
         <button type="button" class="cc-close" id="closeInterventionBtn" aria-label="关闭" data-tip="关闭 (Esc)">
@@ -2066,10 +2101,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       <footer class="cc-foot">${footerLeft}${footerRight}</footer>
     `;
     const closeBtn = $('closeInterventionBtn');
-    if (closeBtn) closeBtn.onclick = closeInterventionCard;
+    if (closeBtn) closeBtn.onclick = () => interventionPreview.active ? interventionPreview.dismiss() : closeInterventionCard();
   }
 
   function openInterventionCard(id) {
+    interventionPreview.dismiss();
     cancelEvolution();
     const key = IV_TO_STORY[id] || (['refute', 'gate', 'fork'].includes(id) ? id : 'refute');
     // v60: Act 2 & Act 3 use the unified Bottom Dock Approval Sheet + on-canvas Evidence Card (no Stage-1 center modal).
@@ -2922,12 +2958,14 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       green:{baseTop:'#101916',baseMid:'#060b09',glowDeep:'#065236',glowMid:'#18b95c',glowHot:'#a7f342',glowCore:'#f4ffc2',rimBottom:'#e6ffa3',bloom:'#5ee64d'},
       red:{baseTop:'#181316',baseMid:'#080608',glowDeep:'#7d150e',glowMid:'#f04218',glowHot:'#ff9d3b',glowCore:'#fff2cc',rimBottom:'#ffd99e',bloom:'#ff5c21'},
       pending:{baseTop:'#181b22',baseMid:'#0a0c10',glowDeep:'#334155',glowMid:'#64748b',glowHot:'#cbd5e1',glowCore:'#f8fafc',rimBottom:'#e2e8f0',bloom:'#94a3b8'},
+      stall:{hi:'rgba(251,191,36,0.20)',lo:'rgba(245,158,11,0.08)'}
     },
     light:{
-      blue:{baseTop:'#1a2234',baseMid:'#0b101b',glowDeep:'#1d4ed8',glowMid:'#3b82f6',glowHot:'#38bdf8',glowCore:'#eef9ff',rimBottom:'#bae6fd',bloom:'#2563eb',warmMid:'#38bdf8',warmHot:'#7dd3fc'},
-      green:{baseTop:'#15221d',baseMid:'#0a120f',glowDeep:'#046c4e',glowMid:'#16a34a',glowHot:'#84cc16',glowCore:'#f4ffc2',rimBottom:'#d9f99d',bloom:'#16a34a'},
-      red:{baseTop:'#23181a',baseMid:'#100a0b',glowDeep:'#991b1b',glowMid:'#ea580c',glowHot:'#fb923c',glowCore:'#fff2cc',rimBottom:'#fed7aa',bloom:'#ea580c'},
-      pending:{baseTop:'#252a34',baseMid:'#13161d',glowDeep:'#475569',glowMid:'#64748b',glowHot:'#cbd5e1',glowCore:'#f8fafc',rimBottom:'#e2e8f0',bloom:'#64748b'},
+      blue:{baseTop:'#ffffff',baseMid:'#e5ebff',glowDeep:'#b6c6fa',glowMid:'#728ce1',glowHot:'#93afff',glowCore:'#f1f5ff',rimBottom:'#acbffa',bloom:'#526fcb',warmMid:'#658cdb',warmHot:'#9abefa'},
+      green:{baseTop:'#ffffff',baseMid:'#dcf5ed',glowDeep:'#98ddc7',glowMid:'#3eb395',glowHot:'#6dd7b4',glowCore:'#edfff7',rimBottom:'#90dfc6',bloom:'#269979'},
+      red:{baseTop:'#ffffff',baseMid:'#fce5ea',glowDeep:'#f6b2bf',glowMid:'#e56d86',glowHot:'#ff98a9',glowCore:'#fff2f5',rimBottom:'#f8aabb',bloom:'#d95270'},
+      pending:{baseTop:'#ffffff',baseMid:'#ebeff5',glowDeep:'#c0cdda',glowMid:'#879ab3',glowHot:'#cbd5e1',glowCore:'#f8fafc',rimBottom:'#b6c2d1',bloom:'#64748b'},
+      stall:{hi:'rgba(245,158,11,0.22)',lo:'rgba(251,191,36,0.09)'}
     }
   };
   function mixHexColor(a,b,t){
@@ -2937,16 +2975,16 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     return '#'+hx(r1,r2)+hx(g1,g2)+hx(b1,b2);
   }
   function glassOrbDefs(key,spec,isLight){
-    const bloomPeak=isLight?0.46:0.72;
-    const bloomMid=isLight?0.20:0.34;
-    const bloomSoft=isLight?0.06:0.12;
-    const haloPeak=isLight?0.42:0.68;
-    const haloMid=isLight?0.16:0.28;
-    const rimTop=isLight?'rgba(255,255,255,0.58)':'rgba(255,255,255,0.70)';
-    const rimUpper=isLight?'rgba(255,255,255,0.18)':'rgba(255,255,255,0.22)';
-    const rimMid=isLight?'rgba(255,255,255,0.06)':'rgba(255,255,255,0.07)';
+    const bloomPeak=isLight?0.20:0.72;
+    const bloomMid=isLight?0.09:0.34;
+    const bloomSoft=isLight?0.025:0.12;
+    const haloPeak=isLight?0.18:0.68;
+    const haloMid=isLight?0.07:0.28;
+    const rimTop=isLight?'#ffffff':'rgba(255,255,255,0.70)';
+    const rimUpper=isLight?'rgba(255,255,255,0.88)':'rgba(255,255,255,0.22)';
+    const rimMid=isLight?'rgba(255,255,255,0.48)':'rgba(255,255,255,0.07)';
     return [
-      // Deep smoked obsidian glass base with only a quiet ambient bottom tint at rest
+      // Opaque glass face keeps links behind the reading in either theme
       `<radialGradient id="ls-${key}" cx="50%" cy="30%" r="70%" fx="50%" fy="28%"><stop offset="0%" stop-color="${spec.baseTop}"/><stop offset="40%" stop-color="${spec.baseMid}"/><stop offset="76%" stop-color="${spec.baseMid}"/><stop offset="93%" stop-color="${spec.glowDeep}"/><stop offset="100%" stop-color="${spec.glowMid}"/></radialGradient>`,
       // Curved bottom crescent meniscus glow (muted at rest, ignites to 1.0 on hover)
       `<radialGradient id="orb-crescent-${key}" cx="50%" cy="30%" r="70%" fx="50%" fy="28%"><stop offset="0%" stop-color="${spec.baseMid}" stop-opacity="0"/><stop offset="60%" stop-color="${spec.baseMid}" stop-opacity="0"/><stop offset="75%" stop-color="${spec.glowDeep}" stop-opacity="0.72"/><stop offset="87%" stop-color="${spec.glowMid}" stop-opacity="0.94"/><stop offset="95%" stop-color="${spec.glowHot}" stop-opacity="0.98"/><stop offset="100%" stop-color="${spec.glowCore}" stop-opacity="1"/></radialGradient>`,
@@ -2960,18 +2998,66 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       `<radialGradient id="orb-halo-${key}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${spec.glowHot}" stop-opacity="${haloPeak}"/><stop offset="46%" stop-color="${spec.bloom}" stop-opacity="${haloMid}"/><stop offset="78%" stop-color="${spec.bloom}" stop-opacity="0.04"/><stop offset="100%" stop-color="${spec.bloom}" stop-opacity="0"/></radialGradient>`
     ].join('');
   }
+  // The base stays opaque over the links. Blend neighbouring hues along the
+  // perimeter and soften them behind the readings with a translucent wash.
+  function softOrbDefs(light) {
+    // Centre, upper right, main hue, lower left, lower right.
+    const colors = light ? {
+      blue:    ['#adbaee','#e0ceff','#c1d7ff','#b4b2ed','#a4eee9'],
+      green:   ['#93d4af','#dcf6ad','#b5edc9','#98d6bf','#c2f5e5'],
+      red:     ['#f1aab5','#ffd5ac','#ffc6be','#eda5c1','#ffe1bc'],
+      pending: ['#b3bfd4','#d1d3ee','#d3dfef','#b6bccf','#c3e8ed']
+    } : {
+      blue:    ['#283278','#9875eb','#527fe7','#403f98','#5fcae8'],
+      green:   ['#135036','#87c960','#43ad78','#18674c','#8fddab'],
+      red:     ['#812945','#f78967','#e85873','#a23860','#ffb183'],
+      pending: ['#37435e','#9999c3','#7992b6','#515973','#90c5d8']
+    };
+    return Object.entries(colors).map(([kind,[center,upper,main,lower,accent]]) =>
+      `<linearGradient id="orb-soft-${kind}" x1=".77" y1=".13" x2=".23" y2=".87">
+        <stop stop-color="${upper}"/><stop offset=".48" stop-color="${main}"/><stop offset="1" stop-color="${lower}"/>
+      </linearGradient>
+      <radialGradient id="orb-accent-${kind}" cx=".9" cy=".94" r=".56">
+        <stop stop-color="${accent}"/>
+        <stop offset=".38" stop-color="${accent}" stop-opacity=".65"/>
+        <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="orb-depth-${kind}" cx=".46" cy=".54" r=".55" fx=".42" fy=".57">
+        <stop stop-color="${center}" stop-opacity=".86"/>
+        <stop offset=".26" stop-color="${center}" stop-opacity=".79"/>
+        <stop offset=".52" stop-color="${center}" stop-opacity=".58"/>
+        <stop offset=".8" stop-color="${center}" stop-opacity=".19"/>
+        <stop offset="1" stop-color="${center}" stop-opacity="0"/>
+      </radialGradient>`
+    ).join('') + `
+    <linearGradient id="orb-soft-border" x1=".2" y1=".1" x2=".8" y2=".9">
+      <stop stop-color="#fff" stop-opacity=".30"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".22"/>
+    </linearGradient>
+    <filter id="orb-grain" x="0" y="0" width="1" height="1">
+      <feTurbulence type="fractalNoise" baseFrequency=".83" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <pattern id="orb-grain-tile" patternUnits="userSpaceOnUse" width="80" height="80">
+      <rect width="80" height="80" filter="url(#orb-grain)"/>
+    </pattern>`;
+  }
   function buildLandscapeGradients(){
     const defs=$('stageDefs');if(!defs)return;
     const isLight=state.theme==='light';
     const pal=LS_PALETTES[isLight?'light':'dark'];
     const out=[];
     // Dense 45-degree architectural green diagonal hatch for sub-target (<220us) regions across all 3 views.
+    out.push(`<linearGradient id="ls-stall" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${pal.stall.hi}"/><stop offset="100%" stop-color="${pal.stall.lo}"/></linearGradient>`);
     const hatchBg=isLight?'rgba(16, 185, 129, 0.055)':'rgba(16, 185, 129, 0.045)';
     const hatchStroke=isLight?'rgba(5, 150, 105, 0.20)':'rgba(52, 211, 153, 0.22)';
     out.push(`<pattern id="targetZoneHatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="${hatchBg}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${hatchStroke}" stroke-width="1.15"/></pattern>`);
+    out.push(softOrbDefs(isLight));
     // Shared glass dome specular highlight + precision radial tick fade
     out.push(`<radialGradient id="orb-top-spec" cx="50%" cy="4%" r="56%" fx="50%" fy="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="${isLight?'0.24':'0.28'}"/><stop offset="20%" stop-color="#ffffff" stop-opacity="${isLight?'0.07':'0.09'}"/><stop offset="52%" stop-color="#ffffff" stop-opacity="0.015"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`);
-    out.push(`<linearGradient id="orb-tick-stroke" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="${isLight?'0.48':'0.54'}"/><stop offset="46%" stop-color="#ffffff" stop-opacity="${isLight?'0.20':'0.24'}"/><stop offset="76%" stop-color="#ffffff" stop-opacity="0.06"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.01"/></linearGradient>`);
+    const tickColor=isLight?'#234369':'#ffffff';
+    out.push(`<linearGradient id="orb-tick-stroke" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${tickColor}" stop-opacity="${isLight?'0.48':'0.54'}"/><stop offset="46%" stop-color="${tickColor}" stop-opacity="${isLight?'0.20':'0.24'}"/><stop offset="76%" stop-color="${tickColor}" stop-opacity="0.06"/><stop offset="100%" stop-color="${tickColor}" stop-opacity="0.01"/></linearGradient>`);
     // Blue: subtle progressive luminance / cyan shift as the round advances.
     for(let wave=0;wave<=8;wave++){
       const t=Math.min(1,wave/7);
@@ -2999,13 +3085,25 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     return `url(#ls-${orbKindKey(r,adopted,wave)})`;
   }
   function createGlassOrbOverlays(g,cx,cy,r,kind,alpha){
+    const family = kind.split('-')[0];
+    g.style.setProperty('--orb-glow', LS_PALETTES.light[family].bloom);
+    g.style.setProperty('--soft-orb-fill', `url(#orb-soft-${family})`);
+    const softFace = svgEl('g', {class:'orb-soft-face', 'pointer-events':'none', 'aria-hidden':'true'},g);
+    svgEl('circle',{r:100,fill:`url(#orb-accent-${family})`},softFace);
+    svgEl('circle',{r:100,fill:`url(#orb-depth-${family})`},softFace);
+    svgEl('circle',{r:100,fill:'url(#orb-grain-tile)',opacity:.045},softFace);
+    svgEl('circle',{r:99,fill:'none',stroke:'url(#orb-soft-border)','stroke-width':2},softFace);
+    const softPrune = svgEl('path',{class:'orb-soft-prune', fill:'none',stroke:'var(--bubble-ink)',
+      transform:'translate(0 12) scale(.84)', 'stroke-width':2.5, 'stroke-linecap':'round',
+      d:'M-4 61 a4 4 0 1 1 -8 0 a4 4 0 1 1 8 0 M-4 77 a4 4 0 1 1 -8 0 a4 4 0 1 1 8 0 M-5 64 L11 80 M-5 74 L11 58'},softFace);
+
     const orbCrescentEl=svgEl('circle',{cx,cy,r,fill:`url(#orb-crescent-${kind})`,opacity:alpha*0.42,class:'orb-crescent','pointer-events':'none'},g);
     const orbCoreEl=svgEl('circle',{cx,cy,r,fill:`url(#orb-core-${kind})`,opacity:alpha*0.30,class:'orb-core','pointer-events':'none'},g);
     const orbSpecEl=svgEl('circle',{cx,cy,r,fill:'url(#orb-top-spec)',opacity:alpha*0.72,class:'orb-spec','pointer-events':'none'},g);
     const orbTickEl=svgEl('circle',{cx,cy,r:r*0.905,fill:'none',stroke:'url(#orb-tick-stroke)','stroke-width':Math.max(2.2,Math.min(7.5,r*0.082)),opacity:0,class:'orb-ticks','pointer-events':'none'},g);
     const orbDotRingEl=svgEl('circle',{cx,cy,r:r*0.815,fill:'none',stroke:'url(#orb-tick-stroke)','stroke-width':1.25,'stroke-linecap':'round','stroke-dasharray':'0.2 5.4',opacity:0,class:'orb-dot-ring','pointer-events':'none'},g);
     const orbRimEl=svgEl('circle',{cx,cy,r:Math.max(0,r-0.65),fill:'none',stroke:`url(#orb-rim-${kind})`,'stroke-width':1.15,opacity:alpha*0.72,class:'orb-rim','pointer-events':'none'},g);
-    return {orbCrescentEl,orbCoreEl,orbSpecEl,orbTickEl,orbDotRingEl,orbRimEl};
+    return {softFace,softPrune,orbCrescentEl,orbCoreEl,orbSpecEl,orbTickEl,orbDotRingEl,orbRimEl};
   }
   function formatOrbNumericText(el,rawText){
     const str=String(rawText||'').trim();
@@ -3021,10 +3119,32 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     }
     return el;
   }
+  function alignCompactOrbLabels(n) {
+    const reading = n.valEl || n.metricEl;
+    if (state.skin !== 'soft-gradient') {
+      n.idEl.removeAttribute('dy');
+      reading.removeAttribute('dy');
+      return;
+    }
+    // Centre the rows as a group, leaving space below for the pruning mark.
+    const radius = n.labelRadius ?? n.baseR;
+    const lift = isPrunedRun(n.run) ? .09 : 0;
+    n.idEl.setAttribute('dy', (-radius * (.26 + lift) - (n.idY ?? n.idOffsetY)).toFixed(2));
+    reading.setAttribute('dy', (radius * (.19 - lift) - (n.valY ?? n.metricOffsetY)).toFixed(2));
+  }
   function updateGlassOrbAttrs(n,cx,cy,r,alpha,detailOp){
     const f=v=>v.toFixed(2);
     const a=Math.max(0,Math.min(1,alpha));
     const d=Math.max(0,Math.min(1,detailOp||0));
+    n.softFace.setAttribute('transform',`translate(${f(cx)} ${f(cy)}) scale(${r/100})`);
+    n.softFace.setAttribute('opacity',f(a));
+    n.softPrune.setAttribute('opacity',f(.6*(1-d)));
+    const compactRadius = Math.min(n.baseR,r);
+    if (n.labelRadius !== compactRadius) {
+      n.labelRadius = compactRadius;
+      n.g.style.setProperty('--orb-radius',f(compactRadius)+'px');
+      alignCompactOrbLabels(n);
+    }
     if(n.orbBloomEl){
       const bloomOp=r<14?0:a*(0.26+d*0.74);
       n.orbBloomEl.setAttribute('cx',f(cx));
@@ -3109,9 +3229,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const t=svgEl('text',{x,y,fill:C.muted,'font-size':11,'font-family':'ui-monospace, SFMono-Regular, monospace',...options},root);t.textContent=content;return t;
   }
   function stageLine(root,x1,y1,x2,y2,options={}) {return svgEl('line',{x1,y1,x2,y2,stroke:C.line,'stroke-width':1,...options},root);}
-  function promoteLandscapeNode(nodesLayer,g) {
-    if(!nodesLayer||!g)return;
-    if(nodesLayer.lastElementChild!==g)nodesLayer.appendChild(g);
+  function promoteOrbNode(nodesLayer,g) {
+    if (!nodesLayer || !g || nodesLayer.lastElementChild === g) return;
+    // Detaching a focused orb fires blur mid-focus and clears its predecessor chain.
+    if (document.activeElement !== g) nodesLayer.appendChild(g);
+    else if (nodesLayer.moveBefore) nodesLayer.moveBefore(g, null);
+    else while (g.nextElementSibling) nodesLayer.insertBefore(g.nextElementSibling, g);
   }
   function syncLandscapeSelection() {
     if(state.canvasScheme!=='landscape')return;
@@ -3123,10 +3246,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       if(!r)return;
       const sel=isRunSelected(r);
       g.setAttribute('aria-pressed',String(sel));
-      if(sel && nodesLayer)promoteLandscapeNode(nodesLayer,g);
+      if(sel && nodesLayer)promoteOrbNode(nodesLayer,g);
     });
     if(landscapeEngine && landscapeEngine.hoveredId && landscapeEngine.nodes[landscapeEngine.hoveredId] && nodesLayer){
-      promoteLandscapeNode(nodesLayer, landscapeEngine.nodes[landscapeEngine.hoveredId].g);
+      promoteOrbNode(nodesLayer, landscapeEngine.nodes[landscapeEngine.hoveredId].g);
     }
   }
   function selectStageRun(r,e={}) {
@@ -3150,9 +3273,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     if (!r) return null;
     const id = CALLOUT_LANE_IDS[r.id] || r.laneId;
     return state.lanes.find(l => l.id === id) || null;
-  }
-  function activateIntervention(a) {
-    openInterventionCard(a && a.id ? a.id : 'ha-fork');
   }
   function buildLandscapeRollbackPath(a, b) {
     if (!a || !b) return '';
@@ -3183,6 +3303,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     if(metric==='speedup')return val.toFixed(2)+'×';
     if(metric==='vec')return Math.round(val)+'KB';
     return Math.round(val)+'μs';
+  }
+  function orbDetailAction(r) {
+    if (isPrunedRun(r)) return '已剪枝 · 点击查看详情';
+    return r.id === '#3' ? '曾任 v1 合规最优 · 点击详情' : '点击查看详情';
   }
   function getLandscapeHoverDetail(r,metric) {
     const axisName=r.id==='#11'?'尾块快路径':r.id==='#0'?'基线实现':(D.AXIS_META[r.axis]?.name||'调优分支');
@@ -3219,8 +3343,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       for(const ch of sub){const cw=/[\u3000-\u9fff]/.test(ch)?1.8:1;if(w+cw>23.5)break;out+=ch;w+=cw;}
       sub=out.trimEnd()+'…';
     }
-    const cta = r.id === '#3' ? '曾任 v1 合规最优 · 点击详情' : '点击查看详情';
-    return {kicker,hero,sub,cta};
+    return {kicker,hero,sub,cta:orbDetailAction(r)};
   }
   function getAncestryIds(runId) {
     const set=new Set([runId]);
@@ -3235,9 +3358,41 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     }
     landscapeEngine=null;
   }
-  function easeOutBack(t,s=1.18) {
-    const u=t-1;
-    return 1+(s+1)*u*u*u+s*u*u;
+  // Preserve first appearance across renderAll, resize and metric changes.
+  const ORB_ENTER_MS=440;
+  function scheduleOrbEntries(){
+    if(state.canvasScheme==='swimlane'){orbStarts.clear();return;}
+    const now=performance.now(), reduced=prefersReducedMotion();
+    const ids=new Set(state.runs.map(r=>r.id));
+    for(const id of orbStarts.keys())if(!ids.has(id))orbStarts.delete(id);
+    const fresh=state.runs.filter(r=>!orbStarts.has(r.id));
+    const firstRound=Math.min(...fresh.map(r=>r.round??0));
+    for(const r of state.runs){
+      if(reduced)orbStarts.set(r.id,-Infinity);
+      else if(!orbStarts.has(r.id))orbStarts.set(r.id,now+Math.min(8,(r.round??0)-firstRound)*48);
+    }
+  }
+  function smoothRamp(t){
+    const x=Math.max(0,Math.min(1,t));
+    return x*x*(3-2*x);
+  }
+  function enterOrb(n,now){
+    const t=(now-orbStarts.get(n.id))/ORB_ENTER_MS;
+    const dot=Math.min(3,n.baseR);
+    n.curR=t<0?0:t<.56
+      ?dot+(n.baseR*1.06-dot)*smoothRamp(t/.56)
+      :n.baseR*(1+.06*(1-smoothRamp((t-.56)/.44)));
+    n.curAlpha=t<0?0:n.restAlpha*(.7+.3*smoothRamp(t/.24));
+    n.entryLabel=smoothRamp((t-.29)/.25);
+    n.entryEdge=smoothRamp(t/.5);
+    n.entered=t>=1;
+  }
+  function finishOrbEntries(eng){
+    for(const n of Object.values(eng.nodes)){
+      orbStarts.set(n.id,-Infinity);
+      n.entered=true;
+      n.entryEdge=1;
+    }
   }
   function applyLandscapeNodeAttrs(n) {
     const cx=n.curCx, cy=n.curCy, r=Math.max(0,n.curR);
@@ -3291,7 +3446,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     });
     engine.defaultOrder.forEach(id=>{
       const n=engine.nodes[id];
-      if(n && n.g && n.run && isRunSelected(n.run))promoteLandscapeNode(engine.nodesLayer,n.g);
+      if(n && n.g && n.run && isRunSelected(n.run))promoteOrbNode(engine.nodesLayer,n.g);
     });
   }
   function updateLandscapeXTickHighlight(engine,runId) {
@@ -3375,8 +3530,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     if(nextId){
       eng.lastHoveredId=nextId;
       eng.entering=false;
-      Object.values(eng.nodes).forEach(n=>{n.entered=true;});
-      promoteLandscapeNode(eng.nodesLayer,eng.nodes[nextId].g);
+      finishOrbEntries(eng);
+      promoteOrbNode(eng.nodesLayer,eng.nodes[nextId].g);
       const tip=$('demoHoverTip');
       if(tip)tip.hidden=true;
     } else {
@@ -3427,7 +3582,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     if(eng.morph){
       const m=eng.morph;
       const raw=snap?1:Math.min(1,(now-m.t0)/m.dur);
-      const k=1-Math.pow(1-raw,3);
+      const k=raw*raw*(3-2*raw);
       const curPos={};
       Object.entries(m.next.positions).forEach(([id,np])=>{
         const pp=m.prev.positions[id]||np;
@@ -3442,19 +3597,16 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
           curPos[id]={cx:n.curCx,cy:n.curCy,r:n.baseR};
         }
       });
-      eng.edges.forEach(edge=>{
-        const a=curPos[edge.from], p=curPos[edge.to];
-        if(a && p)edge.el.setAttribute('d',buildEdgePath(a,p));
-      });
       if(eng.stallLabel && curPos['#6'] && curPos['#8'] && curPos['#9']){
-        const anchor=stallLabelPosition(curPos['#6'],curPos['#8'],curPos['#9']);
+        const anchor=buildStallHullPath(curPos['#6'],curPos['#8'],curPos['#9']);
+        eng.stallPath.setAttribute('d',anchor.d);
         eng.stallLabel.setAttribute('x',anchor.labelX);
         eng.stallLabel.setAttribute('y',anchor.labelY);
       }
       if(eng.targetLine && m.prev.targetY!=null){
         const ty=lerp(m.prev.targetY,m.next.targetY,k);
         eng.targetLine.setAttribute('y1',ty);eng.targetLine.setAttribute('y2',ty);
-        if(eng.targetLabel)eng.targetLabel.setAttribute('y',ty-12);
+        if(eng.targetLabel)eng.targetLabel.setAttribute('y',targetLabelY(eng.targetZoneRect.y.baseVal.value,ty));
       }
       if(eng.targetZoneRect && m.prev.targetHatchH!=null){
         const curH=Math.max(0,lerp(m.prev.targetHatchH,m.next.targetHatchH,k));
@@ -3490,22 +3642,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
 
     Object.values(eng.nodes).forEach(n=>{
       if(eng.entering && !snap && !n.entered){
-        const elapsed=now-eng.startTime-n.enterDelay;
-        if(elapsed<=0){
-          n.curR=0;n.curAlpha=0;n.curCompactAlpha=0;n.curDetailAlpha=0;
-          stillEntering=true;activeMotion=true;
-        } else if(elapsed<n.enterDur){
-          const t=elapsed/n.enterDur;
-          const s=easeOutBack(t,1.15);
-          n.curR=Math.max(0,n.baseR*s);
-          n.curAlpha=Math.min(1,t*1.6)*n.restAlpha;
-          n.curCompactAlpha=Math.max(0,Math.min(1,(t-0.18)/0.55));
-          n.curDetailAlpha=0;
-          stillEntering=true;activeMotion=true;
-        } else {
-          n.entered=true;
-          n.curR=n.baseR;n.curAlpha=n.restAlpha;n.curCompactAlpha=1;n.curDetailAlpha=0;
-        }
+        enterOrb(n,now);
+        n.curCompactAlpha=n.entryLabel;
+        n.curDetailAlpha=0;
+        if(!n.entered)stillEntering=activeMotion=true;
       } else {
         const isFocus=hovId===n.id;
         const onChain=Boolean(eng.chain && eng.chain.ids.has(n.id));
@@ -3551,14 +3691,14 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
 
     // 3. Edges opacity choreography
     const ancestry=eng.chain;
-    const kFade=snap?1:1-Math.exp(-dt*15);
-    eng.edges.forEach(edge=>{
-      let targetOp=edge.isPruned?0.22:0.72, targetW=1.8;
-      if(eng.entering && !snap){
-        const elapsed=now-eng.startTime-Math.max(0,(edge.wave-0.35)*50);
-        const t=Math.max(0,Math.min(1,elapsed/300));
-        edge.curOpacity=targetOp*t;
-        if(t<1)activeMotion=true;
+    const kFade=snap?1:1-Math.exp(-dt*13);
+    const curves=lineageCurves(eng.nodes,eng.edges);
+    eng.edges.forEach((edge,index)=>{
+      edge.curve=curves[index];
+      edge.el.setAttribute('d',edge.curve.d);
+      let targetOp=edge.isPruned?0.22:0.68, targetW=1.65;
+      if(!eng.nodes[edge.to].entered && !snap){
+        edge.curOpacity=targetOp*eng.nodes[edge.to].entryEdge;
       } else {
         if(hovId){
           const onPath=ancestry.edgeSet.has(edge.from+'>'+edge.to);
@@ -3569,13 +3709,20 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         if(Math.abs(edge.curOpacity-targetOp)<0.005)edge.curOpacity=targetOp; else activeMotion=true;
       }
       edge.el.setAttribute('opacity',edge.curOpacity.toFixed(3));
-      edge.el.setAttribute('stroke-width',String(targetW));
+      edge.curWidth=lerp(edge.curWidth??1.65,targetW,kFade);
+      edge.el.setAttribute('stroke-width',edge.curWidth.toFixed(2));
       const onPath=ancestry && ancestry.edgeSet.has(edge.from+'>'+edge.to);
-      edge.el.setAttribute('marker-end',onPath?`url(#ls-arrow-${bullseyeArrowKind(eng.nodes[edge.to].run)})`:'none');
-      const a=eng.nodes[edge.from],b=eng.nodes[edge.to];
-      if(a&&b){
-        const sign=b.curCx>=a.curCx?1:-1;
-        edge.el.setAttribute('d',buildEdgePath({cx:a.curCx+(onPath?sign*(a.curR+3):0),cy:a.curCy},{cx:b.curCx-(onPath?sign*(b.curR+8):0),cy:b.curCy}));
+      // Draw the arrow on the exposed part without moving the endpoints.
+      edge.arrow.setAttribute('visibility',onPath?'visible':'hidden');
+      if(onPath){
+        const b=eng.nodes[edge.to], a=eng.nodes[edge.from];
+        let lo=a.curCx,hi=b.curCx;
+        for(let i=0;i<12;i++){
+          const p=pointOnLineage(edge.curve,(lo+hi)/2);
+          if(Math.hypot(p.x-b.curCx,p.y-b.curCy)>b.curR+8)lo=p.x;else hi=p.x;
+        }
+        const tip=pointOnLineage(edge.curve,lo), tail=pointOnLineage(edge.curve,lo-2);
+        edge.arrow.setAttribute('d',`M ${tail.x} ${tail.y} L ${tip.x} ${tip.y}`);
       }
     });
 
@@ -3596,7 +3743,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         ref.label.setAttribute('y',(ey-7).toFixed(2));
       }
       const isHover=hovId===ref.id;
-      const targetOp=isHover?0.95:(hovId?0.18:0.55);
+      const targetOp=isHover?0.95:(hovId?0.05:0.26);
       ref.curOp=lerp(ref.curOp,targetOp,kFade);
       if(Math.abs(ref.curOp-targetOp)<0.005)ref.curOp=targetOp; else activeMotion=true;
       ref.g.setAttribute('opacity',ref.curOp.toFixed(3));
@@ -3613,57 +3760,45 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       if(c.curtainX!=null){
         c.l1.setAttribute('x1',(c.curtainX-1.5).toFixed(2));c.l1.setAttribute('x2',(c.curtainX-1.5).toFixed(2));
         c.l2.setAttribute('x1',(c.curtainX+1.5).toFixed(2));c.l2.setAttribute('x2',(c.curtainX+1.5).toFixed(2));
-        const badgeX=Math.max(eng.plotBounds.left+72,Math.min(eng.plotBounds.right-72,c.curtainX));
-        c.rect.setAttribute('x',(badgeX-69).toFixed(2));c.rect.setAttribute('y',(c.top-30).toFixed(2));
-        c.txt.setAttribute('x',badgeX.toFixed(2));c.txt.setAttribute('y',(c.top-14).toFixed(2));
+        const margin=c.tag.width/2+3;
+        c.tag.place(Math.max(eng.plotBounds.left+margin,Math.min(eng.plotBounds.right-margin,c.curtainX-c.tag.width/2+4)),c.top-19);
       }
     }
     eng.humanRefs.forEach(m=>{
       const a=eng.nodes[m.fromId], b=eng.nodes[m.toId];
       const onPath=Boolean(ancestry&&ancestry.edgeSet.has(m.fromId+'>'+m.toId));
       if(a&&b){
-        const sign=b.curCx>=a.curCx?1:-1;
-        const ax=a.curCx+(onPath?sign*(a.curR+3):0);
-        const bx=b.curCx-(onPath?sign*(b.curR+8):0);
-        const midX=(ax+bx)/2;
-        // Keep the Fork on the exposed #10 → #11 saddle and the other decision at t=0.50.
-        let t=0.5;
-        if(m.toId==='#11' && m.fromId==='#10'){
-          // Place the Fork on the exposed saddle between both bubble rims.
-          // Solve the curve parameter, rather than moving x independently of y.
-          const saddleX=(a.curCx+a.curR+b.curCx-b.curR)/2;
-          let lo=0,hi=1;
-          for(let i=0;i<24;i++){
-            const q=(lo+hi)/2,u=1-q;
-            const xx=u*u*u*ax+3*u*u*q*midX+3*u*q*q*midX+q*q*q*bx;
-            if(xx<saddleX)lo=q;else hi=q;
-          }
-          t=(lo+hi)/2;
-        }
-        const mt=1-t;
-        let mx=mt*mt*mt*ax + 3*mt*mt*t*midX + 3*mt*t*t*midX + t*t*t*bx;
-        const my=mt*mt*mt*a.curCy + 3*mt*mt*t*a.curCy + 3*mt*t*t*b.curCy + t*t*t*b.curCy;
+        const edge=eng.edges.find(e=>e.to===m.toId);
+        const x=(a.curCx+a.curR+b.curCx-b.curR)/2;
+        const {x:mx,y:my}=pointOnLineage(edge.curve,x);
         m.diamond.setAttribute('d',`M ${mx.toFixed(2)} ${(my-7).toFixed(2)} l 7 7 -7 7 -7 -7 Z`);
         m.hit.setAttribute('cx',mx.toFixed(2));m.hit.setAttribute('cy',my.toFixed(2));
         m.drop.setAttribute('x1',mx.toFixed(2));m.drop.setAttribute('x2',mx.toFixed(2));
         m.drop.setAttribute('y1',(my+8).toFixed(2));m.drop.setAttribute('y2',eng.xAxisY.toFixed(2));
-        const pillW=m.pillW, pillH=m.pillH;
+        const {width:pillW,height:pillH}=m.tag;
         let pillX, pillY;
         if(m.a.id==='ha-refute' || m.toId==='#10'){
           // Upper-left of the #9 -> #10 curve midpoint, sitting cleanly in open space.
           pillX=mx-pillW-10;
           pillY=my-pillH/2;
+          // Shift the caption only when the tag crosses its row.
+          if(eng.stallLabel){
+            const labelY=Number(eng.stallLabel.getAttribute('y'));
+            const right=Number(eng.stallLabel.getAttribute('x'))+eng.stallTextWidth/2;
+            const shift=labelY>pillY-4 && labelY<pillY+pillH+10 ? Math.min(0,pillX-10-right) : 0;
+            eng.stallLabel.setAttribute('transform',`translate(${shift} 0)`);
+          }
         } else {
           // Clearly right of the blue v1→v3 curtain, perched cleanly above the #10→#11 saddle.
           const minPillX=(eng.curtainRef&&eng.curtainRef.curtainX!=null)?eng.curtainRef.curtainX+10:-Infinity;
           pillX=Math.max(minPillX, mx-pillW/2);
-          pillY=Math.min(my-14-pillH, Math.min(a.curCy-a.curR, b.curCy-b.curR)-6);
+          pillY=Math.min(my-14-pillH, Math.min(a.curCy-a.curR, b.curCy-b.curR)-pillH-4,
+            eng.curtainRef ? eng.curtainRef.top-19-pillH/2 : Infinity);
         }
-        m.pill.setAttribute('x',pillX.toFixed(2));m.pill.setAttribute('y',pillY.toFixed(2));
-        m.label.setAttribute('x',(pillX+pillW/2).toFixed(2));m.label.setAttribute('y',(pillY+pillH/2+3.5).toFixed(2));
+        m.tag.place(pillX+pillW/2,pillY+pillH/2);
       }
       const onEdge=Boolean(hovId)&&(hovId===m.fromId||hovId===m.toId||onPath);
-      const targetOp=!hovId?0.95:(onEdge?0.95:0.16);
+      const targetOp=!hovId||onEdge?1:0.16;
       m.curOp=lerp(m.curOp,targetOp,kFade);
       if(Math.abs(m.curOp-targetOp)<0.005)m.curOp=targetOp; else activeMotion=true;
       m.g.setAttribute('opacity',m.curOp.toFixed(3));
@@ -3757,13 +3892,33 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
   // gentle rim "kiss" instead of a gap. Band widths come from maxSlotCount AND the
   // real (scaled) bubble radii, so full-lush circles stay framed inside their own
   // band while every 2-line label stays dead-centre (no tuck nudge, no clipping).
-  function stallLabelPosition(left, middle, right) {
-    const top = Math.min(left.cy-left.r-22, middle.cy-middle.r-12, right.cy-right.r-24);
-    return {labelX:(left.cx+right.cx)/2, labelY:top-12};
-  }
-  function buildEdgePath(a,p) {
-    const mx=(a.cx+p.cx)/2;
-    return `M ${a.cx} ${a.cy} C ${mx} ${a.cy}, ${mx} ${p.cy}, ${p.cx} ${p.cy}`;
+  function buildStallHullPath(pL,pM,pR) {
+    if(!pL || !pR) return {d:'',labelX:0,labelY:0};
+
+    const xL=pL.cx, yL=pL.cy, RL=pL.r+22;
+    const xR=pR.cx, yR=pR.cy, RR=pR.r+24;
+    const xMid=pM ? pM.cx : (xL+xR)*0.5;
+    const yMid=pM ? pM.cy : (yL+yR)/2;
+    const RM=Math.max((pM ? pM.r+12 : 0), Math.min(RL,RR)*0.90);
+
+    const topL=yL-RL, botL=yL+RL;
+    const topM=yMid-RM, botM=yMid+RM;
+    const topR=yR-RR, botR=yR+RR;
+    const dx1=(xMid-xL)*0.48, dx2=(xR-xMid)*0.48;
+
+    const f=n=>Number(n.toFixed(2));
+    const d=[
+      `M ${f(xL)} ${f(topL)}`,
+      `C ${f(xL+dx1)} ${f(topL)}, ${f(xMid-dx1)} ${f(topM)}, ${f(xMid)} ${f(topM)}`,
+      `C ${f(xMid+dx2)} ${f(topM)}, ${f(xR-dx2)} ${f(topR)}, ${f(xR)} ${f(topR)}`,
+      `A ${f(RR)} ${f(RR)} 0 0 1 ${f(xR)} ${f(botR)}`,
+      `C ${f(xR-dx2)} ${f(botR)}, ${f(xMid+dx2)} ${f(botM)}, ${f(xMid)} ${f(botM)}`,
+      `C ${f(xMid-dx1)} ${f(botM)}, ${f(xL+dx1)} ${f(botL)}, ${f(xL)} ${f(botL)}`,
+      `A ${f(RL)} ${f(RL)} 0 0 1 ${f(xL)} ${f(topL)}`,
+      'Z'
+    ].join(' ');
+    const labelX=(xL+xR)/2, labelY=Math.min(topL,topM,topR)-12;
+    return {d,labelX,labelY};
   }
   function computeLandscapeCallouts(runs,positions,b,w) {
     const lx=b.right+(w<=1100?12:w<1360?62:80);
@@ -3816,7 +3971,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const hoverR=landscapeHoverR(radius);
     const detailScale=Math.max(1,Math.min(1.14,hoverR/86));
     const status=r.isRunning?' · 待采样':!r.buildOk||!r.testsOk?' · 失败':adopted?' · 采纳':'';
-    const restAlpha=isPrunedRun(r)?.40:1;
+    const restAlpha=1;
 
     // Zero CSS transform on SVG node: every child uses exact SVG attributes (cx, cy, x, y, r).
     const g=svgEl('g',{
@@ -3845,7 +4000,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     // Default rest compact 2-line label
     const compactGroup=svgEl('g',{class:'node-compact-label',opacity:entering?0:restAlpha},g);
     const idText=adopted?`✓ ${r.id}`:r.id==='#3'?`★ ${r.id}`:r.id;
-    const strike=isPrunedRun(r)||isContractInvalidated(r.id)?'line-through':'none';
+    const strike=isContractInvalidated(r.id)?'line-through':'none';
     const idEl=stageText(compactGroup,cx+idX,cy+idY,idText,{'text-anchor':'middle',fill:'var(--bubble-id-ink)','font-size':idFontSize,'font-weight':550,'text-decoration':strike,class:'bubble-id'});
     const valEl=formatOrbNumericText(stageText(compactGroup,cx+valX,cy+valY,'',{'text-anchor':'middle',fill:'var(--bubble-ink)','font-family':'var(--ss-font)','font-size':valFontSize,'font-weight':800,'text-decoration':strike,class:'bubble-reading'}),reading);
     // Restrained micro-tag below the sphere: v3-invalidated runs (#7 / #10) keep the reason visible at rest.
@@ -3879,7 +4034,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       restAlpha,curAlpha:entering?0:restAlpha,
       curCompactAlpha:entering?0:1,curDetailAlpha:0,
       idX,valX,idY,valY,idFontSize,valFontSize,tagGroup,tagBg,tagTx,curTag:0,
-      enterDelay:Math.min(wave,10)*50,enterDur:360,entered:!entering,
+      entered:!entering,
       g,hitEl,orbBloomEl,orbHaloEl,discEl,pulseEl,
       ...orbLayers,
       decorGroup,decorRing,decorDot,decorRect,
@@ -4243,7 +4398,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
   function getAlertDockConfig() {
     if (state.activeView !== 'canvas' || !evolutionSettled()) return null;
     if (state.act === 1) {
-      return {stage:'alert',reopenLabel:'#5 编译期内存越界 · 展开诊断与决策', question:'#5 编译期内存越界被拦截，你想如何处理？',options:[{num:'1',label:'保持三级预取思路，尝试调小分块继续',selected:state.passDecision==='smaller-tile'},{num:'2',label:'沉淀 UB 内存禁区（≤2 槽位），继续演进',recommended:true,selected:false}],placeholder:'填写其他优化方向...'};
+      return {stage:'alert',reopenLabel:'#5 编译期内存越界 · 展开诊断与决策', question:'#5 编译期内存越界被拦截，你想如何处理？',options:[{num:'1',label:'保留三级预取，调小分块',selected:state.passDecision==='smaller-tile'},{num:'2',label:'将 UB 限为 2 槽以内，继续演进',recommended:true,selected:false}],placeholder:'填写其他优化方向...'};
     }
     if (state.act === 2) {
       return {
@@ -4252,7 +4407,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         question: '#6 / #8 / #9 连续停滞，你想如何继续实验？',
         options: [
           { num: '1', label: '维持当前方向，不演进', selected: state.story.refute.choice === 'keep-incore' },
-          { num: '2', label: '当前优化方向剪枝，转向核间调度优化', recommended: true, selected: state.story.refute.choice === 'prune-dispatch' },
+          { num: '2', label: '剪枝当前路径，转向核间调度', recommended: true, selected: state.story.refute.choice === 'prune-dispatch' },
         ],
         placeholder: '填写其他优化方向...',
       };
@@ -4263,8 +4418,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         reopenLabel: '#10 边界告警 · 展开诊断与决策',
         question: '#10 触发边界泛化告警，收紧为 v3（≤ +2.0%）后如何继续？',
         options: [
-          { num: '1', label: '回退 #3 / #9 保守重搜，放弃 #10 核间方案', selected: state.story.fork.choice === 'rollback-base' },
-          { num: '2', label: '保留 #10 24核收益，Fork t_dim≤4 快路径', recommended: true, selected: state.story.fork.choice === 'fork-fastpath' },
+          { num: '1', label: '放弃 #10，回到 #3 / #9 重搜', selected: state.story.fork.choice === 'rollback-base' },
+          { num: '2', label: '保留 #10，派生 t_dim≤4 快路径', recommended: true, selected: state.story.fork.choice === 'fork-fastpath' },
         ],
         placeholder: '填写其他优化方向...',
       };
@@ -4427,6 +4582,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
   }
 
   function renderOpenStage() {
+    interventionPreview.dismiss();
     stopLandscapeEngine();
     stopBullseyeEngine();
     const svg=$('stageSvg'), scene=$('scene');if(!svg||!scene)return;
@@ -4440,6 +4596,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     $('bullseyeGateBar').hidden=state.canvasScheme!=='bullseye';
     const draw = { landscape: drawLandscape, bullseye: drawBullseye, swimlane: drawSwimlane };
     if (state.canvasScheme !== 'landscape') lastLandscapeSnapshot = null;
+    scheduleOrbEntries();
     (draw[state.canvasScheme] || drawLandscape)(scene,w,h);
     renderInteractiveLegend();applyCanvasSpotlight();
     updateStageCamera();renderStageControls();renderCompareFloatBar();
@@ -4454,23 +4611,25 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const compact=w<=1100 || separateCanvasFooter();
     const left=compact?76:(state.contractDrawerOpen?84:118);
     const right=w-(compact?144:w<1360?228:290);
-    const top=compact?190:212;
-    // Reserve the decision sheet's vertical band instead of moving it off the dock.
-    const decisionAct=state.act>=1 && state.act<=3 && (!compact || !state.alertDockDismissed);
-    if(compact) return {left,right,top,bottom:Math.max(top+86,h-(decisionAct?464:326))};
-    const bottom=Math.max(352,h-(decisionAct?(h<840?420:430):(h<840?248:262)));
+    // Place the metric picker just below the fixed constraint trigger.
+    const top=innerWidth<760?190:184;
+    // The sheet overlays the plot. Only the persistent composer, shortcuts and
+    // axis labels need clearance, plus the separate footer on narrow screens.
+    const footer=separateCanvasFooter()?42:0;
+    const bottom=Math.max(top+86,h-footer-(h<840?262:272));
     return {left,right,top,bottom};
   }
+  function targetLabelY(top,line) { return line-top<28 ? line+16 : line-12; }
   function drawLandscape(root,w,h) {
     buildLandscapeGradients();
     const b=plotBounds(w,h);
     const layout=computeLandscapeLayout({runs:state.runs,b,metric:activeMetric,h,measure,landscapeRadius,vecLimitKB:state.contract.vecLimitKB,targetUs:activeTargetUs()});
     const {positions,maxRound,target,y,x,colStep,bandByRound,xAxisY}=layout;
     stagePositions=positions;
-    const shouldReplay=landscapeReplayNeeded && !landscapeMorphPending && !prefersReducedMotion();
+    const now=performance.now();
+    const entering=id=>now-orbStarts.get(id)<ORB_ENTER_MS;
     const shouldMorph=landscapeMorphPending && Boolean(lastLandscapeSnapshot) && !prefersReducedMotion();
     const prevSnapshot=shouldMorph?lastLandscapeSnapshot:null;
-    landscapeReplayNeeded=false;
     landscapeMorphPending=false;
 
     // Explicit Z-order layers: Wave Bands -> Axes -> Axis Drop -> Stagnation Hull -> Edges -> Business Overlays -> Whiskers -> Callouts -> Nodes (topmost)
@@ -4484,7 +4643,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const calloutsLayer=svgEl('g',{class:'landscape-callouts-layer'},root);
     const nodesLayer=svgEl('g',{class:'landscape-nodes-layer'},root);
 
-    const ticks=activeMetric==='vec'?[0,64,128,192,256]:activeMetric==='speedup'?[1,1.5,2,2.5]:[0,100,200,300,400,500];
+    const ticks=activeMetric==='vec'?[0,64,128,192,256]:activeMetric==='speedup'?[1,1.5,2,2.5]:[layout.min];
+    if(activeMetric==='latency'){
+      const step=(b.bottom-b.top)<280?100:50;
+      for(let value=Math.ceil((layout.min+1)/step)*step;value<=layout.max;value+=step){
+        if(y(value)-y(ticks.at(-1))>=26)ticks.push(value);
+      }
+    }
     // Y-axis title is now the interactive #stageMetricPicker (pinned above b.top by renderStageControls).
     ticks.forEach(v=>{
       stageLine(axesLayer,b.left,y(v),b.right,y(v),{'stroke-dasharray':'2 6',opacity:.5});
@@ -4521,16 +4686,17 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     },bandsLayer);
     const targetLine=stageLine(axesLayer,b.left,targetY,b.right,targetY,{stroke:activeMetric==='vec'?C.regress:C.adopted,'stroke-dasharray':'6 6',opacity:.72});
     const draftTag=state.contractDrawerOpen&&isContractDirty()?' · 草稿':'';
-    const targetLabel=stageText(axesLayer,b.left+12,targetY-12,activeMetric==='vec'?`容量上限 ${target} KB`:`${state.contract.version} 耗时目标 ${activeTargetUs().toFixed(1)} μs · ${(482/activeTargetUs()).toFixed(2)}×${draftTag}`,{'text-anchor':'start',fill:activeMetric==='vec'?C.regress:C.adopted});
+    const targetLabel=stageText(axesLayer,b.left+12,targetLabelY(b.top,targetY),activeMetric==='vec'?`容量上限 ${target} KB`:`${state.contract.version} 耗时目标 ${activeTargetUs().toFixed(1)} μs · ${(482/activeTargetUs()).toFixed(2)}×${draftTag}`,{'text-anchor':'start',fill:activeMetric==='vec'?C.regress:C.adopted});
 
     // Dedicated vertical dashed drop-line + X-axis highlight bar + left Y-axis tick dot
     const dropLine=svgEl('line',{x1:0,y1:0,x2:0,y2:0,'stroke-dasharray':'3 3','stroke-width':1.5,class:'axis-drop-line'},axisDropLayer);
     const dropBar=svgEl('line',{x1:0,y1:xAxisY,x2:0,y2:xAxisY,'stroke-width':2.5,'stroke-linecap':'round',class:'axis-drop-bar'},axisDropLayer);
     const dropYDot=svgEl('circle',{cx:b.left,cy:0,r:3,opacity:0,class:'axis-drop-ydot'},axisDropLayer);
 
-    let stallLabel=null;
+    let stallPath=null,stallLabel=null;
     if(evolutionSettled() && positions['#6'] && positions['#8'] && positions['#9']) {
-      const anchor=stallLabelPosition(positions['#6'],positions['#8'],positions['#9']);
+      const anchor=buildStallHullPath(positions['#6'],positions['#8'],positions['#9']);
+      stallPath=svgEl('path',{d:anchor.d,fill:'url(#ls-stall)',stroke:'none','pointer-events':'none'},stallLayer);
       stallLabel=stageText(stallLayer,anchor.labelX,anchor.labelY,'停滞 · #6 / #8 / #9 样本包络重叠',{class:'stage-stall-label','text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
     }
 
@@ -4538,9 +4704,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     state.runs.forEach(r=>{
       const a=positions[r.parentId], p=positions[r.id]; if(!a||!p)return;
       const isDashed=p.missing||r.isRunning||isPrunedRun(r);
-      const initOp=shouldReplay?0:(isPrunedRun(r)?0.22:0.72);
-      const edgeEl=svgEl('path',{d:buildEdgePath(a,p),fill:'none',stroke:runColor(r),'stroke-width':1.8,'stroke-dasharray':isDashed?'4 5':'none',opacity:initOp,class:'landscape-edge','data-from':r.parentId,'data-to':r.id},edgesLayer);
-      edges.push({el:edgeEl,from:r.parentId,to:r.id,curOpacity:initOp,wave:r.round??0,isDashed,isPruned:isPrunedRun(r)});
+      const initOp=entering(r.id)?0:(isPrunedRun(r)?0.22:0.72);
+      const edgeEl=svgEl('path',{d:'',fill:'none',stroke:runColor(r),'stroke-width':1.8,'stroke-dasharray':isDashed?'4 5':'none',opacity:initOp,class:'landscape-edge','data-from':r.parentId,'data-to':r.id},edgesLayer);
+      const arrow=svgEl('path',{fill:'none',stroke:runColor(r),'stroke-width':2,visibility:'hidden','pointer-events':'none','marker-end':`url(#ls-arrow-${bullseyeArrowKind(r)})`},edgesLayer);
+      const bypass=p.missing?[]:state.runs.filter(mid=>mid.round>a.wave && mid.round<p.wave).map(mid=>mid.id);
+      edges.push({el:edgeEl,arrow,from:r.parentId,to:r.id,bypass,failed:p.missing,above:!p.missing&&r.axis!=='memory',
+        primary:r.buildOk&&r.testsOk&&r.axis!=='memory',curOpacity:initOp,wave:r.round??0,isDashed,isPruned:isPrunedRun(r)});
     });
 
     // Business overlays native to 演进地形: rollback arcs -> epoch curtain -> expert diamonds.
@@ -4564,17 +4733,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       const l1=stageLine(g,0,0,0,0,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
       const l2=stageLine(g,0,0,0,0,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
       const pill=svgEl('g',{class:'ls-curtain-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},g);
-      const rect=svgEl('rect',{x:0,y:0,width:138,height:22,rx:11,fill:'var(--ss-surface-related)',stroke:C.normal,'stroke-opacity':.35,'stroke-width':1,opacity:.92},pill);
-      const txt=stageText(pill,0,0,'约束变更 v1→'+state.contract.version,{'text-anchor':'middle',fill:C.normal,'font-size':10,'font-family':'inherit'});
-      const open=()=>openContractChangeCard(getCanonicalV1V3Transition());
-      pill.addEventListener('click',open);
-      pill.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+      const tag=interventionTag(pill,'ha-gate','收紧门禁 v1→'+state.contract.version);
       // Place v1→v3 curtain left of center (~34% of #10→#11 span, clear of #10 bubble edge)
       // so causal order reads cleanly: #10 → 约束变更 v1→v3 → ◆ Fork 快路径 (t=0.68) → #11.
       const p10=positions['#10'], p11=positions['#11'];
       const rawCurtainX=p10.cx+(p11.cx-p10.cx)*0.34;
       const safeCurtainX=Math.min((p10.cx+p11.cx)*0.5-10, Math.max(p10.cx+p10.r+6, rawCurtainX));
-      curtainRef={l1,l2,pill,rect,txt,top:b.top-4,bottom:xAxisY,curtainX:safeCurtainX};
+      curtainRef={l1,l2,pill,tag,top:b.top-4,bottom:xAxisY,curtainX:safeCurtainX};
     }
 
     const humanRefs=[];
@@ -4585,16 +4750,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       const drop=stageLine(g,0,0,0,0,{stroke:'var(--intervention-ink)','stroke-dasharray':'2 5','stroke-width':1,opacity:.28,'pointer-events':'none'});
       const hit=svgEl('circle',{cx:0,cy:0,r:11,fill:'transparent','pointer-events':'all'},g);
       const diamond=svgEl('path',{d:'',fill:'var(--intervention-ink)',stroke:'var(--ss-bg)','stroke-width':1.8},g);
-      const pillH=20;
-      const pill=svgEl('rect',{width:76,height:pillH,rx:10,class:'intervention-pill'},g);
-      const label=stageText(g,0,0,a.shortLabel,{'text-anchor':'middle',class:'intervention-label','font-size':10,'font-family':'inherit'});
-      const textW=typeof label.getComputedTextLength==='function'?label.getComputedTextLength():0;
-      const pillW=Math.max(66,Math.ceil((textW>0?textW:a.shortLabel.length*10)+16));
-      pill.setAttribute('width',String(pillW));
-      const act=()=>activateIntervention(a);
-      g.addEventListener('click',act);
-      g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
-      humanRefs.push({a,fromId:target.parentId,toId:target.id,g,hit,drop,diamond,pill,label,pillW,pillH,curOp:.95});
+      const tag=interventionTag(g,a.id,a.shortLabel);
+      humanRefs.push({a,fromId:target.parentId,toId:target.id,g,hit,drop,diamond,tag,curOp:1});
     });
 
     const whiskerRefs=[], nextWhiskers={};
@@ -4643,7 +4800,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const nodes={};
     orderedRuns.forEach(r=>{
       const p=positions[r.id];
-      nodes[r.id]=createLandscapeNodeState(nodesLayer,r,p,{selected:isRunSelected(r),entering:shouldReplay});
+      nodes[r.id]=createLandscapeNodeState(nodesLayer,r,p,{selected:isRunSelected(r),entering:entering(r.id)});
     });
 
     const nextSnapshot={
@@ -4654,13 +4811,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       callouts:nextCallouts
     };
 
-    const now=performance.now();
     landscapeEngine={
       rafId:0,
       lastNow:now,
-      startTime:now,
       pulseStart:now,
-      entering:shouldReplay,
+      entering:Object.values(nodes).some(n=>!n.entered),
       morph:shouldMorph && prevSnapshot?{prev:prevSnapshot,next:nextSnapshot,t0:now,dur:420}:null,
       hoveredId:null,
       activeCalloutId:null,
@@ -4675,7 +4830,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       nodesLayer,
       stallLayer,
       whiskersLayer,
-      stallLabel,
+      stallPath,stallLabel,stallTextWidth:stallLabel?.getComputedTextLength()??0,
       targetZoneRect,
       targetLine,
       targetLabel,
@@ -4750,7 +4905,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const gate = $('bullseyeGateBar'), dock = $('composerPopover');
     const gateBottom = gate && !gate.hidden ? gate.getBoundingClientRect().bottom : 112;
     const dockTop = dock ? dock.getBoundingClientRect().top : h - 136;
-    return computeDialFrame({w,h,gateBottom,dockTop,act:state.act});
+    return computeDialFrame({w,h,gateBottom,dockTop});
   }
   function bullseyeArrowKind(r) {
     if (r.isRunning) return 'pending';
@@ -4801,7 +4956,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const ex=b.curCx-dx/len*(Math.max(0,b.curR)+4),ey=b.curCy-dy/len*(Math.max(0,b.curR)+4);
     return { x: (a.curCx + 2 * qx + ex) / 4, y: (a.curCy + 2 * qy + ey) / 4, qx, qy };
   }
-  function bullseyeStallLabel(cx, cy, pts, dialR) {
+  function buildBullseyeStallPillow(cx, cy, pts, dialR) {
     if (pts.length < 2) return null;
     const sorted = pts.slice().sort((a, b) => a.angle - b.angle);
     const rad = d => d * Math.PI / 180;
@@ -4824,10 +4979,50 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       return base * waist;
     };
 
+    const steps = 28, capSteps = 10;
+    const ring = [];
+    // Outer curve from start (#6) to end (#9)
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, a = rad(a0 + span * t);
+      const rr = rAt(t) + hAt(t);
+      ring.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    // Semicircular C1 end-cap around end node (#9)
+    const endA = rad(aEnd), endRc = rAt(1), endH = hAt(1);
+    const endCx = cx + Math.cos(endA) * endRc, endCy = cy + Math.sin(endA) * endRc;
+    for (let i = 1; i < capSteps; i++) {
+      const phi = endA + (Math.PI * i) / capSteps;
+      ring.push([endCx + Math.cos(phi) * endH, endCy + Math.sin(phi) * endH]);
+    }
+    // Inner curve from end (#9) back to start (#6)
+    for (let i = steps; i >= 0; i--) {
+      const t = i / steps, a = rad(a0 + span * t);
+      const rr = rAt(t) - hAt(t);
+      ring.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    // Semicircular C1 end-cap around start node (#6)
+    const startA = rad(a0), startRc = rAt(0), startH = hAt(0);
+    const startCx = cx + Math.cos(startA) * startRc, startCy = cy + Math.sin(startA) * startRc;
+    for (let i = 1; i < capSteps; i++) {
+      const phi = startA + Math.PI + (Math.PI * i) / capSteps;
+      ring.push([startCx + Math.cos(phi) * startH, startCy + Math.sin(phi) * startH]);
+    }
+
+    // Closed Catmull-Rom -> cubic Bezier for guaranteed C1 smoothness, zero sharp corners
+    const n = ring.length, f = v => v.toFixed(2);
+    let d = `M ${f(ring[0][0])} ${f(ring[0][1])}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = ring[(i - 1 + n) % n], p1 = ring[i], p2 = ring[(i + 1) % n], p3 = ring[(i + 2) % n];
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ` C ${f(c1x)} ${f(c1y)}, ${f(c2x)} ${f(c2y)}, ${f(p2[0])} ${f(p2[1])}`;
+    }
+    d += ' Z';
     // Place label cleanly between Round 4 and Round 5 outside the arc so it never overlaps Round 4.
     const labelAngle = sorted.length === 3 ? (sorted[1].angle + sorted[2].angle) / 2 : (a0 + aEnd) / 2;
     const labelR = Math.max(dialR + 22, rAt(0.75) + hAt(0.75) + 18);
     return {
+      d,
       labelX: cx + Math.cos(rad(labelAngle)) * labelR,
       labelY: cy + Math.sin(rad(labelAngle)) * labelR
     };
@@ -4850,8 +5045,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     }
     // Business cues take precedence and bypass the short-label truncation so the reason stays legible.
     let specialCue = null;
-    if (isPrunedRun(r)) specialCue = '已剪枝 · 点击恢复';
-    else if (isContractInvalidated(r.id)) specialCue = r.id === '#10' ? 'v3 契约失效 · 泛化 +5.5%' : 'v3 契约失效 · 性能回退';
+    if (isContractInvalidated(r.id)) specialCue = r.id === '#10' ? 'v3 契约失效 · 泛化 +5.5%' : 'v3 契约失效 · 性能回退';
     if (specialCue) sub = specialCue;
     const visualLen = s => [...s].reduce((a, ch) => a + (/[\u3000-\u9fff]/.test(ch) ? 1.8 : 1), 0);
     if (!specialCue && visualLen(sub) > 15) {
@@ -4859,8 +5053,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       for (const ch of sub) { const cw = /[\u3000-\u9fff]/.test(ch) ? 1.8 : 1; if (w + cw > 14.2) break; out += ch; w += cw; }
       sub = out.trimEnd() + '…';
     }
-    const cta = r.id === '#3' ? '曾任 v1 合规最优 · 点击详情' : '点击查看详情';
-    return { kicker, hero, sub, cta };
+    return { kicker, hero, sub, cta:orbDetailAction(r) };
   }
   function ensureBullseyeDefs() {
     buildLandscapeGradients();
@@ -4881,7 +5074,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const color = runColor(r), adopted = isAdoptedChampion(r);
     const reading = numeric(r) ? `${Math.round(r.p0Latency)}μs` : r.isRunning ? '待采样' : '× 拦截';
     const info = getBullseyeHoverDetail(r);
-    const restAlpha = dim ? .22 : isPrunedRun(r) ? .38 : 1;
+    const restAlpha = dim ? .22 : 1;
     const rNorm = Math.max(0, Math.min(1, (baseR - 20) / 25));
     const idFontSize = Math.round((9 + rNorm * 3.2) * 10) / 10;
     const metricFontSize = Math.round((11.5 + rNorm * 6.5) * 10) / 10;
@@ -4907,7 +5100,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     }, g) : null;
 
     const compactGroup = svgEl('g', { class: 'bs-compact', opacity: restAlpha }, g);
-    const strike = isPrunedRun(r) || isContractInvalidated(r.id) ? 'line-through' : 'none';
+    const strike = isContractInvalidated(r.id) ? 'line-through' : 'none';
     const idEl = stageText(compactGroup, cx, cy + idOffsetY, adopted ? `✓ ${r.id}` : r.id === '#3' ? `★ ${r.id}` : r.id, {
       'text-anchor': 'middle', fill: 'var(--bubble-id-ink)', 'font-size': idFontSize,
       'font-weight': 550, 'text-decoration': strike, class: 'bs-id'
@@ -5017,7 +5210,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     eng.hoveredId = next;
     eng.chain = next ? getPredecessorChain(next, state.runs) : null;
     if (next) {
-      if (eng.nodesLayer.lastElementChild !== eng.nodes[next].g) eng.nodesLayer.appendChild(eng.nodes[next].g);
+      finishOrbEntries(eng);
+      promoteOrbNode(eng.nodesLayer, eng.nodes[next].g);
       const tip = $('demoHoverTip'); if (tip) tip.hidden = true;
       eng.chain.chain.forEach((run, idx) => {
         const node = eng.nodes[run.id];
@@ -5112,6 +5306,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const kNode = snap ? 1 : 1 - Math.exp(-dt * 15);
     const kText = snap ? 1 : 1 - Math.exp(-dt * 18);
     Object.values(eng.nodes).forEach(n => {
+      if(!snap && !n.entered){
+        enterOrb(n,now);
+        n.curCompact=n.entryLabel;
+        applyBullseyeNodeAttrs(n,eng);
+        if(!n.entered)active=true;
+        return;
+      }
       const isFocus = hov === n.id;
       const onChain = Boolean(chain && chain.ids.has(n.id));
       const targetR = isFocus ? n.hoverR : hov ? (onChain ? n.baseR : 5.5) : n.baseR;
@@ -5141,7 +5342,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       if (a && b) edge.el.setAttribute('d', bullseyeEdgePath(eng, a, b, onPath));
       const targetOp = hov ? (onPath ? .92 : .06) : edge.restOp;
       const targetW = onPath ? 2.2 : edge.restW;
-      edge.curOp = lerp(edge.curOp, targetOp, kFade);
+      edge.curOp = !snap && !b.entered ? targetOp*b.entryEdge : lerp(edge.curOp, targetOp, kFade);
       if (Math.abs(edge.curOp - targetOp) < .005) edge.curOp = targetOp; else active = true;
       edge.el.setAttribute('opacity', edge.curOp.toFixed(3));
       edge.el.setAttribute('stroke-width', String(targetW));
@@ -5191,24 +5392,21 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
         const size=eng.isSpiral?6:7;
         m.diamond.setAttribute('d', `M ${mx} ${my-size} l ${size} ${size} ${-size} ${size} ${-size} ${-size} Z`);
         m.hit.setAttribute('cx',mx);m.hit.setAttribute('cy',my);
-        const lx=eng.isSpiral?mx+dir.x*18:mx,ly=eng.isSpiral?my+dir.y*18:my-19;
-        m.label.setAttribute('x',lx);m.label.setAttribute('y',ly);
-        if(m.pill){m.pill.setAttribute('x',lx-50);m.pill.setAttribute('y',ly-15);}
-        if(m.stem)m.stem.setAttribute('d',`M ${mx} ${my} L ${mid.x} ${mid.y}`);
+        const lx=eng.isSpiral?mx+dir.x*72:mx,ly=eng.isSpiral?my+dir.y*72:my-19;
+        m.tag.place(lx,ly-4);
+        if(m.stem)m.stem.setAttribute('d',`M ${mx} ${my} L ${lx} ${ly-4}`);
 
       }
       const onPredecessorChain = Boolean(chain && chain.ids.has(m.fromId) && chain.ids.has(m.toId));
       let targetOp;
-      if (eng.isSpiral) targetOp = !hov ? .95 : (onPredecessorChain ? .95 : .14);
+      if (eng.isSpiral) targetOp = !hov || onPredecessorChain ? 1 : .14;
       else {
         const crossTrail = hov === '#10' || hov === '#11';
-        targetOp = !hov ? .88 : ((crossTrail || onPredecessorChain) ? 1 : .22);
+        targetOp = !hov ? 1 : ((crossTrail || onPredecessorChain) ? 1 : .22);
       }
       m.curOp = lerp(m.curOp, targetOp, kFade);
       if (Math.abs(m.curOp - targetOp) < .005) m.curOp = targetOp; else active = true;
       m.g.setAttribute('opacity', m.curOp.toFixed(3));
-      // 动态扇区 keeps labels poised at rest and crisp only when the cross-sector trail is lit.
-      m.label.setAttribute('opacity','1');
     });
 
     const cr = eng.contractRef;
@@ -5232,9 +5430,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       const badgeAng = cr.badgeAngleRad ?? cr.angleRad;
       const badgeX = Math.max(92,Math.min(eng.viewW-92,cr.spiral?eng.cx+Math.cos(badgeAng)*cr.badgeR:eng.cx-eng.R*.55));
       const badgeY = cr.spiral?eng.cy+Math.sin(badgeAng)*cr.badgeR:eng.cy-eng.R-22;
-      cr.rect.setAttribute('x', (badgeX - 69).toFixed(2)); cr.rect.setAttribute('y', (badgeY - 11).toFixed(2));
-      cr.txt.setAttribute('x', badgeX.toFixed(2)); cr.txt.setAttribute('y', (badgeY + 4).toFixed(2));
-      if(cr.leader)cr.leader.setAttribute('d',`M ${badgeX} ${badgeY+11} H ${eng.cx-160} V ${eng.cy+55} L ${cr.markerX} ${cr.markerY}`);
+      cr.tag.place(badgeX,badgeY);
+      if(cr.leader)cr.leader.setAttribute('d',`M ${badgeX} ${badgeY+13} H ${eng.cx-160} V ${eng.cy+55} L ${cr.markerX} ${cr.markerY}`);
     }
 
     // 4. Radial axis projection (时钟螺旋 hover -> outer bezel drop-line + 3px colored bezel arc).
@@ -5364,7 +5561,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const rollbackLayer = svgEl('g', { class: 'bs-rollback-layer' }, root);
     const nodesLayer = svgEl('g', { class: 'bs-nodes-layer' }, root);
     const humanLayer = svgEl('g', { class: 'bs-human-layer bs-interventions-top' }, root);
-    if(spiral)root.insertBefore(humanLayer,nodesLayer);
+
     const contractLayer = svgEl('g', { class: 'bs-contract-layer' }, root);
     const breadcrumbLayer = svgEl('g', { class: 'bs-breadcrumb-layer' }, root);
 
@@ -5413,8 +5610,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     let stallGroup = null;
     const stallPts = ['#6', '#8', '#9'].map(id => positions[id]).filter(Boolean);
     if (evolutionSettled() && stallPts.length === 3) {
-      const anchor = bullseyeStallLabel(cx, cy, stallPts, R);
+      const anchor = buildBullseyeStallPillow(cx, cy, stallPts, R);
       stallGroup = svgEl('g', { class: 'bs-stall-layer' }, spiralDecor);
+      svgEl('path',{d:anchor.d,fill:'url(#ls-stall)',stroke:'none','pointer-events':'none'},stallGroup);
       stageText(stallGroup, anchor.labelX, anchor.labelY, '停滞 · 同半径原地绕圈', { class: 'stage-stall-label', 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ss-warning)', opacity: .9 });
     }
     const radialDropLine = svgEl('line', { class: 'bs-radial-drop', 'stroke-dasharray': '3 3', 'stroke-width': 1.4, opacity: 0 }, spiralDecor);
@@ -5541,14 +5739,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       if (!target || !target.parentId || !positions[target.id] || !positions[target.parentId]) return;
       const g = svgEl('g', { class: 'bs-human-mark', 'data-intervention-id': a.id, role: 'button', tabindex: 0, 'data-tip': '点击查看专家介入决策', 'aria-label': `专家介入 ${a.shortLabel}` }, humanLayer);
       const hit = svgEl('circle', { cx: 0, cy: 0, r: 12, fill: 'transparent', 'pointer-events': 'all' }, g);
-      const stem=spiral?null:svgEl('path',{fill:'none',stroke:'var(--intervention-ink)','stroke-width':.8,'stroke-dasharray':'2 3',opacity:.6,'pointer-events':'none'},g);
+      const stem=svgEl('path',{fill:'none',stroke:'var(--intervention-ink)','stroke-width':.8,'stroke-dasharray':'2 3',opacity:.6,'pointer-events':'none'},g);
       const diamond = svgEl('path', { d: '', fill: spiral?INTERVENTION_INK:'var(--intervention-ink)', stroke:spiral?'none':'var(--ss-bg)', 'stroke-width':1.8 }, g);
-      const pill = spiral?null:svgEl('rect',{width:100,height:23,rx:11.5,class:'intervention-pill'},g);
-      const label = stageText(g, 0, 0, '◆ ' + a.shortLabel, { 'text-anchor': 'middle', fill: INTERVENTION_INK, class:spiral?'':'intervention-label', 'font-size': spiral?9.5:10, 'font-family': 'inherit' });
-      const act = () => activateIntervention(a);
-      g.addEventListener('click', act);
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
-      humanRefs.push({ a, fromId: target.parentId, toId: target.id, g, hit, diamond, pill, stem, label, curOp: spiral ? .95 : .88 });
+      const tag=interventionTag(g,a.id,a.shortLabel);
+      humanRefs.push({ a, fromId: target.parentId, toId: target.id, g, hit, diamond, tag, stem, curOp: 1 });
     });
 
     let contractRef = null;
@@ -5575,12 +5769,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       const leader=spiral?null:svgEl('path',{fill:'none',stroke:'#60A5FA','stroke-width':1,'stroke-dasharray':'2 4',opacity:.65,'pointer-events':'none'},g);
       if(!spiral)[l1,l2].forEach(l=>{l.setAttribute('stroke','#60A5FA');l.setAttribute('stroke-width','1.4');l.setAttribute('stroke-dasharray','4 3');l.setAttribute('opacity','1');});
       const pill = svgEl('g', { class: 'bs-contract-badge', role: 'button', tabindex: 0, 'data-tip': '查看 v1→v3 约束变更详情' }, g);
-      const rect = svgEl('rect', { x: 0, y: 0, width: 138, height: 22, rx: 11, fill: 'var(--ss-surface-related)', stroke: C.normal, 'stroke-opacity': .35, opacity: .92 }, pill);
-      const txt = stageText(pill, 0, 0, '约束变更 v1→' + state.contract.version, { 'text-anchor': 'middle', fill: C.normal, 'font-size': 10, 'font-family': 'inherit' });
-      const open = () => openContractChangeCard(getCanonicalV1V3Transition());
-      pill.addEventListener('click', open);
-      pill.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      Object.assign(contractRef, { l1, l2, rect, txt, leader });
+      const tag=interventionTag(pill,'ha-gate','收紧门禁 v1→'+state.contract.version);
+      Object.assign(contractRef, { l1, l2, tag, leader });
     }
 
     const nodes = {};
@@ -5621,7 +5811,14 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       rollbackRefs, humanRefs, contractRef,
       morph: shouldMorph ? { prev, next: nextSnapshot, t0: performance.now(), dur: 420 } : null
     };
-    Object.values(nodes).forEach(n => applyBullseyeNodeAttrs(n, bullseyeEngine));
+    Object.values(nodes).forEach(n => {
+      n.entered=bullseyeEngine.lastNow-orbStarts.get(n.id)>=ORB_ENTER_MS;
+      if(!n.entered){
+        enterOrb(n,bullseyeEngine.lastNow);
+        n.curCompact=n.entryLabel;
+      }
+      applyBullseyeNodeAttrs(n, bullseyeEngine);
+    });
     edges.forEach(edge => edge.el.setAttribute('d', bullseyeEdgePath(bullseyeEngine, nodes[edge.from], nodes[edge.to], false)));
     runs.forEach(r => { const p = positions[r.id]; if (p) stagePositions[r.id] = { x: p.cx, y: p.cy, bubbleX: p.cx, bubbleY: p.cy }; });
     lastBullseyeSnapshot = nextSnapshot;
@@ -5661,7 +5858,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     Object.values(collisionCounts).forEach(rs=>{if(rs.length>1)rs.forEach((r,i)=>stagePositions[r.id].y+=(i-(rs.length-1)/2)*46);});
     const stall=state.runs.filter(r=>['#6','#8','#9'].includes(r.id)).map(r=>stagePositions[r.id]);
     if(evolutionSettled() && stall.length===3){
-      const a=stall[0].x-49,b=stall[2].x+51,cy=y('lane-incore');
+      const a=stall[0].x-49,b=stall[2].x+51,cy=y('lane-incore'),mid=(a+b)/2;
+      svgEl('path',{d:`M ${a} ${cy} C ${a} ${cy-35},${mid-60} ${cy-24},${mid} ${cy-24} C ${mid+60} ${cy-24},${b} ${cy-38},${b} ${cy} C ${b} ${cy+38},${mid+50} ${cy+30},${mid} ${cy+30} C ${mid-50} ${cy+30},${a} ${cy+35},${a} ${cy} Z`,fill:'var(--ss-stall-fill)',stroke:'none'},root);
       stageText(root,(a+b)/2,cy-38,'停滞 · 3 轮 <1%',{class:'stage-stall-label','text-anchor':'middle',fill:'var(--ss-warning)','font-size':10});
     }
     state.runs.forEach(r=>{
@@ -5690,13 +5888,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       stageLine(g,xx,yy+10,xx,zero+25,{stroke:'var(--intervention-ink)','stroke-dasharray':'2 5',opacity:.45,'pointer-events':'none'});
       svgEl('circle',{cx:xx,cy:yy,r:13,fill:'transparent','pointer-events':'all'},g);
       svgEl('path',{d:`M ${xx} ${yy-7} l 7 7 -7 7 -7 -7 Z`,fill:'var(--intervention-ink)',stroke:'var(--ss-bg)','stroke-width':1.5,class:'sw-human-diamond'},g);
-      const pillW=Math.max(76,a.shortLabel.length*11+22),pillH=20;
-      const pillX=isFork?xx+8:xx-8-pillW,pillY=yy-26;
-      svgEl('rect',{x:pillX,y:pillY,width:pillW,height:pillH,rx:10,class:'intervention-pill'},g);
-      stageText(g,pillX+pillW/2,pillY+13.5,'◆ '+a.shortLabel,{'text-anchor':'middle',class:'intervention-label','font-size':10,'font-family':'inherit'});
-      const act=()=>activateIntervention(a);
-      g.addEventListener('click',act);
-      g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}});
+      const tag=interventionTag(g,a.id,a.shortLabel);
+      tag.place(xx+(isFork?1:-1)*(8+tag.width/2),yy-16);
     });
     const curtain=state.contractEpochX;
     const curtainFrom=state.runs.find(r=>r.id==='#10'),curtainTo=state.runs.find(r=>r.id==='#11');
@@ -5708,11 +5901,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       const xx=x(before+(after-before)*0.34);
       [-2,2].forEach(dx=>stageLine(root,xx+dx,top-67,xx+dx,zero+28,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.7}));
       const swBadge=svgEl('g',{class:'sw-contract-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},root);
-      svgEl('rect',{x:xx-70,y:top-70,width:140,height:22,rx:11,fill:'var(--ss-surface-related)',stroke:C.normal,'stroke-opacity':.35,'stroke-width':1},swBadge);
-      stageText(swBadge,xx,top-55,'约束变更 v1→'+state.contract.version,{'text-anchor':'middle',fill:C.normal,'font-size':10,class:'sw-contract-label'});
-      const openSw=()=>openContractChangeCard(getCanonicalV1V3Transition());
-      swBadge.addEventListener('click',openSw);
-      swBadge.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSw();}});
+      interventionTag(swBadge,'ha-gate','收紧门禁 v1→'+state.contract.version).place(xx,top-59);
     }
     state.runs.forEach(r=>{
       if(!r.rollbackTo)return;const p=stagePositions[r.id],a=stagePositions[r.rollbackTo];if(!p||!a)return;
@@ -5780,7 +5969,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     } else if(state.canvasScheme==='landscape'){
       const b=plotBounds(stageSize.w,stageSize.h);
       const xLabelY=b.bottom+(stageSize.h<840?60:68);
-      const leftPx=Math.min(b.right+16,Math.max(b.left+120,stageSize.w-182));
+      // Keep the budget outside the centered composer and decision sheet.
+      const dockRight=(stageSize.w+$('composerPopover').offsetWidth)/2;
+      const leftPx=Math.min(Math.max(b.right+16,dockRight+8),stageSize.w-182);
       wrap.style.left=leftPx+'px';
       wrap.style.right='auto';
       wrap.style.top=(xLabelY-12)+'px';
@@ -6047,7 +6238,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     const on=(id,event,fn)=>{if($(id))$(id).addEventListener(event,fn);};
     document.addEventListener('click',e=>{
       const view=e.target.closest('[data-view]');if(view){switchTopView(view.dataset.view);}
-      const scheme=e.target.closest('[data-canvas-scheme]');if(scheme){const target=SCHEME_TAB_TARGETS[scheme.dataset.canvasScheme];if(target){const prevScheme=state.canvasScheme;state.canvasScheme=target.scheme;if(target.bullseyeLayout)state.bullseyeLayout=target.bullseyeLayout;closeSchemePickerMenu();if(state.canvasScheme==='landscape'&&prevScheme!=='landscape'){landscapeReplayNeeded=true;lastLandscapeSnapshot=null;}renderAll();}}
+      const scheme=e.target.closest('[data-canvas-scheme]');if(scheme){const target=SCHEME_TAB_TARGETS[scheme.dataset.canvasScheme];if(target){const prevScheme=state.canvasScheme;state.canvasScheme=target.scheme;if(target.bullseyeLayout)state.bullseyeLayout=target.bullseyeLayout;closeSchemePickerMenu();if(state.canvasScheme==='landscape'&&prevScheme!=='landscape'){lastLandscapeSnapshot=null;}renderAll();}}
       const act=e.target.closest('[data-act]');if(act){stopPlayback();loadActSnapshot(Number(act.dataset.act),{keepView:true});renderAll();}
       const group=e.target.closest('[data-goto-group]');if(group)navigateToContract(group.dataset.gotoGroup);
       const metric=e.target.closest('[data-stage-metric]');if(metric){const nextMetric=metric.dataset.stageMetric;const changed=nextMetric!==activeMetric;activeMetric=nextMetric;closeStageMetricMenu();if(changed&&state.canvasScheme==='landscape')landscapeMorphPending=true;renderOpenStage();}
@@ -6071,7 +6262,27 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     on('stageMetricTrigger','click',()=>{const trigger=$('stageMetricTrigger'),menu=$('stageMetricMenu');const open=trigger.getAttribute('aria-expanded')!=='true';trigger.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-hidden',String(!open));if(open)(menu.querySelector('[aria-selected="true"]')||menu.querySelector('button'))?.focus();});
     on('stageMetricMenu','keydown',e=>{const buttons=[...$('stageMetricMenu').querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();buttons[(i+(e.key==='ArrowDown'?1:buttons.length-1))%buttons.length].focus();}});
     on('stageBudgetBtn','click',(e)=>{e.stopPropagation();if(state.budgetPopoverOpen)closeBudgetPopover();else openBudgetPopover();});
-    on('themeToggleBtn','click',()=>{state.theme=state.theme==='dark'?'light':'dark';renderShell();if(state.activeView==='diff')renderDiffView();else if(state.activeView==='gate')renderGateView();if(state.contractDrawerOpen)renderContractDrawer();if(state.canvasScheme==='landscape'&&landscapeEngine)buildLandscapeGradients();else if(state.canvasScheme==='bullseye'&&state.activeView==='canvas')renderOpenStage();if($('contractChangeBackdrop')&&!$('contractChangeBackdrop').hidden)renderContractChangeCard(state.activeContractTransition);if($('interventionBackdrop')&&!$('interventionBackdrop').hidden)renderInterventionCard(state.activeInterventionId);renderAlertExperience();});
+    on('skinPicker','change',({target})=>{
+      if (target.name === 'skin') {
+        state.skin = target.value;
+        document.documentElement.dataset.skin = state.skin;
+        const engine = landscapeEngine || bullseyeEngine;
+        if (engine) Object.values(engine.nodes).forEach(alignCompactOrbLabels);
+        saveViewState();
+        return;
+      }
+      if (target.name !== 'theme') return;
+      state.theme = target.value;
+      renderShell();
+      if (state.activeView === 'diff') renderDiffView();
+      else if (state.activeView === 'gate') renderGateView();
+      if (state.contractDrawerOpen) renderContractDrawer();
+      if (state.canvasScheme === 'landscape' && landscapeEngine) buildLandscapeGradients();
+      else if (state.canvasScheme === 'bullseye' && state.activeView === 'canvas') renderOpenStage();
+      if (!$('contractChangeBackdrop').hidden) renderContractChangeCard(state.activeContractTransition);
+      if (!$('interventionBackdrop').hidden) renderInterventionCard(state.activeInterventionId);
+      renderAlertExperience();
+    });
     on('contractExpandBtn','click',()=>{
       $('demoHoverTip').hidden=true;
       state.contractDrawerOpen=true;
@@ -6235,8 +6446,14 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     on('interventionBackdrop','click',e=>{if(e.target===$('interventionBackdrop'))closeInterventionCard();});
     on('auditDrawerBackdrop','click',e=>{if(e.target===$('auditDrawerBackdrop'))$('auditDrawerBackdrop').hidden=true;});
     document.addEventListener('keydown',e=>{
+      if ($('skinPicker').matches(':popover-open')) return;
       const ae = document.activeElement;
       const inEditable = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
+      if(e.key==='Escape' && interventionPreview.active){
+        e.preventDefault();
+        interventionPreview.dismiss();
+        return;
+      }
       const dockOpen = $('alertDockSheet') && !$('alertDockSheet').hidden && state.activeView === 'canvas';
       const anyModalOpen = [...document.querySelectorAll('.modal-backdrop')].some((el) => !el.hidden);
       if (!inEditable && dockOpen && !anyModalOpen && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -6287,8 +6504,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     };
     if(window.ResizeObserver){
       const ro=new ResizeObserver(relayout);
+      // Feedback can resize the sheet. Reposition the evidence card only.
       new ResizeObserver(()=>{
-        if(state.activeView==='canvas' && state.act && stageSize.w<=1100 && state.canvasScheme==='landscape') renderOpenStage();
+        if(state.activeView==='canvas' && !$('stageEvidenceCard').hidden) positionStageEvidenceCard();
       }).observe($('alertDockSheet'));
       ro.observe($('canvasStagePane'));ro.observe($('contractDrawer'));
     }
@@ -6319,7 +6537,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
       if (!start || !state.inspectorOpen) return;
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
       const t = start.target;
-      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('#schemePicker, #stageMetricPicker, #canvasLegend, #compareSelectionBar') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
+      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('#themeToggleBtn, #skinPicker, #schemePicker, #stageMetricPicker, #canvasLegend, #compareSelectionBar') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
       state.inspectorOpen = false;
       syncLandscapeSelection();
       renderInspectorPopover();
@@ -6373,6 +6591,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js';
     : (saved && Number.isInteger(saved.act) && saved.act >= 0 && saved.act <= 4 ? saved.act : 0);
   if (bootAct === 0 && restoredView !== 'canvas') bootAct = 4;
   if (saved && (saved.theme === 'dark' || saved.theme === 'light')) state.theme = saved.theme;
+  if (saved?.skin === 'soft-gradient') state.skin = saved.skin;
+  document.documentElement.dataset.skin = state.skin;
+  $('skinPicker').querySelectorAll('input').forEach(input => {
+    input.checked = input.value === state[input.name];
+  });
   if (saved && saved.canvasScheme) state.canvasScheme = saved.canvasScheme;
   loadActSnapshot(bootAct, { defaultView: restoredView });
   if (saved && Array.isArray(saved.diffRunIds) && saved.diffRunIds.length >= 2) {

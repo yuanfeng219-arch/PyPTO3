@@ -1,7 +1,7 @@
   const WAVE_BAND_EDGE_PAD=5;      // clear room between a bubble and its band edge
   const WAVE_KISS_RATIO=0.30;      // rim overlap = 30% of the smaller radius (~10–13px on R1–R3)
   const WAVE_BELOW_KISS=8;         // gentle 6–10px rim kiss for #5 × OOM under #7 / #4
-  const WAVE_BELOW_LIFT=20;        // raise #5 off the axis so the kiss replaces the old gap
+  const WAVE_BELOW_LIFT=60;        // keep the unmeasured compile failure above the axis and dock
   const WAVE_SINGLE_WEIGHT=1.0;    // single-column wave base weight
   const WAVE_PARALLEL_WEIGHT=1.48; // 2-column wave weight (within 1.42–1.55)
   // Round 3 separates #7 (left) from the intercepted #5 (right). After the UB ban,
@@ -29,9 +29,11 @@ export function computeLandscapeLayout({runs,b,metric,h,measure,landscapeRadius,
     const roundSpan=Math.max(1,maxRound+1);
     const measured=runs.map(r=>measure(r,metric)).filter(v=>v!=null);
     const target=metric==='vec'?vecLimitKB:metric==='speedup'?482/targetUs:targetUs;
-    // Extra domain headroom keeps the enlarged R6/R7 spheres off the top axis and #0/#5 off the bottom axis.
-    const min=metric==='speedup'?.55:metric==='vec'?-28:0;
-    const max=metric==='vec'?Math.max(256,...measured)*1.06:metric==='speedup'?Math.max(2.6,...measured)*1.10:Math.max(520,...measured)*1.08;
+    // Zoom the linear latency axis around the measured range. Include lower
+    // targets and faster runs without changing the scale between normal rounds.
+    const latencyMin=Math.min(150,Math.floor((Math.min(target,...measured)-30)/50)*50);
+    const min=metric==='speedup'?.55:metric==='vec'?-28:latencyMin;
+    const max=metric==='vec'?Math.max(256,...measured)*1.06:metric==='speedup'?Math.max(2.6,...measured)*1.10:Math.max(600,Math.ceil((Math.max(target,...measured)+50)/50)*50);
     const y=v=>metric==='speedup'?b.bottom-(v-min)/(max-min)*(b.bottom-b.top):b.top+(v-min)/(max-min)*(b.bottom-b.top);
     const xAxisY=b.bottom+(h<840?40:46);
     const totalW=b.right-b.left;
@@ -46,7 +48,7 @@ export function computeLandscapeLayout({runs,b,metric,h,measure,landscapeRadius,
       const radiusOf={};
       runs.forEach(r=>{radiusOf[r.id]=baseRadius[r.id]*fitScale;});
       // 1. Resolve Y first: below-slot OOM nodes sit at the very bottom of the band,
-      //    every other circle is clamped inside the plot so the axes stay crisp.
+      //    latency centres stay on the scale even when a large rim extends above it.
       const positions={};
       runs.forEach(r=>{
         const v=measure(r,metric), radius=radiusOf[r.id];
@@ -57,7 +59,7 @@ export function computeLandscapeLayout({runs,b,metric,h,measure,landscapeRadius,
         }
         if(WAVE_SLOT[r.id]==='below' || r.id==='#5'){
           posY=xAxisY-radius-WAVE_BAND_EDGE_PAD-2-WAVE_BELOW_LIFT;
-        }else{
+        }else if(metric!=='latency'){
           posY=Math.max(b.top+radius+6,Math.min(b.bottom-radius-6,posY));
         }
         positions[r.id]={id:r.id,x:0,y:posY,cx:0,cy:posY,bubbleX:0,bubbleY:posY,r:radius,missing:v==null,wave:r.round??0,seq:r.seq??0,tuckNudgeX:0,tuckNudgeY:0,tuckScale:1};

@@ -6,7 +6,7 @@
 /* Canvas surfaces share elevation. Keep focus outlines and SVG data marks intact. */
 :is(.floating-panel, .stage-budget-popover, .stage-evidence-card, .alert-dock-sheet,
     .cd-popover, .scheme-picker-menu, .stage-metric-menu, .agent-attach-menu,
-    .cc-card, .modal-box, .ed-shell, #moreActions) {
+    .cc-card, .modal-box, .ed-shell, #moreActions, #skinPicker) {
   background: var(--ui-popover) !important;
   border: 0 !important;
   box-shadow: var(--ui-popover-shadow) !important;
@@ -63,7 +63,6 @@
 .contract-drawer .cd-hw-row b {
   white-space: nowrap;
   flex-shrink: 0;
-  font-size: 11px !important;
 }
 .contract-drawer .cd-hw-scope {
   overflow: hidden;
@@ -648,6 +647,139 @@
 }
 #moreActions :is(button,a):is(:hover,:focus-visible) { background:var(--ss-divider); }
 #moreActions a { margin-top:5px; color:var(--ss-text-secondary); }
+
+#skinPicker {
+  position:fixed;
+  inset:68px 24px auto auto;
+  margin:0;
+  width:min(234px, calc(100vw - 36px));
+  max-height:calc(100dvh - 80px);
+  padding:14px;
+  color:var(--ss-text);
+}
+.codex-intro #skinPicker { top:54px; right:16px; }
+#skinPicker fieldset { margin:0; padding:0; min-width:0; border:0; }
+#skinPicker fieldset + fieldset { margin-top:14px; }
+#skinPicker legend {
+  padding:0 6px;
+  margin-bottom:6px;
+  font-size:12px;
+  font-weight:550;
+  color:var(--ss-text-secondary);
+}
+#skinPicker label {
+  position:relative;
+  display:flex;
+  gap:10px;
+  align-items:center;
+  border-radius:10px;
+  padding:8px;
+  cursor:pointer;
+  font-weight:500;
+}
+#skinPicker input { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#skinPicker label:has(:focus-visible) { text-decoration:underline; text-underline-offset:3px; }
+#skinPicker label:hover { background:var(--ss-surface-hover); }
+#skinPicker fieldset > label:has(:checked) { background:var(--ss-divider); }
+#skinPicker fieldset > label:has(:checked)::after {
+  content:"";
+  margin:0 6px 3px auto;
+  width:6px;
+  height:11px;
+  border:solid currentColor;
+  border-width:0 1.7px 1.7px 0;
+  transform:rotate(45deg);
+}
+.skin-sample { width:28px; height:28px; border-radius:50%; }
+.neon-sample {
+  background:radial-gradient(ellipse 55% 50% at 50% 100%, #effaff, #43c5ff 21%, transparent 85%),
+    radial-gradient(circle at 50% 32%, #242836, #080c15 51%, #205bcc 72%, #78e3ff);
+  box-shadow:inset 0 1px 1px #ffffff82, 0 2px 6px #479feb55;
+}
+[data-theme="light"] .neon-sample {
+  background:radial-gradient(ellipse 55% 50% at 50% 100%, #f1f5ff, #93afff 21%, transparent 85%),
+    radial-gradient(circle at 50% 32%, #fff, #e5ebff 51%, #b6c6fa 72%, #728ce1);
+  box-shadow:inset 0 1px 1px #fff, 0 2px 3px rgb(22 43 75 / 8%);
+}
+[data-theme="light"][data-skin="neon-glass"] :is(.bubble-disc,.bs-disc) {
+  filter: drop-shadow(0 2px 3px rgb(22 43 75 / 8%))
+          drop-shadow(0 0 4px color-mix(in srgb, var(--orb-glow) 12%, transparent));
+}
+[data-theme="light"][data-skin="neon-glass"] :is(.bubble-reading,.bubble-detail-hero,.bs-metric,.bs-detail-hero) {
+  filter:none;
+}
+.soft-sample {
+  background:radial-gradient(circle 15px at 46% 54%, #283278db, #28327894 52%, transparent),
+    radial-gradient(circle 16px at 90% 94%, #5fcae8, transparent),
+    linear-gradient(216deg, #9875eb, #527fe7 48%, #403f98);
+}
+[data-theme="light"] .soft-sample {
+  background:radial-gradient(circle 15px at 46% 54%, #adbaeedb, #adbaee94 52%, transparent),
+    radial-gradient(circle 16px at 90% 94%, #a4eee9, transparent),
+    linear-gradient(216deg, #e0ceff, #c1d7ff 48%, #b4b2ed);
+}
+.skin-modes { display:flex; padding:3px; border-radius:999px; background:var(--ss-divider); }
+#skinPicker .skin-modes label { flex:1; justify-content:center; gap:6px; padding:6px; border-radius:999px; }
+#skinPicker .skin-modes label:has(:checked) { background:var(--ss-selection); color:var(--ss-selection-ink); }
+.skin-modes svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Both canvas layouts keep their live SVG nodes, labels and hit areas when switching skins. */
+.orb-soft-face, .orb-soft-prune { display:none; }
+.is-branch-pruned .orb-soft-prune { display:inline; }
+[data-skin="soft-gradient"] :is(.landscape-bubble, .bs-node) {
+  --bubble-id-ink:rgb(255 255 255 / 92%);
+  --bubble-cta-ink:rgb(255 255 255 / 86%);
+}
+[data-skin="soft-gradient"][data-theme="light"] :is(.landscape-bubble, .bs-node) {
+  --bubble-ink:#121933;
+  --bubble-id-ink:rgb(18 25 51 / 90%);
+  --bubble-sub-ink:rgb(18 25 51 / 94%);
+  --bubble-cta-ink:rgb(18 25 51 / 80%);
+  --bubble-divider:rgb(18 25 51 / 36%);
+}
+[data-skin="soft-gradient"] :is(.bubble-disc, .bs-disc) { fill:var(--soft-orb-fill); }
+[data-skin="soft-gradient"] :is(.orb-bloom, .orb-halo, .orb-crescent, .orb-core, .orb-spec,
+  .orb-ticks, .orb-dot-ring, .orb-rim, .bubble-champion-pulse) { display:none; }
+[data-skin="soft-gradient"] .orb-soft-face { display:inline; }
+[data-skin="soft-gradient"] :is(.bubble-id, .bs-id, .bubble-detail-kicker, .bs-detail-kicker) {
+  font-family:"Avenir Next", "PingFang SC", system-ui, sans-serif;
+  font-weight:400;
+  letter-spacing:.012em;
+}
+[data-skin="soft-gradient"] :is(.bubble-id, .bs-id) {
+  font-size:clamp(10px, calc(var(--orb-radius) * .21), 15px);
+}
+[data-skin="soft-gradient"] :is(.bubble-reading, .bubble-detail-hero, .bs-metric, .bs-detail-hero) {
+  filter:none;
+  font-family:"Avenir", "Helvetica Neue", system-ui, sans-serif;
+  font-weight:300;
+  font-variant-numeric:lining-nums proportional-nums;
+  letter-spacing:-.012em;
+}
+[data-skin="soft-gradient"] :is(.bubble-reading, .bs-metric) {
+  font-size:clamp(12px, calc(var(--orb-radius) * .55), 40px);
+  dominant-baseline:middle;
+  /* The existing v3 label identifies invalid runs without obscuring their values. */
+  text-decoration:none;
+}
+[data-skin="soft-gradient"] .orb-unit {
+  font-weight:400;
+  font-size:max(8px, .44em);
+  letter-spacing:0;
+  fill-opacity:.83;
+}
+[data-skin="soft-gradient"] :is(.bubble-reading, .bs-metric) .orb-unit {
+  font-size:max(8px, .38em);
+  baseline-shift:-.22em;
+}
+[data-skin="soft-gradient"] :is(.bubble-detail-sub, .bs-detail-sub, .bubble-detail-cta, .bs-detail-cta) {
+  font-weight:400;
+}
+[data-skin="soft-gradient"] [aria-pressed="true"] :is(.bubble-id,.bs-id) {
+  font-weight:600;
+  text-decoration:underline;
+}
+
 @media(max-width:1100px) {
   #actSwitcher { right:16px; }
 }

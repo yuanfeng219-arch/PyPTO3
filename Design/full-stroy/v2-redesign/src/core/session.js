@@ -5,6 +5,7 @@ export function persistView(state) {
         act: state.act,
         activeView: state.activeView,
         theme: state.theme,
+        skin: state.skin,
         canvasScheme: state.canvasScheme,
         diffRunIds: Array.isArray(state.diffRunIds) ? state.diffRunIds : undefined,
         diffBaseline: state.diffBaseline,

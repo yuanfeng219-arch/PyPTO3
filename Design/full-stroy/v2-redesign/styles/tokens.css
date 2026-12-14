@@ -46,7 +46,7 @@
   --ss-type-title: clamp(1.2rem, 1.6vw, 1.55rem);
   --ss-type-value: 0.9375rem;
   --ss-type-label: 0.8125rem;
-  --ss-type-body: 0.8125rem;
+  --ss-type-body: 13px;
 
   --ss-space-1: 4px;
   --ss-space-2: 8px;

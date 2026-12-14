@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-skin="neon-glass">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=123" />
+  <link rel="stylesheet" href="./styles.css?v=147" />
 </head>
 <body class="codex-intro">
   <div class="app-shell" id="appShell">
@@ -105,21 +105,16 @@
       <small class="ed-scope mono" id="edScopeLine">PYPTO · [32, 4096] · 910B2 · FP16/BF16</small>
       <h1 class="ed-title">
         <span>Decode 稀疏注意力</span>
+        <span class="mono" id="subviewContractBadge" hidden>v3</span>
       </h1>
       <div class="ed-focal-row" id="edFocalRow">
-        <strong class="ed-focal-num mono" id="edFocalLatency">214.0 μs</strong>
+        <strong class="ed-focal-num mono" id="edFocalLatency"><span id="edFocalValue">214.0</span> <span id="edFocalUnit">μs</span></strong>
         <div class="ed-focal-meta">
           <span class="ed-focal-speedup mono" id="edFocalSpeedup">↗ 2.25×</span>
           <span class="ed-focal-clock mono" id="edFocalClock">基线 482.0 μs</span>
         </div>
       </div>
     </header>
-
-    <!-- Compact Top-Left Identity when inside Structured Subviews -->
-    <div class="subview-identity" id="subviewIdentity" hidden>
-      <small class="ed-scope mono">910B2 · [32, 4096] FP16/BF16</small>
-      <strong class="subview-op-name">Decode 稀疏注意力 <span class="mono" id="subviewContractBadge">v3</span></strong>
-    </div>
 
     <!-- Top-Center Floating Capsule Bar (Single data-liquid-glass="control" container) -->
     <nav class="top-center-bar" id="topCenterBar" data-liquid-glass="control" aria-label="主视图与画布配置">
@@ -163,10 +158,13 @@
       <button class="icon-btn" id="sourceToggle" type="button" data-liquid-glass="icon" aria-expanded="false" aria-label="源码与 Trace 证据" data-tip="查看当前实验的固定版本源码锚点、Device Perf Lane 与 Compute Explorer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg>
       </button>
-      <button class="icon-btn" id="themeToggleBtn" type="button" data-liquid-glass="icon" aria-label="切换为浅色主题" data-tip="切换深色 / 浅色中性主题">
-        <svg id="themeIcon" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"/>
-          <path d="M12 3v2m0 14v2M3 12h2m14 0h2m-2.6-6.4-1.4 1.4M7 17l-1.4 1.4m0-12.8L7 7m10 10 1.4 1.4"/>
+      <button class="icon-btn" id="themeToggleBtn" type="button" data-liquid-glass="icon" popovertarget="skinPicker" aria-label="Skin" data-tip="Skin · 皮肤与明暗模式">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.7 0 2.4-1.7 1.5-2.9-1.1-1.5-.1-3.6 1.8-3.6h1.6c3.1 0 4.6-2.1 4.6-4.8 0-4.4-4.2-7.7-9.5-7.7Z"/>
+          <g stroke="none" fill="currentColor">
+            <circle cx="6.6" cy="12.4" r="1.35"/><circle cx="8.6" cy="8" r="1.35"/>
+            <circle cx="13.2" cy="6.8" r="1.35"/><circle cx="17.3" cy="9.6" r="1.35"/>
+          </g>
         </svg>
       </button>
       <button type="button" class="icon-btn" data-liquid-glass="icon" id="moreActionsBtn" popovertarget="moreActions" aria-label="更多操作" title="更多操作">
@@ -354,6 +352,35 @@
         </div>
       </div>
     </aside>
+  </div>
+
+  <div id="skinPicker" popover role="group" aria-label="皮肤与明暗模式">
+    <fieldset>
+      <legend>Skin</legend>
+      <label>
+        <input type="radio" name="skin" value="neon-glass" checked />
+        <span class="skin-sample neon-sample" aria-hidden="true"></span>Neon Glass
+      </label>
+      <label>
+        <input type="radio" name="skin" value="soft-gradient" />
+        <span class="skin-sample soft-sample" aria-hidden="true"></span>Soft Gradient
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Mode</legend>
+      <div class="skin-modes">
+        <label>
+          <input type="radio" name="theme" value="light" />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          Light
+        </label>
+        <label>
+          <input type="radio" name="theme" value="dark" checked />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg>
+          Dark
+        </label>
+      </div>
+    </fieldset>
   </div>
 
   <!-- Centered In-Page Tutorial Modal (<dialog id="usageWindow">, ui-delivery.md §13) -->
@@ -545,6 +572,6 @@
   <script src="./glyphs/op-icons.js?v=81"></script>
   <script src="./glyphs/op-glyph.js?v=81"></script>
   <script src="./data.js?v=81"></script>
-  <script type="module" src="./app.js?v=123"></script>
+  <script type="module" src="./app.js?v=148"></script>
 </body>
 </html>
