@@ -7008,3 +7008,47 @@ body.is-codex-split { display:flex; height:100dvh; }
   box-shadow:0 8px 24px #0002;
 }
 #cxMenu button { display:flex; justify-content:flex-start; width:100%; padding:0 12px; }
+
+/* Single-component presentation, only mounted for embedPanel. */
+body[data-panel] { display:block;min-width:0;min-height:0;overflow:hidden;background:var(--ss-surface) }
+body[data-panel] > :not(#storyPanel), #storyPanel :is(.cd-head-actions,.cd-head-chevron,.cd-inline-nl-edit,.cc-close,.cc-ledger-link,.ins-radar-status-key) { display:none!important }
+body[data-panel=gates] #storyPanel :is(.boundary-section,#gateArtifacts,.pareto-stage,.release-actions,.release-fingerprint) { display:none!important }
+#storyPanel { position:fixed;left:50%;top:50%;width:360px;padding:6px;transform-origin:center }
+#storyPanel #contractDrawer,#storyPanel #stageBudgetWrap,#storyPanel #view-gate,#storyPanel .release-console,#storyPanel #gateVerdict { position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none;height:auto!important;max-height:none;min-height:0;overflow:visible;opacity:1;visibility:visible;pointer-events:auto;padding:4px;box-shadow:none;border:none;display:block }
+#storyPanel #stageBudgetWrap { position:relative!important }
+#storyPanel #stageBudgetPopover { bottom:100%;top:auto;left:0;right:auto }
+#storyPanel .cd-head-toggle { pointer-events:none }
+body[data-panel=gates] #storyPanel { width:800px }
+body[data-panel=gates] #storyPanel .release-top { display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:center;min-height:0;height:auto }
+body[data-panel=gates] #storyPanel #inspectorRadarSvg { height:177px }
+body[data-panel=gates] #storyPanel #gateVerdict { display:grid;gap:5px }
+body[data-panel=gates] #storyPanel .release-deep,body[data-panel=gates] #storyPanel .release-reason { display:none }
+body[data-panel=release] { background:var(--ss-bg) }
+body[data-panel=release] #storyPanel { width:1160px;padding:18px 22px }
+body[data-panel=release] #storyPanel #view-gate,body[data-panel=release] #storyPanel .release-console { padding:0;background:transparent }
+body[data-panel=release] #storyPanel .release-console { display:flex;flex-direction:column;gap:14px }
+body[data-panel=release] #storyPanel .release-top { display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:stretch }
+body[data-panel=release] #storyPanel .release-fingerprint,body[data-panel=release] #storyPanel #gateArtifacts,body[data-panel=release] #storyPanel .boundary-section { display:none!important }
+body[data-panel=contract-change] { background:var(--ss-bg) }
+body[data-panel=contract-change] #storyPanel { width:1240px;height:366px;display:flex;align-items:center;padding:12px 18px }
+body[data-panel=landscape] { background:var(--ss-bg) }
+body[data-panel=landscape] #storyPanel { width:1340px;height:388px;padding:0 }
+body[data-panel^=landscape-] { background:var(--ss-bg) }
+body[data-panel^=landscape-] #storyPanel { width:440px;height:154px;padding:0 }
+#storyPanel #stageSvg { position:absolute;inset:0;width:100%;height:100%;pointer-events:none }
+#storyPanel #interventionCard { position:relative;width:486px;max-width:486px;max-height:none;padding:16px 18px;overflow:visible;box-shadow:0 14px 36px rgba(0,0,0,.55) }
+#storyPanel #interventionCard .cc-ledger-link { display:inline-flex!important }
+
+#storyPanel #cdApply,#storyPanel #bpApply { display:none }
+#storyPanel .cd-tile { min-width:0 }
+#storyPanel .cd-hw-row { max-width:100% }
+
+#storyPanel #interventionCard[hidden], body[data-panel=contract-change] #storyPanel :is(.ls-human-mark,.ls-curtain-badge) { display:none }
+#storyPanel #interventionCard .cc-close { display:grid!important }
+#storyPanel .landscape-callout text { font-size:13px;fill:var(--ss-text-secondary) }
+#storyPanel .iv-pill { color:#150b21;background:#c69bff;border:none;font-size:12px;padding:5px 10px }
+#storyPanel .iv-pill::before {
+  content:'';width:13px;height:14px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.7'%3E%3Crect x='2' y='7' width='12' height='8' rx='2'/%3E%3Cpath d='M4 7V5a4 4 0 0 1 8 0v2M8 10v2'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#storyPanel > .iv-pill { position:absolute;left:700px;top:14px;transform:translateX(-50%);cursor:pointer;z-index:2 }
