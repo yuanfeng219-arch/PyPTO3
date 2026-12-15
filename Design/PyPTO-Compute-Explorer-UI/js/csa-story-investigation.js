@@ -23,15 +23,16 @@
     const slice=values=>partial?values.slice(row0*shape[1],(row0+16)*shape[1]):values;
     const golden=slice(data.golden[key]),normal=slice(data.normal[key]),actual=slice(data[fixed?'normal':'fault'][key]);
     const result=evidence.compare(actual,golden),typeViolation=!fixed&&symbol==='qk_raw';
-    return {symbol,key,shape,origin:[row0,0],golden,normal,actual,result,typeViolation,available:true,status:result.pass?'通过':'超差',first:!fixed&&key===data.firstFailure,source:(fixed?'修复后':'故障注入')+'完整形状计算示例 · 非设备 Dump · '+data.id+' · rank0/token0/SB0/HB0',reading:key==='sent'?c=>'舍入前 '+fmt(data.normal.raw[c[0]*128+c[1]])+' → 提前 BF16 '+fmt(data.fault.sent[c[0]*128+c[1]]):null};
+    return {symbol,key,shape,origin:[row0,0],golden,normal,actual,result,typeViolation,available:true,status:result.pass?'通过':'超差',first:!fixed&&key===data.firstFailure,atol:data.atol,rtol:data.rtol,fixed,firstFailureSymbol:symbolFor[data.firstFailure]||data.firstFailure,source:(fixed?'修复后':'故障注入')+'完整形状计算示例 · 非设备 Dump · '+data.id+' · rank0/token0/SB0/HB0',reading:key==='sent'&&!fixed?c=>'舍入前 '+fmt(data.normal.raw[c[0]*128+c[1]])+' → 提前 BF16 '+fmt(data.fault.sent[c[0]*128+c[1]]):null};
   }
   function sourceDiff(d){
     const entry=getTensor(d);if(!entry)return '';
     return `<p class="precision-source-note">故障注入演算 · ${data.id} · 非设备 Dump</p><pre class="precision-source-diff">${escape(fixed?'  qk_sent = qk_raw  # 恢复 FP32 中间链，Ring 保留':'- qk_sent = qk_raw\n+ qk_sent = bf16_rne(qk_raw)  # 唯一故障注入：送入 Scale + Bias 前')}
   qk_exp_bf16 = bf16_rne(qk_exp)  # 原算法 Cast 保留</pre><p class="precision-source-note">提前舍入的类型链违例与数值超差分别判断；QK 送出在此输入仍满足数值容差，首个数值超差为 ${escape(symbolFor[data.firstFailure]||data.firstFailure)}。qk_oi 是块内未归一化加权和，不是最终算子输出。</p>`;
   }
-  function origin(){return `<details class="precision-origin"><summary>演算来源 · seed43 ↗</summary><p>${escape(context.candidate)} · ${escape(context.run)} · ${escape(context.version)}<br>发起输入 ${escape(context.input)} · ${escape(context.workItem)}<br>当前示例 ${data.id}<br>参考：${escape(context.reference)}</p><p>Q 32×512，KV 128×512，PV 使用同一 KV 全部 512 列；LCG seed43，输入 BF16 最近偶数舍入。三条路径共用输入与数学路径，Golden 用双精度，正常/故障用 FP32；唯一差异是 QK 送出前提前 BF16 舍入，原有 exp BF16 Cast 均保留。按 canonical 完整形状计算的 SB0/HB0 示例；SOFTMAX_SCALE=1/√512，bias 为 1×128 全零有效槽并广播。未覆盖 HB1、其他 SB、完整 Merge、RoPE 或最终输出，不代表设备 Dump。</p><p>abs(actual−Golden) ≤ 1e-4 + (1/128)×abs(Golden)；NaN/Inf 单列为失败。历史 #4 maxRelErr 1.9e-2 不与这里的指标混用。</p><a href="./js/csa-precision-evidence.js" target="_blank" rel="noopener">查看数值生成依据 ↗</a></details>`;}
-  function dumpContext(d){const entry=getTensor(d);selectedSymbol=entry.symbol;return `<small class="precision-type-note">${entry.typeViolation?'类型链违例：送出前提前 BF16 舍入；数值仍在容差内。':'QK/Scale/Bias/exp FP32，原 exp BF16 Cast 保留。'}${entry.key==='oi'?' qk_oi 是块内未归一化加权和，非最终输出。':''}</small><button data-precision-source>类型与源码差异 ↗</button>${origin()}`;}
+  function dumpContext(d){const entry=getTensor(d);if(!entry||!entry.available)return {html:'',model:null};selectedSymbol=entry.symbol;
+    const model={symbol:entry.symbol,key:entry.key,typeViolation:entry.typeViolation,fixed:entry.fixed,firstFailureSymbol:entry.firstFailureSymbol,source:entry.source};
+    return {html:'',model};}
   function decorate(){
     if(!precision)return;
     document.querySelectorAll('[data-canonical-symbol]').forEach(node=>{
@@ -54,13 +55,16 @@
   function finish(){
     if(!fixed)return;completed=true;
     const report={type:'pto-story-investigation-result',context,disposition:'rollback-parent',rollbackTo:'#2',evidence:data.id,result:evidence.compare(data.normal.oi,data.golden.oi),faultResult:evidence.compare(data.fault.oi,data.golden.oi),firstFailure:symbolFor[data.firstFailure],performanceRetested:false};
-    if(global.parent!==global)global.parent.postMessage(report,location.origin);
+    if(global.parent!==global)global.parent.postMessage(report,location.protocol==='file:'?'*':location.origin);
     else{const url=new URL('../full-stroy/v2/index.html',location.href);url.searchParams.set('act','2');url.searchParams.set('precisionDisposition','rollback-2');location.href=url.href;}
   }
   function refresh(){decorate();document.dispatchEvent(new CustomEvent('csa:precision-change'));renderToolbar();}
   function renderToolbar(){
     if(!toolbar)return;
-    toolbar.innerHTML=`<span class="precision-toolbar-state">#4 · ${fixed?'同输入复验恢复':'演算首个超差：'+symbolFor[data.firstFailure]}<small>最终输出未采集</small></span><button class="btn btn-sm" data-precision-locate>定位${fixed?'演算切片':'首个超差'}</button><button class="btn btn-sm" data-precision-fix ${fixed?'disabled':''}>撤销提前舍入并复验</button><button class="btn btn-sm" data-precision-return ${fixed?'':'disabled'}>记录回退 #2 并返回</button><details class="precision-origin precision-toolbar-origin"><summary>演算来源 ↗</summary><div>${origin().replace(/^<details[^>]*><summary>.*?<\/summary>/,'').replace(/<\/details>$/,'')}</div></details>`;
+    toolbar.innerHTML=`
+      <button class="btn btn-sm" data-precision-locate>${fixed?'定位 qk_exp':'定位首个超差'}</button>
+      <button class="btn btn-sm" data-precision-fix ${fixed?'disabled':''}>${fixed?'已恢复 FP32':'恢复 FP32 并复验'}</button>
+      <button class="btn btn-sm" data-precision-return ${fixed?'':'disabled'}>记录回退 #2 并返回</button>`;
     toolbar.querySelector('[data-precision-locate]').onclick=selectFirst;
     toolbar.querySelector('[data-precision-fix]').onclick=()=>{data=evidence.generate(43);fixed=true;refresh();};
     toolbar.querySelector('[data-precision-return]').onclick=finish;
@@ -71,11 +75,6 @@
     toolbar=document.createElement('div');toolbar.className='precision-graph-actions';toolbar.setAttribute('aria-label','#4 精度演算操作');
     document.querySelector('#csaExplorer .csa-toolbar')?.append(toolbar);renderToolbar();decorate();const initialize=()=>requestAnimationFrame(()=>requestAnimationFrame(selectFirst));if(document.readyState==='complete')initialize();else global.addEventListener('load',initialize,{once:true});
     const observer=new MutationObserver(()=>decorate());observer.observe(document.querySelector('#csaExplorer')||document.body,{subtree:true,childList:true});
-    document.addEventListener('click',event=>{
-      const stage=event.target.closest('.csa-tensor-stage');if(!stage)return;
-      if(event.target.closest('[data-precision-source]'))stage.querySelector('[data-tensor-source]')?.click();
-    });
-
   }
   global.PtoCsaStoryInvestigation=Object.freeze({getContext:()=>structuredClone(context),getState:()=>({fixed,completed,selectedSymbol}),getTensor,dumpContext,sourceDiff});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

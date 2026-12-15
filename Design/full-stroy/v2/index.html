@@ -6,9 +6,47 @@
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=80" />
+  <link rel="stylesheet" href="./styles.css?v=81" />
 </head>
 <body class="codex-intro">
+  <aside class="cx-chat" id="splitChat" aria-label="Codex 对话">
+    <header>
+      <span class="codex-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button id="cxHistory" aria-label="回到任务开头"><svg viewBox="0 0 20 20"><path d="M3 4h14v12H3z M8 4v12"/></svg></button>
+      <button id="cxCompose" aria-label="撰写消息"><svg viewBox="0 0 20 20"><path d="M11 4H3v13h13V9 M8 12l1-4 6-6 3 3-6 6z"/></svg></button>
+      <strong>decode_sparse_attn_csa</strong>
+    </header>
+    <div id="cxFeed" role="log" aria-label="任务与决策记录"></div>
+    <form id="cxForm">
+      <button type="button" id="cxAttach" aria-label="引用当前实验">+</button>
+      <input id="cxInput" placeholder="和 Codex 一起工作" autocomplete="off" aria-label="和 Codex 一起工作">
+      <button type="button" id="cxSettings" aria-label="目标与预算设置"><svg viewBox="0 0 20 20"><path d="M3 6h4m4 0h6M3 14h8m4 0h2"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg></button>
+      <button id="cxSend" aria-label="发送消息" disabled><svg viewBox="0 0 20 20"><path d="M10 16V4m-5 5 5-5 5 5"/></svg></button>
+    </form>
+  </aside>
+  <div id="cxBrowser">
+    <header class="cx-chrome" aria-label="Codex 内置浏览器">
+      <div class="cx-tabs">
+        <div class="cx-tab"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.5" ry="8"/><path d="M2 10h16"/></svg>PyPTO 演进画布 · decode_sparse_attn_csa<button id="cxClose" aria-label="关闭分屏">×</button></div>
+        <button id="cxAdd" aria-label="打开多轮对照">+</button>
+        <button id="cxExit" data-tip="退出分屏 (Alt + S)"><svg viewBox="0 0 20 20"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>全屏视图</button>
+      </div>
+      <div class="cx-tools">
+        <div>
+          <button id="cxBack" aria-label="后退"><svg viewBox="0 0 20 20"><path d="M17 10H3m6-6-6 6 6 6"/></svg></button>
+          <button id="cxForward" aria-label="前进"><svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+          <button id="cxReplay" aria-label="重播当前画布" data-tip="重新绘制当前视图，保留决策"><svg viewBox="0 0 20 20"><path d="M17 8a7 7 0 1 0 0 4 M17 3v5h-5"/></svg></button>
+          <button id="cxNote"><svg viewBox="0 0 20 20"><path d="M3 3h14v11H9l-5 4v-4H3z M7 7h6m-6 3h4"/></svg>批注</button>
+        </div>
+        <span id="cxAddress"></span>
+        <button id="cxMore" aria-label="更多操作" popovertarget="cxMenu">···</button>
+        <div id="cxMenu" popover>
+          <button id="cxInspect">当前实验详情</button>
+          <button id="cxThread">调优讨论</button>
+          <button id="cxVersion">打开 V1 对话工作台 ↗</button>
+        </div>
+      </div>
+    </header>
   <div class="app-shell" id="appShell">
 
     <main id="codexIntroStage" class="codex-intro-stage" aria-label="Codex 新建算子工作区">
@@ -100,6 +138,7 @@
 
     <!-- Top-Right Standalone Circular 38x38 SVG Icon Buttons (ui-delivery.md §20 order) -->
     <div class="top-actions" id="topActions" role="toolbar" aria-label="调查与全局操作">
+      <button class="text-action-btn" id="codexSplitToggle" type="button" aria-label="Codex 分屏" aria-pressed="false" aria-keyshortcuts="Alt+S" data-tip="切换 Codex 分屏 (Alt + S)"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg><span>Codex 分屏</span></button>
       <button class="text-action-btn" id="proposalQuickBtn" type="button">提案</button>
       <a class="version-switch-link" href="../index.html" aria-label="切换到 V1 对话工作台">V1 对话工作台 ↗</a>
       <button class="icon-btn" id="auditToggle" type="button" data-liquid-glass="icon" aria-expanded="false" aria-controls="auditPanel" aria-label="核查候选与待决策项" data-tip="核查候选与待决策项（停滞、尾块退化、待确认约束）">
@@ -254,6 +293,8 @@
     </aside>
   </div>
 
+  </div>
+
   <!-- Modal: Checkpoint Fork (#12+) with Custom Capsule Axis Picker (Zero native <select>) -->
   <div class="modal-backdrop" id="forkModalBackdrop" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="forkModalTitle">
@@ -381,6 +422,6 @@
   <script defer src="./liquid-glass-controls/liquid-glass.js"></script>
   <script src="./data.js?v=80"></script>
   <script src="./story-flow.js?v=1"></script>
-  <script src="./app.js?v=80"></script>
+  <script src="./app.js?v=81"></script>
 </body>
 </html>

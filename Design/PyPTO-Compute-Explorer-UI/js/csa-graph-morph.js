@@ -343,18 +343,21 @@
       const tx = lerp(from.viewport.left + from.camera.x, to.viewport.left + to.camera.x, e);
       const ty = lerp(from.viewport.top + from.camera.y, to.viewport.top + to.camera.y, e);
       scene.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-      // Clip the flying objects to the canvas above the shared Tensor stage so
+      // Clip the flying objects to the canvas beside the shared Tensor drawer so
       // an open inspector is never covered or torn down during the transition.
       const fr = frameRect(from), tr = frameRect(to);
       const cl = lerp(fr.left, tr.left, e), ct = lerp(fr.top, tr.top, e);
-      const cr = lerp(fr.left + fr.width, tr.left + tr.width, e);
+      let cr = lerp(fr.left + fr.width, tr.left + tr.width, e);
       let cb = lerp(fr.top + fr.height, tr.top + tr.height, e);
-      // The shared Tensor stage is a sibling of the graph viewport. Never let
-      // a flying node paint over the open inspector; the panel itself stays
-      // mounted at its final position for the whole transition.
+      // The shared Tensor panel is a sibling of the graph viewport and now docks
+      // to the right edge; clip horizontally instead of shortening the canvas.
       const panel = global.document.querySelector('.csa-graph-instance-host .csa-tensor-stage:not([hidden]),.csa-canonical-template-host .csa-tensor-stage:not([hidden])');
       const panelRect = panel?.getBoundingClientRect();
-      if (panelRect && panelRect.height > 0) cb = Math.min(cb, panelRect.top - 1);
+      if (panelRect && panelRect.height > 0) {
+        const side = panelRect.width < global.innerWidth * .62 && panelRect.height > global.innerHeight * .5;
+        if (side) cr = Math.min(cr, panelRect.left - 1);
+        else cb = Math.min(cb, panelRect.top - 1);
+      }
       root.style.clipPath = `inset(${Math.max(0, ct)}px ${Math.max(0, global.innerWidth - cr)}px ${Math.max(0, global.innerHeight - cb)}px ${Math.max(0, cl)}px)`;
       root.dataset.progress = e.toFixed(3);
 

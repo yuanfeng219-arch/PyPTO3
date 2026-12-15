@@ -6930,3 +6930,81 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
 .ads-investigation-tools{display:flex;gap:8px;padding:0 20px 10px;flex-wrap:wrap}.ads-feedback{white-space:normal}.composer-quick-row #storyContinueBtn{color:var(--ss-text);border:1px solid var(--ss-boundary)}
 /* The same #5 alert uses a compact readout above the upper spiral node. */
 .stage-evidence-card.is-compact-pass-anchor .ev-svg-wrap{display:none}.stage-evidence-card.is-compact-pass-anchor .ev-head{padding:6px 12px 2px}.stage-evidence-card.is-compact-pass-anchor .ev-cause{padding:0 12px 4px;font-size:11px;white-space:nowrap}.stage-evidence-card.is-compact-pass-anchor .ev-foot{padding:4px 12px 6px}
+
+/* Codex desktop. Containment scopes fixed controls to the live browser viewport.
+   Tool dialogs remain siblings of the browser and cover the entire desktop. */
+.cx-chat, .cx-chrome { display:none; }
+#codexSplitToggle { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+:is(.cx-chat,.cx-chrome,#codexSplitToggle) svg {
+  width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.5;
+  stroke-linejoin:round; stroke-linecap:round; flex:none;
+}
+body.is-codex-split { display:flex; height:100dvh; }
+.is-codex-split #cxBrowser { flex:1; min-width:0; display:flex; flex-direction:column; }
+.is-codex-split #appShell { contain:layout paint; flex:1; min-height:0; width:100%; }
+.is-codex-split :is(#canvasWorkbench,#canvasStagePane) { width:100%; height:100%; }
+.is-codex-split :is(.cx-chat,.cx-chrome) {
+  display:flex; flex-direction:column; background:var(--ss-surface); color:var(--ss-text);
+  font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
+.cx-chat { flex:0 0 clamp(360px,27vw,400px); min-width:0; border-right:1px solid var(--ss-divider); }
+.cx-chat header,.cx-tabs,.cx-tab,.cx-tools>div,#cxForm { display:flex; align-items:center; }
+.cx-chat header { padding:0 16px; height:50px; flex:none; gap:3px; }
+.cx-chat header strong { font-weight:550; margin-left:6px; }
+.cx-chat .codex-traffic { margin-right:12px; }
+:is(.cx-chat,.cx-chrome) button {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+  background:transparent; color:var(--ss-text-secondary); border:none; border-radius:8px;
+  font:inherit; padding:0 6px; min-width:28px; height:28px;
+}
+:is(.cx-chat,.cx-chrome) button:enabled:hover { background:var(--ss-surface-hover); color:var(--ss-text); }
+:is(.cx-chat,.cx-chrome) button:disabled { opacity:.38; cursor:default; }
+#cxFeed { overflow:auto; flex:1; padding:20px 22px; overflow-wrap:anywhere; scrollbar-width:thin; }
+#cxFeed p { margin:0 0 20px; white-space:pre-wrap; line-height:1.75; }
+#cxFeed b { display:block; margin-bottom:4px; font-weight:600; }
+#cxFeed .cx-user { width:fit-content; max-width:90%; margin-left:auto; background:var(--ss-surface-elevated); border-radius:17px; padding:10px 14px; }
+#cxForm { margin:14px 16px 20px; padding:8px; gap:3px; border:1px solid var(--ss-divider); background:var(--ss-surface-elevated); border-radius:28px; box-shadow:0 3px 14px #0001; }
+#cxForm:focus-within { border-color:var(--ss-boundary); }
+#cxInput { flex:1; min-width:0; background:transparent; color:inherit; border:none; outline:0; font:inherit; }
+#cxInput::placeholder { color:var(--ss-text-muted); }
+#cxForm #cxSend { background:var(--ss-selection); color:var(--ss-selection-ink); border-radius:50%; }
+#cxAttach,#cxAdd { font-size:19px; }
+.cx-chrome { border-bottom:1px solid var(--ss-divider); flex:none; }
+.cx-tabs { padding:6px 10px 2px; gap:5px; }
+.cx-tab { gap:8px; padding:2px 4px 2px 12px; border-radius:15px; background:var(--ss-surface-elevated); font-size:12px; }
+#cxClose { font-size:16px; }
+#cxExit { margin-left:auto; font-size:12px; color:var(--ss-text); }
+.cx-tools { display:grid; grid-template-columns:1fr minmax(0,54%) 1fr; align-items:center; padding:4px 10px 8px; }
+#cxNote { border:1px solid var(--ss-divider); border-radius:16px; margin-left:6px; font-size:12px; padding:0 10px; }
+#cxAddress { text-align:center; background:var(--ss-bg); color:var(--ss-text-secondary); border-radius:18px; padding:5px 12px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#cxMore { justify-self:end; font-size:17px; }
+.is-codex-split #codexSplitToggle span { display:none; }
+.is-codex-split #topActions { right:14px; gap:3px; }
+.is-codex-split #topCenterBar .cap-tab { padding:0 10px; font-size:12px; }
+.is-codex-split #actSwitcher { right:auto; left:50%; transform:translateX(-50%); bottom:10px; }
+.is-codex-split #composerPopover { left:50%; bottom:52px; width:min(610px,78%); transition:none; }
+.is-codex-split #composerPopover:not(:has(#composerHistory:not([hidden]))) { background:none; border:0; box-shadow:none; }
+.is-codex-split #composerHeaderToggle[aria-expanded="false"] { display:none; }
+.is-codex-split #composerHistory[hidden] ~ form { display:none; }
+.is-codex-split #canvasLegend.legend { bottom:9px; left:14px; max-width:calc(50% - 150px); }
+.is-codex-split #inspectorPanel,.is-codex-split #auditPanel { max-height:calc(100% - 120px); }
+.is-codex-split #structuredMain { padding:0 18px 80px; }
+.is-codex-split .version-switch-link { display:none; }
+.is-codex-split #canvasLegend > :last-child:not(.legend-axes,.legend-filters) { display:none; }
+.is-codex-split #composerHistory[hidden] ~ #composerQuickRow { display:none; }
+.is-codex-split .ads-head { padding-block:6px 4px; }
+.is-codex-split .ads-opt { padding-block:5px; }
+.is-codex-split .ads-options { padding-bottom:4px; }
+.is-codex-split .ads-footer { padding-block:4px; }
+.is-codex-split .ads-feedback { max-height:46px; overflow:auto; overflow-wrap:anywhere; }
+.is-codex-split .cmp-shape-row { margin:0; }
+.is-codex-split .cmp-controls { flex-wrap:wrap; }
+.is-codex-split .cmp-matrix-wrap .cmp-columns { gap:16px; }
+.is-codex-split .cmp-memory { grid-template-columns:64px minmax(24px,1fr) 78px; gap:6px; margin:0; padding:0; }
+.is-codex-split .cmp-memory .cmp-capacity { width:100%; }
+#cxMenu {
+  position:fixed; inset:78px 12px auto auto; margin:0; padding:5px;
+  border:1px solid var(--ss-divider); border-radius:13px; background:var(--ss-surface-elevated);
+  box-shadow:0 8px 24px #0002;
+}
+#cxMenu button { display:flex; justify-content:flex-start; width:100%; padding:0 12px; }

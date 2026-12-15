@@ -589,13 +589,9 @@ body.csa-visual .csa-qp-instance-host[hidden] { display: none !important; }
 }
 .csa-qp-instance-host .csa-qp-instance.viz2-pipeline-instance.has-tensor-stage > .viz2-pi-viewport {
   top: 0 !important;
+  bottom: 0 !important;
+  height: auto !important;
   transition: none;
-}
-.csa-qp-instance.has-tensor-stage:has(.tensor-transform):not(:has(.has-kv-context)) > .viz2-pi-viewport {
-  bottom: min(430px, calc(100% - 120px)) !important;
-}
-.csa-qp-instance.has-tensor-stage:has(.tensor-transform):not(:has(.has-kv-context)) > .csa-tensor-stage {
-  top: max(120px, calc(100% - 430px));
 }
 .csa-qp-instance .viz2-pi-scene { transition: none; }
 .csa-qp-instance .viz2-pi-tools.csa-qp-footer-tools {
