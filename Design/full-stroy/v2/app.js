@@ -7475,4 +7475,21 @@ return {data,memory,node};
   if(new URLSearchParams(location.search).get('precisionDisposition')==='rollback-2'){state.precisionDisposition='rollback-2';state.storyRound=2;window.PtoStoryFlow.sync();state.auditEvents.push({ts:'独立工具返回',kind:'human',title:'#4 精度调查已处置 → #2',detail:'precision-seed-42-v1 同输入演算修复恢复；保留 Ring 与 qk_exp_bf16，未复测性能。'});}
   if(new URLSearchParams(location.search).get('generalizationDisposition')==='fork-fastpath-tail'&&state.storyRound===7){state.generalizationDisposition='fork-fastpath-tail';state.auditEvents.push({ts:'独立工具返回',kind:'human',title:'#10 泛化修复已记录',detail:'保留错峰分核，分别记录小 Shape 直通与尾块适配；后续加载 R8 历史记录，未复测性能。'});}
   renderAll();
+  // Opt-in wheel bridge when embedded inside presentation deck P16 (?p16Deck=1)
+  if (window.parent !== window && new URLSearchParams(location.search).get('p16Deck') === '1') {
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < 6) return;
+      let el = e.target;
+      while (el && el !== document.body && el !== document.documentElement) {
+        const st = getComputedStyle(el);
+        const canScroll = /(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 2;
+        if (canScroll) {
+          if (e.deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 2) return;
+          if (e.deltaY < 0 && el.scrollTop > 2) return;
+        }
+        el = el.parentElement;
+      }
+      window.parent.postMessage({ type: 'pto-p16-wheel', deltaY: e.deltaY }, '*');
+    }, { passive: true });
+  }
 })();

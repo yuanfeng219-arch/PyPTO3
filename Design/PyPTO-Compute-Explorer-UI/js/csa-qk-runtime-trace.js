@@ -177,7 +177,7 @@
       expandedGroups: new Set(),
       expandAllTracks: false,
       selectedAct: null, // null | 'act1-qk-plan-barrier' | 'act2-qk-pv-parity' | 'act3-invalid-zero-flow'
-      sortBy: 'duration', // 'lane' | 'group' | 'duration'
+      sortBy: (['lane', 'group', 'duration'].includes(new URLSearchParams(global.location.search).get('sort')) ? new URLSearchParams(global.location.search).get('sort') : 'duration'), // 'lane' | 'group' | 'duration'
       showPlan: true,
       showAiv1Idle: false, // secondary compiler white-box signal (off by default to focus on 3-act chain)
       showMerge: true,

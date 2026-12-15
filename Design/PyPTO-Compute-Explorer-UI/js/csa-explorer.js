@@ -2019,4 +2019,34 @@
     setQkWorkload:w=>{qkController?.setWorkload?.(w);},
     setQkPosition:p=>{qkController?.setPosition?.(p);}
   });
+  // Opt-in wheel bridge when embedded inside presentation deck P22 (?p22Deck=1)
+  if(global.parent!==global&&new URLSearchParams(global.location.search).get('p22Deck')==='1'){
+    let deckExpanded=false;
+    global.addEventListener('message',e=>{
+      if(e.data?.type==='pto-p22-state')deckExpanded=Boolean(e.data.expanded);
+    });
+    global.addEventListener('wheel',e=>{
+      if(e.ctrlKey||Math.abs(e.deltaY)<6)return;
+      if(!deckExpanded){
+        if(e.deltaY>0){
+          e.preventDefault();
+          e.stopPropagation();
+          global.parent.postMessage({type:'pto-demo-wheel',slideId:'p22',deltaY:e.deltaY},'*');
+        }
+        return;
+      }
+      // When expanded: swipe down on top bar or when inner scroll container is at top collapses back to P22
+      if(e.deltaY<0){
+        let el=e.target;
+        while(el&&el!==document.body&&el!==document.documentElement){
+          const st=getComputedStyle(el);
+          if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight+2&&el.scrollTop>2)return;
+          el=el.parentElement;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        global.parent.postMessage({type:'pto-demo-wheel',slideId:'p22',deltaY:e.deltaY},'*');
+      }
+    },{capture:true,passive:false});
+  }
 })(window);
