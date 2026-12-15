@@ -255,9 +255,10 @@ body.ppto-assist-light-table-open > #deckStage { visibility:hidden; }
     #ppto-assist-overviewModal .ppto-assist-overview-head button{margin-left:auto;background:transparent;color:#ddd;border:0;height:32px;padding:0 10px;font:14px system-ui;cursor:pointer}
     #ppto-assist-overviewGrid{padding:0;background:transparent}
     #ppto-assist-overviewModal .ppto-assist-light-table-tile{border:0;border-radius:0;background:transparent;font:14px/1.4 system-ui,sans-serif;cursor:pointer}
-    .ppto-assist-deck-thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--surface);pointer-events:none}
+    .ppto-assist-deck-thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#0d1017;pointer-events:none}
     .ppto-assist-deck-thumb > .slide{position:absolute;left:0;top:0;transform-origin:top left;box-shadow:none!important;border-radius:0!important;max-width:none!important;width:1440px!important;height:810px!important;aspect-ratio:auto!important}
-    .ppto-assist-deck-thumb [data-ppto-assist-step]{opacity:1!important;visibility:visible!important}.ppto-assist-deck-thumb .ppto-assist-deck-proto-label{position:absolute;inset:30%;display:grid;place-items:center;background:var(--surface-2);color:var(--text-2);font-size:26px;text-align:center}
+    .ppto-assist-deck-thumb [data-ppto-assist-step]{opacity:1!important;visibility:visible!important}
+    .ppto-assist-deck-thumb .ppto-assist-deck-proto-label{position:absolute;inset:0;display:grid;place-items:center;padding:8%;text-align:center;font-size:15px;line-height:1.45;color:#c9d6f7;background:linear-gradient(120deg,rgba(25,83,252,.16),rgba(124,58,237,.16)),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 42px),#11141c}
     .ppto-assist-deck-laser{position:fixed;width:12px;height:12px;border-radius:50%;background:#ff334f;box-shadow:0 0 14px #ff334f;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
 html.ppto-assist-deck-speaker #deckStage.ppto-assist-content { inset:104px 46% 58px 20px; border:1px solid #303642; }
 #ppto-assist-speakerPanel { position:fixed; inset:0; pointer-events:none; font:14px/1.45 system-ui,sans-serif; }

@@ -135,7 +135,7 @@
     let itemId = 11;
     let kvInvestigation = false;
     let graph = null;
-    let memoryView = !options.template;
+    const memoryView = !options.template;
     let focusId = null;
     let hoverId = null;
     let fitMode = true;
@@ -155,18 +155,6 @@
     host.innerHTML = `<div class="viz2-instance-graph">
       <div class="viz2-instance-viewport" tabindex="0" role="region" aria-label="CSA qk_pv 单 Work Item 实例计算图，滚轮缩放、拖拽或方向键平移">
         <div class="viz2-instance-scene" data-csa-ig-scene></div>
-        <div class="csa-ig-context-controls" role="group" aria-label="计算图操作">
-          ${options.template ? '' : `<div class="csa-memory-toggle" role="group" aria-label="布局">
-            <button type="button" data-csa-memory="flow" aria-pressed="false">计算流</button>
-            <button type="button" data-csa-memory="tiers" aria-pressed="true">存储层级</button>
-          </div>
-          <div class="csa-ig-branches" role="group" aria-label="分支">
-            <button type="button" data-csa-ig-preset="valid-window" title="滑窗有效块">SB0</button>
-            <button type="button" data-csa-ig-preset="valid-cmp" title="压缩有效块">SB1</button>
-            <button type="button" data-csa-ig-preset="invalid" title="无效块">Invalid</button>
-          </div>`}
-          <button type="button" data-csa-ig-open-pipeline>因果泳道 ↗</button>
-        </div>
         <nav class="graph-zoom-dock kf-pa-map__tools" data-liquid-glass="control" aria-label="画布缩放">
           <button type="button" class="btn btn-ghost btn-sm" data-csa-ig-zoom="out" aria-label="缩小" title="缩小当前计算图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <output data-csa-ig-scale aria-label="缩放比例">72%</output>
@@ -199,6 +187,17 @@
       scene.style.transition = 'none';
     }
 
+    // The shared Tensor drawer covers the right edge of the viewport. Focus and
+    // Fit to View use only the still-visible left area so a selected node and
+    // its 1-hop context can never sit underneath the drawer.
+    function drawerWidth() {
+      const panel = host.querySelector('.csa-tensor-stage.is-open');
+      return panel ? panel.getBoundingClientRect().width : 0;
+    }
+    function usableWidth() {
+      return Math.max(160, viewport.clientWidth - drawerWidth());
+    }
+
     // Inspect a local operation together with its operands/results. Shared inputs can
     // span the whole kernel; retain the nearest connected nodes at a readable scale.
     function focusContext() {
@@ -219,7 +218,7 @@
           ids.add(e.from.id); ids.add(e.to.id);
         }
       });
-      const padding = 18, reservedBottom = 76, minScale = precisionEntryCamera || .82;
+      const padding = 18, reservedBottom = 76, minScale = precisionEntryCamera || .82, width = usableWidth();
       const bounds = nodes => ({
         left: Math.min(...nodes.map(n => n.x)) - 8,
         top: Math.min(...nodes.map(n => n.y)) - 16,
@@ -227,11 +226,11 @@
         bottom: Math.max(...nodes.map(n => n.y + n.h)) + 22,
       });
       const scaleFor = b => Math.min(1.08,
-        (viewport.clientWidth - padding * 2) / (b.right - b.left),
+        (width - padding * 2) / (b.right - b.left),
         (viewport.clientHeight - reservedBottom - padding * 2) / (b.bottom - b.top));
       const kvFocus=selected.symbol==='qk-kv'||['window','selected'].includes(selected.symbol);
       let core = graph.nodes.filter(n => kvFocus?['ori-kv-flat','cmp-kv-flat','window','selected','qk-kv'].includes(n.symbol):ids.has(n.id));
-      if(kvFocus){const b=bounds(core),scale=Math.max(.25,scaleFor(b));scene.dataset.focusContext=JSON.stringify(core.map(n=>n.id));fitMode=false;cam={scale,x:viewport.clientWidth/2-(b.left+b.right)/2*scale,y:(viewport.clientHeight-reservedBottom)/2-(b.top+b.bottom)/2*scale};applyCamera();return;}
+      if(kvFocus){const b=bounds(core),scale=Math.max(.25,scaleFor(b));scene.dataset.focusContext=JSON.stringify(core.map(n=>n.id));fitMode=false;cam={scale,x:width/2-(b.left+b.right)/2*scale,y:(viewport.clientHeight-reservedBottom)/2-(b.top+b.bottom)/2*scale};applyCamera();return;}
       if (scaleFor(bounds(core)) < minScale) {
         const distance = n => Math.hypot(n.x + n.w/2 - selected.x - selected.w/2, n.y + n.h/2 - selected.y - selected.h/2);
         const nearby = core.filter(n => n !== selected).sort((a,b) => Number(directIds.has(b.id)) - Number(directIds.has(a.id)) || distance(a) - distance(b));
@@ -242,7 +241,7 @@
       scene.dataset.focusContext = JSON.stringify(core.map(n => n.id));
       fitMode = false;
       scene.style.transition = '';
-      cam = {scale, x: viewport.clientWidth/2 - (b.left+b.right)/2*scale,
+      cam = {scale, x: width/2 - (b.left+b.right)/2*scale,
         y: (viewport.clientHeight-reservedBottom)/2 - (b.top+b.bottom)/2*scale};
       applyCamera();
     }
@@ -274,12 +273,13 @@
       if (manual) manualCamera();
       if (!graph || !viewport.clientWidth || !viewport.clientHeight) return;
       fitMode = true;
-      const sx = (viewport.clientWidth - 28) / graph.width;
+      const width = usableWidth();
+      const sx = (width - 28) / graph.width;
       const sy = (viewport.clientHeight - 100) / graph.height;
       const s = Math.max(0.03, Math.min(1.05, Math.min(sx, sy)));
       cam = {
         scale: s,
-        x: Math.max(12, Math.round((viewport.clientWidth - graph.width * s) / 2)),
+        x: Math.max(12, Math.round((width - graph.width * s) / 2)),
         y: Math.max(12, Math.round((viewport.clientHeight - 76 - graph.height * s) / 2)),
       };
       applyCamera();
@@ -337,7 +337,7 @@
     const tensorStage = global.PtoCsaTensorStage.mount(host.querySelector('.viz2-instance-graph'), {
       onOpenPipeline:options.onOpenPipeline?()=>options.onOpenPipeline(currentItem().id):undefined,
       onClose() {
-        focusId=null; hoverId=null; autoFocus=false; fitMode=!precisionSessionCamera;
+        focusId=null; hoverId=null; autoFocus=false; precisionEntryCamera=false; precisionSessionCamera=false; fitMode=true;
         delete scene.dataset.focusContext;
         paintHighlights(); reframe();
       }, onResize:reframe,
@@ -472,35 +472,6 @@
     }
 
     host.addEventListener('click', event => {
-      const layout = event.target.closest('[data-csa-memory]');
-      if (layout) {
-        memoryView = layout.dataset.csaMemory === 'tiers';
-        host.querySelectorAll('[data-csa-memory]').forEach(b => b.setAttribute('aria-pressed', String(b === layout)));
-        redraw(true);
-        return;
-      }
-      const presetBtn = event.target.closest('[data-csa-ig-preset]');
-      if (presetBtn && scenario) {
-        const mode = presetBtn.dataset.csaIgPreset;
-        const found = mode === 'valid-window'
-          ? scenario.items.find(it => it.valid && it.sparseBlock === 0)
-          : mode === 'valid-cmp'
-            ? scenario.items.find(it => it.valid && it.sparseBlock > 0)
-            : scenario.items.find(it => !it.valid);
-        if (found) {
-          itemId = found.id;
-          focusId = null;
-          hoverId = null;
-          host.querySelectorAll('[data-csa-ig-preset]').forEach(b => b.classList.toggle('is-selected', b === presetBtn));
-          options.onSelectItem?.(found.id);
-          redraw(true);
-        }
-        return;
-      }
-      if (event.target.closest('[data-csa-ig-open-pipeline]')) {
-        options.onOpenPipeline?.(itemId);
-        return;
-      }
       const zoomBtn = event.target.closest('[data-csa-ig-zoom]');
       if (zoomBtn) {
         const factor = zoomBtn.dataset.csaIgZoom === 'in' ? 1.25 : 1 / 1.25;
@@ -525,11 +496,11 @@
         const target = graph.nodes.find(n => n.id === jumpBtn.dataset.csaIgJump);
         if (target) {
           focusId = target.id;
-          const nextScale = Math.max(cam.scale, 0.78);
+          const nextScale = Math.max(cam.scale, 0.78), width = usableWidth();
           fitMode = false;
           cam = {
             scale: nextScale,
-            x: viewport.clientWidth / 2 - (target.x + target.w / 2) * nextScale,
+            x: width / 2 - (target.x + target.w / 2) * nextScale,
             y: viewport.clientHeight / 2 - (target.y + target.h / 2) * nextScale,
           };
           applyCamera();
@@ -663,13 +634,6 @@
         } else if (!scenario?.byId.has(itemId)) {
           const def = scenario?.items.find(it => it.valid && it.sparseBlock > 0) || scenario?.items[0];
           if (def) itemId = def.id;
-        }
-        const item = currentItem();
-        if (item) {
-          const activePreset = !item.valid ? 'invalid' : item.sparseBlock === 0 ? 'valid-window' : 'valid-cmp';
-          host.querySelectorAll('[data-csa-ig-preset]').forEach(b =>
-            b.classList.toggle('is-selected', b.dataset.csaIgPreset === activePreset)
-          );
         }
         if (prevItemId !== itemId || prevScenario !== scenario) {
           focusId = null;

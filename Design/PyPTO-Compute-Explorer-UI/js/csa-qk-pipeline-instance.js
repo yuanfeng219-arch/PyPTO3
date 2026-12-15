@@ -1207,11 +1207,15 @@
     };
   }
 
-  global.PtoCsaQkPipelineInstance = Object.freeze({ mount, getLogicalSchedule(item, detail) {
-    const layout = buildLayout(item, detail, {pipe:false});
+  global.PtoCsaQkPipelineInstance = Object.freeze({ mount, getLogicalSchedule(item, detail, options) {
+    // `pipes` keeps each event on its real sub-pipe (MTE2 / Cube / FIX / Vector / MTE3),
+    // so the outer 9-rail miniature follows the same phases as the in-core view.
+    const showPipes = !!options?.pipes;
+    const layout = buildLayout(item, detail, {pipe:showPipes});
+    const pipeCode = {cube:'M',vec:'V',mte2:'MTE2',mte3:'MTE3',fix:'FIX'};
     return {span:layout.maxT, events:layout.blocks.filter(b=>b.stage!=='mask').map(b=>({
       start:(b.x-layout.xOrigin)/UNIT_W, duration:b.w/UNIT_W,
-      core:b.core, pipe:b.core==='aiv1'?'SYNC':({cube:'M',vec:'V',mte2:'MTE2',mte3:'MTE3',fix:'FIX'}[b.pipe]||b.pipe),
+      core:b.core, pipe:!showPipes&&b.core==='aiv1'?'SYNC':(pipeCode[b.pipe]||b.pipe),
       name:b.title, hb:b.hb, slot:b.slot, uid:b.uid
     }))};
   } });

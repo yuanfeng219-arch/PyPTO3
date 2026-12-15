@@ -59,6 +59,7 @@
     if (!reduced) await new Promise(resolve => setTimeout(resolve, 180));
     if (transitionId !== introTransitionId || state.act !== 0) return;
     const note = [introSentPrompt, $('codexIntroInput').value.trim()].filter(Boolean).join('\n');
+    splitPrompt = note || INTRO_DEFAULT_PROMPT;
     loadActSnapshot(1, { defaultView: 'canvas' });
     window.PtoStoryFlow.recordLocation();
     if (note) state.threadMessages.push({role:'user', ts:nowTs(), text:note});
@@ -389,6 +390,12 @@
     state.attachedChips = [];
     $('toastContainer').replaceChildren();
     if (actNum === 0) {
+      splitMessages.length = 0;
+      splitPrompt = INTRO_DEFAULT_PROMPT;
+      viewHistory.splice(0, Infinity, 'canvas');
+      viewIndex = 0;
+      $('cxInput').value = '';
+      $('cxSend').disabled = true;
       introSentPrompt = '';
       $('codexIntroInput').value = INTRO_DEFAULT_PROMPT;
       $('codexIntroHero').hidden = false;
@@ -662,12 +669,137 @@
     trigger.setAttribute('aria-expanded', 'false');
   }
 
+  // Keep the workbench mounted. Only its containing block changes on toggle.
+  let splitOpen = false;
+  let splitPrompt = INTRO_DEFAULT_PROMPT;
+  const splitMessages = [];
+  const viewHistory = ['canvas'];
+  let viewIndex = 0;
+  const roundAdvice = [
+    '从 #0 的 482 μs 基线开始，先看双缓冲和 Ring 复用。',
+    '先比较 #1 和 #2 的耗时，再看精度是否通过。',
+    '建议保留 Ring，撤销提前舍入，回退到 #2 后再继续。',
+    '三级预取需要 234 KB，超过 192 KB。建议限制为两槽。',
+    '先保留 #6，等后两轮样本再判断收益。',
+    '#8 和 #6 的样本区间重叠，再看预取微调的结果。',
+    '建议对照 #6、#8 和 #9 的长尾，再决定是否改用错峰分核。',
+    '建议保留错峰分核，分别修复小 Shape 和尾块退化。',
+    '可在多轮对照中核对 #0、#10 和 #11。#11 的六项门禁都已通过。'
+  ];
+  function syncSplit() {
+    if (!state.act) splitOpen = false;
+    document.body.classList.toggle('is-codex-split', splitOpen);
+    $('codexSplitToggle').setAttribute('aria-pressed', String(splitOpen));
+    if (viewHistory[viewIndex] !== state.activeView) {
+      viewHistory.splice(++viewIndex, Infinity, state.activeView);
+    }
+    if (!splitOpen) {
+      if ($('cxMenu').matches(':popover-open')) $('cxMenu').hidePopover();
+      return;
+    }
+    $('cxBack').disabled = viewIndex === 0;
+    $('cxForward').disabled = viewIndex === viewHistory.length - 1;
+    const suffix = state.activeView === 'canvas' ? '' : '/' + state.activeView;
+    $('cxAddress').textContent = '127.0.0.1:4173/pypto/decode_sparse_attn_csa' + suffix;
+
+    const r = state.storyRound;
+    const entries = [
+      [0, '', splitPrompt],
+      [0, '任务与约束 v1', '已确认主场景 ≤220 μs，精度不能回退。按历史记录从 #0 的 482 μs 开始。']
+    ];
+    if (r < 2) entries.push([r, 'Act 2 · 编译与精度', roundAdvice[r]]);
+    if (r >= 2) entries.push([2, '#4 精度告警', state.precisionDisposition ? '已记录回退 #2，保留 Ring，撤销提前舍入。' : 'Golden 未通过，需要先核查提前舍入。']);
+    if (r >= 3) entries.push([3, '#5 UB 越界拦截', state.passDecision === 'smaller-tile' ? '已选择保持三级预取，尝试调小分块。' :
+      r > 3 || state.passDisposition ? '记录两槽上限，避免再次超出 192 KB。' : roundAdvice[3]]);
+    if (state.act === 2 && r < 6) entries.push([r, 'Act 3 · 核查连续三轮收益', r === 3 ? '先确认 #5 的处理方案，再检查 #6、#8、#9。' : roundAdvice[r]]);
+    if (r >= 6) entries.push([6, '#6/#8/#9 连续停滞', state.story.refute.choice === 'keep-incore' ? '已选择维持当前方向，暂停演进。' :
+      state.story.refute.choice === 'prune-dispatch' ? '停止核内微调，转向 24 核错峰调度。' : '三轮样本区间重叠，暂时看不到稳定收益。']);
+    if (r >= 7) entries.push([7, '#10 边界泛化', state.story.fork.choice === 'rollback-base' ? '已选择回退，放弃 #10 核间方案。' :
+      state.story.fork.choice === 'fork-fastpath' || state.generalizationDisposition ? '保留错峰分核，增加小 Shape 直通和尾块适配。' : '主场景 206.1 μs，但小 Shape 退化 5.5%，尾块退化 4.8%。']);
+    if (r === 8) entries.push([8, '#11 收敛 214.0 μs · 2.25×', '六项门禁全部通过，可对照 #0、#10 和 #11。']);
+    entries.push(...splitMessages.filter(([round]) => round <= r));
+    const html = entries.sort((a,b) => a[0]-b[0]).map(([,heading,body]) => heading
+      ? `<p><b>${escapeHtml(heading)}</b>${escapeHtml(body)}</p>`
+      : `<p class="cx-user">${escapeHtml(body)}</p>`).join('');
+    const feed = $('cxFeed');
+    if (feed.innerHTML !== html) {
+      feed.innerHTML = html;
+      feed.scrollTop = feed.scrollHeight;
+    }
+  }
+
+  function toggleSplit() {
+    if (!state.act) return;
+    splitOpen = !splitOpen;
+    $('demoHoverTip').hidden = true;
+    syncSplit();
+    if (state.activeView === 'canvas') renderOpenStage();
+    else renderAll();
+  }
+
+  function wireSplit() {
+    for (const id of ['codexSplitToggle','cxExit','cxClose']) $(id).onclick = toggleSplit;
+    document.addEventListener('keydown', e => {
+      if (e.altKey && e.code === 'KeyS' && !e.repeat && !document.querySelector('.modal-backdrop:not([hidden])')) {
+        e.preventDefault();
+        toggleSplit();
+      }
+    });
+    const views = {canvas:'viewBtnCanvas', diff:'viewBtnDiff', gate:'viewBtnGate'};
+    $('cxBack').onclick = () => $(views[viewHistory[--viewIndex]]).click();
+    $('cxForward').onclick = () => $(views[viewHistory[++viewIndex]]).click();
+    $('cxAdd').onclick = () => $('viewBtnDiff').click();
+    $('cxReplay').onclick = () => {
+      landscapeReplayNeeded = true;
+      lastLandscapeSnapshot = null;
+      renderAll();
+    };
+    $('cxMenu').onclick = () => $('cxMenu').hidePopover();
+    $('cxInspect').onclick = () => $('inspectorToggle').click();
+    $('cxVersion').onclick = () => document.querySelector('.version-switch-link').click();
+    $('cxThread').onclick = () => {
+      if (state.activeView !== 'canvas') $('viewBtnCanvas').click();
+      state.threadOpen = true;
+      renderComposerDock();
+      $('composerInput').focus();
+    };
+    $('cxSettings').onclick = () => navigateToContract();
+    $('cxHistory').onclick = () => { $('cxFeed').scrollTop = 0; };
+    const input = $('cxInput');
+    const updateSend = () => { $('cxSend').disabled = !input.value.trim(); };
+    input.oninput = updateSend;
+    $('cxCompose').onclick = () => input.focus();
+    function cite(prefix) {
+      input.value = prefix + state.selectedRunId + ' ' + input.value;
+      input.focus();
+      updateSend();
+    }
+    $('cxAttach').onclick = () => cite('');
+    $('cxNote').onclick = () => cite('批注 · ');
+    $('cxForm').onsubmit = e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const r = state.storyRound;
+      const reply = text.startsWith('批注 · ') ? '批注已保留在本轮对话中。' :
+        state.globalPaused && state.pendingExpertRound ? '方案已确认，恢复播放后继续演进。' :
+        r === 6 && state.story.refute.choice === 'keep-incore' ? '已暂停核内调优，可从画布重新打开停滞告警。' :
+        r === 7 && state.story.fork.choice === 'rollback-base' ? '已选择回退，可在多轮对照里复核 #3 和 #9。' :
+        roundAdvice[r];
+      splitMessages.push([r, '', text], [r, 'Codex', reply]);
+      input.value = '';
+      updateSend();
+      syncSplit();
+    };
+  }
+
   // ---------- Render: Single Top Rail & Shell ----------
   function renderShell() {
     if(state.activeView==='contract'){state.activeView='canvas';state.contractDrawerOpen=true;}
     document.documentElement.dataset.theme = state.theme;
     document.body.classList.toggle('codex-intro', state.act === 0);
     document.body.classList.toggle('pass-intercept-act', state.act === 1);
+    syncSplit();
     $('codexIntroStage').hidden = state.act !== 0;
     const canvas = state.activeView === 'canvas';
     $('canvasWorkbench').hidden = !canvas;
@@ -1703,8 +1835,8 @@ return {data,memory,node};
 
     // ---------- Band 1 geometry: two tiers (latency + radar, then scenario cards) ----------
     const rawWidth=container.clientWidth||1100;
-    const singleColumn=window.innerWidth<1080;
-    const upperGap=window.innerWidth<=1350?14:22;
+    const singleColumn=$('appShell').clientWidth<1080;
+    const upperGap=$('appShell').clientWidth<=1350?14:22;
     const leftW=singleColumn?rawWidth:Math.round((rawWidth-upperGap)*0.52);
 
     // ---------- Band 1 · 端到端延迟 horizontal bars ----------
@@ -4681,6 +4813,11 @@ return {data,memory,node};
     const pb = pane.getBoundingClientRect();
     const cardW = card.offsetWidth || 400;
     const cardH = card.offsetHeight || 196;
+    if (splitOpen && state.canvasScheme === 'bullseye' && pb.width >= 850) {
+      card.style.left = (pb.width - cardW - 24) + 'px';
+      card.style.top = Math.round(bullseyeSafeFrame(pb.width, pb.height).cy - cardH / 2) + 'px';
+      return;
+    }
     const sheet = $('alertDockSheet');
     const sb = (sheet && !sheet.hidden) ? sheet.getBoundingClientRect() : null;
     const maxBottomY = sb ? (sb.top - pb.top - 14) : (pb.height - 150);
@@ -5051,6 +5188,7 @@ return {data,memory,node};
   }
 
   function renderAlertExperience() {
+    if (splitOpen) syncSplit();
     renderAlertDock();
     renderStageAlertStrip();
     renderStageEvidenceCard();
@@ -5128,6 +5266,7 @@ return {data,memory,node};
     const text = (rawText || '').trim();
     if (!text) return;
     state.alertDockDraft = '';
+    splitMessages.push([state.storyRound, '', text]);
     state.threadMessages.push({ role: 'user', ts: nowTs(), text });
     state.threadMessages.push({ role: 'agent', ts: nowTs(), text: `已记录：「${text}」，可继续查看证据或选择上方方案。` });
     state.auditEvents.push({ ts: nowTs(), kind: 'human', title: '专家补充方向', detail: text });
@@ -5165,7 +5304,7 @@ return {data,memory,node};
   // the legend and the persistent composer live in this band, so it is sized once from
   // the viewport — overlays never add to it, which keeps axis range, scale, node
   // positions and camera identical whether a decision sheet is open, closed or reopened.
-  const PLOT_BOTTOM_MARGIN = (h) => (h < 840 ? 238 : 254);
+  const PLOT_BOTTOM_MARGIN = (h) => splitOpen ? 282 : (h < 840 ? 238 : 254);
   function plotBounds(w,h) {
     // Extra breathing room around the enlarged sculptural spheres and the organic stall underlay.
     const left=w<700?62:(state.contractDrawerOpen?84:118);
@@ -5466,15 +5605,16 @@ return {data,memory,node};
   }
   function bullseyeSafeFrame(w, h) {
     const gate = $('bullseyeGateBar');
-    const gateBottom = gate && !gate.hidden ? gate.getBoundingClientRect().bottom : 112;
+    const gateBottom = gate && !gate.hidden ? gate.getBoundingClientRect().bottom - $('canvasStagePane').getBoundingClientRect().top : 112;
     const topSafe = Math.max(122, Math.min(gateBottom, 138));
     // The dial owns the stage: the decision sheet floats above it instead of
     // shortening the radial scale, which now depends only on the viewport.
-    const bottomSafe = Math.min(h - 30, h - PLOT_BOTTOM_MARGIN(h) - 20);
+    const bottomSafe = splitOpen ? h - 222 : Math.min(h - 30, h - PLOT_BOTTOM_MARGIN(h) - 20);
     const safeH = Math.max(240, bottomSafe - topSafe);
     const cy = (topSafe + bottomSafe) / 2;
     const R = Math.max(120, Math.min(w * 0.34, safeH * 0.455, w / 2 - 118));
-    return { cx: w * 0.5, cy, R, topSafe, bottomSafe };
+    const besideCard = splitOpen && w >= 850 && [2,3,6,7].includes(state.storyRound);
+    return { cx: besideCard ? (w - 420) / 2 : w / 2, cy, R, topSafe, bottomSafe };
   }
   function bullseyeArrowKind(r) {
     if (r.isRunning) return 'pending';
@@ -6796,6 +6936,7 @@ return {data,memory,node};
 
   function wireStaticEvents() {
     onIntroEvents();
+    wireSplit();
     const on=(id,event,fn)=>{if($(id))$(id).addEventListener(event,fn);};
     document.addEventListener('click',e=>{
       const investigation=e.target.closest('[data-investigation-open]');
@@ -7049,7 +7190,7 @@ return {data,memory,node};
       if (!start || !state.inspectorOpen) return;
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
       const t = start.target;
-      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('#schemePicker, #stageMetricPicker, #canvasLegend, #compareSelectionBar') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
+      if (t && t.closest && (t.closest('#codexSplitToggle, .cx-chat, .cx-chrome') || t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('#schemePicker, #stageMetricPicker, #canvasLegend, #compareSelectionBar') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
       state.inspectorOpen = false;
       syncLandscapeSelection();
       renderInspectorPopover();

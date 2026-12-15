@@ -262,12 +262,6 @@
       return list;
     }
 
-    function barStyle(startUs, endUs, originUs, spanUs) {
-      const left = Math.max(0, ((startUs - originUs) / spanUs) * 100);
-      const width = Math.max(0.35, ((endUs - startUs) / spanUs) * 100);
-      return 'left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%';
-    }
-
     function actMetricTag(act, rd) {
       const c = rd.chain;
       if (!c) return act.tag;
@@ -489,6 +483,133 @@
       return svg + '</svg>' + bar;
     }
 
+    // In-core miniature pipeline: 3 cores × 3 pipes, exactly isomorphic to the
+    // AIC / AIV 0 / AIV 1 lanes in csa-qk-pipeline-instance.js. Rail proportions
+    // come from that module's logical schedule, so the outer strip and the in-core
+    // view never disagree about phase order or busy/gap structure.
+    const INCORE_RAIL_DEFS = [
+      { key: 'aic-mte2', label: 'MTE2' },
+      { key: 'aic-cube', label: 'Cube' },
+      { key: 'aic-fix', label: 'FIX' },
+      { key: 'aiv0-mte2', label: 'MTE2' },
+      { key: 'aiv0-vec', label: 'Vector' },
+      { key: 'aiv0-mte3', label: 'MTE3' },
+      { key: 'aiv1-mte2', label: 'MTE2' },
+      { key: 'aiv1-vec', label: 'Vector' },
+      { key: 'aiv1-mte3', label: 'MTE3' },
+    ];
+    const INCORE_GROUPS = ['AIC', 'AIV 0', 'AIV 1'];
+    const INCORE_RUNTIME_COLORS = {
+      'aic-mte2': '#6e8aa4', 'aic-cube': '#a08063', 'aic-fix': '#94897a',
+      'aiv0-mte2': '#6484a0', 'aiv0-vec': '#6f9c94', 'aiv0-mte3': '#7f9270',
+      'aiv1-mte2': '#5d7891', 'aiv1-vec': '#618b84', 'aiv1-mte3': '#728466',
+    };
+    const INCORE_STATIC_COLORS = {
+      'aic-mte2': 'rgba(226,232,240,.20)', 'aic-cube': 'rgba(226,232,240,.38)', 'aic-fix': 'rgba(226,232,240,.28)',
+      'aiv0-mte2': 'rgba(226,232,240,.20)', 'aiv0-vec': 'rgba(226,232,240,.34)', 'aiv0-mte3': 'rgba(226,232,240,.20)',
+      'aiv1-mte2': 'rgba(226,232,240,.14)', 'aiv1-vec': 'rgba(226,232,240,.24)', 'aiv1-mte3': 'rgba(226,232,240,.14)',
+    };
+    const incoreRailCache = new Map();
+
+    function incoreRailKey(event) {
+      if (!event) return null;
+      if (event.core === 'aic') {
+        if (event.pipe === 'M') return 'aic-cube';
+        if (event.pipe === 'FIX') return 'aic-fix';
+        if (event.pipe === 'MTE2') return 'aic-mte2';
+        return null;
+      }
+      if (event.core === 'aiv0') {
+        if (event.pipe === 'MTE2') return 'aiv0-mte2';
+        if (event.pipe === 'V') return 'aiv0-vec';
+        if (event.pipe === 'MTE3') return 'aiv0-mte3';
+        return null;
+      }
+      if (event.core === 'aiv1') {
+        const uid = String(event.uid || '');
+        if (uid.includes('mte2')) return 'aiv1-mte2';
+        if (uid.includes('mte3')) return 'aiv1-mte3';
+        return 'aiv1-vec';
+      }
+      return null;
+    }
+
+    function incoreRailSegments(g) {
+      const lane = logicalLaneOf(g);
+      const block = state.scenario?.blocks?.[lane];
+      if (!block || !state.scenario?.byId || !global.PtoCsaQkPipelineInstance || !global.PtoCsaQkWork) return null;
+      const entry = block.entries.find(item => state.scenario.byId.get(item.id)?.valid) || block.entries[0];
+      const workItem = entry ? state.scenario.byId.get(entry.id) : null;
+      if (!workItem) return null;
+      const cacheKey = state.rank + ':' + lane + ':' + workItem.id + ':' + (workItem.valid ? 'v' : 'i');
+      if (incoreRailCache.has(cacheKey)) return incoreRailCache.get(cacheKey);
+      let result = null;
+      try {
+        const detail = global.PtoCsaQkWork.getWorkItemDetails(workItem.id, state.scenario.queue, state.scenario.blockCount);
+        const schedule = global.PtoCsaQkPipelineInstance.getLogicalSchedule(workItem, detail, { pipes: true });
+        if (schedule && schedule.span > 0 && schedule.events.length) {
+          const rails = {};
+          INCORE_RAIL_DEFS.forEach(def => { rails[def.key] = []; });
+          for (const event of schedule.events) {
+            const key = incoreRailKey(event);
+            if (!key) continue;
+            const start = Math.max(0, event.start / schedule.span);
+            const end = Math.min(1, (event.start + event.duration) / schedule.span);
+            if (end - start > 0.001) rails[key].push([start, end]);
+          }
+          result = { span: schedule.span, rails };
+        }
+      } catch (_) {
+        result = null;
+      }
+      incoreRailCache.set(cacheKey, result);
+      return result;
+    }
+
+    // The miniature strip shares the main bar's exact [startX, endX] interval.
+    function incoreRegionPct(g, rd, bounds, isStatic) {
+      if (isStatic) {
+        const scale = sharedStaticScale(rd, bounds);
+        const start = Math.max(0, Math.min(100, scale.start));
+        const end = Math.max(start, Math.min(100, scale.at(groupValidInfo(g).valid)));
+        return { start, width: Math.max(0.4, end - start) };
+      }
+      const pct = time => ((time - bounds.originUs) / bounds.spanUs) * 100;
+      const start = Math.max(0, Math.min(100, pct(g.aic.startUs)));
+      const end = Math.max(start, Math.min(100, pct(g.aiv0.endUs)));
+      return { start, width: Math.max(0.4, end - start) };
+    }
+
+    function buildIncorePanelHtml(g, rd, bounds, isStatic) {
+      const region = incoreRegionPct(g, rd, bounds, isStatic);
+      const data = incoreRailSegments(g);
+      const colors = isStatic ? INCORE_STATIC_COLORS : INCORE_RUNTIME_COLORS;
+      const gStr = 'G' + String(g.group).padStart(2, '0');
+      const lanes = INCORE_GROUPS.map((label, groupIndex) => {
+        const railsHtml = INCORE_RAIL_DEFS.slice(groupIndex * 3, groupIndex * 3 + 3).map(def => {
+          const segments = (data?.rails?.[def.key] || []).map(([start, end]) =>
+            '<span class="csa-rt-incore-seg" style="left:' + (start * 100).toFixed(3) + '%;width:' + Math.max(0.6, (end - start) * 100).toFixed(3) + '%;background:' + colors[def.key] + '"></span>'
+          ).join('');
+          return '<div class="csa-rt-incore-rail" data-rail="' + def.key + '">' + segments + '</div>';
+        }).join('');
+        return (
+          '<div class="csa-rt-incore-group">' +
+            '<span class="csa-rt-incore-tag">' + label + '</span>' +
+            '<div class="csa-rt-incore-canvas">' +
+              '<div class="csa-rt-incore-region" style="left:' + region.start.toFixed(4) + '%;width:' + region.width.toFixed(4) + '%">' + railsHtml + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      const modeLabel = isStatic ? 'Static 等权' : 'Runtime 实测';
+      return (
+        '<div class="csa-rt-incore-panel" data-rt-incore-panel="' + g.group + '" data-rt-open-instance="' + g.group + '" role="button" tabindex="0" aria-label="' + esc(gStr + ' · ' + modeLabel + '核内 Pipeline 九轨 · 进入核内') + '">' +
+          lanes +
+          '<span class="csa-rt-incore-enter" aria-hidden="true">进入核内 →</span>' +
+        '</div>'
+      );
+    }
+
     function buildRowsHtml(rd, bounds, groups = orderedGroups(rd)) {
       const sm = staticMetrics(rd);
       const isStatic = state.lens === 'static';
@@ -510,21 +631,22 @@
             : '<strong class="csa-rt-group-badge" data-rt-tip="' + esc(groupTip) + '">' + primaryId + '</strong><small>' + secondaryId + '</small>';
           const rowLabel = gStr + ' · ' + lStr + ' · Static 等权 ' + info.valid + ' valid / ' + info.slots + ' slots';
           return (
-            '<button type="button" class="csa-rt-row is-static-row' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + (isSel ? ' is-selected' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
+            '<button type="button" class="csa-rt-row is-static-row is-single-track' + (isExpanded ? ' is-incore-open' : '') + (isSel ? ' is-selected' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-expanded="' + isExpanded + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
               '<div class="csa-rt-col-id">' +
                 idHtml +
               '</div>' +
-              '<div class="csa-rt-track' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + '">' +
+              '<div class="csa-rt-track is-single-track">' +
                 '<div class="csa-rt-end-overlay is-single-overlay" aria-hidden="true">' +
                   '<span class="csa-rt-plan-line" data-rt-qk-start style="left:' + scale.start.toFixed(4) + '%"></span>' +
                   '<span class="csa-rt-static-line" style="left:' + meanPct.toFixed(4) + '%"></span>' +
                 '</div>' +
-                (isExpanded ? ['C','V0','V1'].map(label => '<div class="csa-rt-sublane" data-rt-sublane="' + label + '"><span class="csa-rt-subtag">' + label + '</span><div class="csa-rt-lane-bg"><span class="csa-rt-bar" style="left:' + scale.start.toFixed(4) + '%;width:' + (scale.at(info.valid)-scale.start).toFixed(4) + '%"></span></div></div>').join('') : '<div class="csa-rt-single-lane">' + buildTaskRuler(g, rd, bounds, true) + '</div>') +
+                '<div class="csa-rt-single-lane">' + buildTaskRuler(g, rd, bounds, true) + '</div>' +
               '</div>' +
               '<div class="csa-rt-col-stat">' +
                 '<span class="csa-rt-stat-tasks is-static-val" data-morph-lane="' + info.lane + '" data-morph-role="lane-count" data-morph-count="' + info.valid + '">' + info.valid + ' tasks</span>' +
               '</div>' +
-            '</button>'
+            '</button>' +
+            (isExpanded ? buildIncorePanelHtml(g, rd, bounds, true) : '')
           );
         }).join('');
       }
@@ -533,23 +655,16 @@
       const sharedScale=sharedStaticScale(rd,bounds);
       const planEndPct=sharedScale.start;
       const pct = time => (time - originUs) / spanUs * 100;
-      const trackSpan = track => runtimeSpan(pct(track.startUs), pct(track.endUs), planEndPct);
       const staticMeanEndPct=sharedScale.mean;
       const qkEndPct = ((rd.qkEndUs - originUs) / spanUs) * 100;
 
       const act = state.selectedAct;
-      const planDim = (state.highlightStep && state.highlightStep !== 'csa_slots_build_valid_qk_plan') || (act && act !== 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
-      const qkDim = (state.highlightStep && state.highlightStep !== 'qk_pv') || (act === 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
-      const aicDim = qkDim || (act === 'act3-invalid-zero-flow' ? ' is-dimmed' : '');
-      const mergeDim = (state.highlightStep && state.highlightStep !== 'csa_merge_pack_publish') || (act === 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
 
       return groups.map(g => {
         const isSel = g.group === state.selectedGroup;
         const isExpanded = state.expandAllTracks || state.expandedGroups.has(g.group);
         const isSlow = g.tier === 'slow';
         const isPlanOwner = state.showPlan && plan && g.group === plan.group;
-        const isPlanV0 = isPlanOwner && plan.core === g.aiv0.core;
-        const isPlanV1 = isPlanOwner && plan.core === g.aiv1.core;
         const wm = g.workMix || null;
         const info = groupValidInfo(g);
         const gStr = 'G' + String(g.group).padStart(2, '0');
@@ -564,71 +679,30 @@
         const rowStaticEndUs = g.aic.startUs + (info.valid / Math.max(1, sm.meanValid)) * sm.meanAicUs;
         const rowStaticPct = Math.max(0, Math.min(100, ((rowStaticEndUs - originUs) / spanUs) * 100));
 
-        const mergeBar = (m, isSingle) => {
-          if (!state.showMerge) return '';
-          const setupEnd = Math.min(m.endUs, m.startUs + m.setupUs);
-          const setupPart = m.setupUs > 1
-            ? '<span class="csa-rt-bar ' + (isSingle ? 'is-msetup-hairline' : 'is-msetup') + mergeDim + '" style="' + barStyle(m.startUs, setupEnd, originUs, spanUs) + '" title="Merge 等待 (Setup)：' + m.setupUs.toFixed(1) + ' µs（等待 qk_pv 慢组释放依赖）"></span>'
-            : '';
-          const kernPart = '<span class="csa-rt-bar is-mkern' + mergeDim + (act === 'act3-invalid-zero-flow' ? ' is-emph' : '') + '" style="' + barStyle(setupEnd, m.endUs, originUs, spanUs) + '" title="Merge 计算：' + m.kernelUs.toFixed(1) + ' µs（其中 66–68% 压缩块循环为无效零块）"></span>';
-          return setupPart + kernPart;
-        };
-
-        const planBarHtml = isOwnerSub => isOwnerSub
-          ? '<span class="csa-rt-bar is-plan' + planDim + (act === 'act1-qk-plan-barrier' ? ' is-emph' : '') + '" style="' + barStyle(plan.startUs, plan.endUs, originUs, spanUs) + '" title="csa_slots_build_valid_qk_plan · ' + plan.coreName + ' · ' + plan.durUs.toFixed(1) + ' µs（单核串行屏障，其余 71/72 核空转）"></span>'
-          : '';
-
         const rowLabel = lStr + ' · ' + info.valid + ' 任务' + (wm ? ' · ' + wm.sb0 + ' SB0 + ' + wm.cmp + ' CMP' : '') + ' · ' + g.aic.durUs.toFixed(0) + ' µs';
 
-        const trackBodyHtml = isExpanded
-          ? (
-              '<div class="csa-rt-sublane" data-rt-sublane="C">' +
-                '<span class="csa-rt-subtag">C</span>' +
-                '<div class="csa-rt-lane-bg"><span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow' : 'is-qk-fast') + aicDim + '" style="' + trackSpan(g.aic) + '" title="AIC · C' + g.aic.core + ' · ' + g.aic.durUs.toFixed(1) + ' µs"></span></div>' +
-              '</div>' +
-              '<div class="csa-rt-sublane" data-rt-sublane="V0">' +
-                '<span class="csa-rt-subtag">V0</span>' +
-                '<div class="csa-rt-lane-bg">' +
-                  planBarHtml(isPlanV0) +
-                  '<span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow-sub' : 'is-qk-fast-sub') + aicDim + '" style="' + trackSpan(g.aiv0) + '" title="AIV 0 · V' + g.aiv0.core + ' · qk_pv 执行"></span>' +
-                  mergeBar(g.merge0, false) +
-                '</div>' +
-              '</div>' +
-              '<div class="csa-rt-sublane" data-rt-sublane="V1">' +
-                '<span class="csa-rt-subtag is-muted">V1</span>' +
-                '<div class="csa-rt-lane-bg">' +
-                  planBarHtml(isPlanV1) +
-                  '<span class="csa-rt-bar is-aiv1' + (state.showAiv1Idle ? ' is-hatched' : '') + aicDim + '" style="' + trackSpan(g.aiv1) + '" title="AIV 1 · V' + g.aiv1.core + ' · valid_shape=[0,0] 管道握手"></span>' +
-                  mergeBar(g.merge1, false) +
-                '</div>' +
-              '</div>'
-            )
-          : (
-              '<div class="csa-rt-single-lane">' +
-                buildTaskRuler(g, rd, bounds, false) +
-                '<span class="csa-rt-static-tick" style="left:' + rowStaticPct.toFixed(2) + '%"></span>' +
-              '</div>'
-
-            );
-
         return (
-          '<button type="button" class="csa-rt-row' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + (isSel ? ' is-selected' : '') + (isSlow ? ' is-slow' : ' is-fast') + (isPlanOwner && act === 'act1-qk-plan-barrier' ? ' is-plan-focus' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
+          '<button type="button" class="csa-rt-row is-single-track' + (isExpanded ? ' is-incore-open' : '') + (isSel ? ' is-selected' : '') + (isSlow ? ' is-slow' : ' is-fast') + (isPlanOwner && act === 'act1-qk-plan-barrier' ? ' is-plan-focus' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-expanded="' + isExpanded + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
             '<div class="csa-rt-col-id">' +
               '<span class="csa-rt-dot-tier ' + (isSlow ? 'is-slow' : 'is-fast') + '" aria-hidden="true"></span>' +
               idHtml +
             '</div>' +
-            '<div class="csa-rt-track' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + '">' +
-              '<div class="csa-rt-end-overlay' + (isExpanded ? '' : ' is-single-overlay') + '" aria-hidden="true">' +
+            '<div class="csa-rt-track is-single-track">' +
+              '<div class="csa-rt-end-overlay is-single-overlay" aria-hidden="true">' +
                 (planEndPct != null ? '<span class="csa-rt-plan-line" data-rt-qk-start style="left:' + planEndPct.toFixed(4) + '%"></span>' : '') +
                 '<span class="csa-rt-static-line" style="left:' + staticMeanEndPct.toFixed(4) + '%"></span>' +
                 '<span class="csa-rt-end-line" style="left:' + qkEndPct.toFixed(2) + '%"></span>' +
               '</div>' +
-              trackBodyHtml +
+              '<div class="csa-rt-single-lane">' +
+                buildTaskRuler(g, rd, bounds, false) +
+                '<span class="csa-rt-static-tick" style="left:' + rowStaticPct.toFixed(2) + '%"></span>' +
+              '</div>' +
             '</div>' +
             '<div class="csa-rt-col-stat">' +
               '<span class="csa-rt-stat-tasks" data-morph-lane="' + info.lane + '" data-morph-role="lane-count" data-morph-count="' + info.valid + '">' + g.aic.durUs.toFixed(0) + ' µs</span>' +
             '</div>' +
-          '</button>'
+          '</button>' +
+          (isExpanded ? buildIncorePanelHtml(g, rd, bounds, false) : '')
         );
       }).join('');
     }
@@ -954,7 +1028,7 @@
               '<div class="csa-pop-heading">泳道叠加图层</div>' +
               '<div class="csa-pop-section">' +
                 layerRow('reference', 'Static 等权预期参考线', '显示等权任务的预期位置', state.showStaticReference) +
-                layerRow('tracks', '展开核内三轨 (C/V0/V1)', '同时展开全部 24 核组的核内子轨', state.expandAllTracks) +
+                layerRow('tracks', '展开核内九轨 Pipeline', '同时展开全部 24 核组的核内微缩泳道', state.expandAllTracks) +
                 (c?.qkPlan ? layerRow('plan', '入口 qk_plan', '1 AIV 单核串行屏障', state.showPlan) : '') +
                 layerRow('merge', '下游 Merge', '48 AIV Setup 等待与计算', state.showMerge) +
                 layerRow('aiv1', 'AIV 1 握手', '编译白盒空壳信号', state.showAiv1Idle) +
@@ -1340,11 +1414,6 @@
       });
     }
 
-    function incoreEntryHtml() {
-      const group = state.selectedGroup;
-      return group == null ? '' : '<button type="button" class="csa-rt-incore-entry" data-rt-open-instance="' + group + '">G' + String(group).padStart(2, '0') + ' · 进入核内 →</button>';
-    }
-
     // A collapse at the bottom can put the old offset beyond the new scroll range.
     // Retain just that much space until the user scrolls back into the list.
     function restoreRowsScroll(rows, top) {
@@ -1358,7 +1427,6 @@
     // D09-inspired high-clarity hover controller for outer Pipeline rows & C/V0/V1 sublanes.
     // Strictly uses class toggles, transforms and fixed overlays so layout shift is 0px.
     let hoveredRow = null;
-    let hoveredSublane = null;
     let lastHoverTipKey = null;
     let lastHoverPointer = null;
 
@@ -1381,12 +1449,10 @@
     function clearRowHover() {
       const rows = hoveredRow?.closest?.('.csa-rt-rows') || host.querySelector('.csa-rt-rows');
       rows?.classList.remove('has-hover');
-      hoveredRow?.classList.remove('is-hovered', 'has-sublane-hover');
-      hoveredSublane?.classList.remove('is-sublane-hovered');
+      hoveredRow?.classList.remove('is-hovered');
       const overlay = rows?.querySelector('.csa-rt-hover-overlay');
       if (overlay) overlay.hidden = true;
       hoveredRow = null;
-      hoveredSublane = null;
       lastHoverTipKey = null;
       lastHoverPointer = null;
       if (hoverTip?.classList.contains('is-rich')) {
@@ -1394,7 +1460,7 @@
       }
     }
 
-    function buildRowHoverTipHtml(g, rd, bounds, sublaneKey, isExpanded) {
+    function buildRowHoverTipHtml(g, rd, bounds, isExpanded) {
       const info = groupValidInfo(g);
       const sm = staticMetrics(rd);
       const isStatic = state.lens === 'static';
@@ -1414,9 +1480,6 @@
         '<span class="csa-rt-tip-v' + (cls ? ' ' + cls : '') + '">' + v + '</span>';
 
       if (isStatic) {
-        const subTitle = sublaneKey
-          ? ' · ' + sublaneKey + (sublaneKey === 'C' ? ' (AIC)' : sublaneKey === 'V0' ? ' (AIV 0)' : ' (AIV 1)')
-          : '';
         const diffTasks = info.valid - sm.meanValid;
         const diffStr = (diffTasks >= 0 ? '+' : '−') + Math.abs(diffTasks).toFixed(1) + ' tasks';
         const lines = [
@@ -1424,16 +1487,13 @@
           row('均值差', esc(diffStr) + '（均值 ' + sm.meanValid.toFixed(1) + '）'),
           row('S / C 构成', 'S ' + sb0 + ' · C ' + cmp + ' · 无效 ' + info.invalid),
         ];
-        if (sublaneKey) {
-          lines.push(row('核内视角', 'Static 等权模型 · 核内三轨同权'));
-        }
         return (
           '<div class="csa-rt-tip-head">' +
-            '<span class="csa-rt-tip-title">' + esc(lStr + ' · ' + gStr + subTitle) + '</span>' +
+            '<span class="csa-rt-tip-title">' + esc(lStr + ' · ' + gStr) + '</span>' +
             '<span class="csa-rt-tip-badge">Static</span>' +
           '</div>' +
           '<div class="csa-rt-tip-grid">' + lines.join('') + '</div>' +
-          '<div class="csa-rt-tip-foot">' + (isExpanded ? '点击收起核内三轨 (C / V0 / V1)' : '点击展开核内三轨 (C / V0 / V1)') + '</div>'
+          '<div class="csa-rt-tip-foot">' + (isExpanded ? '点击收起核内九轨 · 微缩泳道可直入核内' : '点击展开核内九轨 · 微缩泳道可直入核内') + '</div>'
         );
       }
 
@@ -1442,66 +1502,6 @@
         ? '<span class="csa-rt-tip-badge is-slow">慢组</span>'
         : '<span class="csa-rt-tip-badge">快组</span>';
       const meanDelta = g.aic.durUs - sm.meanAicUs;
-
-      if (sublaneKey === 'C') {
-        const lines = [
-          row('实测耗时', '<b>' + fmtUs(g.aic.durUs) + '</b>'),
-          row('较均值', esc(fmtSigned(meanDelta)) + '（均值 ' + sm.meanAicUs.toFixed(1) + ' µs）', isSlow ? 'is-emph' : ''),
-          row('执行窗口', '+' + (g.aic.startUs - bounds.originUs).toFixed(1) + ' – ' + (g.aic.endUs - bounds.originUs).toFixed(1) + ' µs'),
-          row('S / C 占比', 'S ' + sb0 + ' (' + sbPct + '%) · C ' + cmp + ' (' + cmpPct + '%) · ' + info.valid + ' tasks'),
-        ];
-        return (
-          '<div class="csa-rt-tip-head">' +
-            '<span class="csa-rt-tip-title">' + esc(lStr + ' · ' + gStr + ' · C (AIC C' + g.aic.core + ')') + '</span>' +
-            tierBadge +
-          '</div>' +
-          '<div class="csa-rt-tip-grid">' + lines.join('') + '</div>' +
-          '<div class="csa-rt-tip-foot">点击收起核内三轨</div>'
-        );
-      }
-
-      if (sublaneKey === 'V0') {
-        const tailDelta = g.aiv0.endUs - g.aic.endUs;
-        const lines = [
-          row('实测耗时', '<b>' + fmtUs(g.aiv0.durUs) + '</b>（尾差 ' + esc(fmtSigned(tailDelta)) + '）'),
-          row('执行窗口', '+' + (g.aiv0.startUs - bounds.originUs).toFixed(1) + ' – ' + (g.aiv0.endUs - bounds.originUs).toFixed(1) + ' µs'),
-        ];
-        if (state.showMerge) {
-          lines.push(row('Merge V0', '等待 ' + g.merge0.setupUs.toFixed(1) + ' µs · 计算 ' + g.merge0.kernelUs.toFixed(1) + ' µs'));
-        }
-        if (state.showPlan && bounds.plan && g.group === bounds.plan.group && bounds.plan.core === g.aiv0.core) {
-          lines.push(row('qk_plan', bounds.plan.durUs.toFixed(1) + ' µs（1/72 核串行入口）'));
-        }
-        return (
-          '<div class="csa-rt-tip-head">' +
-            '<span class="csa-rt-tip-title">' + esc(lStr + ' · ' + gStr + ' · V0 (AIV 0 · V' + g.aiv0.core + ')') + '</span>' +
-            tierBadge +
-          '</div>' +
-          '<div class="csa-rt-tip-grid">' + lines.join('') + '</div>' +
-          '<div class="csa-rt-tip-foot">点击收起核内三轨</div>'
-        );
-      }
-
-      if (sublaneKey === 'V1') {
-        const lines = [
-          row('握手窗口', '<b>' + fmtUs(g.aiv1.durUs) + '</b> · valid_shape=[0,0]'),
-          row('起止时刻', '+' + (g.aiv1.startUs - bounds.originUs).toFixed(1) + ' – ' + (g.aiv1.endUs - bounds.originUs).toFixed(1) + ' µs'),
-        ];
-        if (state.showMerge) {
-          lines.push(row('Merge V1', '等待 ' + g.merge1.setupUs.toFixed(1) + ' µs · 计算 ' + g.merge1.kernelUs.toFixed(1) + ' µs'));
-        }
-        if (state.showPlan && bounds.plan && g.group === bounds.plan.group && bounds.plan.core === g.aiv1.core) {
-          lines.push(row('qk_plan', bounds.plan.durUs.toFixed(1) + ' µs（1/72 核串行入口）'));
-        }
-        return (
-          '<div class="csa-rt-tip-head">' +
-            '<span class="csa-rt-tip-title">' + esc(lStr + ' · ' + gStr + ' · V1 (AIV 1 · V' + g.aiv1.core + ')') + '</span>' +
-            '<span class="csa-rt-tip-badge">握手轨</span>' +
-          '</div>' +
-          '<div class="csa-rt-tip-grid">' + lines.join('') + '</div>' +
-          '<div class="csa-rt-tip-foot">点击收起核内三轨</div>'
-        );
-      }
 
       const lines = [
         row('AIC 耗时', '<b>' + fmtUs(g.aic.durUs) + '</b> · 较均值 ' + esc(fmtSigned(meanDelta)), isSlow ? 'is-emph' : ''),
@@ -1520,11 +1520,11 @@
           tierBadge +
         '</div>' +
         '<div class="csa-rt-tip-grid">' + lines.join('') + '</div>' +
-        '<div class="csa-rt-tip-foot">' + (isExpanded ? '点击收起核内三轨 (C / V0 / V1)' : '点击展开核内三轨 (C / V0 / V1)') + '</div>'
+        '<div class="csa-rt-tip-foot">' + (isExpanded ? '点击收起核内九轨 · 微缩泳道可直入核内' : '点击展开核内九轨 · 微缩泳道可直入核内') + '</div>'
       );
     }
 
-    function updateHoverOverlay(rows, row, g, rd, bounds, sublaneKey, clientX) {
+    function updateHoverOverlay(rows, row, g, rd, bounds, clientX) {
       const overlay = ensureHoverOverlay(rows);
       const track = row.querySelector('.csa-rt-track');
       if (!overlay || !track) return;
@@ -1540,12 +1540,7 @@
         const info = groupValidInfo(g);
         endPct = sharedStaticScale(rd, bounds).at(info.valid);
       } else {
-        const endUs = sublaneKey === 'C'
-          ? g.aic.endUs
-          : sublaneKey === 'V1'
-          ? g.aiv1.endUs
-          : g.aiv0.endUs;
-        endPct = ((endUs - bounds.originUs) / bounds.spanUs) * 100;
+        endPct = ((g.aiv0.endUs - bounds.originUs) / bounds.spanUs) * 100;
       }
       const anchorX = Math.max(0, Math.min(rowsRect.width - 1, trackRect.left - rowsRect.left + (endPct / 100) * trackRect.width));
       anchor.style.transform = 'translateX(' + anchorX.toFixed(1) + 'px)';
@@ -1579,7 +1574,7 @@
       overlay.hidden = false;
     }
 
-    function applyRowHover(rows, row, sublane, clientX, clientY) {
+    function applyRowHover(rows, row, clientX, clientY) {
       if (!rows || !row) {
         clearRowHover();
         return;
@@ -1590,37 +1585,30 @@
       const g = rd.groups.find(item => item.group === groupId);
       if (!g) return;
       const bounds = windowBounds(rd);
-      const sublaneKey = row.classList.contains('is-expanded-tracks') ? (sublane?.dataset?.rtSublane || null) : null;
       const isExpanded = row.dataset.rtExpanded === 'true';
 
       if (hoveredRow && hoveredRow !== row) {
-        hoveredRow.classList.remove('is-hovered', 'has-sublane-hover');
-      }
-      if (hoveredSublane && hoveredSublane !== sublane) {
-        hoveredSublane.classList.remove('is-sublane-hovered');
+        hoveredRow.classList.remove('is-hovered');
       }
       rows.classList.add('has-hover');
       row.classList.add('is-hovered');
-      row.classList.toggle('has-sublane-hover', Boolean(sublaneKey));
-      if (sublaneKey && sublane) sublane.classList.add('is-sublane-hovered');
 
       hoveredRow = row;
-      hoveredSublane = sublaneKey ? sublane : null;
       if (clientX != null && clientY != null) {
         lastHoverPointer = { x: clientX, y: clientY };
       }
 
-      updateHoverOverlay(rows, row, g, rd, bounds, sublaneKey, clientX);
+      updateHoverOverlay(rows, row, g, rd, bounds, clientX);
 
-      const tipKey = state.lens + ':' + groupId + ':' + (sublaneKey || '') + ':' + isExpanded + ':' + state.showMerge + ':' + state.showPlan;
+      const tipKey = state.lens + ':' + groupId + ':' + isExpanded + ':' + state.showMerge + ':' + state.showPlan;
       const tip = getHoverTip();
       if (tipKey !== lastHoverTipKey || tip.hidden || !tip.classList.contains('is-rich')) {
         tip.classList.add('is-rich');
-        tip.innerHTML = buildRowHoverTipHtml(g, rd, bounds, sublaneKey, isExpanded);
+        tip.innerHTML = buildRowHoverTipHtml(g, rd, bounds, isExpanded);
         lastHoverTipKey = tipKey;
       }
       tip.hidden = false;
-      const anchorRect = (sublaneKey && sublane ? sublane : row).getBoundingClientRect();
+      const anchorRect = row.getBoundingClientRect();
       const px = clientX != null ? clientX : anchorRect.left + anchorRect.width * 0.5;
       const py = clientY != null ? clientY : anchorRect.top + anchorRect.height * 0.5;
       positionPointerTip(tip, px, py, anchorRect);
@@ -1638,8 +1626,7 @@
         if (hoveredRow) clearRowHover();
         return;
       }
-      const sublane = event.target.closest('.csa-rt-sublane');
-      applyRowHover(rows, row, sublane, event.clientX, event.clientY);
+      applyRowHover(rows, row, event.clientX, event.clientY);
     }
 
     function onRowPointerOut(event) {
@@ -1678,30 +1665,29 @@
       template.innerHTML = buildRowsHtml(rd, windowBounds(rd), rd.groups.filter(g => g.group === clicked))
         .replace(/\stitle="/g, ' data-rt-tip="');
       const next = template.content.firstElementChild;
+      const nextPanel = next.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? next.nextElementSibling : null;
       const previous = rows.querySelector('.csa-rt-row.is-selected');
       previous?.classList.remove('is-selected');
       previous?.setAttribute('aria-pressed', 'false');
       // Preserve the focused button, scroll container, critical path and sort controls.
       btn.className = next.className;
       btn.dataset.rtExpanded = next.dataset.rtExpanded;
+      btn.setAttribute('aria-expanded', next.getAttribute('aria-expanded') || 'false');
       btn.setAttribute('aria-pressed', next.getAttribute('aria-pressed'));
       btn.querySelector('.csa-rt-track').replaceWith(next.querySelector('.csa-rt-track'));
-      const toolbar = host.querySelector('.csa-rt-inline-sort');
-      toolbar.querySelector('.csa-rt-incore-entry')?.remove();
-      toolbar.insertAdjacentHTML('beforeend', incoreEntryHtml());
+      const currentPanel = btn.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? btn.nextElementSibling : null;
+      if (currentPanel) currentPanel.remove();
+      if (nextPanel) btn.after(nextPanel);
       drawSlowEnclosure();
       restoreRowsScroll(rows, top);
       if (wasHovered) {
-        hoveredSublane = null;
         lastHoverTipKey = null;
-        const hit = pointer ? document.elementFromPoint(pointer.x, pointer.y)?.closest?.('.csa-rt-sublane') : null;
-        const sub = hit && btn.contains(hit) ? hit : null;
-        applyRowHover(rows, btn, sub, pointer?.x ?? null, pointer?.y ?? null);
+        applyRowHover(rows, btn, pointer?.x ?? null, pointer?.y ?? null);
       }
     }
 
-    // Read both layouts before starting any animation. Track order inside a
-    // group is invariant (single, or C/V0/V1), even when groups change rank.
+    // Read both layouts before starting any animation. Row order and rail order
+    // are invariant (single track + optional 9-rail strip), even when groups change rank.
     function measureGroups(rows) {
       const groups = new Map();
       for (const row of rows.querySelectorAll('.csa-rt-row')) {
@@ -1715,7 +1701,16 @@
           return { el, segments, frame: { width: width + 'px', '--rt-delay': delay + 'px',
             backgroundColor: getComputedStyle(el).backgroundColor } };
         });
-        groups.set(row.dataset.rtGroup, { row, bars, y: row.getBoundingClientRect().top });
+        const panel = row.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? row.nextElementSibling : null;
+        const micro = panel ? {
+          regions: [...panel.querySelectorAll('.csa-rt-incore-region')].map(el => {
+            const rect = el.getBoundingClientRect();
+            const host = el.parentElement.getBoundingClientRect();
+            return { el, left: rect.left - host.left, width: rect.width };
+          }),
+          segments: [...panel.querySelectorAll('.csa-rt-incore-seg')].map(el => ({ el, backgroundColor: getComputedStyle(el).backgroundColor })),
+        } : null;
+        groups.set(row.dataset.rtGroup, { row, bars, y: row.getBoundingClientRect().top, panel, micro });
       }
       return groups;
     }
@@ -1785,6 +1780,23 @@
             tween(el, { width: src.width, backgroundColor: src.backgroundColor }, { width, backgroundColor });
           });
         });
+        if (current.panel && prev.panel && dy && state.sortBy === 'duration') {
+          tween(current.panel, { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' });
+        }
+        // The retained bar and the 9-rail strip share one Morph: interval and
+        // pipe tint interpolate together, so no frame drifts or flickers.
+        if (current.micro && prev.micro) {
+          current.micro.regions.forEach((region, i) => {
+            const src = prev.micro.regions[i];
+            if (!src) return;
+            tween(region.el, { left: src.left + 'px', width: src.width + 'px' }, { left: region.left + 'px', width: region.width + 'px' });
+          });
+          current.micro.segments.forEach((segment, i) => {
+            const src = prev.micro.segments[i];
+            if (!src) return;
+            tween(segment.el, { backgroundColor: src.backgroundColor }, { backgroundColor: segment.backgroundColor });
+          });
+        }
         for (const selector of ['.csa-rt-stat-tasks', '.csa-rt-task-ruler']) {
           crossfade(prev.row.querySelector(selector), current.row.querySelector(selector));
         }
@@ -1854,7 +1866,7 @@
         '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + (spatial ? ' is-spatial' : '') + (state.lens === 'static' ? ' is-static-lens' : '') + (!state.showStaticReference ? ' hide-static-reference' : '') + '" data-sort="' + state.sortBy + '">' +
           '<div class="csa-rt-main">' +
             (spatial ? buildSpatialCriticalPathHtml(rd) : buildStoryStripHtml(rd) + buildTopStripHtml(rd) + buildStepsHtml(rd, bounds)) +
-            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + incoreEntryHtml() + '</div>' + buildSlowGroupHeading(rd) +
+            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + '</div>' + buildSlowGroupHeading(rd) +
               '<div class="csa-rt-rows">' + buildRowsHtml(rd, bounds).replace(/\stitle="/g, ' data-rt-tip="') + '<div class="csa-rt-slow-enclosure" aria-hidden="true"></div>' + '</div>' +
               buildAxisHtml(rd, bounds) +
             '</div>' +
@@ -1895,7 +1907,7 @@
         render();
         return;
       }
-      const btn = event.target.closest('button');
+      const btn = event.target.closest('button, [data-rt-incore-panel]');
       if (!btn) return;
       if (btn.dataset.rtPopToggle) {
         event.stopPropagation();
@@ -2043,6 +2055,12 @@
     host.addEventListener('click', onClick);
     host.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
+      const incorePanel = event.target.closest?.('[data-rt-incore-panel]');
+      if (incorePanel) {
+        event.preventDefault();
+        incorePanel.click();
+        return;
+      }
       const cpStepEl = event.target.closest?.('[data-rt-step]');
       if (!cpStepEl || cpStepEl.tagName === 'BUTTON') return;
       event.preventDefault();
