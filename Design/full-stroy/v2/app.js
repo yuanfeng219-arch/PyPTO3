@@ -7228,6 +7228,241 @@ return {data,memory,node};
     window.addEventListener('blur',()=>{setLandscapeHover(null);setBullseyeHover(null);});
   }
 
+  // Standalone views share the story snapshot and product renderers.
+  const params = new URLSearchParams(location.search);
+  if (['light','dark'].includes(params.get('theme'))) {
+    state.theme = document.documentElement.dataset.theme = params.get('theme');
+  }
+  const panel = params.get('embedPanel');
+  const EMBED_PANELS = ['contract','gates','release','contract-change','landscape','landscape-stall','landscape-endpoint','landscape-recover'];
+  if (EMBED_PANELS.includes(panel)) {
+    const root = document.createElement('div');
+    root.id = 'storyPanel';
+    document.body.append(root);
+    document.body.dataset.panel = panel;
+    window.PtoStoryFlow.configure({state,data:D,$,cancelAuto:cancelEvolution});
+    const act = Number(params.get('act'));
+    loadActSnapshot(act >= 1 && act <= 5 && Number.isInteger(act) ? act-1 : 4);
+    state.storyRound = /^[0-8]$/.test(params.get('round')) ? Number(params.get('round')) : 8;
+    if (params.get('contract') === 'v1') applyV1Contract();
+    else if (params.get('contract') === 'v3') applyV3Contract();
+    window.PtoStoryFlow.sync();
+
+    const setFittedViewBox = (stage, minX, minY, maxX, maxY, aspect) => {
+      let w = Math.max(10, maxX - minX);
+      let h = Math.max(10, maxY - minY);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      if (w / h > aspect) h = w / aspect;
+      else w = h * aspect;
+      stage.setAttribute('viewBox', `${(cx - w / 2).toFixed(1)} ${(cy - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+      stage.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    };
+
+    const renderStaticLandscape = (w, h) => {
+      const stage = $('stageSvg');
+      root.append(stage);
+      landscapeReplayNeeded = false;
+      drawLandscape($('scene'), w, h);
+      stepLandscapeEngine(performance.now(), true);
+      for (const {id, line, cap0, cap1} of landscapeEngine.whiskerRefs) {
+        for (const item of [line, cap0, cap1]) item.dataset.runId = id;
+      }
+      stopLandscapeEngine();
+      stage.setAttribute('inert', '');
+      return stage;
+    };
+
+    if (panel === 'contract') {
+      if (state.contract.version === 'v1') CD_INLINE_PHRASES.find(([key]) => key === 'generalization')[1] = '小 Shape 退化 ≤10%';
+      state.contractDrawerOpen = true;
+      root.append($('contractDrawer'), $('stageBudgetWrap'));
+      $('contractDrawer').setAttribute('aria-hidden','false');
+      $('contractDrawer').classList.add('is-open');
+      $('stageBudgetWrap').hidden = false;
+      renderContractDrawer();
+      renderStageBudget();
+      $('stageBudgetBtn').onclick = () => state.budgetPopoverOpen ? closeBudgetPopover() : openBudgetPopover();
+    } else if (panel === 'gates') {
+      const view = $('view-gate');
+      root.append(view);
+      view.hidden = false;
+      state.gateCandidateId = '#10';
+      renderGateView();
+      const top = view.querySelector('.release-top');
+      top.prepend(createInspectorRadar());
+      const refresh = () => {
+        const run = state.runs.find(r => r.id === state.gateCandidateId);
+        updateInspectorRadar(run);
+        const pick = top.querySelector('[data-gate-cand="#10"]');
+        const status = r => {
+          const result = gateVerdict(r);
+          return result.pass ? '通过' : result.tone === 'fail' ? '越界' : '预警';
+        };
+        if (pick) pick.textContent = '#10 ' + status(state.runs.find(r=>r.id==='#10'));
+        const dims = D.evaluateRun(run,state.contract).dims;
+        const count = value => Object.values(dims).filter(v => v === value).length;
+        const warnings = count('warn');
+        if (warnings) {
+          $('inspectorRadarPassCount').textContent += ' · ' + warnings + ' 预警';
+          if (!count('fail')) top.querySelector('.release-verdict').textContent = '存在预警 · 需复核';
+        }
+        top.querySelector('[data-radar-axis="4"] text').textContent = '正确性';
+        top.querySelector('.release-hero-metric').textContent = run.p0Latency == null ? '未计时' : run.p0Latency + ' μs';
+      };
+      refresh();
+      top.addEventListener('click', event => {
+        const pick = event.target.closest('[data-gate-cand]');
+        if (!pick) return;
+        event.stopPropagation();
+        state.gateCandidateId = pick.dataset.gateCand;
+        renderGateVerdict();
+        refresh();
+      }, true);
+    } else if (panel === 'release') {
+      const view = $('view-gate');
+      root.append(view);
+      view.hidden = false;
+      state.gateCandidateId = '#11';
+      state.gateAxis = 'gen';
+      renderGateView();
+      view.addEventListener('click', event => {
+        const pick = event.target.closest('[data-gate-cand]');
+        if (pick) {
+          event.stopPropagation();
+          state.gateCandidateId = pick.dataset.gateCand;
+          renderGateVerdict();
+          renderGatePlot(false);
+          return;
+        }
+        const ax = event.target.closest('[data-gate-axis]');
+        if (ax) {
+          event.stopPropagation();
+          if (ax.dataset.gateAxis === state.gateAxis) return;
+          state.gateAxis = ax.dataset.gateAxis;
+          view.querySelectorAll('[data-gate-axis]').forEach(x => x.setAttribute('aria-pressed', String(x === ax)));
+          renderGatePlot(true);
+        }
+      }, true);
+    } else if (panel === 'contract-change') {
+      const card = $('interventionCard');
+      const stage = renderStaticLandscape(1540, 900);
+      root.append(card);
+      card.removeAttribute('aria-modal');
+      state.story.gate.choice = state.contract.version === 'v3' ? 'tighten-v3' : 'ship-v1';
+      renderInterventionCard('gate');
+
+      // Frame #10 and #11 strictly inside the right half of the 1240x366 stage so the left popover NEVER covers either sphere.
+      const p10 = stagePositions['#10'];
+      const p11 = stagePositions['#11'];
+      const panelW = 1240, panelH = 366;
+      const leftSphereX = Math.min(p10.cx - p10.r, p11.cx - p11.r) - 28;
+      const rightContentX = Math.max(p11.cx + p11.r + 315, 1565);
+      const rightSpan = rightContentX - leftSphereX;
+      const vbW = Math.max(1180, rightSpan / 0.49);
+      const vbH = vbW * (panelH / panelW);
+      const vbX = leftSphereX - vbW * 0.485;
+      const midY = (Math.min(p10.cy - p10.r, p11.cy - p11.r) + Math.max(p10.cy + p10.r, p11.cy + p11.r)) / 2;
+      const vbY = midY - vbH * 0.56;
+      stage.setAttribute('viewBox', `${vbX.toFixed(1)} ${vbY.toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`);
+      stage.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+      // Hide distant left callouts (#7/#9) so only #10 and #11 stay clean on the right.
+      stage.querySelectorAll('.landscape-callout').forEach(el => {
+        const txt = el.textContent || '';
+        if (!txt.includes('#10') && !txt.includes('#11')) el.style.display = 'none';
+      });
+
+      const toggle = document.createElement('button');
+      toggle.className = 'iv-pill';
+      toggle.dataset.interventionId = 'ha-gate';
+      toggle.textContent = '收紧门禁 v1→v3';
+      toggle.setAttribute('aria-controls', card.id);
+      toggle.setAttribute('aria-expanded', 'true');
+      const midSphereX = ((p10.cx + p11.cx) / 2 - vbX) / vbW * panelW;
+      toggle.style.left = Math.round(Math.max(640, Math.min(panelW - 120, midSphereX))) + 'px';
+      root.append(toggle);
+      card.querySelector('.iv-pill').textContent = '收紧门禁';
+      toggle.onclick = $('closeInterventionBtn').onclick = () => {
+        card.hidden = !card.hidden;
+        toggle.setAttribute('aria-expanded', String(!card.hidden));
+      };
+      card.querySelector('.cc-causal-btn').onclick = () => {
+        stage.querySelector('.landscape-bubble[data-run-id="#10"] .bubble-disc')
+          .animate([{stroke:'white',strokeWidth:4},{stroke:'transparent',strokeWidth:0}],700);
+      };
+      const link = card.querySelector('.cc-ledger-link');
+      const reason = card.querySelector('.iv-reason-text');
+      const summary = reason.textContent;
+      link.onclick = () => {
+        const details = reason.textContent === summary;
+        reason.textContent = details
+          ? '小 Shape 退化上限从 +10% 收紧到 +2%。#10 实测 +5.5%，按 v1 预警，按 v3 判为失效。'
+          : summary;
+        link.textContent = details ? '返回结论 ↩' : '约束变更 ↗';
+      };
+    } else if (panel === 'landscape') {
+      const stage = renderStaticLandscape(1540, 740);
+      const pts = Object.values(stagePositions);
+      const minY = Math.min(182, ...pts.map(p => p.cy - p.r - 36));
+      const maxY = Math.max(648, ...pts.map(p => p.cy + p.r + 58));
+      setFittedViewBox(stage, 44, minY, 1528, maxY, 1340 / 388);
+    } else {
+      const stage = renderStaticLandscape(1540, 740);
+      const cropFocus = {
+        'landscape-stall': ['#6', '#8', '#9'],
+        'landscape-endpoint': ['#10', '#11'],
+        'landscape-recover': ['#2', '#4'],
+      }[panel];
+      const focusSet = new Set(cropFocus);
+
+      stage.querySelectorAll('.landscape-callouts-layer, .landscape-business-layer').forEach(el => { el.style.display = 'none'; });
+      stage.querySelectorAll('.landscape-bubble').forEach(el => {
+        const id = el.dataset.runId;
+        if (!focusSet.has(id)) el.style.opacity = '0.08';
+      });
+      stage.querySelectorAll('.landscape-whiskers-layer [data-run-id]').forEach(el => {
+        if (!focusSet.has(el.dataset.runId)) el.style.opacity = '0.06';
+      });
+      stage.querySelectorAll('.landscape-edges-layer path').forEach(el => {
+        const isRollback = el.classList.contains('ls-rollback-edge') || el.getAttribute('stroke-dasharray');
+        const fromId = el.dataset.from || el.dataset.parent || '';
+        const toId = el.dataset.to || el.dataset.runId || '';
+        if (fromId && toId) {
+          if (!(focusSet.has(fromId) && focusSet.has(toId))) el.style.opacity = '0.1';
+        } else if (panel === 'landscape-recover' && isRollback) {
+          el.style.opacity = '0.95';
+        } else if (panel !== 'landscape-stall') {
+          el.style.opacity = '0.35';
+        }
+      });
+      if (panel !== 'landscape-stall') {
+        stage.querySelectorAll('.landscape-stall-layer').forEach(el => { el.style.display = 'none'; });
+      }
+      if (panel === 'landscape-stall' || panel === 'landscape-recover') {
+        stage.querySelectorAll('.landscape-axes-layer text, .landscape-bands-layer').forEach(el => { el.style.opacity = '0.28'; });
+      }
+
+      const pts = cropFocus.map(id => stagePositions[id]).filter(Boolean);
+      const padX = panel === 'landscape-stall' ? 68 : 76;
+      const padTop = panel === 'landscape-stall' ? 54 : panel === 'landscape-endpoint' ? 48 : 42;
+      const padBot = panel === 'landscape-recover' ? 64 : 46;
+      const minX = Math.min(...pts.map(p => p.cx - p.r)) - padX;
+      const maxX = Math.max(...pts.map(p => p.cx + p.r)) + padX;
+      const minY = Math.min(...pts.map(p => p.cy - p.r)) - padTop;
+      const maxY = Math.max(...pts.map(p => p.cy + p.r)) + padBot;
+      setFittedViewBox(stage, minX, minY, maxX, maxY, 440 / 154);
+    }
+    const fit = () => {
+      const scale = Math.min(innerWidth/root.offsetWidth, innerHeight/root.offsetHeight);
+      root.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    };
+    new ResizeObserver(fit).observe(root);
+    window.addEventListener('resize', fit);
+    fit();
+    return;
+  }
+
   // ---------- Boot ----------
   wireStaticEvents();
   window.PtoStoryFlow.configure({state,data:D,$,cancelAuto:cancelEvolution,loadAct:loadActSnapshot,render:renderAll,openTool:openSingleToolModal,closeTool:closeToolModal,applyV3:applyV3Contract,launch:launchCodexCanvas,toast:showToast});
