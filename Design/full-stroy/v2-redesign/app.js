@@ -3,9 +3,10 @@ import { createInterventionPreview } from './src/views/intervention-preview.js?v
 import { computeSwimlane } from './src/layouts/swimlane.js';
 import { computeDialFrame } from './src/layouts/bullseye.js?v=125';
 import { computeLandscapeLayout } from './src/layouts/landscape.js?v=126';
-import { createPlayback } from './src/scenario/playback.js';
-import { applyScenario } from './src/scenario/snapshot.js';
-import { createDiffView } from './src/views/diff.js';
+import { createPlayback } from './src/scenario/playback.js?v=149';
+import { applyScenario } from './src/scenario/snapshot.js?v=149';
+import { precisionContext, isPrecisionResult, recordPrecision } from './src/scenario/precision.js';
+import { createDiffView } from './src/views/diff.js?v=149';
 import { createGateView } from './src/views/gate.js';
 import { createState, cloneContract } from './src/core/state.js?v=132';
 import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
@@ -34,43 +35,65 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     clearTimeout(evolutionTimer);
     evolutionTimer = null;
   }
-  function evolutionSettled() {
-    return ![1, 2].includes(state.act) || state.evolutionStep >= 4;
+  // Act 2 has two decision points: experiment #4 in R2, then #5 in R3.
+  function atPrecisionStop() {
+    return state.act === 1 && state.evolutionStep === 2;
   }
-  function startEvolution() {
+  function evolutionSettled() {
+    return state.act === 1 ? state.evolutionStep >= 2 : state.act !== 2 || state.evolutionStep >= 4;
+  }
+  function recordStoryRound(round) {
+    const url = new URL(location.href);
+    if (!round && !url.searchParams.has('round') && !url.searchParams.has('act')) return;
+    url.searchParams.set('act', String(state.act + 1));
+    if (round) url.searchParams.set('round', String(round));
+    else url.searchParams.delete('round');
+    url.searchParams.delete('precisionDisposition');
+    history.replaceState(history.state, '', url);
+  }
+  function startEvolution(initialRound = 0) {
     cancelEvolution();
     const generation = evolutionGeneration;
     const act = state.act;
-    const isPass = act === 1;
-    const rounds = isPass ? [0, 1, 2, 3, 3] : [3, 4, 5, 6, 6];
-    const last = rounds.length - 1;
+    const isAct2 = act === 1;
+    const rounds = isAct2 ? [0, 1, 2, 3] : [3, 4, 5, 6, 6];
+    const last = isAct2 ? (initialRound === 3 ? 3 : 2) : rounds.length - 1;
     const source = state.runs.map(r => ({...r}));
     const sourceAudit = [...state.auditEvents];
     const sourceThread = [...state.threadMessages];
     function step(n) {
       if (generation !== evolutionGeneration || state.act !== act) return;
-      if (n && (state.activeView !== 'canvas' || state.inspectorOpen || document.querySelector('.modal-backdrop:not([hidden]),.floating-panel:not([hidden])'))) { cancelEvolution(); return; }
+      if (n > initialRound && (state.activeView !== 'canvas' || state.inspectorOpen || document.querySelector('.modal-backdrop:not([hidden]),.floating-panel:not([hidden])'))) { cancelEvolution(); return; }
       state.evolutionStep = n;
       const settled = n === last;
       document.body.classList.toggle('evolution-alert-arriving', settled);
       state.runs = source.filter(r => r.round <= rounds[n]);
       state.alertEvidenceOpen = settled;
-      if (!isPass) state.story.refute.viewed = settled;
+      if (!isAct2) state.story.refute.viewed = settled;
       const latest = [...state.runs].filter(r=>r.buildOk&&r.testsOk).sort((a,b)=>a.p0Latency-b.p0Latency)[0];
-      state.selectedRunId = isPass && settled ? '#5' : latest?.id || '#0';
+      state.selectedRunId = isAct2 && settled ? (atPrecisionStop() ? '#4' : '#5') : latest?.id || '#0';
       state.bullseyeFocusId = state.selectedRunId;
       state.gateCandidateId = latest?.id || '#0';
       state.auditEvents = sourceAudit.filter(e=>settled || !/停滞|连续 3 轮/.test(e.title));
       state.threadMessages = settled ? [...sourceThread] : [{role:'agent',ts:'14:02',text:rounds[n]===0 ? '#0 基线已完成，开始逐轮探索。' : `Round ${rounds[n]} 实验完成，继续探索下一轮。`}];
       const incore = state.lanes.find(l=>l.id==='lane-incore');
-      if (incore) incore.status = settled && !isPass ? 'plateau' : 'active';
-      landscapeMorphPending = n > 0 && !settled;
+      if (incore) incore.status = settled && !isAct2 ? 'plateau' : 'active';
+      if (isAct2 && settled) {
+        recordStoryRound(n);
+        if (atPrecisionStop()) {
+          state.threadMessages = [{role:'agent', ts:'场景记录', text:'#3 stage2：398 μs。#4 从父 #2 的 452 μs 改善至 410 μs（−9.3%），Golden 未通过；先调查精度，再继续 R3。'}];
+          if (state.isPlaying) stopPlayback();
+        } else {
+          state.threadMessages = [{role:'agent', ts:'14:08', text:'#5 三级预取在 P36 分配内存地址阶段超出 UB 预算 42 KB，编译已拦截。'}];
+        }
+      }
+      landscapeMorphPending = n > 0 && (isAct2 || !settled);
       renderAll();
-      if (n < last) evolutionTimer = setTimeout(()=>step(n+1), n===last-1 ? 550 : isPass ? 720 : 700);
+      if (n < last) evolutionTimer = setTimeout(()=>step(n+1), isAct2 ? 720 : n===last-1 ? 550 : 700);
       else evolutionTimer = null;
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) step(last);
-    else step(0);
+    else step(initialRound);
   }
   let introTransitionId = 0;
   async function launchCodexCanvas() {
@@ -334,7 +357,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
   function goToStoryAct(actNum) {
     stopPlayback();
-    loadActSnapshot(actNum, { keepView: true });
+    loadActSnapshot(actNum, { keepView: true, keepPrecision: actNum >= 2 });
     renderAll();
     if (actNum !== 0) showToast(actNum === 3 ? '#10 边界退化待确认' : actNum === 4 ? '#11 达成 214.0 μs · 6/6 门禁通过' : '已切换探索阶段');
   }
@@ -401,7 +424,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if (actNum >= 4) applyV3Contract();
     else applyV1Contract();
 
+    const precisionEvents = options.keepPrecision ? state.auditEvents.filter(e => e.title.startsWith('#4 ')) : [];
     applyScenario(state, actNum, D, syncStoryLanes, syncStoryAnchors);
+    state.auditEvents.splice(2, 0, ...precisionEvents);
+    if (actNum !== 1) recordStoryRound(null);
     if (actNum === 0) {
       state.runs = []; state.lanes = []; state.humanAnchors = [];
       state.auditEvents = []; state.reflexionRules = []; state.threadMessages = [];
@@ -414,11 +440,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if (actNum === 1) {
       state.runs = state.runs.filter(r => r.round <= 3);
       state.humanAnchors = [];
-      state.reflexionRules = state.reflexionRules.filter(r => r.id !== 'rx-1');
-      state.threadMessages = [{role:'agent',ts:'14:08',text:'#5 三级预取在 P36 分配内存地址阶段超出 UB 预算 42 KB，编译已拦截。'}];
+      state.reflexionRules = state.reflexionRules.filter(r => r.id !== 'rx-1' && (options.round === 3 || r.id !== 'rx-2'));
       state.auditEvents = state.auditEvents.filter(e => !/#11|停滞|连续 3 轮/.test(e.title));
     }
-    if ([1, 2].includes(actNum)) startEvolution();
+    if ([1, 2].includes(actNum)) startEvolution(actNum === 1 ? options.round : 0);
   }
 
   // ---------- Computed Helpers ----------
@@ -599,7 +624,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     $('badgeGateDot').className = 'tab-status-dot';
     const ACT_TIPS = [
       'Act 1 · Codex 从头编写算子',
-      'Act 2 · 编译期内存拦截与 Pass 编译观测',
+      'Act 2 · 精度定位与 Pass 编译观测',
       'Act 3 · 继续演进与停滞决策',
       'Act 4 · 边界告警与 Fork 决策',
       'Act 5 · 收敛验收',
@@ -701,7 +726,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
           <div class="fc-memory-scales">${[['Workspace',32,64],['Mat L1',128,512],['Left L0A',32,64],['Right L0B',32,64],['Acc L0C',64,128],['Bias',1,4]].map(([label,n,max])=>`<div><span>${label}</span><div class="fc-memory-bar"><i style="width:${n/max*100}%"></i></div><small>${n}/${max} KB</small></div>`).join('')}</div><div class="fc-confirm-line">${confirm('workspace','Workspace ≤ 64KB')}</div>
         </section>
         <section class="fc-widget fc-precision" data-constraint-group="precision">${head('3. 精度','FP16/BF16 · PyTorch Golden 对照')}
-          <div class="fc-plot">${svg('fcPrecision',116,contractHatch('fcPrecHatch')+`<rect x="34" y="27" width="368" height="58" fill="url(#fcPrecHatch)"/>`+[34,218,402,586].map((x,i)=>line(x,26,x,86,i===2?'fc-limit':'fc-grid')+text(x,106,['1e-5','1e-4','1e-3 红线','1e-2'][i],i===2?'fc-bad':'fc-axis','middle')).join('')+line(34,58,586,58)+`<circle cx="288" cy="58" r="5" class="fc-good"/><circle cx="575" cy="58" r="5" class="fc-bad"/>`+text(288,18,'#11 · 2.4e-4 · PASS','fc-good','middle')+text(580,79,'#4 · 8.7e-3 · Acc 溢出 FAIL','fc-bad','end'))}</div><div class="fc-confirm-line">${confirm('precisionMargin','极端值精度裕度 ≥20%')}<button class="fc-golden" data-tip="FP16/BF16 与 PyTorch Golden 逐元素对照；同时核对极端值与尾块覆盖" id="fcGolden">Golden 核查 ↗</button></div>
+          <div class="fc-plot">${svg('fcPrecision',116,contractHatch('fcPrecHatch')+`<rect x="34" y="27" width="368" height="58" fill="url(#fcPrecHatch)"/>`+[34,218,402,586].map((x,i)=>line(x,26,x,86,i===2?'fc-limit':'fc-grid')+text(x,106,['1e-5','1e-4','逐元素容差','1e-2'][i],i===2?'fc-bad':'fc-axis','middle')).join('')+line(34,58,586,58)+`<circle cx="288" cy="58" r="5" class="fc-good"/><circle cx="575" cy="58" r="5" class="fc-bad"/>`+text(288,18,'#11 · 2.0e-3 · PASS','fc-good','middle')+text(580,79,'#4 · maxRelErr 1.9e-2 · FAIL','fc-bad','end'))}</div><div class="fc-confirm-line">${confirm('precisionMargin','极端值精度裕度 ≥20%')}<button class="fc-golden" data-tip="FP16/BF16 与 PyTorch Golden 逐元素对照；同时核对极端值与尾块覆盖" id="fcGolden">Golden 核查 ↗</button></div>
         </section>
       </div>
       <div class="fc-gates">${[['correctness','2. 正确性',['编译通过','无 NaN/Inf','多核同步无死锁','Bitwise 确定性'],'correctness'],['engineering','6. 规范',['PyPTO Tensor/Tile/Block','无硬编码 Shape','零私有算子依赖','可复现构建'],'topology']].map(([group,label,items,key])=>`<section data-constraint-group="${group}"><strong>${label}</strong><div class="fc-gate-dots">${items.map((t,i)=>`<span><i class="${i===3&&d.certainty[key]!=='explicit'?'is-inferred':''}"></i>${t}${i===3&&d.certainty[key]!=='explicit'?`<button data-confirm-rule="${key}">确认</button>`:''}</span>`).join('')}</div></section>`).join('')}</div>
@@ -881,13 +906,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
     // 4. 精度 · full-width 1:1 log-margin bar (22px), one red wall + jewel + muted outside dot
     const rtolX=cdPrecX(1/128,W);
-    const precTip='#11: rtol 2.0e-3 (裕度 74% · 通过) · 红线 1/128 (7.8e-3) · #4: 1.9e-2 超限';
+    const precTip='历史场景摘要：#11 maxRelErr 2.0e-3、#4 1.9e-2。逐元素按 abs(actual−golden) ≤ atol + rtol×abs(golden) 判定；不以摘要误差直接替代全部元素门禁。';
     const prec=contractHatch('cdPrecHatch')+
       `<rect class="cd-track" x="4" y="4" width="${(W-8).toFixed(2)}" height="14" rx="3.5"/>`+
       `<rect class="cd-safe" x="4" y="4" width="${Math.max(0,rtolX-4).toFixed(2)}" height="14" rx="3.5" fill="url(#cdPrecHatch)"/>`+
       line(rtolX,1,rtolX,21,'cd-wall')+
       `<circle class="cd-anchor cd-jewel" cx="${cdPrecX(2e-3,W).toFixed(2)}" cy="11" r="3.4" fill="var(--ss-pass)" data-tip="#11 · rtol 2.0e-3 · 裕度 74% · 通过"/>`+
-      `<circle class="cd-hist" cx="${cdPrecX(1.9e-2,W).toFixed(2)}" cy="11" r="2.6" fill="var(--ss-anomaly)" data-tip="#4 · rtol 1.9e-2 · 超 1/128 (7.8e-3)"/>`;
+      `<circle class="cd-hist" cx="${cdPrecX(1.9e-2,W).toFixed(2)}" cy="11" r="2.6" fill="var(--ss-anomaly)" data-tip="#4 · maxRelErr 1.9e-2 · Golden 未通过"/>`;
 
     // 5 & 6. Bottom 2 Compact Modules · 正确性 (4/4) & 规范 (3/4 → 4/4)
     const engConfirmed=d.certainty.topology==='explicit';
@@ -2209,6 +2234,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       iframe.onload = null;
       iframe.src = 'about:blank';
       delete iframe.dataset.engine;
+      delete iframe.dataset.storyContext;
       delete iframe.dataset.pendingCsaView;
       delete iframe.dataset.loadedCsaView;
       delete iframe.dataset.csaLoaded;
@@ -2287,13 +2313,18 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   function openSingleToolModal(toolKey, scopeRun = null, opts = {}) {
     cancelEvolution();
     const CSA_VIEWS = ['graph', 'assignment', 'pipeline'];
-    const focusView = opts && CSA_VIEWS.includes(opts.focusView) ? opts.focusView : null;
+    const run = scopeRun || state.runs.find((r) => r.id === state.selectedRunId) || state.runs[0];
+    const precision = toolKey === 'compute-explorer' && run?.id === '#4';
+    const focusView = precision ? 'graph' : CSA_VIEWS.includes(opts.focusView) ? opts.focusView : null;
     const initialKey = toolKey === 'compute-explorer'
       ? (focusView || 'assignment')
       : (['pass-inspector', 'source-view', 'perf-lane', ...CSA_VIEWS].includes(toolKey) ? toolKey : 'assignment');
 
-    const run = scopeRun || state.runs.find((r) => r.id === state.selectedRunId) || state.runs[0];
     const iframe = $('toolModalIframe');
+    const context = precision ? JSON.stringify(precisionContext(state, run)) : '';
+    if ((iframe.dataset.storyContext || '') !== context) closeToolModal();
+    iframe.dataset.storyContext = context;
+    const contextQuery = '&storyUI=v2-redesign' + (context ? '&storyContext=' + encodeURIComponent(context) : '');
     const standaloneLink = $('toolStandaloneLink');
     const titleEl = $('toolModalTitle');
     const dotEl = $('toolContextDot');
@@ -2301,7 +2332,29 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const modeTitleEl = $('toolModalModeTitle');
 
     if (titleEl) titleEl.textContent = toolKey === 'pass-inspector' ? `${run?.id || ''} · ${run?.id === '#5' ? 'P36 内存地址分配' : run?.id === '#11' ? 'P36 内存复用' : 'Pass 编译观测'}` : formatEvidenceAnchor(run);
-    $('refuteWithEvidenceBtn').textContent = toolKey === 'pass-inspector' ? state.act === 1 && run?.id === '#5' ? '沉淀禁区并继续' : '返回画布' : '采纳证据并继续';
+    const passAction = state.act === 1 && run?.id === '#5' ? '沉淀禁区并继续' : '返回画布';
+    const action = $('refuteWithEvidenceBtn');
+    // Graph owns the precision decision. Back only dismisses the investigation.
+    action.hidden = precision;
+    action.textContent = precision ? '' : toolKey === 'pass-inspector' ? passAction : '采纳证据并继续';
+    const back = $('closeToolModalBtn');
+    back.dataset.tip = precision ? '返回画布，不记录回退 (Esc)' : '返回演进画布并保持原视角与选择 (Esc)';
+    function styleExplorerHeader(view) {
+      const compact = CSA_VIEWS.includes(view);
+      document.querySelectorAll('#toolModalSwitch .ed-tab').forEach((b) => {
+        const active = compact && b.dataset.tool === view;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+
+      if (compact) {
+        standaloneLink.hidden = false;
+        standaloneLink.href = `../../PyPTO-Compute-Explorer-UI/csa.html?view=${view}&v=176${contextQuery}`;
+        switchEl.dataset.liquidGlass = 'control';
+      } else switchEl.removeAttribute('data-liquid-glass');
+      back.querySelector('.ed-back-label').textContent = compact || precision ? '返回画布' : '返回演进画布';
+      standaloneLink.querySelector('span').textContent = compact ? '完整版 ↗' : '在完整版中打开 ↗';
+    }
     if (dotEl) {
       const isOom = run && (run.id === '#5' || run.status === 'oom' || (typeof run.vecKB === 'number' && run.vecKB > 192));
       const isPass = run && run.id === '#11';
@@ -2343,18 +2396,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       const isCsa = CSA_VIEWS.includes(k);
 
       if (switchEl) switchEl.hidden = !isCsa;
+      styleExplorerHeader(k);
       if (modeTitleEl) {
         modeTitleEl.hidden = isCsa;
         if (!isCsa) {
           modeTitleEl.textContent = k === 'pass-inspector' ? 'Pass 编译观测 · qk_pv' : isSource ? '源码锚点' : 'Device Perf Lane';
         }
       }
-
-      document.querySelectorAll('#toolModalSwitch .ed-tab').forEach((b) => {
-        const active = isCsa && b.dataset.tool === k;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
 
       if (standaloneLink) {
         if (isSource) {
@@ -2365,9 +2413,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         } else if (k === 'perf-lane') {
           standaloneLink.hidden = false;
           standaloneLink.href = '../../device-perf-lane/index.html';
-        } else {
-          standaloneLink.hidden = false;
-          standaloneLink.href = `../../PyPTO-Compute-Explorer-UI/csa.html?view=${k}&v=78`;
         }
       }
 
@@ -2409,7 +2454,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       }
 
       if (isCsa) {
-        const buildCsaUrl = (viewKey) => `../../PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&embed=1&v=78`;
+        const buildCsaUrl = (viewKey) => `../../PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&embed=1&v=176${contextQuery}`;
         const reloadCsaIframe = (viewKey) => {
           delete iframe.dataset.csaLoaded;
           iframe.dataset.loadedCsaView = viewKey;
@@ -2466,6 +2511,14 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         delete iframe.dataset.csaLoaded;
         iframe.onload = () => {
           iframe.dataset.csaLoaded = '1';
+          // A drawer link already navigates Explorer. Mirror its committed destination only.
+          const doc = iframe.contentDocument;
+          doc?.addEventListener('csa-view-change', ({ detail }) => {
+            if (iframe.dataset.tool === detail?.tab || !CSA_VIEWS.includes(detail?.tab)
+              || doc.querySelector('[data-csa-scrubbing="1"]')) return;
+            syncToolModalP9Slider(detail.tab);
+            syncToolModalChromeOnly(detail.tab);
+          });
           const target = iframe.dataset.pendingCsaView || k;
           if (target !== iframe.dataset.loadedCsaView) {
             switchCsaView(target);
@@ -2484,15 +2537,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
     function syncToolModalChromeOnly(viewKey) {
       if (!CSA_VIEWS.includes(viewKey)) return;
-      document.querySelectorAll('#toolModalSwitch .ed-tab').forEach((b) => {
-        const active = b.dataset.tool === viewKey;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      if (standaloneLink) {
-        standaloneLink.hidden = false;
-        standaloneLink.href = `../../PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&v=78`;
-      }
+      styleExplorerHeader(viewKey);
       iframe.dataset.tool = viewKey;
       iframe.dataset.pendingCsaView = viewKey;
       iframe.dataset.loadedCsaView = viewKey;
@@ -2760,12 +2805,14 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       }
     }
 
+    $('demoHoverTip').hidden = true;
     $('toolModalBackdrop').hidden = false;
     setTool(initialKey);
 
     $('refuteWithEvidenceBtn').onclick = () => {
       const activeTool = iframe.dataset.tool || initialKey;
       closeToolModal();
+      if (precision) return;
       if (activeTool === 'pass-inspector') {
         if (state.act === 1 && run?.id === '#5') handleAlertDockOption(1);
         return;
@@ -3326,7 +3373,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     else if(isAdoptedChampion(r))sub='6/6 全门禁通过';
     else if(state.contract.p1GuardrailEnabled && r.p1RegressionPct>state.contract.p1MaxRegressionPct)sub=`泛化 +${r.p1RegressionPct.toFixed(1)}% 违例`;
     else if(r.id==='#0')sub='1.00× · 核组极差 2.50×';
-    else if(r.id==='#4')sub='Acc 降精度越界';
+    else if(r.id==='#4')sub='Golden 未过 · 根因待核查';
     else if(r.id==='#7')sub='原位写回 · 性能回退';
     else {
       const sp=numeric(r)?`${(482/r.p0Latency).toFixed(2)}×`:'';
@@ -4149,7 +4196,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       return Math.min(Math.max(16, rawX), maxX);
     };
 
-    const targetIds = state.act === 1 ? ['#5'] : state.act === 2 ? ['#6', '#8', '#9'] : ['#10'];
+    const targetIds = state.act === 1 ? [atPrecisionStop() ? '#4' : '#5'] : state.act === 2 ? ['#6', '#8', '#9'] : ['#10'];
     const nodes = [...document.querySelectorAll('#scene .canvas-node')].filter((n) =>
       targetIds.some((id) => n.dataset.runId === id || n.getAttribute('aria-label')?.startsWith(id + ' '))
     );
@@ -4340,6 +4387,22 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     document.querySelectorAll('.landscape-callout[data-run-id="#7"]').forEach(n => {
       n.style.display = state.act === 1 && state.alertEvidenceOpen ? 'none' : '';
     });
+    if (state.activeView === 'canvas' && atPrecisionStop() && state.alertEvidenceOpen) {
+      card.innerHTML = `<header class="ev-head">
+        <h3 class="ev-title">Golden 对拍未通过</h3>
+        <span class="ev-metric mono">#4 · 410 μs</span>
+        <button type="button" class="ads-close" data-ev-action="close" aria-label="关闭精度告警" data-tip="关闭精度告警"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </header>
+      <p class="ev-cause">耗时比 #2 缩短 <strong>9.3%</strong>，但精度未达标。<br>查看超差 Tensor 的数值与源码，核查原因。</p>
+      <footer class="ev-foot">
+        <button type="button" class="ev-primary-cta ev-precision-cta" data-investigation-open="precision" data-tip="在计算图中定位首个超差 Tensor">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1v4m0 10v4M1 10h4m10 0h4"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg>
+          在计算图定位精度
+        </button>
+      </footer>`;
+      card.hidden = false;
+      return;
+    }
     if (state.activeView === 'canvas' && state.act === 1 && state.alertEvidenceOpen) {
       card.innerHTML = `<header class="ev-head"><h3 class="ev-title">编译期 UB 越界拦截</h3><span class="ev-metric mono">#5 · +42 KB</span><button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
         <div class="ev-svg-wrap"><svg width="100%" height="56" viewBox="0 0 400 70" role="img" aria-label="Vec 需求 234 KB，超过 192 KB 预算 42 KB"><text x="10" y="13" fill="var(--ss-text-secondary)" font-size="10">Vec 需求 234 KB</text><text x="292" y="13" text-anchor="middle" fill="var(--ss-coral, #ed907e)" font-size="10">192 KB 预算上限</text><rect x="10" y="27" width="282" height="16" fill="var(--ss-text-secondary)" opacity=".5"/><rect x="292" y="27" width="62" height="16" fill="var(--ss-coral, #ed907e)"/><path d="M292 20V53" stroke="var(--ss-coral, #ed907e)" stroke-dasharray="3 3"/><text x="354" y="65" text-anchor="end" fill="var(--ss-coral, #ed907e)" font-size="10">+42 KB · 编译拦截</text></svg></div>
@@ -4397,6 +4460,17 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
   function getAlertDockConfig() {
     if (state.activeView !== 'canvas' || !evolutionSettled()) return null;
+    if (atPrecisionStop()) {
+      return {
+        stage: 'alert', reopenLabel: '#4 精度告警 · 展开处理方案',
+        question: '#4 性能改善但 Golden 未通过，你想如何处理？',
+        options: [
+          { num: '1', label: '在原计算图诊断精度，核查 Tensor 与源码' },
+          { num: '2', label: '采用推荐处置：保留 Ring，撤销提前舍入并回退 #2，继续演进', recommended: true },
+        ],
+        placeholder: '填写其他精度处理意见...',
+      };
+    }
     if (state.act === 1) {
       return {stage:'alert',reopenLabel:'#5 编译期内存越界 · 展开诊断与决策', question:'#5 编译期内存越界被拦截，你想如何处理？',options:[{num:'1',label:'保留三级预取，调小分块',selected:state.passDecision==='smaller-tile'},{num:'2',label:'将 UB 限为 2 槽以内，继续演进',recommended:true,selected:false}],placeholder:'填写其他优化方向...'};
     }
@@ -4504,7 +4578,38 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     requestAnimationFrame(syncOverlayPositions);
   }
 
+  function openPrecision() {
+    openSingleToolModal('compute-explorer', state.runs.find(r => r.id === '#4'));
+  }
+
+  function showPrecisionFeedback() {
+    state.alertDockDismissed = false;
+    state.alertEvidenceOpen = true;
+    state.alertDockFeedback = '精度处置已记录：回退 #2，同输入复验恢复，未复测性能。请确认继续 R3。';
+  }
+
+  function receivePrecision(event) {
+    const frame = $('toolModalIframe');
+    if (frame.hidden || !isPrecisionResult(event, frame)) return;
+    closeToolModal();
+    recordPrecision(state, event.data);
+    state.inspectorOpen = false;
+    if (atPrecisionStop()) showPrecisionFeedback();
+    renderAll();
+    showToast(atPrecisionStop() ? '已记录 #4 处置，等待专家确认继续 R3' : '已记录 #4 处置');
+  }
+
   function handleAlertDockOption(idx) {
+    if (atPrecisionStop()) {
+      if (idx === 0) return openPrecision();
+      recordPrecision(state);
+      state.alertDockDraft = '';
+      state.alertDockFeedback = '';
+      state.inspectorOpen = false;
+      state.runs.push(...D.BASE_RUNS.filter(r => r.round === 3).map(r => ({ ...r, isRunning: false })));
+      startEvolution(3);
+      return;
+    }
     if (state.act === 1) {
       state.passDecision = idx === 1 ? 'ub-ban' : 'smaller-tile';
       if (idx === 1) {
@@ -5037,7 +5142,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       hero = `${r.p0Latency.toFixed(1)} μs`;
       if (isAdoptedChampion(r)) sub = '6/6 全门禁通过 · 已采纳';
       else if (state.contract.p1GuardrailEnabled && r.p1RegressionPct > state.contract.p1MaxRegressionPct) sub = `泛化 +${r.p1RegressionPct.toFixed(1)}% 违例`;
-      else if (r.id === '#4') sub = '精度越界 · 性能回退';
+      else if (r.id === '#4') sub = 'Golden 未过 · 根因待核查';
       else if (r.id === '#7') sub = '原位写回 · 性能回退';
       else if (['#6', '#8', '#9'].includes(r.id)) sub = '同半径原地绕圈 · 停滞';
       else if (r.id === '#0') sub = '1.00× · 基线 482 μs';
@@ -6291,7 +6396,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       $('contractDrawer').scrollTop=0;
       $('cdHeadToggle').focus({preventScroll:true});
     });
-    on('playbackBtn','click',togglePlayback);
+    on('playbackBtn','click',()=>{
+      if (!atPrecisionStop()) return togglePlayback();
+      state.alertDockDismissed = false;
+      state.alertEvidenceOpen = true;
+      renderAlertExperience();
+    });
     on('alertReopenPill','click',()=>{
       state.alertDockDismissed = false;
       state.alertHoldMode = false;
@@ -6334,7 +6444,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         handleAlertDockCustomSubmit(inp ? inp.value : state.alertDockDraft);
       }
     });
+    window.addEventListener('message', receivePrecision);
     on('stageEvidenceCard','click',(e)=>{
+      if (e.target.closest('[data-investigation-open="precision"]')) return openPrecision();
       const btn = e.target.closest('[data-ev-action]');
       if (!btn) return;
       const act = btn.dataset.evAction;
@@ -6583,7 +6695,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   const hasUrlAct = Number.isInteger(requestedAct) && requestedAct >= 1 && requestedAct <= 5;
   const requestedView = params.get('view');
   const validViews = ['canvas', 'diff', 'gate'];
-  const restoredView = requestedAct === 1 ? 'canvas' : validViews.includes(requestedView)
+  const restoredView = requestedAct === 1 || (requestedAct === 2 && !requestedView) ? 'canvas' : validViews.includes(requestedView)
     ? requestedView
     : (saved && validViews.includes(saved.activeView) ? saved.activeView : 'canvas');
   let bootAct = hasUrlAct
@@ -6597,7 +6709,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     input.checked = input.value === state[input.name];
   });
   if (saved && saved.canvasScheme) state.canvasScheme = saved.canvasScheme;
-  loadActSnapshot(bootAct, { defaultView: restoredView });
+  const round = bootAct === 1 ? Number(params.get('round')) : 0;
+  const directRound = round === 2 || round === 3 ? round : 0;
+  loadActSnapshot(bootAct, { defaultView: restoredView, round: directRound });
+  if (atPrecisionStop() && params.get('precisionDisposition') === 'rollback-2') {
+    showPrecisionFeedback();
+    state.auditEvents.push({ts:'独立工具返回',kind:'human',title:'#4 精度调查已处置 → #2',detail:'precision-seed-43-full-v2 同输入演算修复恢复；保留 Ring 与 qk_exp_bf16，未复测性能。'});
+  }
   if (saved && Array.isArray(saved.diffRunIds) && saved.diffRunIds.length >= 2) {
     state.diffRunIds = saved.diffRunIds;
     if (saved.diffBaseline && saved.diffRunIds.includes(saved.diffBaseline)) state.diffBaseline = saved.diffBaseline;

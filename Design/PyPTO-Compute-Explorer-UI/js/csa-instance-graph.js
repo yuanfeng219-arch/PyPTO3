@@ -74,7 +74,7 @@
     const path=p=>p.map(([x,y],i)=>`${i?'L':'M'}${x} ${y}`).join(' ');
     if(from.x===to.x&&to.y>=from.y+from.h){const p=[[from.x+from.w/2,from.y+from.h],[to.x+to.w/2,to.y]];if(clear(p))return path(p);}
     if(sy===ty&&clear([[sx,sy],[tx,ty]]))return path([[sx,sy],[tx,ty]]);
-    const tracks=[...new Set(nodes.flatMap(n=>[n.y-10,n.y+n.h+10]))];
+    const tracks=[...new Set(nodes.flatMap(n=>[n.y-(global.PtoStoryGraph?28:10),n.y+n.h+10]))];
     const candidates=tracks.map(y=>[[sx,sy],[sx+12,sy],[sx+12,y],[tx-12,y],[tx-12,ty],[tx,ty]]).filter(clear);
     const cost=p=>p.slice(1).reduce((v,a,i)=>v+Math.abs(a[0]-p[i][0])+Math.abs(a[1]-p[i][1]),0);
     if(candidates.length)return path(candidates.sort((a,b)=>cost(a)-cost(b))[0]);
@@ -121,6 +121,15 @@
 
     const nodesHtml = graph.nodes.map(n => {
       const unitAttr = n.unit ? (n.unit.startsWith('AIC') ? ' data-unit="aic"' : ' data-unit="aiv"') : '';
+      if (global.PtoStoryGraph) {
+        const label = [n.title,n.unit,n.note].filter(Boolean).join(' · ');
+        const icon = global.PtoCsaStructureGraph.icons[n.symbol];
+        return `<button type="button" class="viz2-instance-node story-instance" data-role="${n.role}" data-canonical-symbol="${esc(n.title)}" data-canonical-role="${icon?'OP':'TENSOR'}" data-csa-ig-node="${esc(n.id)}" aria-label="${esc(label)}" aria-pressed="false" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
+          ${global.PtoStoryGraph.glyph(n,icon,n.note)}
+          ${n.unit?`<span class="story-unit"${unitAttr}>${esc(n.unit)}</span>`:''}
+          ${icon?`<span class="story-note">${esc(n.note)}</span>`:''}
+        </button>`;
+      }
       return `<button type="button" class="viz2-instance-node" data-role="${esc(n.role)}" data-canonical-symbol="${esc(n.title)}" data-canonical-role="${n.role==='operation'?'OP':'TENSOR'}" data-csa-ig-node="${esc(n.id)}" aria-pressed="false" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
         <span class="viz2-inst-head">${n.icon ? opIcon(n.icon) : ''}<b>${esc(n.title)}</b>${n.unit ? `<em class="viz2-inst-unit"${unitAttr}>${esc(n.unit)}</em>` : ''}</span>
         <small>${esc(n.note)}</small>
@@ -155,12 +164,12 @@
     host.innerHTML = `<div class="viz2-instance-graph">
       <div class="viz2-instance-viewport" tabindex="0" role="region" aria-label="CSA qk_pv 单 Work Item 实例计算图，滚轮缩放、拖拽或方向键平移">
         <div class="viz2-instance-scene" data-csa-ig-scene></div>
-        <nav class="graph-zoom-dock kf-pa-map__tools" data-liquid-glass="control" aria-label="画布缩放">
+        ${global.PtoStoryGraph ? global.PtoStoryGraph.zoomDock() : `<nav class="graph-zoom-dock kf-pa-map__tools" data-liquid-glass="control" aria-label="画布缩放">
           <button type="button" class="btn btn-ghost btn-sm" data-csa-ig-zoom="out" aria-label="缩小" title="缩小当前计算图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <output data-csa-ig-scale aria-label="缩放比例">72%</output>
           <button type="button" class="btn btn-ghost btn-sm" data-csa-ig-zoom="in" aria-label="放大" title="放大当前计算图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
           <span aria-hidden="true"></span><button type="button" class="btn btn-ghost btn-sm" data-csa-ig-fit title="在当前可用画布内显示完整计算图">Fit to View</button>
-        </nav>
+        </nav>`}
       </div>
       <aside class="pto-ide-frame__pane viz2-pi-inspector" data-csa-ig-inspector hidden></aside>
     </div>`;
@@ -168,7 +177,11 @@
     if(options.template){
       host.classList.add('csa-canonical-template');
       host.querySelector('.viz2-instance-viewport').setAttribute('aria-label','Structure 计算图，滚轮缩放、拖拽或方向键平移');
-      host.querySelector('[data-csa-ig-fit]').textContent='Fit to View';
+      if(!global.PtoStoryGraph)host.querySelector('[data-csa-ig-fit]').textContent='Fit to View';
+    }
+    if (global.PtoStoryGraph) {
+      const scaleBar = host.closest('#csaExplorer')?.querySelector('[data-csa-graph-scale-bar]');
+      scaleBar?.setAttribute('data-story-flat','');
     }
     const viewport = host.querySelector('.viz2-instance-viewport');
     const scene = host.querySelector('[data-csa-ig-scene]');
@@ -177,6 +190,10 @@
 
     function applyCamera() {
       scene.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
+      if (global.PtoStoryGraph) {
+        const detail = cam.scale < .55 ? 'map' : cam.scale < .82 ? 'summary' : 'full';
+        if (scene.dataset.detail !== detail) scene.dataset.detail = detail;
+      }
       scaleOut.textContent = `${Math.round(cam.scale * 100)}%`;
     }
 
@@ -192,7 +209,15 @@
     // its 1-hop context can never sit underneath the drawer.
     function drawerWidth() {
       const panel = host.querySelector('.csa-tensor-stage.is-open');
-      return panel ? panel.getBoundingClientRect().width : 0;
+      if (!panel) return 0;
+      const gap = global.PtoStoryGraph ? parseFloat(getComputedStyle(panel).right) || 0 : 0;
+      return panel.getBoundingClientRect().width + gap;
+    }
+    function toolbarBottom() {
+      if (!global.PtoStoryGraph) return 0;
+      const toolbar = host.closest('#csaExplorer')?.querySelector('.csa-toolbar');
+      if (!toolbar || !toolbar.offsetHeight) return 0;
+      return Math.max(0, toolbar.getBoundingClientRect().bottom - viewport.getBoundingClientRect().top);
     }
     function usableWidth() {
       return Math.max(160, viewport.clientWidth - drawerWidth());
@@ -218,7 +243,7 @@
           ids.add(e.from.id); ids.add(e.to.id);
         }
       });
-      const padding = 18, reservedBottom = 76, minScale = precisionEntryCamera || .82, width = usableWidth();
+      const top = toolbarBottom(), padding = 18, reservedBottom = 76, minScale = precisionEntryCamera || .82, width = usableWidth();
       const bounds = nodes => ({
         left: Math.min(...nodes.map(n => n.x)) - 8,
         top: Math.min(...nodes.map(n => n.y)) - 16,
@@ -227,10 +252,10 @@
       });
       const scaleFor = b => Math.min(1.08,
         (width - padding * 2) / (b.right - b.left),
-        (viewport.clientHeight - reservedBottom - padding * 2) / (b.bottom - b.top));
+        (viewport.clientHeight - top - reservedBottom - padding * 2) / (b.bottom - b.top));
       const kvFocus=selected.symbol==='qk-kv'||['window','selected'].includes(selected.symbol);
       let core = graph.nodes.filter(n => kvFocus?['ori-kv-flat','cmp-kv-flat','window','selected','qk-kv'].includes(n.symbol):ids.has(n.id));
-      if(kvFocus){const b=bounds(core),scale=Math.max(.25,scaleFor(b));scene.dataset.focusContext=JSON.stringify(core.map(n=>n.id));fitMode=false;cam={scale,x:width/2-(b.left+b.right)/2*scale,y:(viewport.clientHeight-reservedBottom)/2-(b.top+b.bottom)/2*scale};applyCamera();return;}
+      if(kvFocus){const b=bounds(core),scale=Math.max(.25,scaleFor(b));scene.dataset.focusContext=JSON.stringify(core.map(n=>n.id));fitMode=false;cam={scale,x:width/2-(b.left+b.right)/2*scale,y:(top+viewport.clientHeight-reservedBottom)/2-(b.top+b.bottom)/2*scale};applyCamera();return;}
       if (scaleFor(bounds(core)) < minScale) {
         const distance = n => Math.hypot(n.x + n.w/2 - selected.x - selected.w/2, n.y + n.h/2 - selected.y - selected.h/2);
         const nearby = core.filter(n => n !== selected).sort((a,b) => Number(directIds.has(b.id)) - Number(directIds.has(a.id)) || distance(a) - distance(b));
@@ -242,7 +267,7 @@
       fitMode = false;
       scene.style.transition = '';
       cam = {scale, x: width/2 - (b.left+b.right)/2*scale,
-        y: (viewport.clientHeight-reservedBottom)/2 - (b.top+b.bottom)/2*scale};
+        y: (top+viewport.clientHeight-reservedBottom)/2 - (b.top+b.bottom)/2*scale};
       applyCamera();
     }
 
@@ -275,12 +300,13 @@
       fitMode = true;
       const width = usableWidth();
       const sx = (width - 28) / graph.width;
-      const sy = (viewport.clientHeight - 100) / graph.height;
+      const top = toolbarBottom();
+      const sy = (viewport.clientHeight - top - 100) / graph.height;
       const s = Math.max(0.03, Math.min(1.05, Math.min(sx, sy)));
       cam = {
         scale: s,
         x: Math.max(12, Math.round((width - graph.width * s) / 2)),
-        y: Math.max(12, Math.round((viewport.clientHeight - 76 - graph.height * s) / 2)),
+        y: top + Math.max(12, Math.round((viewport.clientHeight - top - 76 - graph.height * s) / 2)),
       };
       applyCamera();
     }
@@ -378,7 +404,8 @@
         tip:'输出视图按 Tensor 各自 stride：sparse_blk_oi 为 nd（stride [512,1]），sparse_blk_mi / li 为 dn（stride [1,tblk]）；同层不固定单一格式。'},
     ];
     function memoryLayout(g) {
-      const width=1820,pitch=58,nodeH=48,gap=20;
+      // Reserve a strip above each glyph for unit and precision labels.
+      const width=1820,pitch=global.PtoStoryGraph?84:58,nodeH=48,gap=20;
       const tier=n=>['q-flat','ori-kv-flat','cmp-kv-flat','sparse-bias'].includes(n.symbol)?0:
         ['window','selected','qk-kv','q-view','qk-q-tile'].includes(n.symbol)?1:
         ['qk','pv'].includes(n.symbol)?2:['qk-raw','qk-oi'].includes(n.symbol)?3:
@@ -415,8 +442,9 @@
             n.layoutRow=row;maxRow=Math.max(maxRow,row);
           });
         });
-        group.nodes.forEach(n=>{n.y=top+group.header+n.layoutRow*pitch;delete n.layoutRow;});
-        const height=group.header+maxRow*pitch+nodeH+8;
+        const labelSpace=global.PtoStoryGraph?24:0;
+        group.nodes.forEach(n=>{n.y=top+group.header+labelSpace+n.layoutRow*pitch;delete n.layoutRow;});
+        const height=group.header+labelSpace+maxRow*pitch+nodeH+8;
         if(group.kind)bands.push({kind:group.kind,group:group.key,title:group.title,badge:group.badge,meta:group.meta,slot:group.slot,left:group.left??6,width:group.width||width-14,top,height});
         top+=height+gap;
       };
@@ -446,6 +474,7 @@
       scene.style.height = `${graph.height}px`;
       scene.innerHTML = options.template?global.PtoCsaStructureGraph.render(graph):renderGraphHtml(graph);
       if(options.template){for(const symbol of ['window','selected']){const el=scene.querySelector(`[data-csa-ig-node="${symbol}"]`);if(el){const note=document.createElement('span');note.className='tensor-kv-path-label';note.textContent=symbol==='window'?'SB0 · 近期滑窗':item.sparseBlock>0?`当前 SB${item.sparseBlock} · 按选择索引`:'SB1–SB4 · 按选择索引';el.append(note);}}}
+      if (global.PtoStoryGraph) scene.dataset.storyItem = String(item.id);
       scene.classList.toggle('is-memory-layout',memoryView);
       if(memoryView){
         scene.querySelectorAll('.viz2-instance-rank').forEach(e=>e.classList.add('csa-memory-tier-label'));

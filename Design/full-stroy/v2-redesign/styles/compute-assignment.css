@@ -1,0 +1,168 @@
+/* Loaded only for the redesigned story. Keep the original scene coordinates and hit targets. */
+html[data-csa-embed="1"] #csaExplorer[data-active-tab="assignment"] .csa-qk-host { top: 0 !important; }
+#csaExplorer[data-active-tab="assignment"] {
+  --work-top: 68px;
+  --work-bottom: calc(36px + var(--story-hit));
+  background: var(--ss-bg) !important;
+
+  & :is(.csa-qk-canvas-shell,.csa-qk-canvas-viewport) { background: var(--ss-bg) !important; }
+  & .csa-qk-canvas-viewport {
+    top: var(--work-top) !important;
+    bottom: var(--work-bottom) !important;
+  }
+  & .story-work-key {
+    position: absolute;
+    z-index: 3;
+    left: 20px;
+    top: var(--canvas-tools-top, 12px);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    max-width: calc(100% - 235px);
+    min-height: var(--canvas-tools-height);
+    font: 12px/18px var(--ss-font);
+    color: var(--ss-text-secondary);
+    pointer-events: none;
+  }
+  & .story-work-key b { font-weight: 500; color: var(--ss-text); }
+  & .story-work-key span { display: inline-flex; align-items: center; gap: 6px; }
+  & .story-work-key span::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--ss-task-empty);
+  }
+  & :is(.is-sb0,.story-sb,.csa-qk-lane-wsb0) { --work-type: var(--ss-task-sb0); }
+  & :is(.is-cmp,.story-cmp,.csa-qk-lane-wcmp) { --work-type: var(--ss-task-cmp); }
+  & .story-work-key :is(.story-sb,.story-cmp)::before,
+  & i:is(.is-sb0,.is-cmp) { background: var(--work-type) !important; }
+  & .is-color-type .csa-qk-canvas-item:is(.is-sb0,.is-cmp):not(.is-selected) rect,
+  & :is(.csa-qk-lane-wsb0,.csa-qk-lane-wcmp,.csa-qk-sb-col.is-sb0) {
+    fill: var(--work-type) !important;
+    fill-opacity: 1;
+  }
+  & .csa-qk-trail:is(.is-sb0,.is-cmp) { stroke: var(--work-type) !important; }
+  & .story-work-key .story-valid::before { background: var(--ss-task-valid); }
+  & .csa-qk-canvas-shell:not(.is-color-type) .csa-qk-canvas-item.is-valid:not(.is-selected) rect,
+  & .csa-qk-lane-wstatic { fill: var(--ss-task-valid) !important; fill-opacity: 1 !important; }
+  & .csa-qk-canvas-item.is-valid:not(.is-selected):hover rect { filter: brightness(1.15); }
+  & .story-work-key small { font: inherit; }
+  & .csa-qk-canvas-shell:not(:has([data-qk-phase="assignment"][aria-pressed="true"])) .story-work-key small { display: none; }
+
+  & .csa-qk-canvas-head { padding: 0; left: 16px !important; right: auto; width: max-content; }
+  & :is(button,summary,[role="button"]):focus-visible,
+  & .csa-qk-loop-toggle:has(:focus-visible) { outline: 2px solid var(--ss-selection); outline-offset: 2px; }
+
+  & .csa-qk-canvas-lane > rect:first-child { rx: 10px; fill: #1b1b1b !important; }
+  & .csa-qk-canvas-lane:hover > rect:first-child { fill: #2a2a2a !important; }
+  & .csa-qk-canvas-lane > .story-lane-marker { fill: transparent !important; stroke: none !important; }
+  & .csa-qk-canvas-lane > text:first-of-type { font: 600 15px var(--ss-font) !important; fill: var(--ss-text) !important; }
+  & .csa-qk-canvas-lane:is(.is-selected,.is-containing) > .story-lane-marker { fill: var(--ss-selection) !important; }
+  & .csa-qk-canvas-lane:is(.is-selected,.is-containing) > text:first-of-type { fill: #111 !important; }
+  & .csa-qk-canvas-lane :is(.csa-qk-canvas-count,.csa-qk-canvas-phys,.csa-qk-lane-wdur) {
+    font: 500 12px var(--ss-font-data) !important;
+    fill: var(--ss-text-secondary) !important;
+  }
+  & .csa-qk-canvas-lane .csa-qk-lane-wdur { fill: var(--ss-text) !important; }
+  & .csa-qk-canvas-item.is-invalid rect { fill: var(--ss-task-empty) !important; }
+  & .csa-qk-canvas-item.is-selected rect {
+    fill: var(--ss-selection) !important;
+    fill-opacity: 1 !important;
+    stroke: none !important;
+    filter: none !important;
+  }
+  & .csa-qk-cell-num.story-current { display:block !important; visibility:visible !important; opacity:1 !important; fill: #111 !important; stroke: none !important; text-shadow: none !important; }
+  & svg[data-detail="overview"] .csa-qk-cell-num:not(.story-current) { visibility: hidden; }
+  & svg[data-detail="overview"] .csa-qk-canvas-group:not(:is(.is-focused,:hover,:focus-within)) .csa-qk-query-label { opacity: 0; }
+
+  & .csa-qk-drawer {
+    top: var(--work-top) !important;
+    right: 16px !important;
+    box-sizing: border-box;
+    width: min(392px, 100vw - 32px) !important;
+    max-height: calc(100dvh - var(--work-top) - var(--work-bottom)) !important;
+    overflow: auto;
+    padding: 14px 18px !important;
+    color: var(--ss-text);
+    background: var(--ss-surface, #191919) !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    scrollbar-width: thin;
+  }
+  & .csa-qk-drawer h2 { font: 600 16px/24px var(--ss-font) !important; }
+  & .story-cost {
+    margin-top: 10px;
+    width: 100%;
+    background: #242424;
+    border-radius: 10px;
+    padding: 8px;
+    font: 12px/21px var(--ss-font-data);
+    text-align: right;
+  }
+  & .story-cost th { font: 500 12px/20px var(--ss-font); color: var(--ss-text-secondary); }
+  & .story-cost th:first-child { text-align: left; }
+  & .csa-qk-drawer dl { grid-template-columns: 94px minmax(0,1fr); gap: 10px 12px; margin: 16px 0; }
+  & .csa-qk-drawer :is(dt,dd,summary,p,button[data-qk-source]) { font: 12px/20px var(--ss-font) !important; color: var(--ss-text-secondary); }
+  & .csa-qk-drawer dd { font-size: 13px !important; text-align: left; color: var(--ss-text); overflow-wrap: anywhere; }
+  & .csa-qk-drawer .csa-qk-cross-actions { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 12px; }
+  & .csa-qk-drawer .csa-qk-cross-actions button { gap: 6px; background: #2c2c2c !important; color: var(--ss-text) !important; }
+  & .csa-qk-drawer .csa-qk-cross-actions button:hover { filter: brightness(1.15); }
+  & .csa-qk-drawer details { padding: 10px 0; border-color: var(--ss-divider); }
+  & .csa-qk-drawer summary { color: var(--ss-text); }
+  & .csa-qk-drawer button[data-qk-source] { display: flex; align-items: center; gap: 4px; text-align: left; overflow-wrap: anywhere; white-space: normal; }
+  & .csa-qk-drawer button svg { flex: none; }
+  & .csa-qk-drawer pre { white-space: pre; overflow: auto; font: 12px/19px var(--ss-font-data); max-height: 230px; padding: 10px; border-radius: 8px; background: var(--ss-bg); }
+  & .csa-qk-drawer pre code { display: block; width: max-content; min-width: 100%; font: inherit; }
+  & .csa-qk-drawer pre code::before { content: attr(data-line); display: inline-block; position: sticky; left: -10px; width: 4ch; background: var(--ss-bg); color: var(--ss-text-secondary); }
+  & .csa-qk-drawer pre code:hover { background: #303030; }
+}
+@media (width < 860px) {
+  #csaExplorer[data-active-tab="assignment"] .csa-qk-canvas-controls :is(button,.csa-qk-loop-toggle) { padding-inline: 7px !important; }
+}
+@media (width < 740px), (pointer: coarse) and (width < 900px) {
+  #csaExplorer[data-active-tab="assignment"] { --work-bottom: calc(52px + 2 * var(--story-hit)); }
+  #csaExplorer[data-active-tab="assignment"] .csa-qk-canvas-head { bottom: calc(32px + var(--story-hit)) !important; }
+}
+@media (width < 590px) {
+  #csaExplorer[data-active-tab="assignment"] {
+    --work-top: 126px;
+    --work-bottom: calc(68px + 3 * var(--story-hit));
+    & .story-work-key { top: 64px; gap: 4px 8px; max-width: calc(100% - 32px); left: 16px; }
+    & .story-work-key small { width: 100%; }
+    & .csa-qk-canvas-controls { height: auto !important; max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center; border-radius: 20px !important; }
+  }
+}
+
+/* Keep the same task encoding during the handoff to the timeline. */
+html[data-story-ui] {
+  & :is(.csa-rt-legend .is-sc-sb0,.csa-rt-sc-bar.is-runtime .is-sb0,.csa-morph-sc-bar .is-sb0) { background: var(--ss-task-sb0) !important; }
+  & :is(.csa-rt-legend .is-sc-cmp,.csa-rt-sc-bar.is-runtime .is-cmp,.csa-morph-sc-bar .is-cmp) { background: var(--ss-task-cmp) !important; }
+  & :is(.csa-rt-legend .is-task-ruler,.csa-rt-sc-bar.is-static,.csa-rt-sc-bar.is-static .csa-rt-sc-seg,.csa-morph-sc-bar.is-static) {
+    background: var(--ss-task-valid) !important;
+  }
+}
+
+#csaExplorer .csa-assignment-detail {
+  color: var(--ss-text);
+  & :is(.ca-caption,.ca-timing,.ca-free,small) { color: var(--ss-text-secondary); }
+  & .ca-plane b, & .ca-timing:hover { color: var(--ss-text); }
+  & .ca-plane button {
+    background: var(--ss-memory-block);
+    box-shadow: inset 0 0 0 .5px var(--ss-bg);
+    color: var(--ss-text);
+  }
+  & :is(.ca-matrix,.ca-map) button:nth-child(even) { background: var(--ss-memory-alternate); }
+  & .ca-kv button { background: var(--ss-memory-shared); }
+  & .ca-micro button { background: var(--ss-boundary); }
+  & .ca-micro button:nth-child(2) { background: var(--ss-text-secondary); }
+  & .ca-links path { stroke: var(--ss-text); }
+  & .ca-plane :is(button,.ca-empty).ca-active {
+    background: var(--ss-selection);
+    box-shadow: none;
+    color: var(--ss-bg);
+  }
+  & .ca-active :is(b,small) { color: inherit; }
+  & .ca-micro .ca-active span { color: var(--ss-text); }
+}

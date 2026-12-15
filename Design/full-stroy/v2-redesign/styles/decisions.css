@@ -463,6 +463,34 @@
   background: #1e293b;
 }
 
+/* Golden accuracy alert. Keep the existing card anchor and action handler. */
+#stageEvidenceCard:has(.ev-precision-cta) .ev-metric { color: var(--ss-anomaly); }
+#stageEvidenceCard .ev-precision-cta {
+  height: 34px;
+  padding: 0 15px;
+  gap: 7px;
+  border-radius: var(--ss-ui-radius);
+  background: var(--ss-selection);
+  color: var(--ss-selection-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ev-precision-cta svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+#stageEvidenceCard .ev-precision-cta:hover {
+  background: color-mix(in srgb, var(--ss-selection) 90%, var(--ss-bg));
+}
+#stageEvidenceCard .ev-precision-cta:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* v62 · In-Context Canvas Alert Strip beside stall label / #10 in holding state */
 .stage-alert-strip {
   position: absolute;

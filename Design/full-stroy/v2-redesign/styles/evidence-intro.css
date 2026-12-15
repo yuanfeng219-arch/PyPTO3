@@ -172,9 +172,9 @@
   min-height: 24px;
   padding: 0 5px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--ss-ui-radius);
   background: transparent;
-  color: rgba(255, 255, 255, 0.44);
+  color: #aaa;
   font: 500 13.5px/1 var(--ss-font-ui, system-ui, sans-serif);
   display: inline-flex;
   align-items: center;
@@ -194,16 +194,17 @@
 .ed-tab.is-selected,
 .ed-tab.is-active,
 .ed-tab[aria-selected="true"] {
-  background: transparent;
-  color: #f4f5f7;
+  background: #f0f0f0;
+  color: #111;
   opacity: 1;
   font-weight: 600;
   text-shadow: none;
 }
 
 .ed-tab:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.52);
-  outline-offset: 2px;
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .ed-topbar .p9-view-icon {
@@ -369,6 +370,23 @@
   background: #0d0f12;
 }
 
+/* Graph pans under the header, while header controls keep their hit targets. */
+#toolModal:has(#toolModalIframe[data-tool="graph"]:not([hidden])) .ed-stage {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+#toolModal:has(#toolModalIframe[data-tool="graph"]:not([hidden])) .ed-topbar {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  background: transparent;
+}
+#toolModal:has(#toolModalIframe[data-tool="graph"]) .ed-topbar :is(button, a, [role="slider"], .p9-morph-path) {
+  pointer-events: auto;
+}
+#toolModalSwitch [aria-selected="true"] .p9-view-icon { color: inherit; opacity: 1; }
+
 .ed-stage .source-evidence-pane {
   width: 100%;
   height: 100%;
@@ -527,6 +545,53 @@
 #toolModalSwitch [data-tool="pipeline"] {width:86px;}
 #toolModalSwitch .p9-morph-track::before,
 #toolModalSwitch .p9-morph-track::after {border:0;}
+
+/* Keep both draggable paths available as the title bar contracts. */
+.ed-standalone-link svg { display: none; }
+@media (width < 1120px) {
+  .ed-topbar {
+    padding-inline: 16px;
+    column-gap: 10px;
+  }
+  .ed-topbar-left, .ed-topbar-right, .ed-switcher { gap: 8px; }
+  .ed-back-btn, .ed-standalone-link {
+    flex: 0 0 32px;
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  .ed-back-btn .ed-back-label, .ed-standalone-link span { display: none; }
+  .ed-back-arrow { font-size: 19px; }
+  .ed-standalone-link svg { display: block; }
+  .ed-topbar .p9-morph-path { width: clamp(44px, calc(12vw - 44px), 76px); }
+}
+@media (width < 900px) {
+  .ed-topbar { padding-inline: 12px; }
+  .ed-context-anchor { display: none; }
+  .ed-switcher { gap: 6px; }
+}
+@media (width < 700px) {
+  /* Match the embedded graph's toolbar offset in compute-graph.css. */
+  .ed-topbar {
+    height: 88px;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: 44px 44px;
+    row-gap: 0;
+  }
+  .ed-topbar-center { grid-area: 2 / 1 / 3 / -1; }
+  .ed-topbar-right { grid-area: 1 / 2; }
+  .ed-switcher { height: 100%; }
+  .ed-topbar .p9-morph-path { width: clamp(36px, calc((100vw - 320px) / 2), 84px); }
+  .ed-topbar .ed-tab { height: 28px; }
+}
+@media (width < 400px) {
+  .ed-topbar { padding-inline: 8px; }
+  .ed-switcher { gap: 4px; }
+  #toolModalSwitch .ed-tab { width: auto; padding-inline: 6px; font-size: 12px; }
+  #toolModalSwitch .p9-view-icon { display: none; }
+  .ed-topbar .p9-morph-path { width: clamp(28px, calc((100vw - 250px) / 2), 60px); }
+}
 
 /* Codex macOS start: isolated from the evolution canvas and Compare. */
 .codex-intro .app-shell > :not(#codexIntroStage):not(#actSwitcher):not(#topActions):not(#composerPopover) { display: none !important; }
@@ -795,3 +860,58 @@ body.codex-intro .agent-dock-input { height: 62px; min-height: 62px; line-height
   body.codex-intro .codex-model-label small { display:none; }
 }
 body.codex-intro .codex-conversation { max-height:calc(100dvh - 326px); overflow:auto; }
+
+/* The Graph header uses the same 44 / 36 rhythm as the signed-off scene bar.
+   Neither slider's pointer target nor the fixed tab widths depend on selection. */
+#toolModalSwitch[data-liquid-glass] {
+  position: relative;
+  height: 44px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--glass-fill);
+  box-shadow: 0 7px 20px rgb(0 0 0 / 8%);
+}
+#toolModalSwitch[data-liquid-glass] .ed-tab {
+  height: 36px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #bbb;
+}
+#toolModalSwitch[data-liquid-glass] .ed-tab:hover { color: #eee; }
+#toolModalSwitch[data-liquid-glass] .ed-tab[aria-selected="true"] { color: #111; }
+.ed-topbar:has(#toolModalSwitch[data-liquid-glass]) :is(.ed-back-btn, .ed-standalone-link, .ed-primary-cta, .ed-context-anchor) {
+  height: 36px;
+  box-sizing: border-box;
+  font-size: 12px;
+  line-height: 18px;
+}
+.ed-topbar:has(#toolModalSwitch[data-liquid-glass]) .ed-context-anchor {
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (width < 1120px) {
+  .ed-topbar:has(#toolModalSwitch[data-liquid-glass]) :is(.ed-back-btn, .ed-standalone-link) { flex-basis: 36px; width: 36px; }
+}
+
+/* The canvas is visible between independent controls. No header scrim. */
+.ed-topbar:has(#toolModalSwitch[data-liquid-glass]) :is(.ed-topbar-left,.ed-topbar-right) {
+  gap: 6px;
+}
+.ed-topbar:has(#toolModalSwitch[data-liquid-glass]) :is(.ed-back-btn,.ed-standalone-link,.ed-context-anchor) {
+  background: #202020;
+  color: #ddd;
+  border: 0;
+  box-shadow: none;
+}
+.ed-topbar:has(#toolModalSwitch[data-liquid-glass]) :is(.ed-back-btn,.ed-standalone-link):hover {
+  background: #333;
+  color: #fff;
+}
+
+
+#refuteWithEvidenceBtn[hidden] { display: none !important; }
+#toolModal:has(#toolModalIframe:is([data-tool="assignment"],[data-tool="pipeline"])) .ed-topbar { background: #111; }
+
+#toolModalSwitch[data-liquid-glass] .p9-morph-track { opacity: .65; }
+#toolModalSwitch[data-liquid-glass] .p9-morph-track:is(:hover,:focus-visible,:active) { opacity: 1; }

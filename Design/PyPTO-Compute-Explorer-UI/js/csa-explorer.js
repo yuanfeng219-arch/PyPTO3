@@ -597,7 +597,7 @@
   function nearestObject(id){while(id){if(graphToObject[id])return graphToObject[id];id=id.slice(0,id.lastIndexOf('/'));}return null;}
   function isQkFocus(focus){return !!focus&&(['request','query','work-item','lane'].includes(focus.kind)||focus.semanticId===qkPvId);}
   function setFocus(focus){state.focus=focus;state.rank=focus?.rank??state.rank;if(focus){const stage=stageForAssignment(focus);state.assignmentStage=stage;state.pipelineStage=stage;}state.views.graph.nodeId=null;state.views.graph.edgeId=null;state.views.graph.inspectorOpen=false;if(qkController)qkController.setSelection(qkSelection());}
-  function qkSelection(){const f=state.focus;return f?.kind==='request'?{type:'request',requestIndex:f.requestIndex}:f?.kind==='query'?{type:'query',tokenIndex:f.tokenIndex,requestIndex:f.requestIndex}:f?.kind==='work-item'?{type:'item',id:f.workItemId}:f?.kind==='lane'?{type:'block',block:f.blockId}:null;}
+  function qkSelection(){const f=state.focus;return f?.kind==='request'?{type:'request',requestIndex:f.requestIndex}:f?.kind==='query'?{type:'query',tokenIndex:f.tokenIndex,requestIndex:f.requestIndex}:f?.kind==='work-item'||(global.PtoStoryAssignment&&f?.kind==='lane'&&f.workItemId!=null)?{type:'item',id:f.workItemId}:f?.kind==='lane'?{type:'block',block:f.blockId}:null;}
   // Pipeline 工具栏的 Rank 下拉：只改 Assignment 的 Scenario 状态（qkController.setRank），
   // 由它的 onContext 回写 Shared Focus 的 rank，再按新 Context / Scenario 重渲染当前 Tab。
   function qkSetRank(rank){
@@ -1441,7 +1441,12 @@
         state.pipelineStage=qkPvId;
         if(payload?.lane!=null){
           const sc=qkController?.getScenario?.();
-          setFocus({kind:'lane',rank:state.rank,scenarioId:sc?.items?.[0]?.scenarioId||null,moduleId:qkPvId,operationId:qkPvId+'/dispatch',blockId:payload.lane,laneId:payload.lane});
+          // The lane drives the overview. Keep the item's identity on the return trip.
+          const origin=global.PtoStoryAssignment && state.focus?.kind==='work-item' &&
+            sc?.byId.has(state.focus.workItemId) && state.focus.rank===state.rank ? state.focus : null;
+          setFocus({kind:'lane',rank:state.rank,scenarioId:sc?.items?.[0]?.scenarioId||null,moduleId:qkPvId,
+            operationId:qkPvId+'/dispatch',blockId:payload.lane,laneId:payload.lane,
+            ...(origin?{workItemId:origin.workItemId}:{})});
         }
         renderWithMorph(fromTab,'pipeline',()=>{
           state.tab='pipeline';

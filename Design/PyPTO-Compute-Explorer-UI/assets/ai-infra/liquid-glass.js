@@ -231,7 +231,8 @@ const presets=Object.freeze({
  panel:Object.freeze({scale:-12,aberration:[0,0,0],alpha:1,blur:8,displaceBlur:18,saturation:1,frost:0,fallbackFilter:'blur(18px)'}),
  icon:Object.freeze({scale:-36,aberration:[0,1,2],alpha:1,blur:6,displaceBlur:4,saturation:1,frost:0,fallbackFilter:'blur(12px)'})
 });
-const selector='[data-liquid-glass]';
+const selector=document.documentElement.dataset.storyUi==='v2-redesign'
+ ? '[data-liquid-glass]:not([data-story-glass],[data-story-flat])' : '[data-liquid-glass]';
 const instances=new Map();
 const properties=['backdrop-filter','-webkit-backdrop-filter','background'];
 let observer=null,frame=0,started=false;

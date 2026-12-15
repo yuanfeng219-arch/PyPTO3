@@ -1,7 +1,10 @@
 /* Liquid Glass Controls v2.0.0 — classic script, no build step. */
 (() => {
 "use strict";
-if (window.LiquidGlassControls) return;
+// A shared iframe may still host legacy tools outside the opt-in scope.
+const scope=document.currentScript?.dataset.glassScope;
+const apiName=scope?'StoryGlassControls':'LiquidGlassControls';
+if (window[apiName]) return;
 /*
 MIT License
 
@@ -44,6 +47,8 @@ function renderB(el,v,id,r){
  // A queued resize may outlive a control's contents being replaced.
  if(!el.isConnected||!el.querySelector('.liquid-b-shine'))return;
  const w=Math.round(el.clientWidth),h=Math.round(el.clientHeight),ss=3;
+ // The enclosing iframe can be hidden between ResizeObserver and this frame.
+ if(!w||!h)return;
  const W=w*ss,H=h*ss,scale=Math.max(128,h*1.5),c=document.createElement('canvas');c.width=W;c.height=H;
  const ctx=c.getContext('2d'),face=ctx.createImageData(W,H),rim=ctx.createImageData(W,H),mask=ctx.createImageData(W,H),light=ctx.createImageData(W,H);
  const bezel=Math.min(h*.44,v.bezel*h/74),rimWidth=v.rimWidth*Math.sqrt(h/74),depth=v.depth*h/74;
@@ -141,7 +146,7 @@ const presets=Object.freeze({
  panel:Object.freeze({}),
  icon:Object.freeze({})
 });
-const selector='[data-liquid-glass]:not(.ub-warning)';
+const selector=(scope || '')+'[data-liquid-glass]:not(.ub-warning)';
 const instances=new Map();
 const defaults={strength:100,bezel:36,shine:2.2,power:28,depth:37,blur:1,rim:95,rimWidth:2.75,ior:1.5};
 const limits={strength:[0,100],bezel:[2,36],shine:[0,6],power:[0,100],depth:[0,48],blur:[0,20],rim:[0,100],rimWidth:[1,6],ior:[1,1.8]};
@@ -190,7 +195,7 @@ function disconnect(){
  cancelAnimationFrame(frame);frame=0;window.removeEventListener('resize',schedule);
  for(const element of instances.keys())remove(element);
 }
-window.LiquidGlassControls=Object.freeze({
+window[apiName]=Object.freeze({
  version:'2.0.0',
  init(element,preset='control'){
   if(!presets[preset])throw new Error('Unknown liquid glass preset: '+preset);

@@ -5,6 +5,7 @@ export function createPlayback({ state, loadActSnapshot, renderAll, renderShell,
     state.isPlaying = true;
     let cur = state.act >= 4 ? 0 : state.act;
     loadActSnapshot(cur, { defaultView: 'canvas' });
+    if (!state.isPlaying) return; // Reduced motion can reach the #4 decision synchronously.
     renderAll();
     showToast('开始演进回放：Act 1 → Act 5');
     playbackTimer = setInterval(() => {

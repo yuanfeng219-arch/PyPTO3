@@ -160,6 +160,10 @@
       refresh();
     };
     host.querySelector('[data-qp-back]').onclick=onBack;
+    if(global.PtoStoryAssignment){
+      host.querySelector('[data-qp-back]').innerHTML=global.PtoStoryGraph.icon('previous')+'分核总览';
+      host.querySelector('.ca-timing').innerHTML='核内时序 '+global.PtoStoryGraph.icon('link');
+    }
     host.querySelector('.ca-timing').onclick=()=>onPipeline(item);
     refresh();
     return {refresh,destroy(){

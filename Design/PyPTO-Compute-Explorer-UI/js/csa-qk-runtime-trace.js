@@ -1373,6 +1373,7 @@
     }
 
     function buildSpatialMicroBarHtml() {
+      if (global.PtoStoryPipeline) return global.PtoStoryPipeline.legend(state.lens, staticMetrics(rankData()));
       const items = state.lens === 'static'
         ? '<span><i class="is-task-ruler"></i>有效任务</span><span><i class="is-static-ref"></i>等权均值</span>'
         : '<span><i class="is-sc-sb0"></i>S (SB0)</span><span><i class="is-sc-cmp"></i>C (CMP)</span><span><i class="is-static-ref"></i>Static 预期</span>';
@@ -1505,7 +1506,8 @@
 
       const lines = [
         row('AIC 耗时', '<b>' + fmtUs(g.aic.durUs) + '</b> · 较均值 ' + esc(fmtSigned(meanDelta)), isSlow ? 'is-emph' : ''),
-        row('S / C 占比', 'S ' + sb0 + ' (' + sbPct + '%) · C ' + cmp + ' (' + cmpPct + '%)'),
+        global.PtoStoryPipeline ? global.PtoStoryPipeline.mix(row, sb0, cmp, sbWeight, cmpWeight)
+          : row('S / C 占比', 'S ' + sb0 + ' (' + sbPct + '%) · C ' + cmp + ' (' + cmpPct + '%)'),
         row('任务槽位', info.valid + ' valid / ' + info.slots + ' slots（无效 ' + info.invalid + '）'),
       ];
       if (state.showMerge) {
@@ -1741,6 +1743,7 @@
         rows.append(hoverOverlay);
       }
       restoreRowsScroll(rows, top);
+      global.PtoStoryPipeline?.reveal(rows);
       drawSlowEnclosure();
       if (reduce) return;
 
@@ -1879,6 +1882,7 @@
         drawSlowEnclosure();
       }
       if (prevScroll != null) restoreRowsScroll(host.querySelector('.csa-rt-rows'), prevScroll);
+      global.PtoStoryPipeline?.reveal(host.querySelector('.csa-rt-rows'));
     }
 
     host.addEventListener('change', event => {

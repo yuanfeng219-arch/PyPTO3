@@ -6,7 +6,7 @@
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=147" />
+  <link rel="stylesheet" href="./styles.css?v=176" />
 </head>
 <body class="codex-intro">
   <div class="app-shell" id="appShell">
@@ -484,9 +484,9 @@
     <div class="ed-shell" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="toolModalTitle">
       <header class="ed-topbar" id="toolModalTopbar">
         <div class="ed-topbar-left">
-          <button class="ed-back-btn" id="closeToolModalBtn" type="button" data-tip="返回演进画布并保持原视角与选择 (Esc)">
+          <button class="ed-back-btn" id="closeToolModalBtn" type="button" aria-label="返回演进画布" data-tip="返回演进画布并保持原视角与选择 (Esc)">
             <span class="ed-back-arrow" aria-hidden="true">←</span>
-            <span>返回演进画布</span>
+            <span class="ed-back-label">返回演进画布</span>
           </button>
           <span class="ed-context-anchor mono" id="toolContextAnchor">
             <i class="ed-context-dot" id="toolContextDot" aria-hidden="true"></i>
@@ -508,7 +508,10 @@
           <span class="ed-mode-title" id="toolModalModeTitle" hidden>Device Perf Lane</span>
         </div>
         <div class="ed-topbar-right">
-          <a class="ed-standalone-link" id="toolStandaloneLink" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" target="_blank" rel="noopener">在完整版中打开 ↗</a>
+          <a class="ed-standalone-link" id="toolStandaloneLink" aria-label="在完整版中打开" title="在完整版中打开" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" target="_blank" rel="noopener">
+            <span>在完整版中打开 ↗</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h7v7m0-7L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>
+          </a>
           <button class="ed-primary-cta" id="refuteWithEvidenceBtn" type="button">采纳证据并继续</button>
         </div>
       </header>
@@ -567,11 +570,11 @@
   <div id="demoHoverTip" role="tooltip" hidden></div>
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script defer src="./liquid-glass-controls/liquid-glass.js"></script>
+  <script defer src="./liquid-glass-controls/liquid-glass.js?v=172"></script>
   <script src="./glyphs/tensor-role-glyph.js?v=81"></script>
   <script src="./glyphs/op-icons.js?v=81"></script>
   <script src="./glyphs/op-glyph.js?v=81"></script>
-  <script src="./data.js?v=81"></script>
-  <script type="module" src="./app.js?v=148"></script>
+  <script src="./data.js?v=82"></script>
+  <script type="module" src="./app.js?v=176"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit && node --check app.js",
+    "test": "node --test tests/*.test.js",
+    "stages": "node tests/stages.cjs",
+    "precision": "node tests/precision.cjs",
+    "explorer": "node tests/explorer.cjs"
+  },
+  "devDependencies": {"typescript": "5.9.3", "playwright": "^1.56.0"}
+}

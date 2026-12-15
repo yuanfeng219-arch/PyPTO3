@@ -28,7 +28,7 @@ export function applyScenario(state, actNum, D, syncStoryLanes, syncStoryAnchors
 
     state.reflexionRules = [
       { id: 'rx-1', source: 'Pass 编译观测 · #5 / P36', rule: 'UB 同时驻留不超过 2 槽位；三级预取静态需求 234 KB 超出 192 KB 案例预算 +42 KB。' },
-      { id: 'rx-2', source: '失败回退 (#4)', rule: 'Acc 累加与 inverse-RoPE 禁止提前转 BF16，必须保持 FP32 后 rint 舍入。' },
+      { id: 'rx-2', source: '失败回退 (#4)', rule: 'QK 送出前保留 FP32；保留算法原有 qk_exp_bf16 Cast，#4 回退 #2，未复测性能。' },
     ];
     if (actNum >= 2) {
       state.reflexionRules.unshift({

@@ -1,0 +1,823 @@
+@import "./compute-controls.css?v=176";
+@import "./compute-pipeline.css?v=176";
+@import "./compute-tokens.css?v=176";
+@import url("./compute-assignment.css?v=176");
+/* Only loaded by the v2-redesign Explorer entry. Keep the camera below floating controls. */
+#csaExplorer[data-active-tab="graph"] :is(.csa-canonical-template-host, .csa-graph-instance-host) {
+  position: absolute;
+  inset: 0 !important;
+  margin: 0 !important;
+}
+#csaExplorer[data-active-tab="graph"] .viz2-instance-viewport {
+  /* The camera already translates the scene. Prevent a second scroll on focus. */
+  overflow: clip;
+  background: var(--ss-bg);
+}
+html[data-csa-embed="1"] #csaExplorer[data-active-tab="graph"] { --canvas-tools-top: 68px; }
+
+/* Dim only the disabled label, so panning a node behind it cannot obscure it. */
+#csaExplorer .precision-graph-actions .btn:disabled {
+  opacity: 1;
+  background: var(--ss-surface);
+  border-color: var(--ss-inspector);
+  color: color-mix(in srgb, var(--ss-text-secondary) 60%, var(--ss-bg));
+}
+html[data-story-ui] #csaExplorer[data-active-tab] {
+  --canvas-tools-height: 44px;
+  --story-hit: 36px;
+}
+#csaExplorer[data-active-tab] :is(.story-zoom,.precision-graph-actions,[data-csa-graph-scale-bar]) {
+  isolation: isolate;
+  box-sizing: border-box;
+  height: var(--canvas-tools-height) !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: rgb(255 255 255 / 5%) !important;
+  box-shadow: 0 7px 20px rgb(0 0 0 / 8%) !important;
+  gap: 2px !important;
+}
+#csaExplorer[data-active-tab="graph"] .csa-toolbar :is(.precision-graph-actions,[data-csa-graph-scale-bar]) {
+  background: #202020 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#csaExplorer .story-zoom > .liquid-b-shine {
+  width: auto;
+  height: auto;
+  margin: 0;
+  background-color: transparent;
+  position: absolute !important;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: -1;
+}
+#csaExplorer[data-active-tab="graph"] :is(.precision-graph-actions,[data-csa-graph-scale-bar]) { position: relative; margin: 0; }
+html[data-story-ui] #csaExplorer[data-active-tab] :is(.story-zoom,.precision-graph-actions,[data-csa-graph-scale-bar]) > button {
+  height: var(--story-hit) !important;
+  min-width: var(--story-hit) !important;
+  padding: 0 13px !important;
+  font: 500 12px/18px var(--ss-font) !important;
+  white-space: nowrap;
+  text-shadow: none;
+  border: 0 !important;
+  border-radius: 999px;
+  color: var(--ss-text);
+  background: transparent;
+}
+html[data-story-ui] #csaExplorer[data-active-tab] :is(.story-zoom,.precision-graph-actions,[data-csa-graph-scale-bar]) > button:is(:hover,:focus-visible):enabled:not([aria-pressed="true"],[data-precision-return]) {
+  background: rgb(255 255 255 / 10%) !important;
+}
+html[data-story-ui] #csaExplorer[data-active-tab] :is(.story-zoom,.precision-graph-actions,[data-csa-graph-scale-bar]) > button:disabled {
+  background: transparent;
+  color: #888;
+}
+#csaExplorer .story-zoom { display: flex; align-items: center; position: fixed !important; right: 16px !important; bottom: 16px !important; transition: none; }
+#csaExplorer .story-zoom > output { text-align: center; width: 48px; color: var(--ss-text); font: 12px/18px var(--ss-font-data); }
+html[data-story-ui] #csaExplorer[data-active-tab] .story-zoom > button:is([data-csa-ig-zoom],[data-qk-zoom],[data-csa-pi-zoom]) { width: var(--story-hit); padding: 0 !important; justify-content: center; }
+#csaExplorer .story-zoom :is([data-csa-ig-zoom],[data-qk-zoom],[data-csa-pi-zoom]) svg { flex: none; }
+#csaExplorer .story-zoom > span:not(.liquid-b-shine) { width: 1px; height: 16px; background: var(--ss-boundary); margin-inline: 4px; }
+/* The inspector leaves room for the dock at every width. */
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .has-tensor-stage .csa-tensor-stage {
+  --tensor-drawer-bottom: calc(36px + var(--story-hit));
+  max-height: calc(100dvh - var(--canvas-tools-top) - var(--canvas-tools-height) - var(--tensor-drawer-bottom) - 4px);
+}
+#csaExplorer .precision-graph-actions [hidden] { display: none !important; }
+#csaExplorer .precision-graph-actions [role="status"] { margin-inline: 8px; font: 12px/18px var(--ss-font); color: var(--ss-text-secondary); }
+html[data-story-ui] #csaExplorer[data-active-tab="graph"] .precision-graph-actions > button[data-precision-return]:enabled {
+  background: var(--ss-selection) !important;
+  color: #111;
+}
+@media (pointer: coarse) {
+  html[data-story-ui] #csaExplorer[data-active-tab] { --story-hit: 44px; --canvas-tools-height: 52px; }
+}
+
+/* The outer view switcher occupies a second row on small screens. */
+@media (width < 700px) {
+  html[data-csa-embed="1"] #csaExplorer[data-active-tab="graph"] {
+    --canvas-tools-top: 96px;
+    --canvas-tools-edge: 12px;
+  }
+}
+@media (width < 600px) {
+  #csaExplorer[data-active-tab="graph"]:has(.precision-graph-actions) {
+    --precision-tools-height: calc(2 * var(--canvas-tools-height) + 8px);
+  }
+  #csaExplorer[data-active-tab="graph"] > .csa-toolbar:has(.precision-graph-actions) {
+    left: 0 !important;
+    right: 0 !important;
+    margin-inline: auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px !important;
+    height: var(--precision-tools-height) !important;
+  }
+  #csaExplorer .precision-graph-actions { margin-right: 0; }
+  #csaExplorer[data-active-tab="graph"] .csa-tensor-stage {
+    --canvas-tools-height: calc(2 * var(--story-hit) + 24px);
+  }
+}
+
+/* Let the glyphs own their native surface colors and text. */
+.csa-structure-node .csa-structure-op > g > rect[data-op-surface] {
+  fill: var(--op-glyph-fill, #505050);
+  stroke: none;
+}
+.csa-structure-node .data-tile { opacity: 1; }
+.csa-structure-node .ai-role-tensor text { stroke: none !important; }
+.csa-structure-op-echo { border: 0; background: #505050; }
+:is(.csa-structure-node,.story-instance)[aria-pressed="true"] {
+  --op-glyph-fill: var(--ss-selection);
+  --op-glyph-ink: #111;
+}
+:is(.csa-structure-node,.story-instance)[aria-pressed="true"] .ai-role-outline {
+  fill: var(--ss-selection);
+  fill-opacity: 1;
+  stroke: none;
+}
+:is(.csa-structure-node,.story-instance)[aria-pressed="true"] .data-tile { fill: #d5d5d5; }
+.csa-structure-node:hover > svg { filter: brightness(1.08); }
+.csa-structure-node:focus-visible text { text-decoration: underline; }
+.csa-structure-node:is(:hover, :focus-visible, [aria-pressed="true"], .tensor-anchor),
+#csaExplorer [data-precision-status="超差"] {
+  outline: none !important;
+  box-shadow: none;
+}
+.csa-structure-data-edges > path { stroke: #999; }
+.csa-structure-data-edges > path.is-related { stroke: var(--ss-text); }
+.csa-canonical-template .has-focus .csa-structure-node:not(.is-related):not([aria-pressed="true"]) { opacity: .62; }
+.csa-canonical-template .has-focus .csa-structure-data-edges > path:not(.is-related) { opacity: .28; }
+.csa-canonical-template .has-focus .csa-structure-loop { opacity: 1; }
+.csa-canonical-template .has-focus .csa-structure-loop > :not([data-structure-loop-layer]) { opacity: .65; }
+
+/* Precision view only. Keep failures and type violations visible outside
+   the selected neighbourhood, even on the inactive KV path. */
+#csaExplorer [data-csa-ig-node][data-precision-status] {
+  opacity: 1 !important;
+}
+#csaExplorer [data-csa-ig-node][data-precision-status="未采集"]:not(:hover, :focus-visible, [aria-pressed="true"]),
+#csaExplorer [data-csa-ig-scene]:has([data-precision-status="超差"], [data-precision-type="true"])
+  [data-csa-ig-node][data-precision-status="通过"]:not([data-precision-type="true"], .is-related, :hover, :focus-visible, [aria-pressed="true"]) {
+  filter: grayscale(1);
+  opacity: .42 !important;
+}
+#csaExplorer .csa-structure-node[data-precision-status]:hover > svg { filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #csaExplorer [data-csa-ig-node][data-precision-status] {
+    transition: opacity .14s ease, filter .14s ease;
+  }
+}
+
+/* Accuracy annotates the original shape, including when its fill is selected. */
+#csaExplorer {
+  --danger: var(--ss-anomaly);
+}
+#csaExplorer :is(.csa-structure-node,.story-instance)[data-precision-status="超差"] :is([data-op-surface="capsule"], .ai-role-outline) {
+  stroke: var(--ss-anomaly);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.csa-structure-node[data-precision-type="true"] { box-shadow: none; }
+.csa-structure-node > .precision-node-badge,
+.csa-structure-node > .csa-structure-repeat {
+  top: -23px;
+  right: 0;
+  line-height: 17px;
+  padding: 0 5px;
+  border-radius: 5px;
+}
+.csa-structure-node > .csa-structure-repeat { font-size: 12px; }
+.csa-structure-repeat ~ .precision-node-badge { right: 36px; }
+.precision-node-badge {
+  font-weight: 500;
+  border-radius: 5px;
+  background: var(--ss-inspector);
+  color: var(--ss-text-secondary);
+}
+[data-precision-status="通过"] > .precision-node-badge { color: var(--ss-text-secondary); }
+[data-precision-status="超差"] > .precision-node-badge { color: var(--ss-anomaly); }
+[data-first-failure] > .precision-node-badge { background: var(--ss-anomaly); color: #111; font-weight: 650; }
+.precision-dump-summary:not(.is-pass, .is-type) .precision-dump-dot,
+.precision-dist-seg.is-over { background: var(--ss-anomaly); box-shadow: none; }
+.precision-readout .is-fail, .precision-dist-summary .is-over, .precision-dist-summary .is-over b {
+  color: var(--ss-anomaly);
+}
+
+/* Tensor data selection stays distinct from the error scale. */
+#csaExplorer .csa-tensor-stage :is(.precision-tile, .precision-el).is-fail { box-shadow: none; }
+#csaExplorer .csa-tensor-stage :is(.precision-tile, .precision-el).is-selected {
+  background: var(--ss-selection);
+  outline: none;
+  box-shadow: none;
+  filter: none;
+}
+#csaExplorer .csa-tensor-stage :is(.precision-tile, .precision-el):focus-visible {
+  outline: none;
+  position: relative;
+}
+#csaExplorer .csa-tensor-stage :is(.precision-tile, .precision-el):focus-visible::after {
+  content: "";
+  display: block;
+  width: 50%;
+  height: 2px;
+  margin: auto;
+  background: currentColor;
+}
+#csaExplorer .csa-tensor-stage :is(.precision-tile, .precision-el).is-selected:focus-visible { color: #111; }
+html[data-story-ui] #csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) :is([data-csa-graph-scale-bar], [data-csa-graph-scale-bar] > button, [data-tensor-tab], .precision-mode) {
+  border-radius: 999px !important;
+  border-color: transparent !important;
+}
+html[data-story-ui] #csaExplorer[data-active-tab="graph"] [data-csa-graph-scale-bar] > button:not([aria-pressed="true"]) { color: var(--ss-text-secondary) !important; }
+html[data-story-ui] #csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) :is([data-csa-graph-scale-bar] > button, [data-tensor-tab], .precision-mode)[aria-pressed="true"] {
+  background: var(--ss-selection) !important;
+  color: #111 !important;
+  box-shadow: none;
+}
+html[data-story-ui] #csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) :is([data-csa-graph-scale-bar] > button, [data-tensor-tab], .precision-mode, .precision-jumps button):focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Size the drawer by the viewport, independently of the selected Tensor tab. */
+.csa-tensor-stage.is-story-precision {
+  --foreground: var(--ss-text);
+  --foreground-secondary: var(--ss-text-secondary);
+  --precision-low: #505050;
+  --precision-mid: #909090;
+  --panel-inset: 12px;
+  --card-inset: 14px;
+  --section-gap: 12px;
+  --row-gap: 12px;
+  --chart-height: 158px;
+  --matrix-width: 58%;
+  --matrix-limit: 300px;
+  height: 964px;
+  max-height: calc(100dvh - var(--canvas-tools-top, 72px) - var(--canvas-tools-height, 32px) - 20px);
+  background: var(--ss-surface);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 24%);
+  container-type: inline-size;
+}
+.csa-tensor-stage.is-story-precision .tensor-stage-header {
+  background: transparent;
+  border: 0;
+  padding: 16px 16px 12px;
+  gap: 10px;
+}
+.is-story-precision .tensor-stage-head-top { align-items: center; }
+.is-story-precision .tensor-stage-head-tools { justify-content: center; }
+.is-story-precision .tensor-stage-head-tools nav {
+  background: var(--ss-inspector);
+  padding: 2px;
+  border-radius: 999px;
+}
+.csa-tensor-stage.is-story-precision .tensor-stage-identity {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.csa-tensor-stage.is-story-precision .tensor-stage-identity > b { font: 600 16px/24px var(--ss-font-data); }
+.csa-tensor-stage.is-story-precision .tensor-specs {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  gap: 2px 10px;
+  color: var(--ss-text-secondary);
+}
+.csa-tensor-stage.is-story-precision [data-tensor-close] {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  padding: 0;
+}
+.csa-tensor-stage.is-story-precision .tensor-stage-head-tools button {
+  height: 32px;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.csa-tensor-stage.is-story-precision .tensor-stage-quick button {
+  height: 28px;
+  padding: 0 6px;
+  font: 12px/18px var(--ss-font);
+  border: 0;
+  border-radius: 6px;
+}
+.is-story-precision .tensor-stage-quick button[aria-expanded="true"] {
+  background: var(--ss-divider);
+  color: var(--ss-text);
+}
+.csa-tensor-stage.is-story-precision .tensor-stage-body {
+  padding: 0 var(--panel-inset) var(--panel-inset);
+  overscroll-behavior: contain;
+}
+.csa-tensor-stage.is-story-precision .tensor-source { background: var(--ss-surface); }
+
+/* The transform view shares one continuous drawer surface. */
+.is-story-precision .tensor-transform {
+  gap: var(--section-gap);
+  padding-block: 0;
+}
+.is-story-precision .tensor-operands {
+  flex: 1 0 auto;
+  align-content: center;
+  padding: 16px 10px;
+}
+.is-story-precision .tensor-volume-title { font-size: 13px; line-height: 20px; }
+.is-story-precision .tensor-volume .tensor-axis,
+.is-story-precision .tensor-choreography small,
+.is-story-precision .tensor-progress-label {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ss-text-secondary);
+}
+.is-story-precision .tensor-grid-zone { margin: 8px 0; }
+.is-story-precision .tensor-choreography > b { font: 600 14px/20px var(--ss-font); }
+.is-story-precision .tensor-controls [data-tensor-play] {
+  background: var(--ss-divider);
+  color: var(--ss-text);
+  border: 0;
+  border-radius: 999px;
+  padding: 0 12px;
+  height: 28px;
+}
+.is-story-precision .tensor-controls input[data-tensor-progress] { accent-color: var(--ss-selection); }
+
+/* Row broadcast. The space between the matrices belongs to the dependency paths. */
+.is-story-precision .story-broadcast {
+  --broadcast-gap: clamp(20px, calc(50vh - 388px), 72px);
+  font: 13px/20px var(--ss-font);
+  gap: 0;
+  padding: 16px;
+}
+.broadcast-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--ss-text-secondary);
+  font-size: 12px;
+}
+.broadcast-heading b { font: 600 14px/20px var(--ss-font); color: var(--ss-text); }
+.story-broadcast > .broadcast-heading { margin-bottom: 20px; }
+.story-broadcast .tensor-operands {
+  flex: none;
+  padding: 0;
+}
+.story-broadcast .tensor-operands .tensor-volume {
+  display: grid;
+  justify-items: center;
+  row-gap: 4px;
+}
+.story-broadcast .tensor-volume-title { align-items: baseline; gap: 8px; }
+.story-broadcast .tensor-volume-title b { font: 600 14px/20px var(--ss-font-data); }
+.story-broadcast .tensor-volume-title span { font-size: 12px; }
+.story-broadcast .tensor-volume .tensor-axis { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.story-broadcast .tensor-grid-zone { margin: 8px 0 0; }
+.story-broadcast [data-side="input"] .tensor-axis { grid-row: 2; }
+.story-broadcast [data-side="input"] .tensor-grid-zone { grid-row: 3; }
+.story-broadcast [data-side="output"] .tensor-grid-zone { grid-row: 1; margin: 0 0 8px; }
+.broadcast-op {
+  position: relative;
+  z-index: 4;
+  width: 164px;
+  height: 40px;
+  margin: auto;
+  align-self: center;
+}
+.broadcast-op svg { width: 100%; height: 100%; display: block; }
+.story-broadcast .tensor-operands[data-side="input"] { margin-bottom: var(--broadcast-gap); }
+.story-broadcast .tensor-operands[data-side="output"] { margin-top: var(--broadcast-gap); }
+.story-broadcast .tensor-correspondence :is([data-tensor-arcs],[data-tensor-hover]) path {
+  stroke: var(--ss-text-secondary);
+  opacity: 1;
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+}
+.story-broadcast .tensor-correspondence [data-tensor-arcs] path[pathLength] { stroke-dasharray: 1; }
+.story-broadcast .tensor-correspondence [data-tensor-arcs] .broadcast-trace { opacity: .38; }
+.story-broadcast :is(.tensor-matrix-frame, .tensor-participation, .tensor-partition-lines) { display: none; }
+.story-broadcast .tensor-grid .tensor-tile rect {
+  fill: var(--ss-divider);
+  stroke: none !important;
+  transition: fill .12s;
+}
+.story-broadcast [data-grid-cols="1"] .tensor-grid .tensor-tile rect { fill: var(--ss-boundary); }
+.story-broadcast .tensor-tile text { font: 12px var(--ss-font-data); fill: var(--ss-text-secondary); }
+.story-broadcast .tensor-tile.is-complete rect { fill: #505050; }
+.story-broadcast .tensor-tile.is-precision-error rect { fill: color-mix(in srgb, var(--ss-anomaly) 19%, var(--ss-divider)); }
+.story-broadcast .tensor-tile.is-precision-error.is-complete rect { fill: color-mix(in srgb, var(--ss-anomaly) 28%, #505050); }
+.story-broadcast .tensor-tile.is-precision-error text { fill: var(--ss-text); }
+.story-broadcast .tensor-tile.is-precision-first-error rect { fill-opacity: 1; }
+.story-broadcast .tensor-precision-error-dot { fill: var(--ss-anomaly); stroke: none; }
+.story-broadcast .tensor-grid .tensor-tile:is(.is-current,.is-feeding,.is-corresponding,:focus-visible) rect {
+  fill: var(--ss-selection) !important;
+}
+.story-broadcast .tensor-grid .tensor-tile:is(.is-current,.is-feeding,.is-corresponding,:focus-visible,.is-precision-first-error) text {
+  fill: var(--ss-bg) !important;
+}
+.story-broadcast .tensor-grid .tensor-tile:focus-visible { outline: none; }
+.story-broadcast .tensor-grid .tensor-tile:focus-visible text { text-decoration: underline; }
+.story-broadcast [data-grid-cols="1"] .tensor-tile:focus-visible rect { transform: scaleX(2); transform-origin: center; }
+.story-broadcast .broadcast-first {
+  margin-top: 8px;
+  padding: 0 12px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--ss-surface);
+  color: var(--ss-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.story-broadcast .broadcast-first span { color: var(--ss-anomaly); margin-right: 12px; }
+.story-broadcast .tensor-controls {
+  margin-top: 20px;
+  padding: 0;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+.story-broadcast .tensor-controls [data-tensor-play] {
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  color: var(--ss-selection);
+}
+.story-broadcast .tensor-controls [data-tensor-play]:hover { background: var(--ss-divider); }
+.story-broadcast .tensor-controls input[data-tensor-progress] {
+  flex: 1;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  background: transparent;
+  --track: linear-gradient(to right, var(--ss-selection) var(--played, 0%), var(--ss-divider) 0);
+}
+.story-broadcast .tensor-controls input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--track);
+  border-radius: 2px;
+}
+.story-broadcast .tensor-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--ss-selection);
+}
+.story-broadcast .tensor-controls input::-moz-range-track { height: 4px; background: var(--track); }
+.story-broadcast .tensor-controls input::-moz-range-thumb { background: var(--ss-selection); border: 0; }
+.story-broadcast .tensor-progress-label { font: 13px/20px var(--ss-font-data); min-width: 36px; }
+.story-broadcast:has([data-tensor-tooltip]:not([hidden])) > .broadcast-heading {
+  visibility: hidden;
+}
+.story-broadcast [data-tensor-tooltip] {
+  inset: 16px 16px auto;
+  border: 0;
+  background: transparent;
+  font: 12px/20px var(--ss-font);
+  padding: 0;
+  max-width: none;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.precision-dump { min-height: 0; gap: var(--section-gap); font-size: 13px; line-height: 20px; }
+.precision-dump-summary { padding: 4px 0 0; }
+/* Reserve the same title space with and without the column pager. */
+.precision-dump :is(.precision-detail-head, .precision-module-head) { min-height: 28px; }
+.precision-overview .precision-module-head { min-height: 40px; }
+.precision-dump-verdict {
+  color: var(--ss-text-secondary);
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 21px;
+}
+.precision-dump-verdict::first-line { color: var(--ss-text); font-weight: 600; }
+.precision-dump-summary.is-pass .precision-dump-verdict { color: var(--ss-text); }
+.precision-dump .precision-module {
+  flex: none;
+  padding: var(--card-inset);
+  background: var(--ss-inspector);
+  border-radius: 10px;
+  border: 0;
+  gap: var(--row-gap);
+}
+.precision-module-head h3, .precision-detail-head b { font: 600 14px/20px var(--ss-font); }
+.precision-detail-head, .precision-dist-summary, .precision-hist-readout { font-size: 12px; line-height: 18px; }
+.precision-modes { background: #303030; border: 0; gap: 2px; padding: 2px; border-radius: 999px; }
+.csa-tensor-stage .precision-mode {
+  padding: 0 11px;
+  height: 28px;
+  font: 500 13px/20px var(--ss-font);
+  white-space: nowrap;
+}
+.csa-tensor-stage .precision-mode:hover { background: var(--ss-divider); }
+
+/* The detail matrix and its scale share the left column. */
+.precision-dump .precision-locate {
+  display: grid;
+  grid-template-columns: minmax(0, min(var(--matrix-width), var(--matrix-limit))) minmax(0, 1fr);
+  column-gap: 24px;
+}
+.precision-detail-head { grid-column: 1 / -1; }
+/* The grid tracks represent logical columns. Cap the scale for narrow tensors. */
+.precision-tiles {
+  --tile-gap: 4px;
+  gap: var(--tile-gap);
+  align-self: center;
+  max-width: calc(var(--tensor-cols) * 4px + (var(--tile-cols) - 1) * var(--tile-gap));
+}
+.csa-tensor-stage .precision-tile {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  align-self: start;
+  border-radius: 3px;
+}
+/* Keep a single-column tile easy to hit without widening the visible bar. */
+.precision-tiles.is-vector .precision-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 -16px;
+}
+.precision-detail { display: contents; }
+.precision-detail-head { gap: 10px; font-variant-numeric: tabular-nums; }
+.csa-tensor-stage .precision-pager button { padding: 0; width: 28px; height: 28px; font-size: 15px; }
+.precision-elements { grid-column: 1; align-self: start; max-width: none; }
+.precision-elements.is-vector { max-width: 16px; justify-self: center; }
+.csa-tensor-stage .precision-el { max-height: none; }
+.precision-scale {
+  grid-column: 1;
+  align-self: end;
+  align-items: flex-start;
+  min-width: 0;
+  height: 28px;
+  gap: 8px;
+  font: 12px/14px var(--ss-font-data);
+}
+.precision-scale-bar { height: 28px; margin-top: 4px; min-width: 40px; }
+.precision-scale-bar > em { background: var(--ss-text); }
+.precision-scale-bar > b { top: 10px; font: 12px/14px var(--ss-font-data); color: var(--ss-text-secondary); }
+
+/* Align the selected value, comparison and navigation with the matrix. */
+.precision-locate-foot {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  justify-content: space-between;
+  gap: 12px;
+}
+.precision-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  font: 13px/20px var(--ss-font);
+  color: var(--ss-text-secondary);
+}
+.precision-ratio-label, .precision-pair {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.precision-ratio { margin-top: 4px; color: var(--ss-text); font: 600 22px/28px var(--ss-font-data); }
+.precision-readout .is-fail { font-weight: 600; }
+.precision-readout .is-ok { color: var(--ss-text); }
+.precision-values, .precision-limits { display: grid; gap: 8px; margin-top: 16px; }
+.precision-pair b { font: 500 13px/20px var(--ss-font-data); font-variant-numeric: tabular-nums; }
+.precision-raw { font-size: 12px; margin-top: 8px; }
+.precision-jumps {
+  display: grid;
+  grid-template-columns: var(--story-hit,32px) 1fr var(--story-hit,32px);
+  width: 100%;
+  align-items: center;
+  text-align: center;
+  gap: 8px 0;
+  font: 12px/18px var(--ss-font-data);
+}
+.csa-tensor-stage .precision-jumps button {
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  background: #333;
+  font-size: 16px;
+  color: var(--ss-text);
+}
+.csa-tensor-stage .precision-jumps .precision-worst-btn {
+  grid-column: 1 / -1;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 12px;
+  font: 500 13px/20px var(--ss-font);
+}
+.csa-tensor-stage .precision-jumps button:enabled:hover { background: var(--ss-divider); }
+.csa-tensor-stage .precision-jumps button:disabled { opacity: .45; cursor: default; }
+
+.precision-dump .precision-distribution { gap: 4px; }
+.precision-dist-summary { margin-left: auto; }
+.precision-hist-readout { color: var(--ss-text-secondary); max-width: calc(100% - 70px); }
+.precision-hist-readout:empty,
+.precision-dist-summary:has(+ .precision-hist-readout:not(:empty)) { display: none; }
+.precision-hist-svg { height: var(--chart-height); }
+.precision-hist-tick, .precision-hist-axis { font-size: 12px; fill: var(--ss-text-secondary); }
+.precision-hist-tick.is-limit { fill: var(--ss-anomaly); font-weight: 600; }
+
+@media (max-height: 1040px) {
+  .csa-tensor-stage.is-story-precision {
+    height: 820px;
+    --section-gap: 8px;
+    --card-inset: 10px 12px;
+    --row-gap: 8px;
+    --chart-height: 128px;
+    --matrix-width: 53%;
+    --matrix-limit: 236px;
+  }
+  .csa-tensor-stage.is-story-precision .tensor-stage-header { padding-block: 10px 8px; gap: 6px; }
+  .precision-hist-tick, .precision-hist-axis { font-size: 13px; }
+  .precision-values, .precision-limits { margin-top: 10px; gap: 6px; }
+}
+@media (max-height: 920px) {
+  .csa-tensor-stage.is-story-precision {
+    --matrix-limit: 224px;
+    --chart-height: 120px;
+  }
+}
+@container (max-width: 505px) {
+  .precision-dump .precision-locate { column-gap: 16px; --matrix-width: 55%; }
+  .csa-tensor-stage .precision-mode { padding-inline: 8px; }
+  .precision-ratio { font-size: 20px; }
+  .precision-pair, .precision-pair b { font-size: 12px; }
+  .precision-values, .precision-limits { margin-top: 10px; gap: 4px; }
+  .precision-hist-svg { height: min(126px, var(--chart-height)); }
+  .precision-hist-tick, .precision-hist-axis { font-size: 13px; }
+}
+@container (max-width: 435px) {
+  .precision-dump .precision-locate { display: flex; }
+  .precision-elements { max-width: 286px; align-self: center; }
+  .precision-elements.is-vector { max-width: 16px; }
+  .precision-locate-meta, .precision-modes { width: 100%; }
+  .csa-tensor-stage .precision-mode { flex: 1; padding-inline: 3px; font-size: 12px; }
+  .precision-scale { width: 100%; flex: none; }
+  .precision-pager { margin-left: 0; }
+  .precision-jumps { grid-template-columns: var(--story-hit,32px) 1fr var(--story-hit,32px) 1fr; gap: 4px; }
+  .csa-tensor-stage .precision-jumps .precision-worst-btn { grid-column: auto; }
+  .is-story-precision .tensor-stage-head-top { flex-wrap: wrap; }
+  .is-story-precision .tensor-stage-identity { flex-basis: 70%; }
+  .is-story-precision .tensor-stage-quick { order: 1; width: 100%; }
+}
+
+/* Instance keeps the six memory columns. The glyph itself owns every surface. */
+#csaExplorer .story-instance.viz2-instance-node {
+  display: block;
+  padding: 0 !important;
+  overflow: visible;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.story-instance > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.story-instance > .precision-node-badge, .story-instance > .story-unit {
+  position: absolute;
+  top: -21px;
+  font: 500 12px/17px var(--ss-font);
+}
+.story-instance > .story-unit { left: 8px; color: var(--ss-text-secondary); }
+.story-instance > .story-note {
+  position: absolute;
+  inset: 26px 10px auto 46px;
+  color: #ddd;
+  font: 11px/15px var(--ss-font);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.story-instance[aria-pressed="true"] > .story-note { color: #333; }
+.story-instance .csa-structure-op text { transform: translate(16px,-8px); font-size: 14px; }
+.story-instance[data-canonical-symbol*="KV Read"] .csa-structure-op text,
+.story-instance[data-canonical-symbol*="Partial Store"] .csa-structure-op text,
+.story-instance[data-canonical-symbol*="Invalid"] .csa-structure-op text { font-size: 12px; }
+.story-instance:focus-visible text { text-decoration: underline; }
+.story-instance:hover svg { filter: brightness(1.08); }
+#csaExplorer .story-instance .data-tile { opacity: 1; }
+#csaExplorer .story-instance .ai-role-tensor text { stroke: none !important; }
+#csaExplorer .story-instance.is-related:not([aria-pressed="true"]) { --op-glyph-fill: #646464; }
+#csaExplorer .story-instance:hover .story-note { color: var(--op-glyph-ink,#fff); }
+[data-detail="map"] .story-instance .ai-role-tensor text:first-of-type { font-size: 18px !important; }
+[data-detail="map"] .story-instance:not([data-canonical-symbol*="KV Read"],[data-canonical-symbol*="Partial Store"],[data-canonical-symbol*="Invalid"]) .csa-structure-op text { font-size: 17px; }
+[data-detail="map"] .story-instance[data-first-failure] .precision-node-badge { font-size: 16px; line-height: 18px; }
+#csaExplorer .story-instance:is([aria-pressed="true"],.is-related) { opacity: 1; }
+#csaExplorer .is-memory-layout :is(.viz2-instance-band,.viz2-instance-band__header) {
+  --slot-color: #aaa !important;
+  background: rgb(255 255 255 / 3%);
+  border: 0;
+}
+#csaExplorer .is-memory-layout .csa-memory-tier-layout { color: var(--ss-text-secondary); }
+
+/* Fit stays a topology overview. Only secondary text drops away at distance. */
+[data-detail]:not([data-detail="full"]) .story-instance > .story-note,
+[data-detail]:not([data-detail="full"]) .ai-role-tensor text:nth-of-type(2),
+[data-detail="map"] :is(.story-unit,.csa-memory-tier-layout,.tensor-kv-path-label,.csa-structure-loop > text:first-of-type,.csa-structure-loop > text:last-of-type),
+[data-detail]:not([data-detail="full"]) [data-precision-status]:not([data-first-failure],[data-precision-type="true"],[data-precision-status="超差"]) .precision-node-badge {
+  display: none;
+}
+[data-detail]:not([data-detail="full"]) .ai-role-tensor text:first-of-type { transform: translateY(8px); }
+[data-detail]:not([data-detail="full"]) .story-instance .csa-structure-op text { transform: translateX(16px); }
+[data-detail="map"] .csa-structure-node .ai-role-tensor text:first-of-type,
+[data-detail="map"] .csa-structure-node .csa-structure-op text { font-size: 21px !important; }
+[data-detail="map"] .csa-structure-node .csa-structure-op text { transform: translateX(16px); }
+[data-detail="map"] .csa-structure-node:is([data-canonical-symbol*="KV Read"],[data-canonical-symbol*="Store"],[data-canonical-symbol*="Invalid"]) text { font-size: 17px !important; }
+[data-detail="map"] .csa-structure-node[data-first-failure] .precision-node-badge { font-size: 17px; line-height: 20px; }
+
+/* Shared inspector actions. Keep the original button elements and targets. */
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .is-story-precision :is([data-tensor-close],[data-precision-page],[data-precision-jump]:not(.precision-worst-btn)) {
+  display: inline-grid;
+  place-items: center;
+  width: var(--story-hit);
+  height: var(--story-hit);
+  border-radius: 50%;
+  padding: 0;
+  border: 0;
+  background: var(--ss-divider);
+  color: var(--ss-text);
+}
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .is-story-precision [data-tensor-close] { background: transparent; flex: none; }
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .is-story-precision :is([data-tensor-close],[data-precision-page],[data-precision-jump]):hover:enabled { background: #494949; }
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .is-story-precision .precision-pager button:disabled { opacity: .45; }
+#csaExplorer[data-active-tab] :is([data-precision-page],[data-precision-jump],[data-tensor-close],[data-tensor-source],[data-tensor-play],.story-zoom button,.precision-graph-actions button):focus-visible {
+  outline: 2px solid var(--ss-selection);
+  outline-offset: 2px;
+}
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .tensor-stage-quick button {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 3px;
+}
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .tensor-stage-quick svg { width: 14px; height: 14px; }
+[data-tensor-source][aria-expanded="true"] svg { transform: rotate(180deg); }
+:is(.viz2-instance-graph,.csa-qp-instance) .tensor-source pre > span { display: block; min-width: max-content; }
+:is(.viz2-instance-graph,.csa-qp-instance) .tensor-source pre > span i {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  width: 5ch;
+  margin-right: 1em;
+  text-align: right;
+  color: var(--ss-text-secondary);
+  background: var(--ss-surface);
+  font-style: normal;
+}
+:is(.viz2-instance-graph,.csa-qp-instance) .tensor-source pre > .is-line { background: var(--ss-divider); color: var(--ss-text); }
+:is(.viz2-instance-graph,.csa-qp-instance) .precision-ratio { font-size: clamp(17px,4cqi,22px); overflow-wrap: anywhere; }
+:is(.viz2-instance-graph,.csa-qp-instance) .precision-detail-head { flex-wrap: wrap; row-gap: 4px; }
+:is(.viz2-instance-graph,.csa-qp-instance) .precision-pager { font: 12px/18px var(--ss-font-data); }
+:is(.viz2-instance-graph,.csa-qp-instance) .precision-worst-btn { white-space: nowrap; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-operands:not([data-row-broadcast="true"]) {
+  flex-wrap: nowrap;
+  gap: 16px;
+  align-items: end;
+}
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-operands:not([data-row-broadcast="true"]) > .tensor-volume {
+  width: max(var(--tensor-grid-width),112px);
+  align-self: end;
+}
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-operands[data-side="output"] > .tensor-volume { width: 100%; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-volume-title { font-size: 12px; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-input-tile-frame { stroke: none; fill: rgb(255 255 255 / 4%); rx: 4px; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-input-tile-label { font: 10px var(--ss-font-data); fill: var(--ss-text-secondary); }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-input-tile .tensor-tile rect { fill: var(--ss-divider) !important; stroke: none !important; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-input-tile .tensor-tile:is(.is-feeding,.is-corresponding,:focus-visible) rect { fill: var(--ss-selection) !important; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-input-tile .tensor-tile:is(.is-feeding,.is-corresponding,:focus-visible) text { fill: #111 !important; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-tile.is-precision-first-error:not(.is-current,.is-corresponding,:focus-visible) rect { fill: var(--ss-anomaly) !important; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-tile.is-precision-first-error:not(.is-current,.is-corresponding,:focus-visible) circle { fill: #111; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-tile:focus-visible rect { opacity: .85; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-operands[data-mode="pv"] .tensor-volume-title b { font-size: 12px; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-operands:is([data-mode="pv"],[data-mode="qk"]) .tensor-volume-title { flex-direction: column; align-items: center; gap: 0; }
+:is(.viz2-instance-graph,.csa-qp-instance) .story-broadcast .tensor-operands[data-mode="pv"] [data-operand="0"][data-side="input"] { min-width: 112px; }
+
+@media (width < 380px) {
+  html[data-story-ui] #csaExplorer[data-active-tab="graph"] .precision-graph-actions > button { padding-inline: 7px !important; }
+}
+
+#csaExplorer .story-dump {
+  display: grid; gap: 12px; font: 12px/18px var(--ss-font); color: var(--ss-text-secondary);
+  & :is(.story-jumps,.story-scale) { display: flex; align-items: center; gap: 10px; }
+  & .story-scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg,var(--ss-task-sb0),#292929,var(--ss-task-cmp)); }
+  & output { font: 12px/20px var(--ss-font-data); color: var(--ss-text); overflow-wrap: anywhere; }
+  & .story-jumps button { min-width: var(--story-hit); height: var(--story-hit); background: #333; border: none; border-radius: 999px; }
+  & [data-dump-cell] { box-shadow: none; outline: none; }
+  & [data-dump-cell]:is(.is-selected,:focus-visible) { background: var(--ss-selection) !important; }
+}

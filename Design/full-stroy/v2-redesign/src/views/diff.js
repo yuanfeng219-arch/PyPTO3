@@ -122,7 +122,7 @@ return {data,memory,node};
       b+=mountRoleGlyph('tensor',`cmp-${r.id}-tile`,'#fb7185',32,16+yOff,68,36);
       b+=label(66,66+yOff,'Tile 2×4',sec,'middle',12);
       b+=dataEdge(`M100 ${34+yOff}H204`,red)+head(204,34+yOff,red)+mountOpGlyph(`cmp-${r.id}-op`,'attention','Vector OP',210,17+yOff,140,34);
-      b+=barrierGlyph(190,98+yOff,n===4?'#4 Acc FP16 溢出':'#5 静态 234KB > 预算 192KB');
+      b+=barrierGlyph(190,98+yOff,n===4?'#4 Golden 失败 · 根因待核查':'#5 静态 234KB > 预算 192KB');
     }
     else{
       const accent=fast?green:n===10?orange:neutralCore;
@@ -346,7 +346,7 @@ return {data,memory,node};
     };
 
     const specLine=r=>{
-      const acc=r.id==='#4'?'Acc FP16':'Acc FP32';
+      const acc=r.id==='#4'?'QK 舍入（演算假设）':'Acc FP32';
       const ring=(r.id==='#2'||r.id==='#11')?'Ring 复用 · ':'';
       const fast=r.id==='#11'?'t_dim≤4 · ':'';
       return `${fast}${ring}${acc} · WS ${value(r.workspaceKB)} KB`;
