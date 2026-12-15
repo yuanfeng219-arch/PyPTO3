@@ -2264,6 +2264,7 @@
             'split-rowsum': renderSplitRowsumPopover,
             'dma-redundant-move': renderDmaRedundantPopover,
             'mem-oom': renderMemOomPopover,
+            'sync-deadlock': renderSyncPopover,
             'backend-spill': () => `<section class="pu-cast-data-popover pu-isa-spill-strip${repaired ? ' is-repaired' : ''}" aria-label="P51 寄存器溢出详情">${renderSpillPanel(true)}</section>`,
           };
           castPopoverHost.innerHTML = renderers[dockView](repaired);
@@ -3349,7 +3350,7 @@
       passTag: 'P36',
       title: 'V2C 漏 tfree_to_aiv 跨核死锁',
       summary: 'V2C 通道缺少 tfree_to_aiv 回收信号，槽位耗尽导致后续 QKᵀ #1 永久挂起。',
-      hasPopover: false,
+      hasPopover: true,
       evidenceTab: 'ir',
       evidenceLabel: 'P36 IR',
     },
@@ -3818,11 +3819,13 @@
     const baseCellW = 31, cellH = 29, gap = 3.5;
     const curCellW = lerpNum(baseCellW, baseCellW * 1.82, tCast); // Physically inflates ~2x wide!
     const blkGapX = lerpNum(0, 22, tSplit);
-    const blkGapY = lerpNum(0, 18, tSplit);
+    const maxGapY = 18;
+    const blkGapY = lerpNum(0, maxGapY, tSplit);
 
     const totalW = cols * (curCellW + gap) - gap + 2 * blkGapX;
     const ox = Math.max(24, (860 - totalW) / 2);
     const oy = 30;
+    const stageHeight = oy + rows * (cellH + gap) - gap + (rows / blk - 1) * maxGapY + 16;
 
     const cellRect = (r, c) => {
       const br = Math.floor(r / blk), bc = Math.floor(c / blk);
@@ -3841,10 +3844,10 @@
           const fw = p1.x + curCellW - p0.x + 8;
           const fh = p1.y + cellH - p0.y + 8;
           const op = (tSplit * 0.72).toFixed(2);
-          blockFrames += `<rect x="${(p0.x - 4).toFixed(1)}" y="${(p0.y - 4).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="6" fill="none" stroke="${cellRgb}" stroke-opacity="${op}" stroke-width="1.2" stroke-dasharray="${tCast > 0.3 ? '4 2.5' : 'none'}"/>`;
+          blockFrames += `<rect x="${(p0.x - 4).toFixed(1)}" y="${(p0.y - 4).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="6" fill="${cellRgb}" fill-opacity="${tSplit * 0.07}"/>`;
           if (br === 0) {
             const lbl = bc < 2 ? `NZ 块 ${bc}` : '… NZ 块 31';
-            blockFrames += `<text x="${(p0.x - 4 + fw / 2).toFixed(1)}" y="${(p0.y - 10).toFixed(1)}" text-anchor="middle" fill="${cellRgb}" fill-opacity="${op}" font-size="10.5" font-weight="600" font-family="var(--font-mono)">${lbl}</text>`;
+            blockFrames += `<text x="${(p0.x - 4 + fw / 2).toFixed(1)}" y="${(p0.y - 10).toFixed(1)}" text-anchor="middle" fill="${cellRgb}" fill-opacity="${op}" font-size="15" font-weight="600" font-family="var(--font-mono)">${lbl}</text>`;
           }
         }
       }
@@ -3861,13 +3864,12 @@
         const ndOrder = r * 512 + c;
         const nzLocal = (c % blk) * blk + (r % blk);
         const op = isHover ? 1 : inFirstBlk ? (0.42 - (tSplit > 0.5 ? (c % blk) : (r % blk)) * 0.06) : 0.16;
-        cellsHtml += `<rect class="pu-morph-cell" data-mr="${r}" data-mc="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${curCellW.toFixed(1)}" height="${cellH}" rx="3.5" fill="${cellRgb}" fill-opacity="${op.toFixed(2)}" stroke="${isHover ? '#ffffff' : 'none'}" stroke-width="${isHover ? '2' : '0'}"/>`;
+        cellsHtml += `<rect class="pu-morph-cell" data-mr="${r}" data-mc="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${curCellW.toFixed(1)}" height="${cellH}" rx="3.5" fill="${cellRgb}" fill-opacity="${op.toFixed(2)}"/>`;
         if (isHover) {
-          const txt = tCast > 0.5 ? '4B' : '2B';
-          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#101216" font-size="10" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${curCellW > 36 ? `FP32` : `${r},${c}`}</text>`;
+          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#101216" font-size="13" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${curCellW > 36 ? `FP32` : `${r},${c}`}</text>`;
         } else if (inFirstBlk && ((tSplit < 0.5 && r === 0) || (tSplit >= 0.5 && c === 0))) {
           const idxLabel = tSplit < 0.5 ? ndOrder : nzLocal;
-          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#101216" font-size="10" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${idxLabel}</text>`;
+          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#f4f4f5" font-size="14" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${idxLabel}</text>`;
         }
       }
     }
@@ -3905,7 +3907,7 @@
               <span>UB <strong class="${tCast > 0.3 ? 'is-warn' : ''}">${curKiB} KiB</strong></span>
             </span>
           </div>
-          <svg class="pu-morph-svg" viewBox="0 0 860 308" aria-label="交互式 Tensor 到 Tile 空间变形舞台">
+          <svg class="pu-morph-svg" viewBox="0 0 860 ${stageHeight}" aria-label="交互式 Tensor 到 Tile 空间变形舞台">
             ${blockFrames}
             ${cellsHtml}
             ${scanPath}
@@ -4005,8 +4007,8 @@
       <div class="pu-cast-data-popover" role="region" aria-label="P11 Q Tile 交互式空间变形镜头">
         <div class="pu-cdp-head">
           <div class="pu-cdp-head-left">
-            <span class="pu-serial-pill">P11 · 精度转换</span>
-            <span class="pu-cdp-title">Q Tile <em>32 × 512</em></span>
+            ${detailBadge('frontend-cast')}
+            <span class="pu-cdp-title">Q Tile 精度转换 <em>32 × 512</em></span>
           </div>
           <div class="pu-cdp-head-right">
             <div class="pu-cdp-tabs" role="group" aria-label="切换视图">
@@ -4033,7 +4035,7 @@
       <div class="pu-cast-data-popover pu-serial-popover${cls}" role="dialog" aria-label="P02 qk_pv 跨轮次依赖诊断">
         <div class="pu-serial-head">
           <div class="pu-serial-head-left">
-            <span class="pu-serial-pill">${repaired ? 'P02 · 已修复' : 'P02 · 串行退化'}</span>
+            ${detailBadge('dsl-serial-loop')}
             <strong>${repaired ? '已解除 InOut 锁 · qk_hb 恢复双缓冲并行' : 'qk_scores 跨轮次依赖导致 qk_hb 循环串行化'}</strong>
           </div>
           <button type="button" class="pu-serial-close" data-serial-close="1" aria-label="关闭悬浮面板">×</button>
@@ -4078,7 +4080,7 @@
               <div class="pu-sp-row">
                 <span class="pu-sp-lbl">hb=1</span>
                 <div class="pu-sp-track">
-                  <div class="pu-sp-wait is-w1">🔒 等 hb=0 释放 qk_scores</div>
+                  <div class="pu-sp-wait is-w1">等待 hb=0 释放</div>
                   <div class="pu-sp-iter is-hb1">
                     <i class="is-op">QKᵀ</i>
                     <i class="is-buf" data-sp-buf="1">${repaired ? 'scores[1]' : 'qk_scores'}</i>
@@ -4091,7 +4093,7 @@
               <div class="pu-sp-row">
                 <span class="pu-sp-lbl">hb=2</span>
                 <div class="pu-sp-track">
-                  <div class="pu-sp-wait is-w2">🔒 等 hb=1 释放 qk_scores（全核空转排队）</div>
+                  <div class="pu-sp-wait is-w2">等待 hb=1 释放 qk_scores</div>
                   <div class="pu-sp-iter is-hb2">
                     <i class="is-op">QKᵀ</i>
                     <i class="is-buf" data-sp-buf="2">${repaired ? 'scores[0]' : 'qk_scores'}</i>
@@ -4148,7 +4150,7 @@
     return `
       <div class="pu-sp-why-visual is-bad">
         <span class="pu-sp-chip is-a">hb=0 读 qk_scores</span>
-        <span class="pu-sp-vs is-bad">⚡ 共享地址冲突（WAR/WAW）</span>
+        <span class="pu-sp-vs is-bad">共享地址冲突（WAR/WAW）</span>
         <span class="pu-sp-chip is-b">hb=1 写 qk_scores</span>
       </div>
       <p class="pu-sp-why-desc"><b>降级原因：</b><code>hb=1</code> 提前写入会覆盖 <code>hb=0</code> 未读完的共享缓冲；P02 将 <code>qk_scores</code> 标记为 <code>InOut</code> 并降级为 <code>stage=1</code> 串行执行。</p>`;
@@ -4191,8 +4193,6 @@
     const pop = castPopoverHost?.querySelector('.pu-serial-popover');
     if (!pop) return;
     pop.classList.toggle('is-repaired', repaired);
-    const pill = pop.querySelector('.pu-serial-pill');
-    if (pill) pill.textContent = repaired ? 'P02 · 已修复' : 'P02 · 串行退化';
     const h = pop.querySelector('.pu-serial-head-left strong');
     if (h) h.textContent = repaired ? '已解除 InOut 锁 · qk_hb 恢复双缓冲并行' : 'qk_scores 跨轮次依赖导致 qk_hb 循环串行化';
     const title = pop.querySelector('[data-sp-title]');
@@ -4250,7 +4250,7 @@
       <div class="pu-cast-data-popover pu-serial-popover pu-split-popover${cls}" role="dialog" aria-label="P25 Dual AIV 切分对齐校验">
         <div class="pu-serial-head">
           <div class="pu-serial-head-left">
-            <span class="pu-serial-pill">${repaired ? 'P25 · 校验通过' : 'P25 · 切分错误'}</span>
+            ${detailBadge('split-rowsum')}
             <strong>${repaired ? 'Dual AIV 单分片 16 行 · 满足硬件对齐下限' : 'Dual AIV 单分片 8 行 < 16 行硬件对齐下限'}</strong>
           </div>
           <button type="button" class="pu-serial-close" data-split-close="1" aria-label="关闭悬浮面板">×</button>
@@ -4350,8 +4350,6 @@
     const mRows = repaired ? 32 : 16;
     const subRows = repaired ? 16 : 8;
     pop.classList.toggle('is-repaired', repaired);
-    const pill = pop.querySelector('.pu-serial-pill');
-    if (pill) pill.textContent = repaired ? 'P25 · 校验通过' : 'P25 · 切分错误';
     const h = pop.querySelector('.pu-serial-head-left strong');
     if (h) h.textContent = repaired ? 'Dual AIV 单分片 16 行 · 满足硬件对齐下限' : 'Dual AIV 单分片 8 行 < 16 行硬件对齐下限';
     const title = pop.querySelector('[data-split-title]');
@@ -4414,7 +4412,7 @@
       <div class="pu-cast-data-popover pu-serial-popover pu-dma-popover${cls}" role="dialog" aria-label="P19 冗余 GM 写回与重复量化诊断">
         <div class="pu-serial-head">
           <div class="pu-serial-head-left">
-            <span class="pu-serial-pill">${repaired ? 'P19 · 片上直通' : 'P19 · 搬运冗余'}</span>
+            ${detailBadge('dma-redundant-move')}
             <strong>${repaired ? '已消除 GM 绕行写回 · 经片上 V2C 直通 Cube' : 'exp(score−mᵢ) 绕行 GM 写回并触发重复量化 (+64 KiB/step)'}</strong>
           </div>
           <button type="button" class="pu-serial-close" data-dma-close="1" aria-label="关闭悬浮面板">×</button>
@@ -4499,8 +4497,6 @@
     const pop = castPopoverHost?.querySelector('.pu-dma-popover');
     if (!pop) return;
     pop.classList.toggle('is-repaired', repaired);
-    const pill = pop.querySelector('.pu-serial-pill');
-    if (pill) pill.textContent = repaired ? 'P19 · 片上直通' : 'P19 · 搬运冗余';
     const h = pop.querySelector('.pu-serial-head-left strong');
     if (h) h.textContent = repaired ? '已消除 GM 绕行写回 · 经片上 V2C 直通 Cube' : 'exp(score−mᵢ) 绕行 GM 写回并触发重复量化 (+64 KiB/step)';
     const title = pop.querySelector('[data-dma-title]');
@@ -4525,6 +4521,34 @@
     }
   }
 
+  function detailBadge(id) {
+    const {type, passTag, severity} = DIAG_CATALOG.find(item => item.id === id);
+    return `<span class="pu-diag-pass" data-severity="${severity}">${diagnosticIcon(type)}${passTag}</span>`;
+  }
+
+  function renderSyncPopover(repaired) {
+    return `<section class="pu-cast-data-popover pu-serial-popover${repaired ? ' is-repaired' : ''}" aria-label="P36 跨核同步">
+      <div class="pu-serial-head">
+        <div class="pu-serial-head-left">${detailBadge('sync-deadlock')}
+          <strong>V2C 跨核同步 · ${repaired ? '槽位已释放' : '槽位耗尽，后续计算挂起'}</strong>
+        </div>
+        <button type="button" class="pu-serial-close" data-detail-close aria-label="关闭详情图">×</button>
+      </div>
+      <div class="pu-serial-body">
+        <div class="pu-sync-path">
+          <div>AIV<strong>写入槽位</strong></div><span>→</span>
+          <div>AIC<strong>读取数据</strong></div><span>→</span>
+          <div class="pu-sync-return">tfree_to_aiv<strong>${repaired ? '归还槽位' : '缺少回收信号'}</strong></div>
+        </div>
+        <p class="pu-sp-why-desc">${repaired ? 'AIC 读取完成后通知 AIV 复用槽位，QKᵀ #1 可以继续执行。' : 'AIC 读取后未归还槽位。可用槽位耗尽，AIV 无法继续写入，QKᵀ #1 持续等待。'}</p>
+      </div>
+      <div class="pu-serial-foot">
+        <button type="button" data-sync-ir>查看 P36 IR</button>
+        <button type="button" class="pu-serial-fix-btn" data-sync-toggle>${repaired ? '撤销修复' : '应用修复'}</button>
+      </div>
+    </section>`;
+  }
+
   function renderMemOomPopover() {
     const stages = state.sim.stages;
     const peak = stages * 32;
@@ -4545,10 +4569,10 @@
     return `<section class="pu-cast-data-popover pu-serial-popover pu-oom-popover${repaired ? ' is-repaired' : ''}" aria-label="P36 L0B 存储容量">
       <div class="pu-serial-head">
         <div class="pu-serial-head-left">
-          <span class="pu-diag-pass">${diagnosticIcon('capacity')}P36</span>
+          ${detailBadge('mem-oom')}
           <strong>L0B 片上存储${repaired ? '定址通过' : '容量溢出'}</strong>
         </div>
-        <button type="button" class="pu-serial-close" data-oom-close aria-label="关闭详情图">×</button>
+        <button type="button" class="pu-serial-close" data-detail-close aria-label="关闭详情图">×</button>
       </div>
       <div class="pu-serial-body">
         <div class="pu-oom-capacity">
@@ -4600,6 +4624,7 @@
          ['pto.ub_spill_store %v32..%v35 → ub_tmp_stack', '写入 UB × 4']];
     return `
       <header>
+        ${inDock ? detailBadge('backend-spill') : ''}
         <strong>AIV 向量寄存器 <b>${peak} / ${limit} VReg</b></strong>
         ${inDock ? '<button type="button" class="pu-serial-close" data-spill-toggle aria-label="关闭详情图">×</button>' : `<button type="button" class="pu-isa-spill-btn" data-spill-toggle aria-expanded="${open}" aria-controls="puCastPopoverHost">
           根因与修复 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
@@ -5706,8 +5731,18 @@
         render(false);
         return;
       }
-      const oomClose = e.target.closest('[data-oom-close]');
-      if (oomClose) {
+      const detailClose = e.target.closest('[data-detail-close]');
+      if (e.target.closest('[data-sync-toggle]')) {
+        e.stopPropagation();
+        if (state.sim.dpFault === 'v2c_deadlock') fixActiveDiagCase();
+        else {
+          state.sim.dpFault = 'v2c_deadlock';
+          buildPassRail();
+          render(false);
+        }
+        return;
+      }
+      if (detailClose) {
         e.stopPropagation();
         dockView = null;
         render(false);
@@ -5740,12 +5775,12 @@
         render(false);
         return;
       }
-      const oomIr = e.target.closest('[data-oom-open-ir]');
-      if (oomIr) {
+      const p36Ir = e.target.closest('[data-oom-open-ir], [data-sync-ir]');
+      if (p36Ir) {
         e.stopPropagation();
         dockView = null;
         state.irDrawerTab = 'ir';
-        selectObject('op.qk', null, null, null, false);
+        selectObject(p36Ir.hasAttribute('data-sync-ir') ? 'handoff.v2c-push' : 'op.qk', null, null, null, false);
         toggleIrDrawer(true);
         render(false);
         return;
