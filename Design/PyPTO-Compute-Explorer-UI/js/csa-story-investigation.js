@@ -100,5 +100,10 @@
     const observer=new MutationObserver(()=>decorate());observer.observe(document.querySelector('#csaExplorer')||document.body,{subtree:true,childList:true});
   }
   global.PtoCsaStoryInvestigation=Object.freeze({getContext:()=>structuredClone(context),getState:()=>({fixed,completed,selectedSymbol}),getTensor,dumpContext,sourceDiff});
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+  // The redesign loads its view adapters dynamically. DOMContentLoaded can precede them.
+  if(document.documentElement.dataset.storyUi==='v2-redesign' && document.readyState!=='complete'){
+    global.addEventListener('load',mount,{once:true});
+  }else if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',mount,{once:true});
+  }else mount();
 })(window);

@@ -30,6 +30,12 @@ const url = process.env.FULL_STORY_URL || 'http://127.0.0.1:8796/Design/full-str
     await page.click('[data-ads-action="skip"]');
     await page.click('#alertReopenPill');
     await screenshot('alert');
+    // Reproduce a cold start where the optional graph adapter arrives after DOMContentLoaded.
+    const adapter = '**/src/views/compute-graph.js*';
+    await page.route(adapter, async route => {
+      await route.request().frame().waitForLoadState('domcontentloaded');
+      await route.continue();
+    }, {times:1});
     await page.click(diagnostic);
     await frame.locator('[data-precision-locate]').waitFor();
     assert(await page.locator('#refuteWithEvidenceBtn').isHidden());
