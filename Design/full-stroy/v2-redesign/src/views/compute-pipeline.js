@@ -68,59 +68,56 @@
   // Use screen pixels for type decisions. The button remains the exact interval.
   function paintEvent(n, scale) {
     const { block: b, el, w } = n;
-    const width = w * scale,
-      height = b.h * scale;
+    const width = w * scale;
     if (b.kind !== 'op-pill') {
       const label = el.querySelector('b');
-      const text =
-        width < 70
-          ? b.title.startsWith('tpush')
-            ? '↑'
-            : '↓'
-          : width < 124
-          ? b.title.split(' ')[0]
-          : b.title;
+      const text = b.syncOut ? '↑ tpush' : '↓ tpop';
       if (label && label.textContent !== text) label.textContent = text;
-      el.classList.toggle('story-transport', width < 124);
+      el.classList.add('story-transport');
+      if (label) {
+        label.style.fontSize = Math.min(13, width / 3.7) / scale + 'px';
+      }
       return;
     }
-    // Layout is in world units. A camera-only change must not rebuild the SVG.
-    const h = Math.min(b.h, w * 0.52);
-    const slot = el.querySelector('.story-op');
-    const tick = h * scale < 12;
-    el.classList.toggle('story-tick', tick);
-    slot.hidden = tick;
-    if (tick) return;
-    if (n.glyphWidth !== w) {
-      const svg = global.PtoOpGlyph.render({
+    // All OPs share one height. The button and surface keep the projected time interval.
+    const h = 34;
+    if (!n.surface) {
+      const slot = el.querySelector('.story-op');
+      const glyph = global.PtoOpGlyph.render({
         id: b.uid,
         category: b.icon,
         label: b.title,
-        width: w,
+        width: b.w,
         height: h,
       });
-      slot.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${svg}</svg>`;
-      n.glyphWidth = w;
-      n.label = b.title;
+      slot.style.height = h + 'px';
+      slot.innerHTML = `<svg aria-hidden="true">${glyph}</svg>`;
+      n.surface = slot.querySelector('[data-op-surface="capsule"]');
       n.title = slot.querySelector('text');
-      n.title.setAttribute('x', w / 2 + h * 0.37);
-      n.icon = Array.from(slot.querySelectorAll('circle,path'), (part) => [
-        part,
-        part.getAttribute('transform') || '',
+      n.icon = Array.from(slot.querySelectorAll('circle,path'), part => [
+        part, part.getAttribute('transform') || '',
       ]);
     }
+    const resized = n.glyphWidth !== w;
+    if (resized) {
+      n.glyphWidth = w;
+      n.surface.setAttribute('rx', Math.min(w, h) / 2);
+      n.surface.setAttribute('width', w);
+      n.title.setAttribute('x', w / 2 + h * 0.37);
+    }
     const available = (w - h) * scale - 5;
-    const short = names[b.symbol] || '';
-    const label = [b.title, short].find((name) => textWidth(name) * 10.5 <= available) || '';
-    if (n.label !== label) {
+    const label = [b.title, names[b.symbol]].find(name => name && textWidth(name) * 10.5 <= available) || '';
+    if (n.label !== label || (resized && !label)) {
       n.label = label;
       n.title.textContent = label;
+      // Center the original badge when text cannot fit, shrinking only the icon group.
+      const center = `translate(${w / 2} ${h / 2}) scale(${Math.min(1, w / 28)}) translate(${-h / 2} ${-h / 2}) `;
       for (const [part, transform] of n.icon) {
-        part.setAttribute('transform', label ? transform : `translate(${(w - h) / 2} 0) ` + transform);
+        part.setAttribute('transform', label ? transform : center + transform);
       }
     }
     if (label) {
-      const size = Math.min(13, Math.max(10.5, (height * 5) / 16), available / textWidth(label));
+      const size = Math.min(13, Math.max(10.5, (h * scale * 5) / 16), available / textWidth(label));
       n.title.setAttribute('font-size', size / scale);
     }
   }
@@ -142,7 +139,31 @@
     const back = host.parentElement.querySelector('[data-qp-back]');
     if (back) back.innerHTML = global.PtoStoryGraph.icon('previous') + '核间总览';
     info.className = 'story-time';
-    info.innerHTML = '<span></span><output aria-live="polite"></output>';
+    info.innerHTML = `<span></span>
+      <span class="story-op-key" aria-label="算子图例">
+        <span data-op-category="cache">读写</span>
+        <span data-op-category="reshape">切片与转换</span>
+        <span data-op-category="matmul">矩阵乘</span>
+        <span data-op-category="activation">逐元素</span>
+        <span data-op-category="reduce">归约</span>
+      </span>`;
+    const viewport = host.querySelector('.viz2-pi-viewport');
+    const tip = document.createElement('div');
+    tip.className = 'story-event-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    viewport.append(tip);
+    let anchor;
+    function placeTip() {
+      if (!anchor || tip.hidden) return;
+      const box = anchor.getBoundingClientRect(), area = viewport.getBoundingClientRect();
+      const x = box.left - area.left + (box.width - tip.offsetWidth) / 2;
+      const above = box.top - area.top - tip.offsetHeight - 8;
+      const y = above >= 8 ? above : box.bottom - area.top + 8;
+      tip.style.left = Math.max(8, Math.min(x, area.width - tip.offsetWidth - 8)) + 'px';
+      tip.style.top = Math.max(8, Math.min(y, area.height - tip.offsetHeight - 8)) + 'px';
+    }
+    viewport.addEventListener('keydown', e => { if (e.key === 'Escape') tip.hidden = true; });
     host.append(info);
     if (stepper) {
       stepper.querySelector('[data-qp-prev]').innerHTML = global.PtoStoryGraph.icon('previous');
@@ -165,29 +186,41 @@
         }
       }
       for (const node of nodes.values()) paintEvent(node, factor);
+      placeTip();
     }
-    function describe(active, runtime, trace) {
-      const summary = info.firstElementChild,
-        readout = info.lastElementChild;
+    function describe(node, runtime, trace) {
       const group = trace ? 'G' + String(trace.group).padStart(2, '0') + ' · ' : '';
-      const caption =
-        group + (runtime && trace ? `实测跨度 ${trace.span.toFixed(2)} μs · 算子时长推算` : '逻辑步');
-      if (summary.textContent !== caption) summary.textContent = caption;
-      readout.replaceChildren();
-      if (!active) return;
+      const caption = group + (runtime && trace ? `实测跨度 ${trace.span.toFixed(2)} μs · 算子时长推算` : '逻辑步');
+      if (info.firstElementChild.textContent !== caption) info.firstElementChild.textContent = caption;
+      anchor = node?.el;
+      tip.hidden = !anchor;
+      if (!anchor) return;
+      const active = node.block;
+      tip.replaceChildren();
       if (active.kind === 'op-pill') {
-        readout.innerHTML = global.PtoStoryGraph.glyph(
+        tip.innerHTML = global.PtoStoryGraph.glyph(
           { symbol: active.uid, title: active.title, role: 'operation', w: 220, h: 36 },
           active.icon
         );
-      } else readout.textContent = active.title;
-      readout.append(
-        ' ' +
-          active.subtitle +
-          (runtime && active.runtime ? ' · ' + active.runtime.tip.split('推算 ').at(-1) : '')
-      );
+      } else {
+        const title = document.createElement('strong');
+        title.textContent = active.title;
+        title.style.color = anchor.style.getPropertyValue('--transfer-color');
+        tip.append(title);
+      }
+      const details = document.createElement('div');
+      details.textContent = active.core.toUpperCase() + ' · ' + active.pipe.toUpperCase() + ' · ' +
+        active.subtitle + (runtime && active.pipe === 'cube' ? ' · K0–K3' : '');
+      tip.append(details);
+      if (active.debugTip) tip.append(active.debugTip);
+      if (runtime && active.runtime) {
+        const time = document.createElement('div');
+        time.textContent = active.runtime.tip.split('\n').at(-1);
+        tip.append(time);
+      }
+      placeTip();
     }
-    return { scale, describe };
+    return { scale, describe, paintEvent };
   }
 
   global.PtoStoryPipeline = Object.freeze({ mount, covered, legend, mix, reveal });

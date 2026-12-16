@@ -3,6 +3,14 @@
   --ss-task-sb0: #9098e6;
   --ss-task-cmp: #e6b969;
   --ss-task-valid: #85cfd5;
+
+  /* Pipeline operator families are independent of task type and precision status. */
+  --ss-op-io: #32dfca;
+  --ss-op-transform: #c785ff;
+  --ss-op-matmul: #5ca6ff;
+  --ss-op-elementwise: #acf35a;
+  --ss-op-reduce: #ffca28;
+  --ss-op-ink: #111111;
   --ss-task-empty: #393939;
   --ss-memory-block: #383838;
   --ss-memory-alternate: #2c2c2c;

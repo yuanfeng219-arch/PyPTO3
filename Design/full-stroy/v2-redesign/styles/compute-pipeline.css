@@ -19,8 +19,49 @@
     font: 12px/18px var(--ss-font);
     pointer-events: none;
   }
-  & .story-time output { display: flex; align-items: center; gap: 10px; color: var(--ss-text); }
-  & .story-time svg { width: 220px; height: 36px; flex: none; }
+  /* Use the canonical OP category in the lanes, readout, transform view and key. */
+  & :is(.story-op,.story-time,.story-event-tip,.broadcast-op) {
+    & [data-op-category="cache"] { --op-color: var(--ss-op-io); }
+    & [data-op-category="reshape"] { --op-color: var(--ss-op-transform); }
+    & [data-op-category="matmul"] { --op-color: var(--ss-op-matmul); }
+    & [data-op-category="reduce"] { --op-color: var(--ss-op-reduce); }
+    & :is([data-op-category="gate"],[data-op-category="activation"]) { --op-color: var(--ss-op-elementwise); }
+  }
+  /* Resting lane events inherit the shared gray OP glyph. */
+  & :is(.story-event-tip,.broadcast-op) [data-kind="op"],
+  & .viz2-pi-event:is(:hover,:focus-visible,.is-selected) .story-op [data-kind="op"] {
+    --op-glyph-ink: var(--ss-op-ink);
+    --op-glyph-fill: var(--op-selection, var(--op-color));
+  }
+  & .story-op-key { display: flex; gap: 16px; flex-wrap: wrap; }
+  & .story-op-key span { display: inline-flex; align-items: center; gap: 6px; }
+  & .story-op-key span::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--op-color);
+  }
+  & .story-event-tip:not([hidden]) {
+    position: absolute;
+    z-index: 25;
+    pointer-events: none;
+    display: grid;
+    gap: 6px;
+    width: max-content;
+    max-width: min(300px, 100% - 16px);
+    box-sizing: border-box;
+    padding: 12px 14px;
+    color: var(--ss-text);
+    background: var(--ss-surface-elevated, #242424);
+    border-radius: 12px;
+    box-shadow: var(--ui-popover-shadow, 0 8px 24px #0008);
+    font: 12px/18px var(--ss-font);
+    overflow-wrap: anywhere;
+    & svg { width: 198px; max-width: 100%; height: auto; }
+    & div { color: var(--ss-text-secondary); }
+    & strong { font: 600 13px/20px var(--ss-font-data); }
+  }
   & .csa-qp-item-stepper { position: fixed; bottom: 16px; left: 16px; z-index: 30; }
   & .csa-qp-item-stepper :is([data-qp-prev],[data-qp-next]) { padding: 0 !important; width: var(--story-hit); }
   & .csa-qp-item-stepper button:disabled { opacity: .4; }
@@ -43,26 +84,34 @@
     text-shadow: none;
     transition: background .12s, opacity .12s;
     &::before { display: none; }
-    &.is-linked { background: #414141 !important; --op-glyph-fill: #626262; }
-    &:hover { --op-glyph-fill: #707070; }
+    &.is-linked { background: #414141 !important; }
     &.is-selected {
-      --op-glyph-fill: var(--ss-selection);
-      --op-glyph-ink: #111;
+      --op-selection: var(--ss-selection);
       background: var(--ss-selection) !important;
       color: #111 !important;
       opacity: 1 !important;
     }
     &.viz2-pi-event--op { background: transparent !important; border-radius: 0; }
-    &.story-tick { background: var(--op-glyph-fill,#505050) !important; border-radius: 4px; }
-    &.story-transport .viz2-pi-event__head { display: flex; }
+    &.story-transport:not(.is-selected) {
+      background: var(--transfer-color) !important;
+      color: var(--ss-op-ink) !important;
+    }
+    &.story-transport .viz2-pi-event__head { display: flex !important; }
+    &.story-transport b { display: block !important; line-height: 1; white-space: nowrap; }
     &.story-transport small { display: none; }
     & :is(.viz2-pi-event__head,small,b) { justify-content: center; color: inherit; text-align: center; }
     & b { font: 500 clamp(11px,calc(10 * var(--unit)),16px)/1.1 var(--ss-font); }
-    & .qk-segments { top: auto; height: 14%; opacity: var(--qk-time); }
-    & .qk-segments i { padding: 0; color: transparent; background: rgb(255 255 255 / 12%); }
     &:focus-visible { outline: 2px dashed #eee !important; outline-offset: 2px; }
   }
-  & .story-op[hidden] { display: none; }
+  /* Keep HB0 and HB1 equally visible until a chain is highlighted. */
+  & .viz2-pi-scene:not(.has-qk-chain) .viz2-pi-event--op.tensor-loop-repeat {
+    opacity: 1 !important;
+  }
+  & .viz2-pi-reuse-arc {
+    stroke-width: 1.25;
+    stroke-dasharray: none;
+    vector-effect: non-scaling-stroke;
+  }
   & .story-op text { font-family: Arial, sans-serif; }
   & .story-op, & .story-op svg { width: 100%; height: 100%; display: block; pointer-events: none; }
   & .viz2-pi-axis__mark, & .viz2-pi-axis__title, & .viz2-pi-pipe-rail__item b, & .viz2-pi-core-title strong {
@@ -94,7 +143,6 @@
 @media (max-width: 1050px) {
   #csaExplorer[data-active-tab="pipeline"] {
     & .story-time { top: -68px; flex-direction: column; align-items: flex-start; }
-    & .story-time output { font-size: 11px; gap: 6px; }
     & .csa-qp-instance-host { inset-block-start: 128px !important; }
     & .csa-rt-shell.is-spatial { width: calc(100% - 32px); margin-inline: 16px; }
   }
@@ -105,8 +153,6 @@
     top: -46px; gap: 2px; flex-direction: column; align-items: flex-start;
     max-width: calc(100% - clamp(410px,38vw,560px)); font-size: 11px;
   }
-  #csaExplorer[data-active-tab="pipeline"] .story-time output { flex-wrap: wrap; gap: 2px 8px; }
-  #csaExplorer[data-active-tab="pipeline"] .story-time svg { width: 168px; height: 28px; }
 }
 
 html[data-story-ui] .csa-rt-hover-tip.is-rich {

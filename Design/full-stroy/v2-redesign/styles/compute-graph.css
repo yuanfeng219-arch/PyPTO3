@@ -1,6 +1,6 @@
 @import "./compute-controls.css?v=176";
-@import "./compute-pipeline.css?v=176";
-@import "./compute-tokens.css?v=176";
+@import "./compute-pipeline.css?v=182";
+@import "./compute-tokens.css?v=179";
 @import url("./compute-assignment.css?v=176");
 /* Only loaded by the v2-redesign Explorer entry. Keep the camera below floating controls. */
 #csaExplorer[data-active-tab="graph"] :is(.csa-canonical-template-host, .csa-graph-instance-host) {

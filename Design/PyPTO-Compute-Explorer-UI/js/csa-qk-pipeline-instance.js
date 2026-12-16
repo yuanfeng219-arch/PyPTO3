@@ -751,6 +751,12 @@
     }
   }
 
+  function reusePath(x, end, y) {
+    return global.PtoStoryPipeline
+      ? `M ${x} ${y} V ${y-12} H ${end} V ${y}`
+      : `M ${x} ${y} C ${x} ${y-22}, ${end} ${y-22}, ${end} ${y}`;
+  }
+
   function renderSvg(layout, selection) {
     const { width, height, labelW, xOrigin, maxT, cores, blocks, groups, syncEdges, reuseArcs } = layout;
     function axis(runtime) {
@@ -817,7 +823,7 @@
       return `<button type="button" class="${cls}" data-csa-pi-uid="${esc(b.uid)}" data-graph-symbol="${esc(b.symbol)}" data-pipe="${esc(b.pipe || '')}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px" title="${esc(b.debugTip)}">
         ${global.PtoStoryPipeline && b.kind==='op-pill' ? '<span class="story-op"></span>' : `<span class="viz2-pi-event__head">${b.icon ? opIcon(b.icon) : ''}<b>${esc(b.title)}</b>${dot}</span>
         <small>${esc(b.subtitle)}</small>`}
-        ${b.pipe === 'cube' ? '<span class="qk-segments" aria-hidden="true"><i>K0</i><i>K1</i><i>K2</i><i>K3</i></span>' : ''}
+        ${b.pipe === 'cube' && !global.PtoStoryPipeline ? '<span class="qk-segments" aria-hidden="true"><i>K0</i><i>K1</i><i>K2</i><i>K3</i></span>' : ''}
       </button>`;
     }).join('');
 
@@ -846,7 +852,7 @@
       const arcs = reuseArcs.map(arc => {
         const midX = (arc.fromX + arc.toX) / 2;
         const topY = arc.y - 22;
-        const d = `M ${arc.fromX} ${arc.y} C ${arc.fromX} ${topY}, ${arc.toX} ${topY}, ${arc.toX} ${arc.y}`;
+        const d = reusePath(arc.fromX, arc.toX, arc.y);
         return `<g class="viz2-pi-reuse-layer" style="--slot-color:${arc.color}">
           <path class="viz2-pi-reuse-arc" d="${d}"/>
           <text x="${midX}" y="${topY - 4}" text-anchor="middle" fill="${arc.color}" font-size="11">${esc(arc.label)}</text>
@@ -1007,7 +1013,8 @@
         n.el.style.left = n.x + 'px';
         n.el.style.width = n.w + 'px';
         n.el.classList.toggle('is-short', t > 0 && n.w < 98);
-        if (b.pipe === 'cube') n.el.classList.toggle('show-k', n.w >= 180);
+        if (!story && b.pipe === 'cube') n.el.classList.toggle('show-k', n.w >= 180);
+        if (story && t > 0 && t < 1) story.paintEvent(n, cam.scale);
         n.el.classList.toggle('is-narrow', t > 0 && n.w < 44);
       }
       for (const {edge,paths,dot} of edges) {
@@ -1027,7 +1034,7 @@
       if (reuse) {
         const a = nodes.get('aic:gather-kv'), b = nodes.get('aic:mte2-pv:hb0');
         const x = a.x + a.w/2, end = b.x + b.w/2, y = layout.reuseArcs[0].y;
-        reuse.path.setAttribute('d',`M ${x} ${y} C ${x} ${y-22}, ${end} ${y-22}, ${end} ${y}`);
+        reuse.path.setAttribute('d',reusePath(x, end, y));
         reuse.text.setAttribute('x',(x+end)/2);
       }
     }
@@ -1035,7 +1042,7 @@
     function highlight() {
       const selected = selection?.uid || edges.find(e => e.edge.id === selection?.id)?.edge.fromUid;
       const active = nodes.get(hovered || selected)?.block;
-      story?.describe(active, runtime, layout.trace);
+      story?.describe(nodes.get(hovered), runtime, layout.trace);
       // m/l is a side output of the reductions, independent of PV and O.
       const statsStore = b => b.families?.includes('mi');
       const outputBranch = b => b.stage === 'pv' || b.families?.includes('oi') || b.syncOut === 'V2C_PIPE';
@@ -1072,8 +1079,12 @@
       scene.classList.toggle('is-runtime',runtime);
       if (story) highlight();
       for (const {block,el} of nodes.values()) {
-        el.title = runtime ? block.runtime.tip : block.title + ' · ' + (story ? block.subtitle + ' · ' : '') + block.debugTip;
-        el.setAttribute('aria-label',el.title);
+        const label = runtime ? block.runtime.tip : block.title + ' · ' + (story ? block.subtitle + ' · ' : '') + block.debugTip;
+        el.setAttribute('aria-label',label);
+        if (story) {
+          el.removeAttribute('title');
+          if (block.transfer) el.style.setProperty('--transfer-color', EVENT_META[block.transfer].color);
+        } else el.title = label;
       }
       if (animate && (selection || kvMode)) tensorStage.refresh();
       const start = progress, end = runtime ? 1 : 0;

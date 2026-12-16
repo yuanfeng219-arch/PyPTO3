@@ -51,7 +51,72 @@ const { chromium } = require('playwright'),
       }
     }
     await shell('pipeline');
-    assert.equal(await el('.viz2-pi-event--op').count(), 21);
+    async function checkOpGeometry() {
+      const ops = el('.viz2-pi-event--op');
+      assert.equal(await ops.count(), 21);
+      const heights = await ops.evaluateAll(events => events.map(event => {
+        const surface = event.querySelector('[data-op-surface="capsule"]').getBoundingClientRect();
+        const badge = event.querySelector('[data-op-surface="badge"]').getBoundingClientRect();
+        const interval = event.getBoundingClientRect();
+        if (badge.width <= 0 || badge.left < surface.left || badge.right > surface.right ||
+            Math.abs(surface.width - interval.width) > 0.5) return 0;
+        return Math.round(surface.height * 10);
+      }));
+      assert.ok(heights[0] > 0 && heights.every(h => h === heights[0]), 'OP heights and time intervals');
+      assert.equal(await el('.viz2-pi-event--op .qk-segments').count(), 0);
+      assert.match(await el('.viz2-pi-reuse-arc').getAttribute('d'), /^M [\d.]+ [\d.]+ V [\d.]+ H [\d.]+ V [\d.]+$/);
+    }
+    async function checkOpColors() {
+      const palette = await el('.csa-qp-instance-host').evaluate(host => {
+        const entries = [...host.querySelectorAll('.story-op-key span')].map(key =>
+          [key.dataset.opCategory, getComputedStyle(key, '::before').backgroundColor]
+        );
+        const events = [...host.querySelectorAll('.story-op [data-kind="op"]')].map(op => [
+          op.dataset.opCategory, getComputedStyle(op.querySelector('rect')).fill,
+          getComputedStyle(op.closest('.viz2-pi-event')).opacity,
+        ]);
+        return { entries, events };
+      });
+      assert.equal(new Set(palette.entries.map(([, color]) => color)).size, 5);
+      const byRole = Object.fromEntries(palette.entries);
+      assert.equal(palette.events.length, 21);
+      for (const [category, fill, opacity] of palette.events) {
+        assert.equal(opacity, '1', 'No default dimming on repeated ' + category);
+        assert.equal(fill, 'rgb(80, 80, 80)', 'Idle ' + category);
+      }
+      return byRole;
+    }
+    await checkOpGeometry();
+    const opColors = await checkOpColors();
+    const capsuleFill = loc => loc.locator('[data-op-surface="capsule"]').evaluate(node => getComputedStyle(node).fill);
+    for (const category of [...Object.keys(opColors), 'gate']) {
+      const item = el('.viz2-pi-event--op:has([data-op-category="' + category + '"])').first();
+      await item.hover();
+      const color = opColors[category === 'gate' ? 'activation' : category];
+      assert.equal(await capsuleFill(item), color, 'Hovered ' + category);
+      assert.equal(await capsuleFill(el('.story-event-tip')), color);
+      const others = el('.viz2-pi-event--op:not(:hover) [data-op-surface="capsule"]');
+      assert.deepEqual(await others.evaluateAll(nodes => nodes.map(n => getComputedStyle(n).fill)),
+        Array(20).fill('rgb(80, 80, 80)'), 'Only the hovered OP is colored');
+    }
+    const push = el('[data-csa-pi-uid="aic:fix-c2v:hb0"]');
+    const transfers = await el('.story-transport').evaluateAll(items => items.map(item => [
+      getComputedStyle(item).backgroundColor, getComputedStyle(item.querySelector('b')).color,
+    ]));
+    assert.deepEqual(new Set(transfers.map(([fill]) => fill)), new Set(['rgb(128, 183, 247)', 'rgb(158, 240, 75)']));
+    assert.ok(transfers.every(([, ink]) => ink === 'rgb(17, 17, 17)'));
+    await push.hover();
+    assert.equal(await push.locator('b').innerText(), '↑ tpush');
+    assert.match(await el('.story-event-tip').innerText(), /C2V Slot 0/);
+    assert.ok(await el('.story-op-key').isVisible());
+    await picker.hover();
+    assert.ok(await el('.story-event-tip').isHidden());
+    await el('.viz2-pi-scene:not(.has-qk-chain)').waitFor();
+    await el('.viz2-pi-event--op').evaluateAll(ops =>
+      Promise.all(ops.flatMap(op => op.getAnimations().filter(a => a.transitionProperty === 'opacity')
+        .map(a => a.finished)))
+    );
+    await checkOpColors();
     assert.equal(await el('.story-op [data-op-surface="capsule"][stroke=none]').count(), 21);
     assert.equal(await el('.story-op [data-op-surface="badge"]').count(), 21);
     assert.equal(await el('.viz2-pi-event--dma [data-kind=op]').count(), 0);
@@ -65,6 +130,17 @@ const { chromium } = require('playwright'),
       assert.equal(await item.evaluate((e) => getComputedStyle(e).borderTopWidth), '0px');
     }
     const glyph = await el('.story-op [data-kind=op]').first().elementHandle();
+    await lens('Runtime');
+    await wait(650);
+    await checkOpGeometry();
+    assert.deepEqual(await checkOpColors(), opColors);
+    await el('[data-csa-pi-uid="aic:cube-qk:hb0"]').hover();
+    assert.match(await el('.story-event-tip').innerText(), /K0–K3/);
+    assert.equal(await capsuleFill(el('[data-csa-pi-uid="aic:cube-qk:hb0"]')), opColors.matmul);
+    assert.equal(await capsuleFill(el('.story-event-tip')), opColors.matmul);
+    await lens('Static');
+    await wait(650);
+    assert.ok(await glyph.evaluate(node => node.isConnected), 'lens switch keeps OP nodes');
     await click('[data-csa-pi-zoom="1.18"]');
     await click('[data-csa-pi-fit]');
     assert.ok(await glyph.evaluate((node) => node.isConnected), 'camera keeps OP nodes');
@@ -107,6 +183,10 @@ const { chromium } = require('playwright'),
     ]) {
       await key(id);
       assert.equal(await el('.viz2-pi-event.is-selected').count(), 1);
+      const selected = el('.viz2-pi-event.is-selected');
+      const category = await selected.locator('[data-kind="op"]').getAttribute('data-op-category');
+      assert.equal(await capsuleFill(selected), 'rgb(240, 240, 240)');
+      assert.equal(await capsuleFill(panel.locator('.broadcast-op')), opColors[category]);
       assert.match(await panel.locator('.broadcast-op').innerText(), new RegExp(op));
       assert.equal(await panel.locator('.broadcast-op [data-op-surface=badge]').count(), 1);
       assert.equal(await panel.locator('[data-tensor-play] svg').count(), 1);
@@ -133,6 +213,7 @@ const { chromium } = require('playwright'),
           await page.setViewportSize({ width, height: width === 1440 ? 900 : width === 935 ? 720 : 700 });
           await wait(420);
           await shell('pipeline');
+          await checkOpGeometry();
           const inside = await el('.story-op:not([hidden]) svg').evaluateAll((list) =>
             list.every((svg) => {
               const text = svg.querySelector('text');
