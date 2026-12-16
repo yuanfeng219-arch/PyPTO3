@@ -1,0 +1,788 @@
+/* Ablation shell. Layout vocabulary: Pass Error Cases; glyphs retain their roles. */
+:root{color-scheme:dark;--bg:#111;--panel:#1c1c1c;--surface:#292929;--ink:#eee;--muted:#aaa;--line:#555;--plane:#131313;--selected-plane:#1b1b1b;--op:#494949;--cube-top:#353535;--cube-left:#202020;--cube-right:#515151;--activation:#b1ef6b;--token-blue:#3187EC;--cache-blue:#afd2f6;--cache-surface:#94aecc;--cache-ink:#080a0d}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f6f6;--panel:#fff;--surface:#e6e6e6;--ink:#252525;--muted:#626262;--line:#999;--plane:#efefef;--selected-plane:#dedede;--op:#d5d5d5;--cube-top:#fff;--cube-left:#dedede;--cube-right:#ececec;--activation:#417724}
+*{box-sizing:border-box}html,body{height:100%;overflow:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}button,a,input{font:inherit}button{border:0;cursor:pointer;color:inherit;background:transparent}button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible{outline:none;text-decoration:underline;background:var(--surface)}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main{height:100dvh}.compact-header{position:fixed;top:28px;left:32px;z-index:8;pointer-events:none}.compact-header h1{font-size:12px;letter-spacing:1px;font-weight:500;margin:0}.compact-header h1 span{color:var(--muted)}.identity{position:fixed;left:32px;top:100px;z-index:9;pointer-events:none}.identity h2{font:500 64px/1.1 ui-monospace,monospace;margin:0 0 10px;letter-spacing:-2px}.identity h3{font-size:18px;font-weight:400;margin:0;color:var(--muted)}
+.workspace-split,.atlas-pane{height:100%;margin:0}.atlas-pane .view{position:absolute;inset:0;overflow:hidden}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene.is-panning,#front-graph.is-panning{cursor:grabbing}.plane,.external-layer-number{cursor:pointer}.plane .outline{stroke:var(--line);stroke-width:1.5;vector-effect:non-scaling-stroke}.plane.preview .outline{stroke:var(--ink)}.external-layer-number{paint-order:stroke;stroke:var(--bg);stroke-width:3px;user-select:none}.sample-port{pointer-events:auto;cursor:pointer}.sample-port:focus-visible{outline:none;filter:brightness(1.3)}#request-links{pointer-events:none}.hover-preview{position:fixed;z-index:25;background:var(--panel);padding:8px 10px;color:var(--ink);font:12px/1.5 ui-monospace,monospace;pointer-events:none}.front-view .atlas-pane .view{visibility:hidden}
+.top-actions{position:fixed;right:24px;top:20px;display:flex;gap:8px;z-index:40}.icon-button{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:11px;border:0;border-radius:50%;color:var(--ink)}.icon-button svg,.playback-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.icon-button:hover,.icon-button[aria-expanded=true]{background:var(--surface)}.info-panel{position:fixed;top:70px;right:24px;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 150px);overflow:auto;padding:18px 20px;z-index:39;border-radius:12px;color:var(--ink)}.info-panel header{display:flex;align-items:center;justify-content:space-between}.info-panel h2{font-size:15px;font-weight:500;margin:0}.info-panel h3{font-size:12px;font-weight:600;margin:18px 0 6px}.info-panel p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 8px}.info-panel a{font-size:12px;color:var(--ink)}
+.view-dial{position:fixed;top:94px;right:26px;width:160px;text-align:center;font:10px ui-monospace,monospace;z-index:13}.view-dial>button{display:block;width:160px;height:160px;padding:0}.view-dial svg{display:block;width:100%;height:100%;overflow:visible}.dial-ring{fill:none;stroke:var(--line);stroke-width:1}.dial-label{fill:var(--muted);font:9px ui-monospace,monospace;text-anchor:middle}.dial-marker{fill:var(--ink)}.cube-face{stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}.dial-name{font-size:13px;letter-spacing:1.5px}.view-actions{margin-top:12px}.view-actions button{font-size:14px;color:var(--muted);padding:5px 0}.view-actions button:hover{color:var(--ink)}
+#inference-front{position:fixed;inset:90px auto calc(100px + var(--token-clearance,0px)) 24px;width:min(620px,calc(100vw - 240px));background:var(--panel);z-index:12;display:flex;flex-direction:column;min-width:0}.request-inspecting:not(.front-view) #inference-front{inset:90px auto calc(100px + var(--token-clearance,0px)) 24px}.architecture-nav{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:12px}#architecture-close{margin-left:auto}.architecture-nav button{padding:5px 8px;border-radius:5px;background:var(--surface)}#front-graph{flex:1;min-height:100px;height:0;width:100%;touch-action:none;cursor:grab;user-select:none}.cache-body{fill:var(--cache-surface);stroke:var(--cache-blue);stroke-width:1.6}.cache-dot{fill:var(--cache-blue)}.cache-label{fill:var(--cache-ink);font-weight:700}
+#kv-memory{position:fixed;right:24px;bottom:calc(82px + var(--token-clearance,0px));width:clamp(210px,20vw,290px);z-index:14}#kv-memory svg{display:block;width:100%;overflow:visible;font-family:ui-monospace,monospace}#kv-memory-status{display:block;font-size:11px;color:var(--muted);text-align:center}#kv-inspect-clear{display:block;margin:3px auto 0;border:0;background:var(--surface);border-radius:4px;padding:3px 8px;font-size:11px}.kv-storage-slot,.kv-storage-layer{cursor:pointer;outline:none}.kv-storage-slot:focus-visible text{fill:var(--ink);text-decoration:underline}.kv-storage-layer:focus-visible polygon{fill:var(--muted)}
+#token-workspace{position:fixed;inset:auto 16px 66px;padding:6px 10px;max-height:32dvh;overflow:auto;z-index:15;background:var(--panel)}.token-heading{display:flex;align-items:center;gap:14px;white-space:nowrap;overflow:auto;margin-bottom:6px}.token-heading h2{font-size:12px;font-weight:500;margin:0}.token-heading p{font-size:11px;color:var(--muted);margin:0}.token-evidence{display:flex;gap:14px;align-items:center}.token-evidence>div{display:flex;align-items:baseline;gap:6px}.token-evidence h3{font-size:11px;font-weight:500;margin:0}#token-close{margin-left:auto;flex:none;width:24px;height:24px;padding:4px}.token-grid{display:grid;grid-template-columns:repeat(auto-fill,22px);gap:2px}.token-cell{width:22px;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:var(--surface);color:var(--muted);font:10px ui-monospace,monospace}.token-cell:disabled{opacity:.5;cursor:default}.token-cell[data-read=true]{background:#505050;color:#eee}.token-cell[aria-pressed=true]{background:var(--token-blue);color:white;font-weight:700}.token-cell[data-inspect=true]:not([aria-pressed=true]){background:#aaa;color:#111}.token-cell[data-inspect=true]{text-decoration:underline}
+.request-progress{position:fixed;bottom:18px;left:32px;right:245px;max-width:1000px;z-index:16;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}.mb-process{display:flex;gap:5px}.mb-process button{width:30px;height:30px;padding:6px}.request-track{min-width:0}#request-axis{display:block;appearance:none;width:100%;height:16px;margin:0;background:transparent;cursor:ew-resize}#request-axis::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--muted) var(--played),var(--surface) var(--played))}#request-axis::-webkit-slider-thumb{appearance:none;width:8px;height:14px;margin-top:-5px;border:0;border-radius:1px;background:var(--ink)}#request-axis::-moz-range-track{height:4px;background:var(--surface)}#request-axis::-moz-range-thumb{width:8px;height:14px;border:0;background:var(--ink)}.request-progress nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}.request-progress nav button{font-size:11px;color:var(--muted);padding:3px 0;border-radius:5px;white-space:normal}.request-progress nav button[aria-current=step]{background:var(--surface);color:var(--ink)}
+.canvas-tools{position:fixed;bottom:18px;right:24px;z-index:30;display:flex;align-items:center;gap:2px;padding:3px 5px;border-radius:24px}.canvas-tools output{font:12px ui-monospace,monospace;min-width:44px;text-align:center}.canvas-tools .icon-button{width:40px;height:40px;padding:0}#ui-tooltip{position:fixed;z-index:100;pointer-events:none;background:var(--panel);color:var(--ink);font-size:11px;padding:5px 8px;border-radius:4px;max-width:240px}
+@media(max-width:1000px){.compact-header{left:20px;top:24px}.identity{left:20px;top:85px}.identity h2{font-size:52px}.view-dial{right:20px;width:132px}.view-dial>button{width:132px;height:132px}#kv-memory{width:180px;right:20px}#inference-front,.request-inspecting:not(.front-view) #inference-front{inset:150px 16px calc(100px + var(--token-clearance,0px));width:auto}.request-progress{left:16px;right:245px}.canvas-tools{right:16px}.request-progress nav button{font-size:9px}.top-actions{right:16px}}
+@media(max-width:600px){.compact-header h1{font-size:10px;letter-spacing:0;max-width:56vw}.top-actions{gap:3px}.top-actions .icon-button{width:40px;height:40px;padding:10px}.identity{top:80px}.identity h2{font-size:42px}.identity h3{font-size:12px}.view-dial{top:90px;width:112px}.view-dial>button{width:112px;height:112px}#kv-memory{width:138px;bottom:calc(140px + var(--token-clearance,0px));right:12px}.request-progress{right:16px;bottom:64px}.canvas-tools{bottom:8px}#token-workspace{bottom:140px;left:10px;right:10px;max-height:25dvh}.token-grid{grid-template-columns:repeat(auto-fill,22px)}.info-panel{right:12px;top:60px}#inference-front,.request-inspecting:not(.front-view) #inference-front{inset:160px 10px calc(120px + var(--token-clearance,0px));width:auto}}
+
+/* Rank remains visible while the independent left graph panel is open. */
+
+
+/* Cube materials follow theme tokens in every orientation and after toggles. */
+#dial-cube path:nth-child(1){fill:var(--cube-top)}
+#dial-cube path:nth-child(2){fill:var(--cube-left)}
+#dial-cube path:nth-child(3){fill:var(--cube-right)}
+
+/* One size for the internal graph header controls; arrows sit by the title. */
+.architecture-nav{flex-wrap:nowrap;gap:5px;min-height:48px;padding:6px 10px}
+#architecture-layer{font-size:12px;white-space:nowrap;margin-right:6px}
+.architecture-nav .icon-button{width:32px;height:32px;min-width:32px;padding:7px;background:transparent;border-radius:50%}
+.architecture-nav .icon-button svg{width:18px;height:18px}
+.architecture-nav .icon-button:hover{background:var(--surface)}
+#architecture-close{margin-left:auto}
+#front-graph{padding:8px}
+
+/* Linked cache focus uses fill, retaining cache role and current-token semantics. */
+.cache-inspect-node{cursor:pointer;outline:none}
+.cache-inspect-node[aria-pressed=true] .cache-body{fill:#3187EC;stroke:none}
+.cache-inspect-node[aria-pressed=true] .cache-label{fill:#fff}
+.cache-inspect-node[aria-pressed=true] .cache-dot{fill:#fff;opacity:.22}
+/* SVG controls use their label for keyboard focus, including after a redraw. */
+#front-graph [tabindex]:focus { outline: none; box-shadow: none; }
+#front-graph [tabindex]:focus-visible text { text-decoration: underline; }
+#front-graph .layer-frame-close:focus-visible path { stroke-width: 2.5; }
+.cache-inspect-node:focus-visible .cache-label{text-decoration:underline}
+.kv-storage-layer[data-branch-focus]:not([data-branch-focus=""]) polygon:not([fill="transparent"]){fill:#3187EC}
+
+#model-select {font:inherit;color:var(--muted);background:var(--plane);border:0;border-radius:8px;padding:8px 28px 8px 10px;cursor:pointer;max-width: min(340px,65vw);pointer-events:auto;}
+#model-select:focus-visible {text-decoration:underline;outline:none;}
+#model-select option {background:var(--plane);color:var(--ink);}
+
+/* Both views use the full viewport. Controls float above the camera. */
+#inference-front,.request-inspecting:not(.front-view) #inference-front {position:fixed;inset:0;width:100%;height:100dvh;display:block;background:transparent;z-index:12;}
+#inference-front #front-graph {position:absolute;inset:0;display:block;flex:none;width:100%;height:100%;min-height:0;padding:0;}
+#inference-front .architecture-nav {position:absolute;top:78px;left:32px;right:auto;max-width:calc(100vw - 250px);z-index:2;background:transparent;}
+.front-view .identity {visibility:hidden;}
+.camera-transition #scene,.camera-transition #front-graph,.camera-transition #request-axis,.camera-transition #token-workspace {pointer-events:none;}
+.camera-return .atlas-pane .view {visibility:visible;}
+.camera-transition #kv-memory,.camera-transition .view-dial {pointer-events:none;}
+@media(max-width:600px){#inference-front .architecture-nav {top:70px;left:12px;max-width:calc(100vw - 24px);gap:2px;}#architecture-layer{font-size:10px;}}
+
+.compact-header{z-index:20;}
+
+/* The layer boundary is a shared graph object, not a viewport panel. */
+#architecture-close{display:none;}
+.layer-architecture-frame rect{vector-effect:non-scaling-stroke;}
+.layer-frame-close{cursor:pointer;outline:none;}
+.layer-frame-close:hover rect,.layer-frame-close:focus-visible rect{fill:var(--surface);}
+
+/* Logical KV pages share the existing token cells; compute Blocks are a separate projection. */
+.paged-context{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 7px;font:11px ui-monospace,monospace;color:var(--muted)}
+.paged-context[hidden]{display:none}.paged-context label{display:flex;align-items:center;gap:5px}
+.paged-context select{font:inherit;color:var(--ink);background:var(--surface);border:0;border-radius:4px;padding:3px 6px}
+.paged-physical{opacity:.65}.token-grid.is-paged{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.token-page{flex:1 1 620px;min-width:0}.token-page:last-child{flex:0 1 150px}.token-page[hidden]{display:none}
+.token-page-label{display:block;background:none;border:0;padding:0 0 4px;color:var(--muted);font:10px ui-monospace,monospace;cursor:pointer}
+.token-page-label[aria-pressed=true]{color:var(--ink)}.token-page-cells{display:grid;grid-template-columns:repeat(auto-fill,22px);gap:2px}
+
+/* Each page exposes all 128 slots; empty capacity carries no allocation claim. */
+.token-grid.is-paged{display:grid;grid-template-columns:repeat(auto-fit,94px);gap:8px 12px}
+.token-page,.token-page:last-child{min-width:0;width:94px}
+.token-page-cells{grid-template-columns:repeat(16,4px);gap:2px}
+.token-grid.is-paged .token-cell,.token-empty-slot{display:block;width:4px;height:4px;min-width:0;aspect-ratio:1;border-radius:1px;font-size:0;padding:0}
+.token-empty-slot{background:var(--muted);opacity:.12}
+.token-grid.is-paged .token-cell:disabled{opacity:.12;background:var(--muted)}
+.token-page[data-used=false] .token-page-label{opacity:.45;cursor:default}
+.token-grid.is-paged .token-cell[data-inspect=true]{background:#aaa;text-decoration:none}
+.token-grid.is-paged .token-cell[aria-pressed=true]{background:var(--token-blue)}
+
+.feedback-running{animation:feedback-flow .7s linear infinite}
+@keyframes feedback-flow{to{stroke-dashoffset:-34}}
+@media(prefers-reduced-motion:reduce){.feedback-running{animation:none}}
+
+.profile-token-sequence{display:flex;gap:6px;align-items:center;padding:2px 0 5px}.profile-token-sequence[hidden]{display:none}
+.profile-token-sequence button{border:0;border-radius:4px;padding:6px 10px;background:var(--surface);color:var(--muted);font:11px ui-monospace,monospace;cursor:pointer}
+.profile-token-sequence button[data-processed=true]{color:var(--ink)}.profile-token-sequence button[aria-pressed=true]{background:#3187ec;color:white}
+
+/* Rank/Stack exchange preserves both SVG cameras and the running invocation. */
+.rank-overview{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.rank-primary #kv-memory{inset:145px 12vw calc(110px + var(--token-clearance,0px));width:auto;display:flex;flex-direction:column;justify-content:center}
+.rank-pair{display:flex;justify-content:center;gap:5vw;max-height:100%}.rank-column{width:min(36vw,430px);min-width:0}.rank-cube{height:clamp(140px,30vh,310px)}.rank-cube svg{height:100%;width:100%}
+.rank-select{border:0;background:transparent;color:var(--muted);font-size:23px;padding:8px 0;cursor:pointer}.rank-select[aria-pressed=true]{color:var(--ink)}
+.rank-layers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.rank-layers button{padding:7px 0;border:0;border-radius:3px;background:var(--surface);color:var(--muted);font:11px ui-monospace,monospace;cursor:pointer}.rank-layers button.current{background:#3187EC;color:white}.rank-column p{font-size:11px;color:var(--muted)}
+.rank-primary .atlas-pane .view{inset:auto 24px calc(90px + var(--token-clearance,0px)) auto;width:230px;height:180px;pointer-events:none;visibility:visible}.rank-primary #inference-front,.rank-primary .identity,.rank-primary .view-dial{visibility:hidden}
+#rank-return{position:fixed;right:24px;bottom:calc(85px + var(--token-clearance,0px));width:230px;height:185px;display:flex;align-items:flex-end;justify-content:center;z-index:20;border:0;background:transparent;color:var(--ink);padding:10px;cursor:pointer}#rank-return[hidden]{display:none}
+
+
+button.token-empty-slot{border:0;cursor:pointer;opacity:.32}button.token-empty-slot:hover,button.token-empty-slot:focus-visible{opacity:1;background:#3187EC;outline:none}
+
+button.token-empty-slot[data-read=true]{opacity:.75;background:var(--muted)}button.token-empty-slot[aria-pressed=true]{opacity:1;background:#3187EC}.token-page-label[aria-pressed=true]{background:var(--surface);color:var(--ink)}
+
+button.token-empty-slot[data-inspect=true]:not([aria-pressed=true]){opacity:1;background:#ccc}
+
+/* Shared snapshots move the same cube and architecture, instead of resizing layout per frame. */
+.rank-primary.front-view:not(.rank-graph-open) #inference-front{visibility:visible!important;position:fixed;inset:auto 24px calc(90px + var(--token-clearance,0px)) auto!important;width:230px!important;height:180px!important;pointer-events:none}
+.rank-primary.front-view:not(.rank-graph-open) #inference-front .architecture-nav{display:none}.rank-primary.front-view .atlas-pane .view{visibility:hidden}
+.rank-swapping #kv-memory,.rank-swapping #rank-return{pointer-events:none}
+::view-transition-group(rank-swap-cube),::view-transition-group(rank-swap-stage){animation-duration:400ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(rank-swap-cube),::view-transition-new(rank-swap-cube),::view-transition-old(rank-swap-stage),::view-transition-new(rank-swap-stage){height:100%;width:100%;object-fit:contain;animation-duration:400ms;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s!important}}
+
+::view-transition-group(rank-swap-secondary){animation-duration:350ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+
+
+/* The same Task objects occupy generation and assignment layouts. */
+.observation-modes{display:flex;gap:4px;flex-shrink:0}.observation-modes button,.mapping-bar button{border:0;background:var(--surface);color:var(--muted);cursor:pointer;font:11px ui-monospace,monospace;padding:6px 10px;border-radius:18px}
+.observation-modes button[aria-pressed=true]{background:var(--ink);color:var(--plane)}
+#token-workspace,#token-workspace.mapping-expanded{height:var(--observation-height,clamp(240px,32dvh,380px));max-height:calc(100dvh - 166px);box-sizing:border-box;overflow:auto}
+.page-task-handoff{position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
+.page-task-handoff .token-page{display:block!important}
+.mapping-bar{display:flex;align-items:center;gap:14px;min-height:30px;font:11px ui-monospace,monospace;color:var(--muted)}.mapping-inspect{margin-left:auto}.mapping-bar button{flex-shrink:0}
+.task-assignment-map{display:block;width:100%;height:calc(var(--observation-height,clamp(240px,32dvh,380px)) - 92px);min-height:320px;touch-action:pan-y}
+.mapping-label{fill:var(--ink);font:14px ui-monospace,monospace}.mapping-small{fill:var(--muted);font:11px ui-monospace,monospace;dominant-baseline:central;pointer-events:none}
+.mapping-block-fill{fill:var(--surface);opacity:.5}.mapping-block[aria-pressed=true] .mapping-block-fill{fill:var(--ink);opacity:.12}
+.mapping-task-fill{fill:var(--surface)}.mapping-task[data-related=true] .mapping-task-fill{fill:#555}.mapping-task[aria-pressed=true] .mapping-task-fill{fill:var(--ink)}.mapping-task[aria-pressed=true] .mapping-small{fill:var(--plane)}
+.mapping-task,.mapping-block{cursor:pointer;outline:none}.mapping-task:focus-visible .mapping-small,.mapping-block:focus-visible .mapping-small{text-decoration:underline}.mapping-bar button:focus-visible,.observation-modes button:focus-visible{outline:none;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.mapping-bar{flex-wrap:wrap;gap:6px}.mapping-inspect{margin-left:0}}
+
+/* Expand/collapse the bottom observation stage as one continuous surface. */
+::view-transition-group(observation-panel),::view-transition-group(observation-content){animation-duration:380ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(observation-panel),::view-transition-new(observation-panel){height:100%;width:100%;object-fit:fill;animation-duration:380ms;mix-blend-mode:normal}
+::view-transition-old(observation-content),::view-transition-new(observation-content){height:100%;width:100%;object-fit:contain;animation-duration:300ms;mix-blend-mode:normal}
+@media(prefers-reduced-motion:reduce){::view-transition-group(observation-panel),::view-transition-group(observation-content){animation-duration:0s!important}}
+
+.page-task-handoff .token-empty-slot{display:block;width:4px;height:4px;min-width:0;aspect-ratio:1;border-radius:1px;font-size:0;padding:0}
+
+#observation-resize{position:sticky;top:-6px;z-index:2;display:flex;justify-content:center;align-items:center;height:14px;margin:-6px -10px 3px;background:var(--panel);cursor:ns-resize;touch-action:none;user-select:none;outline:none}
+#observation-resize span{display:block;width:42px;height:3px;border-radius:3px;background:var(--muted);opacity:.5;transition:opacity 150ms}
+#observation-resize:hover span,#observation-resize:focus-visible span{opacity:1;background:var(--ink)}
+
+/* One measured content region: no blank summary row and no centered SVG letterbox. */
+#token-workspace.mapping-expanded{display:flex;flex-direction:column;overflow:hidden}
+#token-workspace.mapping-expanded>.token-heading{flex:none;margin-bottom:2px}
+#token-workspace.mapping-expanded>#observation-resize{flex:none}
+#block-workspace{position:relative;flex:1;min-height:0;overflow:auto}
+#block-workspace .mapping-bar{position:absolute;top:0;right:4px;z-index:1;min-height:24px;background:var(--panel)}
+.task-assignment-map{height:100%;min-height:240px;width:100%}
+.mapping-task[data-related=true] .mapping-task-fill,.mapping-block[aria-pressed=true] .mapping-block-fill{fill:var(--ink);opacity:1}
+.mapping-task[data-related=true] .mapping-small,.mapping-block[aria-pressed=true] .mapping-small{fill:var(--plane)}
+
+/* Occupancy is neutral. White is reserved for the inspected object/current position. */
+.task-assignment-map{min-height:540px}
+.mapping-task[data-related=true] .mapping-task-fill{fill:#454545;opacity:1}
+.mapping-task[data-related=true] .mapping-small{fill:var(--muted)}
+.mapping-task[aria-pressed=true] .mapping-task-fill{fill:var(--ink)}
+.mapping-task[aria-pressed=true] .mapping-small{fill:var(--plane)}
+.mapping-block[aria-pressed=true] .mapping-block-fill{fill:#454545;opacity:1}
+.mapping-block[aria-pressed=true] .mapping-small{fill:var(--ink)}
+
+.observation-modes{align-items:center;height:32px}
+.observation-modes button{display:inline-flex;align-items:center;justify-content:center;height:32px;min-height:32px;padding:0 12px;font-size:12px;line-height:1;border-radius:999px;white-space:nowrap}
+
+.observation-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;height:44px;padding:0 14px;border-radius:999px;font-size:12px;line-height:1;white-space:nowrap}
+:is(#token-mode,#lingqu-mode,#trace-mode,#pass-mode)>svg:first-child{width:20px;height:20px}
+:is(#token-mode,.dock-selector) .observation-chevron{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform 180ms ease}
+:is(#token-mode,.dock-selector)[aria-expanded=true] .observation-chevron{transform:rotate(180deg)}
+
+
+@media(prefers-reduced-motion:reduce){:is(#token-mode,.dock-selector) .observation-chevron{transition:none}}
+
+:root[data-theme=light] .rank-cube-frame,:root[data-theme=light] .view-dial .cube-face{stroke:#fff}
+
+:root{--observation-data:#666}
+:root[data-theme=light]{--observation-data:#b8bcc0}
+:root[data-theme=light] .plane .outline{stroke:#fff;filter:drop-shadow(0 2px 3px rgb(0 0 0 / 10%))}
+:root[data-theme=light] .ai-task-identity rect{fill:#f3f3f3}
+:root[data-theme=light] .ai-task-identity path{stroke:#777}
+:root[data-theme=light] .mapping-task[data-related=true] .mapping-task-fill,:root[data-theme=light] .mapping-block[aria-pressed=true] .mapping-block-fill{fill:#d3d6d9}
+
+#theme-mode .theme-sun{display:none}:root[data-theme=light] #theme-mode .theme-moon{display:none}:root[data-theme=light] #theme-mode .theme-sun{display:block}
+
+.ai-role-tensor .data-tile{opacity:.23}
+
+:root[data-theme=light] .decoder-sublayer-fill{fill:#fff;fill-opacity:.4}
+/* Reference explorer-controls.css: filled data-role variant, including its label treatment. */
+.ai-role-tensor .ai-role-outline{fill:color-mix(in srgb,var(--data-role) 78%,#242424);fill-opacity:1}
+.ai-role-tensor .data-tile{fill:var(--data-role);opacity:1}
+.ai-role-tensor text{fill:#080b0b;stroke:none!important;paint-order:normal!important;font-weight:600}
+
+/* Tensor palette follows the supplied filled swatches, without a dark mixed base. */
+.ai-role-tensor .ai-role-outline{fill:color-mix(in srgb,var(--data-role) 65%,white);stroke:var(--data-role)}
+.ai-role-tensor .data-tile{fill:var(--data-role);opacity:1}
+:root[data-theme=light] .plane .outline,:root[data-theme=light] .layer-architecture-frame>rect{stroke:#fff;filter:drop-shadow(0 5px 12px rgb(0 0 0 / 16%))}
+
+/* Reference operationGlyph owns capsule geometry, category badge and 12px label. */
+
+/* Compact Task crops only its identity badge, never the full-card background. */
+.ai-task-identity [data-kind=task]>rect:first-child{fill:none}
+
+#token-workspace,#block-workspace{overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none}
+#token-workspace::-webkit-scrollbar,#block-workspace::-webkit-scrollbar{display:none;width:0;height:0}
+#block-workspace{overflow-y:auto}
+.task-assignment-map{max-width:100%}
+
+/* Existing Rank cards reflow for the measured DP16 worker set. */
+.rank-pair.worker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%;overflow-y:auto;scrollbar-width:none;align-content:start}
+.worker-grid .rank-column{width:auto}.worker-grid .rank-cube{height:240px}.worker-grid .rank-column p{font-size:12px;color:var(--muted)}
+.profile-token-sequence{flex-wrap:wrap}.rank-pair.worker-grid::-webkit-scrollbar{display:none}
+
+.ds-profile .request-progress nav{grid-template-columns:repeat(27,minmax(0,1fr));gap:1px}
+.ds-profile .request-progress nav button{font-size:11px;overflow:hidden;white-space:nowrap}
+.ds-profile #token-workspace{display:flex;flex-direction:column;overflow:hidden}
+.ds-profile #token-workspace>.token-heading,.ds-profile #profile-token-sequence,.ds-profile #observation-resize{flex:none}
+.ds-profile #token-grid{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;align-content:start}
+.ds-profile #token-grid::-webkit-scrollbar{display:none}
+.ds-profile.rank-primary #kv-memory{justify-content:flex-start}
+.ds-profile.rank-primary #kv-memory-graphic{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.ds-profile .rank-pair.worker-grid{max-height:none;overflow:visible;justify-content:normal}
+.ds-profile .worker-grid .rank-select{font-size:16px;padding:4px 0}
+.ds-profile .worker-grid .rank-cube{height:180px}
+.ds-profile #kv-memory-graphic::-webkit-scrollbar{display:none}
+
+.ds-profile .worker-grid .rank-cube[role=button]{cursor:pointer}
+.ds-profile .worker-grid .rank-cube[role=button]:focus-visible{outline:none;background:var(--surface)}
+
+/* DP replicas share a dispatch backbone; wrapping never creates TP subgroups. */
+.replica-strategy{display:flex;gap:32px;align-items:center;padding:6px 14px 22px;position:relative;color:var(--ink)}
+.replica-dispatch{font-size:14px;position:relative;padding-right:32px}
+.replica-dispatch:after{content:"";position:absolute;right:0;top:50%;width:22px;height:1px;background:var(--muted)}
+.replica-contract{display:flex;align-items:baseline;gap:18px}.replica-contract strong{font-size:16px;font-weight:500}.replica-contract span{font-size:12px;color:var(--muted)}
+.ds-profile .rank-pair.replica-lanes{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 0;padding:0 14px;box-sizing:border-box;position:relative}
+.replica-lanes:before{content:"";position:absolute;left:4px;top:-20px;bottom:100px;width:1px;background:var(--line)}
+.replica-lanes .rank-column{position:relative;padding:16px 8px 0;min-width:0}
+.replica-lanes .rank-column:before{content:"";position:absolute;left:-10px;right:0;top:0;height:1px;background:var(--line)}
+.replica-lanes .rank-column:after{content:"";position:absolute;left:50%;top:0;height:11px;width:1px;background:var(--muted)}
+.ds-profile .replica-lanes .rank-cube{height:160px}
+.ds-profile .replica-lanes .rank-select{display:block;margin:0 auto;font-size:14px}
+@media(max-width:800px){.replica-strategy{gap:10px}.replica-contract{align-items:flex-start;flex-direction:column;gap:4px}.ds-profile .rank-pair.replica-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#token-workspace[hidden]{display:none!important}
+
+/* Group frames and fixed Rank identities reuse training-graph/rank-view.js:
+ * DP singleton TP groups are overlaid on one EP group, never multiplied. */
+.ds-profile .replica-strategy{display:flex;justify-content:space-between;gap:24px;padding:4px 14px 18px;flex-wrap:wrap}
+.ds-profile .replica-contract{align-items:flex-start;flex-direction:column;gap:4px}
+.ds-profile .rank-pair.parallel-rank-deck{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px;background:color-mix(in srgb,var(--ink) 3.5%,transparent);border-radius:14px;box-sizing:border-box}
+.parallel-rank-deck .rank-column{border-radius:10px;padding:10px 0 0;background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.parallel-rank-deck .rank-select{display:block;margin:0 auto}
+.rank-parallel-scope{text-align:center;color:var(--muted);font:11px ui-monospace,monospace;margin:3px 0}
+.ds-profile .parallel-rank-deck .rank-cube{height:160px}
+@media(max-width:800px){.ds-profile .rank-pair.parallel-rank-deck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.parallel-rank-deck{position:relative}.ep-group-links{position:absolute;inset:0;pointer-events:none;z-index:1}.parallel-rank-deck .rank-column{position:relative}
+
+.ds-profile.rank-primary .view-dial{visibility:visible;z-index:24}.ds-profile.rank-primary #kv-memory{inset:100px 210px calc(100px + var(--token-clearance,0px)) 20px}.ds-profile.rank-primary #kv-memory-graphic{overflow:hidden}#parallel-rank-scene{height:100%;width:100%;touch-action:none;cursor:grab;--rank-side:#454b52;--rank-front:#555c63;--rank-top:#6c747c;--rank-band:#77828e}html[data-theme=light] #parallel-rank-scene{--rank-side:#d4d9de;--rank-front:#cbd0d5;--rank-top:#e3e6e9;--rank-band:#aab7c4}
+
+/* Verbatim Top renderer stylesheet from training-demo deployment-pattern. */
+/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
+#parallel-rank-scene .lingqu-physical .p-sp{fill: #151515; stroke: #444444; stroke-width: calc(1.5px / var(--zk, 1)); vector-effect: non-scaling-stroke;}
+#parallel-rank-scene .lingqu-physical .p-sp.is-on{stroke: #5C5C5C;}
+#parallel-rank-scene .lingqu-physical .p-splabel{font-size: 11px; fill: #E8E8E8;}
+#parallel-rank-scene .lingqu-physical .p-plane{fill: #1C1C1C; stroke: #3A3A3A; stroke-width: calc(1px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-planelabel{font-size: 8px; fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical .p-sw1{fill: #222222; stroke: #808080; stroke-width: calc(.8px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-sw1label{font-size: 8px; fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical .p-pod{fill: #181818; stroke: #3E3E3E; stroke-width: calc(1.5px / var(--zk, 1)); vector-effect: non-scaling-stroke; cursor: zoom-in;}
+#parallel-rank-scene .lingqu-physical .p-pod:hover{stroke: #5C5C5C;}
+#parallel-rank-scene .lingqu-physical .p-pod.is-on{stroke: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical .p-pod.is-fit{stroke: #5C5C5C;}
+#parallel-rank-scene .lingqu-physical .p-board{fill: transparent; cursor: pointer;}
+#parallel-rank-scene .lingqu-physical .p-pod.is-fit ~ .p-board:hover,#parallel-rank-scene .lingqu-physical .p-board:hover{fill: #202020;}
+#parallel-rank-scene .lingqu-physical .p-l2{stroke: #808080; stroke-opacity: .45; stroke-width: calc(.6px / var(--zk, 1)); fill: none;}
+#parallel-rank-scene .lingqu-physical .p-l1{stroke: #808080; stroke-width: calc(1px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-uboe{stroke: #A0A0A0; stroke-width: calc(1.5px / var(--zk, 1)); stroke-dasharray: 6 4; fill: none;}
+#parallel-rank-scene .lingqu-physical .p-uboelabel{font-size: 10px; fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical .p-cpu,#parallel-rank-scene .lingqu-physical .p-dpu,#parallel-rank-scene .lingqu-physical .p-nic,#parallel-rank-scene .lingqu-physical .p-sw2,#parallel-rank-scene .lingqu-physical .p-swicon,#parallel-rank-scene .lingqu-physical .p-npupkg,#parallel-rank-scene .lingqu-physical .b-npuicon,#parallel-rank-scene .lingqu-physical [class^="b-"] use{stroke: none; vector-effect: none;}
+#parallel-rank-scene .lingqu-physical .p-npupkg{pointer-events: none;}
+#parallel-rank-scene .lingqu-physical .b-npuicon{pointer-events: none;}
+#parallel-rank-scene .lingqu-physical .p-bdiv{stroke: #262626; stroke-width: calc(1px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .lod1,#parallel-rank-scene .lingqu-physical .lod2{display: none;}
+#parallel-rank-scene .lingqu-physical svg.lod1 .lod1,#parallel-rank-scene .lingqu-physical svg.lod2 .lod2{display: inline;}
+#parallel-rank-scene .lingqu-physical .p-colhd text{font-size: 2.6px; fill: #8A8A8A; letter-spacing: .02em;}
+#parallel-rank-scene .lingqu-physical .p-npunum{font-size: 1.5px; fill: #E8E8E8; pointer-events: none;}
+#parallel-rank-scene .lingqu-physical .p-npu.c2 + .p-npunum{fill: #111111;}
+#parallel-rank-scene .lingqu-physical .p-npu.is-dim + .p-npunum{opacity: .3;}
+#parallel-rank-scene .lingqu-physical .p-npu.is-sel + .p-npunum{fill: #FFFFFF; font-weight: 500;}
+#parallel-rank-scene .lingqu-physical .p-roce{stroke: #8A8A8A; stroke-width: calc(1px / var(--zk, 1)); stroke-dasharray: 3 3;}
+#parallel-rank-scene .lingqu-physical .p-rocelabel{font-size: 8px; fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical .p-npu{cursor: pointer; transition: opacity .15s ease;}
+#parallel-rank-scene .lingqu-physical .p-npu.is-dim{opacity: .22;}
+#parallel-rank-scene .lingqu-physical .p-npu.is-sel{stroke: none;}
+#parallel-rank-scene .lingqu-physical .p-npu.g-tp{stroke: var(--c-tp); stroke-width: calc(1.2px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-npu.g-cp{stroke: var(--c-cp); stroke-width: calc(1.2px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-npu.g-ep{stroke: var(--c-ep); stroke-width: calc(1.2px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-npu.g-dp{stroke: var(--c-dp); stroke-width: calc(1.2px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-npu.g-pp{stroke: var(--c-pp); stroke-width: calc(1.2px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-cpu rect,#parallel-rank-scene .lingqu-physical .b-dpu rect,#parallel-rank-scene .lingqu-physical .b-nic rect,#parallel-rank-scene .lingqu-physical .b-l1 rect,#parallel-rank-scene .lingqu-physical .b-nsw rect,#parallel-rank-scene .lingqu-physical .b-swb rect{fill: #222222; stroke: #8A8A8A; stroke-width: calc(1.5px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-cpu text,#parallel-rank-scene .lingqu-physical .b-dpu text,#parallel-rank-scene .lingqu-physical .b-nic text,#parallel-rank-scene .lingqu-physical .b-l1 text,#parallel-rank-scene .lingqu-physical .b-nsw text,#parallel-rank-scene .lingqu-physical .b-swb text{font-size: 10px; fill: #E8E8E8;}
+#parallel-rank-scene .lingqu-physical .b-nic text,#parallel-rank-scene .lingqu-physical .b-l1 text{font-size: 10px;}
+#parallel-rank-scene .lingqu-physical .b-plane{fill: #161616; stroke: #282828; stroke-width: calc(1.5px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-sw2{fill: #8A8A8A;}
+#parallel-rank-scene .lingqu-physical .p-bnpu{stroke: #111111; stroke-width: calc(1.5px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .p-bnpu.is-sel{stroke: #111111;}
+#parallel-rank-scene .lingqu-physical .b-npul{font-size: 11px; fill: #E8E8E8;}
+#parallel-rank-scene .lingqu-physical .b-npur{font-size: 9px; fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical .p-bnpu.c2 ~ .b-npul{fill: #111111;}
+#parallel-rank-scene .lingqu-physical .p-bnpu.c2 ~ .b-npur{fill: #2E2E2E;}
+#parallel-rank-scene .lingqu-physical .p-bnpu.c3 ~ .b-npul,#parallel-rank-scene .lingqu-physical .p-bnpu.c3 ~ .b-npur{fill: #FFFFFF;}
+#parallel-rank-scene .lingqu-physical .b-lbl{font-size: 9px; fill: #A0A0A0; paint-order: stroke; stroke: #111111; stroke-width: calc(3px / var(--zk, 1)); stroke-linejoin: round;}
+#parallel-rank-scene .lingqu-physical .b-cpu text,#parallel-rank-scene .lingqu-physical .b-dpu text,#parallel-rank-scene .lingqu-physical .b-nic text,#parallel-rank-scene .lingqu-physical .b-l1 text,#parallel-rank-scene .lingqu-physical .b-nsw text,#parallel-rank-scene .lingqu-physical .b-swb text,#parallel-rank-scene .lingqu-physical .b-npul{paint-order: stroke; stroke: #111111; stroke-width: calc(3px / var(--zk, 1)); stroke-linejoin: round;}
+#parallel-rank-scene .lingqu-physical .b-lbl-plane{fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical .b-mesh{fill: none; stroke: #C8C8C8; stroke-opacity: .35; stroke-width: calc(.8px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-fan{stroke: #8A8A8A; stroke-opacity: .5; stroke-width: calc(1px / var(--zk, 1)); transition: stroke-opacity .15s ease;}
+#parallel-rank-scene .lingqu-physical .b-h2d,#parallel-rank-scene .lingqu-physical .b-nicl{stroke: #A0A0A0; stroke-opacity: .6; stroke-width: calc(1px / var(--zk, 1)); transition: stroke-opacity .15s ease;}
+#parallel-rank-scene .lingqu-physical .b-roce{stroke: #8A8A8A; stroke-width: calc(1px / var(--zk, 1)); stroke-dasharray: 3 3;}
+#parallel-rank-scene .lingqu-physical .b-pcie{fill: none; stroke: #A0A0A0; stroke-width: calc(1px / var(--zk, 1)); stroke-dasharray: 1 3;}
+#parallel-rank-scene .lingqu-physical .b-ub{fill: none; stroke: #8A8A8A; stroke-width: calc(1.5px / var(--zk, 1)); stroke-dasharray: 6 3;}
+#parallel-rank-scene .lingqu-physical .b-cpul{fill: none; stroke: #A0A0A0; stroke-width: calc(1.5px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-l12{stroke: #8A8A8A; stroke-width: calc(1px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-uboe{stroke: #A0A0A0; stroke-width: calc(1.5px / var(--zk, 1)); stroke-dasharray: 8 4;}
+#parallel-rank-scene .lingqu-physical .b-bus{stroke-width: calc(1.5px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-fan.is-hot,#parallel-rank-scene .lingqu-physical .b-h2d.is-hot,#parallel-rank-scene .lingqu-physical .b-nicl.is-hot,#parallel-rank-scene .lingqu-physical .b-mesh.is-hot{stroke: #FFFFFF; stroke-opacity: 1; stroke-width: calc(1.8px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-fan.is-cold,#parallel-rank-scene .lingqu-physical .b-mesh.is-cold{stroke-opacity: .1;}
+#parallel-rank-scene .lingqu-physical .b-h2d.is-cold,#parallel-rank-scene .lingqu-physical .b-nicl.is-cold{stroke-opacity: .15;}
+#parallel-rank-scene .lingqu-physical .lkc{fill: none; stroke: #111111; stroke-linecap: round; stroke-linejoin: round; stroke-width: calc(4.5px / var(--zk, 1)); pointer-events: none;}
+#parallel-rank-scene .lingqu-physical .rel .lkc{display: none; stroke: #181818; stroke-width: calc(3.5px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical svg.lod2 .rel .lkc{display: inline;}
+#parallel-rank-scene .lingqu-physical svg.near .b-links line,#parallel-rank-scene .lingqu-physical svg.near .b-links path{stroke-linecap: round; stroke-linejoin: round;}
+#parallel-rank-scene .lingqu-physical svg.near .b-ub{stroke-dasharray: 7 5;}
+#parallel-rank-scene .lingqu-physical svg.near .b-uboe{stroke-dasharray: 4 7; stroke-opacity: .75;}
+#parallel-rank-scene .lingqu-physical .b-nsw-l,#parallel-rank-scene .lingqu-physical .b-swbx{fill: none; stroke: #A0A0A0; stroke-width: calc(1.2px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-swbl{stroke: #8A8A8A; stroke-opacity: .35; stroke-width: calc(.8px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .b-rdma{fill: #111111; stroke: #A0A0A0; stroke-width: calc(1.2px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical svg.near .b-cpul,#parallel-rank-scene .lingqu-physical svg.near .b-pcie,#parallel-rank-scene .lingqu-physical svg.near .b-ub:not(.b-bus),#parallel-rank-scene .lingqu-physical svg.near .b-nsw-l,#parallel-rank-scene .lingqu-physical svg.near .b-swbx,#parallel-rank-scene .lingqu-physical svg.near .b-h2d,#parallel-rank-scene .lingqu-physical svg.near .b-nicl{marker-start: url(#b-lkp); marker-end: url(#b-lkp);}
+#parallel-rank-scene .lingqu-physical svg.near .b-roce:not(.b-bus){marker-start: url(#b-lkj);}
+#parallel-rank-scene .lingqu-physical svg.near .b-out{marker-end: url(#b-lkj);}
+#parallel-rank-scene .lingqu-physical svg.near .b-links .is-hot{marker-start: url(#b-lkh); marker-end: url(#b-lkh);}
+#parallel-rank-scene .lingqu-physical svg.near .b-links .is-cold{marker-start: none; marker-end: none;}
+#parallel-rank-scene .lingqu-physical svg.near .b-ub.b-join,#parallel-rank-scene .lingqu-physical svg.near .b-swbx{marker-end: none;}
+#parallel-rank-scene .lingqu-physical svg.lod2 .rel-cpu,#parallel-rank-scene .lingqu-physical svg.lod2 .rel-pcie,#parallel-rank-scene .lingqu-physical svg.lod2 .rel-ub,#parallel-rank-scene .lingqu-physical svg.lod2 .rel-nic,#parallel-rank-scene .lingqu-physical svg.lod2 .rel-nsw,#parallel-rank-scene .lingqu-physical svg.lod2 .rel-h2d{marker-start: url(#p-lkp); marker-end: url(#p-lkp);}
+#parallel-rank-scene .lingqu-physical svg.lod2 .rel-roce{marker-start: url(#p-lkj);}
+#parallel-rank-scene .lingqu-physical svg.lod2 .rel .is-hot{marker-start: url(#p-lkh); marker-end: url(#p-lkh);}
+#parallel-rank-scene .lingqu-physical svg.lod2 .rel .is-cold{marker-start: none; marker-end: none;}
+#parallel-rank-scene .lingqu-physical .lk-dot{fill: #FFFFFF; fill-opacity: .8; stroke: none; pointer-events: none;}
+#parallel-rank-scene .lingqu-physical .rel .is-hot{stroke: #FFFFFF !important; stroke-opacity: 1 !important;}
+#parallel-rank-scene .lingqu-physical .rel .is-cold{stroke-opacity: .12 !important;}
+#parallel-rank-scene .lingqu-physical .rel-nsw{stroke: #808080; stroke-opacity: .8;}
+#parallel-rank-scene .lingqu-physical .rel-inf{stroke: #A0A0A0; stroke-opacity: .7;}
+#parallel-rank-scene .lingqu-physical #physStage svg:not(.lod1) .p-roce{stroke-dasharray: none; stroke-opacity: .5;}
+#parallel-rank-scene .lingqu-physical #physStage svg:not(.lod1) .p-l2{stroke-opacity: .3;}
+#parallel-rank-scene .lingqu-physical svg.lod2 .p-npu:not(.is-sel){fill-opacity: 0;}
+#parallel-rank-scene .lingqu-physical svg.lod2 .p-npu.is-sel{fill-opacity: 0;}
+#parallel-rank-scene .lingqu-physical .p-npustrip,#parallel-rank-scene .lingqu-physical .b-npustrip{fill: #3A3A3A; pointer-events: none;}
+#parallel-rank-scene .lingqu-physical .p-npu.c0 + .p-npunum + .p-npupkg + .p-npustrip,#parallel-rank-scene .lingqu-physical .p-bnpu.c0 + .b-npuicon + .b-npustrip{fill: #4A4A4A;}
+#parallel-rank-scene .lingqu-physical .p-npu.c1 + .p-npunum + .p-npupkg + .p-npustrip,#parallel-rank-scene .lingqu-physical .p-bnpu.c1 + .b-npuicon + .b-npustrip{fill: #808080;}
+#parallel-rank-scene .lingqu-physical .p-npu.c2 + .p-npunum + .p-npupkg + .p-npustrip,#parallel-rank-scene .lingqu-physical .p-bnpu.c2 + .b-npuicon + .b-npustrip{fill: #BDBDBD;}
+#parallel-rank-scene .lingqu-physical .p-npu.c3 + .p-npunum + .p-npupkg + .p-npustrip,#parallel-rank-scene .lingqu-physical .p-bnpu.c3 + .b-npuicon + .b-npustrip{fill: var(--alert);}
+#parallel-rank-scene .lingqu-physical svg.lod2 .p-npunum{fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical svg.lod2 .p-npu.c2 + .p-npunum{fill: #A0A0A0;}
+#parallel-rank-scene .lingqu-physical svg.lod2 .p-npu.is-sel + .p-npunum{fill: #FFFFFF;}
+#parallel-rank-scene .lingqu-physical .p-npu.is-dim + .p-npunum + .p-npupkg,#parallel-rank-scene .lingqu-physical .p-npu.is-dim + .p-npunum + .p-npupkg + .p-npustrip{opacity: .25;}
+#parallel-rank-scene .lingqu-physical .p-bnpu{fill-opacity: 0; stroke: none;}
+#parallel-rank-scene .lingqu-physical .p-bnpu.is-dim + .b-npuicon,#parallel-rank-scene .lingqu-physical .p-bnpu.is-dim + .b-npuicon + .b-npustrip{opacity: .3;}
+#parallel-rank-scene .lingqu-physical .b-npul{fill: #E8E8E8 !important;}
+#parallel-rank-scene .lingqu-physical .b-npur{fill: #A0A0A0 !important;}
+#parallel-rank-scene .lingqu-physical .b-cpu rect,#parallel-rank-scene .lingqu-physical .b-dpu rect,#parallel-rank-scene .lingqu-physical .b-nic rect,#parallel-rank-scene .lingqu-physical .b-l1 rect,#parallel-rank-scene .lingqu-physical .b-nsw rect,#parallel-rank-scene .lingqu-physical .b-swb rect{fill: transparent; stroke: none;}
+#parallel-rank-scene .lingqu-physical .p-sw1{fill: transparent; stroke: none;}
+#parallel-rank-scene .lingqu-physical svg.lod2 .p-npu,#parallel-rank-scene .lingqu-physical .board-stage .p-npu{stroke: none !important;}
+#parallel-rank-scene .lingqu-physical .rel{display: none;}
+#parallel-rank-scene .lingqu-physical svg.lod1 .rel{display: inline;}
+#parallel-rank-scene .lingqu-physical .rel line,#parallel-rank-scene .lingqu-physical .rel path{fill: none; stroke-width: calc(1px / var(--zk, 1));}
+#parallel-rank-scene .lingqu-physical .rel-mesh{stroke: #E8E8E8; stroke-opacity: .55;}
+#parallel-rank-scene .lingqu-physical .rel-clos{stroke: #BDBDBD; stroke-opacity: .35;}
+#parallel-rank-scene .lingqu-physical .rel-l12{stroke: #808080; stroke-opacity: .6;}
+#parallel-rank-scene .lingqu-physical .rel-ub{stroke: #A0A0A0; stroke-opacity: .6; stroke-dasharray: 3 2;}
+#parallel-rank-scene .lingqu-physical .rel-h2d{stroke: #A0A0A0; stroke-opacity: .8;}
+#parallel-rank-scene .lingqu-physical .rel-nic{stroke: #808080; stroke-opacity: .9;}
+#parallel-rank-scene .lingqu-physical .rel-cpu{stroke: #E8E8E8; stroke-width: calc(1.5px / var(--zk, 1)) !important;}
+#parallel-rank-scene .lingqu-physical .rel-pcie{stroke: #A0A0A0; stroke-dasharray: 1 1.5;}
+#parallel-rank-scene .lingqu-physical .rel-roce{stroke: #808080; stroke-dasharray: 1.2 1.2;}
+#parallel-rank-scene .lingqu-physical .rel-row{fill: #FFFFFF; fill-opacity: .04; stroke: #A0A0A0; stroke-width: calc(1px / var(--zk, 1)); stroke-dasharray: 2 2;}
+/* Host selection uses fill, never selection outlines. Geometry/routing retained. */
+#parallel-rank-scene .lingqu-physical{--zk:1;--alert:#FF9500}
+#parallel-rank-scene .lingqu-physical .p-sp{stroke:none}
+#parallel-rank-scene .lingqu-physical .p-npu{fill:transparent!important;stroke:none!important;outline:none}
+#parallel-rank-scene .lingqu-physical .p-npupkg{pointer-events:none}
+#parallel-rank-scene .lingqu-physical .p-npunum{font-size:1.65px;fill:#ddd;paint-order:stroke;stroke:#181818;stroke-width:.5px}
+#parallel-rank-scene .lingqu-physical .physical-rank{cursor:pointer;outline:none}
+#parallel-rank-scene .lingqu-physical .physical-rank:focus-visible text{text-decoration:underline}
+#parallel-rank-scene .lingqu-physical .physical-rank.is-dim{opacity:.25}
+#parallel-rank-scene .lingqu-physical .physical-rank .metric-text{fill:#ddd;font-size:1.2px;paint-order:stroke;stroke:#181818;stroke-width:.4px}
+#parallel-rank-scene .lingqu-physical .physical-rank.is-selected .rank-label-bg{fill:#eee}
+#parallel-rank-scene .lingqu-physical .physical-rank.is-selected .p-npunum{fill:#111;stroke:none}
+#parallel-rank-scene .lingqu-physical .rel-row{fill:rgba(255,255,255,.025);stroke:none;pointer-events:none}
+#parallel-rank-scene .lingqu-physical .rel line,#parallel-rank-scene .lingqu-physical .rel path{vector-effect:non-scaling-stroke;stroke-width:1px}
+#parallel-rank-scene .lingqu-physical .rel .is-hot{stroke:#ddd!important;stroke-width:1.5px}
+#parallel-rank-scene .lingqu-physical .rel .is-cold{stroke-opacity:.15!important}
+#parallel-rank-scene .lingqu-physical .physical-target .p-npustrip{fill:var(--communication-color,#FF9500)}
+#parallel-rank-scene .lingqu-physical .physical-rank .metric-bar{fill:#bbb}
+#parallel-rank-scene .lingqu-physical .physical-rank .metric-track{fill:#333}
+#parallel-rank-scene .lingqu-physical .b-npug .metric-text{font-size:8px;stroke-width:2px}
+#parallel-rank-scene .lingqu-physical .b-npug.is-selected .b-npul{fill:#111!important;stroke:none}
+#parallel-rank-scene .lingqu-physical .board-row-active{fill:#ffffff08;stroke:none}
+#physical-path{position:fixed;top:126px;left:50%;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap}
+#physical-path[hidden]{display:none}
+#physical-path button{padding:5px 10px;background:#222}
+#physical-path button[aria-pressed=true]{background:#eee;color:#111}
+
+#parallel-rank-scene .lingqu-physical :is(.b-links path,.b-links line){vector-effect:non-scaling-stroke}
+#parallel-rank-scene .lingqu-physical :is(.b-pcie,.rel-pcie,.b-roce,.rel-roce,.b-ub,.rel-ub,.b-uboe){stroke-dasharray:12px 8px}
+
+/* At POD focus, column names carry the local labels; global plane labels remain
+ * readable when zooming out without expanding into headline-sized text. */
+#parallel-rank-scene .lingqu-physical .p-sw1label,#parallel-rank-scene .lingqu-physical .p-rocelabel,#parallel-rank-scene .lingqu-physical .p-planelabel{font-size:2.6px}
+#physical-path .physical-metric{margin-left:8px;color:#aaa;font:11px ui-monospace,monospace}
+
+/* Theme values inherit through SVG use shadow trees, including global defs. */
+:root{--deployment-glyph-dark:inline;--deployment-glyph-light:none}
+:root[data-theme="light"]{--deployment-glyph-dark:none;--deployment-glyph-light:inline}
+[data-asset-theme="dark"]{display:var(--deployment-glyph-dark)}
+[data-asset-theme="light"]{display:var(--deployment-glyph-light)}
+#parallel-rank-scene .lingqu-physical .p-sw1{fill:transparent;stroke:none}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical{color:#444}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical :is(.p-pod,.p-plane){fill:#F8F8F8;stroke:#AAAAAA}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical :is(.p-colhd text,.p-sw1label,.p-planelabel,.p-rocelabel,.p-npunum,.b-lbl,.b-npul){fill:#444;stroke:none}
+
+/* Filled device state, matching the approved hardware reference. */
+#parallel-rank-scene .lingqu-physical .physical-rank.is-dim{opacity:.5}
+#parallel-rank-scene .lingqu-physical .physical-rank.is-selected>.p-npu,
+#parallel-rank-scene .lingqu-physical .device-active>rect{fill:rgba(255,255,255,.05)!important;stroke:none!important}
+#parallel-rank-scene .lingqu-physical .device-inactive{opacity:.5}
+#parallel-rank-scene .lingqu-physical .device-active>text{fill:#FFFFFF;stroke:none}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical .physical-rank.is-selected>.p-npu,
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical .device-active>rect{fill:rgba(255,255,255,.05)!important}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical .device-active>text{fill:#222}
+
+/* Active NPU communication uses the operation color; host links stay neutral. */
+#parallel-rank-scene .lingqu-physical :is(.b-mesh,.b-fan).is-hot,
+#parallel-rank-scene .lingqu-physical .rel .is-hot{stroke:var(--communication-color,#808080)!important}
+#parallel-rank-scene .lingqu-physical :is(#b-lkh,#p-lkh) path{fill:var(--communication-color,#808080);stroke:var(--communication-color,#808080)}
+
+#parallel-rank-scene .lingqu-physical .rank-label-bg{display:none}
+#parallel-rank-scene .lingqu-physical .physical-rank.is-selected :is(.b-npul,.p-npunum){fill:#FFFFFF!important;stroke:none;font-weight:600}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical .physical-rank.is-selected :is(.b-npul,.p-npunum){fill:#222222!important}
+
+#parallel-rank-scene .lingqu-physical :is(.b-cpu,.b-dpu,.b-nic,.b-l1,.b-nsw,.b-swb) > text,
+#parallel-rank-scene .lingqu-physical .b-npul{font-size:10px}
+
+/* Legacy LOD rules must not suppress the selected device surface. */
+#parallel-rank-scene .lingqu-physical .physical-rank.is-selected>.p-npu{fill-opacity:1!important;opacity:1}
+#parallel-rank-scene .lingqu-physical :is(.device-active,.physical-rank.is-selected){opacity:1}
+#parallel-rank-scene .lingqu-physical .device-active>text{font-weight:600}
+#parallel-rank-scene .lingqu-physical :is(.b-npustrip,.p-npustrip){display:none}
+#parallel-rank-scene .lingqu-physical .b-rdma{fill:#999;stroke:none}
+
+#parallel-rank-scene .lingqu-physical .b-peer rect{fill:rgba(255,255,255,.05);stroke:none}
+#parallel-rank-scene .lingqu-physical .b-peer text{fill:#AAAAAA;font-size:8px;stroke:none}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical .b-peer text{fill:#555555}
+
+#parallel-rank-scene .lingqu-physical path.b-swbl{fill:none}
+
+/* Relation semantics: the configured physical fabric remains neutral. */
+#parallel-rank-scene .lingqu-physical :is(.b-mesh,.b-fan).is-hot,
+#parallel-rank-scene .lingqu-physical .rel .is-hot{stroke:#DDDDDD!important}
+#parallel-rank-scene .lingqu-physical :is(#b-lkh,#p-lkh) path{fill:#DDDDDD;stroke:#DDDDDD}
+#parallel-rank-scene .physical-sections{pointer-events:none}
+#parallel-rank-scene .physical-sections rect{fill:rgba(255,255,255,.025);stroke:none}
+#parallel-rank-scene .physical-sections text{stroke:none;fill:#999;font-size:10px}
+#parallel-rank-scene .physical-sections .physical-section-title{fill:#DDD;font-size:12px;font-weight:550}
+#parallel-rank-scene .physical-aggregate .aggregate-region{fill:#292929;stroke:none}
+#parallel-rank-scene .physical-aggregate text,#parallel-rank-scene .physical-expansion text{fill:#BBB;stroke:none;font-size:9px}
+#parallel-rank-scene .physical-aggregate line{fill:none;stroke:#888;stroke-width:1px;vector-effect:non-scaling-stroke}
+#parallel-rank-scene .physical-aggregate .aggregate-logical{stroke-dasharray:8px 6px}
+#parallel-rank-scene .physical-expansion rect{fill:rgba(255,255,255,.035);stroke:none}
+#parallel-rank-scene .physical-composition .b-links :is(.b-mesh,.b-fan,.b-h2d,.b-nicl,.b-swbl){display:none}
+#parallel-rank-scene .physical-composition.physical-detail .b-links :is(.b-mesh,.b-fan,.b-h2d,.b-nicl).is-hot{display:inline}
+#parallel-rank-scene .physical-composition.physical-detail .physical-aggregate{display:none}
+#parallel-rank-scene .physical-composition .b-links :is(.b-swbl,.b-swbx){stroke-dasharray:8px 6px}
+#parallel-rank-scene .physical-composition .b-links .b-l12{stroke-dasharray:none}
+:root[data-theme="light"] #parallel-rank-scene .physical-sections rect{fill:rgba(0,0,0,.025)}
+:root[data-theme="light"] #parallel-rank-scene .physical-sections .physical-section-title{fill:#333}
+:root[data-theme="light"] #parallel-rank-scene .physical-aggregate .aggregate-region{fill:#E1E1E1}
+:root[data-theme="light"] #parallel-rank-scene :is(.physical-aggregate,.physical-expansion) text{fill:#444}
+.physical-relation-key{display:grid;gap:12px;margin-top:18px}
+.physical-relation-key>div{display:flex;gap:14px;align-items:center}
+.physical-relation-key span{font-size:12px}.physical-relation-key small{display:block;color:#999;font-size:11px;line-height:1.6}
+.physical-relation-key i{width:48px;flex:0 0 48px;height:0;border-top:1px solid #888;position:relative}
+.physical-relation-key .key-logical{border-top-style:dashed}
+.physical-relation-key .key-parallel{height:9px;border:0;background:repeating-linear-gradient(to bottom,#888 0 1px,transparent 1px 3px)}
+.physical-relation-key .key-selected{border-top:2px solid #DDD}
+.physical-relation-key .key-event{border-top:2px solid #FF9500}
+.physical-relation-key .key-event:after{content:'';position:absolute;right:0;top:-5px;border-left:7px solid #FF9500;border-top:4px solid transparent;border-bottom:4px solid transparent}
+
+#parallel-rank-scene .physical-measured-exchanges>path{fill:none;stroke-width:3px;vector-effect:non-scaling-stroke;cursor:help}
+
+#parallel-rank-scene .physical-composition .b-links :is(.b-pcie,.b-h2d,.b-nicl,.b-roce:not(.b-bus),.b-ub:not(.b-bus):not(.b-out)){stroke-dasharray:none}
+
+/* Communication category is the color of selection, not proof of an executed route. */
+#parallel-rank-scene .lingqu-physical :is(.b-mesh,.b-fan).is-hot,
+#parallel-rank-scene .lingqu-physical .rel .is-hot{stroke:var(--communication-color,#808080)!important}
+#parallel-rank-scene .lingqu-physical :is(#b-lkh,#p-lkh) path{fill:var(--communication-color,#808080);stroke:var(--communication-color,#808080)}
+
+/* Transparent neutral wiring: no dark casing that erases crossing relations. */
+#parallel-rank-scene .lingqu-physical .lkc{display:none!important}
+#parallel-rank-scene .lingqu-physical :is(.b-links,.p-links,.rel) :is(line,path){stroke:rgba(255,255,255,.4)!important;stroke-opacity:1!important}
+#parallel-rank-scene .lingqu-physical :is(.b-mesh,.b-fan).is-hot,
+#parallel-rank-scene .lingqu-physical .rel .is-hot{stroke:var(--communication-color,#FF9500)!important}
+#parallel-rank-scene .lingqu-physical :is(#b-lkh,#p-lkh) circle{fill:var(--communication-color,#FF9500);fill-opacity:1}
+#parallel-rank-scene .lingqu-physical :is(#b-lkp,#p-lkp,#b-lkj,#p-lkj) circle{fill:rgba(255,255,255,.4);fill-opacity:1}
+
+#parallel-rank-scene .lingqu-physical :is(.b-links,.p-links,.rel) :is(line,path).is-cold{stroke-opacity:1!important}
+
+/* Endpoint markers follow the line: host/neutral links never borrow EP color. */
+#parallel-rank-scene .lingqu-physical svg.near .b-links :is(.b-h2d,.b-nicl).is-hot{marker-start:url(#b-lkp);marker-end:url(#b-lkp)}
+
+#parallel-rank-scene .lingqu-physical.lod1 .lod1,#parallel-rank-scene .lingqu-physical.lod2 .lod2{display:inline}
+
+/* Full viewport canvas; controls float above it, never reduce its dimensions. */
+.ds-profile.rank-primary #kv-memory{inset:0;width:100vw;height:100dvh;display:block}
+.ds-profile.rank-primary #kv-memory-graphic{position:absolute;inset:0;overflow:hidden}
+.ds-profile.rank-primary #parallel-rank-scene{display:block;width:100%;height:100%;overflow:hidden}
+.ds-profile.rank-primary #kv-memory-status{position:absolute;left:25%;right:25%;bottom:calc(70px + var(--token-clearance,0px));pointer-events:none}
+#parallel-rank-scene .rank-outer-border{fill:none;stroke:var(--ink);stroke-width:2.4;pointer-events:none}
+#parallel-rank-scene .rank-wall-label{font-family:ui-monospace,monospace}
+
+/* Approved hardware assets: retain user-supplied theme palettes. */
+:root{--glyph-dark-display:inline;--glyph-light-display:none}
+:root[data-theme="light"]{--glyph-dark-display:none;--glyph-light-display:inline}
+[data-asset-theme="dark"]{display:var(--glyph-dark-display)}
+[data-asset-theme="light"]{display:var(--glyph-light-display)}
+#parallel-rank-scene [data-approved-npu]{stroke:none;pointer-events:none}
+
+#parallel-rank-scene .rank-outer-border{stroke:#fff}html[data-theme=light] #parallel-rank-scene :is(.rank-wall-label,.rank-external-label) text{fill:var(--ink)}html[data-theme=light] #parallel-rank-scene .rank-back-faces{fill:#000;fill-opacity:.05}
+
+/* Neutral hardware context follows the light device palette. */
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical .p-npustrip{fill:#E7E7E7}
+:root[data-theme="light"] #parallel-rank-scene .lingqu-physical :is(.p-links,.b-links,.rel) :is(line,path){stroke:rgba(0,0,0,.4)!important}
+
+/* One persistent preview hit surface; animated SVG parts never own the click. */
+.rank-overview>*{pointer-events:none}
+
+/* Lingqu is a sibling observation drawer, independent of Rank projection. */
+#lingqu-workspace{position:fixed;inset:auto 16px 66px;height:var(--lingqu-height,clamp(300px,44dvh,620px));max-height:calc(100dvh - 170px);padding:6px 10px;box-sizing:border-box;background:var(--panel);z-index:15;display:flex;flex-direction:column;overflow:hidden}
+#lingqu-workspace[hidden]{display:none!important}
+.lingqu-heading{display:flex;align-items:center;gap:18px;min-height:32px;flex:none}
+.lingqu-heading h2{font-size:12px;font-weight:500;margin:0}.lingqu-heading output{font-size:11px;color:var(--muted)}
+#lingqu-close{margin-left:auto;width:24px;height:24px;padding:4px}
+#lingqu-canvas{flex:1;min-height:0;overflow:hidden}#lingqu-scene{display:block;width:100%;height:100%}
+#lingqu-resize{height:10px;flex:none;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center}
+#lingqu-resize span{width:40px;height:3px;border-radius:3px;background:var(--muted);opacity:.35}
+#lingqu-resize:focus-visible span{opacity:1}
+#lingqu-scene .physical-rank[data-running=true] .p-npu{fill:var(--ink)}
+@media(max-width:600px){#lingqu-workspace{bottom:140px;left:10px;right:10px}.lingqu-heading{gap:10px}.lingqu-heading output{font-size:10px}.top-actions .observation-toggle{width:44px;padding:0}.top-actions .observation-toggle span{display:none}}
+
+#lingqu-canvas{overflow-y:auto;scrollbar-width:none}#lingqu-canvas::-webkit-scrollbar{display:none}
+#lingqu-scene{height:auto;aspect-ratio:2240 / 850;min-height:100%}
+
+/* Shared Traceview observation drawer; the canvas camera is unchanged. */
+#trace-mode[hidden]{display:none!important}
+:is(#trace-workspace,#pass-workspace){position:fixed;inset:auto 16px 66px;z-index:15;height:var(--trace-height,clamp(320px,48dvh,640px));max-height:calc(100dvh - 170px);background:var(--panel,#191919);padding:6px 10px;display:flex;flex-direction:column;box-sizing:border-box}
+:is(#trace-workspace,#pass-workspace)[hidden]{display:none}
+:is(#trace-resize,#pass-resize){height:10px;flex:none;cursor:ns-resize;touch-action:none;display:grid;place-items:center}
+:is(#trace-resize,#pass-resize) span{width:40px;height:3px;border-radius:4px;background:var(--muted)}
+#trace-root.ev{position:relative;flex:1;min-height:0;height:100%;width:100%;background:transparent}
+#trace-root.ev>header{display:none}
+#trace-root.ev .view-controls{top:6px;left:10px;right:10px}
+#trace-root.ev .stage{top:48px;bottom:62px;left:0;right:0}
+#trace-root.ev .bottom-controls{bottom:8px}
+#trace-root.ev .toolbar{bottom:8px;right:10px}
+#trace-root.ev .evidence-panel{top:50px;right:10px;max-height:calc(100% - 112px)}
+#trace-root.ev button{font-family:inherit}
+#trace-status{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:800px){:is(#trace-workspace,#pass-workspace){left:10px;right:10px;bottom:140px}#trace-root.ev .view-note{display:none}#trace-root.ev .stage{top:54px}#trace-root.ev .bottom-controls{left:10px;transform:none;width:calc(100% - 164px)}#trace-root.ev .toolbar{right:0}}
+
+#trace-close{margin-left:auto}
+#trace-root.ev .stage{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#trace-root.ev .stage::-webkit-scrollbar{display:none}
+#trace-root.ev svg .row-number{font-size:6px}
+:root[data-theme=light] #trace-root.ev{color:var(--ink)}
+:root[data-theme=light] #trace-root.ev :is(button,select){background:#e6e6e6;color:#333}
+:root[data-theme=light] #trace-root.ev button[aria-pressed=true]{background:#333;color:#fff}
+:root[data-theme=light] #trace-root.ev svg :is(.layer,.sublabel){fill:#444}
+:root[data-theme=light] #trace-root.ev .evidence-panel{background:#fffffff0;color:#222}
+:root[data-theme=light] #trace-root.ev .evidence-panel :is(p,pre,dt,a){color:#555}
+:root[data-theme=light] #trace-root.ev .trace-selector-panel{background:#fff;color:#222}
+
+:root[data-theme=light] #trace-root.ev .trace-selector-trigger{background:#e6e6e6!important;color:#333!important}
+:root[data-theme=light] #trace-root.ev .trace-selector-menu{background:#fff;color:#333}
+:root[data-theme=light] #trace-root.ev .trace-selector-option{color:#333}
+
+:is(#trace-resize,#pass-resize):focus-visible{outline:none;background:var(--surface)}
+:is(#trace-resize,#pass-resize):focus-visible span{background:var(--ink)}
+#trace-root.ev svg .row-number{font-size:8px}
+:root[data-theme=light] #trace-root.ev .sequence-label{color:#444}
+:root[data-theme=light] #trace-root.ev .toolbar{background:#e6e6e6}
+
+:root[data-theme="light"] .residual-glyph{--residual-ring:var(--muted)}
+.observation-dock {
+  position: fixed;
+  left: 24px;
+  bottom: 20px;
+  z-index: 30;
+  display: flex;
+  border-radius: 999px;
+}
+
+.observation-dock .dock-selector, .dock-options > button {
+  position: relative;
+  isolation: isolate;
+  height: 44px;
+  background: transparent;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.observation-dock .icon-button:is(:hover, [aria-expanded="true"]) {
+  background: transparent;
+}
+#graph-entry { padding-inline: 16px; }
+.observation-dock button::before {
+  content: "";
+  position: absolute;
+  inset: 4px 3px;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.observation-dock button:is(:hover, :focus-visible)::before { background: var(--surface); }
+.observation-dock button:focus-visible {
+  outline: none;
+  text-decoration: underline;
+}
+.observation-dock button[aria-expanded="true"] { color: #111; }
+.observation-dock button[aria-expanded="true"]::before { background: #eee; }
+[data-theme="light"] .observation-dock button[aria-expanded="true"]::before {
+  background: #ddd;
+}
+
+.inference-bottom-bar {
+  position: fixed;
+  inset: auto 24px 20px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.inference-bottom-bar :is(.observation-dock, .request-progress, .canvas-tools) {
+  position: relative;
+  inset: auto;
+}
+body .inference-bottom-bar .request-progress {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  transform: none;
+}
+body .inference-bottom-bar .request-track { min-width: 0; }
+body .inference-bottom-bar #request-axis { min-width: 0; }
+body:has(.inference-bottom-bar) :is(#token-workspace, #lingqu-workspace, #trace-workspace, #pass-workspace) { bottom: 68px; }
+@media (max-width: 760px) {
+  .inference-bottom-bar { inset: auto 14px 17px; gap: 6px; }
+  .inference-bottom-bar .request-progress { gap: 4px; }
+  .inference-bottom-bar .request-progress nav { display: none; }
+  .inference-bottom-bar .mb-process { gap: 0; }
+  .inference-bottom-bar .mb-process button { width: 24px; padding: 3px; }
+}
+
+.dock-options > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dock-options > button[hidden] { display: none; }
+.dock-options > button > svg:first-child {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.observation-dock .dock-selector {appearance:none;border:0;color:var(--ink);font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding-inline:14px;border-radius:999px;background:var(--glass-fill)}
+.observation-dock {gap:4px}
+.dock-options {display:none;position:absolute;left:0;bottom:calc(100% + 8px);min-width:170px;flex-direction:column;padding:4px;border-radius:16px}
+.dock-options:not([hidden]) {display:flex}
+.dock-options[hidden] {display:none!important}
+#scene-options {left:50%}
+.dock-options[data-liquid-glass="panel"] {background-color:rgb(44 44 44 / 94%)}
+[data-theme="light"] .dock-options[data-liquid-glass="panel"] {background-color:rgb(255 255 255 / 94%)}
+.dock-options > button {appearance:none;border:0;color:var(--ink);font:inherit;cursor:pointer;width:100%;justify-content:flex-start;text-align:left;padding-inline:14px}
+.dock-options > button[aria-pressed=true] {color:#111}
+.dock-options > button[aria-pressed=true]::before {background:#eee}
+.observation-dock .dock-selector[hidden] {display:none}
+@media (max-width: 360px) {
+  .inference-bottom-bar { left: 8px; right: 8px; }
+  .observation-dock .dock-selector { padding-inline: 8px; }
+  #graph-entry { padding-inline: 8px; }
+  body:has(.observation-dock) .canvas-tools { gap: 0; padding-inline: 3px; }
+  body:has(.observation-dock) .canvas-tools .icon-button { width: 32px; }
+  body:has(.observation-dock) .canvas-tools output { min-width: 30px; }
+}
+
+.rank-graph-open { --rank-graph-width: min(46vw, 680px); }
+.rank-graph-open.rank-primary #inference-front {
+  inset: 78px auto calc(var(--rank-graph-bottom, 74px) + var(--token-clearance, 0px)) 24px;
+  width: var(--rank-graph-width);
+  height: auto;
+  visibility: visible;
+  background: var(--panel);
+  z-index: 18;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.rank-graph-open #inference-front .architecture-nav {
+  top: 0;
+  left: 0;
+  right: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.rank-graph-open #architecture-close { display: inline-grid; }
+.rank-graph-open #inference-front #front-graph {
+  inset: 48px 0 0;
+  height: calc(100% - 48px);
+}
+@media (min-width: 761px) {
+  .rank-graph-open.rank-primary #kv-memory {
+    left: calc(40px + var(--rank-graph-width));
+    right: 0;
+    width: auto;
+  }
+  .rank-graph-open .rank-column { width: min(21vw, 360px); }
+}
+@media (max-width: 760px) {
+  .rank-graph-open { --rank-graph-width: 62vw; }
+  .rank-graph-open.rank-primary #inference-front {
+    top: 154px;
+    left: 14px;
+  }
+}
+
+/* Keep the front layer navigation clear of the view dial on narrow screens. */
+@media (max-width:600px) {
+ .front-view:not(.rank-primary) .view-dial { top:124px; }
+}
+
+@media (max-width:600px) {
+  body.v41-atlas:has(.model-control) > .top-actions { top:14px; }
+}
+
+/* Prevent accidental text selection on SVG labels and HUD controls */
+svg text, .compact-header, .rank-overview, .token-cell {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.v41-native-graph {
+  --model-graphviz-node-label: var(--ink);
+  --model-graphviz-cluster-label: var(--muted);
+  --model-graphviz-line: var(--muted);
+  --op-glyph-fill: var(--op);
+  --op-glyph-ink: var(--ink);
+}
+.v41-native-graph .pto-model-graphviz-node.is-module > rect { fill:var(--op); }
+.v41-native-graph .pto-model-graphviz-node-label { font:500 23px sans-serif; }
+.v41-native-graph .pto-model-graphviz-cluster-label { fill:var(--muted); }
+.v41-native-graph .pto-model-graphviz-cluster > rect:first-child { fill:var(--ink); fill-opacity:.045; }
+.v41-native-graph .pto-model-graphviz-edge { fill:none; stroke:var(--muted); stroke-width:2; }
+.v41-native-graph .pto-model-graphviz-node-type { display:none; }
+.v41-native-graph .ai-role-label,.v41-native-graph .ai-role-meta { fill:#161616; }
+
+.v41-atlas.s369-focus.front-view #kv-memory { visibility:hidden; }
+.v41-native-graph { --model-graphviz-toggle-icon:var(--ink); --model-graphviz-toggle-bg:var(--surface); }
+
+#pass-workspace{height:60dvh}
+#pass-subject{display:flex;flex-direction:column;width:100%;flex:1;min-height:0}
+#pass-close{margin-left:auto}

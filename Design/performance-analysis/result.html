@@ -569,6 +569,7 @@ body.cpi-host .lane-toolbar .view-selector{color:#ddd}
 
 /* Match the canvas control rail and balance pill insets. */
 body.cpi-host .lane-toolbar{height:48px;min-height:48px;top:8px;padding:4px;gap:0}
+body.cpi-host .lane-toolbar #lane-ovl{gap:6px}
 body.cpi-host .lane-toolbar .bar-group{padding:0;align-items:center}
 body.cpi-host .lane-toolbar .bar-group:first-child{padding-right:12px;margin-right:0}
 body.cpi-host .lane-toolbar .bar-menu>summary{position:relative;display:flex;justify-content:center;align-items:center;box-sizing:border-box;min-width:76px;height:38px;min-height:38px;padding:0 22px;font:14px/1 var(--font);text-align:center;gap:0}
@@ -776,7 +777,9 @@ const C = { accent: "#fd5644", accentDim: "#7e3129", warn: "#b98a45", candidate:
             block: "#565656", AIC: "#8e8e8e", AIV: "#606060",
             plain: "#3a3a3a", idle: "#232323", grid: "#262626", axis: "#999999", label: "#aaaaaa" };
 
-let D, R, me = null, lens = "wait", laneAll = true, laneView = "core", laneColor = "none", laneRange = null, taskLayer = "recommended";
+const defaultStreamlined = !new URLSearchParams(location.search).has("full");
+let D, R, me = null, lens = "wait", laneAll = true, laneView = "core", laneColor = "none", laneRange = null, taskLayer = defaultStreamlined ? "none" : "recommended";
+let primaryBottleneckOnly = defaultStreamlined;
 let recommendedFocus = null, candidateFilter = "recommended", pathVisible = false, settingsOpen = false;
 let leadFocusIds = null, leadPreviousRange = null;
 let qkInline = null, qkReturnView = null, openQkInlinePass = () => {};
@@ -784,7 +787,7 @@ let inlineEvolution=false,inlineReturnRange=null,inlineZoomFrom=null;const inlin
 let laneExpanded = false, laneComposition = false, laneRowCenters = [];
 let laneZoomRaf = 0;
 let singleChains = [], singleSelected = null, singlePanelOpen = false, singlePreviousRange = null, singlePreviousScroll = 0;
-const ovl = { ribbon: false, bands: true, marks: true };
+const ovl = { ribbon: false, bands: false, marks: false };
 const lanePreview = document.documentElement.classList.contains('lane-preview') && window.LaneTransition;
 function laneLeft() { return qkInline && laneView === "core" ? 188 : 76; }
 
@@ -1438,15 +1441,13 @@ function renderLane() {
     ? recommendTaskGroups().groups.find((group) => group.key === recommendedFocus) : null;
   const compositionIds = compositionGroup ? new Set(compositionGroup.tasks.map((task) => task.id)) : null;
   const resultsActive = $("analysis-panel-anchor").classList.contains("results-open");
-  const activeLayer = (qkInline||document.body.classList.contains("compile-analysis-mode")) ? "none" : pathAnalysisActive || resultsActive ? "recommended" : taskLayer;
+  const showPrimaryOnly = !qkInline && !document.body.classList.contains("compile-analysis-mode") && !resultsActive && !singlePanelOpen && taskLayer === "none" && primaryBottleneckOnly;
+  const activeLayer = (qkInline||document.body.classList.contains("compile-analysis-mode")) ? "none" : resultsActive ? "recommended" : showPrimaryOnly ? "recommended" : taskLayer;
   const taskAnalysis = activeLayer !== "none"
     ? { ...analyzeTaskLayer(activeLayer) } : { hits: new Set(), gaps: [], groups: [], label: "", count: 0 };
-  if (pathAnalysisActive) {
-    taskAnalysis.groups = taskAnalysis.groups.flatMap(group => R.criticalPath.flatMap((p,i) => {
-      const tasks=group.tasks.filter(t=>String(t.taskId)===String(p.taskId));
-      return tasks.length ? [{...group,key:group.key+':path:'+p.taskId,kernel:p.name,rank:i+1,tasks}] : [];
-    }));
-    taskAnalysis.hits = new Set(taskAnalysis.groups.flatMap(g=>g.tasks.map(t=>t.id)));
+  if (showPrimaryOnly) {
+    taskAnalysis.groups = taskAnalysis.groups.filter((g) => /qk_pv/i.test(`${g.key || ""} ${g.kernel || ""}`));
+    taskAnalysis.hits = new Set(taskAnalysis.groups.flatMap((g) => g.tasks.map((t) => t.id)));
   }
   const taskProfileColor = taskLayerColor(taskLayer);
   renderRecommendations(!byTask && taskLayer === "recommended" ? taskAnalysis : null);
@@ -1479,7 +1480,7 @@ function renderLane() {
     const from = 56, to = 208, v = Math.round(from + (to - from) * t);
     return `rgb(${v} ${v} ${v})`;
   };
-  const marks = !qkInline && ovl.marks && pathAnalysisActive && !resultsActive ? landmarks() : [];
+  const marks = !qkInline && ovl.marks && !resultsActive ? landmarks() : [];
   const RIB = ovl.ribbon ? 60 : 0;
   const RIBGAP = !qkInline && ovl.ribbon ? 8 : 0;
   const ribbonHeading = 0;
@@ -1500,7 +1501,7 @@ function renderLane() {
   laneRowCenters = byTask ? [] : coreRows.map((_,index)=>coreY(index)+coreHeight(index)/2);
   const laneH = byTask ? rowCount*ROW+GH*2 : rowCount*ROW+CORE_GROUP_H*2+HERO_EXTRA+INLINE_H;
   const H = laneTop + laneH + 8;
-  const cand = !qkInline && pathAnalysisActive && pathVisible ? new Set(R.launches.filter(l => R.criticalPath.some(p => p.ids.includes(l.id) || String(p.taskId) === String(l.taskId))).map(l => l.id)) : new Set();
+  const cand = !qkInline && pathVisible ? new Set(R.launches.filter(l => R.criticalPath.some(p => p.ids.includes(l.id) || String(p.taskId) === String(l.taskId))).map(l => l.id)) : new Set();
   const landmarkIds = new Set(marks.flatMap((m) => m.id ? [m.id] : []));
   const keep = (id) => laneAll || cand.has(id) || id === me || taskAnalysis.hits.has(id) || landmarkIds.has(id);
   svg.textContent = ""; svg.append(resultTagDefs()); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
@@ -1527,7 +1528,7 @@ function renderLane() {
 
   // 1. low-concurrency bands, full height so a dip in the ribbon and a hole in
   //    the lane read as one column of time
-  if (!qkInline && ovl.bands && pathAnalysisActive && !resultsActive) {
+  if (!qkInline && ovl.bands && !resultsActive) {
     const bandTop = laneTop, bandBot = laneTop + laneH;
     const band = (r, fill, stroke, label) => {
       const t0 = Math.max(viewStart, r.t0), t1 = Math.min(viewEnd, r.t1);
@@ -1617,7 +1618,7 @@ function renderLane() {
     cohorts.forEach((cohort) => {
       laneLabelTargets.set(cohort.key,cohort);
       const mode = cohort.primaryMode || taskLayer, color = taskLayerColor(mode);
-      const focused = pathAnalysisActive || !recommendedFocus || recommendedFocus === cohort.key;
+      const focused = !recommendedFocus || recommendedFocus === cohort.key;
       const clusters = [], mergeGap = Math.max(12, win * (mode === "fragmented" ? .025 : .006));
       cohort.tasks.slice().sort((a, b) => a.startUs - b.startUs).forEach((task) => {
         const last = clusters[clusters.length - 1];
@@ -1681,8 +1682,8 @@ function renderLane() {
         });
         const top = coreY(occupied[0].row), bottom = coreY(occupied[occupied.length - 1].row) + coreHeight(occupied[occupied.length - 1].row);
         if ((cohort.rank || (x1 - x0 > 125 && bottom - top > 25)) && !labels.some((label) => label.key === cohort.key)) labels.push({
-          key: cohort.key, icon: resultsActive || pathAnalysisActive ? TaskSemanticIcons.taskPath(cohort.kernel) : TaskSemanticIcons.featurePath(cohort.primaryMode || taskLayer), color, x: Math.min(x0, W - RIGHT - 190), y: top, width: Math.max(cohort.rank ? 190 : 0, x1 - x0),
-          reason: cohort.evidence?.[0]?.reason || "", area: (x1 - x0) * (bottom - top), text: pathAnalysisActive || resultsActive ? cohort.kernel : taskFeatureName(cohort.primaryMode || taskLayer) });
+          key: cohort.key, icon: resultsActive ? TaskSemanticIcons.taskPath(cohort.kernel) : TaskSemanticIcons.featurePath(cohort.primaryMode || taskLayer), color, x: Math.min(x0, W - RIGHT - 190), y: top, width: Math.max(cohort.rank ? 190 : 0, x1 - x0),
+          reason: cohort.evidence?.[0]?.reason || "", area: (x1 - x0) * (bottom - top), text: resultsActive ? cohort.kernel : taskFeatureName(cohort.primaryMode || taskLayer) });
       });
     });
     taskGroupLabels=el("g",{"data-lane-labels":"true","pointer-events":"auto"});
@@ -1774,7 +1775,7 @@ function renderLane() {
             "dominant-baseline": onBar ? "middle" : "auto",
             "paint-order": "stroke", stroke: "#111111", "stroke-width": .35, "stroke-linejoin": "round" });
           const room = Math.max(1,Math.floor((w-28) / taskLabelAdvance));
-          const pathIndex = pathAnalysisActive ? R.criticalPath.findIndex(p=>String(p.taskId)===String(l.taskId)) : -1;
+          const pathIndex = -1;
           const name=(pathIndex>=0?'#'+(pathIndex+1)+' · ':'')+l.leaf;
           t.setAttribute('x',x+25);
           t.textContent = name.length > room ? `${name.slice(0, room)}…` : name;
@@ -1971,10 +1972,12 @@ Task 组 Setup 占比 ${(b.launch.setupUs / (b.launch.setupUs + b.launch.compute
   $("lane-rows").setAttribute("aria-label", laneExpanded ? "紧凑行" : "展开行");
   $("lane-rows").dataset.tooltip = laneExpanded ? "紧凑行" : "展开行";
   const openMenus = [...document.querySelectorAll("#lane-ovl details[open],#lane-zoom details[open]")].map(d=>d.dataset.menu);
+  const layersActive = !!(ovl.ribbon || ovl.bands || ovl.marks || laneColor !== "none" || window.__atlasLayersActive?.());
+  const filterActive = !resultsActive && !singlePanelOpen && !document.body.classList.contains('compile-analysis-mode') && (taskLayer !== 'none' || !laneAll);
   $("lane-ovl").innerHTML =
     `<div class="bar-group"><details class="bar-menu" data-menu="view"><summary class="ctl view-selector" aria-label="泳道布局">${byTask?'按 Task':'按物理核'}</summary><div class="menu-panel view-menu">${[['task','按 Task'],['core','按物理核']].map(([value,label])=>`<button class="ctl choice-item" data-view="${value}" role="radio" aria-checked="${laneView===value}">${label}</button>`).join('')}</div></details></div><span class="analysis-group-label">分析</span>`
-    + `<div class="bar-group"><details class="bar-menu" data-menu="path"><summary class="ctl mode-pill${pathAnalysisActive ? ' on' : ''}" data-path-mode data-tooltip="控制泳道图层显示。" aria-pressed="${pathAnalysisActive}" aria-label="图层">图层</summary><div class="menu-panel results-menu path-menu">${[["ribbon","并行宽度"],["bands","低并行区"],["marks","地标"]].map(([k,label])=>`<button class="ctl" data-ovl="${k}" aria-pressed="${!!ovl[k]}">${label}</button>`).join('')}<div class="menu-divider"></div><strong>Task染色</strong>${[['none','默认着色'],['setup','Setup 占比'],['tail','尾块浪费']].map(([v,l])=>`<button class="ctl choice-item" data-color="${v}" role="radio" aria-checked="${laneColor===v}">${l}</button>`).join('')}</div></details></div>`
-    + (`<div class="bar-group"><details class="bar-menu" data-menu="filter"><summary class="ctl mode-pill${!resultsActive && !pathAnalysisActive && !singlePanelOpen && !document.body.classList.contains('compile-analysis-mode') ? " on" : ""}" data-filter-mode data-tooltip="按性能特征查找同类问题。" aria-pressed="${!resultsActive && !pathAnalysisActive && !singlePanelOpen && !document.body.classList.contains('compile-analysis-mode')}" aria-label="特征筛选">特征</summary><div class="menu-panel"><strong>任务特征</strong>` + TASK_LAYERS.map(([v,l])=>`<button class="ctl choice-item" data-task-layer="${v}" role="radio" aria-checked="${taskLayer===v}"><span>${TaskSemanticIcons.feature(v, v === "none" ? null : v === "recommended" ? "conic-gradient(from 0deg," + ["tail", "setup", "parallel", "bubble", "underfill", "fragmented", "imbalance", "tail"].map(key => taskLayerColor(key)).join(",") + ")" : taskLayerColor(v))}${l}</span></button>`).join('') + `<div class="menu-divider"></div><button class="ctl" data-ovl="only" aria-pressed="${!laneAll}">仅显示候选</button></div></details></div>`)
+    + `<div class="bar-group"><details class="bar-menu" data-menu="path"><summary class="ctl mode-pill${layersActive ? ' on' : ''}" data-path-mode data-tooltip="控制泳道图层显示，可与特征叠加。" aria-pressed="${layersActive}" aria-label="图层">图层</summary><div class="menu-panel results-menu path-menu">${[["ribbon","并行宽度"],["bands","低并行区"],["marks","地标"]].map(([k,label])=>`<button class="ctl" data-ovl="${k}" aria-pressed="${!!ovl[k]}">${label}</button>`).join('')}<div class="menu-divider"></div><strong>Task染色</strong>${[['none','默认着色'],['setup','Setup 占比'],['tail','尾块浪费']].map(([v,l])=>`<button class="ctl choice-item" data-color="${v}" role="radio" aria-checked="${laneColor===v}">${l}</button>`).join('')}</div></details></div>`
+    + (`<div class="bar-group"><details class="bar-menu" data-menu="filter"><summary class="ctl mode-pill${filterActive ? " on" : ""}" data-filter-mode data-tooltip="按性能特征查找同类问题，可与图层叠加。" aria-pressed="${filterActive}" aria-label="特征筛选">特征</summary><div class="menu-panel"><strong>任务特征</strong>` + TASK_LAYERS.map(([v,l])=>`<button class="ctl choice-item" data-task-layer="${v}" role="radio" aria-checked="${taskLayer===v}"><span>${TaskSemanticIcons.feature(v, v === "none" ? null : v === "recommended" ? "conic-gradient(from 0deg," + ["tail", "setup", "parallel", "bubble", "underfill", "fragmented", "imbalance", "tail"].map(key => taskLayerColor(key)).join(",") + ")" : taskLayerColor(v))}${l}</span></button>`).join('') + `<div class="menu-divider"></div><button class="ctl" data-ovl="only" aria-pressed="${!laneAll}">仅显示候选</button></div></details></div>`)
     + `<div class="bar-group">${window.CompileAnalysis?.menu().replace('>编译分析</summary>',' aria-label="编译分析">编译</summary>') || '<button class="ctl" data-compile-tab>编译</button>'}</div>`
     + `<div class="bar-group"><details class="bar-menu" data-menu="results"><summary class="ctl mode-pill${resultsActive ? " on" : ""}" aria-pressed="${resultsActive}" data-results data-tooltip="优先排查推荐任务，查看优化证据。" aria-label="优化候选">优化</summary><div class="menu-panel results-menu"><strong>优化候选</strong>${recommendTaskGroups().groups.map(group=>`<button class="ctl result-item" data-result-choice="${esc(group.key)}" aria-pressed="${recommendedFocus===group.key}"><span class="result-name">${TaskSemanticIcons.task(group.kernel,taskLayerColor(group.primaryMode))}${esc(group.kernel)}</span><small>${esc(group.evidence[0].reason)}</small></button>`).join('')}</div></details></div>`
     + `<div class="bar-group"><details class="bar-menu" data-menu="single"><summary class="ctl mode-pill${singlePanelOpen ? ' on' : ''}" data-single-mode aria-pressed="${singlePanelOpen}" aria-label="单依赖分析" data-tooltip="查看连续单依赖任务链">单依赖分析</summary><div class="menu-panel results-menu single-menu"><strong>连续单依赖任务链</strong>${singleChains.length ? singleChains.map((chain,i)=>`<button type="button" class="ctl result-item single-menu-item" data-single-chain="${i}" aria-pressed="${singleSelected===i}"><span class="result-name">任务链 ${i+1} · ${chain.length} 个 Task</span><small>${esc(chain.map(singleTaskName).join(' → '))}</small></button>`).join('') : '<p class="single-menu-empty">当前 Rank 没有满足条件的任务链。</p>'}</div></details></div>`
@@ -2011,7 +2014,7 @@ Task 组 Setup 占比 ${(b.launch.setupUs / (b.launch.setupUs + b.launch.compute
     `<span><i style="background:${C.sel}"></i>当前选中</span>`,
     taskLayerLegend,
     ovl.ribbon ? `<span><i style="width:16px;height:2px;background:#e0e0e0"></i>并行宽度低于 25% 参考线</span>` : "",
-    ovl.bands && pathAnalysisActive ? `<span><i style="background:${C.warn}"></i>低并行（≤2 核）</span><span><i style="background:${C.accent}"></i>真空窗（0 核）</span>` : "",
+    ovl.bands ? `<span><i style="background:${C.warn}"></i>低并行（≤2 核）</span><span><i style="background:${C.accent}"></i>真空窗（0 核）</span>` : "",
     laneComposition ? `<span><i style="background:#9a7639"></i>Setup</span><span><i style="background:#dfbd69"></i>计算</span><span><i style="background:#f0dfb2"></i>槽内等待</span><span data-tooltip="同一黄色系以明度区分 Setup、计算和槽内等待；仅按耗时比例分段，不代表真实阶段位置">同色系明度区分 · 按耗时比例分段 · 悬停查看数值</span>` : "",
     singleSelected != null && !byTask ? `<span><i style="background:#d6a75a"></i>Setup（可能包含等待）</span><span><i style="background:#63e6b3"></i>实际计算</span><span><i style="background:#777"></i>未归因时间</span>` : "",
     byTask
@@ -2030,6 +2033,7 @@ Task 组 Setup 占比 ${(b.launch.setupUs / (b.launch.setupUs + b.launch.compute
   applySingleChain();
   featurePreviewCache=new Map(); featurePreviewMode=null;
   drawLaneRelations();
+  window.UX1Bridge?._notifyLane?.();
 }
 
 let laneNavigator=null, navigatorRank=null;
@@ -2647,10 +2651,8 @@ if (D) {
     }
     const leavingSingle=singlePanelOpen && e.target.closest('[data-path-mode],[data-filter-mode],[data-results]');
     if(leavingSingle)leaveSingleMode();
+    if(leavingSingle && e.target.closest('[data-path-mode]')){e.preventDefault();renderLane();$('lane-ovl').querySelector('[data-menu="path"]').open=true;return;}
     if(leavingSingle && e.target.closest('[data-filter-mode]')){e.preventDefault();renderLane();$('lane-ovl').querySelector('[data-menu="filter"]').open=true;return;}
-    if(e.target.closest('[data-path-mode]')){if(pathAnalysisActive)return;e.preventDefault();pathAnalysisActive=true;toggleResults(false);renderLane();$("lane-ovl").querySelector('[data-menu="path"]').open=true;return;}
-    if(e.target.closest('[data-filter-mode]')&&pathAnalysisActive){e.preventDefault();pathAnalysisActive=false;renderLane();$("lane-ovl").querySelector('[data-menu="filter"]').open=true;return;}
-    if(e.target.closest('[data-filter-mode],[data-results]'))pathAnalysisActive=false;
     if(e.target.closest("[data-results]")){
       if(!$("analysis-panel-anchor").classList.contains("results-open")){e.preventDefault();toggleResults(true);$("lane-ovl").querySelector('[data-menu="results"]').open=true;}
       return;
@@ -2711,7 +2713,7 @@ if (D) {
     const feature = e.target.closest("[data-task-layer]");
     if (color || feature) {
       if (color) laneColor = color.dataset.color;
-      else { taskLayer = feature.dataset.taskLayer; candidateFilter = taskLayer === "none" ? "recommended" : taskLayer; recommendedFocus = null; laneComposition = false; }
+      else { primaryBottleneckOnly = false; taskLayer = feature.dataset.taskLayer; candidateFilter = taskLayer === "none" ? "recommended" : taskLayer; recommendedFocus = null; laneComposition = false; }
       const selector = color ? `[data-color="${laneColor}"]` : `[data-task-layer="${taskLayer}"]`;
       renderLane(); document.querySelector(selector)?.focus({preventScroll:true}); return;
     }
@@ -2882,6 +2884,7 @@ if (D) {
     redraw: () => renderLane()
   });
   const ux1Listeners = new Set();
+  const ux1LaneListeners = new Set();
   window.UX1Bridge = {
     getRank: () => R,
     getRange: () => laneRange ? laneRange.slice() : (R ? [0, R.kpi.windowUs] : null),
@@ -2891,7 +2894,9 @@ if (D) {
     getLaneLeft: () => laneLeft(),
     redraw: () => paint(),
     onPaint: fn => { ux1Listeners.add(fn); return () => ux1Listeners.delete(fn); },
-    _notify: () => ux1Listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } })
+    onLaneRender: fn => { ux1LaneListeners.add(fn); return () => ux1LaneListeners.delete(fn); },
+    _notify: () => ux1Listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }),
+    _notifyLane: () => ux1LaneListeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } })
   };
   loadRank(D.ranks[0].rank);
 }
@@ -2906,6 +2911,7 @@ if (D) {
 <script src="./ux1-macro-zoom.js"></script>
 <script src="./ux1-meso-gaps.js"></script>
 <script src="./ux1-micro-insight.js"></script>
+<script src="./atlas-bridge.js"></script>
 <script>
 (() => {
   function reportHighlightStep(step) {

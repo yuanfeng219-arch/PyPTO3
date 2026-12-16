@@ -1,0 +1,314 @@
+.eplb-panel-enter {
+  animation: eplb-panel-enter var(--eplb-enter-duration, 280ms) cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes eplb-panel-enter {
+  from { opacity: 0; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eplb-panel-enter { animation: none; }
+}
+
+.eplb-pins[hidden],
+.eplb-pins button[hidden],
+.eplb-evidence[hidden] {
+  display: none;
+}
+
+.eplb-pins {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+}
+
+.eplb-pins button,
+.eplb-evidence button,
+.eplb-evidence a {
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 11px/1.2 system-ui, sans-serif;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.eplb-pins button {
+  position: absolute;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 4px;
+  background: #FF9500;
+  color: #121212;
+}
+.eplb-pins button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: #FF9500;
+}
+.eplb-pins.is-animating button {
+  transition: left 280ms cubic-bezier(.22, 1, .36, 1), top 280ms cubic-bezier(.22, 1, .36, 1), background-color 180ms ease;
+}
+
+.eplb-pins button[aria-expanded="true"] {
+  background: #fff;
+  color: #121212;
+}
+.eplb-pins button[aria-expanded="true"] svg {
+  color: #fff;
+}
+
+.eplb-pins button:hover:not([aria-expanded="true"]),
+.eplb-evidence :is(button, a):hover {
+  filter: brightness(1.08);
+}
+
+.eplb-pins button:focus-visible,
+.eplb-evidence :is(button, a):focus-visible {
+  outline: none;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+
+[data-eplb-marked] {
+  --op-glyph-fill: #fff !important;
+  --op-glyph-ink: #121212 !important;
+}
+[data-eplb-marked] [data-op-surface="capsule"] {
+  fill: #fff;
+}
+[data-eplb-marked] [data-op-label] {
+  fill: #121212;
+}
+
+.eplb-evidence {
+  z-index: 14;
+  position: fixed;
+  top: 82px;
+  right: 20px;
+  width: min(380px, calc(100vw - 40px));
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font: 13px/1.62 system-ui, sans-serif;
+}
+.eplb-evidence header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.eplb-evidence h2 {
+  margin: 0;
+  font: 600 15px/1.3 system-ui, sans-serif;
+}
+.eplb-evidence p {
+  margin: 8px 0 10px;
+  color: var(--ink);
+}
+.eplb-evidence .eplb-meta {
+  font: 12px/1.55 ui-monospace, monospace;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.eplb-evidence nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.eplb-evidence a {
+  text-decoration: none;
+}
+
+/* SVG Overlay Geometry & Typography */
+.eplb-overlay .eplb-heading {
+  fill: var(--ink);
+  font: 600 19px system-ui, sans-serif;
+}
+.eplb-overlay .eplb-subtitle {
+  fill: var(--muted);
+  font: 400 12px system-ui, sans-serif;
+}
+.eplb-overlay .eplb-sub {
+  fill: var(--ink);
+  font: 500 13px system-ui, sans-serif;
+}
+.eplb-overlay .eplb-small {
+  fill: var(--ink);
+  font: 500 12px system-ui, sans-serif;
+}
+.eplb-overlay .eplb-muted {
+  fill: var(--muted);
+}
+.eplb-overlay .eplb-readout {
+  fill: var(--ink);
+  font: 500 12px ui-monospace, monospace;
+  text-anchor: end;
+}
+.eplb-overlay .eplb-mono {
+  fill: var(--ink);
+  font: 500 11px ui-monospace, monospace;
+}
+.eplb-overlay .eplb-kpi {
+  fill: var(--ink);
+  font: 600 17px ui-monospace, monospace;
+}
+.eplb-overlay .eplb-delta {
+  fill: #B1EF6B;
+  font: 600 12px ui-monospace, monospace;
+}
+.eplb-overlay .eplb-mean-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.eplb-mechanism-card {
+  fill: color-mix(in srgb, var(--bg) 94%, var(--ink));
+  pointer-events: none;
+}
+.eplb-measurement-card {
+  fill: color-mix(in srgb, var(--bg) 91%, var(--ink));
+  pointer-events: none;
+}
+.eplb-rank-frame {
+  fill: color-mix(in srgb, var(--bg) 89%, var(--ink));
+  pointer-events: none;
+}
+.eplb-rank-frame.is-peak {
+  fill: color-mix(in srgb, #F7B080 12%, var(--bg));
+}
+
+@keyframes eplb-wire-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.eplb-wire {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+  animation: eplb-wire-in 260ms ease both;
+}
+.eplb-selected-wire {
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 1.5;
+}
+.eplb-divider {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 14%, transparent);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.eplb-action {
+  cursor: pointer;
+}
+.eplb-action:focus {
+  outline: none;
+}
+.eplb-control {
+  fill: var(--surface);
+  transition: fill 120ms ease;
+}
+.eplb-control-label {
+  fill: var(--ink);
+  font: 550 12px system-ui, sans-serif;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.eplb-control-icon {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.eplb-action:hover:not([aria-pressed="true"]) > .eplb-control {
+  fill: color-mix(in srgb, var(--ink) 18%, var(--surface));
+}
+.eplb-action:focus-visible:not([aria-pressed="true"]) > .eplb-control {
+  fill: color-mix(in srgb, var(--ink) 25%, var(--surface));
+}
+.eplb-action[aria-pressed="true"] > .eplb-control {
+  fill: #fff;
+}
+.eplb-action[aria-pressed="true"] > .eplb-control-label {
+  fill: #121212;
+}
+
+.eplb-slot-bg {
+  fill: color-mix(in srgb, var(--bg) 82%, var(--ink));
+  transition: fill 120ms ease, opacity 120ms ease;
+}
+.eplb-slot-label {
+  fill: var(--ink);
+  font: 600 12px ui-monospace, monospace;
+  pointer-events: none;
+}
+.eplb-slot-share {
+  fill: var(--muted);
+  font: 500 10px ui-monospace, monospace;
+  text-anchor: end;
+  pointer-events: none;
+}
+.eplb-action.is-match > .eplb-slot-bg {
+  fill: #fff;
+}
+.eplb-action.is-match > .eplb-slot-label {
+  fill: #121212;
+}
+.eplb-action.is-match > .eplb-slot-share {
+  fill: #333;
+}
+.eplb-action.is-dim {
+  opacity: 0.28;
+}
+
+.eplb-track {
+  fill: color-mix(in srgb, var(--ink) 12%, transparent);
+  pointer-events: none;
+}
+.eplb-base {
+  fill: color-mix(in srgb, var(--ink) 36%, transparent);
+  pointer-events: none;
+}
+.eplb-on {
+  fill: #fff;
+  pointer-events: none;
+}
+.eplb-peak {
+  fill: #F7B080;
+  pointer-events: none;
+}
+.eplb-peak-text {
+  fill: #F7B080;
+  font: 600 11px ui-monospace, monospace;
+  text-anchor: end;
+}
+
+@media (max-width: 600px) {
+  body.eplb-focus #kv-memory {
+    visibility: hidden;
+  }
+  .eplb-evidence {
+    top: auto;
+    bottom: 112px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+  .eplb-pins button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}
