@@ -1,7 +1,7 @@
 @import "./compute-controls.css?v=176";
-@import "./compute-pipeline.css?v=182";
-@import "./compute-tokens.css?v=179";
-@import url("./compute-assignment.css?v=176");
+@import "./compute-pipeline.css?v=186";
+@import "./compute-tokens.css?v=185";
+@import url("./compute-assignment.css?v=186");
 /* Only loaded by the v2-redesign Explorer entry. Keep the camera below floating controls. */
 #csaExplorer[data-active-tab="graph"] :is(.csa-canonical-template-host, .csa-graph-instance-host) {
   position: absolute;
@@ -81,7 +81,7 @@ html[data-story-ui] #csaExplorer[data-active-tab] .story-zoom > button:is([data-
 #csaExplorer .story-zoom :is([data-csa-ig-zoom],[data-qk-zoom],[data-csa-pi-zoom]) svg { flex: none; }
 #csaExplorer .story-zoom > span:not(.liquid-b-shine) { width: 1px; height: 16px; background: var(--ss-boundary); margin-inline: 4px; }
 /* The inspector leaves room for the dock at every width. */
-#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"]) .has-tensor-stage .csa-tensor-stage {
+#csaExplorer:is([data-active-tab="graph"],[data-active-tab="pipeline"],[data-active-tab="assignment"]) .has-tensor-stage .csa-tensor-stage {
   --tensor-drawer-bottom: calc(36px + var(--story-hit));
   max-height: calc(100dvh - var(--canvas-tools-top) - var(--canvas-tools-height) - var(--tensor-drawer-bottom) - 4px);
 }

@@ -13,6 +13,7 @@ on:
       - "Product_Planning/PyPTO3.0_建设必要性与核心价值分析.md"
       - "Product_Planning/PyPTO_可观测UX体验设计汇报_PPT内容稿_20261211.html"
       - "Product_Planning/PyPTO_可观测UX体验设计汇报_新版.html"
+      - "Product_Planning/PyPTO_可观测UX体验设计汇报_案例增强版.html"
       - "Product_Planning/assets/**"
       - "Data/DeepSeek-V4-Flash-Official/**"
       - "Data/DeepseekV4/deepseek_v4_flash_dspark/**"
@@ -60,6 +61,7 @@ jobs:
           cp "Product_Planning/PyPTO3.0_建设必要性与核心价值分析.md" _site/Product_Planning/
           cp "Product_Planning/PyPTO_可观测UX体验设计汇报_PPT内容稿_20261211.html" _site/Product_Planning/
           cp "Product_Planning/PyPTO_可观测UX体验设计汇报_新版.html" _site/Product_Planning/
+          cp "Product_Planning/PyPTO_可观测UX体验设计汇报_案例增强版.html" _site/Product_Planning/
           cp -R Product_Planning/assets _site/Product_Planning/assets
           mkdir -p _site/Data/DeepseekV4
           cp -R Data/DeepSeek-V4-Flash-Official _site/Data/DeepSeek-V4-Flash-Official

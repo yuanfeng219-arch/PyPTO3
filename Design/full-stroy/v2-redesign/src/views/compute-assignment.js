@@ -1,4 +1,4 @@
-// Presentation only. Selection, playback, camera and navigation belong to csa-qk-work.
+// The overview belongs to csa-qk-work. Detail has its own canvas coordinates.
 (function (global) {
   'use strict';
 
@@ -74,5 +74,129 @@
       }
     });
   }
-  global.PtoStoryAssignment = Object.freeze({canvas, drawer});
+  function detail(host, plane) {
+    const viewport = document.createElement('div');
+    viewport.className = 'ca-viewport';
+    viewport.tabIndex = 0;
+    viewport.setAttribute('aria-label','切块与存储映射，拖动平移，滚轮缩放，按 0 适应画布');
+    plane.before(viewport);
+    viewport.append(plane);
+    host.insertAdjacentHTML('beforeend', global.PtoStoryGraph.zoomDock('assignment'));
+    const dock = host.querySelector('.story-zoom');
+    const output = dock.querySelector('output');
+    let x = 0, y = 0, scale = 1, auto = true;
+    function paint() {
+      plane.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+      output.textContent = Math.round(scale * 100) + '%';
+    }
+    function fit() {
+      auto = true;
+      const w = viewport.clientWidth, h = viewport.clientHeight;
+      if (w <= 28 || h <= 20) return;
+      scale = Math.min((w - 28) / plane.offsetWidth, (h - 20) / plane.offsetHeight, 1.35);
+      x = (w - plane.offsetWidth * scale) / 2;
+      y = (h - plane.offsetHeight * scale) / 2;
+      paint();
+    }
+    function zoom(factor, cx = viewport.clientWidth / 2, cy = viewport.clientHeight / 2) {
+      auto = false;
+      const next = Math.max(.15, Math.min(4, scale * factor));
+      x = cx - (cx - x) * next / scale;
+      y = cy - (cy - y) * next / scale;
+      scale = next;
+      paint();
+    }
+    let width = viewport.clientWidth, height = viewport.clientHeight, worldWidth = plane.offsetWidth;
+    const resize = new ResizeObserver(() => {
+      if (auto) fit();
+      else {
+        x += (viewport.clientWidth - width - scale * (plane.offsetWidth - worldWidth)) / 2;
+        y += (viewport.clientHeight - height) / 2;
+        paint();
+      }
+      width = viewport.clientWidth;
+      height = viewport.clientHeight;
+      worldWidth = plane.offsetWidth;
+    });
+    resize.observe(viewport);
+    fit();
+    dock.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (button?.hasAttribute('data-qk-fit')) fit();
+      else if (button?.dataset.qkZoom) zoom(Number(button.dataset.qkZoom));
+    });
+    viewport.addEventListener('wheel', event => {
+      event.preventDefault();
+      const r = viewport.getBoundingClientRect();
+      const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode ? r.height : 1);
+      zoom(Math.exp(-dy * (event.ctrlKey ? .01 : .002)), event.clientX - r.left, event.clientY - r.top);
+    }, {passive:false});
+    let drag;
+    viewport.addEventListener('pointerdown', event => {
+      if (event.button || !event.isPrimary) return;
+      drag = {id:event.pointerId, left:event.clientX, top:event.clientY, x, y};
+    });
+    viewport.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id || !(event.buttons & 1)) return;
+      const dx = event.clientX - drag.left, dy = event.clientY - drag.top;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        viewport.setPointerCapture(event.pointerId);
+        viewport.classList.add('is-panning');
+      }
+      auto = false;
+      x = drag.x + dx;
+      y = drag.y + dy;
+      paint();
+    });
+    function stop() {
+      drag = null;
+      viewport.classList.remove('is-panning');
+    }
+    viewport.addEventListener('pointerup', stop);
+    viewport.addEventListener('pointercancel', stop);
+    viewport.addEventListener('keydown', event => {
+      const offset = {ArrowLeft:[48,0], ArrowRight:[-48,0], ArrowDown:[0,-48], ArrowUp:[0,48]}[event.key];
+      if (event.ctrlKey || event.metaKey) return;
+      if (offset) {
+        auto = false;
+        x += offset[0]; y += offset[1]; paint();
+      } else if (event.key === '0') fit();
+      else if (['+','='].includes(event.key)) zoom(1.25);
+      else if (event.key === '-') zoom(.8);
+      else return;
+      event.preventDefault();
+    });
+    // Convert screen bounds only when the contents change. Lines then travel with the plane.
+    function route(links) {
+      const root = plane.getBoundingClientRect();
+      const boxes = new Map();
+      function box(node) {
+        if (!boxes.has(node)) {
+          const r = node.getBoundingClientRect();
+          boxes.set(node, {
+            left:(r.left-root.left)/scale, right:(r.right-root.left)/scale,
+            top:(r.top-root.top)/scale, bottom:(r.bottom-root.top)/scale,
+            mid:(r.top+r.height/2-root.top)/scale
+          });
+        }
+        return boxes.get(node);
+      }
+      const entry = box(plane.querySelector('.ca-right')).left;
+      const tracks = {hb0:.18, hb1:.26, kv:.44, h0:.61, h1:.69, h2:.77, h3:.85};
+      for (const {source,target,path} of links) {
+        const a = box(source), b = box(target), id = source.dataset.tile;
+        const lane = a.right + (entry-a.right)*tracks[id];
+        const inset = b.left > entry + 2;
+        // Enter the two slots around the full KV block, never through its label.
+        const row = target.dataset.cell === 'slot1' ? b.bottom :
+          inset ? (a.mid < b.mid ? b.top : b.bottom) : b.mid;
+        path.dataset.from = id;
+        path.setAttribute('d',`M${a.right} ${a.mid} H${lane} V${row} H${b.left}` + (inset ? ` V${b.mid}` : ''));
+      }
+    }
+    return {route, destroy:() => resize.disconnect()};
+  }
+  global.PtoStoryAssignment = Object.freeze({canvas, drawer, detail});
 })(window);

@@ -37,8 +37,8 @@
   & .story-op-key span { display: inline-flex; align-items: center; gap: 6px; }
   & .story-op-key span::before {
     content: "";
-    width: 9px;
-    height: 9px;
+    width: 12px;
+    height: 12px;
     border-radius: 3px;
     background: var(--op-color);
   }
@@ -58,9 +58,8 @@
     box-shadow: var(--ui-popover-shadow, 0 8px 24px #0008);
     font: 12px/18px var(--ss-font);
     overflow-wrap: anywhere;
-    & svg { width: 198px; max-width: 100%; height: auto; }
+    & > svg { width: 198px; max-width: 100%; height: auto; }
     & div { color: var(--ss-text-secondary); }
-    & strong { font: 600 13px/20px var(--ss-font-data); }
   }
   & .csa-qp-item-stepper { position: fixed; bottom: 16px; left: 16px; z-index: 30; }
   & .csa-qp-item-stepper :is([data-qp-prev],[data-qp-next]) { padding: 0 !important; width: var(--story-hit); }
@@ -92,25 +91,68 @@
       opacity: 1 !important;
     }
     &.viz2-pi-event--op { background: transparent !important; border-radius: 0; }
-    &.story-transport:not(.is-selected) {
-      background: var(--transfer-color) !important;
-      color: var(--ss-op-ink) !important;
+    &.story-transport {
+      display: flex;
+      background: transparent !important;
+      overflow: visible;
+      &.is-selected .pu-handoff-terminal { background: var(--ss-selection); }
     }
-    &.story-transport .viz2-pi-event__head { display: flex !important; }
-    &.story-transport b { display: block !important; line-height: 1; white-space: nowrap; }
-    &.story-transport small { display: none; }
     & :is(.viz2-pi-event__head,small,b) { justify-content: center; color: inherit; text-align: center; }
     & b { font: 500 clamp(11px,calc(10 * var(--unit)),16px)/1.1 var(--ss-font); }
     &:focus-visible { outline: 2px dashed #eee !important; outline-offset: 2px; }
+  }
+  /* UX3 handoff in scene units, independent from the time interval. */
+  & .pu-handoff-terminal {
+    display: flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    width: 146px;
+    height: 32px;
+    gap: 9px;
+    padding-right: 11px;
+    clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+    background: var(--transfer-color);
+    color: var(--ss-op-ink);
+    white-space: nowrap;
+    pointer-events: none;
+    & .pu-channel-arrow {
+      display: grid; place-items: center; align-self: stretch;
+      flex: 0 0 28px; background: rgb(0 0 0 / 12%);
+    }
+    & svg {
+      width: 14px; height: 14px; fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    &[data-direction="V2C"] svg { transform: rotate(180deg); }
+    & strong { color: inherit; font: 600 16px/1 var(--ss-font); }
+    & small { display: block; color: inherit; font: 400 14px/1 var(--ss-font); overflow: visible; }
+    &.is-marker {
+      padding: 0;
+      & .pu-channel-arrow { flex-basis: 100%; background: none; }
+      & :is(strong,small) { display: none; }
+      & svg { width: 21px; height: 21px; }
+    }
   }
   /* Keep HB0 and HB1 equally visible until a chain is highlighted. */
   & .viz2-pi-scene:not(.has-qk-chain) .viz2-pi-event--op.tensor-loop-repeat {
     opacity: 1 !important;
   }
   & .viz2-pi-reuse-arc {
-    stroke-width: 1.25;
+    stroke-width: calc(1.75 * var(--unit));
     stroke-dasharray: none;
     vector-effect: non-scaling-stroke;
+  }
+  /* Both time projections use the same screen-space weights. */
+  & .viz2-pi-scene {
+    & .viz2-pi-sync-layer { opacity: .86; }
+    & .viz2-pi-sync-arc { stroke-width: calc(2 * var(--unit)); }
+    & .viz2-pi-sync-layer circle { r: calc(3.5 * var(--unit)); }
+    &.has-qk-chain .viz2-pi-sync-layer:not(.is-linked) { opacity: .22; }
+    & .viz2-pi-sync-layer:is(.is-linked,:hover) { opacity: 1; }
+    & .viz2-pi-sync-layer:is(.is-linked,:hover) .viz2-pi-sync-arc { stroke-width: calc(2.5 * var(--unit)); }
+    & .qk-wait { color: var(--ss-text-secondary); font-size: calc(12 * var(--unit)); }
+    &:not(.has-qk-chain) .story-transport { opacity: 1 !important; }
   }
   & .story-op text { font-family: Arial, sans-serif; }
   & .story-op, & .story-op svg { width: 100%; height: 100%; display: block; pointer-events: none; }
