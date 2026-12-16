@@ -20,14 +20,41 @@
     (() => {
       const html = document.documentElement;
       let slides = Array.from(document.querySelectorAll('#deckStage > .slide-wrap'));
+      const isHiddenSlide = (slide) => slide?.dataset.presentation === 'hidden';
+      function nearestVisibleIndex(index, prefer = 1) {
+        let i = Math.max(0, Math.min(slides.length - 1, index));
+        if (!isHiddenSlide(slides[i])) return i;
+        const start = i;
+        for (let step = 1; step < slides.length; step++) {
+          const f = start + step * prefer;
+          if (f >= 0 && f < slides.length && !isHiddenSlide(slides[f])) return f;
+          const b = start - step * prefer;
+          if (b >= 0 && b < slides.length && !isHiddenSlide(slides[b])) return b;
+        }
+        return 0;
+      }
+      function stepVisibleIndex(from, direction) {
+        let i = from + direction;
+        while (i >= 0 && i < slides.length && isHiddenSlide(slides[i])) i += direction;
+        return (i >= 0 && i < slides.length) ? i : from;
+      }
+      function firstVisibleIndex() {
+        for (let i = 0; i < slides.length; i++) if (!isHiddenSlide(slides[i])) return i;
+        return 0;
+      }
+      function lastVisibleIndex() {
+        for (let i = slides.length - 1; i >= 0; i--) if (!isHiddenSlide(slides[i])) return i;
+        return slides.length - 1;
+      }
       const chapterNames = {
         '0': '封面', 'toc': '目录', '1': '01 战略与痛点', '2': '02 顶层架构',
-        '3': '03 三层穿透', '4': '04 AI-Native 闭环', '5': '05 业务价值', '6': '06 落地协同'
+        '3': '03 三层穿透', '4': '04 旗舰实战', '4b': '基础工具串联 · Compute Explorer',
+        '5': '05 全栈底座', '6': '06 体系落地协同'
       };
       const chapterNav = document.getElementById('ppto-assist-chapterNav');
       const chapterSeen = new Set();
       slides.forEach((slide,index)=>{
-        const chapter=slide.dataset.chapter || 'page-'+index;if(chapterSeen.has(chapter))return;chapterSeen.add(chapter);
+        const chapter=slide.dataset.chapter || 'page-'+index;if(chapterSeen.has(chapter))return;if(isHiddenSlide(slide))return;chapterSeen.add(chapter);
         const button=document.createElement('button');button.type='button';button.className='ppto-assist-chap-btn';button.dataset.goto=String(index);
         button.textContent=chapterNames[chapter] || slide.querySelector('.s-kicker')?.textContent.trim() || slide.dataset.title || '第 '+(index+1)+' 页';chapterNav.append(button);
       });
@@ -114,14 +141,14 @@
       function renderOverview() { deckApi?.renderOverview?.(); }
 
       function go(idx, scrollInto = false) {
-        current = Math.max(0, Math.min(slides.length - 1, idx));
+        current = nearestVisibleIndex(idx, 1);
         slides.forEach((s, i) => s.classList.toggle('is-current', i === current));
         ensureIframes(slides[current]);
         const text = `${pad(current + 1)} / ${pad(slides.length)}`;
         counterTop.textContent = text;
         counterDock.textContent = text;
-        btnPrev.disabled = current === 0;
-        btnNext.disabled = current === slides.length - 1;
+        btnPrev.disabled = stepVisibleIndex(current, -1) === current;
+        btnNext.disabled = stepVisibleIndex(current, 1) === current;
 
         const ch = slides[current].dataset.chapter;
         chapBtns.forEach((b) => {
@@ -136,8 +163,8 @@
         window.dispatchEvent(new Event('ppto-assist-page-change'));
       }
 
-      btnPrev.addEventListener('click', () => deckApi?.navigate ? deckApi.navigate('prev') : go(current - 1));
-      btnNext.addEventListener('click', () => deckApi?.navigate ? deckApi.navigate('next') : go(current + 1));
+      btnPrev.addEventListener('click', () => deckApi?.navigate ? deckApi.navigate('prev') : go(stepVisibleIndex(current, -1)));
+      btnNext.addEventListener('click', () => deckApi?.navigate ? deckApi.navigate('next') : go(stepVisibleIndex(current, 1)));
       chapBtns.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.goto), true)));
       btnView.addEventListener('click', () => {
         const next = html.dataset.view === 'slide' ? 'scroll' : 'slide';
@@ -191,11 +218,13 @@
       overviewModal.addEventListener('click', (e) => {
         if (e.target === overviewModal) toggleOverview(false);
         const item = e.target.closest('[data-ov]');
-        if (item) { if (deckApi?.selectOverview) deckApi.selectOverview(Number(item.dataset.ov)); else { toggleOverview(false); go(Number(item.dataset.ov), true); } }
+        if (item && !item.disabled) { if (deckApi?.selectOverview) deckApi.selectOverview(Number(item.dataset.ov)); else { toggleOverview(false); go(Number(item.dataset.ov), true); } }
       });
 
       deckApi = {
         get slides() { return slides; }, get current() { return current; }, go,
+        isHiddenSlide, nearestVisible: nearestVisibleIndex, stepVisible: stepVisibleIndex,
+        firstVisibleIndex, lastVisibleIndex,
         refresh(index = current) {
           slides = Array.from(document.querySelectorAll('#deckStage > .slide-wrap'));
           go(index); updateScale();
@@ -472,13 +501,13 @@ const DeckLocalEditor = (() => {
     if(speaker){send(opener,'action',{kind});return;}
     commitText();
     if(kind.startsWith('goto:'))api.go(Number(kind.slice(5)),true);
-    else if(kind==='prev'||kind==='next'){const next=api.current+(kind==='prev'?-1:1);if(next>=0&&next<slides().length)api.go(next,true);}
-    else if(kind==='prev-full'||kind==='next-full')goWithSteps(api.current+(kind==='prev-full'?-1:1),'end');
-    else if(kind==='first')api.go(0,true);else if(kind==='last')api.go(slides().length-1,true);
+    else if(kind==='prev'||kind==='next'){const next=api.stepVisible?api.stepVisible(api.current,kind==='prev'?-1:1):api.current+(kind==='prev'?-1:1);if(next!==api.current)api.go(next,true);}
+    else if(kind==='prev-full'||kind==='next-full'){const next=api.stepVisible?api.stepVisible(api.current,kind==='prev-full'?-1:1):api.current;if(next!==api.current)goWithSteps(next,'end');}
+    else if(kind==='first')api.go(api.firstVisibleIndex?api.firstVisibleIndex():0,true);else if(kind==='last')api.go(api.lastVisibleIndex?api.lastVisibleIndex():slides().length-1,true);
     else if(kind==='forward'){step=Math.min(maxStep(),step+1);renderSteps();publish();}
     else if(kind==='back'){step=Math.max(0,step-1);renderSteps();publish();}
-    else if(kind==='advance'){if(step<maxStep())action('forward');else goWithSteps(api.current+1,'start');}
-    else if(kind==='retreat'){if(step>0)action('back');else goWithSteps(api.current-1,'end');}
+    else if(kind==='advance'){if(step<maxStep())action('forward');else{const next=api.stepVisible?api.stepVisible(api.current,1):api.current+1;if(next!==api.current)goWithSteps(next,'start');}}
+    else if(kind==='retreat'){if(step>0)action('back');else{const prev=api.stepVisible?api.stepVisible(api.current,-1):api.current-1;if(prev!==api.current)goWithSteps(prev,'end');}}
     else if(kind==='replay'){step=0;renderSteps();publish();}
   }
   api.navigate=action;
@@ -488,8 +517,17 @@ const DeckLocalEditor = (() => {
     const source=wrap.querySelector(':scope > article.slide') || wrap.querySelector('article');
     if(!source){const empty=document.createElement('div');empty.className='ppto-assist-deck-proto-label';empty.textContent='该页暂无可预览的版式';frame.append(empty);return frame;}
     const clone=source.cloneNode(true);
-    clone.querySelectorAll('script,.ppto-assist-deck-resize,.shortcut-help').forEach(n=>n.remove());
-    clone.querySelectorAll('video').forEach(v=>{v.removeAttribute('autoplay');v.pause?.();});
+    if(wrap.classList.contains('has-demo-expand')){
+      clone.classList.add('has-demo-expand');
+      clone.style.setProperty('--demo-t','142px');clone.style.setProperty('--demo-r','56px');
+      clone.style.setProperty('--demo-b','66px');clone.style.setProperty('--demo-l','56px');
+    }
+    clone.querySelectorAll('script,style,.ppto-assist-deck-resize,.shortcut-help').forEach(n=>n.remove());
+    clone.querySelectorAll('video').forEach(v=>{
+      const poster=v.getAttribute('poster');
+      if(poster){const img=document.createElement('img');img.src=poster;img.alt='';img.className=v.className;img.style.cssText='display:block;width:100%;height:auto;object-fit:cover;';img.loading='lazy';img.decoding='async';v.replaceWith(img);}
+      else{v.removeAttribute('autoplay');v.removeAttribute('src');v.pause?.();}
+    });
     const idMap=new Map();
     clone.querySelectorAll('[id]').forEach((n,i)=>idMap.set(n.id,'thumb-'+index+'-'+i));
     clone.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{let v=a.value;idMap.forEach((next,old)=>{v=v.split('url(#'+old+')').join('url(#'+next+')');if(v==='#'+old)v='#'+next;});if(v!==a.value)n.setAttribute(a.name,v);}));
@@ -518,8 +556,12 @@ const DeckLocalEditor = (() => {
   let overviewSelection=0, overviewFocus=null, overviewPhase='', overviewFlight=null, overviewOrigin=0, overviewPending=null;
   const overview=$('ppto-assist-overviewModal'), grid=$('ppto-assist-overviewGrid'), nav=$('ppto-assist-deck-nav');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  function selectOverview(index,focus=true){
-    overviewSelection=Math.max(0,Math.min(slides().length-1,index));
+  function normalizeOverviewIndex(index,prefer=1){
+    let i=Math.max(0,Math.min(slides().length-1,index));
+    return api.isHiddenSlide?.(slides()[i])&&api.nearestVisible?api.nearestVisible(i,prefer):i;
+  }
+  function selectOverview(index,focus=true,prefer=1){
+    overviewSelection=normalizeOverviewIndex(index,prefer);
     grid.querySelectorAll('.ppto-assist-light-table-tile').forEach((b,i)=>b.tabIndex=i===overviewSelection?0:-1);
     const button=grid.querySelectorAll('.ppto-assist-light-table-tile')[overviewSelection];
     button?.scrollIntoView({block:'nearest',inline:'nearest'});if(focus)button?.focus({preventScroll:true});
@@ -527,16 +569,20 @@ const DeckLocalEditor = (() => {
   api.renderOverview=()=>{
     grid.replaceChildren();
     slides().forEach((slide,i)=>{
-      const card=document.createElement('div');card.className='ppto-assist-light-table-card';
+      const hidden=Boolean(api.isHiddenSlide?.(slide));
+      const card=document.createElement('div');card.className='ppto-assist-light-table-card'+(hidden?' is-presentation-hidden':'');
       const button=document.createElement('button');button.type='button';button.className='ppto-assist-light-table-tile';button.dataset.ov=String(i);
-      if(i===api.current)button.setAttribute('aria-current','page');
+      if(hidden){button.disabled=true;button.setAttribute('aria-disabled','true');}
+      if(i===api.current&&!hidden)button.setAttribute('aria-current','page');
       const caption=document.createElement('span');caption.className='ppto-assist-light-table-caption';
       const number=document.createElement('span');const insertedBefore=slides().slice(0,i).filter(s=>s.dataset.pageLabel).length;number.textContent=slide.dataset.pageLabel || String(i+1-insertedBefore).padStart(2,'0');
       const title=document.createElement('span');title.textContent=slide.dataset.title;
       const chapter=document.createElement('small');chapter.className='ppto-assist-light-table-chapter';chapter.textContent=chapterName(slide);
-      caption.append(number,title,chapter);button.append(caption);button.title=slide.dataset.title;
+      caption.append(number,title,chapter);button.append(caption);button.title=hidden?slide.dataset.title+' · 放映隐藏（仅看片台可见）':slide.dataset.title;
       const frame=document.createElement('div');frame.className='ppto-assist-light-table-frame';frame.setAttribute('aria-hidden','true');frame.append(thumbnail(slide,i));
-      card.append(button,frame);grid.append(card);
+      card.append(button,frame);
+      if(hidden){const badge=document.createElement('span');badge.className='ppto-assist-light-table-hidden-tag';badge.textContent='放映隐藏';card.append(badge);}
+      grid.append(card);
     });
     $('ppto-assist-light-table-count').textContent=slides().length+' 页';
     requestAnimationFrame(scaleThumbnails);
@@ -566,7 +612,7 @@ const DeckLocalEditor = (() => {
       if(overviewPending){const pending=overviewPending;overviewPending=null;void api.toggleOverview(pending.open,pending.index);}
     }else{
       if(!overview.classList.contains('is-open'))return;
-      const target=Number.isInteger(index)?index:api.current;selectOverview(target,false);
+      const target=normalizeOverviewIndex(Number.isInteger(index)?index:api.current,1);selectOverview(target,false);
       if(target!==api.current)api.go(target,true);
       overviewPhase='closing';overview.dataset.phase='closing';document.body.classList.replace('ppto-assist-light-table-open','ppto-assist-light-table-flight');
       await flyOverview(target,false);
@@ -578,14 +624,14 @@ const DeckLocalEditor = (() => {
   };
   api.selectOverview=index=>api.toggleOverview(false,index);
   window.addEventListener('resize',()=>{overviewFlight?.finish();scaleThumbnails();});
-  function chapterName(slide){const index=slide.dataset.chapter?slides().findIndex(s=>s.dataset.chapter===slide.dataset.chapter):slides().indexOf(slide);return document.querySelector(`.ppto-assist-chap-btn[data-goto="${index}"]`)?.textContent||(slide.dataset.title||'').split('：')[0];}
+  function chapterName(slide){if(slide.dataset.chapter){const btn=[...document.querySelectorAll('.ppto-assist-chap-btn')].find(b=>slides()[Number(b.dataset.goto)]?.dataset.chapter===slide.dataset.chapter);if(btn)return btn.textContent;}return (slide.dataset.title||'').split('：')[0];}
   function updateShell(){
     $('ppto-assist-deck-current-chapter').textContent=chapterName(active());
     $('ppto-assist-deckBack').disabled=editing||step===0;$('ppto-assist-deckForward').disabled=editing||step===maxStep();$('ppto-assist-deckReplay').disabled=editing;
-    $('ppto-assist-deck-page-dots').querySelectorAll('button').forEach((b,i)=>{if(i===api.current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    $('ppto-assist-deck-page-dots').querySelectorAll('button').forEach((b)=>{if(Number(b.dataset.slideIndex)===api.current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   }
   const pageDots=$('ppto-assist-deck-page-dots');pageDots.replaceChildren();
-  slides().forEach((slide,index)=>{const dot=document.createElement('button');dot.type='button';dot.title=String(index+1).padStart(2,'0')+' · '+slide.dataset.title;dot.setAttribute('aria-label',dot.title);dot.onclick=()=>action('goto:'+index);pageDots.append(dot);});
+  slides().forEach((slide,index)=>{if(api.isHiddenSlide?.(slide))return;const dot=document.createElement('button');dot.type='button';dot.dataset.slideIndex=String(index);dot.title=String(index+1).padStart(2,'0')+' · '+slide.dataset.title;dot.setAttribute('aria-label',dot.title);dot.onclick=()=>action('goto:'+index);pageDots.append(dot);});
   /* === 编辑：文字、撤销重做、布局移动与缩放 === */
   function clearSelection(){selection.forEach(n=>{n.classList.remove('ppto-assist-deck-selected');n.querySelectorAll('.ppto-assist-deck-resize').forEach(h=>h.remove());});selection=[];}
   function select(node,multi){if(!multi)clearSelection();if(selection.includes(node)){node.classList.remove('ppto-assist-deck-selected');node.querySelector('.ppto-assist-deck-resize')?.remove();selection=selection.filter(n=>n!==node);return;}selection.push(node);node.classList.add('ppto-assist-deck-selected');const h=document.createElement('span');h.className='ppto-assist-deck-resize';h.dataset.pptoAssistUi='';node.append(h);}
@@ -668,7 +714,7 @@ const DeckLocalEditor = (() => {
   function updateSpeaker(){
     $('ppto-assist-speakerTitle').textContent=`当前页 ${api.current+1} / ${slides().length} · ${active().dataset.title} · 步骤 ${step} / ${maxStep()}`;
     const id=active().id;if($('ppto-assist-speakerNotes').dataset.page!==id){$('ppto-assist-speakerNotes').dataset.page=id;$('ppto-assist-speakerNotes').value=noteDrafts[id]??defaultNotes(active());}
-    const next=slides()[api.current+1];$('ppto-assist-speakerNextLabel').textContent=next?'下一页 · '+next.dataset.title:'已到最后一页';
+    const nextIndex=api.stepVisible?api.stepVisible(api.current,1):api.current+1;const next=nextIndex!==api.current?slides()[nextIndex]:null;$('ppto-assist-speakerNextLabel').textContent=next?'下一页 · '+next.dataset.title:'已到最后一页';
     if($('ppto-assist-speakerNext').dataset.page!==(next?.id||'')){$('ppto-assist-speakerNext').dataset.page=next?.id||'';$('ppto-assist-speakerNext').replaceChildren(...(next?[thumbnail(next)]:[]));}
   }
   const tableHome=$('ppto-assist-btnOverview').parentElement;
@@ -732,10 +778,10 @@ const DeckLocalEditor = (() => {
     if($('ppto-assist-overviewModal').classList.contains('is-open')){
       const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
       const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[e.key];
-      if(delta){e.preventDefault();overviewSelection=Math.max(0,Math.min(slides().length-1,overviewSelection+delta));selectOverview(overviewSelection);}
-      else if(e.key==='Enter'&&e.target!==$('ppto-assist-btnCloseOverview')){e.preventDefault();api.selectOverview(overviewSelection);}
+      if(delta){e.preventDefault();selectOverview(overviewSelection+delta,true,Math.sign(delta)||1);}
+      else if(e.key==='Enter'&&e.target!==$('ppto-assist-btnCloseOverview')){e.preventDefault();api.selectOverview(normalizeOverviewIndex(overviewSelection,1));}
       else if(e.key==='Escape'||e.key.toLowerCase()==='g'){e.preventDefault();$('ppto-assist-btnCloseOverview').click();}
-      else if(e.key==='Home'){e.preventDefault();selectOverview(0);}else if(e.key==='End'){e.preventDefault();selectOverview(slides().length-1);}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('ppto-assist-btnCloseOverview')?grid.querySelectorAll('.ppto-assist-light-table-tile')[overviewSelection]:$('ppto-assist-btnCloseOverview')).focus({preventScroll:true});}return;
+      else if(e.key==='Home'){e.preventDefault();selectOverview(api.firstVisibleIndex?api.firstVisibleIndex():0);}else if(e.key==='End'){e.preventDefault();selectOverview(api.lastVisibleIndex?api.lastVisibleIndex():slides().length-1);}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('ppto-assist-btnCloseOverview')?grid.querySelectorAll('.ppto-assist-light-table-tile')[overviewSelection]:$('ppto-assist-btnCloseOverview')).focus({preventScroll:true});}return;
     }
     if(e.key==='Escape'){$('ppto-assist-deckMore').open=false;laserOff();if(editing){setEdit(false);}return;}
     const key=e.key.toLowerCase();

@@ -291,3 +291,6 @@ html.ppto-assist-deck-speaker #deckStage.ppto-assist-content { inset:104px 46% 5
       .ppto-assist-deck-copy-input {position:fixed;z-index:2147483647;box-sizing:border-box;margin:0;padding:2px 6px;
         color:#eff1f4;background:#17191f;border:1px solid #819efe;border-radius:4px}
 @media print{#deckStage.ppto-assist-content > .slide-wrap{page:ppto-assist-page}}
+.ppto-assist-light-table-card.is-presentation-hidden .ppto-assist-light-table-frame { filter:grayscale(.75); opacity:.58; }
+.ppto-assist-light-table-card.is-presentation-hidden .ppto-assist-light-table-tile { cursor:not-allowed; }
+.ppto-assist-light-table-hidden-tag { position:absolute; top:8px; right:8px; z-index:2; padding:2px 8px; border-radius:999px; background:rgba(15,17,23,.84); border:1px solid #444; color:#e4e4e4; font:11px/1.4 system-ui,sans-serif; pointer-events:none; }
