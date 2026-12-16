@@ -1,0 +1,964 @@
+/* ==========================================================================
+   v65 · 多轮对照 Band 1/2 redesign: two-tier outcome (latency + shared radar,
+   open column-aligned Multi-Shape band, monochrome 24-row horizontal core load,
+   compact Vec/Workspace meter. Strictly follows Spatial Systems UI restraint.
+   ========================================================================== */
+
+.cmp-workspace { padding-bottom:56px; }
+.cmp-workspace .cmp-controls { border-bottom:1px solid color-mix(in srgb,var(--ss-divider) 65%,transparent); min-height:46px; }
+
+/* Macro section kickers: quiet editorial eyebrow separating Part 1 (Overview) vs Part 2 (Per-Round Matrix) */
+.cmp-section-kicker { display:flex; align-items:baseline; justify-content:space-between; gap:16px; font-size:var(--ui-fs-xs); letter-spacing:.03em; color:var(--ss-text-muted); margin-bottom:14px; }
+.cmp-section-kicker > span:first-child { color:var(--ss-text-secondary); font-weight:500; }
+
+/* ---------- Part 1 · Overview (Latency + Shared 6-Axis Radar) ---------- */
+.cmp-overview { padding:20px 0 40px; border-bottom:0; }
+.cmp-tier-top { display:grid; grid-template-columns:1.06fr 1fr; gap:44px; align-items:start; }
+.cmp-tier-col { min-width:0; }
+.cmp-tier-col + .cmp-tier-col { border-left:0; padding-left:0; }
+.cmp-tier-col svg { display:block; width:100%; height:auto; overflow:visible; }
+.cmp-tier-top .cmp-chart-label { font-size:12px; font-weight:500; color:var(--ss-text); margin-bottom:10px; }
+.cmp-tier-top .cmp-chart-label span { font-weight:400; color:var(--ss-text-muted); }
+
+/* shared 6-axis radar + legend */
+.cmp-radar-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,196px); gap:16px; align-items:center; max-width:540px; }
+.cmp-radar-stage { min-width:0; }
+.cmp-radar { display:block; width:100%; height:auto; max-width:292px; margin:0 auto; overflow:visible; }
+.cmp-radar .cmp-radar-grid { fill:none; stroke:color-mix(in srgb,var(--ss-divider) 75%,transparent); stroke-width:1; }
+.cmp-radar .cmp-radar-spoke { stroke:color-mix(in srgb,var(--ss-divider) 75%,transparent); stroke-width:1; }
+.cmp-workspace .cmp-radar .cmp-radar-axis { font:9.5px var(--ss-font-data); fill:var(--ss-text-muted); }
+.cmp-radar .cmp-radar-poly { transition:opacity .16s ease, stroke-width .16s ease; }
+.cmp-radar .cmp-radar-poly.is-active { stroke-width:2.5; }
+.cmp-radar .cmp-radar-poly.is-dim,
+.cmp-radar .cmp-radar-dot.is-dim,
+.cmp-radar .cmp-radar-fail.is-dim { opacity:.18; }
+.cmp-radar .cmp-radar-dot,
+.cmp-radar .cmp-radar-fail { transition:opacity .16s ease; pointer-events:none; }
+.cmp-legend { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.cmp-legend-row { display:grid; grid-template-columns:18px auto minmax(0,1fr); align-items:center; gap:7px; padding:5px 6px; border-radius:4px; outline:none; cursor:default; }
+.cmp-legend-row:hover,.cmp-legend-row:focus-visible { background:var(--ss-surface-hover); }
+.cmp-legend-swatch { width:16px; height:0; border-top:1.75px solid var(--run-color); }
+.cmp-legend-swatch.is-dashed { border-top-style:dashed; }
+.cmp-legend-id { display:inline-flex; align-items:center; gap:4px; font:11.5px var(--ss-font-data); font-weight:600; color:var(--ss-text); white-space:nowrap; }
+.cmp-legend-verdict { font-size:var(--ui-fs-xs); color:var(--ss-text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cmp-legend-verdict.cmp-good { color:var(--ss-pass); }
+.cmp-legend-verdict.cmp-bad { color:var(--ss-anomaly); }
+
+/* ---------- Part 2 · Per-Round Matrix (Apple Compare whitespace grid, zero cage lines) ---------- */
+.cmp-matrix-wrap { position:relative; padding-top:4px; }
+.cmp-matrix-kicker { margin-bottom:6px; }
+.cmp-matrix-wrap .cmp-columns { gap:32px; }
+.cmp-matrix-wrap .cmp-columns > article,
+.cmp-matrix-wrap .cmp-columns > div { padding:0; border-left:0; }
+.cmp-matrix-wrap .cmp-columns > * + * { border-left:0; }
+
+/* Apple-style sculptural sticky round column header */
+.cmp-col-header { position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--ss-bg) 92%,transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--ss-divider); padding:10px 0 14px; }
+.cmp-col-head-cell { min-width:0; }
+.cmp-col-head-top { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.cmp-col-head-id { display:inline-flex; align-items:center; gap:8px; }
+.cmp-col-head-id .cmp-run-dot { width:6px; height:6px; border-radius:50%; flex:none; }
+.cmp-col-head-id strong { font:500 22px/1.05 var(--ss-font-data); letter-spacing:-.03em; color:var(--ss-text); }
+.cmp-col-head-lat { font:11px var(--ss-font-data); font-variant-numeric:tabular-nums; color:var(--ss-text-secondary); white-space:nowrap; }
+.cmp-col-head-lat em { font-style:normal; margin-left:5px; font-weight:600; }
+.cmp-col-head-lat em.cmp-good { color:var(--ss-pass); }
+.cmp-col-head-lat em.cmp-bad { color:var(--ss-anomaly); }
+.cmp-col-head-sub { margin-top:5px; padding-left:14px; font-size:var(--ui-fs-xs); color:var(--ss-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Meso rhythm inside Part 2: generous top space (26px) vs tight title-to-data gap (10px), whisper dividers */
+.cmp-matrix-band { border-bottom:0; padding:26px 0 4px; }
+.cmp-matrix-band + .cmp-matrix-band { border-top:1px solid color-mix(in srgb,var(--ss-divider) 38%,transparent); margin-top:24px; }
+.cmp-matrix-band > header { margin-bottom:10px; }
+#view-diff .cmp-matrix-band h3 { font-size:var(--ui-fs-xs); font-weight:500; color:var(--ss-text-secondary); letter-spacing:.01em; }
+.cmp-matrix-band .cmp-drawer { border-top:0; margin-top:14px; padding-top:0; }
+.cmp-core-meta { display:flex; justify-content:flex-end; font:10.5px var(--ss-font-data); margin-bottom:4px; min-height:15px; }
+
+/* ---------- Band 2a · Multi-Shape Regression (open hairline, zero row borders at rest) ---------- */
+.cmp-shape-col { min-width:0; }
+.cmp-shape-rows { display:flex; flex-direction:column; gap:2px; }
+.cmp-shape-row { display:grid; grid-template-columns:64px minmax(0,1fr) 46px; align-items:center; gap:8px; min-height:24px; padding:0 6px; margin:0 -6px; border-radius:4px; border-bottom:0; transition:background .12s ease, opacity .12s ease; }
+.cmp-shape-name { font:10.5px var(--ss-font-data); color:var(--ss-text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cmp-shape-row.is-violate .cmp-shape-name { color:var(--ss-text); }
+.cmp-shape-track { position:relative; height:3px; background:color-mix(in srgb,var(--ss-divider) 85%,transparent); }
+.cmp-shape-bar { position:absolute; top:0; height:100%; }
+.cmp-shape-bar.is-neutral { background:var(--ss-text-secondary); }
+.cmp-shape-bar.is-muted { background:var(--ss-text-muted); opacity:.7; }
+.cmp-shape-bar.is-bad { background:var(--ss-anomaly); height:4px; top:-0.5px; }
+.cmp-shape-zero { position:absolute; top:-3px; bottom:-3px; width:1px; background:var(--ss-text-muted); opacity:.45; }
+.cmp-shape-limit { position:absolute; top:-4px; bottom:-4px; width:1px; background:repeating-linear-gradient(to bottom,var(--ss-anomaly) 0 2px,transparent 2px 4px); opacity:.85; }
+.cmp-shape-val { font:10.5px var(--ss-font-data); font-variant-numeric:tabular-nums; color:var(--ss-text-muted); text-align:right; white-space:nowrap; }
+.cmp-shape-val.cmp-emph { color:var(--ss-text); }
+.cmp-shape-val.cmp-bad { color:var(--ss-anomaly); font-weight:600; }
+.cmp-diff-only .cmp-shape-row.cmp-identical { opacity:.36; }
+
+/* Cross-column horizontal comparison focus guide (appears cleanly on hover) */
+[data-band="shapes"].has-row-focus .cmp-shape-row:not(.is-row-focus) { opacity:.38; }
+[data-band="shapes"].has-row-focus .cmp-shape-row.is-row-focus { opacity:1; background:var(--ss-surface-hover); }
+[data-band="shapes"].has-row-focus .cmp-shape-row.is-row-focus .cmp-shape-name { color:var(--ss-text); }
+[data-band="hardware"].has-row-focus .cmp-memory:not(.is-row-focus) { opacity:.42; }
+[data-band="hardware"].has-row-focus .cmp-memory.is-row-focus { opacity:1; background:var(--ss-surface-hover); }
+
+/* ---------- Band 2b · 24-row monochrome horizontal core load + compact memory meter ---------- */
+.cmp-muted-ok { color:var(--ss-text-muted); }
+.cmp-core { padding:2px 0 10px; }
+.cmp-core svg { display:block; width:100%; max-width:240px; height:auto; min-height:0; }
+.cmp-workspace .cmp-core .cmp-core-grp { font:6.5px var(--ss-font-data); fill:var(--ss-text-muted); }
+.cmp-core-bracket { stroke:color-mix(in srgb,var(--ss-divider) 75%,transparent); stroke-width:1; }
+.cmp-core-mean { stroke:var(--ss-text-muted); stroke-width:1; stroke-dasharray:2 3; opacity:.4; }
+.cmp-memory { display:grid; grid-template-columns:58px 96px minmax(0,1fr); gap:10px; align-items:center; min-height:22px; padding:0 6px; margin:0 -6px; border-radius:4px; font-size:var(--ui-fs-xs); transition:background .12s ease, opacity .12s ease; }
+.cmp-memory-label { color:var(--ss-text-secondary); white-space:nowrap; }
+.cmp-memory .cmp-capacity { position:relative; width:96px; max-width:96px; height:3px; background:color-mix(in srgb,var(--ss-divider) 85%,transparent); overflow:visible; }
+.cmp-memory .cmp-capacity i { display:block; height:100%; }
+.cmp-memory .cmp-capacity b { position:absolute; top:-3px; height:9px; width:1px; background:var(--ss-anomaly); opacity:.45; }
+.cmp-memory strong { font:10.5px var(--ss-font-data); font-variant-numeric:tabular-nums; color:var(--ss-text-secondary); font-weight:500; white-space:nowrap; text-align:left; }
+.cmp-memory strong.cmp-warn { color:var(--ss-warning); font-weight:600; }
+.cmp-memory strong.cmp-bad { color:var(--ss-anomaly); font-weight:600; }
+
+/* ---------- responsive ---------- */
+@media(max-width:1350px) {
+  .cmp-tier-top { gap:28px; }
+  .cmp-matrix-wrap .cmp-columns { gap:22px; }
+}
+@media(max-width:1079px) {
+  .cmp-tier-top { grid-template-columns:1fr; gap:24px; }
+}
+@media(max-width:640px) {
+  .cmp-radar-wrap { grid-template-columns:1fr; justify-items:center; gap:10px; }
+  .cmp-legend { width:100%; }
+}
+
+/* Full-screen tools own the lower-right controls while open. */
+body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
+
+/* ==========================================================================
+   v2-redesign · 多轮对照页（Compare）高保真 Bento 视觉重构
+   - 彻底移除顶部 header 及所有卡片内外的 divider、border 与内嵌子卡片套娃
+   - 深黑曜石画布（#0a0a0a / #131313）+ 纯中性 Light（#f4f4f4 / #ffffff）
+   - 线框退隐（基准）+ 实体着色与大面积柔和环境漫射光（候选）+ 一卡一母题
+   ========================================================================== */
+
+.structured-main:has(>.view-section:not([hidden])) {
+  top: 0 !important;
+  padding-top: 84px !important;
+  border-top: 0 !important;
+}
+.structured-main:has(#view-diff:not([hidden])) {
+  background: #0a0a0a;
+}
+[data-theme="light"] .structured-main:has(#view-diff:not([hidden])) {
+  background: #f4f4f4;
+}
+#view-diff .view-head,
+#view-diff .view-subbar { border-bottom: 0 !important; }
+
+.cmp-workspace.cmp-bento {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 0 28px;
+}
+
+/* 顶部轮次控制条：完全去卡片化，透明悬浮在画布上 */
+.cmp-workspace.cmp-bento .cmp-controls {
+  border: 0 !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0;
+  padding: 2px 2px 4px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cmp-workspace.cmp-bento .cmp-controls-sep {
+  display: none;
+}
+.cmp-workspace.cmp-bento .cmp-chip {
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  padding: 3px 10px 3px 8px;
+}
+.cmp-workspace.cmp-bento .cmp-chip.is-baseline {
+  background: rgba(255, 255, 255, 0.11);
+}
+[data-theme="light"] .cmp-workspace.cmp-bento .cmp-chip {
+  background: rgba(0, 0, 0, 0.055);
+}
+[data-theme="light"] .cmp-workspace.cmp-bento .cmp-chip.is-baseline {
+  background: rgba(0, 0, 0, 0.105);
+}
+.cmp-workspace.cmp-bento .cmp-picker > summary,
+.cmp-workspace.cmp-bento .cmp-text-ctl {
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  transition: background .14s ease, color .14s ease;
+}
+[data-theme="light"] .cmp-workspace.cmp-bento .cmp-picker > summary,
+[data-theme="light"] .cmp-workspace.cmp-bento .cmp-text-ctl {
+  background: rgba(0, 0, 0, 0.05);
+}
+.cmp-workspace.cmp-bento .cmp-picker > summary:hover,
+.cmp-workspace.cmp-bento .cmp-text-ctl:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--ss-text);
+}
+[data-theme="light"] .cmp-workspace.cmp-bento .cmp-picker > summary:hover,
+[data-theme="light"] .cmp-workspace.cmp-bento .cmp-text-ctl:hover {
+  background: rgba(0, 0, 0, 0.09);
+}
+/* + 添加下拉菜单：无生硬边框，纯中性面板 + 清晰选中态 */
+.cmp-workspace.cmp-bento .cmp-picker > div {
+  border: 0 !important;
+  border-radius: 12px;
+  background: #1c1c1c;
+  box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: 6px;
+  gap: 2px;
+  width: 248px;
+}
+[data-theme="light"] .cmp-workspace.cmp-bento .cmp-picker > div {
+  background: #ffffff;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.cmp-workspace.cmp-bento .cmp-picker > div button {
+  border: 0;
+  background: transparent;
+  color: var(--ss-text);
+  font-size: 12px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background .12s ease;
+}
+.cmp-workspace.cmp-bento .cmp-picker > div button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ss-text) 9%, transparent);
+}
+.cmp-workspace.cmp-bento .cmp-picker > div button:disabled {
+  color: var(--ss-text-muted);
+  opacity: .42;
+  cursor: default;
+}
+
+/* 通用无边框 Bento 主卡片：统一最小卡片高度与舒适呼吸感 */
+.cmp-bento .cmp-card {
+  background: #131313;
+  border: 0 !important;
+  border-radius: 16px;
+  padding: 18px 20px 18px;
+  min-width: 0;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 14px 32px -20px rgba(0, 0, 0, 0.85);
+  transition: background .16s ease, box-shadow .16s ease;
+}
+[data-theme="light"] .cmp-bento .cmp-card {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 30px -16px rgba(0, 0, 0, 0.09);
+}
+
+.cmp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cmp-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -.015em;
+  color: var(--ss-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+/* 致敬图 1：去掉笨重的灰底 icon 方框，直接用干净的裸线性 icon */
+.cmp-head-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: transparent;
+  color: var(--ss-text-muted);
+}
+.cmp-head-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cmp-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.cmp-head-link {
+  border: 0;
+  background: transparent;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font: 500 12px/1 var(--ss-font-data);
+  color: var(--ss-text-muted);
+  cursor: pointer;
+  transition: color .14s ease, background .14s ease;
+}
+.cmp-head-link:hover {
+  color: var(--ss-text);
+  background: color-mix(in srgb, var(--ss-text) 7%, transparent);
+}
+.cmp-card-tip {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 12px/1 var(--ss-font-data);
+  color: var(--ss-text-muted);
+  opacity: .55;
+  background: transparent;
+  cursor: help;
+  flex: none;
+  transition: opacity .14s ease, background .14s ease, color .14s ease;
+}
+.cmp-card-tip:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--ss-text) 8%, transparent);
+  color: var(--ss-text);
+}
+
+/* Row 1：4 列基准网格下的 3 : 1 非对称主视觉双卡 */
+.cmp-bento-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.cmp-bento-hero .cmp-card {
+  min-height: 292px;
+}
+.cmp-card-hero {
+  background: #141414;
+  padding: 18px 20px 18px;
+}
+.cmp-card-hero.is-improve {
+  background: radial-gradient(85% 95% at 28% 12%, rgba(99, 102, 241, 0.095) 0%, transparent 62%), #141414;
+}
+.cmp-card-hero.is-pass {
+  background: radial-gradient(85% 95% at 28% 12%, rgba(52, 211, 153, 0.11) 0%, transparent 62%), #141414;
+}
+[data-theme="light"] .cmp-card-hero,
+[data-theme="light"] .cmp-card-hero.is-improve,
+[data-theme="light"] .cmp-card-hero.is-pass {
+  background: #ffffff;
+}
+
+/* Hero 内部左右二分：左 KPI 决策锚点（~250px） + 右黄金宽比对比图，垂直居中零死黑空洞 */
+.cmp-hero-body {
+  display: grid;
+  grid-template-columns: minmax(228px, 252px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin: auto 0;
+  padding: 4px 0 2px;
+}
+.cmp-hero-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+}
+.cmp-hero-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.cmp-hero-metric > span {
+  font: 500 12px/1 var(--ss-font-data);
+  color: var(--ss-text-muted);
+}
+.cmp-hero-metric strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font: 400 44px/1 var(--ss-font-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+  color: var(--ss-text);
+}
+.cmp-hero-metric.is-pass strong {
+  color: #34d399;
+}
+[data-theme="light"] .cmp-hero-metric.is-pass strong {
+  color: #059669;
+}
+.cmp-hero-unit {
+  font: 400 15px/1 var(--ss-font-data);
+  color: inherit;
+  opacity: .72;
+}
+.cmp-hero-down {
+  font-style: normal;
+  font-size: 24px;
+  margin-left: 2px;
+  color: #34d399;
+}
+[data-theme="light"] .cmp-hero-down {
+  color: #059669;
+}
+.cmp-hero-subrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cmp-hero-vs {
+  font: 400 12.5px/1 var(--ss-font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ss-text-muted);
+}
+.cmp-hero-status-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+}
+.cmp-hero-gap {
+  font: 400 12px/1.2 var(--ss-font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ss-text-muted);
+}
+.cmp-hero-delta,
+.cmp-hero-gate {
+  font: 500 12px/1 var(--ss-font-data);
+  font-variant-numeric: tabular-nums;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ss-text-secondary);
+}
+[data-theme="light"] .cmp-hero-delta,
+[data-theme="light"] .cmp-hero-gate {
+  background: rgba(0, 0, 0, 0.06);
+}
+.cmp-hero-delta.is-good,
+.cmp-hero-gate.is-good {
+  color: #34d399;
+}
+[data-theme="light"] .cmp-hero-delta.is-good,
+[data-theme="light"] .cmp-hero-gate.is-good {
+  color: #047857;
+}
+.cmp-hero-gate.is-warn {
+  color: #fb923c;
+}
+[data-theme="light"] .cmp-hero-gate.is-warn {
+  color: #b45309;
+}
+.cmp-hero-chart {
+  margin-top: 0;
+  min-width: 0;
+  width: 100%;
+}
+.cmp-hero-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 196px;
+  height: auto;
+  overflow: visible;
+}
+.cmp-hero-chart svg text {
+  font-size: 12px;
+}
+.cmp-hero-chart svg text.is-best {
+  fill: var(--ss-text) !important;
+  font-weight: 600;
+}
+.cmp-hero-chart svg text.is-hot {
+  fill: #fb7185 !important;
+}
+.cmp-axis-tick {
+  fill: var(--ss-text-muted) !important;
+  font-size: 12px;
+}
+
+/* 右侧雷达副卡（占 1/4 宽）：改为上雷达 + 下双列紧凑图例，适配 3:1 窄卡且零截断 */
+.cmp-card-radar .cmp-radar-wrap {
+  margin: auto 0;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.cmp-card-radar .cmp-radar-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.cmp-card-radar .cmp-radar-stage svg {
+  max-height: 158px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.cmp-card-radar .cmp-radar-axis {
+  font-size: 12px !important;
+}
+.cmp-card-radar .cmp-legend {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.cmp-card-radar .cmp-legend-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 7px;
+  cursor: pointer;
+  min-width: 0;
+  transition: background .14s ease;
+}
+.cmp-card-radar .cmp-legend-row:hover {
+  background: color-mix(in srgb, var(--ss-text) 5%, transparent);
+}
+.cmp-legend-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cmp-card-radar .cmp-legend-id {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ss-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cmp-card-radar .cmp-legend-verdict {
+  font-size: 12px;
+  color: var(--ss-text-muted);
+  padding-left: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.cmp-card-radar .cmp-legend-verdict.cmp-good { color: #34d399; }
+.cmp-card-radar .cmp-legend-verdict.cmp-bad { color: #fb7185; }
+[data-theme="light"] .cmp-card-radar .cmp-legend-verdict.cmp-good { color: #059669; }
+[data-theme="light"] .cmp-card-radar .cmp-legend-verdict.cmp-bad { color: #dc2626; }
+
+/* Row 2：4 列基准网格下的 2 : 2 双卡，设定最小卡片高度 300px 保持舒展体量 */
+.cmp-bento-mid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.cmp-bento-mid .cmp-card {
+  min-height: 300px;
+}
+
+/* 卡片 3 · 多 Shape 退化：单一 4 行双色偏离视图 */
+.cmp-shape-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-bottom: 0;
+}
+.cmp-shape-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12px/1 var(--ss-font-data);
+  color: var(--ss-text);
+}
+.cmp-shape-tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--run-color, var(--ss-text-secondary));
+}
+.cmp-shape-tag small {
+  font-size: 12px;
+  color: var(--ss-text-muted);
+  margin-left: 2px;
+}
+.cmp-shape-ref {
+  font: 400 12px/1 var(--ss-font-data);
+  color: var(--ss-text-muted);
+}
+.cmp-shape-unified {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: auto 0;
+}
+.cmp-shape-item {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: background .14s ease;
+}
+.cmp-shape-item.is-row-focus,
+.cmp-shape-item:hover {
+  background: color-mix(in srgb, var(--ss-text) 4%, transparent);
+}
+.cmp-shape-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.cmp-shape-item .cmp-shape-name {
+  font: 500 12.5px/1.15 var(--ss-font-data);
+  color: var(--ss-text);
+}
+.cmp-shape-sub {
+  font: 400 12px/1.15 var(--ss-font-sans);
+  color: var(--ss-text-muted);
+}
+.cmp-shape-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cmp-shape-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 12px;
+}
+.cmp-shape-lane:has(.cmp-lane-id) {
+  grid-template-columns: 38px minmax(0, 1fr) 56px;
+  gap: 8px;
+}
+.cmp-lane-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 12px/1 var(--ss-font-data);
+  color: var(--ss-text-secondary);
+}
+.cmp-lane-id i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--run-color, var(--ss-text-muted));
+}
+.cmp-shape-item .cmp-shape-val {
+  font: 500 12.5px/1 var(--ss-font-data);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ss-text-secondary);
+}
+.cmp-shape-item .cmp-shape-val.cmp-good { color: #38bdf8; }
+.cmp-shape-item .cmp-shape-val.cmp-warn { color: #fb923c; }
+.cmp-shape-item .cmp-shape-val.cmp-bad { color: #fb7185; font-weight: 600; }
+[data-theme="light"] .cmp-shape-item .cmp-shape-val.cmp-good { color: #2563eb; }
+[data-theme="light"] .cmp-shape-item .cmp-shape-val.cmp-warn { color: #d97706; }
+[data-theme="light"] .cmp-shape-item .cmp-shape-val.cmp-bad { color: #dc2626; }
+
+/* 统一 多 Shape 退化 与 片上内存 Vec/WS 的轨道和条形粗细（全部 6px 圆角胶囊） */
+.cmp-bento .cmp-shape-track {
+  position: relative;
+  display: block;
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--ss-text) 9%, transparent) !important;
+}
+.cmp-bento .cmp-shape-bar {
+  position: absolute;
+  height: 6px !important;
+  top: 0 !important;
+  border-radius: 999px !important;
+}
+.cmp-bento .cmp-shape-bar.is-good {
+  background: linear-gradient(90deg, #6366f1, #38bdf8) !important;
+}
+.cmp-bento .cmp-shape-bar.is-warn {
+  background: #fb923c !important;
+}
+.cmp-bento .cmp-shape-bar.is-bad {
+  background: linear-gradient(90deg, #f43f5e, #fb923c) !important;
+}
+.cmp-bento .cmp-capacity {
+  position: relative;
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--ss-text) 9%, transparent) !important;
+}
+.cmp-bento .cmp-capacity > i {
+  height: 100% !important;
+  border-radius: 999px !important;
+}
+
+/* 卡片内部完全去除 border / divider / 内嵌子卡片套娃 */
+.cmp-bento .cmp-columns {
+  gap: 20px;
+}
+.cmp-bento .cmp-columns > article,
+.cmp-bento .cmp-columns > div,
+.cmp-bento .cmp-columns > * + * {
+  border: 0 !important;
+  border-left: 0 !important;
+  padding: 0;
+}
+.cmp-bento-mid .cmp-open-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 22px;
+  margin: auto 0;
+}
+.cmp-open-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px !important;
+  background: transparent !important;
+  border-radius: 0;
+}
+/* 致敬图 4 Topaz：候选列点阵背后托极柔和的环境漫射光，基准列保持纯静中性 */
+.cmp-card-hardware .cmp-open-col.is-cand-col {
+  background: radial-gradient(75% 58% at 55% 46%, rgba(99, 102, 241, 0.085) 0%, transparent 72%) !important;
+  border-radius: 12px;
+}
+[data-theme="light"] .cmp-card-hardware .cmp-open-col.is-cand-col {
+  background: transparent !important;
+}
+
+.cmp-topaz-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cmp-skew-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--ss-font-data);
+  font-variant-numeric: tabular-nums;
+}
+.cmp-skew-stat strong {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+.cmp-skew-stat span {
+  font-size: 12px;
+  color: var(--ss-text-muted);
+}
+.cmp-skew-stat.is-base strong { color: var(--ss-text-muted); }
+.cmp-skew-stat.is-active strong { color: #fb923c; }
+.cmp-skew-stat.is-good strong { color: #34d399; }
+[data-theme="light"] .cmp-skew-stat.is-active strong { color: #d97706; }
+[data-theme="light"] .cmp-skew-stat.is-good strong { color: #059669; }
+
+.cmp-core svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cmp-core .cmp-core-grp {
+  font-size: 12px !important;
+  fill: var(--ss-text-muted);
+  font-family: var(--ss-font-data);
+}
+
+/* 双行片上内存（上行左名右数，下行满宽胶囊条，舒适呼吸感） */
+.cmp-mem-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+.cmp-memory-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 3px;
+  border-radius: 6px;
+  transition: background .14s ease;
+}
+.cmp-memory-stack.is-row-focus,
+.cmp-memory-stack:hover {
+  background: color-mix(in srgb, var(--ss-text) 4%, transparent);
+}
+.cmp-memory-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--ss-font-data);
+  font-size: 12px;
+}
+.cmp-memory-label {
+  color: var(--ss-text-muted);
+}
+.cmp-memory-head strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ss-text-secondary);
+}
+.cmp-memory-head strong.cmp-warn { color: #fb923c; }
+.cmp-memory-head strong.cmp-bad { color: #fb7185; }
+
+.cmp-bento .cmp-core-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cmp-sub-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12.5px/1 var(--ss-font-data);
+  color: var(--ss-text);
+}
+.cmp-sub-id small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ss-text-muted);
+  margin-left: 2px;
+}
+.cmp-sub-id i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--run-color, var(--ss-text-secondary));
+  flex: none;
+}
+
+/* Row 3 宽卡（跨 4 列，结构改动微图）：设定最小卡片高度 256px */
+.cmp-card-wide {
+  min-height: 256px !important;
+}
+.cmp-card-wide .cmp-open-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px 26px;
+  margin: auto 0;
+}
+.cmp-sch-tag {
+  font-size: 12px;
+  color: var(--ss-text-muted);
+}
+.cmp-sch-stage {
+  padding: 0;
+  margin: auto 0;
+}
+.cmp-sch-stage .cmp-schematic {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  height: auto;
+}
+.cmp-formal-glyph .ai-role-tensor text,
+.cmp-formal-glyph [data-kind="op"] text {
+  font-size: 12.5px !important;
+  dominant-baseline: central;
+}
+.cmp-sch-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-top: 4px;
+}
+.cmp-spec-line {
+  font: 400 12px/1.2 var(--ss-font-data);
+  color: var(--ss-text-muted);
+}
+.cmp-tools-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.cmp-tools-inline button {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 0;
+  font: 500 12px/1 var(--ss-font-data);
+  color: var(--ss-text-secondary);
+  cursor: pointer;
+  transition: color .14s ease;
+}
+.cmp-tools-inline button:hover {
+  color: var(--ss-text);
+}
+
+/* 顶部按钮展开的详情抽屉面板（默认隐藏，保证中排双卡底部齐平） */
+.cmp-drawer-panel {
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+[data-theme="light"] .cmp-drawer-panel {
+  background: #f6f6f6;
+}
+.cmp-drawer-panel h4 {
+  margin: 8px 0 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ss-text);
+}
+.cmp-drawer-panel details summary {
+  font-size: 12px;
+  color: var(--ss-text-secondary);
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.cmp-footnote {
+  margin: 2px 4px 0;
+  opacity: .68;
+}
+
+@media (max-width: 1079px) {
+  .cmp-hero-body {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* 仅在超窄屏 (< 820px) 才塌缩为单列，保证桌面与 1024px 视口始终呈现真 Bento 网格 */
+@media (max-width: 820px) {
+  .cmp-bento-hero,
+  .cmp-bento-mid {
+    grid-template-columns: 1fr;
+  }
+}
+
+

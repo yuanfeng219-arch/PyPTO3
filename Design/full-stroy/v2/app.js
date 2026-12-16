@@ -59,6 +59,7 @@
     if (!reduced) await new Promise(resolve => setTimeout(resolve, 180));
     if (transitionId !== introTransitionId || state.act !== 0) return;
     const note = [introSentPrompt, $('codexIntroInput').value.trim()].filter(Boolean).join('\n');
+    splitPrompt = note || INTRO_DEFAULT_PROMPT;
     loadActSnapshot(1, { defaultView: 'canvas' });
     window.PtoStoryFlow.recordLocation();
     if (note) state.threadMessages.push({role:'user', ts:nowTs(), text:note});
@@ -389,6 +390,12 @@
     state.attachedChips = [];
     $('toastContainer').replaceChildren();
     if (actNum === 0) {
+      splitMessages.length = 0;
+      splitPrompt = INTRO_DEFAULT_PROMPT;
+      viewHistory.splice(0, Infinity, 'canvas');
+      viewIndex = 0;
+      $('cxInput').value = '';
+      $('cxSend').disabled = true;
       introSentPrompt = '';
       $('codexIntroInput').value = INTRO_DEFAULT_PROMPT;
       $('codexIntroHero').hidden = false;
@@ -662,12 +669,137 @@
     trigger.setAttribute('aria-expanded', 'false');
   }
 
+  // Keep the workbench mounted. Only its containing block changes on toggle.
+  let splitOpen = false;
+  let splitPrompt = INTRO_DEFAULT_PROMPT;
+  const splitMessages = [];
+  const viewHistory = ['canvas'];
+  let viewIndex = 0;
+  const roundAdvice = [
+    '从 #0 的 482 μs 基线开始，先看双缓冲和 Ring 复用。',
+    '先比较 #1 和 #2 的耗时，再看精度是否通过。',
+    '建议保留 Ring，撤销提前舍入，回退到 #2 后再继续。',
+    '三级预取需要 234 KB，超过 192 KB。建议限制为两槽。',
+    '先保留 #6，等后两轮样本再判断收益。',
+    '#8 和 #6 的样本区间重叠，再看预取微调的结果。',
+    '建议对照 #6、#8 和 #9 的长尾，再决定是否改用错峰分核。',
+    '建议保留错峰分核，分别修复小 Shape 和尾块退化。',
+    '可在多轮对照中核对 #0、#10 和 #11。#11 的六项门禁都已通过。'
+  ];
+  function syncSplit() {
+    if (!state.act) splitOpen = false;
+    document.body.classList.toggle('is-codex-split', splitOpen);
+    $('codexSplitToggle').setAttribute('aria-pressed', String(splitOpen));
+    if (viewHistory[viewIndex] !== state.activeView) {
+      viewHistory.splice(++viewIndex, Infinity, state.activeView);
+    }
+    if (!splitOpen) {
+      if ($('cxMenu').matches(':popover-open')) $('cxMenu').hidePopover();
+      return;
+    }
+    $('cxBack').disabled = viewIndex === 0;
+    $('cxForward').disabled = viewIndex === viewHistory.length - 1;
+    const suffix = state.activeView === 'canvas' ? '' : '/' + state.activeView;
+    $('cxAddress').textContent = '127.0.0.1:4173/pypto/decode_sparse_attn_csa' + suffix;
+
+    const r = state.storyRound;
+    const entries = [
+      [0, '', splitPrompt],
+      [0, '任务与约束 v1', '已确认主场景 ≤220 μs，精度不能回退。按历史记录从 #0 的 482 μs 开始。']
+    ];
+    if (r < 2) entries.push([r, 'Act 2 · 编译与精度', roundAdvice[r]]);
+    if (r >= 2) entries.push([2, '#4 精度告警', state.precisionDisposition ? '已记录回退 #2，保留 Ring，撤销提前舍入。' : 'Golden 未通过，需要先核查提前舍入。']);
+    if (r >= 3) entries.push([3, '#5 UB 越界拦截', state.passDecision === 'smaller-tile' ? '已选择保持三级预取，尝试调小分块。' :
+      r > 3 || state.passDisposition ? '记录两槽上限，避免再次超出 192 KB。' : roundAdvice[3]]);
+    if (state.act === 2 && r < 6) entries.push([r, 'Act 3 · 核查连续三轮收益', r === 3 ? '先确认 #5 的处理方案，再检查 #6、#8、#9。' : roundAdvice[r]]);
+    if (r >= 6) entries.push([6, '#6/#8/#9 连续停滞', state.story.refute.choice === 'keep-incore' ? '已选择维持当前方向，暂停演进。' :
+      state.story.refute.choice === 'prune-dispatch' ? '停止核内微调，转向 24 核错峰调度。' : '三轮样本区间重叠，暂时看不到稳定收益。']);
+    if (r >= 7) entries.push([7, '#10 边界泛化', state.story.fork.choice === 'rollback-base' ? '已选择回退，放弃 #10 核间方案。' :
+      state.story.fork.choice === 'fork-fastpath' || state.generalizationDisposition ? '保留错峰分核，增加小 Shape 直通和尾块适配。' : '主场景 206.1 μs，但小 Shape 退化 5.5%，尾块退化 4.8%。']);
+    if (r === 8) entries.push([8, '#11 收敛 214.0 μs · 2.25×', '六项门禁全部通过，可对照 #0、#10 和 #11。']);
+    entries.push(...splitMessages.filter(([round]) => round <= r));
+    const html = entries.sort((a,b) => a[0]-b[0]).map(([,heading,body]) => heading
+      ? `<p><b>${escapeHtml(heading)}</b>${escapeHtml(body)}</p>`
+      : `<p class="cx-user">${escapeHtml(body)}</p>`).join('');
+    const feed = $('cxFeed');
+    if (feed.innerHTML !== html) {
+      feed.innerHTML = html;
+      feed.scrollTop = feed.scrollHeight;
+    }
+  }
+
+  function toggleSplit() {
+    if (!state.act) return;
+    splitOpen = !splitOpen;
+    $('demoHoverTip').hidden = true;
+    syncSplit();
+    if (state.activeView === 'canvas') renderOpenStage();
+    else renderAll();
+  }
+
+  function wireSplit() {
+    for (const id of ['codexSplitToggle','cxExit','cxClose']) $(id).onclick = toggleSplit;
+    document.addEventListener('keydown', e => {
+      if (e.altKey && e.code === 'KeyS' && !e.repeat && !document.querySelector('.modal-backdrop:not([hidden])')) {
+        e.preventDefault();
+        toggleSplit();
+      }
+    });
+    const views = {canvas:'viewBtnCanvas', diff:'viewBtnDiff', gate:'viewBtnGate'};
+    $('cxBack').onclick = () => $(views[viewHistory[--viewIndex]]).click();
+    $('cxForward').onclick = () => $(views[viewHistory[++viewIndex]]).click();
+    $('cxAdd').onclick = () => $('viewBtnDiff').click();
+    $('cxReplay').onclick = () => {
+      landscapeReplayNeeded = true;
+      lastLandscapeSnapshot = null;
+      renderAll();
+    };
+    $('cxMenu').onclick = () => $('cxMenu').hidePopover();
+    $('cxInspect').onclick = () => $('inspectorToggle').click();
+    $('cxVersion').onclick = () => document.querySelector('.version-switch-link').click();
+    $('cxThread').onclick = () => {
+      if (state.activeView !== 'canvas') $('viewBtnCanvas').click();
+      state.threadOpen = true;
+      renderComposerDock();
+      $('composerInput').focus();
+    };
+    $('cxSettings').onclick = () => navigateToContract();
+    $('cxHistory').onclick = () => { $('cxFeed').scrollTop = 0; };
+    const input = $('cxInput');
+    const updateSend = () => { $('cxSend').disabled = !input.value.trim(); };
+    input.oninput = updateSend;
+    $('cxCompose').onclick = () => input.focus();
+    function cite(prefix) {
+      input.value = prefix + state.selectedRunId + ' ' + input.value;
+      input.focus();
+      updateSend();
+    }
+    $('cxAttach').onclick = () => cite('');
+    $('cxNote').onclick = () => cite('批注 · ');
+    $('cxForm').onsubmit = e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const r = state.storyRound;
+      const reply = text.startsWith('批注 · ') ? '批注已保留在本轮对话中。' :
+        state.globalPaused && state.pendingExpertRound ? '方案已确认，恢复播放后继续演进。' :
+        r === 6 && state.story.refute.choice === 'keep-incore' ? '已暂停核内调优，可从画布重新打开停滞告警。' :
+        r === 7 && state.story.fork.choice === 'rollback-base' ? '已选择回退，可在多轮对照里复核 #3 和 #9。' :
+        roundAdvice[r];
+      splitMessages.push([r, '', text], [r, 'Codex', reply]);
+      input.value = '';
+      updateSend();
+      syncSplit();
+    };
+  }
+
   // ---------- Render: Single Top Rail & Shell ----------
   function renderShell() {
     if(state.activeView==='contract'){state.activeView='canvas';state.contractDrawerOpen=true;}
     document.documentElement.dataset.theme = state.theme;
     document.body.classList.toggle('codex-intro', state.act === 0);
     document.body.classList.toggle('pass-intercept-act', state.act === 1);
+    syncSplit();
     $('codexIntroStage').hidden = state.act !== 0;
     const canvas = state.activeView === 'canvas';
     $('canvasWorkbench').hidden = !canvas;
@@ -1703,8 +1835,8 @@ return {data,memory,node};
 
     // ---------- Band 1 geometry: two tiers (latency + radar, then scenario cards) ----------
     const rawWidth=container.clientWidth||1100;
-    const singleColumn=window.innerWidth<1080;
-    const upperGap=window.innerWidth<=1350?14:22;
+    const singleColumn=$('appShell').clientWidth<1080;
+    const upperGap=$('appShell').clientWidth<=1350?14:22;
     const leftW=singleColumn?rawWidth:Math.round((rawWidth-upperGap)*0.52);
 
     // ---------- Band 1 · 端到端延迟 horizontal bars ----------
@@ -4681,6 +4813,11 @@ return {data,memory,node};
     const pb = pane.getBoundingClientRect();
     const cardW = card.offsetWidth || 400;
     const cardH = card.offsetHeight || 196;
+    if (splitOpen && state.canvasScheme === 'bullseye' && pb.width >= 850) {
+      card.style.left = (pb.width - cardW - 24) + 'px';
+      card.style.top = Math.round(bullseyeSafeFrame(pb.width, pb.height).cy - cardH / 2) + 'px';
+      return;
+    }
     const sheet = $('alertDockSheet');
     const sb = (sheet && !sheet.hidden) ? sheet.getBoundingClientRect() : null;
     const maxBottomY = sb ? (sb.top - pb.top - 14) : (pb.height - 150);
@@ -5051,6 +5188,7 @@ return {data,memory,node};
   }
 
   function renderAlertExperience() {
+    if (splitOpen) syncSplit();
     renderAlertDock();
     renderStageAlertStrip();
     renderStageEvidenceCard();
@@ -5128,6 +5266,7 @@ return {data,memory,node};
     const text = (rawText || '').trim();
     if (!text) return;
     state.alertDockDraft = '';
+    splitMessages.push([state.storyRound, '', text]);
     state.threadMessages.push({ role: 'user', ts: nowTs(), text });
     state.threadMessages.push({ role: 'agent', ts: nowTs(), text: `已记录：「${text}」，可继续查看证据或选择上方方案。` });
     state.auditEvents.push({ ts: nowTs(), kind: 'human', title: '专家补充方向', detail: text });
@@ -5165,7 +5304,7 @@ return {data,memory,node};
   // the legend and the persistent composer live in this band, so it is sized once from
   // the viewport — overlays never add to it, which keeps axis range, scale, node
   // positions and camera identical whether a decision sheet is open, closed or reopened.
-  const PLOT_BOTTOM_MARGIN = (h) => (h < 840 ? 238 : 254);
+  const PLOT_BOTTOM_MARGIN = (h) => splitOpen ? 282 : (h < 840 ? 238 : 254);
   function plotBounds(w,h) {
     // Extra breathing room around the enlarged sculptural spheres and the organic stall underlay.
     const left=w<700?62:(state.contractDrawerOpen?84:118);
@@ -5466,15 +5605,16 @@ return {data,memory,node};
   }
   function bullseyeSafeFrame(w, h) {
     const gate = $('bullseyeGateBar');
-    const gateBottom = gate && !gate.hidden ? gate.getBoundingClientRect().bottom : 112;
+    const gateBottom = gate && !gate.hidden ? gate.getBoundingClientRect().bottom - $('canvasStagePane').getBoundingClientRect().top : 112;
     const topSafe = Math.max(122, Math.min(gateBottom, 138));
     // The dial owns the stage: the decision sheet floats above it instead of
     // shortening the radial scale, which now depends only on the viewport.
-    const bottomSafe = Math.min(h - 30, h - PLOT_BOTTOM_MARGIN(h) - 20);
+    const bottomSafe = splitOpen ? h - 222 : Math.min(h - 30, h - PLOT_BOTTOM_MARGIN(h) - 20);
     const safeH = Math.max(240, bottomSafe - topSafe);
     const cy = (topSafe + bottomSafe) / 2;
     const R = Math.max(120, Math.min(w * 0.34, safeH * 0.455, w / 2 - 118));
-    return { cx: w * 0.5, cy, R, topSafe, bottomSafe };
+    const besideCard = splitOpen && w >= 850 && [2,3,6,7].includes(state.storyRound);
+    return { cx: besideCard ? (w - 420) / 2 : w / 2, cy, R, topSafe, bottomSafe };
   }
   function bullseyeArrowKind(r) {
     if (r.isRunning) return 'pending';
@@ -6796,6 +6936,7 @@ return {data,memory,node};
 
   function wireStaticEvents() {
     onIntroEvents();
+    wireSplit();
     const on=(id,event,fn)=>{if($(id))$(id).addEventListener(event,fn);};
     document.addEventListener('click',e=>{
       const investigation=e.target.closest('[data-investigation-open]');
@@ -7049,7 +7190,7 @@ return {data,memory,node};
       if (!start || !state.inspectorOpen) return;
       if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5) return;
       const t = start.target;
-      if (t && t.closest && (t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('#schemePicker, #stageMetricPicker, #canvasLegend, #compareSelectionBar') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
+      if (t && t.closest && (t.closest('#codexSplitToggle, .cx-chat, .cx-chrome') || t.closest('#inspectorPanel') || t.closest('#inspectorToggle') || t.closest('#schemePicker, #stageMetricPicker, #canvasLegend, #compareSelectionBar') || t.closest('.canvas-node') || t.closest('#contractChangeCard') || t.closest('#interventionCard') || t.closest('#alertDockSheet') || t.closest('#alertReopenPill') || t.closest('#stageEvidenceCard') || t.closest('#stageAlertStrip'))) return;
       state.inspectorOpen = false;
       syncLandscapeSelection();
       renderInspectorPopover();
@@ -7087,6 +7228,241 @@ return {data,memory,node};
     window.addEventListener('blur',()=>{setLandscapeHover(null);setBullseyeHover(null);});
   }
 
+  // Standalone views share the story snapshot and product renderers.
+  const params = new URLSearchParams(location.search);
+  if (['light','dark'].includes(params.get('theme'))) {
+    state.theme = document.documentElement.dataset.theme = params.get('theme');
+  }
+  const panel = params.get('embedPanel');
+  const EMBED_PANELS = ['contract','gates','release','contract-change','landscape','landscape-stall','landscape-endpoint','landscape-recover'];
+  if (EMBED_PANELS.includes(panel)) {
+    const root = document.createElement('div');
+    root.id = 'storyPanel';
+    document.body.append(root);
+    document.body.dataset.panel = panel;
+    window.PtoStoryFlow.configure({state,data:D,$,cancelAuto:cancelEvolution});
+    const act = Number(params.get('act'));
+    loadActSnapshot(act >= 1 && act <= 5 && Number.isInteger(act) ? act-1 : 4);
+    state.storyRound = /^[0-8]$/.test(params.get('round')) ? Number(params.get('round')) : 8;
+    if (params.get('contract') === 'v1') applyV1Contract();
+    else if (params.get('contract') === 'v3') applyV3Contract();
+    window.PtoStoryFlow.sync();
+
+    const setFittedViewBox = (stage, minX, minY, maxX, maxY, aspect) => {
+      let w = Math.max(10, maxX - minX);
+      let h = Math.max(10, maxY - minY);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      if (w / h > aspect) h = w / aspect;
+      else w = h * aspect;
+      stage.setAttribute('viewBox', `${(cx - w / 2).toFixed(1)} ${(cy - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+      stage.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    };
+
+    const renderStaticLandscape = (w, h) => {
+      const stage = $('stageSvg');
+      root.append(stage);
+      landscapeReplayNeeded = false;
+      drawLandscape($('scene'), w, h);
+      stepLandscapeEngine(performance.now(), true);
+      for (const {id, line, cap0, cap1} of landscapeEngine.whiskerRefs) {
+        for (const item of [line, cap0, cap1]) item.dataset.runId = id;
+      }
+      stopLandscapeEngine();
+      stage.setAttribute('inert', '');
+      return stage;
+    };
+
+    if (panel === 'contract') {
+      if (state.contract.version === 'v1') CD_INLINE_PHRASES.find(([key]) => key === 'generalization')[1] = '小 Shape 退化 ≤10%';
+      state.contractDrawerOpen = true;
+      root.append($('contractDrawer'), $('stageBudgetWrap'));
+      $('contractDrawer').setAttribute('aria-hidden','false');
+      $('contractDrawer').classList.add('is-open');
+      $('stageBudgetWrap').hidden = false;
+      renderContractDrawer();
+      renderStageBudget();
+      $('stageBudgetBtn').onclick = () => state.budgetPopoverOpen ? closeBudgetPopover() : openBudgetPopover();
+    } else if (panel === 'gates') {
+      const view = $('view-gate');
+      root.append(view);
+      view.hidden = false;
+      state.gateCandidateId = '#10';
+      renderGateView();
+      const top = view.querySelector('.release-top');
+      top.prepend(createInspectorRadar());
+      const refresh = () => {
+        const run = state.runs.find(r => r.id === state.gateCandidateId);
+        updateInspectorRadar(run);
+        const pick = top.querySelector('[data-gate-cand="#10"]');
+        const status = r => {
+          const result = gateVerdict(r);
+          return result.pass ? '通过' : result.tone === 'fail' ? '越界' : '预警';
+        };
+        if (pick) pick.textContent = '#10 ' + status(state.runs.find(r=>r.id==='#10'));
+        const dims = D.evaluateRun(run,state.contract).dims;
+        const count = value => Object.values(dims).filter(v => v === value).length;
+        const warnings = count('warn');
+        if (warnings) {
+          $('inspectorRadarPassCount').textContent += ' · ' + warnings + ' 预警';
+          if (!count('fail')) top.querySelector('.release-verdict').textContent = '存在预警 · 需复核';
+        }
+        top.querySelector('[data-radar-axis="4"] text').textContent = '正确性';
+        top.querySelector('.release-hero-metric').textContent = run.p0Latency == null ? '未计时' : run.p0Latency + ' μs';
+      };
+      refresh();
+      top.addEventListener('click', event => {
+        const pick = event.target.closest('[data-gate-cand]');
+        if (!pick) return;
+        event.stopPropagation();
+        state.gateCandidateId = pick.dataset.gateCand;
+        renderGateVerdict();
+        refresh();
+      }, true);
+    } else if (panel === 'release') {
+      const view = $('view-gate');
+      root.append(view);
+      view.hidden = false;
+      state.gateCandidateId = '#11';
+      state.gateAxis = 'gen';
+      renderGateView();
+      view.addEventListener('click', event => {
+        const pick = event.target.closest('[data-gate-cand]');
+        if (pick) {
+          event.stopPropagation();
+          state.gateCandidateId = pick.dataset.gateCand;
+          renderGateVerdict();
+          renderGatePlot(false);
+          return;
+        }
+        const ax = event.target.closest('[data-gate-axis]');
+        if (ax) {
+          event.stopPropagation();
+          if (ax.dataset.gateAxis === state.gateAxis) return;
+          state.gateAxis = ax.dataset.gateAxis;
+          view.querySelectorAll('[data-gate-axis]').forEach(x => x.setAttribute('aria-pressed', String(x === ax)));
+          renderGatePlot(true);
+        }
+      }, true);
+    } else if (panel === 'contract-change') {
+      const card = $('interventionCard');
+      const stage = renderStaticLandscape(1540, 900);
+      root.append(card);
+      card.removeAttribute('aria-modal');
+      state.story.gate.choice = state.contract.version === 'v3' ? 'tighten-v3' : 'ship-v1';
+      renderInterventionCard('gate');
+
+      // Frame #10 and #11 strictly inside the right half of the 1240x366 stage so the left popover NEVER covers either sphere.
+      const p10 = stagePositions['#10'];
+      const p11 = stagePositions['#11'];
+      const panelW = 1240, panelH = 366;
+      const leftSphereX = Math.min(p10.cx - p10.r, p11.cx - p11.r) - 28;
+      const rightContentX = Math.max(p11.cx + p11.r + 315, 1565);
+      const rightSpan = rightContentX - leftSphereX;
+      const vbW = Math.max(1180, rightSpan / 0.49);
+      const vbH = vbW * (panelH / panelW);
+      const vbX = leftSphereX - vbW * 0.485;
+      const midY = (Math.min(p10.cy - p10.r, p11.cy - p11.r) + Math.max(p10.cy + p10.r, p11.cy + p11.r)) / 2;
+      const vbY = midY - vbH * 0.56;
+      stage.setAttribute('viewBox', `${vbX.toFixed(1)} ${vbY.toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`);
+      stage.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+      // Hide distant left callouts (#7/#9) so only #10 and #11 stay clean on the right.
+      stage.querySelectorAll('.landscape-callout').forEach(el => {
+        const txt = el.textContent || '';
+        if (!txt.includes('#10') && !txt.includes('#11')) el.style.display = 'none';
+      });
+
+      const toggle = document.createElement('button');
+      toggle.className = 'iv-pill';
+      toggle.dataset.interventionId = 'ha-gate';
+      toggle.textContent = '收紧门禁 v1→v3';
+      toggle.setAttribute('aria-controls', card.id);
+      toggle.setAttribute('aria-expanded', 'true');
+      const midSphereX = ((p10.cx + p11.cx) / 2 - vbX) / vbW * panelW;
+      toggle.style.left = Math.round(Math.max(640, Math.min(panelW - 120, midSphereX))) + 'px';
+      root.append(toggle);
+      card.querySelector('.iv-pill').textContent = '收紧门禁';
+      toggle.onclick = $('closeInterventionBtn').onclick = () => {
+        card.hidden = !card.hidden;
+        toggle.setAttribute('aria-expanded', String(!card.hidden));
+      };
+      card.querySelector('.cc-causal-btn').onclick = () => {
+        stage.querySelector('.landscape-bubble[data-run-id="#10"] .bubble-disc')
+          .animate([{stroke:'white',strokeWidth:4},{stroke:'transparent',strokeWidth:0}],700);
+      };
+      const link = card.querySelector('.cc-ledger-link');
+      const reason = card.querySelector('.iv-reason-text');
+      const summary = reason.textContent;
+      link.onclick = () => {
+        const details = reason.textContent === summary;
+        reason.textContent = details
+          ? '小 Shape 退化上限从 +10% 收紧到 +2%。#10 实测 +5.5%，按 v1 预警，按 v3 判为失效。'
+          : summary;
+        link.textContent = details ? '返回结论 ↩' : '约束变更 ↗';
+      };
+    } else if (panel === 'landscape') {
+      const stage = renderStaticLandscape(1540, 740);
+      const pts = Object.values(stagePositions);
+      const minY = Math.min(182, ...pts.map(p => p.cy - p.r - 36));
+      const maxY = Math.max(648, ...pts.map(p => p.cy + p.r + 58));
+      setFittedViewBox(stage, 44, minY, 1528, maxY, 1340 / 388);
+    } else {
+      const stage = renderStaticLandscape(1540, 740);
+      const cropFocus = {
+        'landscape-stall': ['#6', '#8', '#9'],
+        'landscape-endpoint': ['#10', '#11'],
+        'landscape-recover': ['#2', '#4'],
+      }[panel];
+      const focusSet = new Set(cropFocus);
+
+      stage.querySelectorAll('.landscape-callouts-layer, .landscape-business-layer').forEach(el => { el.style.display = 'none'; });
+      stage.querySelectorAll('.landscape-bubble').forEach(el => {
+        const id = el.dataset.runId;
+        if (!focusSet.has(id)) el.style.opacity = '0.08';
+      });
+      stage.querySelectorAll('.landscape-whiskers-layer [data-run-id]').forEach(el => {
+        if (!focusSet.has(el.dataset.runId)) el.style.opacity = '0.06';
+      });
+      stage.querySelectorAll('.landscape-edges-layer path').forEach(el => {
+        const isRollback = el.classList.contains('ls-rollback-edge') || el.getAttribute('stroke-dasharray');
+        const fromId = el.dataset.from || el.dataset.parent || '';
+        const toId = el.dataset.to || el.dataset.runId || '';
+        if (fromId && toId) {
+          if (!(focusSet.has(fromId) && focusSet.has(toId))) el.style.opacity = '0.1';
+        } else if (panel === 'landscape-recover' && isRollback) {
+          el.style.opacity = '0.95';
+        } else if (panel !== 'landscape-stall') {
+          el.style.opacity = '0.35';
+        }
+      });
+      if (panel !== 'landscape-stall') {
+        stage.querySelectorAll('.landscape-stall-layer').forEach(el => { el.style.display = 'none'; });
+      }
+      if (panel === 'landscape-stall' || panel === 'landscape-recover') {
+        stage.querySelectorAll('.landscape-axes-layer text, .landscape-bands-layer').forEach(el => { el.style.opacity = '0.28'; });
+      }
+
+      const pts = cropFocus.map(id => stagePositions[id]).filter(Boolean);
+      const padX = panel === 'landscape-stall' ? 68 : 76;
+      const padTop = panel === 'landscape-stall' ? 54 : panel === 'landscape-endpoint' ? 48 : 42;
+      const padBot = panel === 'landscape-recover' ? 64 : 46;
+      const minX = Math.min(...pts.map(p => p.cx - p.r)) - padX;
+      const maxX = Math.max(...pts.map(p => p.cx + p.r)) + padX;
+      const minY = Math.min(...pts.map(p => p.cy - p.r)) - padTop;
+      const maxY = Math.max(...pts.map(p => p.cy + p.r)) + padBot;
+      setFittedViewBox(stage, minX, minY, maxX, maxY, 440 / 154);
+    }
+    const fit = () => {
+      const scale = Math.min(innerWidth/root.offsetWidth, innerHeight/root.offsetHeight);
+      root.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+    };
+    new ResizeObserver(fit).observe(root);
+    window.addEventListener('resize', fit);
+    fit();
+    return;
+  }
+
   // ---------- Boot ----------
   wireStaticEvents();
   window.PtoStoryFlow.configure({state,data:D,$,cancelAuto:cancelEvolution,loadAct:loadActSnapshot,render:renderAll,openTool:openSingleToolModal,closeTool:closeToolModal,applyV3:applyV3Contract,launch:launchCodexCanvas,toast:showToast});
@@ -7099,4 +7475,21 @@ return {data,memory,node};
   if(new URLSearchParams(location.search).get('precisionDisposition')==='rollback-2'){state.precisionDisposition='rollback-2';state.storyRound=2;window.PtoStoryFlow.sync();state.auditEvents.push({ts:'独立工具返回',kind:'human',title:'#4 精度调查已处置 → #2',detail:'precision-seed-42-v1 同输入演算修复恢复；保留 Ring 与 qk_exp_bf16，未复测性能。'});}
   if(new URLSearchParams(location.search).get('generalizationDisposition')==='fork-fastpath-tail'&&state.storyRound===7){state.generalizationDisposition='fork-fastpath-tail';state.auditEvents.push({ts:'独立工具返回',kind:'human',title:'#10 泛化修复已记录',detail:'保留错峰分核，分别记录小 Shape 直通与尾块适配；后续加载 R8 历史记录，未复测性能。'});}
   renderAll();
+  // Opt-in wheel bridge when embedded inside presentation deck P16 (?p16Deck=1)
+  if (window.parent !== window && new URLSearchParams(location.search).get('p16Deck') === '1') {
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < 6) return;
+      let el = e.target;
+      while (el && el !== document.body && el !== document.documentElement) {
+        const st = getComputedStyle(el);
+        const canScroll = /(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 2;
+        if (canScroll) {
+          if (e.deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 2) return;
+          if (e.deltaY < 0 && el.scrollTop > 2) return;
+        }
+        el = el.parentElement;
+      }
+      window.parent.postMessage({ type: 'pto-p16-wheel', deltaY: e.deltaY }, '*');
+    }, { passive: true });
+  }
 })();

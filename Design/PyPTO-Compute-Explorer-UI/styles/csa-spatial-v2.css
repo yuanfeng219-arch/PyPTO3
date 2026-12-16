@@ -2831,10 +2831,6 @@ body.csa-visual .csa-explorer > .viz2-tabs [data-csa-tab="pipeline"] {width:86px
 body.csa-visual .csa-rt-shell:not([data-sort="duration"]) .csa-rt-slow-heading,
 body.csa-visual .csa-rt-shell:not([data-sort="duration"]) .csa-rt-slow-enclosure {opacity:0; visibility:hidden; pointer-events:none;}
 
-/* Pipeline drill-down stays on the canvas; the group inspector remains retired. */
-body.csa-visual .csa-rt-incore-entry {height:28px; padding:0 10px; border:0; border-radius:6px; background:rgba(255,255,255,.06); color:#d4d6da; font:12px/1 system-ui; cursor:pointer;}
-body.csa-visual .csa-rt-incore-entry:hover {background:rgba(255,255,255,.12);}
-body.csa-visual .csa-rt-incore-entry:focus-visible {outline:1px solid #d4d6da; outline-offset:3px;}
 /* Floating canvas controls share viewport coordinates, independent of the
    graph camera, timeline scroll position and embedded host. */
 #csaExplorer {
@@ -2843,7 +2839,7 @@ body.csa-visual .csa-rt-incore-entry:focus-visible {outline:1px solid #d4d6da; o
   --canvas-tools-height: 32px;
 }
 html[data-csa-embed="1"] #csaExplorer { --canvas-tools-top: 16px; }
-#csaExplorer :is(.csa-global-lens, .csa-ig-context-controls, .csa-rt-inline-sort, .csa-qp-unit-nav),
+#csaExplorer :is(.csa-global-lens, .csa-rt-inline-sort, .csa-qp-unit-nav),
 #csaExplorer[data-active-tab="graph"] > .csa-toolbar {
   position: fixed !important;
   inset: var(--canvas-tools-top) auto auto var(--canvas-tools-edge) !important;
@@ -2869,7 +2865,7 @@ html[data-csa-embed="1"] #csaExplorer { --canvas-tools-top: 16px; }
 #csaExplorer [data-csa-graph-scale-bar][hidden] { display:none !important; }
 #csaExplorer .precision-graph-actions { order:-1; flex-wrap:nowrap; margin-right:12px; }
 #csaExplorer .csa-rt-inline-sort { flex-wrap: nowrap; }
-#csaExplorer :is(.csa-global-lens, [data-csa-graph-scale-bar], .csa-memory-toggle, .csa-ig-branches, .csa-rt-inline-sort .csa-t2-seg) {
+#csaExplorer :is(.csa-global-lens, [data-csa-graph-scale-bar], .csa-rt-inline-sort .csa-t2-seg) {
   display: flex;
   align-items: center;
   gap: 2px !important;
@@ -2882,7 +2878,7 @@ html[data-csa-embed="1"] #csaExplorer { --canvas-tools-top: 16px; }
   border: 1px solid rgba(255,255,255,.09) !important;
   box-shadow: none !important;
 }
-#csaExplorer :is(.csa-global-lens, [data-csa-graph-scale-bar], .csa-memory-toggle, .csa-ig-branches, .csa-rt-inline-sort .csa-t2-seg) > button {
+#csaExplorer :is(.csa-global-lens, [data-csa-graph-scale-bar], .csa-rt-inline-sort .csa-t2-seg) > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2906,7 +2902,7 @@ html[data-csa-embed="1"] #csaExplorer { --canvas-tools-top: 16px; }
     border-color: rgba(255,255,255,.14) !important;
   }
 }
-#csaExplorer :is([data-csa-ig-open-pipeline], .csa-rt-incore-entry, .csa-qp-item-picker .explorer-dropdown-trigger, [data-qp-back]) {
+#csaExplorer :is(.csa-qp-item-picker .explorer-dropdown-trigger, [data-qp-back]) {
   box-sizing: border-box;
   height: var(--canvas-tools-height);
   padding: 0 12px;
@@ -2967,4 +2963,370 @@ body.csa-visual .csa-qp-runtime-host .csa-rt-sc-bar.is-runtime .csa-rt-sc-seg {
 }
 body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-bar:is(.is-qk-slow,.is-qk-fast,.is-qk-slow-sub,.is-qk-fast-sub,.is-aiv1) {
   background: linear-gradient(to right, rgba(165,174,190,.32) var(--rt-delay), #8f98a8 var(--rt-delay));
+}
+
+/* The lead-in drives both the S/C flex spacer and the expanded track gradient. */
+@property --rt-delay {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+.csa-qp-runtime-host .csa-rt-sc-bar.is-static::before {
+  content: "";
+  flex: 0 0 var(--rt-delay);
+}
+.csa-qp-runtime-host .csa-rt-sc-bar.is-static .csa-rt-sc-seg {
+  background: #8f98a8;
+}
+.csa-qp-runtime-host .csa-rt-row.is-static-row.is-expanded-tracks .csa-rt-bar {
+  background: linear-gradient(to right, rgba(165,174,190,.32) var(--rt-delay), #8f98a8 var(--rt-delay));
+}
+.csa-qp-runtime-host .csa-rt-col-stat { position: relative; }
+.csa-qp-runtime-host .csa-rt-axis-track { grid-area: 1 / 2; }
+.csa-qp-runtime-host .csa-rt-axis .csa-rt-col-stat { grid-area: 1 / 3; }
+.csa-qp-runtime-host .csa-rt-axis .csa-rt-col-id { grid-area: 1 / 1; }
+.csa-qp-runtime-host .rt-outgoing { pointer-events: none; }
+.csa-qp-runtime-host .csa-rt-stat-tasks.rt-outgoing { position: absolute; right: 0; }
+.csa-qp-runtime-host .csa-rt-task-ruler.rt-outgoing { position: absolute; inset: 0; }
+
+/* v82 · D09-inspired high-clarity hover focus for outer Pipeline (Runtime & Static, standalone & embed).
+   Strictly uses opacity, background, color, box-shadow, filter and transform — 0px layout shift. */
+body.csa-visual .csa-qp-runtime-host .csa-rt-row {
+  transition:
+    opacity 140ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 120ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-rows.has-hover .csa-rt-row:not(.is-hovered) {
+  opacity: 0.34;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-rows.has-hover .csa-rt-row.is-selected:not(.is-hovered) {
+  opacity: 0.56;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-rows.has-hover .csa-rt-slow-enclosure {
+  opacity: 0.45;
+  transition: opacity 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.095);
+  box-shadow:
+    inset 2px 0 0 rgba(255, 255, 255, 0.80),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.11);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered.is-selected {
+  background-color: rgba(255, 255, 255, 0.115);
+  box-shadow:
+    inset 2px 0 0 #ffffff,
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-col-id strong {
+  color: #ffffff;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-col-id small {
+  color: #cbd5e1;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-stat-tasks {
+  color: #f8fafc;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-sc-bar {
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 140ms ease,
+    box-shadow 140ms ease;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-sc-bar {
+  transform: translateY(-50%) scaleY(1.65);
+  filter: brightness(1.24) contrast(1.06);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.24);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-sc-bar.is-static .csa-rt-sc-seg {
+  background: #e8eef7;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-plan-hairline {
+  stroke: rgba(255, 255, 255, 0.86);
+  stroke-width: 2.4px;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-merge-hairline {
+  stroke: rgba(226, 232, 240, 0.80);
+  stroke-width: 2px;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-wait-hairline {
+  stroke: rgba(255, 255, 255, 0.36);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-hovered .csa-rt-static-tick {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+/* Layered hover emphasis inside expanded C / V0 / V1 sublanes */
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-sublane {
+  border-radius: 2px;
+  transition:
+    opacity 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-bar {
+  transition:
+    transform 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 120ms ease,
+    box-shadow 120ms ease,
+    opacity 120ms ease;
+  transform-origin: center;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks.is-hovered:not(.has-sublane-hover) .csa-rt-subtag {
+  color: #cbd5e1;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks.is-hovered:not(.has-sublane-hover) .csa-rt-bar {
+  filter: brightness(1.18);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks.has-sublane-hover .csa-rt-sublane:not(.is-sublane-hovered) {
+  opacity: 0.38;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-sublane.is-sublane-hovered {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-sublane.is-sublane-hovered .csa-rt-subtag {
+  color: #ffffff;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-sublane.is-sublane-hovered .csa-rt-bar:not(.is-msetup) {
+  transform: scaleY(1.9);
+  filter: brightness(1.36);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.28);
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-sublane.is-sublane-hovered .csa-rt-bar.is-msetup {
+  border-top-color: rgba(255, 255, 255, 0.44);
+}
+
+/* Pointer-tracking crosshair & hovered-row end reference line */
+body.csa-visual .csa-qp-runtime-host .csa-rt-hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-hover-overlay[hidden] {
+  display: none;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-hover-anchor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  border-left: 1px dashed rgba(255, 255, 255, 0.24);
+  will-change: transform;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-hover-crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.16));
+  will-change: transform;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-hover-crosshair[hidden] {
+  display: none;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-hover-crosshair-readout {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: rgba(18, 20, 25, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #edf2f8;
+  font: 500 10px/1.2 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.csa-visual .csa-qp-runtime-host .csa-rt-hover-crosshair-readout.is-flip-left {
+  left: auto;
+  right: 5px;
+}
+
+/* D09-style monochrome structured hover readout card */
+.csa-rt-hover-tip.is-rich {
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: rgba(20, 22, 27, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.62);
+  color: #e8ecf2;
+  min-width: 224px;
+  max-width: 316px;
+  white-space: normal;
+  font: 400 11.5px/1.55 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-title {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 12px;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-badge.is-slow {
+  background: rgba(253, 86, 68, 0.16);
+  border-color: rgba(253, 86, 68, 0.38);
+  color: #fca5a5;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 12px;
+  align-items: baseline;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-k {
+  color: rgba(255, 255, 255, 0.50);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-v {
+  color: #e2e8f0;
+  text-align: right;
+  white-space: nowrap;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-v b {
+  color: #ffffff;
+  font-weight: 600;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-v.is-emph b {
+  color: #fca5a5;
+}
+.csa-rt-hover-tip.is-rich .csa-rt-tip-foot {
+  margin-top: 7px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.44);
+  font: 400 10.5px/1.3 var(--font-sans, system-ui, sans-serif);
+}
+/* v83 · Retained main bar + 9-rail in-core miniature pipeline.
+   The panel grows below its row, so the main bar, the label column and the
+   right-hand readout never move. It is also the direct entry into the core. */
+body.csa-visual .csa-rt-incore-panel {
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 0 5px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.012);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 120ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 120ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+body.csa-visual .csa-rt-incore-panel:hover,
+body.csa-visual .csa-rt-incore-panel:focus-visible {
+  background: rgba(255, 255, 255, 0.052);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+body.csa-visual .csa-rt-incore-group {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 72px;
+  gap: 12px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 13px;
+}
+body.csa-visual .csa-rt-incore-group + .csa-rt-incore-group { margin-top: 3px; }
+body.csa-visual .csa-rt-incore-tag {
+  justify-self: end;
+  color: #676e7b;
+  font: 500 9px/1 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+body.csa-visual .csa-rt-incore-panel:hover .csa-rt-incore-tag,
+body.csa-visual .csa-rt-incore-panel:focus-visible .csa-rt-incore-tag { color: #aab4c4; }
+body.csa-visual .csa-rt-incore-canvas {
+  position: relative;
+  height: 12px;
+}
+body.csa-visual .csa-rt-incore-region {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5px;
+}
+body.csa-visual .csa-rt-incore-rail {
+  position: relative;
+  flex: none;
+  height: 2.5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.032);
+}
+body.csa-visual .csa-rt-incore-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 1px;
+  transition: filter 120ms ease;
+}
+body.csa-visual .csa-rt-incore-panel:hover .csa-rt-incore-seg,
+body.csa-visual .csa-rt-incore-panel:focus-visible .csa-rt-incore-seg {
+  filter: brightness(1.22);
+}
+body.csa-visual .csa-rt-incore-enter {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #d6dbe4;
+  font: 500 10.5px/1 var(--font-sans, system-ui, sans-serif);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+body.csa-visual .csa-rt-incore-panel:hover .csa-rt-incore-enter,
+body.csa-visual .csa-rt-incore-panel:focus-visible .csa-rt-incore-enter { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.csa-visual .csa-qp-runtime-host .csa-rt-row,
+  body.csa-visual .csa-qp-runtime-host .csa-rt-sc-bar,
+  body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-sublane,
+  body.csa-visual .csa-qp-runtime-host .csa-rt-row.is-expanded-tracks .csa-rt-bar,
+  body.csa-visual .csa-rt-incore-panel,
+  body.csa-visual .csa-rt-incore-seg {
+    transition: none;
+  }
 }

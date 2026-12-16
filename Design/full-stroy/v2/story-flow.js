@@ -72,7 +72,10 @@
   }
   function clearPassRecord(){try{sessionStorage.removeItem('pto-full-story-pass-record-v1');}catch(_){} }
   function receive(event) {
-    const frame=$('toolModalIframe'),msg=event.data;if(event.origin!==location.origin||event.source!==frame?.contentWindow||msg?.type!=='pto-story-investigation-result')return;
+    const frame=$('toolModalIframe'),msg=event.data;
+    // Local files may have an opaque origin even when location.origin is file://.
+    const localFile=location.protocol==='file:'&&frame?.src.startsWith('file:')&&event.origin==='null';
+    if(!frame||frame.hidden||event.source!==frame.contentWindow||(!localFile&&event.origin!==location.origin)||msg?.type!=='pto-story-investigation-result')return;
     let expected;try{expected=JSON.parse(decodeURIComponent((frame.dataset.storyContext||'').slice('&storyContext='.length)));}catch(_){return;}
     if(JSON.stringify(msg.context)!==JSON.stringify(expected)||msg.performanceRetested!==false)return;
     if(msg.context.candidate==='#10'&&msg.disposition==='fork-fastpath-tail'&&msg.smallShapeFix&&msg.tailFix){
@@ -81,7 +84,7 @@
       state.reflexionRules.unshift({id:'rx-gen-disposition',source:'#10 泛化调查',rule:'小 Shape 固定成本与尾块有效范围分别处理；不可仅以主场景最快通过全部门禁。'});
       api.closeTool();render();api.toast('已记录小 Shape 与尾块两项修复，可继续 R8');return;
     }
-    if(msg.context.candidate!=='#4'||msg.evidence!=='precision-seed-43-full-v2'||!msg.result?.pass)return;
+    if(msg.context.candidate!=='#4'||msg.context.investigation!=='precision'||msg.disposition!=='rollback-parent'||msg.rollbackTo!=='#2'||msg.evidence!=='precision-seed-43-full-v2'||!msg.result?.pass)return;
     state.precisionDisposition='rollback-2';
     state.reflexionRules.unshift({id:'rx-2-disposition',source:'#4 同输入故障注入演算',rule:'撤销 QK 送出前 BF16 舍入，保留 Ring 与 qk_exp_bf16；回退 #2，未复测性能。'});
     state.auditEvents.push({ts:'调查返回',kind:'human',title:'#4 精度调查已处置 → #2',detail:`seed43 全尺寸：${msg.firstFailure} 首个超差；qk_oi 故障 ${msg.faultResult?.failed}/${msg.faultResult?.count}，修复 ${msg.result.failed}/${msg.result.count}；块内未归一化中间输出，非设备 Dump，最终输出未采集，无性能复测。`});

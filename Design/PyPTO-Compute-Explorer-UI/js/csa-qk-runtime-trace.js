@@ -101,12 +101,34 @@
       return hoverTip;
     }
     function hideHoverTip() {
-      if (hoverTip) hoverTip.hidden = true;
+      if (hoverTip) {
+        hoverTip.hidden = true;
+        hoverTip.classList.remove('is-rich');
+      }
+    }
+    function positionPointerTip(tip, clientX, clientY, anchorRect) {
+      const gap = 16;
+      const pad = 12;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const tipW = tip.offsetWidth;
+      const tipH = tip.offsetHeight;
+      let x = clientX + gap;
+      if (x + tipW > vw - pad) x = clientX - tipW - gap;
+      x = Math.max(pad, Math.min(x, vw - tipW - pad));
+      let y = anchorRect ? Math.max(anchorRect.bottom + 10, clientY + 14) : clientY + gap;
+      if (y + tipH > vh - pad) {
+        y = anchorRect ? Math.min(anchorRect.top - tipH - 10, clientY - tipH - 14) : clientY - tipH - gap;
+      }
+      y = Math.max(pad, Math.min(y, vh - tipH - pad));
+      tip.style.left = Math.round(x) + 'px';
+      tip.style.top = Math.round(y) + 'px';
     }
     function showHoverTip(target) {
       const text = target.getAttribute('data-rt-tip');
       if (!text) return;
       const tip = getHoverTip();
+      tip.classList.remove('is-rich');
       tip.textContent = text;
       tip.hidden = false;
       const tr = target.getBoundingClientRect();
@@ -116,7 +138,11 @@
       tip.style.left = left + 'px';
       tip.style.top = (above >= 8 ? above : tr.bottom + 6) + 'px';
     }
-    const tipTrigger = node => node?.closest?.('[data-rt-tip]');
+    const tipTrigger = node => {
+      const t = node?.closest?.('[data-rt-tip]');
+      if (!t || t.closest('.csa-rt-rows')) return null;
+      return t;
+    };
     const onTipOver = event => {
       const t = tipTrigger(event.target);
       if (t) showHoverTip(t);
@@ -136,7 +162,10 @@
       el.addEventListener('pointerout', onTipOut);
       el.addEventListener('focusin', onTipFocusIn);
       el.addEventListener('focusout', onTipFocusOut);
-      el.addEventListener('click', hideHoverTip);
+      el.addEventListener('click', event => {
+        if (event.target?.closest?.('.csa-rt-row')) return;
+        hideHoverTip();
+      });
     });
     host.addEventListener('scroll', hideHoverTip, true);
     let state = {
@@ -148,7 +177,7 @@
       expandedGroups: new Set(),
       expandAllTracks: false,
       selectedAct: null, // null | 'act1-qk-plan-barrier' | 'act2-qk-pv-parity' | 'act3-invalid-zero-flow'
-      sortBy: 'duration', // 'lane' | 'group' | 'duration'
+      sortBy: (['lane', 'group', 'duration'].includes(new URLSearchParams(global.location.search).get('sort')) ? new URLSearchParams(global.location.search).get('sort') : 'duration'), // 'lane' | 'group' | 'duration'
       showPlan: true,
       showAiv1Idle: false, // secondary compiler white-box signal (off by default to focus on 3-act chain)
       showMerge: true,
@@ -165,8 +194,6 @@
     if (opts.viewState) {
       Object.assign(state, opts.viewState.state, { expandedGroups: new Set(opts.viewState.state.expandedGroups) });
     }
-    let runtimeSort = opts.viewState?.runtimeSort || 'duration';
-    let staticSort = opts.viewState?.staticSort || 'lane';
     let restoredScroll = opts.viewState?.scrollTop ?? null;
     const logicalLaneOf = g => g?.workMix?.logicalLane ?? (((g?.group ?? 0) % 3) * 8 + Math.floor((g?.group ?? 0) / 3));
     const groupValidInfo = g => {
@@ -233,12 +260,6 @@
         list.sort((a, b) => a.group - b.group);
       }
       return list;
-    }
-
-    function barStyle(startUs, endUs, originUs, spanUs) {
-      const left = Math.max(0, ((startUs - originUs) / spanUs) * 100);
-      const width = Math.max(0.35, ((endUs - startUs) / spanUs) * 100);
-      return 'left:' + left.toFixed(3) + '%;width:' + width.toFixed(3) + '%';
     }
 
     function actMetricTag(act, rd) {
@@ -403,7 +424,7 @@
       return '<div class="csa-rt-axis' + (isStatic ? ' is-static' : '') + '">' +
         '<div class="csa-rt-col-id">' + (state.sortBy !== 'group' ? 'Lane · Group' : 'Group · Lane') + '</div>' +
         '<div class="csa-rt-axis-track">' + ticks + annotations + '</div>' +
-        '<div class="csa-rt-col-stat">tasks</div></div>';
+        '<div class="csa-rt-col-stat">' + (isStatic ? 'tasks' : 'µs') + '</div></div>';
     }
 
     // The SVG keeps only neutral auxiliary hairlines; the primary qk_pv trace is an
@@ -434,12 +455,15 @@
       const line = (x1, x2, cls) =>
         '<line class="' + cls + '" x1="' + x1.toFixed(6) + '%" x2="' + x2.toFixed(6) + '%" y1="7" y2="7" vector-effect="non-scaling-stroke"/>';
       let svg = '<svg class="csa-rt-task-ruler' + (isStatic ? ' is-static' : g.tier === 'slow' ? ' is-slow' : ' is-fast') + '" width="100%" height="14" aria-hidden="true">';
+      const segments =
+          '<span class="csa-rt-sc-seg is-sb0" style="width:' + (sbRatio * 100).toFixed(3) + '%"></span>' +
+          '<span class="csa-rt-sc-seg is-cmp" style="width:' + (cmpRatio * 100).toFixed(3) + '%"></span>';
       let bar;
       if (isStatic) {
         const scale=sharedStaticScale(rd,bounds);
         const end=scale.at(info.valid);
         svg += line(end, Math.min(100,scale.at(info.slots)), 'csa-rt-slot-ghost');
-        bar = '<span class="csa-rt-sc-bar is-static" data-morph-lane="' + info.lane + '" data-morph-role="lane-sc-bar" data-morph-sb-ratio="0" data-morph-mode="static" style="left:' + scale.start.toFixed(4) + '%;width:' + (end-scale.start).toFixed(4) + '%"></span>';
+        bar = '<span class="csa-rt-sc-bar is-static" data-morph-lane="' + info.lane + '" data-morph-role="lane-sc-bar" data-morph-sb-ratio="0" data-morph-mode="static" style="left:' + scale.start.toFixed(4) + '%;width:' + (end-scale.start).toFixed(4) + '%">' + segments + '</span>';
       } else {
         const start = pct(g.aic.startUs);
         const end = pct(g.aiv0.endUs);
@@ -453,11 +477,137 @@
           svg += line(pct(kernelStart), pct(m.endUs), 'csa-rt-merge-hairline');
         }
         bar = '<span class="csa-rt-sc-bar is-runtime" data-morph-lane="' + info.lane + '" data-morph-role="lane-sc-bar" data-morph-sb-ratio="' + sbRatio.toFixed(4) + '" data-morph-mode="runtime" style="' + span + '">' +
-          '<span class="csa-rt-sc-seg is-sb0" style="width:' + (sbRatio * 100).toFixed(3) + '%"></span>' +
-          '<span class="csa-rt-sc-seg is-cmp" style="width:' + (cmpRatio * 100).toFixed(3) + '%"></span>' +
+          segments +
         '</span>';
       }
       return svg + '</svg>' + bar;
+    }
+
+    // In-core miniature pipeline: 3 cores × 3 pipes, exactly isomorphic to the
+    // AIC / AIV 0 / AIV 1 lanes in csa-qk-pipeline-instance.js. Rail proportions
+    // come from that module's logical schedule, so the outer strip and the in-core
+    // view never disagree about phase order or busy/gap structure.
+    const INCORE_RAIL_DEFS = [
+      { key: 'aic-mte2', label: 'MTE2' },
+      { key: 'aic-cube', label: 'Cube' },
+      { key: 'aic-fix', label: 'FIX' },
+      { key: 'aiv0-mte2', label: 'MTE2' },
+      { key: 'aiv0-vec', label: 'Vector' },
+      { key: 'aiv0-mte3', label: 'MTE3' },
+      { key: 'aiv1-mte2', label: 'MTE2' },
+      { key: 'aiv1-vec', label: 'Vector' },
+      { key: 'aiv1-mte3', label: 'MTE3' },
+    ];
+    const INCORE_GROUPS = ['AIC', 'AIV 0', 'AIV 1'];
+    const INCORE_RUNTIME_COLORS = {
+      'aic-mte2': '#6e8aa4', 'aic-cube': '#a08063', 'aic-fix': '#94897a',
+      'aiv0-mte2': '#6484a0', 'aiv0-vec': '#6f9c94', 'aiv0-mte3': '#7f9270',
+      'aiv1-mte2': '#5d7891', 'aiv1-vec': '#618b84', 'aiv1-mte3': '#728466',
+    };
+    const INCORE_STATIC_COLORS = {
+      'aic-mte2': 'rgba(226,232,240,.20)', 'aic-cube': 'rgba(226,232,240,.38)', 'aic-fix': 'rgba(226,232,240,.28)',
+      'aiv0-mte2': 'rgba(226,232,240,.20)', 'aiv0-vec': 'rgba(226,232,240,.34)', 'aiv0-mte3': 'rgba(226,232,240,.20)',
+      'aiv1-mte2': 'rgba(226,232,240,.14)', 'aiv1-vec': 'rgba(226,232,240,.24)', 'aiv1-mte3': 'rgba(226,232,240,.14)',
+    };
+    const incoreRailCache = new Map();
+
+    function incoreRailKey(event) {
+      if (!event) return null;
+      if (event.core === 'aic') {
+        if (event.pipe === 'M') return 'aic-cube';
+        if (event.pipe === 'FIX') return 'aic-fix';
+        if (event.pipe === 'MTE2') return 'aic-mte2';
+        return null;
+      }
+      if (event.core === 'aiv0') {
+        if (event.pipe === 'MTE2') return 'aiv0-mte2';
+        if (event.pipe === 'V') return 'aiv0-vec';
+        if (event.pipe === 'MTE3') return 'aiv0-mte3';
+        return null;
+      }
+      if (event.core === 'aiv1') {
+        const uid = String(event.uid || '');
+        if (uid.includes('mte2')) return 'aiv1-mte2';
+        if (uid.includes('mte3')) return 'aiv1-mte3';
+        return 'aiv1-vec';
+      }
+      return null;
+    }
+
+    function incoreRailSegments(g) {
+      const lane = logicalLaneOf(g);
+      const block = state.scenario?.blocks?.[lane];
+      if (!block || !state.scenario?.byId || !global.PtoCsaQkPipelineInstance || !global.PtoCsaQkWork) return null;
+      const entry = block.entries.find(item => state.scenario.byId.get(item.id)?.valid) || block.entries[0];
+      const workItem = entry ? state.scenario.byId.get(entry.id) : null;
+      if (!workItem) return null;
+      const cacheKey = state.rank + ':' + lane + ':' + workItem.id + ':' + (workItem.valid ? 'v' : 'i');
+      if (incoreRailCache.has(cacheKey)) return incoreRailCache.get(cacheKey);
+      let result = null;
+      try {
+        const detail = global.PtoCsaQkWork.getWorkItemDetails(workItem.id, state.scenario.queue, state.scenario.blockCount);
+        const schedule = global.PtoCsaQkPipelineInstance.getLogicalSchedule(workItem, detail, { pipes: true });
+        if (schedule && schedule.span > 0 && schedule.events.length) {
+          const rails = {};
+          INCORE_RAIL_DEFS.forEach(def => { rails[def.key] = []; });
+          for (const event of schedule.events) {
+            const key = incoreRailKey(event);
+            if (!key) continue;
+            const start = Math.max(0, event.start / schedule.span);
+            const end = Math.min(1, (event.start + event.duration) / schedule.span);
+            if (end - start > 0.001) rails[key].push([start, end]);
+          }
+          result = { span: schedule.span, rails };
+        }
+      } catch (_) {
+        result = null;
+      }
+      incoreRailCache.set(cacheKey, result);
+      return result;
+    }
+
+    // The miniature strip shares the main bar's exact [startX, endX] interval.
+    function incoreRegionPct(g, rd, bounds, isStatic) {
+      if (isStatic) {
+        const scale = sharedStaticScale(rd, bounds);
+        const start = Math.max(0, Math.min(100, scale.start));
+        const end = Math.max(start, Math.min(100, scale.at(groupValidInfo(g).valid)));
+        return { start, width: Math.max(0.4, end - start) };
+      }
+      const pct = time => ((time - bounds.originUs) / bounds.spanUs) * 100;
+      const start = Math.max(0, Math.min(100, pct(g.aic.startUs)));
+      const end = Math.max(start, Math.min(100, pct(g.aiv0.endUs)));
+      return { start, width: Math.max(0.4, end - start) };
+    }
+
+    function buildIncorePanelHtml(g, rd, bounds, isStatic) {
+      const region = incoreRegionPct(g, rd, bounds, isStatic);
+      const data = incoreRailSegments(g);
+      const colors = isStatic ? INCORE_STATIC_COLORS : INCORE_RUNTIME_COLORS;
+      const gStr = 'G' + String(g.group).padStart(2, '0');
+      const lanes = INCORE_GROUPS.map((label, groupIndex) => {
+        const railsHtml = INCORE_RAIL_DEFS.slice(groupIndex * 3, groupIndex * 3 + 3).map(def => {
+          const segments = (data?.rails?.[def.key] || []).map(([start, end]) =>
+            '<span class="csa-rt-incore-seg" style="left:' + (start * 100).toFixed(3) + '%;width:' + Math.max(0.6, (end - start) * 100).toFixed(3) + '%;background:' + colors[def.key] + '"></span>'
+          ).join('');
+          return '<div class="csa-rt-incore-rail" data-rail="' + def.key + '">' + segments + '</div>';
+        }).join('');
+        return (
+          '<div class="csa-rt-incore-group">' +
+            '<span class="csa-rt-incore-tag">' + label + '</span>' +
+            '<div class="csa-rt-incore-canvas">' +
+              '<div class="csa-rt-incore-region" style="left:' + region.start.toFixed(4) + '%;width:' + region.width.toFixed(4) + '%">' + railsHtml + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      const modeLabel = isStatic ? 'Static 等权' : 'Runtime 实测';
+      return (
+        '<div class="csa-rt-incore-panel" data-rt-incore-panel="' + g.group + '" data-rt-open-instance="' + g.group + '" role="button" tabindex="0" aria-label="' + esc(gStr + ' · ' + modeLabel + '核内 Pipeline 九轨 · 进入核内') + '">' +
+          lanes +
+          '<span class="csa-rt-incore-enter" aria-hidden="true">进入核内 →</span>' +
+        '</div>'
+      );
     }
 
     function buildRowsHtml(rd, bounds, groups = orderedGroups(rd)) {
@@ -481,21 +631,22 @@
             : '<strong class="csa-rt-group-badge" data-rt-tip="' + esc(groupTip) + '">' + primaryId + '</strong><small>' + secondaryId + '</small>';
           const rowLabel = gStr + ' · ' + lStr + ' · Static 等权 ' + info.valid + ' valid / ' + info.slots + ' slots';
           return (
-            '<button type="button" class="csa-rt-row is-static-row' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + (isSel ? ' is-selected' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
+            '<button type="button" class="csa-rt-row is-static-row is-single-track' + (isExpanded ? ' is-incore-open' : '') + (isSel ? ' is-selected' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-expanded="' + isExpanded + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
               '<div class="csa-rt-col-id">' +
                 idHtml +
               '</div>' +
-              '<div class="csa-rt-track' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + '">' +
+              '<div class="csa-rt-track is-single-track">' +
                 '<div class="csa-rt-end-overlay is-single-overlay" aria-hidden="true">' +
                   '<span class="csa-rt-plan-line" data-rt-qk-start style="left:' + scale.start.toFixed(4) + '%"></span>' +
                   '<span class="csa-rt-static-line" style="left:' + meanPct.toFixed(4) + '%"></span>' +
                 '</div>' +
-                (isExpanded ? ['C','V0','V1'].map(label => '<div class="csa-rt-sublane"><span class="csa-rt-subtag">' + label + '</span><div class="csa-rt-lane-bg"><span class="csa-rt-bar" style="left:' + scale.start.toFixed(4) + '%;width:' + (scale.at(info.valid)-scale.start).toFixed(4) + '%"></span></div></div>').join('') : '<div class="csa-rt-single-lane">' + buildTaskRuler(g, rd, bounds, true) + '</div>') +
+                '<div class="csa-rt-single-lane">' + buildTaskRuler(g, rd, bounds, true) + '</div>' +
               '</div>' +
               '<div class="csa-rt-col-stat">' +
                 '<span class="csa-rt-stat-tasks is-static-val" data-morph-lane="' + info.lane + '" data-morph-role="lane-count" data-morph-count="' + info.valid + '">' + info.valid + ' tasks</span>' +
               '</div>' +
-            '</button>'
+            '</button>' +
+            (isExpanded ? buildIncorePanelHtml(g, rd, bounds, true) : '')
           );
         }).join('');
       }
@@ -504,23 +655,16 @@
       const sharedScale=sharedStaticScale(rd,bounds);
       const planEndPct=sharedScale.start;
       const pct = time => (time - originUs) / spanUs * 100;
-      const trackSpan = track => runtimeSpan(pct(track.startUs), pct(track.endUs), planEndPct);
       const staticMeanEndPct=sharedScale.mean;
       const qkEndPct = ((rd.qkEndUs - originUs) / spanUs) * 100;
 
       const act = state.selectedAct;
-      const planDim = (state.highlightStep && state.highlightStep !== 'csa_slots_build_valid_qk_plan') || (act && act !== 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
-      const qkDim = (state.highlightStep && state.highlightStep !== 'qk_pv') || (act === 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
-      const aicDim = qkDim || (act === 'act3-invalid-zero-flow' ? ' is-dimmed' : '');
-      const mergeDim = (state.highlightStep && state.highlightStep !== 'csa_merge_pack_publish') || (act === 'act1-qk-plan-barrier') ? ' is-dimmed' : '';
 
       return groups.map(g => {
         const isSel = g.group === state.selectedGroup;
         const isExpanded = state.expandAllTracks || state.expandedGroups.has(g.group);
         const isSlow = g.tier === 'slow';
         const isPlanOwner = state.showPlan && plan && g.group === plan.group;
-        const isPlanV0 = isPlanOwner && plan.core === g.aiv0.core;
-        const isPlanV1 = isPlanOwner && plan.core === g.aiv1.core;
         const wm = g.workMix || null;
         const info = groupValidInfo(g);
         const gStr = 'G' + String(g.group).padStart(2, '0');
@@ -535,71 +679,30 @@
         const rowStaticEndUs = g.aic.startUs + (info.valid / Math.max(1, sm.meanValid)) * sm.meanAicUs;
         const rowStaticPct = Math.max(0, Math.min(100, ((rowStaticEndUs - originUs) / spanUs) * 100));
 
-        const mergeBar = (m, isSingle) => {
-          if (!state.showMerge) return '';
-          const setupEnd = Math.min(m.endUs, m.startUs + m.setupUs);
-          const setupPart = m.setupUs > 1
-            ? '<span class="csa-rt-bar ' + (isSingle ? 'is-msetup-hairline' : 'is-msetup') + mergeDim + '" style="' + barStyle(m.startUs, setupEnd, originUs, spanUs) + '" title="Merge 等待 (Setup)：' + m.setupUs.toFixed(1) + ' µs（等待 qk_pv 慢组释放依赖）"></span>'
-            : '';
-          const kernPart = '<span class="csa-rt-bar is-mkern' + mergeDim + (act === 'act3-invalid-zero-flow' ? ' is-emph' : '') + '" style="' + barStyle(setupEnd, m.endUs, originUs, spanUs) + '" title="Merge 计算：' + m.kernelUs.toFixed(1) + ' µs（其中 66–68% 压缩块循环为无效零块）"></span>';
-          return setupPart + kernPart;
-        };
-
-        const planBarHtml = isOwnerSub => isOwnerSub
-          ? '<span class="csa-rt-bar is-plan' + planDim + (act === 'act1-qk-plan-barrier' ? ' is-emph' : '') + '" style="' + barStyle(plan.startUs, plan.endUs, originUs, spanUs) + '" title="csa_slots_build_valid_qk_plan · ' + plan.coreName + ' · ' + plan.durUs.toFixed(1) + ' µs（单核串行屏障，其余 71/72 核空转）"></span>'
-          : '';
-
         const rowLabel = lStr + ' · ' + info.valid + ' 任务' + (wm ? ' · ' + wm.sb0 + ' SB0 + ' + wm.cmp + ' CMP' : '') + ' · ' + g.aic.durUs.toFixed(0) + ' µs';
 
-        const trackBodyHtml = isExpanded
-          ? (
-              '<div class="csa-rt-sublane">' +
-                '<span class="csa-rt-subtag">C</span>' +
-                '<div class="csa-rt-lane-bg"><span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow' : 'is-qk-fast') + aicDim + '" style="' + trackSpan(g.aic) + '" title="AIC · C' + g.aic.core + ' · ' + g.aic.durUs.toFixed(1) + ' µs"></span></div>' +
-              '</div>' +
-              '<div class="csa-rt-sublane">' +
-                '<span class="csa-rt-subtag">V0</span>' +
-                '<div class="csa-rt-lane-bg">' +
-                  planBarHtml(isPlanV0) +
-                  '<span class="csa-rt-bar ' + (isSlow ? 'is-qk-slow-sub' : 'is-qk-fast-sub') + aicDim + '" style="' + trackSpan(g.aiv0) + '" title="AIV 0 · V' + g.aiv0.core + ' · qk_pv 执行"></span>' +
-                  mergeBar(g.merge0, false) +
-                '</div>' +
-              '</div>' +
-              '<div class="csa-rt-sublane">' +
-                '<span class="csa-rt-subtag is-muted">V1</span>' +
-                '<div class="csa-rt-lane-bg">' +
-                  planBarHtml(isPlanV1) +
-                  '<span class="csa-rt-bar is-aiv1' + (state.showAiv1Idle ? ' is-hatched' : '') + aicDim + '" style="' + trackSpan(g.aiv1) + '" title="AIV 1 · V' + g.aiv1.core + ' · valid_shape=[0,0] 管道握手"></span>' +
-                  mergeBar(g.merge1, false) +
-                '</div>' +
-              '</div>'
-            )
-          : (
-              '<div class="csa-rt-single-lane">' +
-                buildTaskRuler(g, rd, bounds, false) +
-                '<span class="csa-rt-static-tick" style="left:' + rowStaticPct.toFixed(2) + '%"></span>' +
-              '</div>'
-
-            );
-
         return (
-          '<button type="button" class="csa-rt-row' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + (isSel ? ' is-selected' : '') + (isSlow ? ' is-slow' : ' is-fast') + (isPlanOwner && act === 'act1-qk-plan-barrier' ? ' is-plan-focus' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
+          '<button type="button" class="csa-rt-row is-single-track' + (isExpanded ? ' is-incore-open' : '') + (isSel ? ' is-selected' : '') + (isSlow ? ' is-slow' : ' is-fast') + (isPlanOwner && act === 'act1-qk-plan-barrier' ? ' is-plan-focus' : '') + '" data-rt-group="' + g.group + '" data-rt-lane="' + info.lane + '" data-rt-valid-count="' + info.valid + '" data-rt-slot-count="' + info.slots + '" data-rt-expanded="' + isExpanded + '" data-rt-tip="' + esc(rowLabel) + '" aria-expanded="' + isExpanded + '" aria-pressed="' + isSel + '" aria-label="' + esc(rowLabel) + '">' +
             '<div class="csa-rt-col-id">' +
               '<span class="csa-rt-dot-tier ' + (isSlow ? 'is-slow' : 'is-fast') + '" aria-hidden="true"></span>' +
               idHtml +
             '</div>' +
-            '<div class="csa-rt-track' + (isExpanded ? ' is-expanded-tracks' : ' is-single-track') + '">' +
-              '<div class="csa-rt-end-overlay' + (isExpanded ? '' : ' is-single-overlay') + '" aria-hidden="true">' +
+            '<div class="csa-rt-track is-single-track">' +
+              '<div class="csa-rt-end-overlay is-single-overlay" aria-hidden="true">' +
                 (planEndPct != null ? '<span class="csa-rt-plan-line" data-rt-qk-start style="left:' + planEndPct.toFixed(4) + '%"></span>' : '') +
                 '<span class="csa-rt-static-line" style="left:' + staticMeanEndPct.toFixed(4) + '%"></span>' +
                 '<span class="csa-rt-end-line" style="left:' + qkEndPct.toFixed(2) + '%"></span>' +
               '</div>' +
-              trackBodyHtml +
+              '<div class="csa-rt-single-lane">' +
+                buildTaskRuler(g, rd, bounds, false) +
+                '<span class="csa-rt-static-tick" style="left:' + rowStaticPct.toFixed(2) + '%"></span>' +
+              '</div>' +
             '</div>' +
             '<div class="csa-rt-col-stat">' +
-              '<span class="csa-rt-stat-tasks" data-morph-lane="' + info.lane + '" data-morph-role="lane-count" data-morph-count="' + info.valid + '">' + info.valid + ' tasks</span>' +
+              '<span class="csa-rt-stat-tasks" data-morph-lane="' + info.lane + '" data-morph-role="lane-count" data-morph-count="' + info.valid + '">' + g.aic.durUs.toFixed(0) + ' µs</span>' +
             '</div>' +
-          '</button>'
+          '</button>' +
+          (isExpanded ? buildIncorePanelHtml(g, rd, bounds, false) : '')
         );
       }).join('');
     }
@@ -925,7 +1028,7 @@
               '<div class="csa-pop-heading">泳道叠加图层</div>' +
               '<div class="csa-pop-section">' +
                 layerRow('reference', 'Static 等权预期参考线', '显示等权任务的预期位置', state.showStaticReference) +
-                layerRow('tracks', '展开核内三轨 (C/V0/V1)', '同时展开全部 24 核组的核内子轨', state.expandAllTracks) +
+                layerRow('tracks', '展开核内九轨 Pipeline', '同时展开全部 24 核组的核内微缩泳道', state.expandAllTracks) +
                 (c?.qkPlan ? layerRow('plan', '入口 qk_plan', '1 AIV 单核串行屏障', state.showPlan) : '') +
                 layerRow('merge', '下游 Merge', '48 AIV Setup 等待与计算', state.showMerge) +
                 layerRow('aiv1', 'AIV 1 握手', '编译白盒空壳信号', state.showAiv1Idle) +
@@ -1270,6 +1373,7 @@
     }
 
     function buildSpatialMicroBarHtml() {
+      if (global.PtoStoryPipeline) return global.PtoStoryPipeline.legend(state.lens, staticMetrics(rankData()));
       const items = state.lens === 'static'
         ? '<span><i class="is-task-ruler"></i>有效任务</span><span><i class="is-static-ref"></i>等权均值</span>'
         : '<span><i class="is-sc-sb0"></i>S (SB0)</span><span><i class="is-sc-cmp"></i>C (CMP)</span><span><i class="is-static-ref"></i>Static 预期</span>';
@@ -1311,11 +1415,6 @@
       });
     }
 
-    function incoreEntryHtml() {
-      const group = state.selectedGroup;
-      return group == null ? '' : '<button type="button" class="csa-rt-incore-entry" data-rt-open-instance="' + group + '">G' + String(group).padStart(2, '0') + ' · 进入核内 →</button>';
-    }
-
     // A collapse at the bottom can put the old offset beyond the new scroll range.
     // Retain just that much space until the user scrolls back into the list.
     function restoreRowsScroll(rows, top) {
@@ -1326,9 +1425,229 @@
       rows.scrollTop = top;
     }
 
+    // D09-inspired high-clarity hover controller for outer Pipeline rows & C/V0/V1 sublanes.
+    // Strictly uses class toggles, transforms and fixed overlays so layout shift is 0px.
+    let hoveredRow = null;
+    let lastHoverTipKey = null;
+    let lastHoverPointer = null;
+
+    function ensureHoverOverlay(rows) {
+      if (!rows) return null;
+      let overlay = rows.querySelector('.csa-rt-hover-overlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.className = 'csa-rt-hover-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        overlay.hidden = true;
+        overlay.innerHTML =
+          '<span class="csa-rt-hover-anchor"></span>' +
+          '<span class="csa-rt-hover-crosshair"><span class="csa-rt-hover-crosshair-readout"></span></span>';
+        rows.append(overlay);
+      }
+      return overlay;
+    }
+
+    function clearRowHover() {
+      const rows = hoveredRow?.closest?.('.csa-rt-rows') || host.querySelector('.csa-rt-rows');
+      rows?.classList.remove('has-hover');
+      hoveredRow?.classList.remove('is-hovered');
+      const overlay = rows?.querySelector('.csa-rt-hover-overlay');
+      if (overlay) overlay.hidden = true;
+      hoveredRow = null;
+      lastHoverTipKey = null;
+      lastHoverPointer = null;
+      if (hoverTip?.classList.contains('is-rich')) {
+        hideHoverTip();
+      }
+    }
+
+    function buildRowHoverTipHtml(g, rd, bounds, isExpanded) {
+      const info = groupValidInfo(g);
+      const sm = staticMetrics(rd);
+      const isStatic = state.lens === 'static';
+      const gStr = 'G' + String(g.group).padStart(2, '0');
+      const lStr = 'L' + String(info.lane).padStart(2, '0');
+      const block = state.scenario?.blocks?.[info.lane];
+      const sb0 = block ? block.sb0Count : (g.workMix?.sb0 ?? 0);
+      const cmp = block ? block.cmpCount : (g.workMix?.cmp ?? 0);
+      const sbWeight = sb0;
+      const cmpWeight = cmp * 5;
+      const totalWeight = Math.max(1, sbWeight + cmpWeight);
+      const sbPct = Math.round((sbWeight / totalWeight) * 100);
+      const cmpPct = 100 - sbPct;
+
+      const row = (k, v, cls) =>
+        '<span class="csa-rt-tip-k">' + esc(k) + '</span>' +
+        '<span class="csa-rt-tip-v' + (cls ? ' ' + cls : '') + '">' + v + '</span>';
+
+      if (isStatic) {
+        const diffTasks = info.valid - sm.meanValid;
+        const diffStr = (diffTasks >= 0 ? '+' : '−') + Math.abs(diffTasks).toFixed(1) + ' tasks';
+        const lines = [
+          row('有效任务', '<b>' + info.valid + '</b> / ' + info.slots + ' tasks'),
+          row('均值差', esc(diffStr) + '（均值 ' + sm.meanValid.toFixed(1) + '）'),
+          row('S / C 构成', 'S ' + sb0 + ' · C ' + cmp + ' · 无效 ' + info.invalid),
+        ];
+        return (
+          '<div class="csa-rt-tip-head">' +
+            '<span class="csa-rt-tip-title">' + esc(lStr + ' · ' + gStr) + '</span>' +
+            '<span class="csa-rt-tip-badge">Static</span>' +
+          '</div>' +
+          '<div class="csa-rt-tip-grid">' + lines.join('') + '</div>' +
+          '<div class="csa-rt-tip-foot">' + (isExpanded ? '点击收起核内九轨 · 微缩泳道可直入核内' : '点击展开核内九轨 · 微缩泳道可直入核内') + '</div>'
+        );
+      }
+
+      const isSlow = g.tier === 'slow';
+      const tierBadge = isSlow
+        ? '<span class="csa-rt-tip-badge is-slow">慢组</span>'
+        : '<span class="csa-rt-tip-badge">快组</span>';
+      const meanDelta = g.aic.durUs - sm.meanAicUs;
+
+      const lines = [
+        row('AIC 耗时', '<b>' + fmtUs(g.aic.durUs) + '</b> · 较均值 ' + esc(fmtSigned(meanDelta)), isSlow ? 'is-emph' : ''),
+        global.PtoStoryPipeline ? global.PtoStoryPipeline.mix(row, sb0, cmp, sbWeight, cmpWeight)
+          : row('S / C 占比', 'S ' + sb0 + ' (' + sbPct + '%) · C ' + cmp + ' (' + cmpPct + '%)'),
+        row('任务槽位', info.valid + ' valid / ' + info.slots + ' slots（无效 ' + info.invalid + '）'),
+      ];
+      if (state.showMerge) {
+        lines.push(row('Merge', '等待 ' + g.merge0.setupUs.toFixed(1) + ' µs · 计算 ' + g.merge0.kernelUs.toFixed(1) + ' µs'));
+      }
+      if (state.showPlan && bounds.plan && g.group === bounds.plan.group) {
+        lines.push(row('qk_plan', bounds.plan.durUs.toFixed(1) + ' µs（1/72 核串行入口）'));
+      }
+      return (
+        '<div class="csa-rt-tip-head">' +
+          '<span class="csa-rt-tip-title">' + esc(lStr + ' · ' + gStr) + '</span>' +
+          tierBadge +
+        '</div>' +
+        '<div class="csa-rt-tip-grid">' + lines.join('') + '</div>' +
+        '<div class="csa-rt-tip-foot">' + (isExpanded ? '点击收起核内九轨 · 微缩泳道可直入核内' : '点击展开核内九轨 · 微缩泳道可直入核内') + '</div>'
+      );
+    }
+
+    function updateHoverOverlay(rows, row, g, rd, bounds, clientX) {
+      const overlay = ensureHoverOverlay(rows);
+      const track = row.querySelector('.csa-rt-track');
+      if (!overlay || !track) return;
+      const rowsRect = rows.getBoundingClientRect();
+      const trackRect = track.getBoundingClientRect();
+      const anchor = overlay.querySelector('.csa-rt-hover-anchor');
+      const crosshair = overlay.querySelector('.csa-rt-hover-crosshair');
+      const readout = overlay.querySelector('.csa-rt-hover-crosshair-readout');
+
+      const isStatic = state.lens === 'static';
+      let endPct;
+      if (isStatic) {
+        const info = groupValidInfo(g);
+        endPct = sharedStaticScale(rd, bounds).at(info.valid);
+      } else {
+        endPct = ((g.aiv0.endUs - bounds.originUs) / bounds.spanUs) * 100;
+      }
+      const anchorX = Math.max(0, Math.min(rowsRect.width - 1, trackRect.left - rowsRect.left + (endPct / 100) * trackRect.width));
+      anchor.style.transform = 'translateX(' + anchorX.toFixed(1) + 'px)';
+
+      overlay.style.top = rows.scrollTop + 'px';
+      overlay.style.height = rows.clientHeight + 'px';
+
+      const inTrack = clientX != null && clientX >= trackRect.left && clientX <= trackRect.right;
+      if (inTrack) {
+        const cursorX = Math.max(0, Math.min(rowsRect.width - 1, clientX - rowsRect.left));
+        const ratio = (clientX - trackRect.left) / Math.max(1, trackRect.width);
+        let labelText;
+        if (isStatic) {
+          const sm = staticMetrics(rd);
+          const scale = sharedStaticScale(rd, bounds);
+          const pct = ratio * 100;
+          const tasks = pct <= scale.start
+            ? 0
+            : ((pct - scale.start) / Math.max(0.001, scale.mean - scale.start)) * sm.meanValid;
+          labelText = tasks.toFixed(1) + ' tasks';
+        } else {
+          labelText = Math.max(0, ratio * bounds.spanUs).toFixed(0) + ' µs';
+        }
+        crosshair.hidden = false;
+        crosshair.style.transform = 'translateX(' + cursorX.toFixed(1) + 'px)';
+        readout.textContent = labelText;
+        readout.classList.toggle('is-flip-left', cursorX > rowsRect.width - 84);
+      } else {
+        crosshair.hidden = true;
+      }
+      overlay.hidden = false;
+    }
+
+    function applyRowHover(rows, row, clientX, clientY) {
+      if (!rows || !row) {
+        clearRowHover();
+        return;
+      }
+      const rd = rankData();
+      if (!rd) return;
+      const groupId = Number(row.dataset.rtGroup);
+      const g = rd.groups.find(item => item.group === groupId);
+      if (!g) return;
+      const bounds = windowBounds(rd);
+      const isExpanded = row.dataset.rtExpanded === 'true';
+
+      if (hoveredRow && hoveredRow !== row) {
+        hoveredRow.classList.remove('is-hovered');
+      }
+      rows.classList.add('has-hover');
+      row.classList.add('is-hovered');
+
+      hoveredRow = row;
+      if (clientX != null && clientY != null) {
+        lastHoverPointer = { x: clientX, y: clientY };
+      }
+
+      updateHoverOverlay(rows, row, g, rd, bounds, clientX);
+
+      const tipKey = state.lens + ':' + groupId + ':' + isExpanded + ':' + state.showMerge + ':' + state.showPlan;
+      const tip = getHoverTip();
+      if (tipKey !== lastHoverTipKey || tip.hidden || !tip.classList.contains('is-rich')) {
+        tip.classList.add('is-rich');
+        tip.innerHTML = buildRowHoverTipHtml(g, rd, bounds, isExpanded);
+        lastHoverTipKey = tipKey;
+      }
+      tip.hidden = false;
+      const anchorRect = row.getBoundingClientRect();
+      const px = clientX != null ? clientX : anchorRect.left + anchorRect.width * 0.5;
+      const py = clientY != null ? clientY : anchorRect.top + anchorRect.height * 0.5;
+      positionPointerTip(tip, px, py, anchorRect);
+    }
+
+    function onRowPointerMove(event) {
+      if (stopMorph) return;
+      const rows = event.target?.closest?.('.csa-rt-rows');
+      if (!rows) {
+        if (hoveredRow) clearRowHover();
+        return;
+      }
+      const row = event.target.closest('.csa-rt-row');
+      if (!row) {
+        if (hoveredRow) clearRowHover();
+        return;
+      }
+      applyRowHover(rows, row, event.clientX, event.clientY);
+    }
+
+    function onRowPointerOut(event) {
+      if (!hoveredRow) return;
+      const rows = hoveredRow.closest('.csa-rt-rows');
+      if (!rows || !rows.contains(event.relatedTarget)) {
+        clearRowHover();
+      }
+    }
+
+    host.addEventListener('pointermove', onRowPointerMove);
+    host.addEventListener('pointerout', onRowPointerOut);
+    host.addEventListener('pointerleave', clearRowHover);
+
     host.addEventListener('scroll', event => {
       const rows = event.target;
-      if (!rows.matches?.('.csa-rt-rows') || !rows.style.getPropertyValue('--rt-scroll-extent')) return;
+      if (!rows.matches?.('.csa-rt-rows')) return;
+      if (hoveredRow) clearRowHover();
+      if (!rows.style.getPropertyValue('--rt-scroll-extent')) return;
       const bottom = rows.clientHeight + rows.scrollTop;
       const last = rows.querySelector('.csa-rt-row:last-of-type');
       if (!rows.scrollTop || (last && bottom <= last.offsetTop + last.offsetHeight)) {
@@ -1341,27 +1660,192 @@
     function updateGroupRow(btn, clicked) {
       const rows = btn.closest('.csa-rt-rows');
       const top = rows.scrollTop;
+      const wasHovered = hoveredRow === btn;
+      const pointer = lastHoverPointer ? { ...lastHoverPointer } : null;
       const rd = rankData();
       const template = document.createElement('template');
       template.innerHTML = buildRowsHtml(rd, windowBounds(rd), rd.groups.filter(g => g.group === clicked))
         .replace(/\stitle="/g, ' data-rt-tip="');
       const next = template.content.firstElementChild;
+      const nextPanel = next.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? next.nextElementSibling : null;
       const previous = rows.querySelector('.csa-rt-row.is-selected');
       previous?.classList.remove('is-selected');
       previous?.setAttribute('aria-pressed', 'false');
       // Preserve the focused button, scroll container, critical path and sort controls.
       btn.className = next.className;
       btn.dataset.rtExpanded = next.dataset.rtExpanded;
+      btn.setAttribute('aria-expanded', next.getAttribute('aria-expanded') || 'false');
       btn.setAttribute('aria-pressed', next.getAttribute('aria-pressed'));
       btn.querySelector('.csa-rt-track').replaceWith(next.querySelector('.csa-rt-track'));
-      const toolbar = host.querySelector('.csa-rt-inline-sort');
-      toolbar.querySelector('.csa-rt-incore-entry')?.remove();
-      toolbar.insertAdjacentHTML('beforeend', incoreEntryHtml());
+      const currentPanel = btn.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? btn.nextElementSibling : null;
+      if (currentPanel) currentPanel.remove();
+      if (nextPanel) btn.after(nextPanel);
       drawSlowEnclosure();
       restoreRowsScroll(rows, top);
+      if (wasHovered) {
+        lastHoverTipKey = null;
+        applyRowHover(rows, btn, pointer?.x ?? null, pointer?.y ?? null);
+      }
+    }
+
+    // Read both layouts before starting any animation. Row order and rail order
+    // are invariant (single track + optional 9-rail strip), even when groups change rank.
+    function measureGroups(rows) {
+      const groups = new Map();
+      for (const row of rows.querySelectorAll('.csa-rt-row')) {
+        const bars = [...row.querySelectorAll('.csa-rt-sc-bar, .csa-rt-bar:not(.is-plan,.is-msetup,.is-mkern)')].map(el => {
+          const width = el.getBoundingClientRect().width;
+          const delay = width * parseFloat(el.style.getPropertyValue('--rt-delay') || 0) / 100;
+          const segments = [...el.children].map(seg => ({
+            el: seg, width: seg.getBoundingClientRect().width + 'px',
+            backgroundColor: getComputedStyle(seg).backgroundColor
+          }));
+          return { el, segments, frame: { width: width + 'px', '--rt-delay': delay + 'px',
+            backgroundColor: getComputedStyle(el).backgroundColor } };
+        });
+        const panel = row.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? row.nextElementSibling : null;
+        const micro = panel ? {
+          regions: [...panel.querySelectorAll('.csa-rt-incore-region')].map(el => {
+            const rect = el.getBoundingClientRect();
+            const host = el.parentElement.getBoundingClientRect();
+            return { el, left: rect.left - host.left, width: rect.width };
+          }),
+          segments: [...panel.querySelectorAll('.csa-rt-incore-seg')].map(el => ({ el, backgroundColor: getComputedStyle(el).backgroundColor })),
+        } : null;
+        groups.set(row.dataset.rtGroup, { row, bars, y: row.getBoundingClientRect().top, panel, micro });
+      }
+      return groups;
+    }
+
+    let stopMorph = null;
+    function changeLens(shell) {
+      stopMorph?.();
+      clearRowHover();
+      hideHoverTip();
+      const rows = shell.querySelector('.csa-rt-rows');
+      const top = rows.scrollTop;
+      const reduce = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const before = !reduce && measureGroups(rows);
+      const rd = rankData(), bounds = windowBounds(rd);
+      const isStatic = state.lens === 'static';
+      const oldAxis = shell.querySelector('.csa-rt-axis');
+      const enclosure = rows.querySelector('.csa-rt-slow-enclosure');
+      const hoverOverlay = rows.querySelector('.csa-rt-hover-overlay');
+      shell.classList.toggle('is-static-lens', isStatic);
+      if (opts.row2Slot) opts.row2Slot.innerHTML = buildSpatialRow2Html(rd);
+      const microBar = shell.querySelector('.csa-rt-micro-bar');
+      if (microBar) microBar.outerHTML = buildSpatialMicroBarHtml();
+      if (oldAxis) oldAxis.outerHTML = buildAxisHtml(rd, bounds);
+      rows.innerHTML = buildRowsHtml(rd, bounds).replace(/\stitle="/g, ' data-rt-tip="');
+      if (enclosure) rows.append(enclosure);
+      if (hoverOverlay) {
+        hoverOverlay.hidden = true;
+        rows.append(hoverOverlay);
+      }
+      restoreRowsScroll(rows, top);
+      global.PtoStoryPipeline?.reveal(rows);
+      drawSlowEnclosure();
+      if (reduce) return;
+
+      const after = measureGroups(rows);
+      const animations = [], outgoing = [];
+      const timing = { duration: 390, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' };
+      function tween(el, from, to) {
+        animations.push(el.animate([from, to], timing));
+      }
+      function fade(el, show) {
+        tween(el, { opacity: show ? 0 : 1 }, { opacity: show ? 1 : 0 });
+      }
+      function crossfade(prev, next) {
+        if (!prev || !next) return;
+        prev.classList.add('rt-outgoing');
+        prev.setAttribute('aria-hidden', 'true');
+        next.after(prev);
+        outgoing.push(prev);
+        fade(prev, false);
+        fade(next, true);
+      }
+
+      for (const [id, current] of after) {
+        const prev = before.get(id);
+        if (!prev) continue;
+        const dy = prev.y - current.y;
+        if (dy && state.sortBy === 'duration') {
+          tween(current.row, { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' });
+        }
+        current.bars.forEach(({ el, frame, segments }, i) => {
+          const old = prev.bars[i];
+          if (!old) return;
+          tween(el, old.frame, frame);
+          segments.forEach(({ el, width, backgroundColor }, j) => {
+            const src = old.segments[j];
+            if (!src) return;
+            tween(el, { width: src.width, backgroundColor: src.backgroundColor }, { width, backgroundColor });
+          });
+        });
+        if (current.panel && prev.panel && dy && state.sortBy === 'duration') {
+          tween(current.panel, { transform: 'translateY(' + dy + 'px)' }, { transform: 'none' });
+        }
+        // The retained bar and the 9-rail strip share one Morph: interval and
+        // pipe tint interpolate together, so no frame drifts or flickers.
+        if (current.micro && prev.micro) {
+          current.micro.regions.forEach((region, i) => {
+            const src = prev.micro.regions[i];
+            if (!src) return;
+            tween(region.el, { left: src.left + 'px', width: src.width + 'px' }, { left: region.left + 'px', width: region.width + 'px' });
+          });
+          current.micro.segments.forEach((segment, i) => {
+            const src = prev.micro.segments[i];
+            if (!src) return;
+            tween(segment.el, { backgroundColor: src.backgroundColor }, { backgroundColor: segment.backgroundColor });
+          });
+        }
+        for (const selector of ['.csa-rt-stat-tasks', '.csa-rt-task-ruler']) {
+          crossfade(prev.row.querySelector(selector), current.row.querySelector(selector));
+        }
+        const aux = '.is-plan,.is-msetup,.is-mkern,.csa-rt-static-tick';
+        if (isStatic) {
+          const tracks = current.row.querySelectorAll('.csa-rt-lane-bg,.csa-rt-single-lane');
+          prev.row.querySelectorAll('.csa-rt-lane-bg,.csa-rt-single-lane').forEach((track, i) => {
+            if (!tracks[i]) return;
+            track.querySelectorAll(aux).forEach(el => {
+              tracks[i].append(el);
+              outgoing.push(el);
+              fade(el, false);
+            });
+          });
+        } else current.row.querySelectorAll(aux).forEach(el => fade(el, true));
+      }
+      if (oldAxis) {
+        for (const selector of ['.csa-rt-axis-track', '.csa-rt-col-stat']) {
+          crossfade(oldAxis.querySelector(selector), shell.querySelector('.csa-rt-axis ' + selector));
+        }
+      }
+      const overlay = '.csa-rt-cp-strip' + (state.sortBy === 'duration' ? ',.csa-rt-slow-heading,.csa-rt-slow-enclosure' : '');
+      shell.querySelectorAll(overlay).forEach(el => {
+        tween(el, { opacity: Number(isStatic), visibility: 'visible' },
+          { opacity: Number(!isStatic), visibility: 'visible' });
+      });
+
+      // The underlying layout is already final. Cancel only this batch, so
+      // the next interaction sees clean DOM even before the next paint.
+      const events = new AbortController();
+      stopMorph = () => {
+        events.abort();
+        animations.forEach(animation => animation.cancel());
+        outgoing.forEach(el => el.remove());
+        stopMorph = null;
+      };
+      for (const type of ['pointerdown', 'keydown', 'resize', 'pagehide']) {
+        global.addEventListener(type, stopMorph, { capture: true, signal: events.signal });
+      }
+      if (animations.length) animations[0].onfinish = stopMorph;
+      else stopMorph();
     }
 
     function render() {
+      stopMorph?.();
+      clearRowHover();
       hideHoverTip();
       const rd = rankData();
       if (!rd) {
@@ -1385,7 +1869,7 @@
         '<div class="csa-rt-shell' + (hasInspector ? ' has-inspector' : '') + (state.showOptPanel ? ' has-opt-panel' : '') + (spatial ? ' is-spatial' : '') + (state.lens === 'static' ? ' is-static-lens' : '') + (!state.showStaticReference ? ' hide-static-reference' : '') + '" data-sort="' + state.sortBy + '">' +
           '<div class="csa-rt-main">' +
             (spatial ? buildSpatialCriticalPathHtml(rd) : buildStoryStripHtml(rd) + buildTopStripHtml(rd) + buildStepsHtml(rd, bounds)) +
-            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + incoreEntryHtml() + '</div>' + buildSlowGroupHeading(rd) +
+            '<div class="csa-rt-board">' + '<div class="csa-rt-inline-sort">' + buildSpatialSortHtml() + '</div>' + buildSlowGroupHeading(rd) +
               '<div class="csa-rt-rows">' + buildRowsHtml(rd, bounds).replace(/\stitle="/g, ' data-rt-tip="') + '<div class="csa-rt-slow-enclosure" aria-hidden="true"></div>' + '</div>' +
               buildAxisHtml(rd, bounds) +
             '</div>' +
@@ -1398,6 +1882,7 @@
         drawSlowEnclosure();
       }
       if (prevScroll != null) restoreRowsScroll(host.querySelector('.csa-rt-rows'), prevScroll);
+      global.PtoStoryPipeline?.reveal(host.querySelector('.csa-rt-rows'));
     }
 
     host.addEventListener('change', event => {
@@ -1418,6 +1903,7 @@
     }
 
     function onClick(event) {
+      stopMorph?.();
       const cpStepEl = event.target.closest?.('[data-rt-step]');
       if (cpStepEl && cpStepEl.tagName !== 'BUTTON') {
         const s = cpStepEl.getAttribute('data-rt-step');
@@ -1425,7 +1911,7 @@
         render();
         return;
       }
-      const btn = event.target.closest('button');
+      const btn = event.target.closest('button, [data-rt-incore-panel]');
       if (!btn) return;
       if (btn.dataset.rtPopToggle) {
         event.stopPropagation();
@@ -1481,7 +1967,6 @@
           } else if (nextAct === 'act2-qk-pv-parity') {
             state.showMerge = true;
             state.sortBy = 'duration';
-            runtimeSort = 'duration';
             state.highlightStep = null;
           } else if (nextAct === 'act3-invalid-zero-flow') {
             state.showMerge = true;
@@ -1500,8 +1985,6 @@
       }
       if (btn.dataset.rtSort) {
         state.sortBy = btn.dataset.rtSort;
-        if (state.lens === 'static') staticSort = state.sortBy;
-        else runtimeSort = state.sortBy;
         render();
         return;
       }
@@ -1576,6 +2059,12 @@
     host.addEventListener('click', onClick);
     host.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
+      const incorePanel = event.target.closest?.('[data-rt-incore-panel]');
+      if (incorePanel) {
+        event.preventDefault();
+        incorePanel.click();
+        return;
+      }
       const cpStepEl = event.target.closest?.('[data-rt-step]');
       if (!cpStepEl || cpStepEl.tagName === 'BUTTON') return;
       event.preventDefault();
@@ -1609,10 +2098,13 @@
       : null;
     cpResizeObserver?.observe(host);
 
+    const onWinBlur = () => clearRowHover();
     const onDocPointerDown = event => {
       if (!host.isConnected) {
         document.removeEventListener('pointerdown', onDocPointerDown);
         document.removeEventListener('keydown', onDocKeyDown);
+        window.removeEventListener('blur', onWinBlur);
+        clearRowHover();
         hideHoverTip();
         hoverTip?.remove();
         hoverTip = null;
@@ -1627,6 +2119,7 @@
       if (!host.isConnected) {
         document.removeEventListener('pointerdown', onDocPointerDown);
         document.removeEventListener('keydown', onDocKeyDown);
+        window.removeEventListener('blur', onWinBlur);
         return;
       }
       if (event.key === 'Escape' && state.openPopover) {
@@ -1636,15 +2129,23 @@
     };
     document.addEventListener('pointerdown', onDocPointerDown);
     document.addEventListener('keydown', onDocKeyDown);
+    window.addEventListener('blur', onWinBlur);
 
     function update(next) {
       if (!next) return;
+      const shell = host.querySelector('.csa-rt-shell.is-spatial');
+      if (shell && Object.keys(next).length === 1 && (next.lens === 'static' || next.lens === 'runtime')) {
+        if (state.lens !== next.lens) {
+          state.lens = next.lens;
+          changeLens(shell);
+        }
+        return;
+      }
       const rankChanged = next.rank != null && next.rank !== state.rank;
       if (next.rank != null) state.rank = next.rank;
       if (next.scenario) state.scenario = next.scenario;
       if (next.lens === 'static' || next.lens === 'runtime') {
         state.lens = next.lens;
-        state.sortBy = state.lens === 'static' ? staticSort : runtimeSort;
       }
       if (next.selectedAct !== undefined) {
         state.selectedAct = next.selectedAct || null;
@@ -1662,7 +2163,6 @@
       update,
       getViewState: () => ({
         state: { ...state, scenario: null, expandedGroups: [...state.expandedGroups], openPopover: null },
-        runtimeSort, staticSort,
         scrollTop: host.querySelector('.csa-rt-rows')?.scrollTop ?? 0,
       }),
     };

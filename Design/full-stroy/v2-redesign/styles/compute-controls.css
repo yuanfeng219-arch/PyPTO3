@@ -1,0 +1,77 @@
+/* Shared canvas controls for work allocation and timing. */
+#csaExplorer:is([data-active-tab="assignment"],[data-active-tab="pipeline"]) {
+  --work-surface: #202020;
+  & :is(.csa-qk-canvas-controls,.csa-global-lens,.csa-rt-inline-sort .csa-t2-seg,.csa-qp-item-stepper) {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    padding: 4px !important;
+    border: none !important;
+    background: var(--work-surface) !important;
+    border-radius: 999px !important;
+    gap: 2px !important;
+    height: var(--canvas-tools-height) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  & .csa-qk-canvas-controls .segmented-control {
+    display: flex;
+    padding: 0 !important;
+    gap: 2px !important;
+    margin: 0 4px !important;
+    height: auto !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  & :is(.csa-qk-canvas-controls,.csa-global-lens,.csa-rt-inline-sort .csa-t2-seg,.csa-qp-item-stepper) :is(button,.csa-qk-loop-toggle),
+  & .csa-qk-drawer :is([data-qk-close],.csa-qk-cross-actions button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: var(--story-hit) !important;
+    height: var(--story-hit) !important;
+    min-width: var(--story-hit) !important;
+    padding: 0 12px !important;
+    font: 500 12px/18px var(--ss-font) !important;
+    background: transparent !important;
+    color: var(--ss-text-secondary) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 999px !important;
+    text-shadow: none !important;
+  }
+  & .csa-qk-canvas-controls :is([data-qk-play],[data-qk-replay]),
+  & .csa-qk-drawer [data-qk-close] { width: var(--story-hit) !important; padding: 0 !important; }
+  & .csa-qk-canvas-controls [data-qk-speed] { padding: 0 8px !important; font-variant-numeric: tabular-nums !important; }
+  & .csa-qk-canvas-controls svg { width: 16px; height: 16px; }
+  & :is(.csa-qk-canvas-controls,.csa-global-lens,.csa-rt-inline-sort .csa-t2-seg,.csa-qp-item-stepper,.csa-qk-drawer) :is(button,.csa-qk-loop-toggle):hover {
+    color: var(--ss-text) !important;
+    background: #363636 !important;
+  }
+  & :is(.csa-qk-canvas-controls,.csa-global-lens,.csa-rt-inline-sort .csa-t2-seg,.csa-qp-item-stepper) :is(button.is-selected,button[aria-pressed="true"],.csa-qk-loop-toggle.is-checked),
+  & .csa-qk-drawer .csa-qk-cross-actions button.csa-rt-cta-primary {
+    color: #111 !important;
+    background: var(--ss-selection) !important;
+  }
+}
+
+#csaExplorer:is([data-active-tab="assignment"],[data-active-tab="pipeline"]) {
+  & .csa-qp-item-picker .explorer-dropdown-trigger, & .csa-qp-unit-nav [data-qp-back] {
+    height: var(--story-hit) !important;
+    font: 500 12px/18px var(--ss-font) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    color: var(--ss-text) !important;
+    background: #242424 !important;
+    padding-inline: 14px !important;
+  }
+  & .csa-qp-unit-nav [data-qp-back] { display: inline-flex; gap: 4px; align-items: center; background: transparent !important; }
+  & .csa-qp-unit-nav button:hover { background: #333 !important; }
+  & .csa-qp-unit-nav svg { pointer-events: none; }
+
+  & .ca-timing { display: flex; align-items: center; gap: 6px; font: 500 12px/18px var(--ss-font); }
+  & .csa-qp-item-picker > span { display: none; }
+}

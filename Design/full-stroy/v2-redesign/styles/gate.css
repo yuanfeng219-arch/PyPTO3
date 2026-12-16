@@ -1,0 +1,613 @@
+/* ==========================================================================
+   v2-redesign Acceptance Gate (#view-gate) · Bento High-Fidelity Override
+   Strictly consumes Global --ui-* Design Tokens (Zero Border / Zero Divider)
+   ========================================================================== */
+.structured-main:has(#view-gate:not([hidden])) {
+  background: var(--ui-canvas) !important;
+  border-top: none !important;
+  padding: 84px clamp(24px, 2.5vw, 36px) 180px !important;
+}
+
+#view-gate {
+  max-width: none !important;
+  margin: 0;
+  width: 100%;
+  font-size: var(--ui-fs-sm);
+}
+
+.gate-bento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-bento-gap);
+  width: 100%;
+}
+
+.gate-bento .release-top {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(300px, 1fr);
+  gap: var(--ui-bento-gap);
+  align-items: stretch;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 1040px) {
+  .gate-bento .release-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gate-card {
+  position: relative;
+  background: var(--ui-card) !important;
+  border: none !important;
+  border-radius: var(--ui-card-radius) !important;
+  padding: var(--ui-card-pad) !important;
+  box-shadow: var(--ui-card-shadow) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-card-gap);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gate-card-hero {
+  background: var(--ui-glow-pass), var(--ui-card-hero) !important;
+  min-height: 360px;
+}
+
+.gate-card-verdict {
+  min-height: 360px;
+  padding-left: 20px !important;
+}
+
+.gate-card-wide {
+  min-height: 224px;
+}
+
+/* 卡片头部与裸线性图标 */
+.gate-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gate-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gate-title-ico {
+  color: var(--ss-text-secondary);
+  flex: none;
+}
+
+.gate-card-head h3 {
+  margin: 0;
+  font-size: var(--ui-fs-title) !important;
+  font-weight: 600;
+  color: var(--ss-text);
+  letter-spacing: -0.01em;
+}
+
+.gate-sub-meta,
+.gate-ver-badge {
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+}
+
+.gate-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 帕累托轴切换分段胶囊 */
+.gate-bento .pareto-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--ui-surface-subtle);
+  border: none !important;
+  margin: 0 !important;
+}
+
+.gate-bento .pareto-switch button {
+  height: 26px !important;
+  padding: 0 11px !important;
+  font-size: var(--ui-fs-xs) !important;
+  font-weight: 500;
+  border-radius: 999px !important;
+  background: transparent;
+  color: var(--ss-text-secondary);
+  border: none !important;
+}
+
+.gate-bento .pareto-switch button:hover {
+  background: var(--ui-pill-fill);
+  color: var(--ss-text);
+}
+
+.gate-bento .pareto-switch button[aria-pressed="true"] {
+  background: var(--ss-selection) !important;
+  color: var(--ss-selection-ink) !important;
+  font-weight: 600;
+}
+
+/* 帕累托图例 */
+.gate-bento .pareto-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: var(--ui-fs-xs) !important;
+  color: var(--ss-text-muted);
+  margin: -2px 0 0 !important;
+}
+
+.gate-bento .pareto-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gate-bento .leg-dash {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 1.5px dashed var(--ss-text-secondary);
+}
+
+.gate-bento .leg-zone {
+  display: inline-block;
+  width: 12px;
+  height: 9px;
+  border-radius: 3px;
+  background: rgba(52, 211, 153, 0.22);
+}
+
+.gate-bento .leg-wire {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ui-base-neutral);
+}
+
+.gate-bento .leg-cross {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ui-accent-hot);
+  line-height: 1;
+}
+
+/* 帕累托 SVG 面块与字号 */
+.pareto-svg-wrap {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-height: 268px;
+}
+
+.gate-bento #gatePareto {
+  width: 100%;
+  height: auto !important;
+  display: block;
+  overflow: visible;
+}
+
+.pareto-plot-band {
+  fill: var(--ui-surface-band);
+}
+
+.pareto-feasible-zone {
+  fill: url(#gateFeasibleGrad);
+  filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.28));
+}
+
+:root[data-theme="light"] .pareto-feasible-zone {
+  fill: url(#gateFeasibleGrad);
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.22));
+}
+
+.gate-bento .pareto-target {
+  stroke: rgba(52, 211, 153, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+
+.gate-bento .pareto-wall {
+  stroke: rgba(251, 113, 133, 0.5);
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+
+.pareto-callout-bg {
+  fill: var(--ui-callout-bg);
+}
+
+.pareto-callout-text {
+  fill: var(--ui-callout-fg);
+  font-family: var(--ss-font-data);
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+}
+
+.gate-bento .pareto-axis,
+.gate-bento .pareto-axis-title {
+  font-size: var(--ui-fs-xs) !important;
+  fill: var(--ss-text-muted);
+}
+
+.gate-bento .pareto-run-label {
+  font-size: var(--ui-fs-xs) !important;
+  font-weight: 500;
+}
+
+.gate-bento .pareto-point.muted .pareto-dot {
+  fill: transparent;
+  stroke: var(--ui-base-neutral);
+  stroke-width: 1.6;
+}
+
+.gate-bento .pareto-point.pass .pareto-dot {
+  fill: #0a2e22;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.gate-bento .pareto-point.fail .pareto-dot {
+  fill: var(--ui-accent-hot);
+}
+
+.gate-bento .pareto-point.warn .pareto-dot {
+  fill: var(--ui-accent-warn);
+}
+
+/* 选中态：去掉生硬双线框，改用彩色实心点 + 柔和彩色 fill 发光晕 */
+.gate-bento .pareto-point .pareto-reticle {
+  fill: transparent !important;
+  stroke: none !important;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.gate-bento .pareto-point[aria-pressed="true"] .pareto-reticle {
+  opacity: 1 !important;
+  fill: rgba(129, 140, 248, 0.24) !important;
+  stroke: none !important;
+  filter: drop-shadow(0 0 8px rgba(129, 140, 248, 0.55));
+}
+
+.gate-bento .pareto-point[aria-pressed="true"].muted .pareto-dot {
+  fill: var(--ui-accent-improve) !important;
+  stroke: #ffffff !important;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px rgba(129, 140, 248, 0.85));
+}
+
+.gate-bento .pareto-point[aria-pressed="true"].pass .pareto-reticle {
+  fill: rgba(52, 211, 153, 0.24) !important;
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.6));
+}
+
+.gate-bento .pareto-point[aria-pressed="true"].pass .pareto-dot {
+  fill: var(--ui-accent-pass) !important;
+  stroke: #ffffff !important;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.9));
+}
+
+.gate-bento .pareto-point[aria-pressed="true"].fail .pareto-reticle {
+  fill: rgba(251, 113, 133, 0.24) !important;
+  filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.6));
+}
+
+.gate-bento .pareto-point[aria-pressed="true"].fail .pareto-dot {
+  fill: var(--ui-accent-hot) !important;
+  stroke: #ffffff !important;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.9));
+}
+
+.gate-bento .pareto-point[aria-pressed="true"].warn .pareto-reticle {
+  fill: rgba(251, 146, 60, 0.24) !important;
+  filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.6));
+}
+
+.gate-bento .pareto-point[aria-pressed="true"].warn .pareto-dot {
+  fill: var(--ui-accent-warn) !important;
+  stroke: #ffffff !important;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.9));
+}
+
+/* 右侧签核结论窄卡 */
+.gate-bento .release-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 !important;
+}
+
+.gate-bento .release-picks button {
+  height: 26px !important;
+  padding: 0 11px !important;
+  font-size: var(--ui-fs-xs) !important;
+  border-radius: 999px !important;
+  background: var(--ui-pill-fill);
+  color: var(--ss-text-secondary);
+  border: none !important;
+}
+
+.gate-bento .release-picks button:hover {
+  background: var(--ui-pill-fill-hover);
+  color: var(--ss-text);
+}
+
+.gate-bento .release-picks button[aria-pressed="true"] {
+  background: var(--ss-selection) !important;
+  color: var(--ss-selection-ink) !important;
+  font-weight: 600;
+}
+
+.gate-kpi-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.gate-kpi-num-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.gate-kpi-num {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ss-text);
+}
+
+.gate-kpi-unit {
+  font-size: 14px;
+  color: var(--ss-text-muted);
+}
+
+.gate-kpi-subrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gate-kpi-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ss-text-secondary);
+}
+
+.gate-kpi-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* 全局纯中性灰底语义 Tag */
+.gate-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ui-pill-fill);
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  color: var(--ss-text-secondary);
+  white-space: nowrap;
+}
+
+.gate-tag.pass { color: var(--ui-accent-pass); }
+.gate-tag.warn { color: var(--ui-accent-warn); }
+.gate-tag.fail { color: var(--ui-accent-hot); }
+
+.gate-bento .release-rationale {
+  margin: 0 !important;
+  font-size: var(--ui-fs-sm) !important;
+  line-height: 1.55;
+  color: var(--ss-text-secondary);
+}
+
+.gate-meta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--ui-surface-subtle);
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+}
+
+.gate-bento .release-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.gate-bento .release-primary {
+  height: 36px;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  background: var(--ss-selection) !important;
+  color: var(--ss-selection-ink) !important;
+}
+
+.gate-bento .release-secondary {
+  height: 36px;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-size: var(--ui-fs-xs) !important;
+  font-weight: 500;
+  background: var(--ui-pill-fill) !important;
+  color: var(--ss-text) !important;
+}
+
+.gate-bento .release-secondary:hover {
+  background: var(--ui-pill-fill-hover) !important;
+}
+
+.gate-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gate-bento .release-reason {
+  margin: 0 !important;
+  font-size: var(--ui-fs-xs) !important;
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.gate-bento .release-deep {
+  padding: 2px 0 !important;
+  font-size: var(--ui-fs-xs) !important;
+  color: var(--ss-text-muted) !important;
+  background: transparent !important;
+  white-space: nowrap;
+  flex: none;
+}
+
+.gate-bento .release-deep:hover {
+  color: var(--ss-text) !important;
+  background: transparent !important;
+}
+
+/* Row 2 全宽：极端边界与压力覆盖矩阵（4×2 无框柔和面块） */
+.gate-artifacts-drawer {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ui-drawer-bg);
+}
+
+.gate-artifacts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gate-artifact-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--ui-pill-fill);
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-secondary);
+}
+
+.gate-bento #gateBoundaryMatrix {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  border: none !important;
+  margin-top: 2px;
+}
+
+@media (max-width: 1040px) {
+  .gate-bento #gateBoundaryMatrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .gate-bento #gateBoundaryMatrix {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gate-bento .boundary-cell {
+  background: var(--ui-surface-subtle) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.boundary-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.boundary-cell-top strong {
+  font-size: var(--ui-fs-sm);
+  font-weight: 600;
+  color: var(--ss-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.boundary-bucket {
+  font-size: var(--ui-fs-xs) !important;
+  color: var(--ss-text-muted);
+}
+
+.boundary-metric {
+  margin: 2px 0 0 !important;
+  font-size: var(--ui-fs-xs) !important;
+  color: var(--ss-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gate-bento .boundary-track {
+  height: var(--ui-track-h) !important;
+  border-radius: 999px;
+  background: var(--ui-track-bg) !important;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.gate-bento .boundary-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ui-accent-pass);
+}
+
+.gate-bento .boundary-cell.warn .boundary-track i {
+  background: var(--ui-accent-warn);
+}
+
+.gate-bento .boundary-cell.fail .boundary-track i {
+  background: var(--ui-accent-hot);
+}
+

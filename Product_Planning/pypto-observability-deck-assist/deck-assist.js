@@ -483,18 +483,38 @@ const DeckLocalEditor = (() => {
   }
   api.navigate=action;
   /* === 看片台：静态缩略图，避免复制活动原型控制器 === */
-  function thumbnail(wrap){
+  function thumbnail(wrap,index){
     const frame=document.createElement('div');frame.className='ppto-assist-deck-thumb';
-    const clone=wrap.querySelector('article').cloneNode(true);
-    clone.querySelectorAll('script,.ppto-assist-deck-resize').forEach(n=>n.remove());
-    clone.querySelectorAll('[id]').forEach(n=>{const id=n.id; const next='thumb-'+Math.random().toString(36).slice(2);clone.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(a.value.includes('url(#'+id+')'))el.setAttribute(a.name,a.value.replaceAll('url(#'+id+')','url(#'+next+')'));}));n.id=next;});
+    const source=wrap.querySelector(':scope > article.slide') || wrap.querySelector('article');
+    if(!source){const empty=document.createElement('div');empty.className='ppto-assist-deck-proto-label';empty.textContent='该页暂无可预览的版式';frame.append(empty);return frame;}
+    const clone=source.cloneNode(true);
+    clone.querySelectorAll('script,.ppto-assist-deck-resize,.shortcut-help').forEach(n=>n.remove());
+    clone.querySelectorAll('video').forEach(v=>{v.removeAttribute('autoplay');v.pause?.();});
+    const idMap=new Map();
+    clone.querySelectorAll('[id]').forEach((n,i)=>idMap.set(n.id,'thumb-'+index+'-'+i));
+    clone.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{let v=a.value;idMap.forEach((next,old)=>{v=v.split('url(#'+old+')').join('url(#'+next+')');if(v==='#'+old)v='#'+next;});if(v!==a.value)n.setAttribute(a.name,v);}));
+    idMap.forEach((next,old)=>{const node=clone.querySelector('[id="'+old.replace(/"/g,'\\"')+'"]');if(node)node.id=next;});
     clone.querySelectorAll('[contenteditable]').forEach(n=>n.removeAttribute('contenteditable'));
-    clone.querySelectorAll('iframe').forEach(n=>{const label=document.createElement('div');label.className='ppto-assist-deck-proto-label';label.textContent=n.title || '交互原型';n.replaceWith(label);});
+    clone.querySelectorAll('a,button,summary,input,select,textarea').forEach(n=>{if(n.namespaceURI==='http://www.w3.org/2000/svg'){['href','xlink:href','target','rel'].forEach(a=>n.removeAttribute(a));return;}const span=document.createElement('span');span.className=n.className;span.innerHTML=n.innerHTML;n.replaceWith(span);});
+    const slot=clone.querySelector('.p12-slot-hint');
+    if(slot){slot.style.opacity='1';slot.style.color='#c9d6f7';slot.style.background='#11141c';slot.style.border='0';slot.style.fontSize='30px';slot.style.lineHeight='1.5';slot.textContent='Layer Atlas 实机原型 · 层栈空间锚点与四级穿透';}
+    const painPane=clone.querySelector('.p13-pain-pane');
+    if(painPane&&painPane.parentElement){const body=painPane.parentElement;body.style.position='relative';const dock=document.createElement('div');dock.className='ppto-assist-deck-proto-label';dock.style.cssText='position:absolute;left:0;top:0;right:auto;bottom:auto;width:844px;height:100%;border-radius:16px;font-size:30px;display:grid;place-items:center;padding:8%;text-align:center';dock.textContent='Layer Atlas 实机原型 · 演示时停靠为左侧画布';body.insertBefore(dock,painPane);}
+    clone.querySelectorAll('iframe').forEach(n=>{const label=document.createElement('div');label.className='ppto-assist-deck-proto-label';label.textContent='实机原型 · '+(n.title || '交互原型');n.replaceWith(label);});
     clone.querySelectorAll('.ppto-assist-step-hidden,.ppto-assist-deck-selected').forEach(n=>n.classList.remove('ppto-assist-step-hidden','ppto-assist-deck-selected'));
-    clone.querySelectorAll('[inert],[aria-hidden]').forEach(n=>{n.removeAttribute('inert');n.removeAttribute('aria-hidden');});
+    clone.querySelectorAll('[inert],[aria-hidden],[tabindex]').forEach(n=>{n.removeAttribute('inert');n.removeAttribute('aria-hidden');n.removeAttribute('tabindex');});
     clone.inert=true;clone.setAttribute('aria-hidden','true');frame.append(clone);
-    requestAnimationFrame(()=>clone.style.transform='scale('+frame.clientWidth/1440+')');return frame;
+    return frame;
   }
+  function scaleThumbnails(){
+    document.querySelectorAll('.ppto-assist-deck-thumb').forEach(frame=>{
+      const clone=frame.querySelector('.slide');
+      const width=frame.clientWidth;
+      if(!clone||!width)return;
+      clone.style.transform='scale('+width/1440+')';
+    });
+  }
+
   let overviewSelection=0, overviewFocus=null, overviewPhase='', overviewFlight=null, overviewOrigin=0, overviewPending=null;
   const overview=$('ppto-assist-overviewModal'), grid=$('ppto-assist-overviewGrid'), nav=$('ppto-assist-deck-nav');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -511,14 +531,15 @@ const DeckLocalEditor = (() => {
       const button=document.createElement('button');button.type='button';button.className='ppto-assist-light-table-tile';button.dataset.ov=String(i);
       if(i===api.current)button.setAttribute('aria-current','page');
       const caption=document.createElement('span');caption.className='ppto-assist-light-table-caption';
-      const number=document.createElement('span');number.textContent=slide.dataset.pageLabel || String(document.getElementById('p06b-architecture') && i>=7 ? i : i+1).padStart(2,'0');
+      const number=document.createElement('span');const insertedBefore=slides().slice(0,i).filter(s=>s.dataset.pageLabel).length;number.textContent=slide.dataset.pageLabel || String(i+1-insertedBefore).padStart(2,'0');
       const title=document.createElement('span');title.textContent=slide.dataset.title;
       const chapter=document.createElement('small');chapter.className='ppto-assist-light-table-chapter';chapter.textContent=chapterName(slide);
       caption.append(number,title,chapter);button.append(caption);button.title=slide.dataset.title;
-      const frame=document.createElement('div');frame.className='ppto-assist-light-table-frame';frame.setAttribute('aria-hidden','true');frame.append(thumbnail(slide));
+      const frame=document.createElement('div');frame.className='ppto-assist-light-table-frame';frame.setAttribute('aria-hidden','true');frame.append(thumbnail(slide,i));
       card.append(button,frame);grid.append(card);
     });
     $('ppto-assist-light-table-count').textContent=slides().length+' 页';
+    requestAnimationFrame(scaleThumbnails);
   };
   async function flyOverview(index,entering){
     if(reduced.matches||root.dataset.view!=='slide')return;
@@ -556,7 +577,7 @@ const DeckLocalEditor = (() => {
     }
   };
   api.selectOverview=index=>api.toggleOverview(false,index);
-  window.addEventListener('resize',()=>overviewFlight?.finish());
+  window.addEventListener('resize',()=>{overviewFlight?.finish();scaleThumbnails();});
   function chapterName(slide){const index=slide.dataset.chapter?slides().findIndex(s=>s.dataset.chapter===slide.dataset.chapter):slides().indexOf(slide);return document.querySelector(`.ppto-assist-chap-btn[data-goto="${index}"]`)?.textContent||(slide.dataset.title||'').split('：')[0];}
   function updateShell(){
     $('ppto-assist-deck-current-chapter').textContent=chapterName(active());
@@ -736,7 +757,7 @@ const DeckLocalEditor = (() => {
   window.addEventListener('beforeunload',e=>{if(dirty&&!speaker){e.preventDefault();e.returnValue='';}});
   window.addEventListener('storage',e=>{if(e.key===draftKey&&e.newValue){storageConflict=true;status('另一窗口更新了草稿；请导出本窗口副本后再继续');}});
   window.addEventListener('hashchange',()=>{const match=location.hash.match(/^#p(\d+)$/i);if(match)api.go(Number(match[1])-1);});
-  new ResizeObserver(()=>{document.querySelectorAll('.ppto-assist-deck-thumb').forEach(f=>{const s=f.querySelector('article');if(s)s.style.transform='scale('+f.clientWidth/1440+')';});}).observe(document.body);
+  new ResizeObserver(()=>scaleThumbnails()).observe(document.body);
   if(!speaker){
     try{
       availableDraft=JSON.parse(localStorage.getItem(draftKey)||localStorage.getItem('pypto-observability-editable:'+location.pathname)||'null');

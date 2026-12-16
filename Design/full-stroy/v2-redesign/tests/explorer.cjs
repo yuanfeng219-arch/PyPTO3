@@ -1,0 +1,230 @@
+const { chromium } = require('playwright'),
+  assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--no-proxy-server'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }),
+      errors = [];
+    page.on('pageerror', (e) => {
+      console.log(e.stack.slice(0, 450));
+      errors.push(e.message);
+    });
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(r.status() + ' ' + r.url());
+    });
+    page.setDefaultTimeout(10000);
+    const wait = (ms) => page.waitForTimeout(ms);
+    await page.goto(
+      (process.env.FULL_STORY_URL || 'http://127.0.0.1:8796/Design/full-stroy/v2-redesign/') +
+        'index.html?act=2&round=2',
+      { timeout: 20000 }
+    );
+    await page.click('[data-investigation-open=precision]', { timeout: 30000 });
+    const f = page.frameLocator('#toolModalIframe'),
+      el = (s) => f.locator(s),
+      click = async (s) => el(s).first().click(),
+      tab = async (t) => {
+        await page.click('#toolModalSwitch [data-tool=' + t + ']');
+        await wait(900);
+      };
+    await el('[data-precision-locate]').waitFor({ timeout: 30000 });
+    await wait(600);
+    const lens = (mode) => click('.csa-global-lens button:has-text("' + mode + '")');
+    await tab('pipeline');
+    const dock = el('.story-zoom:visible'),
+      picker = el('.csa-qp-item-picker .explorer-dropdown-trigger');
+    async function shell(name) {
+      const nav = page.locator('#toolModalSwitch');
+      assert.equal(await nav.locator('[aria-selected=true]').getAttribute('data-tool'), name);
+      assert.equal(await el('#csaExplorer').getAttribute('data-active-tab'), name);
+      assert.match(
+        await page.locator('#toolStandaloneLink').getAttribute('href'),
+        new RegExp('view=' + name + '&')
+      );
+      assert.match(await nav.evaluate((e) => getComputedStyle(e).backdropFilter), /liquid-slab/);
+      assert.equal(await nav.locator('[role=slider]').count(), 2);
+      if (await dock.count()) {
+        const bounds = await dock.boundingBox();
+        assert.equal(Math.round(bounds.x + bounds.width), page.viewportSize().width - 16);
+        assert.equal(Math.round(bounds.y + bounds.height), page.viewportSize().height - 16);
+        assert.match(await dock.evaluate((e) => getComputedStyle(e).backdropFilter), /liquid-slab/);
+      }
+    }
+    await shell('pipeline');
+    assert.equal(await el('.viz2-pi-event--op').count(), 21);
+    assert.equal(await el('.story-op [data-op-surface="capsule"][stroke=none]').count(), 21);
+    assert.equal(await el('.story-op [data-op-surface="badge"]').count(), 21);
+    assert.equal(await el('.viz2-pi-event--dma [data-kind=op]').count(), 0);
+    for (const [uid, category] of [
+      ['aic:gather-kv', 'cache'],
+      ['aic:cube-qk:hb0', 'matmul'],
+      ['aiv0:exp:hb0', 'activation'],
+    ]) {
+      const item = el('[data-csa-pi-uid="' + uid + '"]');
+      assert.equal(await item.locator('[data-op-category]').getAttribute('data-op-category'), category);
+      assert.equal(await item.evaluate((e) => getComputedStyle(e).borderTopWidth), '0px');
+    }
+    const glyph = await el('.story-op [data-kind=op]').first().elementHandle();
+    await click('[data-csa-pi-zoom="1.18"]');
+    await click('[data-csa-pi-fit]');
+    assert.ok(await glyph.evaluate((node) => node.isConnected), 'camera keeps OP nodes');
+    await glyph.dispose();
+    await picker.press('Enter');
+    await wait(450);
+    assert.equal(await picker.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    await wait(250);
+    assert.equal(await picker.getAttribute('aria-expanded'), 'false');
+    await picker.click();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await wait(550);
+    assert.match(await picker.innerText(), /Work Item 24/);
+    await click('[data-qp-prev]');
+    await wait(500);
+    await picker.click();
+    await el('.viz2-pi-viewport').click({ position: { x: 2, y: 2 } });
+    assert.equal(await picker.getAttribute('aria-expanded'), 'false');
+    const panel = el('.csa-qp-instance .csa-tensor-stage:visible');
+    const close = async () => {
+      await panel.locator('[data-tensor-close]').click();
+      await wait(350);
+    };
+    const dump = async () => {
+      await panel.locator('[data-tensor-tab="dump"]').click();
+      await wait(200);
+    };
+    const key = async (uid) => {
+      await el('[data-csa-pi-uid="' + uid + '"]').press('Enter');
+      await wait(500);
+    };
+    for (const [id, op, ratio] of [
+      ['aiv0:exp:hb0', 'Exponential', 1],
+      ['aiv0:cast:hb0', 'BF16 Cast', 1],
+      ['aiv0:row-sum:hb0', 'Row Sum', 1 / 16],
+      ['aic:cube-pv:hb0', 'PV Matmul', 4],
+    ]) {
+      await key(id);
+      assert.equal(await el('.viz2-pi-event.is-selected').count(), 1);
+      assert.match(await panel.locator('.broadcast-op').innerText(), new RegExp(op));
+      assert.equal(await panel.locator('.broadcast-op [data-op-surface=badge]').count(), 1);
+      assert.equal(await panel.locator('[data-tensor-play] svg').count(), 1);
+      const geo = await panel.locator('[data-side=output] .tensor-tile rect').first().boundingBox();
+      assert.ok(Math.abs(geo.width / geo.height - ratio) < 0.01, op + ' logical tile');
+      await dump();
+      assert.equal(await panel.locator('[data-tensor-tab=dump]').innerText(), '数值与精度');
+      if (op === 'Exponential') {
+        assert.equal(await panel.locator('[data-tensor-runtime]').count(), 1);
+        await panel.locator('[data-tensor-runtime]').click();
+        await wait(700);
+        assert.match(await panel.innerText(), /132 \/ 4,096.*1, 113/);
+        assert.match(await el('.story-time').innerText(), /498.50/);
+        assert.match(await panel.innerText(), /非设备 Dump/);
+        const reads = [];
+        for (const mode of ['ratio', 'abs', 'rel', 'actual', 'golden']) {
+          await panel.locator('[data-precision-mode=' + mode + ']').click();
+          reads.push(await panel.locator('.precision-ratio').innerText());
+        }
+        console.log('metrics', reads);
+        assert.deepEqual(reads.slice(0, 3), ['1.171×tol', '5.55e-3', '0.9344%']);
+        assert.equal(new Set(reads).size, 5);
+        for (const width of [768, 935, 1440]) {
+          await page.setViewportSize({ width, height: width === 1440 ? 900 : width === 935 ? 720 : 700 });
+          await wait(420);
+          await shell('pipeline');
+          const inside = await el('.story-op:not([hidden]) svg').evaluateAll((list) =>
+            list.every((svg) => {
+              const text = svg.querySelector('text');
+              if (!text.textContent) return true;
+              const r = text.getBoundingClientRect(),
+                icon = svg.querySelector('circle').getBoundingClientRect();
+              return r.left >= icon.right && r.right <= svg.getBoundingClientRect().right + 1;
+            })
+          );
+          assert.ok(inside, 'glyph label clears badge at ' + width);
+        }
+      }
+      assert.equal(await panel.locator('.precision-dump').count(), 1);
+      await close();
+    }
+    await key('aiv0:exp:hb1');
+    await dump();
+    assert.match(await panel.innerText(), /未采集/);
+    await close();
+    await click('[data-qp-back]');
+    await wait(850);
+    await shell('pipeline');
+    await lens('Static');
+    await wait(900);
+    assert.equal(await el('.csa-rt-row[data-rt-group]').count(), 24);
+    assert.match(await el('.csa-rt-micro-bar').innerText(), /25–26/);
+    await lens('Runtime');
+    await wait(850);
+    assert.match(await el('.csa-rt-micro-bar').innerText(), /1∶5/);
+    await el('[data-rt-group="0"]').first().hover();
+    await wait(350);
+    assert.match(await el('.csa-rt-hover-tip:visible').innerText(), /31.0% \/ 69.0%/);
+    // Switch the selected lane before opening L00, since clicking a selected row clears it.
+    await click('.csa-rt-row[data-rt-group="3"]');
+    await click('.csa-rt-row[data-rt-group="0"]');
+    await click('[data-rt-open-instance="0"]');
+    await wait(900);
+    await shell('pipeline');
+    await tab('assignment');
+    await shell('assignment');
+    await wait(800);
+    for (const width of [935, 768, 1440]) {
+      await page.setViewportSize({ width, height: width === 1440 ? 900 : width === 935 ? 720 : 700 });
+      await wait(450);
+      await shell('assignment');
+      const group = await el('.csa-qk-canvas-controls').boundingBox(),
+        zoom = await dock.boundingBox();
+      assert.ok(
+        group.x + group.width <= zoom.x || group.y + group.height <= zoom.y,
+        'Assignment buttons at ' + width
+      );
+    }
+    await click('[data-qk-phase=ordering]');
+    await wait(1800);
+    await el('[data-qk-item="0"]').first().press('Enter');
+    await wait(900);
+    const item = el('[data-qk-item="0"]').first();
+    assert.equal(await item.getAttribute('aria-pressed'), 'true');
+    assert.ok(
+      await item.locator('rect').evaluate((r) => {
+        const style = getComputedStyle(r),
+          probe = r.ownerDocument.createElement('span');
+        probe.style.color = style.getPropertyValue('--ss-selection');
+        return probe.style.color && style.fill === probe.style.color && style.stroke === 'none';
+      }),
+      'selected item uses selection fill without stroke'
+    );
+    const ix = await item.boundingBox(),
+      num = await item.locator('.story-current').boundingBox();
+    assert.ok(Math.abs(ix.x + ix.width / 2 - num.x - num.width / 2) < 1, 'selected item index');
+    await click('[data-qk-open-pipeline]:visible');
+    await wait(1200);
+    await shell('pipeline');
+    assert.equal(await el('.csa-rt-row.is-selected').getAttribute('data-rt-lane'), '0');
+    await tab('graph');
+    await shell('graph');
+    await click('[data-csa-graph-scale="instances"]');
+    await wait(850);
+    assert.ok((await el('.story-instance [data-op-surface="badge"]').count()) > 0);
+    await el('.story-instance[data-canonical-symbol=qk_exp]').first().press('Enter');
+    await wait(500);
+    assert.equal(await el('.story-instance[data-canonical-symbol=qk_exp][aria-pressed=true]').count(), 1);
+    assert.equal(await el('.story-instance[data-csa-ig-node=qk-exp-hb0] [data-op-surface]').count(), 0);
+    assert.ok(await el('.story-instance[data-csa-ig-node=qk-exp-hb0] .ai-role-tensor').count());
+    assert.match(await el('.csa-tensor-stage:visible').innerText(), /132 \/ 4,096/);
+    console.log('Graph, Assignment, Pipeline and evidence identity passed.');
+    console.log('errors', errors);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

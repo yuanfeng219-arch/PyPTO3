@@ -217,6 +217,7 @@
     if(typeof m.onDone==='function'){try{m.onDone(target,prevTab);}catch(_){}}
   }
   function beginViewScrub(fromView,toView,opts){
+    leaveAssignment();
     if(!root||!tabs.includes(fromView)||!tabs.includes(toView)||fromView===toView)return false;
     const reduced=!!(global.matchMedia&&global.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if(reduced)return false;
@@ -596,7 +597,7 @@
   function nearestObject(id){while(id){if(graphToObject[id])return graphToObject[id];id=id.slice(0,id.lastIndexOf('/'));}return null;}
   function isQkFocus(focus){return !!focus&&(['request','query','work-item','lane'].includes(focus.kind)||focus.semanticId===qkPvId);}
   function setFocus(focus){state.focus=focus;state.rank=focus?.rank??state.rank;if(focus){const stage=stageForAssignment(focus);state.assignmentStage=stage;state.pipelineStage=stage;}state.views.graph.nodeId=null;state.views.graph.edgeId=null;state.views.graph.inspectorOpen=false;if(qkController)qkController.setSelection(qkSelection());}
-  function qkSelection(){const f=state.focus;return f?.kind==='request'?{type:'request',requestIndex:f.requestIndex}:f?.kind==='query'?{type:'query',tokenIndex:f.tokenIndex,requestIndex:f.requestIndex}:f?.kind==='work-item'?{type:'item',id:f.workItemId}:f?.kind==='lane'?{type:'block',block:f.blockId}:null;}
+  function qkSelection(){const f=state.focus;return f?.kind==='request'?{type:'request',requestIndex:f.requestIndex}:f?.kind==='query'?{type:'query',tokenIndex:f.tokenIndex,requestIndex:f.requestIndex}:f?.kind==='work-item'||(global.PtoStoryAssignment&&f?.kind==='lane'&&f.workItemId!=null)?{type:'item',id:f.workItemId}:f?.kind==='lane'?{type:'block',block:f.blockId}:null;}
   // Pipeline 工具栏的 Rank 下拉：只改 Assignment 的 Scenario 状态（qkController.setRank），
   // 由它的 onContext 回写 Shared Focus 的 rank，再按新 Context / Scenario 重渲染当前 Tab。
   function qkSetRank(rank){
@@ -984,6 +985,7 @@
     });
   }
   function applyLensToViews(){
+    assignmentDetail?.refresh();
     const lens=effectiveLens();
     if(root){
       root.dataset.analysisLens=lens;
@@ -1390,6 +1392,11 @@
       });
     }
   }
+  let assignmentDetail=null;
+  function leaveAssignment(){
+    assignmentDetail?.destroy();
+    assignmentDetail=null;
+  }
   function ensureQkController(qkHost){
     if(!qkHost)return;
     if(qkController){
@@ -1399,6 +1406,25 @@
       return;
     }
     qkController=global.PtoCsaQkWork.create(qkHost,{
+      onDrill:(scenario,lane,id,groupOf)=>{
+        if(state.tab!=='assignment'||assignmentDetail)return;
+        cancelActiveMorph();
+        assignmentDetail=global.PtoCsaAssignmentDetail.mount(qkHost,{
+          scenario,lane,id,groupOf,rank:qkController.getState().rank,getLens:effectiveLens,
+          onBack:leaveAssignment,
+          onPipeline:item=>{
+            const d=global.PtoCsaQkWork.getWorkItemDetails(item.id,scenario.queue,scenario.blockCount);
+            setFocus({kind:'work-item',rank:qkController.getState().rank,scenarioId:item.scenarioId,
+              moduleId:qkPvId,operationId:qkPvId+'/dispatch',workItemId:item.id,requestIndex:item.requestIndex,
+              tokenIndex:item.token,positionId:item.positionId,sparseBlockIndex:item.sparseBlock,valid:item.valid,
+              validKvCount:item.validKvCount,queuePosition:d.queuePosition,laneId:d.block,laneIteration:d.iteration});
+            state.tab='pipeline';
+            state.pipelineStage=qkPvId;
+            state.pipelineScale=effectiveLens()==='runtime'?'runtime':'instances';
+            render();
+          }
+        });
+      },
       onSource:qkSource,
       rank:state.focus?.rank??state.rank,
       viewMode:effectiveLens(),
@@ -1415,7 +1441,12 @@
         state.pipelineStage=qkPvId;
         if(payload?.lane!=null){
           const sc=qkController?.getScenario?.();
-          setFocus({kind:'lane',rank:state.rank,scenarioId:sc?.items?.[0]?.scenarioId||null,moduleId:qkPvId,operationId:qkPvId+'/dispatch',blockId:payload.lane,laneId:payload.lane});
+          // The lane drives the overview. Keep the item's identity on the return trip.
+          const origin=global.PtoStoryAssignment && state.focus?.kind==='work-item' &&
+            sc?.byId.has(state.focus.workItemId) && state.focus.rank===state.rank ? state.focus : null;
+          setFocus({kind:'lane',rank:state.rank,scenarioId:sc?.items?.[0]?.scenarioId||null,moduleId:qkPvId,
+            operationId:qkPvId+'/dispatch',blockId:payload.lane,laneId:payload.lane,
+            ...(origin?{workItemId:origin.workItemId}:{})});
         }
         renderWithMorph(fromTab,'pipeline',()=>{
           state.tab='pipeline';
@@ -1482,6 +1513,7 @@
     qkPipelineController.update(isQkFocus(state.focus)?state.focus:null,context,qkController?.getScenario(),state.pipelineScale,state.activeStoryAct,effectiveLens());
   }
   function render(){
+    leaveAssignment();
     incoreMorph?.cancel();
     if(global.PtoCsaGraphMorph?.isActive())global.PtoCsaGraphMorph.cancel();
     setGraphHostVisibility(false);
@@ -1791,7 +1823,8 @@
     if(state.tab!=='graph')details();chrome();
   }
   function open(button){if(!root)mount();if(state.open)return;trigger=button;state.open=true;root.hidden=false;const area=document.getElementById('ideWorkarea');area.dataset.visualization2='open';previousInert=[...area.children].filter(el=>el!==root).map(el=>[el,el.inert]);previousInert.forEach(([el])=>el.inert=true);render();root.querySelector('[data-csa-tab="'+state.tab+'"]').focus();}
-  function close(){if(!state.open)return;global.PtoCsaGraphMorph?.cancel();setGraphHostVisibility(false);cancelActiveMorph();saveCamera();navigationReturn=null;qkController?.pause();stageControllers.get(activeKernelStage)?.pause();semanticController?.destroy();semanticController=null;state.open=false;root.hidden=true;delete document.getElementById('ideWorkarea').dataset.visualization2;previousInert.forEach(([el,inert])=>el.inert=inert);previousInert=[];trigger?.isConnected&&trigger.focus({preventScroll:true});}
+  function close(){
+    leaveAssignment();if(!state.open)return;global.PtoCsaGraphMorph?.cancel();setGraphHostVisibility(false);cancelActiveMorph();saveCamera();navigationReturn=null;qkController?.pause();stageControllers.get(activeKernelStage)?.pause();semanticController?.destroy();semanticController=null;state.open=false;root.hidden=true;delete document.getElementById('ideWorkarea').dataset.visualization2;previousInert.forEach(([el,inert])=>el.inert=inert);previousInert=[];trigger?.isConnected&&trigger.focus({preventScroll:true});}
   document.addEventListener('click',e=>{const b=e.target.closest('[data-visualization2-open]');if(b&&global.PtoComputeIDE.getScene()==='csa')open(b);});
   function getActiveKernel(){
     const visibleStage=activeKernelStage||(state.tab==='graph'?state.graphStage:state.tab==='pipeline'?state.pipelineStage:state.assignmentStage);
@@ -1826,6 +1859,7 @@
     chrome();
   }
   function switchTab(nextTab,opts){
+    leaveAssignment();
     if(!tabs.includes(nextTab))return;
     cancelActiveMorph();
     saveCamera();
@@ -1985,4 +2019,34 @@
     setQkWorkload:w=>{qkController?.setWorkload?.(w);},
     setQkPosition:p=>{qkController?.setPosition?.(p);}
   });
+  // Opt-in wheel bridge when embedded inside presentation deck P22 (?p22Deck=1)
+  if(global.parent!==global&&new URLSearchParams(global.location.search).get('p22Deck')==='1'){
+    let deckExpanded=false;
+    global.addEventListener('message',e=>{
+      if(e.data?.type==='pto-p22-state')deckExpanded=Boolean(e.data.expanded);
+    });
+    global.addEventListener('wheel',e=>{
+      if(e.ctrlKey||Math.abs(e.deltaY)<6)return;
+      if(!deckExpanded){
+        if(e.deltaY>0){
+          e.preventDefault();
+          e.stopPropagation();
+          global.parent.postMessage({type:'pto-demo-wheel',slideId:'p22',deltaY:e.deltaY},'*');
+        }
+        return;
+      }
+      // When expanded: swipe down on top bar or when inner scroll container is at top collapses back to P22
+      if(e.deltaY<0){
+        let el=e.target;
+        while(el&&el!==document.body&&el!==document.documentElement){
+          const st=getComputedStyle(el);
+          if(/(auto|scroll)/.test(st.overflowY)&&el.scrollHeight>el.clientHeight+2&&el.scrollTop>2)return;
+          el=el.parentElement;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        global.parent.postMessage({type:'pto-demo-wheel',slideId:'p22',deltaY:e.deltaY},'*');
+      }
+    },{capture:true,passive:false});
+  }
 })(window);

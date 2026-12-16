@@ -815,8 +815,8 @@
         ? `<i class="viz2-pi-ev-dot" style="--ev-color:${EVENT_META[b.syncOut].color}"></i>`
         : '';
       return `<button type="button" class="${cls}" data-csa-pi-uid="${esc(b.uid)}" data-graph-symbol="${esc(b.symbol)}" data-pipe="${esc(b.pipe || '')}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px" title="${esc(b.debugTip)}">
-        <span class="viz2-pi-event__head">${b.icon ? opIcon(b.icon) : ''}<b>${esc(b.title)}</b>${dot}</span>
-        <small>${esc(b.subtitle)}</small>
+        ${global.PtoStoryPipeline && b.kind==='op-pill' ? '<span class="story-op"></span>' : `<span class="viz2-pi-event__head">${b.icon ? opIcon(b.icon) : ''}<b>${esc(b.title)}</b>${dot}</span>
+        <small>${esc(b.subtitle)}</small>`}
         ${b.pipe === 'cube' ? '<span class="qk-segments" aria-hidden="true"><i>K0</i><i>K1</i><i>K2</i><i>K3</i></span>' : ''}
       </button>`;
     }).join('');
@@ -921,17 +921,18 @@
     host.innerHTML = `<div class="viz2-pipeline-instance csa-qp-instance">
       <div class="viz2-pi-viewport" tabindex="0">
         <div class="viz2-pi-scene" data-csa-pi-scene></div>
-        <div class="viz2-pi-tools csa-qp-footer-tools">
+        ${global.PtoStoryPipeline ? global.PtoStoryGraph.zoomDock('pipeline') : `<div class="viz2-pi-tools csa-qp-footer-tools">
           <button type="button" class="btn btn-ghost btn-sm" data-csa-pi-zoom="0.85" aria-label="缩小">−</button>
           <output data-csa-pi-scale>85%</output>
           <button type="button" class="btn btn-ghost btn-sm" data-csa-pi-zoom="1.18" aria-label="放大">＋</button>
           <button type="button" class="btn btn-ghost btn-sm" data-csa-pi-fit>适应</button>
-        </div>
+        </div>`}
       </div>
       <aside class="pto-ide-frame__pane viz2-pi-inspector" data-csa-pi-inspector hidden></aside>
     </div>`;
 
-    if (options.stepper) host.querySelector('.viz2-pi-tools').prepend(options.stepper);
+    const story = global.PtoStoryPipeline?.mount(host, options.stepper);
+    if (!story && options.stepper) host.querySelector('.viz2-pi-tools').prepend(options.stepper);
     const instance = host.querySelector('.viz2-pipeline-instance');
     const viewport = host.querySelector('.viz2-pi-viewport');
     const scene = host.querySelector('[data-csa-pi-scene]');
@@ -940,6 +941,7 @@
 
     function applyCamera() {
       scene.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.scale})`;
+      story?.scale(scene, nodes, cam.scale);
       scaleOut.textContent = `${Math.round(cam.scale * 100)}%`;
     }
 
@@ -1021,6 +1023,7 @@
         paths.forEach(path => path.setAttribute('d',d));
         dot.setAttribute('cx',x);
       }
+      if (story && (t === 0 || t === 1)) story.scale(scene, nodes, cam.scale, true);
       if (reuse) {
         const a = nodes.get('aic:gather-kv'), b = nodes.get('aic:mte2-pv:hb0');
         const x = a.x + a.w/2, end = b.x + b.w/2, y = layout.reuseArcs[0].y;
@@ -1032,6 +1035,7 @@
     function highlight() {
       const selected = selection?.uid || edges.find(e => e.edge.id === selection?.id)?.edge.fromUid;
       const active = nodes.get(hovered || selected)?.block;
+      story?.describe(active, runtime, layout.trace);
       // m/l is a side output of the reductions, independent of PV and O.
       const statsStore = b => b.families?.includes('mi');
       const outputBranch = b => b.stage === 'pv' || b.families?.includes('oi') || b.syncOut === 'V2C_PIPE';
@@ -1039,6 +1043,7 @@
         && !(statsStore(active) && outputBranch(b)) && !(statsStore(b) && outputBranch(active));
       for (const {block,el} of nodes.values()) {
         el.classList.toggle('is-selected',block.uid === selected);
+        if (story) el.setAttribute('aria-pressed',String(block.uid === selected));
         el.classList.toggle('is-linked',related(block));
       }
       for (const {el,edge} of edges) {
@@ -1065,8 +1070,9 @@
       stopMorph();
       runtime = next && !!layout.trace;
       scene.classList.toggle('is-runtime',runtime);
+      if (story) highlight();
       for (const {block,el} of nodes.values()) {
-        el.title = runtime ? block.runtime.tip : block.title + ' · ' + block.debugTip;
+        el.title = runtime ? block.runtime.tip : block.title + ' · ' + (story ? block.subtitle + ' · ' : '') + block.debugTip;
         el.setAttribute('aria-label',el.title);
       }
       if (animate && (selection || kvMode)) tensorStage.refresh();
@@ -1207,11 +1213,15 @@
     };
   }
 
-  global.PtoCsaQkPipelineInstance = Object.freeze({ mount, getLogicalSchedule(item, detail) {
-    const layout = buildLayout(item, detail, {pipe:false});
+  global.PtoCsaQkPipelineInstance = Object.freeze({ mount, getLogicalSchedule(item, detail, options) {
+    // `pipes` keeps each event on its real sub-pipe (MTE2 / Cube / FIX / Vector / MTE3),
+    // so the outer 9-rail miniature follows the same phases as the in-core view.
+    const showPipes = !!options?.pipes;
+    const layout = buildLayout(item, detail, {pipe:showPipes});
+    const pipeCode = {cube:'M',vec:'V',mte2:'MTE2',mte3:'MTE3',fix:'FIX'};
     return {span:layout.maxT, events:layout.blocks.filter(b=>b.stage!=='mask').map(b=>({
       start:(b.x-layout.xOrigin)/UNIT_W, duration:b.w/UNIT_W,
-      core:b.core, pipe:b.core==='aiv1'?'SYNC':({cube:'M',vec:'V',mte2:'MTE2',mte3:'MTE3',fix:'FIX'}[b.pipe]||b.pipe),
+      core:b.core, pipe:!showPipes&&b.core==='aiv1'?'SYNC':(pipeCode[b.pipe]||b.pipe),
       name:b.title, hb:b.hb, slot:b.slot, uid:b.uid
     }))};
   } });

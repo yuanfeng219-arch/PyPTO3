@@ -60,7 +60,7 @@ async function run(browser, embedded, width, height) {
     focus:PtoCsaExplorer.getState().focus,sort:document.querySelector('.csa-rt-shell').dataset.sort,
     expanded:[...document.querySelectorAll('[data-rt-expanded="true"]')].map(e=>e.dataset.rtGroup),
     scroll:document.querySelector('.csa-rt-rows').scrollTop,
-    group:document.querySelector('.csa-rt-incore-entry').dataset.rtOpenInstance
+    group:document.querySelector('[data-rt-incore-panel]').dataset.rtOpenInstance
   }));
   async function checkLens(lens){
     assert.equal(await page.evaluate(()=>PtoCsaExplorer.getState().analysisLens),lens);
@@ -83,7 +83,8 @@ async function run(browser, embedded, width, height) {
     await page.locator('.csa-rt-inline-sort [data-rt-sort="group"]').click();
     if(lens==='runtime')for(const g of [2,3,4,5,6]){await page.locator(`[data-rt-group="${g}"]`).click();await page.waitForTimeout(300);}
     await page.locator('[data-rt-group="1"]').click();await settle(page);
-    assert.equal(await page.locator('[data-rt-group="1"] .csa-rt-sublane').count(),3);
+    assert.equal(await page.locator('[data-rt-group="1"] + .csa-rt-incore-panel .csa-rt-incore-rail').count(),9);
+    assert.equal(await page.locator('[data-rt-group="1"].is-single-track .csa-rt-sc-bar').count(),1);
     const lane=await page.locator('[data-rt-group="1"]').getAttribute('data-rt-lane');
     await page.locator('.csa-rt-rows').evaluate(el=>el.scrollTop=36);
     const before=await overview();
@@ -91,7 +92,7 @@ async function run(browser, embedded, width, height) {
     assert.equal(before.group,'1');
     assert.ok(before.scroll>0 && before.expanded.length>1,JSON.stringify(before));
     if(lens==='static')await screenshot('static-pipeline-before-incore');
-    await page.locator('.csa-rt-incore-entry').click();await settle(page);
+    await page.locator('[data-rt-group="1"] + .csa-rt-incore-panel').click();await settle(page);
     assert.equal(await page.locator('.csa-qk-pipeline-host').getAttribute('data-level'),'item');
     assert.equal(await page.evaluate(()=>PtoCsaExplorer.getState().focus.laneId),Number(lane));
     await checkItem(lens==='static'?'structure':'runtime');

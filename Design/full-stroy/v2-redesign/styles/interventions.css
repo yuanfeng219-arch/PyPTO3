@@ -1,0 +1,803 @@
+/* ==========================================================================
+   v58 · Clickable Expert Intervention Marks & Graphical Decision Cards (定位 A)
+   ========================================================================== */
+.ls-human-mark,
+.bs-human-mark,
+.sw-human-mark {
+  cursor: pointer;
+}
+.sw-human-mark:focus {
+  outline: none;
+}
+.intervention-pill { transition: fill 140ms ease; }
+.ls-human-mark:hover > path,
+.bs-human-mark:hover > path,
+.sw-human-mark:hover .sw-human-diamond {
+  filter: drop-shadow(0 0 5px rgba(192, 132, 252, 0.52));
+}
+
+/* Focused 440px Single-Intervention Card (.iv-card extends .cc-card) */
+.iv-pill {
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  height: 26px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #000;
+  background: var(--intervention-pill);
+  border: 0;
+  white-space: nowrap;
+}
+.iv-card .cc-scope-chip { border: 0; }
+.iv-card .cc-foot { background: transparent; flex-wrap: wrap; }
+#interventionBackdrop.iv-preview {
+  display: block;
+  pointer-events: none;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.iv-preview .iv-card {
+  position: fixed;
+  pointer-events: auto;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overscroll-behavior: contain;
+}
+.iv-preview .iv-card > * { flex-shrink: 0; }
+.iv-preview .cc-head { padding: 14px 16px 4px 20px; }
+.iv-preview .cc-block { padding: 10px 20px; }
+.iv-preview .cc-foot { padding: 4px 20px 16px; }
+.iv-preview .iv-svg { width: 100%; height: auto; }
+.iv-preview .cc-head-left { flex-wrap: wrap; }
+.iv-icon { flex: none; pointer-events: none; }
+#scene [aria-controls="interventionCard"] text { dominant-baseline: central; }
+#scene [aria-controls="interventionCard"]:focus-visible rect { fill: #e5cdff; }
+.landscape-edge, .ls-rollback path { stroke-linecap: round; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .iv-preview .iv-card { animation: iv-enter 160ms cubic-bezier(.22,1,.36,1); }
+  @keyframes iv-enter { from { opacity: 0; transform: translateY(4px); } }
+}
+.iv-svg {
+  display: block;
+  width: 396px;
+  height: 72px;
+}
+.iv-svg text {
+  font-family: var(--ss-font-data);
+  user-select: none;
+}
+.iv-svg .cc-lbl-cn {
+  font-family: var(--ss-font);
+}
+
+.iv-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.iv-opt-row {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--ss-divider);
+  background: var(--ss-bg);
+  color: var(--ss-text-muted);
+  font-size: var(--ui-fs-xs);
+  line-height: 1.4;
+}
+:root[data-theme="light"] .iv-opt-row {
+  background: var(--ss-card-solid);
+}
+.iv-opt-row.is-selected {
+  color: var(--ss-text);
+  background: rgba(50, 196, 141, 0.08);
+  border-color: rgba(50, 196, 141, 0.42);
+}
+:root[data-theme="light"] .iv-opt-row.is-selected {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(5, 150, 105, 0.38);
+}
+.iv-opt-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  background: var(--ss-surface-elevated);
+  border: 1px solid var(--ss-divider);
+  color: var(--ss-text-muted);
+  flex-shrink: 0;
+}
+.iv-opt-row.is-selected .iv-opt-num {
+  background: rgba(50, 196, 141, 0.16);
+  border-color: rgba(50, 196, 141, 0.48);
+  color: var(--ss-pass);
+}
+.iv-opt-title {
+  font-weight: 500;
+  min-width: 0;
+}
+.iv-opt-row.is-selected .iv-opt-title {
+  font-weight: 600;
+  color: var(--ss-text);
+}
+.iv-opt-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: end;
+  white-space: nowrap;
+}
+.iv-opt-meta {
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+  white-space: nowrap;
+}
+.iv-opt-row.is-selected .iv-opt-meta {
+  color: var(--ss-text-secondary);
+  font-weight: 500;
+}
+.iv-signed-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ss-pass);
+  background: rgba(50, 196, 141, 0.15);
+  border: 1px solid rgba(50, 196, 141, 0.38);
+  white-space: nowrap;
+}
+:root[data-theme="light"] .iv-signed-badge {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(5, 150, 105, 0.34);
+}
+.iv-foot-outcome {
+  color: var(--ss-pass);
+  font-weight: 600;
+}
+.iv-card .cc-foot {
+  padding: 10px 20px 12px;
+  gap: 12px;
+}
+.iv-card .cc-causal-btn,
+.iv-card .cc-ledger-link {
+  font-size: var(--ui-fs-xs);
+}
+
+/* Unified #auditPanel 定位 A Decision Cards */
+.audit-panel {
+  width: 472px;
+  max-height: calc(100dvh - 118px);
+}
+.audit-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+}
+.ad-card {
+  background: var(--ss-card-solid, #1d1f24);
+  border: 1px solid var(--ss-divider);
+  border-radius: 10px;
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+:root[data-theme="light"] .ad-card {
+  background: var(--ss-surface-elevated);
+}
+.ad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ad-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ad-index {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--ss-bg);
+  border: 1px solid var(--ss-divider);
+  color: var(--ss-text-secondary);
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ad-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ss-text);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.ad-ctx {
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ad-summary {
+  margin: 0;
+  font-size: var(--ui-fs-xs);
+  line-height: 1.45;
+  color: var(--ss-text-secondary);
+}
+.ad-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: var(--ui-fs-xs);
+  line-height: 1.35;
+  background: var(--ss-bg);
+  border: 1px solid var(--ss-divider);
+  color: var(--ss-text-secondary);
+  white-space: nowrap;
+}
+.ad-chip.is-warn {
+  color: var(--ss-warning);
+  border-color: rgba(245, 158, 11, 0.34);
+  background: rgba(245, 158, 11, 0.09);
+}
+.ad-chip.is-anomaly {
+  color: var(--ss-anomaly);
+  border-color: rgba(253, 86, 68, 0.34);
+  background: rgba(253, 86, 68, 0.10);
+}
+.ad-chip.is-pass {
+  color: var(--ss-pass);
+  border-color: rgba(50, 196, 141, 0.34);
+  background: rgba(50, 196, 141, 0.10);
+}
+.ad-chip.is-purple {
+  color: var(--intervention-ink);
+  border-color: rgba(192, 132, 252, 0.36);
+  background: rgba(168, 85, 247, 0.11);
+}
+.ad-delta-sep {
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+  padding: 0 1px;
+}
+.ad-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ad-opt {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5.5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--ss-divider);
+  background: var(--ss-bg);
+  color: var(--ss-text-secondary);
+  font: inherit;
+  font-size: var(--ui-fs-xs);
+  line-height: 1.38;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+:root[data-theme="light"] .ad-opt {
+  background: var(--ss-card-solid);
+}
+.ad-opt:hover {
+  border-color: var(--ss-boundary);
+  color: var(--ss-text);
+}
+.ad-opt.is-selected {
+  background: rgba(50, 196, 141, 0.08);
+  border-color: rgba(50, 196, 141, 0.42);
+  color: var(--ss-text);
+}
+:root[data-theme="light"] .ad-opt.is-selected {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(5, 150, 105, 0.38);
+}
+.ad-opt-num {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  background: var(--ss-surface-elevated);
+  border: 1px solid var(--ss-divider);
+  color: var(--ss-text-muted);
+}
+.ad-opt.is-selected .ad-opt-num {
+  background: rgba(50, 196, 141, 0.16);
+  border-color: rgba(50, 196, 141, 0.46);
+  color: var(--ss-pass);
+}
+.ad-opt-label {
+  min-width: 0;
+  font-weight: 500;
+}
+.ad-opt.is-selected .ad-opt-label {
+  font-weight: 600;
+}
+.ad-opt-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--ss-pass);
+  background: rgba(50, 196, 141, 0.14);
+  border: 1px solid rgba(50, 196, 141, 0.34);
+}
+.ad-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+.ad-links-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.ad-link-btn {
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  font: inherit;
+  font-size: var(--ui-fs-xs);
+  font-weight: 500;
+  color: var(--ss-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: color 140ms ease;
+}
+.ad-link-btn:hover {
+  color: var(--ss-text);
+}
+.ad-link-btn.is-primary {
+  color: var(--intervention-ink);
+}
+.ad-link-btn.is-primary:hover {
+  filter: brightness(1.12);
+}
+.ad-link-btn.is-blue {
+  color: var(--ss-normal, #60a5fa);
+}
+.ad-status-note {
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   v59 · #5 Ascend constraint figure + shared expert-decision state machine
+   ========================================================================== */
+/* Cards must scroll instead of clipping when reason + options + CTA are shown. */
+.cc-card,
+.iv-card {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+/* v64 · #5 Ascend 910B2 Vector UB hardware diagram card (crisp 1:1 SVG, Dark & Light). */
+#inspectorPanelContent > p.ins-summary-full {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  margin: 4px 0 3px;
+  font-size: var(--ui-fs-xs);
+  line-height: 1.5;
+  color: var(--ss-text-secondary);
+}
+#inspectorPanelContent > p.ins-route-line {
+  margin: 2px 0 4px;
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+}
+#inspectorPanelContent .ins-oom-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 86, 68, 0.28);
+  background: rgba(253, 86, 68, 0.08);
+  color: var(--ss-anomaly);
+  font-size: var(--ui-fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+}
+:root[data-theme="light"] #inspectorPanelContent .ins-oom-badge {
+  border-color: rgba(207, 53, 38, 0.28);
+  background: rgba(207, 53, 38, 0.07);
+}
+#inspectorPanelContent > p.ins-oom-meta {
+  margin: 0 0 8px;
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+}
+
+.as-fig {
+  margin: 6px 0 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ss-divider);
+  background: var(--ss-bg);
+}
+:root[data-theme="light"] .as-fig {
+  background: #f7f8fa;
+  border-color: rgba(20, 20, 20, 0.12);
+}
+.as-fig-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.as-fig-title {
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  color: var(--ss-text);
+  white-space: nowrap;
+}
+.as-fig-stat {
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  color: var(--ss-anomaly);
+  white-space: nowrap;
+}
+.as-fig-svg-wrap {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+}
+.as-fig-svg {
+  display: block;
+  width: 320px;
+  height: 112px;
+  max-width: 100%;
+  overflow: visible;
+}
+.as-fig-svg text {
+  font-family: var(--ss-font-data);
+  user-select: none;
+}
+.as-tile-ok {
+  fill: rgba(96, 165, 250, 0.11);
+  stroke: rgba(147, 197, 253, 0.34);
+  stroke-width: 1;
+}
+.as-tile-over {
+  fill: rgba(253, 86, 68, 0.12);
+  stroke: rgba(253, 86, 68, 0.5);
+  stroke-width: 1;
+}
+.as-tile-grid {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 0.75;
+}
+.as-tile-lbl {
+  fill: #d8e6f8;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+}
+.as-tile-lbl-over {
+  fill: #ff8b7d;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+}
+.as-bind-ok {
+  fill: none;
+  stroke: rgba(147, 197, 253, 0.55);
+  stroke-width: 1;
+}
+.as-bind-over {
+  fill: none;
+  stroke: rgba(253, 86, 68, 0.78);
+  stroke-width: 1;
+}
+.as-dot-ok {
+  fill: rgba(147, 197, 253, 0.85);
+}
+.as-dot-over {
+  fill: var(--ss-anomaly);
+}
+.as-ub-frame {
+  fill: #16181c;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+}
+.as-ub-cell-0 {
+  fill: rgba(96, 165, 250, 0.55);
+}
+.as-ub-cell-1 {
+  fill: rgba(129, 140, 248, 0.50);
+}
+.as-ub-cell-2 {
+  fill: rgba(253, 86, 68, 0.52);
+}
+.as-ub-over-bg {
+  fill: rgba(253, 86, 68, 0.14);
+}
+.as-ub-over-stroke {
+  stroke: rgba(253, 86, 68, 0.55);
+  stroke-width: 1;
+}
+.as-hatch-line {
+  stroke: rgba(253, 86, 68, 0.42);
+}
+.as-ub-limit {
+  stroke: var(--ss-anomaly);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2.5;
+}
+.as-axis-muted {
+  fill: var(--ss-text-muted);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+.as-axis-sec {
+  fill: var(--ss-text-secondary);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+.as-axis-over {
+  fill: var(--ss-anomaly);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+/* Light theme refinement for Ascend 910B2 UB diagram */
+:root[data-theme="light"] .as-tile-ok {
+  fill: rgba(37, 99, 235, 0.08);
+  stroke: rgba(37, 99, 235, 0.34);
+}
+:root[data-theme="light"] .as-tile-over {
+  fill: rgba(207, 53, 38, 0.09);
+  stroke: rgba(207, 53, 38, 0.48);
+}
+:root[data-theme="light"] .as-tile-grid {
+  stroke: rgba(15, 23, 42, 0.07);
+}
+:root[data-theme="light"] .as-tile-lbl {
+  fill: #1e3a5f;
+}
+:root[data-theme="light"] .as-tile-lbl-over {
+  fill: #b42318;
+}
+:root[data-theme="light"] .as-bind-ok {
+  stroke: rgba(37, 99, 235, 0.5);
+}
+:root[data-theme="light"] .as-bind-over {
+  stroke: rgba(207, 53, 38, 0.72);
+}
+:root[data-theme="light"] .as-dot-ok {
+  fill: #2563eb;
+}
+:root[data-theme="light"] .as-ub-frame {
+  fill: #ffffff;
+  stroke: rgba(15, 23, 42, 0.16);
+}
+:root[data-theme="light"] .as-ub-cell-0 {
+  fill: rgba(59, 130, 246, 0.58);
+}
+:root[data-theme="light"] .as-ub-cell-1 {
+  fill: rgba(99, 102, 241, 0.50);
+}
+:root[data-theme="light"] .as-ub-cell-2 {
+  fill: rgba(207, 53, 38, 0.48);
+}
+:root[data-theme="light"] .as-ub-over-bg {
+  fill: rgba(207, 53, 38, 0.10);
+}
+:root[data-theme="light"] .as-ub-over-stroke {
+  stroke: rgba(207, 53, 38, 0.52);
+}
+:root[data-theme="light"] .as-hatch-line {
+  stroke: rgba(207, 53, 38, 0.34);
+}
+
+.as-fig-ws {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ss-divider);
+  font-size: var(--ui-fs-xs);
+  color: var(--ss-text-muted);
+}
+.as-fig-ws strong {
+  color: var(--ss-warning);
+  font-weight: 600;
+}
+.as-fig-facts {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.as-fig-fact {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--ss-text-secondary);
+}
+.as-fig-fact strong {
+  color: var(--ss-text);
+  font-weight: 600;
+}
+
+/* Focused decision card: progressive disclosure and real controls. */
+.iv-reason-btn {
+  display: block;
+  width: 100%;
+  margin: 6px 0 2px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(192, 132, 252, 0.42);
+  background: rgba(168, 85, 247, 0.11);
+  color: var(--intervention-ink);
+  font: inherit;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.iv-reason-btn:hover {
+  filter: brightness(1.12);
+}
+:root[data-theme="light"] .iv-reason-btn {
+  color: #6b21a8;
+  background: rgba(147, 51, 234, 0.08);
+  border-color: rgba(126, 34, 206, 0.34);
+}
+.iv-reason-text {
+  margin: 8px 0 6px;
+  font-size: var(--ui-fs-xs);
+  line-height: 1.55;
+  color: var(--ss-text-secondary);
+}
+/* Scope chips in the focused card must wrap instead of clipping at the right edge. */
+.iv-card .cc-scope-chips {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.iv-foot-outcome.is-fail {
+  color: var(--ss-anomaly);
+}
+.iv-view-note,
+.iv-choice-note {
+  margin-top: 7px;
+  font-size: var(--ui-fs-xs);
+  line-height: 1.45;
+  color: var(--ss-text-muted);
+}
+.iv-choice-note {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(50, 196, 141, 0.08);
+  color: var(--ss-text-secondary);
+}
+:root[data-theme="light"] .iv-choice-note {
+  background: rgba(16, 185, 129, 0.08);
+}
+.iv-opt-row {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.iv-opt-row:not(.is-selected):hover {
+  border-color: var(--ss-boundary);
+  color: var(--ss-text);
+}
+.iv-opt-row:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+.iv-opt-row:disabled:hover {
+  border-color: var(--ss-divider);
+  color: var(--ss-text-muted);
+}
+.iv-cta-block {
+  padding-top: 10px;
+  border-top: 1px solid var(--ss-divider);
+}
+.iv-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.iv-stage-btn,
+.iv-ghost-btn {
+  padding: 7px 12px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: var(--ui-fs-xs);
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.iv-stage-btn {
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  background: rgba(168, 85, 247, 0.16);
+  color: var(--intervention-ink);
+}
+.iv-stage-btn:hover {
+  filter: brightness(1.14);
+}
+.iv-ghost-btn {
+  border: 1px solid var(--ss-divider);
+  background: var(--ss-bg);
+  color: var(--ss-text-secondary);
+}
+.iv-ghost-btn:hover {
+  color: var(--ss-text);
+  border-color: var(--ss-boundary);
+}
+:root[data-theme="light"] .iv-stage-btn {
+  color: #6b21a8;
+  background: rgba(147, 51, 234, 0.10);
+  border-color: rgba(126, 34, 206, 0.34);
+}
+
+/* Decision drawer: locked cards are readable but not actionable in Act5. */
+.ad-card.is-locked {
+  opacity: 0.72;
+}
+.ad-opt:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+.ad-opt:disabled:hover {
+  border-color: var(--ss-divider);
+  color: var(--ss-text-secondary);
+}
+

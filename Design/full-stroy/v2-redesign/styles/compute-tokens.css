@@ -1,0 +1,10 @@
+/* Single source for the story shell and its embedded or standalone Explorer. */
+:root {
+  --ss-task-sb0: #9098e6;
+  --ss-task-cmp: #e6b969;
+  --ss-task-valid: #85cfd5;
+  --ss-task-empty: #393939;
+  --ss-memory-block: #383838;
+  --ss-memory-alternate: #2c2c2c;
+  --ss-memory-shared: #404040;
+}

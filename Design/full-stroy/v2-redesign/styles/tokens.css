@@ -1,0 +1,225 @@
+@import "./compute-tokens.css?v=176";
+/* ==========================================================================
+   PyPTO Full-Story 2.0 · Spatial Systems UI Stylesheet (v2.5)
+   Official design-tokens.css Mapping · Pure Neutral Grayscale · Zero Selection Rings
+   Liquid Glass v2 Host Layout · Dark Default + High-Contrast Light Mode
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Official Spatial Systems UI Design Tokens (design-tokens.css) */
+  --ss-bg: #111111;
+  --ss-surface: #181818;
+  --ss-surface-elevated: #242424;
+  --ss-surface-related: #383838;
+  --ss-surface-hover: #323232;
+  --ss-inspector: #202020;
+  --ss-card-solid: #202020;
+  --ss-card-option: #171717;
+  --ss-card-option-active: #2c2c2c;
+  --ss-text: #e8e8e8;
+  --ss-text-secondary: #b0b0b0;
+  --ss-text-muted: #a0a0a0;
+  --ss-divider: #383838;
+  --ss-grid-line: #262626;
+  --ss-crosshair: #292c2f;
+  --ss-boundary: #858585;
+  --ss-selection: #f0f0f0;
+  --ss-selection-ink: #111111;
+  --ss-anomaly: #fd5644;
+  --ss-warning: #e09f3e;
+  --ss-pass: #32c48d;
+
+  /* Wave alternating neutral bands (critical-path-swimlane) */
+  --ss-wave-even: #111111;
+  --ss-wave-odd: #151515;
+  --ss-band-hover: rgba(255, 255, 255, 0.04);
+  --ss-core-compliant: rgba(50, 196, 141, 0.075);
+  --ss-stall-fill: rgba(251, 191, 36, 0.20);
+  --ss-stall-stroke: rgba(224, 159, 62, 0.36);
+
+  /* Typography & Spacing Tokens */
+  --ss-font: "Inter", "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --ss-font-data: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ss-type-focus: clamp(2.25rem, 3.1vw, 3.25rem);
+  --ss-type-title: clamp(1.2rem, 1.6vw, 1.55rem);
+  --ss-type-value: 0.9375rem;
+  --ss-type-label: 0.8125rem;
+  --ss-type-body: 13px;
+
+  --ss-space-1: 4px;
+  --ss-space-2: 8px;
+  --ss-space-3: 12px;
+  --ss-space-4: 20px;
+  --ss-space-5: 32px;
+
+  --ss-ui-radius: 999px;
+  --ss-ui-panel-radius: 20px;
+  --ss-ui-icon-size: 19px;
+  --ss-ui-hit-size: 36px;
+  --ss-ui-bar-height: 44px;
+
+  --ss-motion-feedback: 160ms;
+  --ss-motion-structure: 320ms;
+  --ss-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --dropdown-open-dur: 220ms;
+  --dropdown-close-dur: 140ms;
+  --dropdown-pre-scale: 0.97;
+  --dropdown-closing-scale: 0.99;
+  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --menu-bg: #222222;
+  --menu-item-hover: #333333;
+  --menu-item-selected: #2f2f2f;
+  --tutorial-bg: #191919;
+  --code-bg: #121212;
+  --tip-bg: #242424;
+  --tip-fg: #f0f0f0;
+
+  /* ==========================================================================
+     v2-redesign Global UI Design Tokens (from UI_REDESIGN_PLAYBOOK.md)
+     ========================================================================== */
+  /* 1. 纯中性表面阶梯（严格 R=G=B，禁止蓝灰偏色） */
+  --ui-canvas: #0a0a0a;
+  --ui-card: #131313;
+  --ui-card-hero: #141414;
+  --ui-popover: #1c1c1c;
+  --ui-drawer-bg: rgba(255, 255, 255, 0.03);
+
+  /* 2. 无框面块与交互底色（替代一切 border / divider / 竖线） */
+  --ui-surface-subtle: rgba(255, 255, 255, 0.04);
+  --ui-surface-band: rgba(255, 255, 255, 0.025);
+  --ui-surface-band-strong: rgba(255, 255, 255, 0.055);
+  --ui-pill-fill: rgba(255, 255, 255, 0.08);
+  --ui-pill-fill-hover: rgba(255, 255, 255, 0.12);
+  --ui-track-bg: rgba(255, 255, 255, 0.09);
+  --ui-wire-stroke: rgba(255, 255, 255, 0.24);
+
+  /* 3. 零外框立体层次（顶部 1px 受光内高光 + 纯黑投影） */
+  --ui-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055),
+                    0 14px 32px -20px rgba(0, 0, 0, 0.85);
+  --ui-popover-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.72);
+
+  /* 4. 全局语义色码（跨卡片/跨页面严格一致） */
+  --ui-base-neutral: #6e6e6e;
+  --ui-accent-improve: #818cf8;
+  --ui-accent-improve-end: #38bdf8;
+  --ui-accent-pass: #34d399;
+  --ui-accent-pass-start: #10b981;
+  --ui-accent-warn: #fb923c;
+  --ui-accent-hot: #fb7185;
+  --ui-accent-hot-start: #f43f5e;
+
+  /* 5. 大面积柔和环境漫射光（仅 Dark 模式启用，严禁生硬描边发光） */
+  --ui-glow-improve: radial-gradient(85% 95% at 28% 12%, rgba(99, 102, 241, 0.095) 0%, transparent 62%);
+  --ui-glow-pass: radial-gradient(85% 95% at 28% 12%, rgba(52, 211, 153, 0.11) 0%, transparent 62%);
+  --ui-glow-matrix: radial-gradient(75% 58% at 55% 46%, rgba(99, 102, 241, 0.085) 0%, transparent 72%);
+
+  /* 6. 4 列 Bento 网格、圆角与最小高度节奏 */
+  --ui-bento-gap: 12px;
+  --ui-card-radius: 16px;
+  --ui-card-pad: 18px 20px;
+  --ui-card-gap: 12px;
+  --ui-card-min-h: 280px;
+  --ui-card-min-h-hero: 292px;
+  --ui-card-min-h-mid: 300px;
+  --ui-card-min-h-wide: 256px;
+
+  /* 7. 字号底线（全站严格 >= 12px）与图表几何 */
+  --ui-fs-xs: 12px;
+  --ui-fs-sm: 12.5px;
+  --ui-fs-title: 15px;
+  --ui-fs-stat: 17px;
+  --ui-fs-hero: 44px;
+  --ui-bar-h: 14px;
+  --ui-track-h: 6px;
+  --ui-callout-bg: #242424;
+  --ui-callout-fg: #f5f5f5;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Clean Neutral Light Mode Ramp (WCAG AA >= 4.5:1 verified) */
+  --ss-bg: #f5f5f5;
+  --ss-surface: #ffffff;
+  --ss-surface-elevated: #ffffff;
+  --ss-surface-related: #dcdcdc;
+  --ss-surface-hover: #e7e7e7;
+  --ss-inspector: #ffffff;
+  --ss-card-solid: #f7f7f7;
+  --ss-card-option: #ffffff;
+  --ss-card-option-active: #e6e6e6;
+  --ss-text: #141414;
+  --ss-text-secondary: #454545;
+  --ss-text-muted: #595959;
+  --ss-divider: #d8d8d8;
+  --ss-grid-line: #e4e4e4;
+  --ss-crosshair: #d0d0d0;
+  --ss-boundary: #6e6e6e;
+  --ss-selection: #181818;
+  --ss-selection-ink: #ffffff;
+  --ss-anomaly: #cf3526;
+  --ss-warning: #a86408;
+  --ss-pass: #0f7a52;
+
+  --ss-wave-even: #f5f5f5;
+  --ss-wave-odd: #ececec;
+  --ss-band-hover: rgba(0, 0, 0, 0.038);
+  --ss-core-compliant: rgba(15, 122, 82, 0.08);
+  --ss-stall-fill: rgba(245, 158, 11, 0.22);
+  --ss-stall-stroke: rgba(168, 100, 8, 0.36);
+
+  --menu-bg: #ffffff;
+  --menu-item-hover: #ebebeb;
+  --menu-item-selected: #e2e2e2;
+  --tutorial-bg: #ffffff;
+  --code-bg: #efefef;
+  --tip-bg: #1e1e1e;
+  --tip-fg: #f5f5f5;
+
+  /* v2-redesign Global UI Design Tokens (Light Mode) */
+  --ui-canvas: #f4f4f4;
+  --ui-card: #ffffff;
+  --ui-card-hero: #ffffff;
+  --ui-popover: #ffffff;
+  --ui-drawer-bg: #f6f6f6;
+
+  --ui-surface-subtle: rgba(0, 0, 0, 0.04);
+  --ui-surface-band: rgba(0, 0, 0, 0.025);
+  --ui-surface-band-strong: rgba(0, 0, 0, 0.055);
+  --ui-pill-fill: rgba(0, 0, 0, 0.06);
+  --ui-pill-fill-hover: rgba(0, 0, 0, 0.10);
+  --ui-track-bg: rgba(0, 0, 0, 0.08);
+  --ui-wire-stroke: rgba(0, 0, 0, 0.22);
+
+  --ui-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04),
+                    0 12px 30px -16px rgba(0, 0, 0, 0.09);
+  --ui-popover-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.16),
+                       0 1px 2px rgba(0, 0, 0, 0.06);
+
+  --ui-base-neutral: #8a8a8a;
+  --ui-accent-pass: #047857;
+  --ui-accent-warn: #b45309;
+  --ui-accent-hot: #dc2626;
+
+  --ui-glow-improve: none;
+  --ui-glow-pass: none;
+  --ui-glow-matrix: none;
+
+  --ui-callout-bg: #181818;
+  --ui-callout-fg: #f5f5f5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ss-motion-feedback: 0ms;
+    --ss-motion-structure: 0ms;
+    --dropdown-open-dur: 0ms;
+    --dropdown-close-dur: 0ms;
+  }
+}
+

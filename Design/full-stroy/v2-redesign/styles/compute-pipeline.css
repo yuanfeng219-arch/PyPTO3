@@ -1,0 +1,118 @@
+/* Pipeline camera transforms the scene only. The time source and controls stay in screen space. */
+#csaExplorer[data-active-tab="pipeline"] {
+  background: var(--ss-bg) !important;
+  & :is(.csa-qk-pipeline-host,.csa-qp-shell,.csa-qp-instance-host,.csa-qp-instance,.viz2-pi-viewport,.csa-qp-runtime-host,.csa-rt-shell,.csa-rt-main,.csa-rt-board,.csa-rt-rows) {
+    background: var(--ss-bg) !important;
+  }
+  & .csa-qp-instance-host { inset: 108px 8px 0 !important; }
+  & .story-time {
+    position: absolute;
+    left: 16px;
+    top: -54px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    min-height: 40px;
+    color: var(--ss-text-secondary);
+    font: 12px/18px var(--ss-font);
+    pointer-events: none;
+  }
+  & .story-time output { display: flex; align-items: center; gap: 10px; color: var(--ss-text); }
+  & .story-time svg { width: 220px; height: 36px; flex: none; }
+  & .csa-qp-item-stepper { position: fixed; bottom: 16px; left: 16px; z-index: 30; }
+  & .csa-qp-item-stepper :is([data-qp-prev],[data-qp-next]) { padding: 0 !important; width: var(--story-hit); }
+  & .csa-qp-item-stepper button:disabled { opacity: .4; }
+  & .csa-qp-item-stepper output { text-align: center; min-width: 60px; font: 12px var(--ss-font-data); }
+  & .story-zoom { width: max-content; left: auto !important; top: auto !important; transform: none !important; }
+  & .story-overview :is(.viz2-pi-axis__title,.viz2-pi-core-badge,.viz2-pi-core-main small,.viz2-pi-pipe-rail__item small) { display: none; }
+  & .story-mini .viz2-pi-pipe-rail__item b { font-size: calc(9 * var(--unit)) !important; letter-spacing: -.4px; }
+  & .story-overview .viz2-pi-reuse-layer text { font-size: calc(11 * var(--unit)); }
+  & .viz2-pi-core-row { background: #181818; border-color: #282828; }
+  & .viz2-pi-core-label { background: #202020; }
+  & .viz2-pi-scene .viz2-pi-event {
+    background: #303030 !important;
+    color: var(--ss-text) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    text-shadow: none;
+    transition: background .12s, opacity .12s;
+    &::before { display: none; }
+    &.is-linked { background: #414141 !important; --op-glyph-fill: #626262; }
+    &:hover { --op-glyph-fill: #707070; }
+    &.is-selected {
+      --op-glyph-fill: var(--ss-selection);
+      --op-glyph-ink: #111;
+      background: var(--ss-selection) !important;
+      color: #111 !important;
+      opacity: 1 !important;
+    }
+    &.viz2-pi-event--op { background: transparent !important; border-radius: 0; }
+    &.story-tick { background: var(--op-glyph-fill,#505050) !important; border-radius: 4px; }
+    &.story-transport .viz2-pi-event__head { display: flex; }
+    &.story-transport small { display: none; }
+    & :is(.viz2-pi-event__head,small,b) { justify-content: center; color: inherit; text-align: center; }
+    & b { font: 500 clamp(11px,calc(10 * var(--unit)),16px)/1.1 var(--ss-font); }
+    & .qk-segments { top: auto; height: 14%; opacity: var(--qk-time); }
+    & .qk-segments i { padding: 0; color: transparent; background: rgb(255 255 255 / 12%); }
+    &:focus-visible { outline: 2px dashed #eee !important; outline-offset: 2px; }
+  }
+  & .story-op[hidden] { display: none; }
+  & .story-op text { font-family: Arial, sans-serif; }
+  & .story-op, & .story-op svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  & .viz2-pi-axis__mark, & .viz2-pi-axis__title, & .viz2-pi-pipe-rail__item b, & .viz2-pi-core-title strong {
+    font-size: clamp(10px,calc(11 * var(--unit)),25px) !important;
+  }
+  & .viz2-pi-axis__mark[hidden], & [data-time-axis="runtime"] .viz2-pi-axis__title { display: none; }
+  & .viz2-pi-scene:has(.story-op) .viz2-pi-core-title { flex-wrap: wrap; }
+  & .csa-rt-stat-tasks, & .csa-rt-axis { color: var(--ss-text-secondary); font-size: 12px; }
+  & .csa-cp-seg.is-current rect { fill: var(--ss-selection); }
+  & .csa-cp-seg.is-current text { fill: #111; }
+  & .csa-cp-seg:not(.is-current) rect { fill: var(--ss-memory-alternate); }
+  & .csa-cp-cue .is-cur { background: var(--ss-selection); }
+  & .csa-cp-cue .is-ctx { background: var(--ss-memory-block); }
+  & .csa-rt-legend { gap: 8px 16px; flex-wrap: wrap; font: 12px/18px var(--ss-font); color: var(--ss-text-secondary); }
+  & .csa-rt-shell.is-static-lens .csa-rt-cp-strip { display: none !important; }
+  & .csa-rt-shell.is-static-lens .csa-rt-board { padding-top: 10px !important; }
+  & .csa-rt-col-id :is(strong,small,.csa-rt-group-badge) { color: #bcbcbc !important; font-size: 12px !important; }
+  & .csa-rt-col-id strong { color: var(--ss-text) !important; padding: 3px 5px; border-radius: 6px; }
+  & .csa-rt-row.is-selected .csa-rt-col-id strong { background: var(--ss-selection); color: #111 !important; }
+  & .csa-rt-inline-sort button:focus-visible, & .csa-qp-item-stepper button:focus-visible, & .csa-global-lens button:focus-visible {
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  & .story-origin { font: 12px/18px var(--ss-font); margin: 0 6px 10px; color: var(--ss-text-secondary); }
+  & .tensor-static-state [data-tensor-runtime] {
+    background: var(--ss-selection); color: #111; font: 500 13px var(--ss-font);
+    border: 0; border-radius: 999px; min-height: var(--story-hit); padding: 0 16px;
+  }
+}
+@media (max-width: 1050px) {
+  #csaExplorer[data-active-tab="pipeline"] {
+    & .story-time { top: -68px; flex-direction: column; align-items: flex-start; }
+    & .story-time output { font-size: 11px; gap: 6px; }
+    & .csa-qp-instance-host { inset-block-start: 128px !important; }
+    & .csa-rt-shell.is-spatial { width: calc(100% - 32px); margin-inline: 16px; }
+  }
+}
+
+@media (max-width: 1260px) {
+  #csaExplorer[data-active-tab="pipeline"] .csa-qp-instance-host:has(.has-tensor-stage) .story-time {
+    top: -46px; gap: 2px; flex-direction: column; align-items: flex-start;
+    max-width: calc(100% - clamp(410px,38vw,560px)); font-size: 11px;
+  }
+  #csaExplorer[data-active-tab="pipeline"] .story-time output { flex-wrap: wrap; gap: 2px 8px; }
+  #csaExplorer[data-active-tab="pipeline"] .story-time svg { width: 168px; height: 28px; }
+}
+
+html[data-story-ui] .csa-rt-hover-tip.is-rich {
+  background: var(--ss-inspector); color: var(--ss-text); border: none; border-radius: 12px;
+  font: 12px/18px var(--ss-font); padding: 14px;
+  & :is(.csa-rt-tip-k,.csa-rt-tip-foot,.csa-rt-tip-badge) { color: var(--ss-text-secondary); font-size: 12px; }
+  & :is(.csa-rt-tip-v,.csa-rt-tip-v b,.csa-rt-tip-title) { color: var(--ss-text); font-size: 12px; }
+  & .csa-rt-tip-grid { row-gap: 6px; }
+}
