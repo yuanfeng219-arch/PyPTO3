@@ -143,10 +143,11 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
   border-top: 0 !important;
 }
 .structured-main:has(#view-diff:not([hidden])) {
-  background: #0a0a0a;
+  --cmp-page-bg: #0a0a0a;
+  background: var(--cmp-page-bg);
 }
 [data-theme="light"] .structured-main:has(#view-diff:not([hidden])) {
-  background: #f4f4f4;
+  --cmp-page-bg: #f4f4f4;
 }
 #view-diff .view-head,
 #view-diff .view-subbar { border-bottom: 0 !important; }
@@ -490,50 +491,69 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
   fill: var(--ss-text) !important;
   font-weight: 600;
 }
+.cmp-hero-chart svg text.cmp-run-label {
+  fill: var(--run-color) !important;
+}
+.cmp-bento .cmp-chip-id b,
+.cmp-bento .cmp-matrix-id strong,
+.cmp-bento .cmp-card-radar .cmp-legend-id {
+  color: var(--run-color);
+}
 .cmp-hero-chart svg text.is-hot {
-  fill: #fb7185 !important;
+  fill: var(--ss-anomaly) !important;
 }
 .cmp-axis-tick {
   fill: var(--ss-text-muted) !important;
   font-size: 12px;
 }
 
-/* 右侧雷达副卡（占 1/4 宽）：改为上雷达 + 下双列紧凑图例，适配 3:1 窄卡且零截断 */
+/* 雷达与轮次图例共用垂直中心，窄卡优先让状态文字换行。 */
 .cmp-card-radar .cmp-radar-wrap {
-  margin: auto 0;
+  margin: auto -8px;
   max-width: none;
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1fr) clamp(88px, 38%, 124px);
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  justify-items: stretch;
+  gap: 6px;
 }
+/* 将文字放在 SVG 外，轴标签与图例不随雷达缩放。 */
 .cmp-card-radar .cmp-radar-stage {
+  position: relative;
   width: 100%;
-  display: flex;
-  justify-content: center;
-}
-.cmp-card-radar .cmp-radar-stage svg {
-  max-height: 158px;
-  width: 100%;
-  height: auto;
-  display: block;
+  max-width: 206px;
+  justify-self: center;
+  padding-block: 28px;
+  container-type: inline-size;
 }
 .cmp-card-radar .cmp-radar-axis {
-  font-size: 12px !important;
+  position: absolute;
+  color: var(--ss-text-secondary);
+  font: 12px/16px var(--ss-font-data);
+  white-space: nowrap;
+}
+.cmp-card-radar :is(.axis-0,.axis-3) { left: 50%; transform: translateX(-50%); }
+.cmp-card-radar .axis-0 { top: 0; }
+.cmp-card-radar .axis-3 { bottom: 0; }
+.cmp-card-radar :is(.axis-1,.axis-2) { right: 0; }
+.cmp-card-radar :is(.axis-4,.axis-5) { left: 0; }
+.cmp-card-radar :is(.axis-1,.axis-5) { top: clamp(16px, 36cqi - 25px, 36px); }
+.cmp-card-radar :is(.axis-2,.axis-4) { bottom: clamp(16px, 36cqi - 25px, 36px); }
+.cmp-card-radar .cmp-baseline-tag {
+  font-size: 12px;
+  padding: 1px 2px;
 }
 .cmp-card-radar .cmp-legend {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 8px;
+  gap: 4px;
+}
+.cmp-card-radar .cmp-legend-swatch {
+  width: 12px;
 }
 .cmp-card-radar .cmp-legend-row {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 3px 5px;
+  padding: 3px 4px;
   border-radius: 7px;
   cursor: pointer;
   min-width: 0;
@@ -544,6 +564,7 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
 }
 .cmp-legend-top {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
@@ -559,15 +580,16 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
   font-size: 12px;
   color: var(--ss-text-muted);
   padding-left: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
   max-width: 100%;
 }
 .cmp-card-radar .cmp-legend-verdict.cmp-good { color: #34d399; }
-.cmp-card-radar .cmp-legend-verdict.cmp-bad { color: #fb7185; }
+.cmp-card-radar .cmp-legend-verdict.cmp-bad { color: var(--ss-anomaly); }
 [data-theme="light"] .cmp-card-radar .cmp-legend-verdict.cmp-good { color: #059669; }
-[data-theme="light"] .cmp-card-radar .cmp-legend-verdict.cmp-bad { color: #dc2626; }
+[data-theme="light"] .cmp-card-radar .cmp-legend-verdict.cmp-bad { color: var(--ss-anomaly); }
 
 /* Row 2：4 列基准网格下的 2 : 2 双卡，设定最小卡片高度 300px 保持舒展体量 */
 .cmp-bento-mid {
@@ -679,10 +701,10 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
 }
 .cmp-shape-item .cmp-shape-val.cmp-good { color: #38bdf8; }
 .cmp-shape-item .cmp-shape-val.cmp-warn { color: #fb923c; }
-.cmp-shape-item .cmp-shape-val.cmp-bad { color: #fb7185; font-weight: 600; }
+.cmp-shape-item .cmp-shape-val.cmp-bad { color: var(--ss-anomaly); font-weight: 600; }
 [data-theme="light"] .cmp-shape-item .cmp-shape-val.cmp-good { color: #2563eb; }
 [data-theme="light"] .cmp-shape-item .cmp-shape-val.cmp-warn { color: #d97706; }
-[data-theme="light"] .cmp-shape-item .cmp-shape-val.cmp-bad { color: #dc2626; }
+[data-theme="light"] .cmp-shape-item .cmp-shape-val.cmp-bad { color: var(--ss-anomaly); }
 
 /* 统一 多 Shape 退化 与 片上内存 Vec/WS 的轨道和条形粗细（全部 6px 圆角胶囊） */
 .cmp-bento .cmp-shape-track {
@@ -698,14 +720,11 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
   top: 0 !important;
   border-radius: 999px !important;
 }
-.cmp-bento .cmp-shape-bar.is-good {
-  background: linear-gradient(90deg, #6366f1, #38bdf8) !important;
-}
-.cmp-bento .cmp-shape-bar.is-warn {
-  background: #fb923c !important;
+.cmp-bento .cmp-shape-bar.is-run {
+  background: var(--run-color);
 }
 .cmp-bento .cmp-shape-bar.is-bad {
-  background: linear-gradient(90deg, #f43f5e, #fb923c) !important;
+  background: linear-gradient(90deg, var(--ss-anomaly), #fb923c) !important;
 }
 .cmp-bento .cmp-capacity {
   position: relative;
@@ -829,7 +848,7 @@ body:has(#toolModalBackdrop:not([hidden])) #actSwitcher { z-index: 90; }
   color: var(--ss-text-secondary);
 }
 .cmp-memory-head strong.cmp-warn { color: #fb923c; }
-.cmp-memory-head strong.cmp-bad { color: #fb7185; }
+.cmp-memory-head strong.cmp-bad { color: var(--ss-anomaly); }
 
 .cmp-bento .cmp-core-meta {
   display: flex;

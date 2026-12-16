@@ -451,8 +451,8 @@
   line-height: 1.4;
 }
 :root[data-theme="light"] #inspectorPanelContent .ins-oom-badge {
-  border-color: rgba(207, 53, 38, 0.28);
-  background: rgba(207, 53, 38, 0.07);
+  border-color: rgba(253, 86, 68, 0.28);
+  background: rgba(253, 86, 68, 0.07);
 }
 #inspectorPanelContent > p.ins-oom-meta {
   margin: 0 0 8px;
@@ -526,7 +526,7 @@
   font-weight: 600;
 }
 .as-tile-lbl-over {
-  fill: #ff8b7d;
+  fill: var(--ss-anomaly);
   font-size: var(--ui-fs-xs);
   font-weight: 600;
 }
@@ -597,8 +597,8 @@
   stroke: rgba(37, 99, 235, 0.34);
 }
 :root[data-theme="light"] .as-tile-over {
-  fill: rgba(207, 53, 38, 0.09);
-  stroke: rgba(207, 53, 38, 0.48);
+  fill: rgba(253, 86, 68, 0.09);
+  stroke: rgba(253, 86, 68, 0.48);
 }
 :root[data-theme="light"] .as-tile-grid {
   stroke: rgba(15, 23, 42, 0.07);
@@ -607,13 +607,13 @@
   fill: #1e3a5f;
 }
 :root[data-theme="light"] .as-tile-lbl-over {
-  fill: #b42318;
+  fill: var(--ss-anomaly);
 }
 :root[data-theme="light"] .as-bind-ok {
   stroke: rgba(37, 99, 235, 0.5);
 }
 :root[data-theme="light"] .as-bind-over {
-  stroke: rgba(207, 53, 38, 0.72);
+  stroke: rgba(253, 86, 68, 0.72);
 }
 :root[data-theme="light"] .as-dot-ok {
   fill: #2563eb;
@@ -629,16 +629,16 @@
   fill: rgba(99, 102, 241, 0.50);
 }
 :root[data-theme="light"] .as-ub-cell-2 {
-  fill: rgba(207, 53, 38, 0.48);
+  fill: rgba(253, 86, 68, 0.48);
 }
 :root[data-theme="light"] .as-ub-over-bg {
-  fill: rgba(207, 53, 38, 0.10);
+  fill: rgba(253, 86, 68, 0.10);
 }
 :root[data-theme="light"] .as-ub-over-stroke {
-  stroke: rgba(207, 53, 38, 0.52);
+  stroke: rgba(253, 86, 68, 0.52);
 }
 :root[data-theme="light"] .as-hatch-line {
-  stroke: rgba(207, 53, 38, 0.34);
+  stroke: rgba(253, 86, 68, 0.34);
 }
 
 .as-fig-ws {

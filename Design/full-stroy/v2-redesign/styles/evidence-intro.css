@@ -122,7 +122,7 @@
 }
 
 .ed-context-dot.is-oom {
-  background: #f06e62;
+  background: var(--ss-anomaly);
 }
 
 .ed-context-dot.is-pass {
@@ -452,9 +452,9 @@
 }
 
 .ed-src-chip.is-warn {
-  background: rgba(240, 110, 98, 0.12);
-  border-color: rgba(240, 110, 98, 0.30);
-  color: #fca5a5;
+  background: rgba(253, 86, 68, 0.12);
+  border-color: rgba(253, 86, 68, 0.30);
+  color: var(--ss-anomaly);
 }
 
 .ed-src-summary {
