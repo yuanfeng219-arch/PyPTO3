@@ -60,7 +60,6 @@
     showIrDrawer: false,
     showCodeSplit: false,
     codeSplitScopeOnly: true,
-    codeSplitWidth: null,
     irDrawerTab: 'ir',
     irDrawerHeight: 290,
     irDiffMode: 'split',
@@ -3562,14 +3561,17 @@
             isCur ? 'is-active' : '',
             isRes ? 'is-resolved' : '',
           ].filter(Boolean).join(' ');
+          const detailButton = isCur && item.hasPopover && (!isRes || item.id !== 'frontend-cast')
+            ? `<button type="button" data-diag-popover="${escHtml(item.id)}" aria-controls="puCastPopoverHost">详情图</button>`
+            : '';
           const summaryHtml = isCur
             ? `<div class="pu-diag-detail">
                  <p class="pu-diag-summary">${escHtml(isRes ? '已应用修复，当前校验通过。' : item.summary)}</p>
                  <div class="pu-diag-actions">
-                   <div class="pu-diag-views" role="group" aria-label="左下角视图">
-                   <button type="button" data-diag-memory aria-controls="puDmaPanel">内存架构</button>
-                   ${item.hasPopover && (!isRes || item.id !== 'frontend-cast') ? `<button type="button" data-diag-popover="${escHtml(item.id)}" aria-controls="puCastPopoverHost">详情图</button>` : ''}
-                   </div>
+                   ${hasMemoryView(item.id) ? `<div class="pu-diag-views" role="group" aria-label="左下角视图">
+                     <button type="button" data-diag-memory aria-controls="puDmaPanel">内存架构</button>
+                     ${detailButton}
+                   </div>` : detailButton}
                    <button type="button" data-diag-evidence="${escHtml(item.evidenceTab)}">${escHtml(item.evidenceLabel)}</button>
                    ${!isRes ? '<button type="button" class="is-fix" data-diag-fix="1">应用修复</button>' : ''}
                  </div>
@@ -3612,12 +3614,16 @@
     state.sim.redundantDma = false;
   }
 
+  function hasMemoryView(caseId) {
+    return caseId === 'dma-redundant-move';
+  }
+
   function applyDiagCase(caseId) {
     stopPlay();
     resetDiagSimBaseline();
     state.sim.diagCase = caseId;
     stopMorphAnim();
-    dockView = caseId === 'none' ? null : 'memory';
+    dockView = hasMemoryView(caseId) ? 'memory' : null;
     if (state.showIrDrawer) toggleIrDrawer(false);
 
     if (caseId === 'none') {
@@ -6517,6 +6523,8 @@
 
   function openOverlay(viewName, extraCmd = {}) {
     if (viewName === 'ir' || viewName === 'timeline') {
+      if (state.overlayView) closeOverlay();
+      state.irDrawerTab = 'ir';
       toggleIrDrawer(true);
       return;
     }
@@ -6768,10 +6776,15 @@
 
   function scrollToIrLine(target, center = true) {
     if (!target) return;
-    const body = irCodeEl.getBoundingClientRect();
+    const scroller = target.closest('.pu-ir-pane') || irCodeEl;
+    const body = scroller.getBoundingClientRect();
     const line = target.getBoundingClientRect();
-    const top = irCodeEl.scrollTop + line.top - body.top - (center ? (body.height - line.height) / 2 : 0);
-    irCodeEl.scrollTo({ top, behavior: 'instant' });
+    const space = Math.max(0, body.height - line.height);
+    const top = scroller.scrollTop + line.top - body.top - (center ? space / 2 : 0);
+    scroller.scrollTop = top;
+    if (scroller !== irCodeEl) {
+      irCodeEl.querySelectorAll('.pu-ir-pane').forEach(pane => { pane.scrollTop = top; });
+    }
   }
 
   // Single-pass safe syntax highlighter for PyPTO IR (.py), PTO-ISA (.pto), and Kernel C++ (.cpp)
@@ -6906,9 +6919,9 @@
     if (overlap) { warnLineSet.add(293); warnLineSet.add(294); warnLineSet.add(295); }
 
     const causeNote = serial
-      ? '诊断定位（L214 / L281）：若将 pl.pipeline / 局部 Tile 改写为带跨轮次写回的 for.range，P02 会将其提升为 InOut 导致循环退化为串行执行。'
+      ? 'L214、L281 · 若循环跨轮次写回同一块 qk_scores，P02 会将它标记为 InOut，导致循环串行执行。'
       : redundant
-        ? '诊断定位（L295–L296）：若 qk_exp_bf16 经显式 GM 写回再读回参与 P·V 矩阵乘，将引入 +64 KiB/step 冗余搬运与重复量化；真实源码应保持片上 V2C 直通。'
+        ? 'L295–L296 · 若 qk_exp_bf16 经 GM 写回再读回，每步会多搬运 64 KiB 并重复量化。保留片上 V2C 直通可避免绕行。'
         : overlap
           ? '诊断定位（L293–L295）：UB 上 qk_exp / qk_li / qk_exp_bf16 复用同一 Staging 槽位 @16K–32K 且未满足 32B 行对齐时，会触发踩内存与 Stride 告警。'
           : `真实源码：${REAL_DSL_DISPLAY_PATH}（当前 Pass：P${pad2(state.passIndex)} ${lastDomain?.currentPass?.name || 'Frontend IR'}）。点击代码行可反向选中画布节点。`;
@@ -6950,7 +6963,7 @@
     if (codeSplitMetaEl) {
       codeSplitMetaEl.innerHTML = `
         <div class="pu-code-split-cause${hasRisk ? ' is-risk' : ''}">
-          <strong>真实算子源码溯源（${escHtml(anchorLabel)}）</strong>
+          <strong>${escHtml(anchorLabel)}</strong>
           <p>${escHtml(causeNote)}</p>
         </div>
       `;
@@ -6978,7 +6991,7 @@
       const rangeBadge = state.codeSplitScopeOnly
         ? `L${REAL_DSL_QK_PV_RANGE.start}–${REAL_DSL_QK_PV_RANGE.end} / ${src.totalLines} 行`
         : `${src.totalLines} 行`;
-      codeSplitStatusEl.innerHTML = `<span class="pu-ir-stat-eq">${rangeBadge}</span>${hasRisk ? '<span class="pu-ir-stat-del">含诊断锚点</span>' : '<span class="pu-ir-stat-add">真实源码</span>'}`;
+      codeSplitStatusEl.innerHTML = `<span class="pu-ir-stat-eq">${rangeBadge}</span>${hasRisk ? '<span class="pu-source-warning">预警定位</span>' : '<span class="pu-ir-stat-eq">算子源码</span>'}`;
     }
 
     if (codeSplitBodyEl) {
@@ -6990,13 +7003,14 @@
           'pu-ir-src-row',
           primaryNode ? 'is-clickable' : '',
           matched ? 'is-match' : '',
-          isWarn ? 'is-del' : '',
+          isWarn ? 'is-diagnostic' : '',
         ].filter(Boolean).join(' ');
         const attr = primaryNode ? ` data-dsl-node="${escHtml(primaryNode)}" title="点击定位画布节点：${escHtml(primaryNode)}"` : '';
         return `<div class="${cls}"${attr}><span class="pu-ir-ln">${row.ln}</span><span class="pu-ir-txt">${highlightCodeLine(row.text, 'py')}</span></div>`;
       }).join('');
-      const firstTarget = codeSplitBodyEl.querySelector('.is-del') || codeSplitBodyEl.querySelector('.is-match');
-      if (firstTarget) firstTarget.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const firstTarget = codeSplitBodyEl.querySelector('.is-diagnostic') || codeSplitBodyEl.querySelector('.is-match');
+      codeSplitBodyEl.scrollLeft = 0;
+      if (firstTarget) firstTarget.scrollIntoView({ block: 'center', inline: 'nearest' });
     }
   }
 
@@ -7022,12 +7036,8 @@
     const next = typeof forceState === 'boolean' ? forceState : !state.showCodeSplit;
     state.showCodeSplit = next;
     lastCodeSplitKey = '';
-    if (next && !state.codeSplitWidth) {
-      state.codeSplitWidth = Math.round(window.innerWidth * 0.5);
-    }
     if (splitShellEl) {
       splitShellEl.classList.toggle('is-code-split-open', next);
-      if (next) splitShellEl.style.setProperty('--code-split-w', `${state.codeSplitWidth}px`);
     }
     stageEl.classList.toggle('is-code-split-open', next);
     if (codeSplitEl) codeSplitEl.hidden = !next;
@@ -7073,13 +7083,13 @@
     codeSplitResizeEl.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       const startX = e.clientX;
-      const startW = state.codeSplitWidth;
+      const startW = codeSplitEl.getBoundingClientRect().width;
       codeSplitResizeEl.setPointerCapture(e.pointerId);
       const onMove = (ev) => {
         const dx = startX - ev.clientX;
         const maxW = Math.round(window.innerWidth * 0.65);
-        state.codeSplitWidth = Math.max(320, Math.min(maxW, Math.round(startW + dx)));
-        splitShellEl.style.setProperty('--code-split-w', `${state.codeSplitWidth}px`);
+        const width = Math.max(320, Math.min(maxW, Math.round(startW + dx)));
+        splitShellEl.style.setProperty('--code-split-w', `${100 * width / window.innerWidth}vw`);
       };
       const onUp = () => {
         codeSplitResizeEl.removeEventListener('pointermove', onMove);
@@ -7101,6 +7111,7 @@
     const evidenceKey = [tab, state.passIndex, state.selectedId, state.selectionAnchor, state.irDiffMode, state.irChangesOnly, state.sim.serialLoop, state.sim.redundantDma, state.sim.memOverlap].join('|');
     if (lastEvidenceKey === evidenceKey) return;
     lastEvidenceKey = evidenceKey;
+    irCodeEl.scrollLeft = 0;
     const token = ++irRenderToken;
 
     irDrawerEl.querySelectorAll('[data-ir-tab]').forEach((b) => {
@@ -7148,7 +7159,7 @@
       }
 
       const dslLines = src.lines.filter((r) => r.ln >= REAL_DSL_QK_PV_RANGE.start && r.ln <= REAL_DSL_QK_PV_RANGE.end);
-      irStatsEl.innerHTML = `<span class="pu-ir-stat-eq">L${REAL_DSL_QK_PV_RANGE.start}–${REAL_DSL_QK_PV_RANGE.end} / ${src.totalLines} 行</span>${hasRisk ? '<span class="pu-ir-stat-del">含诊断锚点</span>' : '<span class="pu-ir-stat-add">真实源码</span>'}`;
+      irStatsEl.innerHTML = `<span class="pu-ir-stat-eq">L${REAL_DSL_QK_PV_RANGE.start}–${REAL_DSL_QK_PV_RANGE.end} / ${src.totalLines} 行</span>${hasRisk ? '<span class="pu-source-warning">预警定位</span>' : '<span class="pu-ir-stat-eq">算子源码</span>'}`;
 
       irCodeEl.innerHTML = dslLines.map((row) => {
         const matched = Boolean(anchorId && row.nodes.includes(anchorId));
@@ -7156,12 +7167,12 @@
         const cls = [
           'pu-ir-src-row',
           matched ? 'is-match' : '',
-          isWarn ? 'is-del' : '',
+          isWarn ? 'is-diagnostic' : '',
         ].filter(Boolean).join(' ');
         return `<div class="${cls}"><span class="pu-ir-ln">${row.ln}</span><span class="pu-ir-txt">${highlightCodeLine(row.text, 'py')}</span></div>`;
       }).join('');
 
-      const firstTarget = irCodeEl.querySelector('.is-del') || irCodeEl.querySelector('.is-match');
+      const firstTarget = irCodeEl.querySelector('.is-diagnostic') || irCodeEl.querySelector('.is-match');
       scrollToIrLine(firstTarget);
       return;
     }
@@ -7363,47 +7374,56 @@
     }
 
     if (state.irDiffMode === 'split') {
-      const chunks = [];
+      const columns = [[], []];
       let buf = [];
       const flushBuf = () => {
         if (!buf.length) return;
-        pairSplitRows(buf).forEach((row) => {
-          const lMatch = symRe && row.left && symRe.test(row.left.text);
-          const rMatch = symRe && row.right && symRe.test(row.right.text);
-          const lCls = row.kind === 'eq' ? (lMatch ? ' is-match' : '') : row.left ? ` is-del${lMatch ? ' is-match' : ''}` : ' is-pad';
-          const rCls = row.kind === 'eq' ? (rMatch ? ' is-match' : '') : row.right ? ` is-add${rMatch ? ' is-match' : ''}` : ' is-pad';
-          chunks.push(`
-            <div class="pu-ir-split-row">
-              <div class="pu-ir-cell${lCls}">
-                <span class="pu-ir-ln">${row.left && row.left.ln ? row.left.ln : ''}</span>
-                <span class="pu-ir-sign">${row.kind === 'chg' && row.left ? '−' : ''}</span>
-                <span class="pu-ir-txt">${row.left ? highlightCodeLine(row.left.text, 'py') : ''}</span>
-              </div>
-              <div class="pu-ir-cell${rCls}">
-                <span class="pu-ir-ln">${row.right && row.right.ln ? row.right.ln : ''}</span>
-                <span class="pu-ir-sign">${row.kind === 'chg' && row.right ? '+' : ''}</span>
-                <span class="pu-ir-txt">${row.right ? highlightCodeLine(row.right.text, 'py') : ''}</span>
-              </div>
-            </div>`);
-        });
+        for (const row of pairSplitRows(buf)) {
+          [row.left, row.right].forEach((line, side) => {
+            const changed = row.kind === 'chg' && line;
+            const cls = !line ? ' is-pad' : changed ? (side ? ' is-add' : ' is-del') : '';
+            const match = line && symRe && symRe.test(line.text) ? ' is-match' : '';
+            columns[side].push(`
+              <div class="pu-ir-cell${cls}${match}">
+                <span class="pu-ir-ln">${line?.ln || ''}</span>
+                <span class="pu-ir-sign">${changed ? (side ? '+' : '−') : ''}</span>
+                <span class="pu-ir-txt">${line ? highlightCodeLine(line.text, 'py') : ''}</span>
+              </div>`);
+          });
+        }
         buf = [];
       };
-      displayOps.forEach((op) => {
+      for (const op of displayOps) {
         if (op.type === 'sep') {
           flushBuf();
-          chunks.push(`<div class="pu-ir-hunk-sep">··· 省略 ${op.skipped} 行未变动 IR ···</div>`);
+          columns.forEach(column => column.push(`<div class="pu-ir-hunk-sep">省略 ${op.skipped} 行未变动 IR</div>`));
         } else {
           buf.push(op);
         }
-      });
+      }
       flushBuf();
 
       irCodeEl.innerHTML = `
         <div class="pu-ir-split-head">
-          <div>Before · P${pad2(prevIdx)} (${escHtml(beforeSlice.file)})</div>
-          <div>After · P${pad2(passIdx)} (${escHtml(afterSlice.file)})</div>
+          <div title="${escHtml(beforeSlice.file)}">变更前 · P${pad2(prevIdx)}</div>
+          <div title="${escHtml(afterSlice.file)}">变更后 · P${pad2(passIdx)}</div>
         </div>
-        ${chunks.join('')}`;
+        <div class="pu-ir-pair">
+          ${columns.map((column, side) => `<div class="pu-ir-pane" tabindex="0" aria-label="${side ? '变更后' : '变更前'} IR"><div class="pu-ir-lines">${column.join('')}</div></div>`).join('')}
+        </div>`;
+
+      // Match scroll ranges even when only one revision has an unusually long line.
+      const panes = [...irCodeEl.querySelectorAll('.pu-ir-pane')];
+      const lines = panes.map(pane => pane.firstElementChild);
+      const width = Math.max(...lines.map(el => el.scrollWidth));
+      lines.forEach(el => { el.style.minWidth = `max(100%, ${width}px)`; });
+      panes.forEach((pane, side) => {
+        const peer = panes[1 - side];
+        pane.addEventListener('scroll', () => {
+          if (peer.scrollLeft !== pane.scrollLeft) peer.scrollLeft = pane.scrollLeft;
+          if (peer.scrollTop !== pane.scrollTop) peer.scrollTop = pane.scrollTop;
+        });
+      });
     } else {
       const rowsHtml = displayOps
         .map((op) => {
@@ -7425,9 +7445,13 @@
     }
 
     // Auto-scroll to matched symbol (or first changed line)
-    const firstTarget =
-      irCodeEl.querySelector('.is-match') ||
-      irCodeEl.querySelector('.is-add, .is-del');
+    // The earlier row may belong to either revision.
+    const columns = [...irCodeEl.querySelectorAll('.pu-ir-pane')];
+    const firstInView = selector => columns.length
+      ? columns.map(pane => pane.querySelector(selector)).filter(Boolean)
+        .sort((a, b) => a.offsetTop - b.offsetTop)[0]
+      : irCodeEl.querySelector(selector);
+    const firstTarget = firstInView('.is-match') || firstInView('.is-add, .is-del');
     scrollToIrLine(firstTarget);
     if (state.selectionAnchor) {
       const label = lastDomain.nodeData.get(irObjectId)?.label || state.selectionAnchor;
@@ -7444,7 +7468,7 @@
       return;
     }
     state.showIrDrawer = next;
-    stageEl.style.setProperty('--ir-drawer-h', `${state.irDrawerHeight}px`);
+    splitShellEl.style.setProperty('--ir-drawer-h', `${state.irDrawerHeight}px`);
     stageEl.classList.toggle('is-ir-open', next);
     irDrawerEl.inert = !next;
     if (lastDomain) { renderInspector(); syncSelectionControl(); }
@@ -7518,7 +7542,7 @@
     function resizeDrawer(height) {
       const maximum = Math.max(170, Math.round(window.innerHeight * .46));
       state.irDrawerHeight = Math.min(maximum, Math.max(170, Math.round(height)));
-      stageEl.style.setProperty('--ir-drawer-h', `${state.irDrawerHeight}px`);
+      splitShellEl.style.setProperty('--ir-drawer-h', `${state.irDrawerHeight}px`);
       irResizeHandle.setAttribute('aria-valuemin', '170');
       irResizeHandle.setAttribute('aria-valuemax', maximum);
       irResizeHandle.setAttribute('aria-valuenow', state.irDrawerHeight);
