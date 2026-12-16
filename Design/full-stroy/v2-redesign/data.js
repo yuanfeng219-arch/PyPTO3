@@ -364,7 +364,7 @@
       buildOk: true,
       testsOk: true,
       topologyOk: true,
-      summary: '扩大 QK_M_TILE 提升 Mat 缓存命中，主 Shape 耗时降至 436.4μs (-9.5%)，但 24 核组极差仍为 2.48×。',
+      summary: '扩大 QK_M_TILE 提升 Mat 缓存命中，主 Shape 耗时降低 9.5%，但 24 核组极差仍为 2.48×。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -414,7 +414,7 @@
       buildOk: true,
       testsOk: true,
       topologyOk: true,
-      summary: '启用 scope-depth ring 消除一次中间 HBM 回写，Vec 降至 88KB，端到端耗时 452.0μs (-6.2%)。',
+      summary: '启用 scope-depth ring 消除一次中间 HBM 回写，Vec 降至 88KB，端到端耗时降低 6.2%。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -465,7 +465,7 @@
       testsOk: true,
       topologyOk: true,
       promotedSpine: true,
-      summary: '开启 pl.pipeline(stage=2) 与 Mat KV 预取，较 #0 提速 1.21× (398.0μs)，晋升为早期主干锚点。',
+      summary: '开启 pl.pipeline(stage=2) 与 Mat KV 预取，较 #0 提速 1.21×，晋升为早期主干锚点。',
       codeSnippet: `for qk_hb in pl.pipeline(H // QK_M_TILE, stage=2):\n    qk_q_tile = q_flat[qk_head_row : qk_head_row + QK_M_TILE, 0 : HEAD_DIM]\n    qk_raw = pl.matmul(qk_q_tile, qk_kv, b_trans=True, out_dtype=pl.FP32)`,
     },
     {
@@ -638,7 +638,7 @@
       testsOk: true,
       topologyOk: true,
       inPlateau: true,
-      summary: '折叠稀疏掩码偏置加法，耗时 394.6μs（样本 [389.8, 400.2]μs 与 #3 重叠，开始进入局部停滞）。',
+      summary: '折叠稀疏掩码偏置加法，样本 [389.8, 400.2]μs 与 #3 重叠，开始进入局部停滞。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -688,7 +688,7 @@
       buildOk: true,
       testsOk: true,
       topologyOk: true,
-      summary: '压缩 Vec 中转槽位至 80KB (421.5μs)，但提前舍入使极端值精度裕度降至 16%（低于 v3 20% 下限）。',
+      summary: '压缩 Vec 中转槽位至 80KB，但提前舍入使极端值精度裕度降至 16%（低于 v3 20% 下限）。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -740,7 +740,7 @@
       topologyOk: true,
       inPlateau: true,
       oscillatesWith: '#6',
-      summary: '在 BIAS_T_TILE=8 与 16 间切换得 396.2μs [391.2, 401.5]μs，与 #6 样本区间重叠。',
+      summary: '在 BIAS_T_TILE=8 与 16 间切换，样本 [391.2, 401.5]μs 与 #6 样本区间重叠。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -792,7 +792,7 @@
       topologyOk: true,
       inPlateau: true,
       plateauTerminal: true,
-      summary: '连续 3 轮均值 394.6→396.2→393.1μs 落入同一 [389, 401]μs 波动包络，Perf Lane 揭示 24 CG 极差仍达 2.46×。',
+      summary: '连续 3 轮均值（394.6→396.2μs 后小幅回落）落入同一 [389, 401]μs 波动包络，Perf Lane 揭示 24 CG 极差仍达 2.46×。',
     },
     {
       scope: CASE_CONTRACT.scope,
@@ -847,7 +847,7 @@
       topologyOk: true,
       hasHiddenRisk: true,
       c1Best: true,
-      summary: 'rot_core=(qk_core+qk_it)%24 消除双峰碰撞，主耗时骤降至 206.1μs (2.34×)；但 v3 尾块 +4.8%、[1,128] +5.5%。',
+      summary: 'rot_core=(qk_core+qk_it)%24 消除双峰碰撞，主耗时骤降 (2.34×)；但 v3 尾块 +4.8%、[1,128] +5.5%。',
       codeSnippet: `with pl.spmd(NUM_QK_CORES, name_hint="qk_pv", deps=[qk_plan_tid]) as qk_tid:\n    qk_core = pl.tile.get_block_idx()\n    for qk_it in pl.range(qk_lane_iters):\n        rot_core = (qk_core + qk_it) % NUM_QK_CORES\n        qk_flat = rot_core + qk_it * NUM_QK_CORES\n        qk_item = pl.cast(pl.read(qk_order, [qk_flat]), pl.INDEX)`,
     },
     {
@@ -901,7 +901,7 @@
       testsOk: true,
       topologyOk: true,
       promotedSpine: true,
-      summary: '保留 24 核组错峰轮转 (1.08×)，新增 t_dim<=4 直通快路径与尾块掩码保护，[32,4096] 214.0μs (2.25×)，[1,128] -1.8%，6/6 全通过。',
+      summary: '保留 24 核组错峰轮转 (1.08×)，新增 t_dim<=4 直通快路径与尾块掩码保护，[32,4096] 加速 2.25×，[1,128] -1.8%。',
       codeSnippet: `if t_dim <= 4:\n    qk_item = pl.cast(qk_core + qk_it * NUM_QK_CORES, pl.INDEX)\nelse:\n    rot_core = (qk_core + qk_it) % NUM_QK_CORES\n    qk_item = pl.cast(pl.read(qk_order, [rot_core + qk_it * NUM_QK_CORES]), pl.INDEX)`,
     },
   ];

@@ -28,7 +28,7 @@
   --ss-boundary: #858585;
   --ss-selection: #f0f0f0;
   --ss-selection-ink: #111111;
-  --ss-anomaly: #fd5644;
+  --ss-anomaly: #FD5644;
   --ss-warning: #e09f3e;
   --ss-pass: #32c48d;
 
@@ -110,8 +110,8 @@
   --ui-accent-pass: #34d399;
   --ui-accent-pass-start: #10b981;
   --ui-accent-warn: #fb923c;
-  --ui-accent-hot: #fb7185;
-  --ui-accent-hot-start: #f43f5e;
+  --ui-accent-hot: var(--ss-anomaly);
+  --ui-accent-hot-start: var(--ss-anomaly);
 
   /* 5. 大面积柔和环境漫射光（仅 Dark 模式启用，严禁生硬描边发光） */
   --ui-glow-improve: radial-gradient(85% 95% at 28% 12%, rgba(99, 102, 241, 0.095) 0%, transparent 62%);
@@ -162,7 +162,6 @@
   --ss-boundary: #6e6e6e;
   --ss-selection: #181818;
   --ss-selection-ink: #ffffff;
-  --ss-anomaly: #cf3526;
   --ss-warning: #a86408;
   --ss-pass: #0f7a52;
 
@@ -204,7 +203,7 @@
   --ui-base-neutral: #8a8a8a;
   --ui-accent-pass: #047857;
   --ui-accent-warn: #b45309;
-  --ui-accent-hot: #dc2626;
+  --ui-accent-hot: var(--ss-anomaly);
 
   --ui-glow-improve: none;
   --ui-glow-pass: none;

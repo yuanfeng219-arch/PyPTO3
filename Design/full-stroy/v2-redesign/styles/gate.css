@@ -226,7 +226,7 @@
 }
 
 .gate-bento .pareto-wall {
-  stroke: rgba(251, 113, 133, 0.5);
+  stroke: rgba(253, 86, 68, 0.5);
   stroke-width: 1;
   stroke-dasharray: none;
 }
@@ -308,15 +308,15 @@
 }
 
 .gate-bento .pareto-point[aria-pressed="true"].fail .pareto-reticle {
-  fill: rgba(251, 113, 133, 0.24) !important;
-  filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.6));
+  fill: rgba(253, 86, 68, 0.24) !important;
+  filter: drop-shadow(0 0 8px rgba(253, 86, 68, 0.6));
 }
 
 .gate-bento .pareto-point[aria-pressed="true"].fail .pareto-dot {
   fill: var(--ui-accent-hot) !important;
   stroke: #ffffff !important;
   stroke-width: 1.5;
-  filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.9));
+  filter: drop-shadow(0 0 6px rgba(253, 86, 68, 0.9));
 }
 
 .gate-bento .pareto-point[aria-pressed="true"].warn .pareto-reticle {

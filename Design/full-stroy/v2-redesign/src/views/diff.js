@@ -52,12 +52,22 @@ return {data,memory,node};
   })();
 
   // AI_Infra snapshot dfe3ce4: data(collapsed, optimizer), node(op), memory grid.
-  // Fixed neutral variants retain geometry; custom dispatch/ring relations are semantic schematics.
-  function compareRunColor(r) {
-    return r.id==='#11'?'var(--ss-pass)':r.id==='#10'?'var(--ss-anomaly)':r.id==='#3'?'#72a9e8':'var(--ss-text-secondary)';
+  // 轮次颜色只由编号和明暗主题决定，基准由线型和标签区分。
+  function compareRunColor(r,light=document.documentElement.dataset.theme==='light') {
+    if(r.id==='#10')return 'var(--ss-anomaly)';
+    if(r.id==='#11')return light?'#047857':'#34d399';
+    return r.id==='#0'?'#737373':light?'#606060':'#a3a3a3';
   }
-  function compareRunIdentity(r, baseline=false) {
-    return `<span class="cmp-identity" style="--run-color:${compareRunColor(r)}"><i aria-hidden="true"></i><b>${r.id}</b>${baseline?'<small class="cmp-baseline-tag">基准</small>':''}</span>`;
+  const runLabel=r=>`<span style="color:${compareRunColor(r)}">${r.id}</span>`;
+  function renderDiffTip(tip,content) {
+    // 提示浮层在两种主题下均使用深色背景。
+    tip.replaceChildren(...content.split(/(#\d+\b)/g).map((part,i)=>{
+      if(i%2===0)return part;
+      const label=document.createElement('span');
+      label.style.color=compareRunColor({id:part},false);
+      label.textContent=part;
+      return label;
+    }));
   }
   function compareRunTitle(r) {
     return ({'#0':'基线','#3':'双缓冲预取','#10':'错峰轮转分核','#11':'快路径收敛'})[r.id] || r.shortLabel || r.title || 'Fork 分支';
@@ -71,13 +81,17 @@ return {data,memory,node};
     // 正式复用 ai-infra-glyphs 资产：PtoTensorRoleGlyph (tensor / kv-cache) + PtoOpGlyph (layer-op)
     // 图元与外置标签分离，彻底避免深色文字压在网格/圆点底纹上发闷
     const n=Number(r.id.slice(1));
-    const sec='var(--ss-text-secondary)',mut='var(--ss-text-muted)',green='#34d399',red='#fb7185',indigo='#818cf8',orange='#fb923c';
+    const sec='var(--ss-text-secondary)',mut='var(--ss-text-muted)',accent=compareRunColor(r),red='var(--ss-anomaly)';
     const isLight=document.documentElement.dataset.theme==='light';
     const theme=isLight?'light':'dark';
-    const neutralCore=isLight?'#737373':'#737373';
     const label=(xx,yy,s,c=sec,anchor='middle',sz=12)=>`<text x="${xx}" y="${yy}" fill="${c}" text-anchor="${anchor}" font-size="${sz}" class="cmp-sch-label">${escapeHtml(s)}</text>`;
     const mountRoleGlyph=(variant,id,color,x,y,w,h)=>{
       if(window.PtoTensorRoleGlyph){
+        // 图元只接受十六进制色值，其他绘图元素仍直接使用主题变量。
+        if(color===red){
+          const anomaly=getComputedStyle(document.documentElement).getPropertyValue('--ss-anomaly').trim();
+          color=/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(anomaly)?anomaly:'#FD5644';
+        }
         const inner=window.PtoTensorRoleGlyph.render({variant,id,label:'',color,width:w,height:h});
         return `<g transform="translate(${x} ${y})">${inner}</g>`;
       }
@@ -93,7 +107,7 @@ return {data,memory,node};
     const head=(x,y,c=sec)=>`<path d="M${x-3.5} ${y-3}L${x} ${y}L${x-3.5} ${y+3}" stroke="${c}" stroke-width="1.3" fill="none"/>`;
     const headDown=(x,y,c=sec)=>`<path d="M${x-3} ${y-3.5}L${x} ${y}L${x+3} ${y-3.5}" stroke="${c}" stroke-width="1.3" fill="none"/>`;
     const barrierGlyph=(cx,cy,textStr)=>`<g data-glyph="logic-barrier"><line x1="${cx-76}" y1="${cy}" x2="${cx-12}" y2="${cy}" stroke="${red}" stroke-opacity="0.5" stroke-dasharray="3 2"/><polygon points="${cx},${cy-6} ${cx+6},${cy} ${cx},${cy+6} ${cx-6},${cy}" fill="${red}" fill-opacity="0.22" stroke="${red}" stroke-width="1.2"/><line x1="${cx+12}" y1="${cy}" x2="${cx+76}" y2="${cy}" stroke="${red}" stroke-opacity="0.5" stroke-dasharray="3 2"/>${label(cx,cy+18,textStr,red,'middle',12)}</g>`;
-    const pipeGlyph=(x1,x2,y,textStr)=>`<g data-glyph="logic-pipe"><path d="M${x1} ${y}H${x2}" stroke="${green}" stroke-width="1.2" stroke-dasharray="4 2" fill="none"/><rect x="${x1}" y="${y-3}" width="6" height="6" rx="1.5" fill="${green}"/><rect x="${x2-6}" y="${y-3}" width="6" height="6" rx="1.5" fill="${green}"/>${head(x2-8,y,green)}${label((x1+x2)/2,y+18,textStr,green,'middle',12)}</g>`;
+    const pipeGlyph=(x1,x2,y,textStr)=>`<g data-glyph="logic-pipe"><path d="M${x1} ${y}H${x2}" stroke="${accent}" stroke-width="1.2" stroke-dasharray="4 2" fill="none"/><rect x="${x1}" y="${y-3}" width="6" height="6" rx="1.5" fill="${accent}"/><rect x="${x2-6}" y="${y-3}" width="6" height="6" rx="1.5" fill="${accent}"/>${head(x2-8,y,accent)}${label((x1+x2)/2,y+18,textStr,accent,'middle',12)}</g>`;
     // 重新设计的 24 Cores 硬件底座模块：核块放大至 15×12px 饱满圆角格，配柔和底座托衬
     const grid=(all,accent,topY)=>{
       const gx=106, gw=228, gh=36;
@@ -108,24 +122,23 @@ return {data,memory,node};
     const fast=n===11||n===12,fail=n===4||n===5,dual=[1,2,3,6,8,9].includes(n),full=n===10||fast;
     const yOff=fast?16:0;
     let b='';
-    if(fast)b+=label(190,11,'t_dim ≤ 4 直通快路径',green,'middle',12)+dataEdge('M52 18H264',green)+head(264,18,green);
+    if(fast)b+=label(190,11,'t_dim ≤ 4 直通快路径',accent,'middle',12)+dataEdge('M52 18H264',accent)+head(264,18,accent);
     if(dual){
-      b+=mountRoleGlyph('kv-cache',`cmp-${r.id}-ping`,'#818cf8',24,16+yOff,90,20);
+      b+=mountRoleGlyph('kv-cache',`cmp-${r.id}-ping`,accent,24,16+yOff,90,20);
       b+=label(69,11+yOff,'Ping UB',sec,'middle',12);
-      b+=mountRoleGlyph('kv-cache',`cmp-${r.id}-pong`,'#38bdf8',24,42+yOff,90,20);
+      b+=mountRoleGlyph('kv-cache',`cmp-${r.id}-pong`,accent,24,42+yOff,90,20);
       b+=label(69,75+yOff,'Pong UB',sec,'middle',12);
-      b+=dataEdge(`M114 ${26+yOff}H138V${39+yOff}`,indigo)+dataEdge(`M114 ${52+yOff}H138V${39+yOff}`,indigo)+dataEdge(`M138 ${39+yOff}H204`,indigo)+head(204,39+yOff,indigo);
+      b+=dataEdge(`M114 ${26+yOff}H138V${39+yOff}`,accent)+dataEdge(`M114 ${52+yOff}H138V${39+yOff}`,accent)+dataEdge(`M138 ${39+yOff}H204`,accent)+head(204,39+yOff,accent);
       b+=mountOpGlyph(`cmp-${r.id}-op`,'attention','Vector OP',210,22+yOff,140,34)+dataEdge(`M280 ${56+yOff}V${72+yOff}`,mut)+headDown(280,72+yOff,mut);
-      b+=grid(false,indigo,80+yOff)+label(190,136+yOff,'DMA // Vector 双缓冲',sec,'middle',12);
+      b+=grid(false,accent,80+yOff)+label(190,136+yOff,'DMA // Vector 双缓冲',sec,'middle',12);
     }
     else if(fail){
-      b+=mountRoleGlyph('tensor',`cmp-${r.id}-tile`,'#fb7185',32,16+yOff,68,36);
+      b+=mountRoleGlyph('tensor',`cmp-${r.id}-tile`,red,32,16+yOff,68,36);
       b+=label(66,66+yOff,'Tile 2×4',sec,'middle',12);
       b+=dataEdge(`M100 ${34+yOff}H204`,red)+head(204,34+yOff,red)+mountOpGlyph(`cmp-${r.id}-op`,'attention','Vector OP',210,17+yOff,140,34);
       b+=barrierGlyph(190,98+yOff,n===4?'#4 Golden 失败 · 根因待核查':'#5 静态 234KB > 预算 192KB');
     }
     else{
-      const accent=fast?green:n===10?orange:neutralCore;
       const opCat=full?'attention':'cache';
       const opLabel=full?'Vector OP':'DMA';
       b+=mountRoleGlyph('tensor',`cmp-${r.id}-tile`,accent,32,16+yOff,68,36);
@@ -177,23 +190,7 @@ return {data,memory,node};
       return (a.p0Latency??9999)-(b.p0Latency??9999);
     })[0]||cols[cols.length-1];
 
-    // 全局统一色码：基准一律纯中性灰，候选按状态点亮（紫蓝优化 / 翡翠绿达标 / 珊瑚橙退化越界）
     const isBaseRun=r=>r.id===base.id;
-    const isNeutralBase=r=>r.id===base.id&&r.id==='#0';
-    const runAccent=r=>{
-      if(isBaseRun(r))return isLight?'#737373':'#737373';
-      const e=ev(r);
-      if(Number.isFinite(r.p1RegressionPct)&&r.p1RegressionPct>reg)return '#fb7185';
-      if(e.overall==='pass')return '#34d399';
-      return '#818cf8';
-    };
-    const runBarFill=r=>{
-      if(isBaseRun(r))return 'none';
-      const e=ev(r);
-      if(Number.isFinite(r.p1RegressionPct)&&r.p1RegressionPct>reg)return 'url(#cmpGradHot)';
-      if(e.overall==='pass')return 'url(#cmpGradPass)';
-      return 'url(#cmpGradIndigo)';
-    };
 
     // ---------- Band 1 · 端到端延迟（右栏黄金宽比：加厚 14px 条形 + 2/4 轮自适应行高） ----------
     const rowH=cols.length<=2?42:34, topY=28, plotH=cols.length*rowH;
@@ -201,11 +198,11 @@ return {data,memory,node};
     const latPlotW=Math.max(120,leftW-latPadL-latReserve);
     const LAT_MAX=540;
     const lx=v=>latPadL+Math.min(LAT_MAX,Math.max(0,v))/LAT_MAX*latPlotW;
-    const latDefs=`<defs>
-      <linearGradient id="cmpGradIndigo" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
-      <linearGradient id="cmpGradHot" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
-      <linearGradient id="cmpGradPass" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
-    </defs>`;
+    const latDefs=`<defs>${cols.map(r=>{
+      if(r.id==='#10')return '<linearGradient id="cmpGrad10" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--ss-anomaly)"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>';
+      const color=compareRunColor(r);
+      return `<linearGradient id="cmpGrad${r.id.slice(1)}"><stop offset="0%" stop-color="${color}" stop-opacity=".7"/><stop offset="100%" stop-color="${color}"/></linearGradient>`;
+    }).join('')}</defs>`;
     const tx=lx(target);
     const targetBubble=`<g class="cmp-target-callout" transform="translate(${tx.toFixed(1)} 0)">
       <rect x="-34" y="1" width="68" height="19" rx="5.5" fill="${isLight?'#181818':'#242424'}"/>
@@ -213,50 +210,42 @@ return {data,memory,node};
       <text x="0" y="14.5" fill="#f5f5f5" text-anchor="middle" font-size="11.5" font-weight="500">≤ ${Math.round(target)} μs</text>
     </g>`;
     const latency=latDefs
-      +`<rect x="${latPadL}" y="${topY}" width="${Math.max(0,lx(520)-latPadL)}" height="${plotH}" rx="7" fill="var(--ss-text)" fill-opacity="0.025"/>`
-      +`<rect x="${latPadL}" y="${topY}" width="${Math.max(0,tx-latPadL)}" height="${plotH}" rx="7" fill="var(--ss-text)" fill-opacity="0.055"/>`
       +[0,520].map(v=>text(lx(v),14.5,v+' μs','cmp-axis-tick','middle')).join('')
       +targetBubble
       +cols.map((r,i)=>{
         const y=topY+Math.round(rowH/2)+i*rowH,range=r.latencyRangeUs,delta=r.p0Latency&&base.p0Latency?((r.p0Latency/base.p0Latency-1)*100).toFixed(1):null;
-        const barFill=runBarFill(r), dotFill=runAccent(r);
+        const barFill=`url(#cmpGrad${r.id.slice(1)})`, dotFill=compareRunColor(r);
         const isBest=r.id===bestRun.id&&!isBaseRun(r);
         const barW=r.p0Latency?Math.max(0,lx(r.p0Latency)-latPadL):0;
         const barRect=r.p0Latency
           ?(isBaseRun(r)
-            ?`<rect x="${latPadL}" y="${y-7}" width="${barW}" height="14" rx="4.5" fill="var(--ss-text)" fill-opacity="0.06" stroke="var(--ss-text)" stroke-opacity="0.24" stroke-width="1"/>`
+            ?`<rect x="${latPadL}" y="${y-7}" width="${barW}" height="14" rx="4.5" fill="${barFill}" fill-opacity="0.16" stroke="${dotFill}" stroke-opacity="0.8" stroke-width="1"/>`
             :`<rect x="${latPadL}" y="${y-7}" width="${barW}" height="14" rx="4.5" fill="${barFill}"/>`)
           :'';
         const deltaCls=isBest?'is-best':(delta!==null&&Number(delta)>0?'is-hot':'');
-        return `<g class="${fade(r=>r.p0Latency)}" data-tip="${r.id} · min–max ${range?range.join('–')+' μs':'尚无样本'} · 基准 ${base.id}"><circle cx="6" cy="${y}" r="3.5" fill="${dotFill}"/>${text(16,y+4,r.id+(r.id===base.id?' 基准':''),'cmp-run-label'+(isBest?' is-best':''))}${barRect}${r.p0Latency&&range?line(lx(range[0]),y,lx(range[1]),y,'cmp-envelope cmp-stem')+line(lx(range[0]),y-5,lx(range[0]),y+5,'cmp-stem')+line(lx(range[1]),y-5,lx(range[1]),y+5,'cmp-stem'):''}${text(leftW-latReserve+10,y+4,Number.isFinite(r.p0Latency)?r.p0Latency+' μs':'待采集',isBest?'is-best':'')}${text(leftW-6,y+4,delta===null?'待采集':r.id===base.id?'基准':(Number(delta)>0?'+':'')+delta+'%',deltaCls,'end')}</g>`;
+        return `<g style="--run-color:${dotFill}" class="${fade(r=>r.p0Latency)}" data-tip="${r.id} · min–max ${range?range.join('–')+' μs':'尚无样本'} · 基准 ${base.id}"><circle cx="6" cy="${y}" r="3.5" fill="${dotFill}"/>${text(16,y+4,r.id+(r.id===base.id?' 基准':''),'cmp-run-label'+(isBest?' is-best':''))}${barRect}${r.p0Latency&&range?line(lx(range[0]),y,lx(range[1]),y,'cmp-envelope cmp-stem')+line(lx(range[0]),y-5,lx(range[0]),y+5,'cmp-stem')+line(lx(range[1]),y-5,lx(range[1]),y+5,'cmp-stem'):''}${text(leftW-latReserve+10,y+4,Number.isFinite(r.p0Latency)?r.p0Latency+' μs':'待采集',isBest?'is-best':'')}${text(leftW-6,y+4,delta===null?'待采集':r.id===base.id?'基准':(Number(delta)>0?'+':'')+delta+'%',deltaCls,'end')}</g>`;
       }).join('');
 
-    // ---------- Band 1 · 六项门禁轮廓（放大主体 + 双行无截断图例 + 基准线框退隐） ----------
+    // ---------- Band 1 · 六项门禁轮廓（左侧雷达 + 右侧单列图例 + 基准线框退隐） ----------
     const ordered=[...cols].sort((a,b)=>(a.id===base.id?-1:b.id===base.id?1:0));
-    const runStroke=r=>{
-      if(isBaseRun(r))return isLight?'rgba(0,0,0,0.36)':'rgba(255,255,255,0.38)';
-      const e=ev(r);
-      if(Number.isFinite(r.p1RegressionPct)&&r.p1RegressionPct>reg)return '#fb7185';
-      if(e.overall==='pass')return '#34d399';
-      return '#818cf8';
-    };
     const runRadarOpacity=r=>isBaseRun(r)?0.03:0.17;
     const radarPolys=ordered.map(r=>{
-      const prof=inspectorCapabilityProfile(r), neutral=isBaseRun(r), color=runStroke(r);
+      const prof=inspectorCapabilityProfile(r), neutral=isBaseRun(r), color=compareRunColor(r);
       return `<polygon class="cmp-radar-poly${neutral?' is-baseline':''}" data-run="${r.id}" points="${radarPoints(prof.values)}" fill="${color}" fill-opacity="${runRadarOpacity(r)}" stroke="${color}" stroke-width="${neutral?1.2:1.9}"${neutral?' stroke-dasharray="4 3"':''}/>`;
     }).join('');
     const radarDots=ordered.map(r=>{
-      const prof=inspectorCapabilityProfile(r), neutral=isBaseRun(r), color=runStroke(r);
+      const prof=inspectorCapabilityProfile(r), neutral=isBaseRun(r), color=compareRunColor(r);
       return prof.values.map((v,i)=>{
         const p=radarPoint(v,i), fail=prof.statuses[i]==='fail'&&!neutral;
-        if(fail)return `<g class="cmp-radar-fail" data-run="${r.id}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="none" stroke="#fb7185" stroke-width="1.6"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="#fb923c"/></g>`;
+        if(fail)return `<g class="cmp-radar-fail" data-run="${r.id}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="none" stroke="var(--ss-anomaly)" stroke-width="1.6"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="var(--ss-anomaly)"/></g>`;
         return `<circle class="cmp-radar-dot" data-run="${r.id}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${neutral?2:3}" fill="${color}" opacity="${neutral?0.7:1}"/>`;
       }).join('');
     }).join('');
     const radarGrid=[1/3,2/3,1].map(v=>`<polygon class="cmp-radar-grid" points="${radarPoints(Array(6).fill(v))}"/>`).join('')
-      +RADAR_AXES.map((_,i)=>{const p=radarPoint(1,i);return `<line class="cmp-radar-spoke" x1="176" y1="107" x2="${p[0]}" y2="${p[1]}"/>`;}).join('')
-      +RADAR_AXES.map(([,label],i)=>{const p=radarPoint(1.26,i);return `<text class="cmp-radar-axis" x="${p[0].toFixed(1)}" y="${(p[1]+4).toFixed(1)}" text-anchor="middle">${label}</text>`;}).join('');
-    const radarSvg=`<svg class="cmp-radar" viewBox="22 4 308 206" role="img" aria-label="六项门禁对照雷达">${radarGrid}${radarPolys}${radarDots}</svg>`;
+      +RADAR_AXES.map((_,i)=>{const p=radarPoint(1,i);return `<line class="cmp-radar-spoke" x1="176" y1="107" x2="${p[0]}" y2="${p[1]}"/>`;}).join('');
+    const radarLabels=RADAR_AXES.map(([,label],i)=>
+      `<span class="cmp-radar-axis axis-${i}">${escapeHtml(label)}</span>`).join('');
+    const radarSvg=`<svg class="cmp-radar" viewBox="56 22 240 170" role="img" aria-label="六项门禁对照雷达">${radarGrid}${radarPolys}${radarDots}</svg>`;
     const verdictOf=r=>{
       if(r.isRunning)return {t:'待采集',c:''};
       const e=ev(r);
@@ -266,7 +255,7 @@ return {data,memory,node};
       return {t:e.badge||'待核查',c:''};
     };
     const legend=cols.map(r=>{
-      const isBase=r.id===base.id, color=runStroke(r), vd=verdictOf(r);
+      const isBase=r.id===base.id, color=compareRunColor(r), vd=verdictOf(r);
       return `<div class="cmp-legend-row" tabindex="0" data-legend-run="${r.id}" style="--run-color:${color}" aria-label="${r.id} ${escapeHtml(vd.t)}"><div class="cmp-legend-top"><span class="cmp-legend-swatch${isBase?' is-dashed':''}"></span><span class="cmp-legend-id">${r.id}${isBase?'<small class="cmp-baseline-tag">基准</small>':''}</span></div><span class="cmp-legend-verdict ${vd.c}">${escapeHtml(vd.t)}</span></div>`;
     }).join('');
 
@@ -290,12 +279,11 @@ return {data,memory,node};
           txt=(v>0?'+':'')+v.toFixed(1)+'%';
           if(regress){
             const pv=posReg(v), leftPct=Math.min(zeroPct,pv), widthPct=Math.max(v===0?0:2.5,Math.abs(pv-zeroPct));
-            const barCls=violate?'is-bad':(v>0?'is-warn':'is-good');
+            const barCls=violate?'is-bad':'is-run';
             if(widthPct>0)bar=`<i class="cmp-shape-bar ${barCls}" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></i>`;
           }else if(v!==0){
             const widthPct=Math.min(100,Math.abs(v)/SPEED_MAX*100);
-            const barCls=v>0?'is-bad':'is-good';
-            bar=`<i class="cmp-shape-bar ${barCls}" style="left:0%;width:${widthPct.toFixed(1)}%"></i>`;
+            bar=`<i class="cmp-shape-bar is-run" style="left:0%;width:${widthPct.toFixed(1)}%"></i>`;
           }
           valCls=violate?'cmp-bad':(v>0?'cmp-warn':(v<=-10?'cmp-good':''));
         }
@@ -305,7 +293,7 @@ return {data,memory,node};
           <span class="cmp-shape-val ${valCls}">${txt}</span>
         </div>`;
       }).join('');
-      return `<article class="cmp-card cmp-cell-card cmp-shape-col ${baseNeutral?'is-base-col':'is-cand-col'}">${rowsHtml}</article>`;
+      return `<article style="--run-color:${compareRunColor(r)}" class="cmp-card cmp-cell-card cmp-shape-col ${baseNeutral?'is-base-col':'is-cand-col'}">${rowsHtml}</article>`;
     }).join('');
 
     // ---------- Band 3 · 24 核横向条形图（100% 宽度响应式泳道 + 左侧 68px 对齐 Vec/Workspace） ----------
@@ -317,11 +305,7 @@ return {data,memory,node};
       const loads=Array.from({length:24},(_,i)=>flat?80+(i*7%11)-5:i<12?90+(i*3%8):Math.round(92/(skew||2.46))+(i%4)-2);
       const mean=loads.reduce((a,b)=>a+b,0)/loads.length;
       const baseNeutral=isBaseRun(r);
-      const isPass=ev(r).overall==='pass';
-      const isHot=Number.isFinite(r.p1RegressionPct)&&r.p1RegressionPct>reg;
-      const activeColor=baseNeutral
-        ?(isLight?'#737373':'#a3a3a3')
-        :(flat?(isPass?'#34d399':isHot?'#fb923c':'#38bdf8'):'#818cf8');
+      const activeColor=compareRunColor(r);
       const renderGroup=(label,slice,startIdx)=>`<div class="cmp-core-group">
         <span class="cmp-core-grp-label">${label}</span>
         <div class="cmp-core-lanes">${slice.map((v,j)=>{
@@ -340,7 +324,7 @@ return {data,memory,node};
     const memory=(r,key,label,limit)=>{
       const n=r[key],bad=Number.isFinite(n)&&n>limit,near=Number.isFinite(n)&&!bad&&n>=limit*0.9;
       const fill=Number.isFinite(n)?Math.min(100,n/limit*100):0;
-      const color=bad?'#fb7185':near?'#fb923c':(isBaseRun(r)?'var(--ss-text-muted)':runAccent(r));
+      const color=bad?'var(--ss-anomaly)':near&&r.id!=='#10'?'#fb923c':compareRunColor(r);
       const cls=bad?'cmp-bad':near?'cmp-warn':'';
       return `<div class="cmp-memory-inline${fade(r=>r[key])}" data-row-key="mem-${key}" data-tip="${r.id} · ${label} ${value(n)} / ${limit} KB · 较 ${base.id} ${n==null||base[key]==null?'待采集':(n-base[key]>0?'+':'')+(n-base[key])+'KB'}"><span class="cmp-memory-label">${label}</span><div class="cmp-capacity"><i style="width:${fill.toFixed(1)}%;background:${color}"></i><b style="left:90%"></b></div><strong class="${cls}">${Number.isFinite(n)?n+' / '+limit+' KB':'待采集'}</strong></div>`;
     };
@@ -358,33 +342,33 @@ return {data,memory,node};
     const bestDelta=bestDeltaNum!==null?bestDeltaNum.toFixed(1)+'%':null;
     const bestPassAll=bestPassCount===6;
     const bestStatusText=bestPassAll?'6/6 全通过':`${bestPassCount}/6 门禁通过`;
-    const bestSummaryNote=compareRunTitle(bestRun);
+    const bestSummaryNote=escapeHtml(compareRunTitle(bestRun));
     const heroHeadline=bestDeltaNum!==null&&bestDeltaNum<0
-      ?`${bestRun.id} ${bestSummaryNote}将延迟压低 ${Math.abs(bestDeltaNum).toFixed(1)}%`
-      :`端到端延迟 · ${bestRun.id} ${bestSummaryNote}`;
+      ?`${runLabel(bestRun)} ${bestSummaryNote}将延迟压低 ${Math.abs(bestDeltaNum).toFixed(1)}%`
+      :`端到端延迟 · ${runLabel(bestRun)} ${bestSummaryNote}`;
     const heroTone=bestPassAll?'is-pass':(bestDeltaNum!==null&&bestDeltaNum<0?'is-improve':'');
     const targetGapText=Number.isFinite(bestRun.p0Latency)
       ?(bestRun.p0Latency<=target?`优于目标 ${(target-bestRun.p0Latency).toFixed(1)} μs`:`距 ${Math.round(target)} μs 目标差 ${(bestRun.p0Latency-target).toFixed(1)} μs`)
       :'等待性能采集';
 
     container.innerHTML=`<div class="cmp-workspace cmp-bento ${state.diffOnly!==false?'cmp-diff-only':''}" style="--compare-count:${cols.length}">
-      <div class="cmp-controls">${cols.map(r=>`<span class="cmp-chip ${r.id===base.id?'is-baseline':''}" style="--run-color:${runAccent(r)}"><button class="cmp-chip-id" data-baseline="${r.id}" aria-pressed="${r.id===base.id}" data-tip="${r.id===base.id?'当前对比基准':'点击设为对比基准'}"><i aria-hidden="true"></i><b>${r.id}</b></button>${r.id===base.id?'<small class="cmp-chip-base">基准</small>':''}${cols.length>2?`<button class="cmp-chip-x" data-remove="${r.id}" data-tip="移除 ${r.id}" aria-label="移除 ${r.id}">×</button>`:''}</span>`).join('')}<span class="cmp-controls-sep" aria-hidden="true"></span><details class="cmp-picker"><summary>+ 添加</summary><div>${available.map(r=>`<button data-add="${r.id}" ${ids.includes(r.id)||cols.length>=4?'disabled':''}>${r.id} · ${escapeHtml(r.shortLabel||r.title||'候选')}</button>`).join('')}</div></details><button class="cmp-text-ctl" data-preset="#0,#3,#10,#11" data-tip="关键里程碑 (#0·#3·#10·#11)">里程碑</button><button class="cmp-text-ctl" data-preset="#10,#11" data-tip="终局取舍 (#10 vs #11)">#10 vs #11</button><label class="cmp-toggle"><input id="compareDiffOnly" type="checkbox" ${state.diffOnly!==false?'checked':''}/>仅高亮差异项</label></div>
+      <div class="cmp-controls">${cols.map(r=>`<span class="cmp-chip ${r.id===base.id?'is-baseline':''}" style="--run-color:${compareRunColor(r)}"><button class="cmp-chip-id" data-baseline="${r.id}" aria-pressed="${r.id===base.id}" data-tip="${r.id===base.id?'当前对比基准':'点击设为对比基准'}"><i aria-hidden="true"></i><b>${r.id}</b></button>${r.id===base.id?'<small class="cmp-chip-base">基准</small>':''}${cols.length>2?`<button class="cmp-chip-x" data-remove="${r.id}" data-tip="移除 ${r.id}" aria-label="移除 ${r.id}">×</button>`:''}</span>`).join('')}<span class="cmp-controls-sep" aria-hidden="true"></span><details class="cmp-picker"><summary>+ 添加</summary><div>${available.map(r=>`<button data-add="${r.id}" ${ids.includes(r.id)||cols.length>=4?'disabled':''}>${runLabel(r)} · ${escapeHtml(r.shortLabel||r.title||'候选')}</button>`).join('')}</div></details><button class="cmp-text-ctl" data-preset="#0,#3,#10,#11" data-tip="关键里程碑 (#0·#3·#10·#11)">里程碑</button><button class="cmp-text-ctl" data-preset="#10,#11" data-tip="终局取舍 (#10 vs #11)"><span>${runLabel({id:'#10'})} vs ${runLabel({id:'#11'})}</span></button><label class="cmp-toggle"><input id="compareDiffOnly" type="checkbox" ${state.diffOnly!==false?'checked':''}/>仅高亮差异项</label></div>
 
       <div class="cmp-bento-hero" data-band="outcome">
         <article class="cmp-card cmp-card-hero ${heroTone}">
           <div class="cmp-card-head">
-            <h3><span class="cmp-head-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M9 1.5 3.5 9h4.2L7 14.5 12.5 7H8.3L9 1.5Z"/></svg></span>${escapeHtml(heroHeadline)}</h3>
+            <h3><span class="cmp-head-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M9 1.5 3.5 9h4.2L7 14.5 12.5 7H8.3L9 1.5Z"/></svg></span><span>${heroHeadline}</span></h3>
             <span class="cmp-card-tip" data-tip="端到端延迟 · 目标 ≤${target} μs · 契约 ${c.version}" aria-label="查看口径">i</span>
           </div>
           <div class="cmp-hero-body">
             <div class="cmp-hero-kpi">
               <div class="cmp-hero-metric ${heroTone}">
-                <span>${bestRun.id} 最优</span>
+                <span>${runLabel(bestRun)} 最优</span>
                 <strong>${bestLat}<small class="cmp-hero-unit">μs</small>${bestDeltaNum!==null&&bestDeltaNum<0?'<em class="cmp-hero-down">↓</em>':''}</strong>
               </div>
               <div class="cmp-hero-subrow">
                 ${bestDelta?`<span class="cmp-hero-delta ${bestDeltaNum<0?'is-good':''}">${bestDelta}</span>`:''}
-                ${bestRun.id!==base.id&&Number.isFinite(base.p0Latency)?`<span class="cmp-hero-vs">vs ${base.id} (${base.p0Latency.toFixed(1)} μs)</span>`:''}
+                ${bestRun.id!==base.id&&Number.isFinite(base.p0Latency)?`<span class="cmp-hero-vs">vs ${runLabel(base)} (${base.p0Latency.toFixed(1)} μs)</span>`:''}
               </div>
               <div class="cmp-hero-status-row">
                 <span class="cmp-hero-gate ${bestPassAll?'is-good':'is-warn'}">${bestStatusText}</span>
@@ -403,25 +387,25 @@ return {data,memory,node};
             <span class="cmp-card-tip" data-tip="多维取舍 · 泛化退化上限 ≤+${reg.toFixed(1)}%" aria-label="查看口径">i</span>
           </div>
           <div class="cmp-radar-wrap">
-            <div class="cmp-radar-stage">${radarSvg}</div>
+            <div class="cmp-radar-stage">${radarSvg}${radarLabels}</div>
             <div class="cmp-legend">${legend}</div>
           </div>
         </article>
       </div>
 
-      <div class="cmp-matrix-head" aria-label="分轮次细项对照">
-        <div class="cmp-matrix-head-top">
-          <span class="cmp-matrix-kicker">分轮次细项对照</span>
-          <span class="cmp-matrix-meta">${cols.length} 轮并排 · 悬停同行横向联动</span>
-        </div>
-        <div class="cmp-columns cmp-open-cols cmp-matrix-cols">${cols.map(r=>{
-          const baseNeutral=isBaseRun(r);
-          return `<div class="cmp-card cmp-matrix-col ${baseNeutral?'is-base-col':'is-cand-col'}">
-            <div class="cmp-matrix-col-row">
-              <span class="cmp-matrix-id" style="--run-color:${runAccent(r)}"><i aria-hidden="true"></i><strong>${r.id}</strong>${baseNeutral?'<small>基准</small>':''}</span>
-              <span class="cmp-matrix-lat">${Number.isFinite(r.p0Latency)?r.p0Latency+' μs':'待采集'}</span>
+      <div class="cmp-matrix-head">
+        <span class="cmp-matrix-meta">${cols.length} 轮并排 · 悬停同行横向联动</span>
+        <div class="cmp-matrix-cols">${cols.map(r=>{
+          const title=escapeHtml(compareRunTitle(r));
+          return `<div class="cmp-matrix-col ${isBaseRun(r)?'is-base-col':'is-cand-col'}">
+            <span class="cmp-matrix-id" style="--run-color:${compareRunColor(r)}"><strong>${r.id}</strong></span>
+            <div class="cmp-matrix-details">
+              <div class="cmp-matrix-col-row">
+                <span class="cmp-matrix-lat">${Number.isFinite(r.p0Latency)?r.p0Latency+' μs':'待采集'}</span>
+                ${isBaseRun(r)?'<small>基准</small>':''}
+              </div>
+              <div class="cmp-matrix-title" data-tip="${title.replace(/"/g,'&quot;')}">${title}</div>
             </div>
-            <div class="cmp-matrix-title">${escapeHtml(compareRunTitle(r))}</div>
           </div>`;
         }).join('')}</div>
       </div>
@@ -431,7 +415,7 @@ return {data,memory,node};
           <h3><span class="cmp-head-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 12h12M3.5 9.5 6.5 6l3 2.5L13 4"/></svg></span>多 Shape 退化</h3>
           <div class="cmp-head-actions">
             <span class="cmp-head-meta">边界红线 +${reg.toFixed(1)}%</span>
-            <span class="cmp-card-tip" data-tip="泛化边界 · 红线 +${reg.toFixed(1)}% · 蓝为优化，珊瑚橙为退化" aria-label="查看口径">i</span>
+            <span class="cmp-card-tip" data-tip="泛化边界 · 红线 +${reg.toFixed(1)}% · 条形按轮次着色，橙色表示退化，红色表示越界" aria-label="查看口径">i</span>
           </div>
         </div>
         <div class="cmp-matrix-grid">${shapeColsHtml}</div>
@@ -458,7 +442,7 @@ return {data,memory,node};
           </article>`;
         }).join('')}</div>
         <div class="cmp-card cmp-drawer-panel" id="cmpCounterPanel" hidden>
-          <div class="cmp-columns">${cols.map(r=>`<div><strong>${r.id}</strong>${[['MTE2 Stall','mte2'],['MTE3','mte3'],['AIV Time','aiv_time'],['Core Skew','core_skew'],['Vec Conflict','vec_resc_cflt'],['ICache Miss','icache_miss'],['Vector Util',null],['Cube Util',null],['L2 Hit Rate',null],['Scalar Wait',null],['Sync Barrier',null]].map(([l,k])=>`<div class="cmp-counter${fade(r=>r.counters?.[k])}"><span>${l}</span><span>${value(r.counters?.[k])}</span></div>`).join('')}</div>`).join('')}</div>
+          <div class="cmp-columns">${cols.map(r=>`<div><strong>${runLabel(r)}</strong>${[['MTE2 Stall','mte2'],['MTE3','mte3'],['AIV Time','aiv_time'],['Core Skew','core_skew'],['Vec Conflict','vec_resc_cflt'],['ICache Miss','icache_miss'],['Vector Util',null],['Cube Util',null],['L2 Hit Rate',null],['Scalar Wait',null],['Sync Barrier',null]].map(([l,k])=>`<div class="cmp-counter${fade(r=>r.counters?.[k])}"><span>${l}</span><span>${value(r.counters?.[k])}</span></div>`).join('')}</div>`).join('')}</div>
         </div>
       </section>
 
@@ -485,7 +469,7 @@ return {data,memory,node};
           </article>`;
         }).join('')}</div>
         <div class="cmp-card cmp-drawer-panel" id="cmpDiffPanel" hidden>
-          ${cols.filter(r=>r.id!==base.id).map(r=>`<h4>${r.id} · ${escapeHtml(r.shortLabel||r.title||'候选')}</h4><pre class="cmp-source">${escapeHtml('- '+(base.codeSnippet||base.summary||'无绑定源码')+'\n+ '+(r.codeSnippet||r.summary||'尚未绑定源码'))}</pre>`).join('')}
+          ${cols.filter(r=>r.id!==base.id).map(r=>`<h4>${runLabel(r)} · ${escapeHtml(r.shortLabel||r.title||'候选')}</h4><pre class="cmp-source">${escapeHtml('- '+(base.codeSnippet||base.summary||'无绑定源码')+'\n+ '+(r.codeSnippet||r.summary||'尚未绑定源码'))}</pre>`).join('')}
           <details><summary>完整 PyPTO 变更依据</summary>${D.CODE_DIFF_HUNKS.map(h=>`<h4>${escapeHtml(h.title)}</h4><pre class="cmp-source">${h.lines.map(l=>escapeHtml((l.type==='add'?'+ ':l.type==='del'?'- ':'  ')+l.text)).join('\n')}</pre>`).join('')}</details>
         </div>
       </section></div>`;
@@ -546,5 +530,5 @@ return {data,memory,node};
     bindPanelToggle('cmpDiffToggle','cmpDiffPanel','源码 Diff');
   }
 
-  return { compareRunTitle, renderDiffView };
+  return { compareRunTitle, renderDiffView, renderDiffTip };
 }
