@@ -52,6 +52,21 @@ const { chromium } = require('playwright'),
     }
     await shell('pipeline');
     async function checkOpGeometry() {
+      const faces = await el('.story-transport .pu-handoff-terminal').evaluateAll(items =>
+        items.map(face => {
+          const box = face.getBoundingClientRect(), lane = face.parentElement.getBoundingClientRect();
+          const arrow = face.firstElementChild.getBoundingClientRect();
+          const channel = face.querySelector('strong').getBoundingClientRect();
+          const action = face.querySelector('small').getBoundingClientRect();
+          const fits = box.left >= lane.left - .5 && box.right <= lane.right + .5;
+          if (face.classList.contains('is-marker')) {
+            return fits && Math.abs(box.width - box.height) < .5 && !channel.width && !action.width;
+          }
+          return fits && Math.abs(arrow.width / box.height - 28 / 32) < .02 &&
+            channel.width > 0 && action.width > 0 && action.left > channel.right && action.right <= box.right;
+        })
+      );
+      assert.equal(faces.filter(Boolean).length, 12, 'UX3 terminal proportions and single-line labels');
       const ops = el('.viz2-pi-event--op');
       assert.equal(await ops.count(), 21);
       const heights = await ops.evaluateAll(events => events.map(event => {
@@ -101,12 +116,17 @@ const { chromium } = require('playwright'),
     }
     const push = el('[data-csa-pi-uid="aic:fix-c2v:hb0"]');
     const transfers = await el('.story-transport').evaluateAll(items => items.map(item => [
-      getComputedStyle(item).backgroundColor, getComputedStyle(item.querySelector('b')).color,
+      getComputedStyle(item.querySelector('.pu-handoff-terminal')).backgroundColor, getComputedStyle(item.querySelector('strong')).color,
     ]));
     assert.deepEqual(new Set(transfers.map(([fill]) => fill)), new Set(['rgb(128, 183, 247)', 'rgb(158, 240, 75)']));
     assert.ok(transfers.every(([, ink]) => ink === 'rgb(17, 17, 17)'));
     await push.hover();
-    assert.equal(await push.locator('b').innerText(), '↑ tpush');
+    for (const direction of ['C2V', 'V2C']) {
+      const endpoints = el('.story-transport .pu-handoff-terminal[data-direction="' + direction + '"]');
+      assert.equal(await endpoints.count(), 6);
+      assert.deepEqual(new Set(await endpoints.locator('small').allTextContents()), new Set(['push', 'pop']));
+      assert.equal(await endpoints.first().locator('svg').evaluate(svg => getComputedStyle(svg).transform === 'none'), direction === 'C2V');
+    }
     assert.match(await el('.story-event-tip').innerText(), /C2V Slot 0/);
     assert.ok(await el('.story-op-key').isVisible());
     await picker.hover();
@@ -129,10 +149,17 @@ const { chromium } = require('playwright'),
       assert.equal(await item.locator('[data-op-category]').getAttribute('data-op-category'), category);
       assert.equal(await item.evaluate((e) => getComputedStyle(e).borderTopWidth), '0px');
     }
+    const syncStyle = () => el('.viz2-pi-sync-arc').first().evaluate(path => {
+      const scale = path.closest('.viz2-pi-scene').getBoundingClientRect().width / path.closest('.viz2-pi-scene').offsetWidth;
+      return [Math.round(parseFloat(getComputedStyle(path).strokeWidth) * scale * 10), getComputedStyle(path.parentNode).opacity];
+    });
+    const staticSync = await syncStyle();
+    assert.deepEqual(staticSync, [20, '0.86']);
     const glyph = await el('.story-op [data-kind=op]').first().elementHandle();
     await lens('Runtime');
     await wait(650);
     await checkOpGeometry();
+    assert.deepEqual(await syncStyle(), staticSync);
     assert.deepEqual(await checkOpColors(), opColors);
     await el('[data-csa-pi-uid="aic:cube-qk:hb0"]').hover();
     assert.match(await el('.story-event-tip').innerText(), /K0–K3/);
@@ -266,6 +293,48 @@ const { chromium } = require('playwright'),
         'Assignment buttons at ' + width
       );
     }
+    await el('.csa-qk-canvas-lane[data-qk-lane="0"]').press('Enter');
+    const detail = el('.csa-assignment-detail'), plane = detail.locator('.ca-plane');
+    const controls = detail.locator('.story-zoom');
+    await controls.waitFor();
+    await detail.locator('select').selectOption('190', {force:true});
+    await wait(300);
+    assert.match(await plane.innerText(), /14 \/ 128 有效槽/);
+    const initial = await plane.boundingBox();
+    const anchor = detail.locator('[data-tile="hb0"]');
+    const position = await anchor.boundingBox();
+    await page.mouse.move(position.x + 40, position.y + 20);
+    await page.mouse.wheel(0, -100);
+    await wait(200);
+    const enlarged = await plane.boundingBox();
+    assert.ok(enlarged.width > initial.width);
+    const start = await anchor.boundingBox();
+    await page.mouse.down();
+    await page.mouse.move(position.x + 115, position.y + 45, {steps:6});
+    await page.mouse.up();
+    assert.ok(Math.abs((await anchor.boundingBox()).x - start.x - 75) < 1);
+    assert.equal(await detail.locator('.csa-tensor-stage:visible').count(), 0);
+    await lens('Static');
+    await wait(400);
+    assert.ok(Math.abs((await plane.boundingBox()).width - enlarged.width) < 1);
+    assert.ok(await plane.evaluate(root => {
+      const source = root.querySelector('[data-tile=hb0]').getBoundingClientRect();
+      const path = root.querySelector('path[data-from=hb0]');
+      const point = path.getPointAtLength(0).matrixTransform(path.getScreenCTM());
+      return Math.abs(point.x - source.right) < 1 && Math.abs(point.y - source.top - source.height / 2) < 1;
+    }), 'Assignment sync after lens switch');
+    await controls.locator('[data-qk-fit]').click();
+    assert.ok(Math.abs((await plane.boundingBox()).x - initial.x) < 1);
+    await anchor.click();
+    const inspector = detail.locator('.csa-tensor-stage:visible');
+    await inspector.waitFor();
+    await wait(400);
+    const panelBounds = await inspector.boundingBox();
+    assert.ok(panelBounds.y + panelBounds.height <= (await controls.boundingBox()).y);
+    await inspector.locator('[data-tensor-close]').click();
+    await lens('Runtime');
+    await detail.locator('[data-qp-back]').click();
+    await wait(500);
     await click('[data-qk-phase=ordering]');
     await wait(1800);
     await el('[data-qk-item="0"]').first().press('Enter');

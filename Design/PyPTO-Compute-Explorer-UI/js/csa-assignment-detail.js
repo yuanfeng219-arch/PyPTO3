@@ -76,9 +76,11 @@
         <div class="ca-map ca-free ca-empty" tabindex="0" data-cell="idle">0 / 192 KB · 未分配数据<small>本核组 0 字节数据分配</small></div>`;
     }
 
+    const canvas=global.PtoStoryAssignment?.detail(host,plane);
     let links=[];
     function draw(){
       if(!links.length)return;
+      if(canvas)return canvas.route(links);
       const root=plane.getBoundingClientRect();
       const boxes=new Map();
       const entry=plane.querySelector('.ca-right').getBoundingClientRect().left-root.left;
@@ -116,6 +118,13 @@
         <section class="ca-right">${heading('核内存储',runtime?span:'各容器内按字节占比显示')}
           ${item.valid?storage(runtime):empty}</section>`;
       const svg=plane.querySelector('svg');
+      if(canvas && runtime && item.valid && item.validKvCount!=null){
+        const meter=document.createElement('span');
+        meter.className='ca-kv-share';
+        meter.setAttribute('aria-hidden','true');
+        meter.style.setProperty('--valid-share',100*item.validKvCount/128+'%');
+        plane.querySelector('.ca-kv button').append(meter);
+      }
       links=[];
       for(const target of plane.querySelectorAll('[data-tiles]')){
         const ids=target.dataset.tiles.split(' ');
@@ -167,6 +176,7 @@
     host.querySelector('.ca-timing').onclick=()=>onPipeline(item);
     refresh();
     return {refresh,destroy(){
+      canvas?.destroy();
       observer.disconnect();
       drawer.destroy();
       host.remove();

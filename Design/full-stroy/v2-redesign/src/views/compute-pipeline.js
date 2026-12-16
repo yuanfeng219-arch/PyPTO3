@@ -69,16 +69,32 @@
   function paintEvent(n, scale) {
     const { block: b, el, w } = n;
     const width = w * scale;
-    if (b.kind !== 'op-pill') {
-      const label = el.querySelector('b');
-      const text = b.syncOut ? '↑ tpush' : '↓ tpop';
-      if (label && label.textContent !== text) label.textContent = text;
-      el.classList.add('story-transport');
-      if (label) {
-        label.style.fontSize = Math.min(13, width / 3.7) / scale + 'px';
+    if (b.transfer) {
+      // UX3 handoff terminal: channel determines direction, operation determines the endpoint.
+      if (!n.terminal) {
+        const direction = b.transfer.split('_')[0];
+        el.classList.add('story-transport');
+        el.innerHTML = `<span class="pu-handoff-terminal">
+          <span class="pu-channel-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></svg></span>
+          <strong></strong><small>${b.syncOut ? 'push' : 'pop'}</small>
+        </span>`;
+        n.terminal = el.firstElementChild;
+        n.terminal.dataset.direction = direction;
+        n.terminal.querySelector('strong').textContent = direction;
       }
+      // Scale the whole face, never collapse the labels into a vertical stack.
+      const compact = w < 92 || width < 57;
+      // Short transfers are point markers. Keep the time anchor and leave the adjacent Store clear.
+      const size = compact ? Math.max(Math.min(w, 32), Math.min(38, 24 / scale)) : w;
+      el.style.minWidth = size > w ? size + 'px' : '';
+      el.style.marginLeft = (w - size) * (b.syncOut && b.core === 'aiv0' ? 1 : .5) + 'px';
+      const factor = compact ? Math.min(38, size) / 32 : Math.min(1, w / 110);
+      n.terminal.classList.toggle('is-marker', compact);
+      n.terminal.style.width = (compact ? 32 : w / factor) + 'px';
+      n.terminal.style.transform = 'scale(' + factor + ')';
       return;
     }
+    if (b.kind !== 'op-pill') return;
     // All OPs share one height. The button and surface keep the projected time interval.
     const h = 34;
     if (!n.surface) {
@@ -111,13 +127,13 @@
       n.label = label;
       n.title.textContent = label;
       // Center the original badge when text cannot fit, shrinking only the icon group.
-      const center = `translate(${w / 2} ${h / 2}) scale(${Math.min(1, w / 28)}) translate(${-h / 2} ${-h / 2}) `;
+      const center = `translate(${w / 2} ${h / 2}) scale(${Math.min(1.25, w / 25)}) translate(${-h / 2} ${-h / 2}) `;
       for (const [part, transform] of n.icon) {
         part.setAttribute('transform', label ? transform : center + transform);
       }
     }
     if (label) {
-      const size = Math.min(13, Math.max(10.5, (h * scale * 5) / 16), available / textWidth(label));
+      const size = Math.min(13, Math.max(12, (h * scale * 5) / 16), available / textWidth(label));
       n.title.setAttribute('font-size', size / scale);
     }
   }
@@ -197,16 +213,17 @@
       if (!anchor) return;
       const active = node.block;
       tip.replaceChildren();
-      if (active.kind === 'op-pill') {
+      if (!node.terminal) {
         tip.innerHTML = global.PtoStoryGraph.glyph(
           { symbol: active.uid, title: active.title, role: 'operation', w: 220, h: 36 },
           active.icon
         );
       } else {
-        const title = document.createElement('strong');
-        title.textContent = active.title;
-        title.style.color = anchor.style.getPropertyValue('--transfer-color');
-        tip.append(title);
+        const face = node.terminal.cloneNode(true);
+        face.classList.remove('is-marker');
+        face.removeAttribute('style');
+        face.style.setProperty('--transfer-color', anchor.style.getPropertyValue('--transfer-color'));
+        tip.append(face, active.title);
       }
       const details = document.createElement('div');
       details.textContent = active.core.toUpperCase() + ' · ' + active.pipe.toUpperCase() + ' · ' +

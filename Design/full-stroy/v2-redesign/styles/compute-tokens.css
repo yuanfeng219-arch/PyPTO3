@@ -12,6 +12,9 @@
   --ss-op-reduce: #ffca28;
   --ss-op-ink: #111111;
   --ss-task-empty: #393939;
+  --ss-placement-query: #69dccc;
+  --ss-placement-kv: #ffcb72;
+  --ss-placement-output: #bcabff;
   --ss-memory-block: #383838;
   --ss-memory-alternate: #2c2c2c;
   --ss-memory-shared: #404040;

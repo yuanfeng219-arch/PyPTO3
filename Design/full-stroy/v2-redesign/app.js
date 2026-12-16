@@ -2349,7 +2349,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
       if (compact) {
         standaloneLink.hidden = false;
-        standaloneLink.href = `../../PyPTO-Compute-Explorer-UI/csa.html?view=${view}&v=182${contextQuery}`;
+        standaloneLink.href = `../../PyPTO-Compute-Explorer-UI/csa.html?view=${view}&v=186${contextQuery}`;
         switchEl.dataset.liquidGlass = 'control';
       } else switchEl.removeAttribute('data-liquid-glass');
       back.querySelector('.ed-back-label').textContent = compact || precision ? '返回画布' : '返回演进画布';
@@ -2454,7 +2454,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       }
 
       if (isCsa) {
-        const buildCsaUrl = (viewKey) => `../../PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&embed=1&v=182${contextQuery}`;
+        const buildCsaUrl = (viewKey) => `../../PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&embed=1&v=186${contextQuery}`;
         const reloadCsaIframe = (viewKey) => {
           delete iframe.dataset.csaLoaded;
           iframe.dataset.loadedCsaView = viewKey;
