@@ -12,6 +12,7 @@
   'use strict';
 
   const ATLAS_URL = '../inference-layer-stack/index.html';
+  const PASS_UX3_URL = '../pass-object-inspector-visual/pass-unified-ux3.html';
   const HANDOFF_KEY = 'pto-investigation-story-v2';
 
   const state = {
@@ -20,7 +21,11 @@
     showIdleArea: false,
     showAicpuTrack: false,
     idleFilter: 'all', // 'all' | 'pred' | 'aicpu' | 'barrier' | 'memory'
-    drawerTab: 'overview' // 'overview' | 'micro'
+    drawerTab: 'overview', // 'overview' | 'micro'
+    compileOpen: false,
+    compileLayout: 'split', // 'split' | 'full'
+    compileHeight: 58, // vh in split mode
+    compileQuery: ''
   };
 
   function readContext() {
@@ -281,20 +286,64 @@
       :root body.from-atlas {
         --lead-color: #fd5644;
       }
+      /* === Tier-2 Elevation for Critical Path (#path-analysis-lane):
+         clearly above the raw 72-core swimlane, while subordinate to Tier-1 red Spotlight === */
+      body.from-atlas #path-analysis-lane {
+        margin: 4px 0 6px;
+        padding: 8px 0 6px;
+        border: 1px solid #282830;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #18181c 0%, #141417 100%);
+      }
+      body.from-atlas #path-analysis-lane .sec-h {
+        padding: 0 12px 4px;
+      }
+      body.from-atlas #path-analysis-lane .sec-h h2 {
+        color: #eaeaf0 !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        letter-spacing: -0.01em;
+      }
+      body.from-atlas #path-analysis-lane .sec-h h2 svg {
+        color: #b4b4c0;
+      }
+      body.from-atlas #path-analysis-lane .view-tag {
+        color: #9c9ca8 !important;
+        border-color: #34343e !important;
+        background: #202026 !important;
+      }
+      body.from-atlas #path-analysis-lane #cp-sub {
+        color: #90909c !important;
+      }
+      /* Compute segments on Critical Path: crisp elevated neutral grey */
+      body.from-atlas #cp .cp-seg rect {
+        rx: 3px;
+        ry: 3px;
+      }
+      body.from-atlas #cp .cp-seg:not(.cp-lead) rect[fill="#8e8e8e"] {
+        fill: #54545d !important;
+        opacity: 0.92 !important;
+        stroke: #6e6e7a;
+        stroke-width: 0.6px;
+      }
+      body.from-atlas #cp .cp-seg:not(.cp-lead):hover rect[fill="#8e8e8e"] {
+        fill: #64646f !important;
+        stroke: #9494a2;
+      }
       /* Non-TOP communication / wait segments on Critical Path:
          stay 100% within the monochrome Spatial Systems UI palette —
-         hollow dark fill (#1a1a1d) + neutral dashed border (#66666e) visually reads as
+         hollow dark fill (#1b1b20) + neutral dashed border (#7a7a86) visually reads as
          "waiting / non-compute" vs solid compute bars, with crisp light grey text */
       body.from-atlas #cp .cp-seg:not(.cp-lead) rect[fill="#fd5644"],
       body.from-atlas #cp .cp-seg:not(.cp-lead) rect[fill="var(--accent)"] {
-        fill: #1a1a1d !important;
-        stroke: #686870 !important;
+        fill: #1b1b20 !important;
+        stroke: #7a7a86 !important;
         stroke-width: 1px !important;
         stroke-dasharray: 4 3 !important;
       }
       body.from-atlas #cp .cp-seg:not(.cp-lead):has(rect[fill="#fd5644"]) text,
       body.from-atlas #cp .cp-seg:not(.cp-lead):has(rect[fill="var(--accent)"]) text {
-        fill: #d8d8de !important;
+        fill: #e0e0e8 !important;
       }
       body.from-atlas #lane .task-event:not([data-id*="qk_pv"]) rect[fill="#fd5644"],
       body.from-atlas #lane .task-event:not([data-id*="qk_pv"]) rect[fill="var(--accent)"] {
@@ -305,6 +354,7 @@
       body.from-atlas #cp .cp-lead rect {
         fill: #fd5644 !important;
         stroke: #ff9e92 !important;
+        filter: drop-shadow(0 0 6px rgba(253, 86, 68, 0.28));
       }
       body.from-atlas #cp .cp-lead text {
         fill: #ffffff !important;
@@ -725,6 +775,242 @@
         font-size: 11px;
         line-height: 1.5;
       }
+
+      /* === Integrated Compiler Inspector Workspace (pass-unified-ux3.html) === */
+      .atlas-compile-workspace {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 58vh;
+        min-height: 280px;
+        max-height: calc(100vh - 74px);
+        z-index: 42;
+        display: flex;
+        flex-direction: column;
+        background: #111111;
+        border-top: 1px solid #2e2e34;
+        box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+      }
+      .atlas-compile-workspace[hidden] { display: none !important; }
+      .atlas-compile-workspace.is-full {
+        top: 74px;
+        height: auto !important;
+        max-height: none;
+        border-top-color: #242428;
+        box-shadow: none;
+      }
+      .atlas-compile-resize {
+        flex: none;
+        height: 7px;
+        cursor: ns-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #141416;
+      }
+      .atlas-compile-resize::after {
+        content: "";
+        width: 36px;
+        height: 3px;
+        border-radius: 99px;
+        background: #383840;
+        transition: background .15s ease;
+      }
+      .atlas-compile-resize:hover::after { background: #6c6c76; }
+      .atlas-compile-workspace.is-full .atlas-compile-resize { display: none; }
+      .atlas-compile-head {
+        flex: none;
+        height: 36px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #141416;
+        border-bottom: 1px solid #242428;
+        font: 12px/1 var(--font, Inter, sans-serif);
+      }
+      .atlas-compile-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #ececef;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .atlas-compile-tag {
+        padding: 2px 7px;
+        border-radius: 4px;
+        border: 1px solid #303038;
+        background: #1c1c20;
+        color: #a6a6b0;
+        font: 11px/1.2 var(--mono, ui-monospace, monospace);
+      }
+      .atlas-compile-controls {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .atlas-compile-btn {
+        height: 24px;
+        padding: 0 9px;
+        border: 1px solid #32323a;
+        border-radius: 5px;
+        background: #1a1a1e;
+        color: #b8b8c2;
+        font: 11.5px/1 var(--font, Inter, sans-serif);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        transition: background .14s ease, color .14s ease, border-color .14s ease;
+      }
+      .atlas-compile-btn:hover { background: #26262c; color: #ffffff; border-color: #52525c; }
+      .atlas-compile-btn[aria-pressed="true"] {
+        background: #e8e8ec;
+        color: #111111;
+        border-color: #e8e8ec;
+        font-weight: 600;
+      }
+      .atlas-compile-frame-wrap {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        background: #111111;
+      }
+      .atlas-compile-frame {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #111111;
+      }
+      body.atlas-compile-resizing .atlas-compile-frame {
+        pointer-events: none;
+      }
+
+      /* === Unified Spatial Systems UI Polish for 单依赖分析 Menu & Panel === */
+      body.from-atlas #lane-ovl .single-menu {
+        min-width: 296px;
+        max-width: 340px;
+        padding: 10px 8px 8px;
+        gap: 4px;
+      }
+      body.from-atlas #lane-ovl .single-menu > strong {
+        padding: 2px 8px 6px;
+        margin-bottom: 2px;
+        border-bottom: 1px solid #26262c;
+        color: #8c8c96;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-menu-item {
+        min-height: 0 !important;
+        padding: 8px 10px !important;
+        gap: 4px !important;
+        border: 1px solid transparent !important;
+        border-radius: 7px !important;
+        background: transparent !important;
+        text-align: left !important;
+        transition: background .14s ease, border-color .14s ease;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-menu-item:hover {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border-color: #2e2e36 !important;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-menu-item[aria-pressed="true"] {
+        background: #232328 !important;
+        border-color: #4c4c56 !important;
+        color: #f4f4f8 !important;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-menu-item .result-name {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        gap: 8px;
+        font: 500 12.5px/1.3 var(--font, Inter, sans-serif);
+        color: #ececf0;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-chain-tag {
+        flex: none;
+        font-style: normal;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font: 500 10.5px/1.2 var(--font, Inter, sans-serif);
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-chain-tag.is-hot {
+        color: #ff9c90;
+        border: 1px solid rgba(253, 86, 68, 0.36);
+        background: rgba(253, 86, 68, 0.11);
+      }
+      body.from-atlas #lane-ovl .single-menu .single-chain-tag.is-rec {
+        color: #d6d6de;
+        border: 1px solid #3c3c46;
+        background: #23232a;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-chain-tag.is-muted {
+        color: #8f8f99;
+        border: 1px solid #2c2c34;
+        background: #1a1a1f;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-menu-item small {
+        display: block;
+        padding: 0 !important;
+        margin: 0 !important;
+        font: 11px/1.45 var(--mono, ui-monospace, monospace) !important;
+        color: #8c8c96 !important;
+        overflow-wrap: anywhere;
+      }
+      body.from-atlas #lane-ovl .single-menu .single-menu-item[aria-pressed="true"] small {
+        color: #c2c2cc !important;
+      }
+      /* Also align compile menu items cleanly without orphan left indent */
+      body.from-atlas #lane-ovl [data-menu="compile"] .menu-panel .result-item {
+        min-height: 0 !important;
+        padding: 8px 10px !important;
+        gap: 4px !important;
+        border: 1px solid transparent !important;
+        border-radius: 7px !important;
+      }
+      body.from-atlas #lane-ovl [data-menu="compile"] .menu-panel .result-item:hover {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border-color: #2e2e36 !important;
+      }
+      body.from-atlas #lane-ovl [data-menu="compile"] .menu-panel .result-item[aria-pressed="true"] {
+        background: #232328 !important;
+        border-color: #4c4c56 !important;
+      }
+      body.from-atlas #lane-ovl [data-menu="compile"] .menu-panel .result-item small {
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #8c8c96 !important;
+        font-size: 11px !important;
+      }
+
+      /* === Spotlight Focus Mode when Inline L1 Core Pipeline is Expanded === */
+      body.from-atlas.core-pipeline-active #atlas-lead-finding {
+        opacity: 0.48;
+        transition: opacity .2s ease;
+      }
+      body.from-atlas.core-pipeline-active #atlas-lead-finding:hover {
+        opacity: 1;
+      }
+      body.from-atlas.core-pipeline-active #lane > :not(.qk-inline-pipeline):not(defs) {
+        opacity: 0.22;
+        transition: opacity .2s ease;
+      }
+      body.from-atlas.core-pipeline-active #lane > .qk-inline-pipeline {
+        opacity: 1;
+        filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55));
+      }
     `;
     document.head.appendChild(style);
   }
@@ -737,7 +1023,7 @@
       || rank.launches.find(l => (l.leaf || '').toLowerCase().includes(String(query).toLowerCase()));
   }
 
-  function focusTask(query, { openPass = false } = {}) {
+  function focusTask(query, { openPass = false, inline = false } = {}) {
     const rank = window.UX1Bridge?.getRank?.();
     const task = findTask(query);
     if (!rank || !task) return null;
@@ -745,7 +1031,8 @@
     const win = rank.kpi?.windowUs || 4823.6;
     const pad = Math.max((task.spanUs || 100) * 0.45, 200);
     window.UX1Bridge?.setRange?.(Math.max(0, task.startUs - pad), Math.min(win, task.endUs + pad));
-    window.UX1Bridge?.selectTaskById?.(task.id);
+    if (inline) window.UX1Bridge?.selectTaskById?.(task.id);
+    else (window.UX1Bridge?.inspectTaskById || window.UX1Bridge?.selectTaskById)?.(task.id);
 
     if (openPass) {
       setTimeout(() => {
@@ -1257,6 +1544,158 @@
       syncLayerPillState();
     }
 
+    // === Integrated Compiler Inspector Workspace (pass-unified-ux3.html) ===
+    const compileWorkspace = document.createElement('section');
+    compileWorkspace.id = 'atlas-compile-workspace';
+    compileWorkspace.className = 'atlas-compile-workspace';
+    compileWorkspace.hidden = true;
+    compileWorkspace.setAttribute('aria-label', '编译分析工作台 · Code ↔ IR ↔ Memory');
+    compileWorkspace.innerHTML = `
+      <div class="atlas-compile-resize" id="atlas-compile-resize" role="separator" aria-orientation="horizontal" aria-label="拖动调整编译视图高度" title="拖动调整高度"></div>
+      <header class="atlas-compile-head">
+        <span class="atlas-compile-title">编译分析 · qk_pv <span class="atlas-compile-tag">Code ↔ IR ↔ Memory · UX-3</span></span>
+        <div class="atlas-compile-controls">
+          <button type="button" class="atlas-compile-btn" data-compile-layout="split" aria-pressed="true">分屏</button>
+          <button type="button" class="atlas-compile-btn" data-compile-layout="full" aria-pressed="false">全屏</button>
+          <a class="atlas-compile-btn" id="atlas-compile-popout" href="${PASS_UX3_URL}" target="_blank" rel="noopener">新窗口 ↗</a>
+          <button type="button" class="atlas-compile-btn" id="atlas-compile-close" aria-label="收起编译分析">收起 ×</button>
+        </div>
+      </header>
+      <div class="atlas-compile-frame-wrap">
+        <iframe class="atlas-compile-frame" id="atlas-compile-frame" src="about:blank" title="Code ↔ IR ↔ Memory Inspector (UX-3)"></iframe>
+      </div>
+    `;
+    document.body.appendChild(compileWorkspace);
+
+    const compileFrame = compileWorkspace.querySelector('#atlas-compile-frame');
+    const compilePopout = compileWorkspace.querySelector('#atlas-compile-popout');
+    const compileResize = compileWorkspace.querySelector('#atlas-compile-resize');
+
+    function syncCompilePillState() {
+      const compileWrap = document.querySelector('#lane-ovl [data-menu="compile"]');
+      const pill = compileWrap?.querySelector('summary.mode-pill');
+      if (!pill) return;
+      pill.classList.toggle('on', state.compileOpen);
+      pill.setAttribute('aria-pressed', String(state.compileOpen));
+    }
+
+    function openCompileWorkspace(query = '', layout = state.compileLayout) {
+      state.compileOpen = true;
+      state.compileLayout = layout || 'split';
+      state.compileQuery = query;
+      state.checkedPass = true;
+      const qs = new URLSearchParams(query || '');
+      if (!qs.has('diag')) qs.set('diag', '0');
+      const targetUrl = `${PASS_UX3_URL}?${qs.toString()}`;
+      if (compileFrame.getAttribute('src') !== targetUrl) {
+        compileFrame.setAttribute('src', targetUrl);
+      }
+      compilePopout.setAttribute('href', targetUrl);
+      compileWorkspace.classList.toggle('is-full', state.compileLayout === 'full');
+      if (state.compileLayout === 'split') {
+        compileWorkspace.style.height = `${state.compileHeight}vh`;
+      }
+      compileWorkspace.querySelectorAll('[data-compile-layout]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.compileLayout === state.compileLayout));
+      });
+      compileWorkspace.hidden = false;
+      const compileMenu = document.querySelector('#lane-ovl [data-menu="compile"]');
+      if (compileMenu) compileMenu.open = false;
+      syncCompilePillState();
+      enhanceCompileMenu(true);
+    }
+    window.__openAtlasCompileWorkspace = openCompileWorkspace;
+
+    function closeCompileWorkspace() {
+      if (!state.compileOpen) return;
+      state.compileOpen = false;
+      compileWorkspace.hidden = true;
+      syncCompilePillState();
+      enhanceCompileMenu(true);
+    }
+
+    compileWorkspace.querySelectorAll('[data-compile-layout]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.compileLayout = btn.dataset.compileLayout;
+        compileWorkspace.classList.toggle('is-full', state.compileLayout === 'full');
+        if (state.compileLayout === 'split') compileWorkspace.style.height = `${state.compileHeight}vh`;
+        compileWorkspace.querySelectorAll('[data-compile-layout]').forEach(b => {
+          b.setAttribute('aria-pressed', String(b.dataset.compileLayout === state.compileLayout));
+        });
+      });
+    });
+    compileWorkspace.querySelector('#atlas-compile-close').addEventListener('click', closeCompileWorkspace);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.compileOpen) closeCompileWorkspace();
+    });
+
+    if (compileResize) {
+      compileResize.addEventListener('pointerdown', (e) => {
+        if (state.compileLayout === 'full') return;
+        e.preventDefault();
+        document.body.classList.add('atlas-compile-resizing');
+        const onMove = (ev) => {
+          const vh = Math.max(28, Math.min(86, ((window.innerHeight - ev.clientY) / window.innerHeight) * 100));
+          state.compileHeight = Math.round(vh);
+          compileWorkspace.style.height = `${state.compileHeight}vh`;
+        };
+        const onUp = () => {
+          document.body.classList.remove('atlas-compile-resizing');
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    }
+
+    function enhanceCompileMenu(force = false) {
+      const compileWrap = document.querySelector('#lane-ovl [data-menu="compile"]');
+      if (!compileWrap) return;
+      const summary = compileWrap.querySelector('summary');
+      if (summary && summary.hasAttribute('data-compile-menu')) {
+        summary.removeAttribute('data-compile-menu');
+      }
+      const panel = compileWrap.querySelector('.menu-panel');
+      if (!panel) return;
+      if (!force && panel.dataset.atlasUx3Bound === '1') {
+        syncCompilePillState();
+        return;
+      }
+      panel.dataset.atlasUx3Bound = '1';
+      panel.innerHTML = `
+        <strong>qk_pv · Code ↔ IR ↔ Memory</strong>
+        <button type="button" class="ctl result-item" data-atlas-compile-q="" aria-pressed="${state.compileOpen && state.compileQuery === ''}">
+          <span class="result-name">编译全景 · Pass 演化画布</span>
+          <small>源码 ↔ IR ↔ 核内存储与跨核流水对照（UX-3）</small>
+        </button>
+        <button type="button" class="ctl result-item" data-atlas-compile-q="pass=28" aria-pressed="${state.compileOpen && state.compileQuery === 'pass=28'}">
+          <span class="result-name">P28–P30 · 关键 Pass 变化</span>
+          <small>直达 Pass 28 核内切分与同步边界</small>
+        </button>
+        <button type="button" class="ctl result-item" data-atlas-compile-q="view=memory" aria-pressed="${state.compileOpen && state.compileQuery === 'view=memory'}">
+          <span class="result-name">存储与搬运 · L1 / L0 / UB 水位</span>
+          <small>查看片上存储复用、32B 对齐与 DMA 搬运路径</small>
+        </button>
+        ${state.compileOpen ? '<div class="menu-divider"></div><button type="button" class="ctl" data-atlas-compile-close>收起编译工作台</button>' : ''}
+      `;
+      panel.querySelectorAll('[data-atlas-compile-q]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openCompileWorkspace(btn.dataset.atlasCompileQ || '');
+        });
+      });
+      const closeBtn = panel.querySelector('[data-atlas-compile-close]');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeCompileWorkspace();
+          compileWrap.open = false;
+        });
+      }
+      syncCompilePillState();
+    }
+
     const passDialog = document.getElementById('pass-dialog');
     if (passDialog) {
       new MutationObserver(() => {
@@ -1324,6 +1763,7 @@
       backLink.setAttribute('href', buildReturnUrl());
       syncAxisAlignment();
       injectLayerMenuToggles();
+      enhanceCompileMenu();
       renderMesoPanel();
     });
 
@@ -1334,13 +1774,17 @@
 
     const laneOvl = document.getElementById('lane-ovl');
     if (laneOvl) {
-      new MutationObserver(() => injectLayerMenuToggles()).observe(laneOvl, { childList: true, subtree: true });
+      new MutationObserver(() => {
+        injectLayerMenuToggles();
+        enhanceCompileMenu();
+      }).observe(laneOvl, { childList: true, subtree: true });
     }
 
     mountCrosshair();
     mountUnifiedDrawerTabs();
     renderTopAndSpotlight();
     injectLayerMenuToggles();
+    enhanceCompileMenu();
     renderMesoPanel();
 
     setTimeout(() => {

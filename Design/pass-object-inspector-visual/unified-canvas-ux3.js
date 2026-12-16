@@ -7665,6 +7665,10 @@
       state.nodeRegistry = new Map(graph.nodes.map((n) => [n.id, n]));
       state.edgeRegistry = new Map(graph.edges.map((e) => [e.id, e]));
       const params = new URLSearchParams(window.location.search);
+      if (params.get('diag') === '0' && diagPanelEl && diagToggleBtn) {
+        diagPanelEl.hidden = true;
+        diagToggleBtn.setAttribute('aria-expanded', 'false');
+      }
       if (params.has('pass')) {
         const index = Number(params.get('pass'));
         if (index === 0 || passes.passes.some((pass) => pass.index === index)) state.passIndex = index;

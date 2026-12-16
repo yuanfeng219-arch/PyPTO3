@@ -282,7 +282,7 @@
 <script src="ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.js?v=b768afde1cac"></script>
 <link rel="stylesheet" href="ai-infra-research/patterns/serving-address-and-projection/pattern.css">
 <link rel="stylesheet" href="serving-369.css?v=d8972761057f">
-<link rel="stylesheet" href="eplb-overlay.css">
+<link rel="stylesheet" href="eplb-overlay.css"><link rel="stylesheet" href="precision-overlay.css">
 <script src="ai-infra-research/patterns/serving-address-and-projection/pattern.js"></script>
 <script src="serving-369-data.js"></script>
 <template id="v41-assets"><link rel="stylesheet" href="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.css"><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/offline-data.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/routing.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/model-bindings.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/adapter.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/decorate.js"></script><script src="inference-layer-stack-v41.js?v=18e21595efdc"></script></template>
@@ -621,7 +621,7 @@ const FlashFront = (() => {
     svg.querySelector('#layer-frame-close').setAttribute('transform',`translate(${-frameInset} 0)`);
     svg.querySelector('[data-layer-heading]').setAttribute('x',18+frameInset);
   }
-  return {draw, csaOpen:()=>layer===selected && expanded.has('attention') && !expanded.has('attention-folded')};
+  return {draw, csaOpen:()=>layer===selected && expanded.has('attention') && !expanded.has('attention-folded'), expandAll:()=>{layer=selected;expanded=new Set(['attention','ffn']);explorerGroups=new Set(defaultCsaGroups);}};
 })();
 </script>
 <script src="layer-neighbor-dock.js"></script>
@@ -3624,7 +3624,7 @@ return opened=>window.PTO_SEMANTIC_COMPUTATION_GRAPH.materialize(window.PTO_CSA_
 <section id="pass-workspace" hidden aria-labelledby="pass-title">
 <div id="pass-resize" role="separator" aria-label="调整 Pass 编译高度" aria-orientation="horizontal" tabindex="0"><span></span></div>
 <header class="lingqu-heading"><h2 id="pass-title">Pass 编译 · QK-PV</h2><button type="button" id="pass-prev" class="icon-button" aria-label="上一个 Pass">‹</button><output id="pass-current" aria-live="polite"></output><button type="button" id="pass-next" class="icon-button" aria-label="下一个 Pass">›</button><button id="pass-close" class="icon-button" aria-label="收起 Pass 编译">×</button></header>
-<div id="pass-subject" data-callable="qk_pv" data-csa-node-ref="sparse/attention/qk-pv"></div>
+<div id="pass-subject" data-callable="qk_pv" data-csa-node-ref="sparse/attention/qk-pv"></div></section><section id="precision-workspace" hidden aria-labelledby="precision-title"><div id="precision-root"></div></section><section hidden>
 </section>
 <div class="inference-bottom-bar">
 <div class="observation-dock" role="group" aria-label="计算与观察">
@@ -3639,7 +3639,7 @@ return opened=>window.PTO_SEMANTIC_COMPUTATION_GRAPH.materialize(window.PTO_CSA_
 <button id="scene-selector" class="dock-selector" data-liquid-glass="control" type="button" aria-expanded="false" aria-controls="scene-options" data-tooltip="选择要打开的观察场景">场景<svg class="observation-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
 <div id="scene-options" class="dock-options" hidden data-liquid-glass="panel" role="group" aria-label="可用场景">
 <button id="issue-tags" type="button" aria-pressed="true" data-tooltip="显示已有 Issue 的调查入口"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v6m0-10v1"/></svg><span>Issue 标签</span></button>
-<button id="profile-mode" type="button" aria-pressed="false" data-tooltip="按执行窗口查看 vLLM 设备任务，或查看 PTO 请求与批次"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>推理性能</span></button><button id="layer-timing" aria-pressed="false" type="button" class="icon-button observation-toggle" aria-expanded="false" aria-controls="layer-timing-bars" data-tooltip="比较 Decode 全部 43 层的耗时"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16v-4m4 4V5m4 11V9m4 7v-5"/></svg><span>耗时分析 · 示例</span></button>
+<button id="profile-mode" type="button" aria-pressed="false" data-tooltip="按执行窗口查看 vLLM 设备任务，或查看 PTO 请求与批次"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>推理性能</span></button><button id="layer-timing" aria-pressed="false" type="button" class="icon-button observation-toggle" aria-expanded="false" aria-controls="layer-timing-bars" data-tooltip="比较 Decode 全部 43 层的耗时"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 16v-4m4 4V5m4 11V9m4 7v-5"/></svg><span>耗时分析 · 示例</span></button><button id="precision-mode" aria-pressed="false" type="button" class="icon-button observation-toggle" aria-expanded="false" aria-controls="precision-layer-bars" data-tooltip="逐层追踪 PyPTO vs 原生 torch_npu / GPU 精度首错、Rank 漂移与算子排布仿真"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg><span>精度定位 · 示例</span></button>
 </div>
 </div>
 <section class="request-progress" aria-label="完整请求进度">
@@ -4658,7 +4658,7 @@ function paintGeometry(){
  const occluded=labelIsOccluded(l);label.setAttribute('opacity',occluded?'.28':'1');label.classList.toggle('occluded',occluded);
  }
 
- window.positionLayerTimingBars?.();
+ window.positionLayerTimingBars?.();window.positionPrecisionBars?.();
 }
 function animateGeometry(time){
  const dt=lastFrameTime?Math.min(40,time-lastFrameTime):16.7;lastFrameTime=time;
@@ -5166,7 +5166,7 @@ function renderFront(kind) {
  FlashFront.draw(svg,kind,glyph);
  servingAtlas369?.annotateFront(svg);
  eplbAtlasOverlay?.annotateFront(svg);
- window.tintLayerTimingFront?.(svg);
+ window.tintLayerTimingFront?.(svg);window.tintPrecisionFront?.(svg);
  window.profileAtlas?.annotate(svg);
  renderArchitectureDetail();
 
@@ -5545,8 +5545,8 @@ function zoomRank(factor){
 }
 function renderParallelRankScene(){
  syncRankDial();
- const timing=window.rankTimingSample?.();
- const target=get('kv-memory-graphic'),key=[!!timing,rankViewIndex,rankDetail,selectedRank,document.documentElement.dataset.theme].join('/');
+ const timing=window.rankTimingSample?.(),precision=window.rankPrecisionSample?.(),sample=timing||precision;
+ const target=get('kv-memory-graphic'),key=[!!timing,!!precision,rankViewIndex,rankDetail,selectedRank,document.documentElement.dataset.theme].join('/');
  get('kv-memory-status').textContent='Rank '+selectedRank+' · L'+selected+' · KV 随本分区请求维护；专家按 EP 分片';
  if(key===rankSceneKey&&get('parallel-rank-scene')){syncRankRuntime();return;}
  rankSceneKey=key;target.replaceChildren();rankSceneZoom=1;
@@ -5554,15 +5554,15 @@ function renderParallelRankScene(){
  const ink='var(--ink)',muted='var(--muted)';
  const title=(x,y,t,size=18)=>el('text',{x,y,fill:ink,'font-size':size},t);
  const activate=(g,id)=>{g.dataset.rankId=id;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-pressed',String(selectedRank===id));g.dataset.tooltip='Rank '+id+' · DP'+id+' / TP1 · EP组0';g.onclick=()=>focusRank(id,g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusRank(id,g);}};};
- svg.append(title(30,30,timing?'L36 CSA · TP8':rankDetail?'':'同一组 16 Rank · Attention：TP1 / DP16 · MoE：EP16'));
+ svg.append(title(30,30,timing?'L36 CSA · TP8':precision?'L'+selected+' CSA · TP8 精度漂移':rankDetail?'':'同一组 16 Rank · Attention：TP1 / DP16 · MoE：EP16'));
  {
   const coords=[],original=sourceRankRenderer(rankViews[rankViewIndex],selectedRank);
   const world=el('g',{}),links=el('g',{'data-rank-links':rankRelation});world.append(links);
-  for(const id of (rankDetail?[selectedRank]:Array.from({length:timing?.length ?? 16},(_,i)=>i))){
+  for(const id of (rankDetail?[selectedRank]:Array.from({length:sample?.length ?? 16},(_,i)=>i))){
    const [x,y]=rankDetail?[537,325]:original.position(id),group=el('g',{transform:`translate(${x} ${y}) scale(.36) translate(-440 0)`});
-   group.innerHTML=original.draw(id);group.insertBefore(el('g',{'data-rank-live':id}),group.querySelector('.rank-band-name'));group.querySelectorAll('title').forEach(n=>n.remove());if(rankDetail)group.querySelectorAll('.rank-band-name').forEach(n=>n.remove());group.querySelectorAll('.rank-wall-label text,.rank-external-label text').forEach((n,i)=>{if(i===1)n.textContent=timing?'TP '+id:'Attention TP1 · DP '+id+' · EP '+id;});activate(group,id);world.append(group);coords.push(original.anchor(id));
+   group.innerHTML=original.draw(id);group.insertBefore(el('g',{'data-rank-live':id}),group.querySelector('.rank-band-name'));group.querySelectorAll('title').forEach(n=>n.remove());if(rankDetail)group.querySelectorAll('.rank-band-name').forEach(n=>n.remove());group.querySelectorAll('.rank-wall-label text,.rank-external-label text').forEach((n,i)=>{if(i===1)n.textContent=sample?'TP '+id:'Attention TP1 · DP '+id+' · EP '+id;});activate(group,id);world.append(group);coords.push(original.anchor(id));
   }
-  if(rankDetail && !timing){
+  if(rankDetail && !sample){
    // Adapter labels only: source geometry remains unchanged. Band heights are
    // layout units, not captured byte allocation; no capacity values are shown.
    const detail=el('g',{'data-rank-content':selectedRank});
@@ -5578,10 +5578,10 @@ function renderParallelRankScene(){
    world.append(detail);
   }
   svg.append(world);target.append(svg);
-  if(timing)world.querySelectorAll('[data-rank-id]').forEach(group=>window.labelRankTiming(group,Number(group.dataset.rankId)));
-  if(timing && rankDetail && (selectedRank===4 || (selectedRank===0 && window.profileAtlas?.rankTimingActive?.())))window.appendRankInvestigation(world);
+  if(timing)world.querySelectorAll('[data-rank-id]').forEach(group=>window.labelRankTiming(group,Number(group.dataset.rankId)));if(precision)world.querySelectorAll('[data-rank-id]').forEach(group=>window.labelRankPrecision(group,Number(group.dataset.rankId)));
+  if(timing && rankDetail && (selectedRank===4 || (selectedRank===0 && window.profileAtlas?.rankTimingActive?.())))window.appendRankInvestigation(world);if(precision && rankDetail)window.appendRankPrecisionPanel(world);
   const b=world.getBBox();svg.setAttribute('viewBox',`${b.x-170} ${b.y-230} ${b.width+340} ${b.height+460}`);
-  if(timing)svg.setAttribute('viewBox',`${b.x-70} ${b.y-100} ${b.width+140} ${b.height+165}`);
+  if(sample)svg.setAttribute('viewBox',`${b.x-70} ${b.y-100} ${b.width+140} ${b.height+165}`);
   svg.firstElementChild.setAttribute('x',b.x);svg.firstElementChild.setAttribute('y',b.y-50);
  }
  if(!svg.isConnected)target.append(svg);
@@ -5724,7 +5724,7 @@ get('lingqu-resize').onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e
 
 function syncRankRuntime(){
  const svg=get('parallel-rank-scene');if(!svg)return;
- if(window.rankTimingSample?.()){get('kv-memory-status').textContent='L36 · Decode · TP8';return;}
+ if(window.rankTimingSample?.()){get('kv-memory-status').textContent='L36 · Decode · TP8';return;}if(window.rankPrecisionSample?.()){get('kv-memory-status').textContent='L'+selected+' · 精度漂移 · TP8';return;}
  const renderer=sourceRankRenderer(rankViews[rankViewIndex],selectedRank);
  svg.querySelectorAll('[data-rank-live]').forEach(g=>{g.innerHTML=renderer.live(Number(g.dataset.rankLive));g.dataset.layer=selected;g.dataset.position=positions[phase];});
  const runtime=svg.querySelector('[data-rank-runtime]');
@@ -6862,4 +6862,4 @@ for(const type of ['click','input','change','pointerup','keyup','wheel'])documen
 window.addEventListener('beforeunload',()=>saveSceneState());
 window.addEventListener('pagehide',()=>saveSceneState());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSceneState(true);},true);
-window.__atlasSaveSceneState=saveSceneState;window.__atlasRestoreSceneState=restoreSceneState;</script><script src="layer-timing.js?v=default-timing-iso-1"></script><script src="profile.js"></script><script src="inference-controls/liquid-glass.js"></script><script src="perf-lane-bridge.js"></script></body></html>
+window.__atlasSaveSceneState=saveSceneState;window.__atlasRestoreSceneState=restoreSceneState;</script><script src="layer-timing.js?v=default-timing-iso-1"></script><script src="precision-overlay.js"></script><script src="profile.js"></script><script src="inference-controls/liquid-glass.js"></script><script src="perf-lane-bridge.js"></script></body></html>

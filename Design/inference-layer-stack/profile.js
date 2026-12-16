@@ -513,6 +513,7 @@
   }
   function annotate(svg){
     svg.querySelectorAll('[data-prof-label],[data-prof-hot-badge],[data-prof-rank-tag]').forEach(node=>node.remove());
+    if(get('scene')?.classList.contains('precision-active'))return;
     if(!heat()||!rows[selected])return;
     const r=rows[selected], [pre,post,ffnpre,,,ffnpost]=r.ids.map(event);
     if(datasetMode==='anomaly'&&selected===ANOMALY_LAYER){

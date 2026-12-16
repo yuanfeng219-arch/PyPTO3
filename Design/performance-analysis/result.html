@@ -653,9 +653,9 @@ body.cpi-host .lane-toolbar-group .lane-toolbar{position:static;transform:none;t
 .single-analysis-button:hover{background:rgb(58 58 58 / 92%)}.single-analysis-button[aria-pressed=true]{background:#f0f0f0;color:#111;text-shadow:none}.single-analysis-button:focus-visible{outline:2px solid #8cefc9;outline-offset:2px}
 @media(max-width:1050px){.lane-toolbar-group{top:64px}}
 @media(max-width:600px){.lane-toolbar-group{width:calc(100vw - 16px);flex-wrap:wrap;gap:4px}body.cpi-host .lane-toolbar-group .lane-toolbar{height:auto;min-height:48px}.lane-toolbar-group .lane-toolbar #lane-ovl{flex-wrap:wrap}body.cpi-host .lane-axis-sticky{padding-top:150px}.single-analysis-button{height:38px}}
-#lane.single-chain-active .task-event.single-muted{opacity:.15!important}#lane.single-chain-active .task-event.single-hit{opacity:1!important}#lane.single-chain-active .task-event.single-hit>rect:first-child:not(.single-phase-frame){fill:#63e6b3!important;stroke:#baffdf!important;stroke-width:1px}
-#lane.single-chain-active .single-phase-frame{fill:none;stroke:#c9fce2;stroke-width:.7}.single-phase-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 10px;border:1px solid #3d5146;border-radius:6px;background:#18231e;color:#c5d5cc;font-size:12px}.single-phase-legend span{display:inline-flex;align-items:center;gap:6px}.single-phase-legend i{width:12px;height:8px;border-radius:2px}.single-phase-legend small{flex-basis:100%;color:#aab7ae;line-height:1.5}
-#lane.single-chain-active .task-event.single-hit .qk-inline-entry{fill:#63e6b3!important;stroke:#baffdf!important;stroke-width:1px}
+#lane.single-chain-active .task-event.single-muted{opacity:.14!important}#lane.single-chain-active .task-event.single-hit{opacity:1!important}#lane.single-chain-active .task-event.single-hit>rect:first-child:not(.single-phase-frame){fill:#d4d4dc!important;stroke:#ffffff!important;stroke-width:.8px}
+#lane.single-chain-active .single-phase-frame{fill:none;stroke:#b8b8c2;stroke-width:.7}.single-phase-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 10px;border:1px solid #303036;border-radius:6px;background:#1a1a1d;color:#c8c8d0;font-size:12px}.single-phase-legend span{display:inline-flex;align-items:center;gap:6px}.single-phase-legend i{width:12px;height:8px;border-radius:2px}.single-phase-legend small{flex-basis:100%;color:#8c8c96;line-height:1.5}
+#lane.single-chain-active .task-event.single-hit .qk-inline-entry{fill:#d4d4dc!important;stroke:#ffffff!important;stroke-width:.8px}
 @media(max-width:800px){body.single-panel-open main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(160px,35%)}body.single-panel-open .main-column{height:auto}body.single-panel-open .single-panel{grid-column:1;grid-row:2;border-left:0;border-top:1px solid #3d3d3d}body.single-panel-open .single-panel-grip{display:none}body.single-panel-open .lane-toolbar-group{left:50%;max-width:calc(100vw - 16px)}body.single-panel-open .canvas-tools{right:16px;bottom:calc(35% + 16px)}}
 </style><link rel="stylesheet" href="./demo-shell.css?v=1"><link rel="stylesheet" href="./header.css">
 <link rel="stylesheet" href="./vendor/liquid-glass-controls/liquid-glass.css?v=final-v2"><link rel="stylesheet" href="./liquid-final.css?v=8"><script defer src="./vendor/liquid-glass-controls/liquid-glass.js?v=final-v2"></script><script defer src="./liquid-final.js?v=8"></script><style>
@@ -1440,12 +1440,15 @@ function renderLane() {
   const compositionGroup = laneComposition && recommendedFocus
     ? recommendTaskGroups().groups.find((group) => group.key === recommendedFocus) : null;
   const compositionIds = compositionGroup ? new Set(compositionGroup.tasks.map((task) => task.id)) : null;
-  const resultsActive = $("analysis-panel-anchor").classList.contains("results-open");
+  const resultsActive = Boolean(recommendedFocus);
   const showPrimaryOnly = !qkInline && !document.body.classList.contains("compile-analysis-mode") && !resultsActive && !singlePanelOpen && taskLayer === "none" && primaryBottleneckOnly;
   const activeLayer = (qkInline||document.body.classList.contains("compile-analysis-mode")) ? "none" : resultsActive ? "recommended" : showPrimaryOnly ? "recommended" : taskLayer;
   const taskAnalysis = activeLayer !== "none"
     ? { ...analyzeTaskLayer(activeLayer) } : { hits: new Set(), gaps: [], groups: [], label: "", count: 0 };
-  if (showPrimaryOnly) {
+  if (resultsActive && taskLayer === "none") {
+    taskAnalysis.groups = taskAnalysis.groups.filter((g) => g.key === recommendedFocus);
+    taskAnalysis.hits = new Set(taskAnalysis.groups.flatMap((g) => g.tasks.map((t) => t.id)));
+  } else if (showPrimaryOnly) {
     taskAnalysis.groups = taskAnalysis.groups.filter((g) => /qk_pv/i.test(`${g.key || ""} ${g.kernel || ""}`));
     taskAnalysis.hits = new Set(taskAnalysis.groups.flatMap((g) => g.tasks.map((t) => t.id)));
   }
@@ -1480,7 +1483,7 @@ function renderLane() {
     const from = 56, to = 208, v = Math.round(from + (to - from) * t);
     return `rgb(${v} ${v} ${v})`;
   };
-  const marks = !qkInline && ovl.marks && !resultsActive ? landmarks() : [];
+  const marks = !qkInline && ovl.marks ? landmarks() : [];
   const RIB = ovl.ribbon ? 60 : 0;
   const RIBGAP = !qkInline && ovl.ribbon ? 8 : 0;
   const ribbonHeading = 0;
@@ -1528,7 +1531,7 @@ function renderLane() {
 
   // 1. low-concurrency bands, full height so a dip in the ribbon and a hole in
   //    the lane read as one column of time
-  if (!qkInline && ovl.bands && !resultsActive) {
+  if (!qkInline && ovl.bands) {
     const bandTop = laneTop, bandBot = laneTop + laneH;
     const band = (r, fill, stroke, label) => {
       const t0 = Math.max(viewStart, r.t0), t1 = Math.min(viewEnd, r.t1);
@@ -1825,7 +1828,7 @@ ${l.blocks.n} 块 / 占用 ${l.coresUsed} 个核（共 ${nCores}）/ ${l.waves} 
       if(isLongQk){g.classList.add('qk-long-block');g.setAttribute('data-qk-long','true');}
       if (showChainPhases) {
         g.append(el('rect',{class:'single-phase-frame',x,y,width:w,height:barH,rx:1,'pointer-events':'none'}));
-        const colors = {setup:'#d6a75a',compute:'#63e6b3',other:'#777'};
+        const colors = {setup:'#8a8a94',compute:'#e2e2e8',other:'#555'};
         for (const phase of window.SingleDependency.blockPhases(b, viewStart, viewEnd)) {
           g.append(el('rect',{class:'single-phase-'+phase.kind,x:xOf(phase.start),y,width:Math.max(0,(phase.end-phase.start)/viewWin*innerW),height:barH,fill:colors[phase.kind],'pointer-events':'none'}));
         }
@@ -1973,14 +1976,14 @@ Task 组 Setup 占比 ${(b.launch.setupUs / (b.launch.setupUs + b.launch.compute
   $("lane-rows").dataset.tooltip = laneExpanded ? "紧凑行" : "展开行";
   const openMenus = [...document.querySelectorAll("#lane-ovl details[open],#lane-zoom details[open]")].map(d=>d.dataset.menu);
   const layersActive = !!(ovl.ribbon || ovl.bands || ovl.marks || laneColor !== "none" || window.__atlasLayersActive?.());
-  const filterActive = !resultsActive && !singlePanelOpen && !document.body.classList.contains('compile-analysis-mode') && (taskLayer !== 'none' || !laneAll);
+  const filterActive = !singlePanelOpen && !document.body.classList.contains('compile-analysis-mode') && (taskLayer !== 'none' || !laneAll);
   $("lane-ovl").innerHTML =
     `<div class="bar-group"><details class="bar-menu" data-menu="view"><summary class="ctl view-selector" aria-label="泳道布局">${byTask?'按 Task':'按物理核'}</summary><div class="menu-panel view-menu">${[['task','按 Task'],['core','按物理核']].map(([value,label])=>`<button class="ctl choice-item" data-view="${value}" role="radio" aria-checked="${laneView===value}">${label}</button>`).join('')}</div></details></div><span class="analysis-group-label">分析</span>`
     + `<div class="bar-group"><details class="bar-menu" data-menu="path"><summary class="ctl mode-pill${layersActive ? ' on' : ''}" data-path-mode data-tooltip="控制泳道图层显示，可与特征叠加。" aria-pressed="${layersActive}" aria-label="图层">图层</summary><div class="menu-panel results-menu path-menu">${[["ribbon","并行宽度"],["bands","低并行区"],["marks","地标"]].map(([k,label])=>`<button class="ctl" data-ovl="${k}" aria-pressed="${!!ovl[k]}">${label}</button>`).join('')}<div class="menu-divider"></div><strong>Task染色</strong>${[['none','默认着色'],['setup','Setup 占比'],['tail','尾块浪费']].map(([v,l])=>`<button class="ctl choice-item" data-color="${v}" role="radio" aria-checked="${laneColor===v}">${l}</button>`).join('')}</div></details></div>`
     + (`<div class="bar-group"><details class="bar-menu" data-menu="filter"><summary class="ctl mode-pill${filterActive ? " on" : ""}" data-filter-mode data-tooltip="按性能特征查找同类问题，可与图层叠加。" aria-pressed="${filterActive}" aria-label="特征筛选">特征</summary><div class="menu-panel"><strong>任务特征</strong>` + TASK_LAYERS.map(([v,l])=>`<button class="ctl choice-item" data-task-layer="${v}" role="radio" aria-checked="${taskLayer===v}"><span>${TaskSemanticIcons.feature(v, v === "none" ? null : v === "recommended" ? "conic-gradient(from 0deg," + ["tail", "setup", "parallel", "bubble", "underfill", "fragmented", "imbalance", "tail"].map(key => taskLayerColor(key)).join(",") + ")" : taskLayerColor(v))}${l}</span></button>`).join('') + `<div class="menu-divider"></div><button class="ctl" data-ovl="only" aria-pressed="${!laneAll}">仅显示候选</button></div></details></div>`)
     + `<div class="bar-group">${window.CompileAnalysis?.menu().replace('>编译分析</summary>',' aria-label="编译分析">编译</summary>') || '<button class="ctl" data-compile-tab>编译</button>'}</div>`
-    + `<div class="bar-group"><details class="bar-menu" data-menu="results"><summary class="ctl mode-pill${resultsActive ? " on" : ""}" aria-pressed="${resultsActive}" data-results data-tooltip="优先排查推荐任务，查看优化证据。" aria-label="优化候选">优化</summary><div class="menu-panel results-menu"><strong>优化候选</strong>${recommendTaskGroups().groups.map(group=>`<button class="ctl result-item" data-result-choice="${esc(group.key)}" aria-pressed="${recommendedFocus===group.key}"><span class="result-name">${TaskSemanticIcons.task(group.kernel,taskLayerColor(group.primaryMode))}${esc(group.kernel)}</span><small>${esc(group.evidence[0].reason)}</small></button>`).join('')}</div></details></div>`
-    + `<div class="bar-group"><details class="bar-menu" data-menu="single"><summary class="ctl mode-pill${singlePanelOpen ? ' on' : ''}" data-single-mode aria-pressed="${singlePanelOpen}" aria-label="单依赖分析" data-tooltip="查看连续单依赖任务链">单依赖分析</summary><div class="menu-panel results-menu single-menu"><strong>连续单依赖任务链</strong>${singleChains.length ? singleChains.map((chain,i)=>`<button type="button" class="ctl result-item single-menu-item" data-single-chain="${i}" aria-pressed="${singleSelected===i}"><span class="result-name">任务链 ${i+1} · ${chain.length} 个 Task</span><small>${esc(chain.map(singleTaskName).join(' → '))}</small></button>`).join('') : '<p class="single-menu-empty">当前 Rank 没有满足条件的任务链。</p>'}</div></details></div>`
+    + `<div class="bar-group"><details class="bar-menu" data-menu="results"><summary class="ctl mode-pill${resultsActive ? " on" : ""}" aria-pressed="${resultsActive}" data-results data-tooltip="定位推荐优化候选，不干扰已开启的图层。" aria-label="优化候选">优化</summary><div class="menu-panel results-menu"><strong>优化候选</strong>${recommendTaskGroups().groups.map(group=>`<button class="ctl result-item" data-result-choice="${esc(group.key)}" aria-pressed="${recommendedFocus===group.key}"><span class="result-name">${TaskSemanticIcons.task(group.kernel,taskLayerColor(group.primaryMode))}${esc(group.kernel)}</span><small>${esc(group.evidence[0].reason)}</small></button>`).join('')}${recommendedFocus ? '<div class="menu-divider"></div><button type="button" class="ctl" data-result-clear>清除候选定位</button>' : ''}</div></details></div>`
+    + `<div class="bar-group"><details class="bar-menu" data-menu="single"><summary class="ctl mode-pill${singlePanelOpen ? ' on' : ''}" data-single-mode aria-pressed="${singlePanelOpen}" aria-label="单依赖分析" data-tooltip="查看连续单依赖任务链">单依赖分析</summary><div class="menu-panel results-menu single-menu"><strong>连续单依赖任务链（按链路长度排序）</strong>${singleChains.length ? singleChains.map((chain,i)=>{const tag=singleChainTag(chain);return `<button type="button" class="ctl result-item single-menu-item" data-single-chain="${i}" aria-pressed="${singleSelected===i}"><span class="result-name"><span>任务链 ${i+1} · ${chain.length} 个 Task</span><em class="single-chain-tag is-${tag.tone}">${esc(tag.label)}</em></span><small>${esc(chain.map(singleTaskName).join(' → '))}</small></button>`;}).join('') : '<p class="single-menu-empty">当前 Rank 没有满足条件的任务链。</p>'}</div></details></div>`
     + '<div class="bar-group"><details class="bar-menu legend-menu" data-menu="legend"><summary class="ctl" aria-label="图例与交互说明"><svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v6M12 7v.1"/></svg></summary><div class="menu-panel"><strong>图例与交互</strong><div class="lgnd" id="lane-lgnd"></div></div></details></div>';
   $("lane-zoom").querySelectorAll('[data-menu="display"],[data-menu="legend"]').forEach(n=>n.parentElement.remove());
   for(const key of ['legend']){
@@ -2016,7 +2019,7 @@ Task 组 Setup 占比 ${(b.launch.setupUs / (b.launch.setupUs + b.launch.compute
     ovl.ribbon ? `<span><i style="width:16px;height:2px;background:#e0e0e0"></i>并行宽度低于 25% 参考线</span>` : "",
     ovl.bands ? `<span><i style="background:${C.warn}"></i>低并行（≤2 核）</span><span><i style="background:${C.accent}"></i>真空窗（0 核）</span>` : "",
     laneComposition ? `<span><i style="background:#9a7639"></i>Setup</span><span><i style="background:#dfbd69"></i>计算</span><span><i style="background:#f0dfb2"></i>槽内等待</span><span data-tooltip="同一黄色系以明度区分 Setup、计算和槽内等待；仅按耗时比例分段，不代表真实阶段位置">同色系明度区分 · 按耗时比例分段 · 悬停查看数值</span>` : "",
-    singleSelected != null && !byTask ? `<span><i style="background:#d6a75a"></i>Setup（可能包含等待）</span><span><i style="background:#63e6b3"></i>实际计算</span><span><i style="background:#777"></i>未归因时间</span>` : "",
+    singleSelected != null && !byTask ? `<span><i style="background:#8a8a94"></i>Setup（可能包含等待）</span><span><i style="background:#e2e2e8"></i>实际计算</span><span><i style="background:#555"></i>未归因时间</span>` : "",
     byTask
       ? `<span>条宽 = Task 跨度 · <b style="color:var(--text-2)">条高统一 · 占核数见任务详情</b> · 同轨的 Task 时间不重叠</span>`
       : `<span>每行 = 一个物理核 · 横轴 = 设备时间 · 悬停看耗时分解</span>`,
@@ -2037,10 +2040,22 @@ Task 组 Setup 占比 ${(b.launch.setupUs / (b.launch.setupUs + b.launch.compute
 }
 
 let laneNavigator=null, navigatorRank=null;
+function laneBounds(){
+  if(qkInline&&R){
+    const task=R.launches.find(l=>l.id===qkInline.id);
+    const block=task?.blocks?.items?.find(b=>b.core===qkInline.core);
+    if(block){
+      const lo=block.startUs+(block.setupUs||0),hi=block.endUs;
+      if(hi>lo)return[lo,hi];
+    }
+  }
+  return[0,R?R.kpi.windowUs:1];
+}
 function setLaneRange(a,b){
-  const full=R.kpi.windowUs,span=Math.min(full,Math.max(full/256,b-a));
-  const start=Math.max(0,Math.min(full-span,a));
-  laneRange=span>=full-1e-6?null:[start,start+span];renderLane();window.UX1Bridge?._notify?.();
+  const[minT,maxT]=laneBounds(),full=Math.max(1e-6,maxT-minT);
+  const span=Math.min(full,Math.max(full/256,b-a));
+  const start=Math.max(minT,Math.min(maxT-span,a));
+  laneRange=!qkInline&&span>=full-1e-6?null:[start,start+span];renderLane();window.UX1Bridge?._notify?.();
 }
 function syncLaneNavigator(){
   const root=$("lane-navigator"),full=R.kpi.windowUs;
@@ -2089,35 +2104,46 @@ function applySingleChain() {
   });
   const group = el('g', {class:'single-chain-annotation', 'pointer-events':'none', 'aria-hidden':'true'});
   const defs = el('defs', {}), marker = el('marker', {id:'single-chain-arrow', viewBox:'0 0 10 10', refX:8, refY:5, markerWidth:7, markerHeight:7, orient:'auto-start-reverse'});
-  marker.append(el('path', {d:'M 0 0 L 10 5 L 0 10 z', fill:'#8cefc9'})); defs.append(marker); group.append(defs);
+  marker.append(el('path', {d:'M 0 0 L 10 5 L 0 10 z', fill:'#e0e0e6'})); defs.append(marker); group.append(defs);
   for(let i=0;i<bounds.length-1;i++){
     const a=bounds[i],b=bounds[i+1]; if(!a||!b)continue;
     const x1=a.x1,y1=(a.y0+a.y1)/2,x2=b.x0,y2=(b.y0+b.y1)/2,dx=Math.max(16,Math.abs(x2-x1)*.45);
     const d=`M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
-    group.append(el('path',{d,fill:'none',stroke:'#111','stroke-width':5,'stroke-opacity':.8}));
-    group.append(el('path',{d,fill:'none',stroke:'#8cefc9','stroke-width':1.5,'marker-end':'url(#single-chain-arrow)'}));
+    group.append(el('path',{d,fill:'none',stroke:'#111','stroke-width':5,'stroke-opacity':.85}));
+    group.append(el('path',{d,fill:'none',stroke:'#e0e0e6','stroke-width':1.5,'marker-end':'url(#single-chain-arrow)'}));
   }
   const labels=[];
   bounds.forEach((box,i) => {
     if (!box) return;
     const x=Math.max(left,box.x0-3), end=Math.min(right,Math.max(box.x1+3,x+8)), y=Math.max(0,box.y0-3);
-    group.append(el('rect', {class:'single-task-boundary',x,y,width:Math.max(1,end-x),height:Math.max(8,box.y1-y+3),rx:3,fill:'#63e6b3','fill-opacity':.045,stroke:'#63e6b3','stroke-opacity':.9,'stroke-width':1,'stroke-dasharray':'4 3'}));
+    group.append(el('rect', {class:'single-task-boundary',x,y,width:Math.max(1,end-x),height:Math.max(8,box.y1-y+3),rx:3,fill:'#ffffff','fill-opacity':.035,stroke:'#8e8e98','stroke-opacity':.85,'stroke-width':1,'stroke-dasharray':'4 3'}));
     const name=singleTaskName(chain[i]), text=name.length>24?name.slice(0,23)+'…':name;
-    const w=Math.min(right-left,Math.max(60,32+text.length*7)), lx=Math.max(left,Math.min(right-w,x));
-    let ly=Math.max(0,y-24);
+    const w=Math.min(right-left,Math.max(68,34+text.length*6.8)), lx=Math.max(left,Math.min(right-w,x));
+    let ly=Math.max(0,y-26);
     for(let step=0;step<chain.length;step++){
       if(!labels.some(p=>lx<p.x+p.w && lx+w>p.x && ly<p.y+22 && ly+22>p.y))break;
       ly=Math.min(svg.viewBox.baseVal.height-22,ly+24);
     }
     labels.push({x:lx,y:ly,w});
-    group.append(el('rect',{x:lx,y:ly,width:w,height:22,rx:4,fill:'#14362a',stroke:'#63e6b3'}));
-    group.append(el('circle',{cx:lx+12,cy:ly+11,r:8,fill:'#63e6b3'}));
-    const number=el('text',{x:lx+12,y:ly+14,'text-anchor':'middle',fill:'#10251b','font-family':'var(--font)','font-size':10,'font-weight':600});number.textContent=String(i+1);group.append(number);
-    const label=el('text',{class:'single-task-label',x:lx+25,y:ly+15,fill:'#e0fff0','font-family':'var(--font)','font-size':11});label.textContent=text;group.append(label);
+    group.append(el('rect',{x:lx,y:ly,width:w,height:22,rx:5,fill:'#1b1b1f',stroke:'#4a4a54','stroke-width':1}));
+    group.append(el('circle',{cx:lx+12,cy:ly+11,r:7.5,fill:'#ececef'}));
+    const number=el('text',{x:lx+12,y:ly+14.5,'text-anchor':'middle',fill:'#111111','font-family':'var(--mono)','font-size':10,'font-weight':600});number.textContent=String(i+1);group.append(number);
+    const label=el('text',{class:'single-task-label',x:lx+25,y:ly+14.5,fill:'#ececef','font-family':'var(--mono)','font-size':11});label.textContent=text;group.append(label);
   });
   svg.append(group);
 }
 function singleTaskName(id) { return R.taskNames?.[id] || R.launches.find(t => String(t.taskId) === id)?.leaf || ('Task ' + id); }
+function singleChainTag(chain) {
+  const names = chain.map(singleTaskName).join(' ').toLowerCase();
+  if (chain.length >= 4) return { label: '优先建议融合', tone: 'hot' };
+  if (chain.length >= 3) {
+    if (/cache_write|writeback/.test(names)) return { label: '建议融合写回', tone: 'rec' };
+    return { label: '建议融合算子', tone: 'rec' };
+  }
+  if (/reduce/.test(names)) return { label: '规约可融合', tone: 'muted' };
+  if (/norm|quant/.test(names)) return { label: '建议融合算子', tone: 'muted' };
+  return { label: '串行可合并', tone: 'muted' };
+}
 function syncSingleScrollSpace() {
   const height = singleSelected == null ? 0 : Math.ceil($('lane-wrap').clientHeight / 2);
   $('single-scroll-before').style.height = height + 'px';
@@ -2410,8 +2436,9 @@ function select(id,core=null){
       if(!qkInline)qkReturnView={range:laneRange?.slice()||null,view:laneView,scroll:$("lane-wrap").scrollTop,me};
       qkInline={id,core};me=id;laneView='core';
       window.QK_RESIDENCY.bindInline(R,task,core,open=>{renderLane();if(open)openQkInlinePass();});
-      const block=task.blocks.items.find(b=>b.core===core),pad=(block.endUs-block.startUs)*.07;
-      const full=R.kpi.windowUs;laneRange=[Math.max(0,block.startUs-pad),Math.min(full,block.endUs+pad)];
+      const block=task.blocks.items.find(b=>b.core===core);
+      const b0=block.startUs+(block.setupUs||0),b1=block.endUs;
+      laneRange=b1>b0?[b0,b1]:[block.startUs,block.endUs];
       paint();setDrawer(false);const row=R.cores.slice().sort((a,b)=>a.id-b.id).findIndex(c=>c.id===core);
       $("lane-wrap").scrollTop=Math.max(0,laneRowCenters[row]-60);
     });return;
@@ -2441,7 +2468,14 @@ function loadRank(name) {
   recommendedFocus = null;
   laneRange = null;
   R = D.ranks.find((r) => r.rank === name) || D.ranks[0];
-  singleChains = window.SingleDependency.findChains(R.edges, R.launches.map(task => task.taskId));
+  const chainSpan = (chain) => {
+    const idSet = new Set(chain);
+    const items = R.launches.filter(task => idSet.has(String(task.taskId)));
+    if (!items.length) return 0;
+    return Math.max(...items.map(t => t.endUs)) - Math.min(...items.map(t => t.startUs));
+  };
+  singleChains = window.SingleDependency.findChains(R.edges, R.launches.map(task => task.taskId))
+    .sort((a, b) => b.length - a.length || chainSpan(b) - chainSpan(a));
   singleSelected = null;
   singlePreviousRange = null;
   singlePreviousScroll = 0;
@@ -2609,7 +2643,10 @@ if (D) {
   });
   $("pass-dialog").addEventListener("keydown",e=>{const n=e.target.closest('[data-pass-object]');if(n && (e.key==='Enter'||e.key===' ')){e.preventDefault();selectPassObject(n.dataset.passObject);}});
   $("pass-analysis-open").onclick=()=>{if(me)openPassAnalysis('task:'+me);};
-  openQkInlinePass=()=>openQkEvolution();
+  openQkInlinePass=()=>{
+    if(window.__openAtlasCompileWorkspace){window.__openAtlasCompileWorkspace('diag=0&pass=19');return;}
+    openQkEvolution();
+  };
   $("lane-ovl").addEventListener('click',e=>{if(e.target.closest('[data-pipeline-evolution]')){document.querySelectorAll('.bar-menu[open]').forEach(n=>n.open=false);openQkEvolution();}});
   function openQkEvolution(){
     window.QK_PASS_EVOLUTION.stop();
@@ -2653,17 +2690,11 @@ if (D) {
     if(leavingSingle)leaveSingleMode();
     if(leavingSingle && e.target.closest('[data-path-mode]')){e.preventDefault();renderLane();$('lane-ovl').querySelector('[data-menu="path"]').open=true;return;}
     if(leavingSingle && e.target.closest('[data-filter-mode]')){e.preventDefault();renderLane();$('lane-ovl').querySelector('[data-menu="filter"]').open=true;return;}
-    if(e.target.closest("[data-results]")){
-      if(!$("analysis-panel-anchor").classList.contains("results-open")){e.preventDefault();toggleResults(true);$("lane-ovl").querySelector('[data-menu="results"]').open=true;}
-      return;
-    }
+    if(leavingSingle && e.target.closest('[data-results]')){e.preventDefault();renderLane();$('lane-ovl').querySelector('[data-menu="results"]').open=true;return;}
     const result=e.target.closest("[data-result-choice]");
     if(result){focusRecommendation(result.dataset.resultChoice);$("lane-ovl").querySelector('[data-menu="results"]').open=false;return;}
-    if(e.target.closest("[data-filter-mode]") && $("analysis-panel-anchor").classList.contains("results-open")){
-      e.preventDefault();toggleResults(false);
-      $("lane-ovl").querySelector('[data-menu="filter"]').open=true;
-    }});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape" && !$("pass-dialog").open && $("analysis-panel-anchor").classList.contains("results-open"))toggleResults(false);});
+    if(e.target.closest("[data-result-clear]")){clearSelection();$("lane-ovl").querySelector('[data-menu="results"]').open=false;return;}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape" && !$("pass-dialog").open && recommendedFocus)clearSelection();});
   $("recommendations").addEventListener("click", (e) => {
     const button = e.target.closest("[data-recommendation]");
     if (button) focusRecommendation(button.dataset.recommendation);
@@ -2703,8 +2734,8 @@ if (D) {
       return;
     }
 
-    if (e.target.closest("[data-zoom]")) { const full = R.kpi.windowUs, range = laneRange || [0,full], span = Math.min(full, Math.max(full/256, (range[1]-range[0]) * (e.target.closest("[data-zoom]").dataset.zoom === "in" ? .5 : 2))), start = Math.max(0, Math.min(full-span, (range[0]+range[1]-span)/2)); laneRange = span === full ? null : [start,start+span]; renderLane(); return; }
-    if (e.target.closest("[data-zoom-reset]")) { laneRange = null; renderLane(); return; }
+    if (e.target.closest("[data-zoom]")) { const [minT, maxT] = laneBounds(), full = Math.max(1e-6, maxT - minT), range = laneRange || [minT, maxT], span = Math.min(full, Math.max(full/256, (range[1]-range[0]) * (e.target.closest("[data-zoom]").dataset.zoom === "in" ? .5 : 2))), start = Math.max(minT, Math.min(maxT-span, (range[0]+range[1]-span)/2)); laneRange = !qkInline && span >= full - 1e-6 ? null : [start,start+span]; renderLane(); return; }
+    if (e.target.closest("[data-zoom-reset]")) { laneRange = qkInline ? laneBounds() : null; renderLane(); return; }
   });
   $("lane-ovl").addEventListener('change',e=>{if(e.target.id==='lane-view-selector'){laneView=e.target.value;renderLane();}});
   document.addEventListener("click", (e) => {
@@ -2734,11 +2765,11 @@ if (D) {
   $("lane-wrap").addEventListener("wheel", (e) => {
     if (!e.ctrlKey && !e.metaKey && !e.shiftKey) return;
     e.preventDefault();
-    const full = R.kpi.windowUs, current = laneRange || [0, full];
+    const [minT, maxT] = laneBounds(), full = Math.max(1e-6, maxT - minT), current = laneRange || [minT, maxT];
     const currentSpan = current[1] - current[0];
     if (e.shiftKey && !e.ctrlKey && !e.metaKey) {
-      const start = Math.max(0, Math.min(full - currentSpan, current[0] + Math.sign(e.deltaY) * currentSpan * .2));
-      laneRange = start === 0 && currentSpan === full ? null : [start, start + currentSpan];
+      const start = Math.max(minT, Math.min(maxT - currentSpan, current[0] + Math.sign(e.deltaY) * currentSpan * .2));
+      laneRange = !qkInline && start === minT && currentSpan >= full - 1e-6 ? null : [start, start + currentSpan];
       if (!laneZoomRaf) laneZoomRaf = requestAnimationFrame(() => { laneZoomRaf = 0; renderLane(); });
       return;
     }
@@ -2751,8 +2782,8 @@ if (D) {
     const anchorRatio = Math.max(0, Math.min(1, (x - LEFT) / (W - LEFT - RIGHT)));
     const anchor = current[0] + currentSpan * anchorRatio;
     let start = anchor - nextSpan * anchorRatio;
-    start = Math.max(0, Math.min(full - nextSpan, start));
-    laneRange = nextSpan >= full - 1e-6 ? null : [start, start + nextSpan];
+    start = Math.max(minT, Math.min(maxT - nextSpan, start));
+    laneRange = !qkInline && nextSpan >= full - 1e-6 ? null : [start, start + nextSpan];
     if (!laneZoomRaf) laneZoomRaf = requestAnimationFrame(() => { laneZoomRaf = 0; renderLane(); });
   }, { passive: false });
   const laneWrap = $("lane-wrap");
@@ -2785,8 +2816,8 @@ if (D) {
     laneDrag.moved = true;
     laneWrap.classList.add("is-dragging");
     e.preventDefault();
-    const full = R.kpi.windowUs;
-    const start = Math.max(0, Math.min(full - laneDrag.span, laneDrag.start - dx * laneDrag.span / laneDrag.timelinePx));
+    const [minT, maxT] = laneBounds();
+    const start = Math.max(minT, Math.min(maxT - laneDrag.span, laneDrag.start - dx * laneDrag.span / laneDrag.timelinePx));
     laneRange = [start, start + laneDrag.span];
     if (!laneZoomRaf) laneZoomRaf = requestAnimationFrame(() => { laneZoomRaf = 0; renderLane(); });
   });
@@ -2891,6 +2922,16 @@ if (D) {
     setRange: (a, b) => setLaneRange(a, b),
     getSelected: () => me,
     selectTaskById: (id, core = null) => select(id, core),
+    inspectTaskById: (id) => {
+      leadFocusIds = null; leadPreviousRange = null;
+      const task = R.launches.find(l => l.id === id);
+      if (!task) return;
+      qkInline = null; qkReturnView = null;
+      me = id;
+      recommendedFocus = recommendTaskGroups().groups.find(g => g.tasks.some(t => t.id === id))?.key || null;
+      paint();
+      setDrawer(true);
+    },
     getLaneLeft: () => laneLeft(),
     redraw: () => paint(),
     onPaint: fn => { ux1Listeners.add(fn); return () => ux1Listeners.delete(fn); },

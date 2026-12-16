@@ -233,30 +233,28 @@ window.QK_RESIDENCY = (() => {
     const doc=svg.ownerDocument,ns='http://www.w3.org/2000/svg';
     const make=(tag,attrs={},parent)=>{const node=doc.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(parent)parent.append(node);return node;};
     const g=make('g',{'class':'qk-inline-pipeline','data-inline-core':original.core,'aria-label':'Core '+original.core+' 待分析核内流水，事件为模拟'},svg);
-    const text=(value,x,ty,color='#b0b0b0',size=11,parent=g)=>{const t=make('text',{x,y:ty,fill:color,'font-family':'var(--mono)','font-size':size},parent);t.textContent=value;return t;};
+    const text=(value,x,ty,color='#b0b0b0',size=11,parent=g,family='var(--mono)')=>{const t=make('text',{x,y:ty,fill:color,'font-family':family,'font-size':size},parent);t.textContent=value;return t;};
     const inset=LEFT-95,branch=LEFT-113,aic=leaf==='qk_pv_aic';g.setAttribute('data-stage-focus',state.stage);g.setAttribute('data-inline-leaf',leaf);
-    // Same neutral surfaces and typography as the parent lane. Hierarchy comes
-    // from the branch rail, row spacing and shared grid, rather than a card frame.
-    make('rect',{class:'qk-panel-surface',x:8,y:y+6,width:W-24,height:height-20,fill:'#111111'},g);
-    for(const ty of [y+6,y+height-14])make('line',{x1:16,x2:W-16,y1:ty,y2:ty,stroke:'#383838'},g);
-    const middle=(value,x,ty,color,size,parent=g)=>{const node=text(value,x,ty,color,size,parent);node.setAttribute('dominant-baseline','middle');return node;};
-    middle('↳',branch-4,y+28,'#8a8a8a',16);
-    middle('Core '+original.core+' · 核内流水',inset,y+28,'#e8e8e8',13);
-    make('path',{d:'M'+branch+' '+(y+37)+' V'+(y+90+(leaf==='qk_pv_aic'?10:5)*26),fill:'none',stroke:'#383838'},g);
-    const control=(label,attrs,x,width=64)=>{const segment=attrs['data-qk-nav'],disabled=attrs['aria-disabled']==='true';const b=make('g',{'role':'button',tabindex:disabled?-1:0,'aria-label':label,...attrs,class:'qk-inline-control'},g);make('rect',{x,y:y+9,width,height:38,rx:19,fill:attrs['data-qk-inline-pass']?'#63e6b3':segment?'transparent':'#303030',stroke:'none'},b);const t=middle(label,x+width/2,y+28,attrs['data-qk-inline-pass']?'#111':disabled?'#666666':'#e0e0e0',segment?18:12,b);t.setAttribute('text-anchor','middle');return b;};
+    // Elevated dark inspection stage with crisp framing so L1 micro-pipeline stays visually focused
+    make('rect',{class:'qk-panel-surface',x:8,y:y+6,width:W-20,height:height-16,rx:8,fill:'#16161a',stroke:'#30303a','stroke-width':1},g);
+    const middle=(value,x,ty,color,size,parent=g,family='var(--font)')=>{const node=text(value,x,ty,color,size,parent,family);node.setAttribute('dominant-baseline','middle');return node;};
+    middle('↳',branch-4,y+28,'#7c7c88',14,g,'var(--mono)');
+    const titleEl=middle('Core '+original.core+' · 核内流水',inset,y+28,'#f2f2f6',13.5,g,'var(--font)');titleEl.setAttribute('font-weight','600');
+    make('path',{d:'M'+branch+' '+(y+37)+' V'+(y+90+(leaf==='qk_pv_aic'?10:5)*26),fill:'none',stroke:'#32323c'},g);
+    const control=(label,attrs,x,width=64)=>{const segment=attrs['data-qk-nav'],disabled=attrs['aria-disabled']==='true';const b=make('g',{'role':'button',tabindex:disabled?-1:0,'aria-label':label,...attrs,class:'qk-inline-control'},g);make('rect',{x,y:y+14,width,height:28,rx:6,fill:attrs['data-qk-inline-pass']?'#282830':segment?'transparent':'#222228',stroke:'none'},b);const t=middle(label,x+width/2,y+28,attrs['data-qk-inline-pass']?'#f0f0f4':disabled?'#5a5a64':'#d4d4dc',segment?16:12,b,'var(--font)');t.setAttribute('text-anchor','middle');return b;};
     const navX=W-272;
     control('Pass 分析',{'data-qk-inline-pass':'true'},navX-94,82);
-    make('rect',{class:'qk-round-control',x:navX,y:y+9,width:160,height:38,rx:19,fill:'#292929',stroke:'none'},g);
-    for(const x of [navX+34,navX+126])make('line',{x1:x,x2:x,y1:y+20,y2:y+36,stroke:'#303030'},g);
-    control('‹',{'data-qk-nav':'previous','data-qk-inline-iter':Math.max(0,state.iter-1),'aria-label':'上一轮','aria-disabled':String(state.iter===0)},navX,28);
-    const roundText=middle('轮次 '+String(state.iter+1).padStart(2,'0')+' / 32',navX+80,y+28,'#e8e8e8',12);roundText.setAttribute('text-anchor','middle');roundText.setAttribute('class','qk-round-label');
-    control('›',{'data-qk-nav':'next','data-qk-inline-iter':Math.min(31,state.iter+1),'aria-label':'下一轮','aria-disabled':String(state.iter===31)},navX+132,28);
-    control('收起',{'data-qk-collapse':'true'},W-96,64);
+    make('rect',{class:'qk-round-control',x:navX,y:y+14,width:160,height:28,rx:6,fill:'#1e1e24',stroke:'#2e2e36'},g);
+    for(const x of [navX+30,navX+130])make('line',{class:'qk-round-divider',x1:x,x2:x,y1:y+20,y2:y+36,stroke:'#2e2e36'},g);
+    control('‹',{'data-qk-nav':'previous','data-qk-inline-iter':Math.max(0,state.iter-1),'aria-label':'上一轮','aria-disabled':String(state.iter===0)},navX+2,26);
+    const roundText=middle('轮次 '+String(state.iter+1).padStart(2,'0')+' / 32',navX+80,y+28,'#e8e8ee',11.5,g,'var(--mono)');roundText.setAttribute('text-anchor','middle');roundText.setAttribute('class','qk-round-label');
+    control('›',{'data-qk-nav':'next','data-qk-inline-iter':Math.min(31,state.iter+1),'aria-label':'下一轮','aria-disabled':String(state.iter===31)},navX+132,26);
+    control('收起',{'data-qk-collapse':'true'},W-96,60);
     if(aic){
       const problem=make('g',{role:'button',tabindex:0,class:'qk-pipe-event qk-repeat-summary','data-qk-inline-event':'q','data-qk-inline-iter':Math.max(1,state.iter),'aria-label':'31 次重复 Q 搬运，查看 InferTileMemorySpace 前后变化'},g);
-      make('rect',{x:inset,y:y+50,width:400,height:24,rx:3,fill:'#221817'},problem);
-      middle('同一 Q 搬运 32 次 · 其中 31 次重复 → 查看 Pass',inset+10,y+62,'#f28b80',12,problem);
-    }else middle('AIV · 缩放 → exp → 归约 → 返回 P · 写回 m、l',inset,y+62,'#b0b0b0',11);
+      make('rect',{x:inset,y:y+52,width:336,height:26,rx:6,fill:'rgba(253,86,68,0.10)',stroke:'rgba(253,86,68,0.34)'},problem);
+      middle('同一 Q 搬运 32 次 · 其中 31 次重复 → 查看 Pass',inset+12,y+65,'#ff9b8f',11.5,problem,'var(--font)');
+    }else middle('AIV · 缩放 → exp → 归约 → 返回 P · 写回 m、l',inset,y+64,'#9e9ea8',11.5,g,'var(--font)');
     const start=original.startUs+original.setupUs,before=inlineEvents(original,leaf);
     const rows=aic?[['q','MTE2 · 固定 Q','#b0b0b0'],['kv','MTE2 · KV','#8e8e8e'],['l0','MTE1 · L0','#7a7a7a'],['mm','CUBE · QK/PV','#b0b0b0'],['send_score','AIC → 分数','#a0a0a0'],['wait_p','AIC · 等待 P','#444444'],['related_vec','关联 AIV · VEC','#9a9a9a'],['recv_p','AIC ← P','#b0b0b0'],['write_o','AIC · O 写回','#9a9a9a'],['write_ml','关联 AIV · m、l','#7a7a7a']]:[['scale','VEC · 缩放','#8e8e8e'],['exp','VEC · exp','#b0b0b0'],['reduce','VEC · 归约','#8e8e8e'],['send_p','AIV → P','#a0a0a0'],['write_ml','AIV · m、l 写回','#7a7a7a']];
     const plotBottom=y+92+rows.length*26;
@@ -264,17 +262,17 @@ window.QK_RESIDENCY = (() => {
     const clip=make('clipPath',{id:clipId},make('defs',{},g));make('rect',{x:LEFT,y:y+90,width:W-LEFT-24,height:rows.length*26+4},clip);
     const pattern=make('pattern',{id:'qk-wait-hatch-'+original.core,width:5,height:5,patternUnits:'userSpaceOnUse'},g.querySelector('defs'));make('path',{d:'M-1 1 L1 -1 M0 5 L5 0 M4 6 L6 4',stroke:'#666666','stroke-width':1},pattern);
     rowsBackground();
-    function rowsBackground(){for(let i=0;i<rows.length;i++){make('rect',{class:'qk-engine-row',x:LEFT,y:y+92+i*26,width:W-LEFT-24,height:24,fill:i%2?'#111111':'#171717'},g);make('line',{x1:branch,x2:branch+12,y1:y+104+i*26,y2:y+104+i*26,stroke:'#383838'},g);}for(let i=0;i<=8;i++){const x=LEFT+(W-LEFT-12)*i/8;make('line',{x1:x,x2:x,y1:y+90,y2:plotBottom,stroke:'#262626'},g);}}
+    function rowsBackground(){for(let i=0;i<rows.length;i++){make('rect',{class:'qk-engine-row',x:LEFT,y:y+92+i*26,width:W-LEFT-24,height:24,fill:i%2?'#16161a':'#1b1b20'},g);make('line',{x1:branch,x2:branch+12,y1:y+104+i*26,y2:y+104+i*26,stroke:'#2f2f38'},g);}for(let i=0;i<=8;i++){const x=LEFT+(W-LEFT-12)*i/8;make('line',{x1:x,x2:x,y1:y+90,y2:plotBottom,stroke:'#24242c'},g);}}
     const plot=make('g',{'data-lane-camera':'qk','clip-path':'url(#'+clipId+')'},g);
-    if(aic){const group=before.filter(ev=>Math.floor(ev.iter/2)===Math.floor(state.iter/2)),from=Math.min(...group.map(ev=>ev.startUs)),to=Math.max(...group.map(ev=>ev.endUs));make('rect',{class:'qk-pair-window',x:xOf(from),y:y+90,width:xOf(to)-xOf(from),height:rows.length*26+4,fill:'#ffffff','fill-opacity':.035,'pointer-events':'none','data-pair-group':Math.floor(state.iter/2)},plot);}
+    if(aic){const group=before.filter(ev=>Math.floor(ev.iter/2)===Math.floor(state.iter/2)),from=Math.min(...group.map(ev=>ev.startUs)),to=Math.max(...group.map(ev=>ev.endUs));make('rect',{class:'qk-pair-window',x:xOf(from),y:y+90,width:xOf(to)-xOf(from),height:rows.length*26+4,fill:'#ffffff','fill-opacity':.045,stroke:'#464654','stroke-width':1,'pointer-events':'none','data-pair-group':Math.floor(state.iter/2)},plot);}
 
-    const sections=[{version:'before',label:'执行引擎',base:82,events:before,end:original.endUs}];
+    const sections=[{version:'before',label:'',base:82,events:before,end:original.endUs}];
     sections.forEach(({version,label,base,events,end})=>{
       const color='#8a8a8a';
-      text(label,inset,y+base,color,11);
+      if(label) text(label,inset,y+base,color,11);
       rows.forEach(([op,rowLabel,normal],index)=>{
         const rowY=y+96+index*26;
-        const rowText=text(rowLabel,LEFT-10,rowY+12,'#c4c4c4',12);rowText.setAttribute('text-anchor','end');
+        const rowText=text(rowLabel,LEFT-12,rowY+12,'#b8b8c4',11.5,g,'var(--font)');rowText.setAttribute('text-anchor','end');
         for(const ev of events.filter(ev=>ev.op===op||op==='mm'&&ev.op==='pv'||op==='related_vec'&&ev.related&&['scale','exp','reduce','send_p'].includes(ev.op))){
           const from=Math.max(viewStart,ev.startUs),to=Math.min(viewEnd,ev.endUs);if(to<=from)continue;
           const paired=aic&&Math.floor(ev.iter/2)===Math.floor(state.iter/2);
@@ -293,13 +291,13 @@ window.QK_RESIDENCY = (() => {
     });
     if(aic){
       const first=Math.floor(state.iter/2)*2,pairX=inset+186;
-      const label=middle('组 '+String(first/2+1).padStart(2,'0'),pairX,y+28,'#777777',9);label.setAttribute('class','qk-pair-caption');
+      const label=middle('组 '+String(first/2+1).padStart(2,'0'),pairX,y+28,'#8c8c98',11,g,'var(--font)');label.setAttribute('class','qk-pair-caption');
       [['mm',first],['mm',first+1],['pv',first],['pv',first+1]].forEach(([op,iter],i)=>{
         const x=pairX+44+i*66,active=state.object===op&&state.iter===iter;
         const button=make('g',{class:'qk-inline-control qk-pair-control',role:'button',tabindex:0,'data-qk-inline-event':op,'data-qk-inline-iter':iter,'aria-label':(op==='mm'?'QK':'PV')+' 分片 '+iter,'aria-pressed':active},g);
-        make('rect',{x,y:y+14,width:52,height:28,rx:14,fill:active?'#e0e0e0':'#303030',stroke:'none'},button);
-        const caption=middle((op==='mm'?'QK':'PV')+subscript(iter),x+26,y+28,active?'#111111':'#d0d0d0',12,button);caption.setAttribute('text-anchor','middle');
-        if(i<3)middle('→',x+56,y+28,'#666666',9);
+        make('rect',{x,y:y+14,width:52,height:28,rx:6,fill:active?'#ececf0':'#222228',stroke:'none'},button);
+        const caption=middle((op==='mm'?'QK':'PV')+subscript(iter),x+26,y+28,active?'#111111':'#d4d4dc',11.5,button,'var(--mono)');caption.setAttribute('text-anchor','middle');
+        if(i<3)middle('→',x+56,y+28,'#666670',10,g,'var(--mono)');
       });
       const rowOf=op=>op==='mm'||op==='pv'?3:['scale','exp','reduce','send_p'].includes(op)?6:rows.findIndex(row=>row[0]===op);
       const marker=make('marker',{id:'qk-dep-arrow-'+original.core,viewBox:'0 0 6 6',refX:5,refY:3,markerWidth:5,markerHeight:5,orient:'auto'},g.querySelector('defs'));make('path',{d:'M0 0 L6 3 L0 6',fill:'#bdbdbd'},marker);
