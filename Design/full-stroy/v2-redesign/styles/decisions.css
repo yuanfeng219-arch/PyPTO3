@@ -365,11 +365,11 @@
   margin-left: auto;
   font-size: var(--ui-fs-xs);
   font-weight: 600;
-  color: #e06c5c;
+  color: var(--ss-anomaly);
   white-space: nowrap;
 }
 :root[data-theme="light"] .ev-metric {
-  color: #c24136;
+  color: var(--ss-anomaly);
 }
 .ev-svg-wrap {
   margin-bottom: 8px;

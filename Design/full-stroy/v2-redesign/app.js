@@ -6,7 +6,7 @@ import { computeLandscapeLayout } from './src/layouts/landscape.js?v=126';
 import { createPlayback } from './src/scenario/playback.js?v=149';
 import { applyScenario } from './src/scenario/snapshot.js?v=149';
 import { precisionContext, isPrecisionResult, recordPrecision } from './src/scenario/precision.js';
-import { createDiffView } from './src/views/diff.js?v=149';
+import { createDiffView } from './src/views/diff.js?v=156';
 import { createGateView } from './src/views/gate.js';
 import { createState, cloneContract } from './src/core/state.js?v=132';
 import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
@@ -30,7 +30,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   let introSentPrompt = '';
   let evolutionTimer = null;
   let evolutionGeneration = 0;
+  let generatingRound = null;
   function cancelEvolution() {
+    generatingRound = null;
     evolutionGeneration += 1;
     clearTimeout(evolutionTimer);
     evolutionTimer = null;
@@ -51,7 +53,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     url.searchParams.delete('precisionDisposition');
     history.replaceState(history.state, '', url);
   }
-  function startEvolution(initialRound = 0) {
+  function startEvolution(initialRound = 0, continuing = false) {
     cancelEvolution();
     const generation = evolutionGeneration;
     const act = state.act;
@@ -87,6 +89,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
           state.threadMessages = [{role:'agent', ts:'14:08', text:'#5 三级预取在 P36 分配内存地址阶段超出 UB 预算 42 KB，编译已拦截。'}];
         }
       }
+      // Only newly generated Act 2 rounds qualify, never a restored snapshot or the baseline.
+      generatingRound = isAct2 && (n > initialRound || continuing) && state.activeView === 'canvas'
+        ? { round: rounds[n], since: performance.now() } : null;
       landscapeMorphPending = n > 0 && (isAct2 || !settled);
       renderAll();
       if (n < last) evolutionTimer = setTimeout(()=>step(n+1), isAct2 ? 720 : n===last-1 ? 550 : 700);
@@ -1389,24 +1394,23 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   function createInspectorRadar() {
     const el=document.createElement('section');el.id='inspectorRadar';el.className='ins-radar';
     el.setAttribute('aria-label','六维能力轮廓');
-    el.innerHTML=`<div class="ins-radar-heading"><strong>六维能力轮廓</strong><span id="inspectorRadarTag" class="mono"></span></div>
+    el.innerHTML=`<div class="ins-radar-heading"><strong>六维能力轮廓</strong><span id="inspectorRadarPassCount"></span></div>
       <svg id="inspectorRadarSvg" viewBox="0 0 352 214" role="group" aria-label="连续指标轮廓与六项门禁状态">
         ${[1/3,2/3,1].map(v=>`<polygon class="ins-radar-grid" points="${radarPoints(Array(6).fill(v))}"/>`).join('')}
         ${RADAR_AXES.map((_,i)=>{const p=radarPoint(1,i);return `<line class="ins-radar-spoke" x1="176" y1="107" x2="${p[0]}" y2="${p[1]}"/>`;}).join('')}
         <polygon id="inspectorRadarBaseline" class="ins-radar-baseline"/>
         <polygon id="inspectorRadarCurrent" class="ins-radar-current"/>
         ${RADAR_AXES.map(([,label],i)=>{const p=radarPoint(1.25,i);return `<g data-radar-axis="${i}" role="img"><circle class="ins-radar-hit" r="12"/><circle class="ins-radar-dot" r="3.5"/><text x="${p[0]}" y="${p[1]+4}" text-anchor="middle">${label}</text></g>`;}).join('')}
-      </svg><div class="ins-radar-legend"><span><i class="baseline"></i>#0 基线</span><span id="inspectorRadarCurrentLabel"></span><span id="inspectorRadarPassCount"></span></div>
-      <div class="ins-radar-status-key"><span><i class="pass"></i>通过</span><span><i class="fail"></i>未通过</span><span><i class="pending"></i>待核查</span><span>核均衡含正确性</span></div>`;
+      </svg>
+      <div class="ins-radar-legend" aria-label="雷达图例"><span class="ins-radar-legend-item"><i class="ins-radar-swatch is-baseline" aria-hidden="true"></i><span class="mono">#0 基线</span></span><span class="ins-radar-legend-item"><i class="ins-radar-swatch is-current" aria-hidden="true"></i><span id="inspectorRadarLegendCurrent" class="mono"></span></span></div>`;
     return el;
   }
   function updateInspectorRadar(r) {
     const profile=inspectorCapabilityProfile(r), base=state.runs.find(r=>r.id==='#0');
     const color=profile.statuses.includes('fail')?'var(--danger)':r.id==='#11'&&!profile.candidate?'var(--success)':'var(--primary)';
     const block=$('inspectorRadar');block.style.setProperty('--radar-current',color);block.dataset.runId=r.id;
-    $('inspectorRadarTag').textContent=profile.candidate?`当前 ${r.id} · 待采样`:`当前 ${r.id}`;
-    $('inspectorRadarCurrentLabel').innerHTML=`<i class="current"></i>${escapeHtml(r.id)} 当前`;
     $('inspectorRadarPassCount').textContent=`${profile.statuses.filter(s=>s==='pass').length}/6 通过`;
+    $('inspectorRadarLegendCurrent').textContent=`${r.id} 当前`;
     if(base)$('inspectorRadarBaseline').setAttribute('points',radarPoints(inspectorCapabilityProfile(base).values));
     const axes=[...block.querySelectorAll('[data-radar-axis]')];
     axes.forEach((g,i)=>{
@@ -1442,17 +1446,17 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       <div class="ins-reading mono"><strong>${value}</strong>${isOom5 ? `<span class="ins-oom-badge">编译期拦截 · 回退 ${escapeHtml(r.rollbackTo || '#3')}</span>` : `<span>${r.isRunning?'待采样候选':r.buildOk?'历史样本记录':'编译拦截'}</span>`}</div>
       ${isOom5 ? `<p class="mono ins-oom-meta">Ascend 910B2 · Vec UB ${r.vecKB ?? 234} / ${r.scenarioConstraint?.vecBudgetKB ?? 192} KB</p>${buildAscendConstraintFigure(r)}` : `<p class="mono">${r.latencyRangeUs ? 'min–max ['+r.latencyRangeUs.join(', ')+'] μs' : '无耗时包络'}<br>Vec ${r.vecKB ?? '—'} / ${state.contract.vecLimitKB} KB · Workspace ${r.workspaceKB ?? '—'} KB</p>`}
       <div id="inspectorRadarSlot"></div>
-      <p class="evidence-note">来源：历史场景记录；原始设备采集与声明 revision 尚未核实。${r.isRunning?'新候选尚无编译或设备结果。':''}</p>
       <details><summary>源码与推导依据</summary><pre>${escapeHtml(r.codeSnippet || '未绑定代码片段')}</pre><p>${escapeHtml(JSON.stringify(src))}</p><p>源码锚点为场景声明，尚未验证该版本的索引映射。</p></details>
       <div class="ins-evidence-tools">
-        <span class="ins-evidence-label">证据深潜</span>
-        <div class="ins-evidence-btns">
-          <button class="btn ins-tool-btn" id="inspectPassInspector" type="button">Pass 编译观测 ↗</button>
-          <button class="btn ins-tool-btn" id="inspectPerfLane" type="button" data-tip="打开 Device Perf Lane 核查 ${r.id} 的 24 核组执行时间线">Perf Lane ↗</button>
-          <button class="btn ins-tool-btn" id="inspectComputeExplorer" type="button" data-tip="打开 Compute Explorer 核查 ${r.id} 的 Graph / Assignment / Pipeline">Compute Explorer ↗</button>
-        </div>
+        <button class="btn ins-tool-btn" id="inspectPassInspector" type="button">Pass 编译观测&nbsp;↗</button>
+        <button class="btn ins-tool-btn" id="inspectPerfLane" type="button" data-tip="打开 Device Perf Lane 核查 ${r.id} 的 24 核组执行时间线">Perf Lane&nbsp;↗</button>
+        <button class="btn ins-tool-btn" id="inspectComputeExplorer" type="button" data-tip="打开 Compute Explorer 核查 ${r.id} 的 Graph / Assignment / Pipeline">Compute Explorer&nbsp;↗</button>
       </div>
-      <div class="ins-actions-grid">${r.id === '#10' && state.act === 3 ? '<button class="btn" id="inspectGateAlert">查看报警原因（待核查）</button>' : ''}<button class="btn" id="openCandidateFork">派生分支</button><button class="btn" id="inspectCompare">加入对照</button><button class="btn" id="inspectBudget">调整预算</button>${lane?`<button class="btn" id="inspectPrune"  >${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}<button class="btn" id="inspectCode">编辑代码</button><button class="btn" id="inspectHandoff">复制调查上下文</button></div>`;
+      <div class="ins-actions-grid">
+        ${r.id === '#10' && state.act === 3 ? '<button class="btn" id="inspectGateAlert" type="button">查看报警原因（待核查）</button>' : ''}
+        <button class="btn" id="openCandidateFork" type="button">派生分支</button>
+        ${lane?`<button class="btn" id="inspectPrune" type="button">${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}
+      </div>`;
     $('inspectorRadarSlot').replaceWith(createInspectorRadar());
     updateInspectorRadar(r);
     $('closeInsPopBtn').onclick=()=>{state.inspectorOpen=false;syncLandscapeSelection();renderInspectorPopover();};
@@ -1461,18 +1465,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     $('inspectPerfLane').onclick=()=>openSingleToolModal('perf-lane');
     $('inspectComputeExplorer').onclick=()=>openSingleToolModal('compute-explorer');
     $('openCandidateFork').onclick=()=>openForkModal(r.id,r.axis);
-    $('inspectCompare').onclick=()=>toggleCompareSelection(r.id);
-    $('inspectBudget').onclick=()=>{state.inspectorOpen=false;syncLandscapeSelection();renderInspectorPopover();openBudgetPopover();};
     if ($('inspectPrune')) $('inspectPrune').onclick=()=>toggleLanePruning(lane);
-    $('inspectCode').onclick=()=>openCodeAnchorModal(r);
-    $('inspectHandoff').onclick=async()=>{
-      const payload={scope:D.CASE_CONTRACT.scope,id:r.id,round:r.round,parentId:r.parentId,contract:state.contract,sourceStatus:'unverified-scenario-record',measurements:r.isRunning?null:{latencyUs:r.p0Latency,rangeUs:r.latencyRangeUs,vecKB:r.vecKB},question:'核对源码映射、原始采集与当前门禁'};
-      try { await navigator.clipboard.writeText(JSON.stringify(payload,null,2));showToast('已复制调查上下文'); } catch { openGenericModal('调查上下文', '<pre>'+escapeHtml(JSON.stringify(payload,null,2))+'</pre>', false); }
-    };
   }
 
-
-  const { compareRunTitle, renderDiffView } = createDiffView({ D, $, state, RADAR_AXES, escapeHtml, inspectorCapabilityProfile, openSingleToolModal, radarPoint, radarPoints, saveViewState });
+  const { compareRunTitle, renderDiffView, renderDiffTip } = createDiffView({ D, $, state, RADAR_AXES, escapeHtml, inspectorCapabilityProfile, openSingleToolModal, radarPoint, radarPoints, saveViewState });
 
   const { renderGatePlot, renderGateView } = createGateView({ D, $, state, cancelEvolution, compareRunTitle, escapeHtml, nowTs, openGenericModal, renderAll, renderShell, saveViewState, showToast });
 
@@ -1905,7 +1901,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const boxFill = isLight ? '#f8fafc' : '#141519';
     const emFill = isLight ? 'rgba(16, 185, 129, 0.10)' : 'rgba(50, 196, 141, 0.12)';
     const emStroke = isLight ? 'rgba(5, 150, 105, 0.45)' : 'rgba(50, 196, 141, 0.48)';
-    const anomStroke = isLight ? 'rgba(207, 53, 38, 0.44)' : 'rgba(253, 86, 68, 0.46)';
+    const anomStroke = isLight ? 'rgba(253, 86, 68, 0.44)' : 'rgba(253, 86, 68, 0.46)';
 
     if (key === 'refute') {
       // #9 2.46× 为已采集；#10 1.08× 是后续历史记录，不作为批准前的新测或硬目标证据。
@@ -2946,7 +2942,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       }
       return;
     }
-    _viewRenderCache[view] = key;
+    invalidateViewCache(view);
     if (view === 'canvas') {
       if (state.contractDrawerOpen) renderContractDrawer();
       renderCanvasView();
@@ -2955,6 +2951,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     } else if (view === 'gate') {
       renderGateView();
     }
+    _viewRenderCache[view] = key;
   }
   function renderAll() {
     if (evolutionTimer && (state.activeView !== 'canvas' || state.inspectorOpen)) cancelEvolution();
@@ -2993,25 +2990,28 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   // ---------- Global Static Wiring ----------
   // Open stage: one shared object model, one camera per scheme, no layout docks.
   let stagePositions = {}, stageSize={w:0,h:0}, activeMetric='latency';
-  const C={normal:'var(--primary)',adopted:'var(--ss-pass)',regress:'var(--ss-anomaly)',muted:'var(--ss-text-muted)',text:'var(--ss-text)',line:'var(--ss-boundary)'};
+  const C={neutral:'var(--ss-text-muted)',accent:'var(--primary)',adopted:'var(--ss-pass)',regress:'var(--ss-anomaly)',muted:'var(--ss-text-muted)',text:'var(--ss-text)',line:'var(--ss-boundary)'};
   // Bold editorial round scale: R0 28 → R7 68 → fork 72 (proportionally down-scaled on small stages).
   const WAVE_RADII=[28,33,38,43,48,54,61,68,72];
   const LANDSCAPE_DOT_R = 5.5;
 
   // ---------- 演进地形 / 发光玻璃球 editorial glass-orb system (theme-aware SVG defs, zero CSS transforms) ----------
+  const alertTint=pct=>`color-mix(in srgb, var(--ss-anomaly) ${pct}%, white)`;
   const LS_PALETTES={
     dark:{
+      gray:{baseTop:'#1c1c1c',baseMid:'#101010',glowDeep:'#363636',glowMid:'#676767',glowHot:'#848484',glowCore:'#989898',rimBottom:'#929292',bloom:'#858585'},
+      best:{baseTop:'#515151',baseMid:'#393939',glowDeep:'#535353',glowMid:'#737373',glowHot:'#898989',glowCore:'#a0a0a0',rimBottom:'#989898',bloom:'#909090'},
       blue:{baseTop:'#121826',baseMid:'#060911',glowDeep:'#16337a',glowMid:'#2563eb',glowHot:'#38bdf8',glowCore:'#e6f7ff',rimBottom:'#bae6fd',bloom:'#38bdf8',warmMid:'#38bdf8',warmHot:'#7dd3fc'},
       green:{baseTop:'#101916',baseMid:'#060b09',glowDeep:'#065236',glowMid:'#18b95c',glowHot:'#a7f342',glowCore:'#f4ffc2',rimBottom:'#e6ffa3',bloom:'#5ee64d'},
-      red:{baseTop:'#181316',baseMid:'#080608',glowDeep:'#7d150e',glowMid:'#f04218',glowHot:'#ff9d3b',glowCore:'#fff2cc',rimBottom:'#ffd99e',bloom:'#ff5c21'},
-      pending:{baseTop:'#181b22',baseMid:'#0a0c10',glowDeep:'#334155',glowMid:'#64748b',glowHot:'#cbd5e1',glowCore:'#f8fafc',rimBottom:'#e2e8f0',bloom:'#94a3b8'},
+      red:{baseTop:'#181316',baseMid:'#080608',glowDeep:'color-mix(in srgb, var(--ss-anomaly) 48%, black)',glowMid:C.regress,glowHot:'#ff9d3b',glowCore:'#fff2cc',rimBottom:'#ffd99e',bloom:C.regress},
       stall:{hi:'rgba(251,191,36,0.20)',lo:'rgba(245,158,11,0.08)'}
     },
     light:{
+      gray:{baseTop:'#f3f3f3',baseMid:'#e9e9e9',glowDeep:'#cccccc',glowMid:'#ababab',glowHot:'#a3a3a3',glowCore:'#999999',rimBottom:'#949494',bloom:'#777777'},
+      best:{baseTop:'#cccccc',baseMid:'#b8b8b8',glowDeep:'#aaaaaa',glowMid:'#989898',glowHot:'#949494',glowCore:'#898989',rimBottom:'#838383',bloom:'#707070'},
       blue:{baseTop:'#ffffff',baseMid:'#e5ebff',glowDeep:'#b6c6fa',glowMid:'#728ce1',glowHot:'#93afff',glowCore:'#f1f5ff',rimBottom:'#acbffa',bloom:'#526fcb',warmMid:'#658cdb',warmHot:'#9abefa'},
       green:{baseTop:'#ffffff',baseMid:'#dcf5ed',glowDeep:'#98ddc7',glowMid:'#3eb395',glowHot:'#6dd7b4',glowCore:'#edfff7',rimBottom:'#90dfc6',bloom:'#269979'},
-      red:{baseTop:'#ffffff',baseMid:'#fce5ea',glowDeep:'#f6b2bf',glowMid:'#e56d86',glowHot:'#ff98a9',glowCore:'#fff2f5',rimBottom:'#f8aabb',bloom:'#d95270'},
-      pending:{baseTop:'#ffffff',baseMid:'#ebeff5',glowDeep:'#c0cdda',glowMid:'#879ab3',glowHot:'#cbd5e1',glowCore:'#f8fafc',rimBottom:'#b6c2d1',bloom:'#64748b'},
+      red:{baseTop:'#ffffff',baseMid:alertTint(12),glowDeep:alertTint(44),glowMid:C.regress,glowHot:alertTint(62),glowCore:alertTint(6),rimBottom:alertTint(52),bloom:C.regress},
       stall:{hi:'rgba(245,158,11,0.22)',lo:'rgba(251,191,36,0.09)'}
     }
   };
@@ -3027,18 +3027,35 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const bloomSoft=isLight?0.025:0.12;
     const haloPeak=isLight?0.18:0.68;
     const haloMid=isLight?0.07:0.28;
-    const rimTop=isLight?'#ffffff':'rgba(255,255,255,0.70)';
-    const rimUpper=isLight?'rgba(255,255,255,0.88)':'rgba(255,255,255,0.22)';
-    const rimMid=isLight?'rgba(255,255,255,0.48)':'rgba(255,255,255,0.07)';
+    const rimTop=isLight?'rgba(255,255,255,0.42)':'rgba(255,255,255,0.34)';
+    const rimUpper=isLight?'rgba(255,255,255,0.26)':'rgba(255,255,255,0.14)';
+    const rimMid=isLight?'rgba(255,255,255,0.14)':'rgba(255,255,255,0.06)';
     return [
-      // Opaque glass face keeps links behind the reading in either theme
-      `<radialGradient id="ls-${key}" cx="50%" cy="30%" r="70%" fx="50%" fy="28%"><stop offset="0%" stop-color="${spec.baseTop}"/><stop offset="40%" stop-color="${spec.baseMid}"/><stop offset="76%" stop-color="${spec.baseMid}"/><stop offset="93%" stop-color="${spec.glowDeep}"/><stop offset="100%" stop-color="${spec.glowMid}"/></radialGradient>`,
-      // Curved bottom crescent meniscus glow (muted at rest, ignites to 1.0 on hover)
-      `<radialGradient id="orb-crescent-${key}" cx="50%" cy="30%" r="70%" fx="50%" fy="28%"><stop offset="0%" stop-color="${spec.baseMid}" stop-opacity="0"/><stop offset="60%" stop-color="${spec.baseMid}" stop-opacity="0"/><stop offset="75%" stop-color="${spec.glowDeep}" stop-opacity="0.72"/><stop offset="87%" stop-color="${spec.glowMid}" stop-opacity="0.94"/><stop offset="95%" stop-color="${spec.glowHot}" stop-opacity="0.98"/><stop offset="100%" stop-color="${spec.glowCore}" stop-opacity="1"/></radialGradient>`,
-      // Concentrated incandescent bottom-center core glow
-      `<radialGradient id="orb-core-${key}" cx="50%" cy="100%" r="56%" fx="50%" fy="98%"><stop offset="0%" stop-color="${spec.glowCore}" stop-opacity="0.98"/><stop offset="22%" stop-color="${spec.glowHot}" stop-opacity="0.80"/><stop offset="48%" stop-color="${spec.glowMid}" stop-opacity="0.34"/><stop offset="76%" stop-color="${spec.glowDeep}" stop-opacity="0.06"/><stop offset="100%" stop-color="${spec.glowDeep}" stop-opacity="0"/></radialGradient>`,
-      // Crisp top glass bevel fading into luminous bottom rim stroke
-      `<linearGradient id="orb-rim-${key}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${rimTop}"/><stop offset="18%" stop-color="${rimUpper}"/><stop offset="52%" stop-color="${rimMid}"/><stop offset="78%" stop-color="${spec.glowMid}" stop-opacity="0.76"/><stop offset="93%" stop-color="${spec.glowHot}" stop-opacity="0.98"/><stop offset="100%" stop-color="${spec.rimBottom}"/></linearGradient>`,
+      // Keep the reading on an opaque face. All offsets scale with the orb's bounding box.
+      `<radialGradient id="ls-${key}" cx=".5" cy=".3" r=".7">
+        <stop stop-color="${spec.baseTop}"/><stop offset=".44" stop-color="${spec.baseMid}"/>
+        <stop offset=".64" stop-color="${spec.baseMid}"/><stop offset=".88" stop-color="${spec.glowDeep}"/>
+        <stop offset="1" stop-color="${spec.glowMid}"/>
+      </radialGradient>`,
+      `<linearGradient id="orb-crescent-${key}" x1="0" y1=".6" x2="0" y2="1">
+        <stop stop-color="${spec.glowDeep}" stop-opacity="0"/>
+        <stop offset=".18" stop-color="${spec.glowDeep}" stop-opacity=".16"/>
+        <stop offset=".54" stop-color="${spec.glowMid}" stop-opacity=".52"/>
+        <stop offset=".84" stop-color="${spec.glowHot}" stop-opacity=".68"/>
+        <stop offset="1" stop-color="${spec.glowHot}" stop-opacity=".72"/>
+      </linearGradient>`,
+      `<radialGradient id="orb-core-${key}" cx=".5" cy="1" r=".4">
+        <stop stop-color="${spec.glowCore}" stop-opacity=".36"/>
+        <stop offset=".32" stop-color="${spec.glowHot}" stop-opacity=".32"/>
+        <stop offset=".68" stop-color="${spec.glowMid}" stop-opacity=".17"/>
+        <stop offset="1" stop-color="${spec.glowDeep}" stop-opacity="0"/>
+      </radialGradient>`,
+      `<linearGradient id="orb-rim-${key}" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="${rimTop}"/><stop offset=".18" stop-color="${rimUpper}"/>
+        <stop offset=".52" stop-color="${rimMid}"/><stop offset=".78" stop-color="${spec.glowMid}" stop-opacity=".52"/>
+        <stop offset=".93" stop-color="${spec.glowHot}" stop-opacity=".64"/>
+        <stop offset="1" stop-color="${spec.rimBottom}" stop-opacity=".68"/>
+      </linearGradient>`,
       // Wide atmospheric outer bloom radiating below the glowing arc
       `<radialGradient id="orb-bloom-${key}" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${spec.bloom}" stop-opacity="${bloomPeak}"/><stop offset="38%" stop-color="${spec.bloom}" stop-opacity="${bloomMid}"/><stop offset="68%" stop-color="${spec.bloom}" stop-opacity="${bloomSoft}"/><stop offset="100%" stop-color="${spec.bloom}" stop-opacity="0"/></radialGradient>`,
       // Tight rim-bleed outer halo right beneath the incandescent bottom edge
@@ -3050,22 +3067,26 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   function softOrbDefs(light) {
     // Centre, upper right, main hue, lower left, lower right.
     const colors = light ? {
+      gray:    ['#cdcdcd','#dedede','#dadada','#bdbdbd','#a7a7a7'],
+      best:    ['#a4a4a4','#c0c0c0','#b2b2b2','#999999','#909090'],
       blue:    ['#adbaee','#e0ceff','#c1d7ff','#b4b2ed','#a4eee9'],
       green:   ['#93d4af','#dcf6ad','#b5edc9','#98d6bf','#c2f5e5'],
-      red:     ['#f1aab5','#ffd5ac','#ffc6be','#eda5c1','#ffe1bc'],
-      pending: ['#b3bfd4','#d1d3ee','#d3dfef','#b6bccf','#c3e8ed']
+      red:     [alertTint(47),'#ffd5ac',alertTint(34),C.regress,'#ffe1bc'],
+      pending: ['#bebebe','#d4d4d4','#dedede','#bcbcbc','#a7a7a7']
     } : {
+      gray:    ['#303030','#686868','#535353','#464646','#888888'],
+      best:    ['#5e5e5e','#808080','#727272','#616161','#949494'],
       blue:    ['#283278','#9875eb','#527fe7','#403f98','#5fcae8'],
       green:   ['#135036','#87c960','#43ad78','#18674c','#8fddab'],
-      red:     ['#812945','#f78967','#e85873','#a23860','#ffb183'],
-      pending: ['#37435e','#9999c3','#7992b6','#515973','#90c5d8']
+      red:     ['color-mix(in srgb, var(--ss-anomaly) 52%, black)','#f78967',C.regress,'color-mix(in srgb, var(--ss-anomaly) 68%, black)','#ffb183'],
+      pending: ['#383838','#717171','#5b5b5b','#505050','#898989']
     };
     return Object.entries(colors).map(([kind,[center,upper,main,lower,accent]]) =>
       `<linearGradient id="orb-soft-${kind}" x1=".77" y1=".13" x2=".23" y2=".87">
         <stop stop-color="${upper}"/><stop offset=".48" stop-color="${main}"/><stop offset="1" stop-color="${lower}"/>
       </linearGradient>
-      <radialGradient id="orb-accent-${kind}" cx=".9" cy=".94" r=".56">
-        <stop stop-color="${accent}"/>
+      <radialGradient id="orb-accent-${kind}" cx=".7" cy="1" r=".4" gradientTransform="translate(-.35 0) scale(1.5 1)">
+        <stop stop-color="${accent}" stop-opacity=".76"/>
         <stop offset=".38" stop-color="${accent}" stop-opacity=".65"/>
         <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
       </radialGradient>
@@ -3078,9 +3099,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       </radialGradient>`
     ).join('') + `
     <linearGradient id="orb-soft-border" x1=".2" y1=".1" x2=".8" y2=".9">
-      <stop stop-color="#fff" stop-opacity=".30"/>
+      <stop stop-color="#fff" stop-opacity=".15"/>
       <stop offset=".55" stop-color="#fff" stop-opacity=".06"/>
-      <stop offset="1" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".08"/>
     </linearGradient>
     <filter id="orb-grain" x="0" y="0" width="1" height="1">
       <feTurbulence type="fractalNoise" baseFrequency=".83" numOctaves="3" stitchTiles="stitch"/>
@@ -3101,10 +3122,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const hatchStroke=isLight?'rgba(5, 150, 105, 0.20)':'rgba(52, 211, 153, 0.22)';
     out.push(`<pattern id="targetZoneHatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><rect width="7" height="7" fill="${hatchBg}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${hatchStroke}" stroke-width="1.15"/></pattern>`);
     out.push(softOrbDefs(isLight));
-    // Shared glass dome specular highlight + precision radial tick fade
-    out.push(`<radialGradient id="orb-top-spec" cx="50%" cy="4%" r="56%" fx="50%" fy="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="${isLight?'0.24':'0.28'}"/><stop offset="20%" stop-color="#ffffff" stop-opacity="${isLight?'0.07':'0.09'}"/><stop offset="52%" stop-color="#ffffff" stop-opacity="0.015"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`);
-    const tickColor=isLight?'#234369':'#ffffff';
-    out.push(`<linearGradient id="orb-tick-stroke" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${tickColor}" stop-opacity="${isLight?'0.48':'0.54'}"/><stop offset="46%" stop-color="${tickColor}" stop-opacity="${isLight?'0.20':'0.24'}"/><stop offset="76%" stop-color="${tickColor}" stop-opacity="0.06"/><stop offset="100%" stop-color="${tickColor}" stop-opacity="0.01"/></linearGradient>`);
+    // Shared glass dome specular highlight
+    out.push(`<radialGradient id="orb-top-spec" cx="50%" cy="4%" r="56%" fx="50%" fy="0%"><stop offset="0%" stop-color="#ffffff" stop-opacity="${isLight?'0.10':'0.13'}"/><stop offset="20%" stop-color="#ffffff" stop-opacity="${isLight?'0.035':'0.045'}"/><stop offset="52%" stop-color="#ffffff" stop-opacity="0.015"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`);
     // Blue: subtle progressive luminance / cyan shift as the round advances.
     for(let wave=0;wave<=8;wave++){
       const t=Math.min(1,wave/7);
@@ -3114,30 +3133,35 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         glowHot:mixHexColor(pal.blue.glowHot,pal.blue.warmHot,t*0.32)
       },isLight));
     }
+    out.push(glassOrbDefs('gray',pal.gray,isLight));
+    out.push(glassOrbDefs('best',pal.best,isLight));
     out.push(glassOrbDefs('green',pal.green,isLight));
     out.push(glassOrbDefs('red',pal.red,isLight));
-    out.push(glassOrbDefs('pending',pal.pending,isLight));
+    out.push(glassOrbDefs('pending',pal.gray,isLight));
     // Fixed-size userSpaceOnUse arrowhead so rollback arcs keep a crisp tip at any stroke width.
     out.push(`<marker id="ls-rollback-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="var(--ss-anomaly)"/></marker>`);
-    for(const [kind,ink] of Object.entries({blue:'var(--primary)',red:'var(--ss-anomaly)',green:'var(--ss-pass)',pending:'var(--ss-text-muted)'}))out.push(`<marker id="ls-arrow-${kind}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="${ink}"/></marker>`);
+    for(const [kind,ink] of Object.entries({gray:C.neutral,red:'var(--ss-anomaly)',green:'var(--ss-pass)',pending:'var(--ss-text-muted)'}))out.push(`<marker id="ls-arrow-${kind}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 8 4 L 0 8 Z" fill="${ink}"/></marker>`);
     defs.innerHTML=out.join('');
   }
-  function orbKindKey(r,adopted,wave){
+  function isLocalBestOrb(r,adopted){
+    return Boolean(r.promotedSpine && r.parentId && !r.isRunning && !adopted);
+  }
+  function orbLabel(r,adopted){
+    return adopted ? `✓ ${r.id}` : isLocalBestOrb(r,adopted) ? `★ ${r.id}` : r.id;
+  }
+  function orbKindKey(r,adopted){
     if(r.isRunning)return 'pending';
     if(adopted)return 'green';
     if(!r.buildOk||!r.testsOk||['#4','#7'].includes(r.id)||(state.contract.p1GuardrailEnabled&&r.p1RegressionPct>state.contract.p1MaxRegressionPct))return 'red';
-    return `blue-${Math.min(8,Math.max(0,wave))}`;
-  }
-  function landscapeFill(r,adopted,wave){
-    return `url(#ls-${orbKindKey(r,adopted,wave)})`;
+    return isLocalBestOrb(r,adopted)?'best':'gray';
   }
   function createGlassOrbOverlays(g,cx,cy,r,kind,alpha){
     const family = kind.split('-')[0];
-    g.style.setProperty('--orb-glow', LS_PALETTES.light[family].bloom);
+    g.style.setProperty('--orb-glow', LS_PALETTES.light[family==='pending'?'gray':family].bloom);
     g.style.setProperty('--soft-orb-fill', `url(#orb-soft-${family})`);
     const softFace = svgEl('g', {class:'orb-soft-face', 'pointer-events':'none', 'aria-hidden':'true'},g);
-    svgEl('circle',{r:100,fill:`url(#orb-accent-${family})`},softFace);
-    svgEl('circle',{r:100,fill:`url(#orb-depth-${family})`},softFace);
+    const softAccent=svgEl('circle',{r:100,fill:`url(#orb-accent-${family})`},softFace);
+    const softDepth=svgEl('circle',{r:100,fill:`url(#orb-depth-${family})`},softFace);
     svgEl('circle',{r:100,fill:'url(#orb-grain-tile)',opacity:.045},softFace);
     svgEl('circle',{r:99,fill:'none',stroke:'url(#orb-soft-border)','stroke-width':2},softFace);
     const softPrune = svgEl('path',{class:'orb-soft-prune', fill:'none',stroke:'var(--bubble-ink)',
@@ -3147,10 +3171,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const orbCrescentEl=svgEl('circle',{cx,cy,r,fill:`url(#orb-crescent-${kind})`,opacity:alpha*0.42,class:'orb-crescent','pointer-events':'none'},g);
     const orbCoreEl=svgEl('circle',{cx,cy,r,fill:`url(#orb-core-${kind})`,opacity:alpha*0.30,class:'orb-core','pointer-events':'none'},g);
     const orbSpecEl=svgEl('circle',{cx,cy,r,fill:'url(#orb-top-spec)',opacity:alpha*0.72,class:'orb-spec','pointer-events':'none'},g);
-    const orbTickEl=svgEl('circle',{cx,cy,r:r*0.905,fill:'none',stroke:'url(#orb-tick-stroke)','stroke-width':Math.max(2.2,Math.min(7.5,r*0.082)),opacity:0,class:'orb-ticks','pointer-events':'none'},g);
-    const orbDotRingEl=svgEl('circle',{cx,cy,r:r*0.815,fill:'none',stroke:'url(#orb-tick-stroke)','stroke-width':1.25,'stroke-linecap':'round','stroke-dasharray':'0.2 5.4',opacity:0,class:'orb-dot-ring','pointer-events':'none'},g);
     const orbRimEl=svgEl('circle',{cx,cy,r:Math.max(0,r-0.65),fill:'none',stroke:`url(#orb-rim-${kind})`,'stroke-width':1.15,opacity:alpha*0.72,class:'orb-rim','pointer-events':'none'},g);
-    return {softFace,softPrune,orbCrescentEl,orbCoreEl,orbSpecEl,orbTickEl,orbDotRingEl,orbRimEl};
+    return {softFace,softAccent,softDepth,softPrune,orbCrescentEl,orbCoreEl,orbSpecEl,orbRimEl};
   }
   function formatOrbNumericText(el,rawText){
     const str=String(rawText||'').trim();
@@ -3166,18 +3188,34 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     }
     return el;
   }
+  function styleOrbLabels(id,idEl,kickerEl,heroEl,subEl,statusEl) {
+    // Keep the symbol, hover title and line-through on the original text element.
+    for(const label of [idEl,kickerEl]){
+      const text=label.textContent;
+      const index=text.indexOf(id);
+      if(index<0)continue;
+      label.textContent=text.slice(0,index);
+      const small = label===idEl && Number(label.getAttribute('font-size'))<=11;
+      svgEl('tspan',{class:'orb-run-id','fill-opacity':small ? .75 : .68},label).textContent=id;
+      label.append(text.slice(index+id.length));
+    }
+    // The expanded layout has room for the full gap on either side of the divider.
+    kickerEl.setAttribute('dy',-1.5);
+    for(const line of [heroEl,subEl,statusEl])line?.setAttribute('dy',1.5);
+  }
   function alignCompactOrbLabels(n) {
     const reading = n.valEl || n.metricEl;
-    if (state.skin !== 'soft-gradient') {
-      n.idEl.removeAttribute('dy');
-      reading.removeAttribute('dy');
-      return;
-    }
-    // Centre the rows as a group, leaving space below for the pruning mark.
     const radius = n.labelRadius ?? n.baseR;
-    const lift = isPrunedRun(n.run) ? .09 : 0;
-    n.idEl.setAttribute('dy', (-radius * (.26 + lift) - (n.idY ?? n.idOffsetY)).toFixed(2));
-    reading.setAttribute('dy', (radius * (.19 - lift) - (n.valY ?? n.metricOffsetY)).toFixed(2));
+    const halfGap = Math.min(1.5, radius * .04);
+    let idShift = -halfGap, readingShift = halfGap;
+    if (state.skin === 'soft-gradient') {
+      // Retain the extra clearance for the pruning mark.
+      const lift = isPrunedRun(n.run) ? .09 : 0;
+      idShift += -radius * (.26 + lift) - (n.idY ?? n.idOffsetY);
+      readingShift += radius * (.19 - lift) - (n.valY ?? n.metricOffsetY);
+    }
+    n.idEl.setAttribute('dy',idShift.toFixed(2));
+    reading.setAttribute('dy',readingShift.toFixed(2));
   }
   function updateGlassOrbAttrs(n,cx,cy,r,alpha,detailOp){
     const f=v=>v.toFixed(2);
@@ -3224,28 +3262,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       n.orbSpecEl.setAttribute('r',f(r));
       n.orbSpecEl.setAttribute('opacity',(a*(0.68+d*0.32)).toFixed(3));
     }
-    if(n.orbTickEl){
-      const tickVis=r<22?0:Math.min(1,(r-22)/14);
-      const tickR=Math.max(0,r*0.905);
-      const tickW=Math.max(2.2,Math.min(7.5,r*0.082));
-      const count=r>=64?84:r>=40?60:44;
-      const dash=Math.max(0.85,Math.min(1.15,r*0.013));
-      const gap=Math.max(1.4,(2*Math.PI*tickR)/count-dash);
-      n.orbTickEl.setAttribute('cx',f(cx));
-      n.orbTickEl.setAttribute('cy',f(cy));
-      n.orbTickEl.setAttribute('r',f(tickR));
-      n.orbTickEl.setAttribute('stroke-width',tickW.toFixed(2));
-      n.orbTickEl.setAttribute('stroke-dasharray',`${dash.toFixed(2)} ${gap.toFixed(2)}`);
-      n.orbTickEl.setAttribute('opacity',(a*tickVis*(0.34+d*0.62)).toFixed(3));
-    }
-    if(n.orbDotRingEl){
-      const dotVis=r<46?0:Math.min(1,(r-46)/24);
-      const dotR=Math.max(0,r*0.815);
-      n.orbDotRingEl.setAttribute('cx',f(cx));
-      n.orbDotRingEl.setAttribute('cy',f(cy));
-      n.orbDotRingEl.setAttribute('r',f(dotR));
-      n.orbDotRingEl.setAttribute('opacity',(a*dotVis*(0.28+d*0.64)).toFixed(3));
-    }
     if(n.orbRimEl){
       n.orbRimEl.setAttribute('cx',f(cx));
       n.orbRimEl.setAttribute('cy',f(cy));
@@ -3264,7 +3280,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if(r.isRunning)return 'var(--bubble-pending-fill)';
     if(r.id==='#11' && D.evaluateRun(r,state.contract).overall==='pass')return C.adopted;
     if(!r.buildOk || !r.testsOk || ['#4','#7'].includes(r.id) || (state.contract.p1GuardrailEnabled && r.p1RegressionPct>state.contract.p1MaxRegressionPct))return C.regress;
-    return C.normal;
+    return C.neutral;
   }
   function isAdoptedChampion(r) {
     return !r.isRunning && r.id==='#11' && D.evaluateRun(r,state.contract).overall==='pass';
@@ -3351,9 +3367,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if(metric==='vec')return Math.round(val)+'KB';
     return Math.round(val)+'μs';
   }
-  function orbDetailAction(r) {
-    if (isPrunedRun(r)) return '已剪枝 · 点击查看详情';
-    return r.id === '#3' ? '曾任 v1 合规最优 · 点击详情' : '点击查看详情';
+  function orbDetailStatus(r) {
+    if (isPrunedRun(r)) return '已剪枝';
+    return isLocalBestOrb(r,isAdoptedChampion(r)) ? '曾任 v1 合规最优' : '';
   }
   function getLandscapeHoverDetail(r,metric) {
     const axisName=r.id==='#11'?'尾块快路径':r.id==='#0'?'基线实现':(D.AXIS_META[r.axis]?.name||'调优分支');
@@ -3390,7 +3406,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       for(const ch of sub){const cw=/[\u3000-\u9fff]/.test(ch)?1.8:1;if(w+cw>23.5)break;out+=ch;w+=cw;}
       sub=out.trimEnd()+'…';
     }
-    return {kicker,hero,sub,cta:orbDetailAction(r)};
+    return {kicker,hero,sub,status:orbDetailStatus(r)};
   }
   function getAncestryIds(runId) {
     const set=new Set([runId]);
@@ -3408,7 +3424,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   // Preserve first appearance across renderAll, resize and metric changes.
   const ORB_ENTER_MS=440;
   function scheduleOrbEntries(){
-    if(state.canvasScheme==='swimlane'){orbStarts.clear();return;}
+    if(state.canvasScheme==='swimlane'){generatingRound=null;orbStarts.clear();return;}
     const now=performance.now(), reduced=prefersReducedMotion();
     const ids=new Set(state.runs.map(r=>r.id));
     for(const id of orbStarts.keys())if(!ids.has(id))orbStarts.delete(id);
@@ -3423,7 +3439,30 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const x=Math.max(0,Math.min(1,t));
     return x*x*(3-2*x);
   }
-  function enterOrb(n,now){
+  function paintGeneratingOrb(eng,n,active){
+    if(Boolean(n.generating)===active)return;
+    n.generating=active;
+    const kind=active?`blue-${n.wave}`:orbKindKey(n.run,n.adopted);
+    const family=active?'blue':kind;
+    n.g.style.setProperty('--orb-glow',LS_PALETTES.light[family==='pending'?'gray':family].bloom);
+    n.g.style.setProperty('--soft-orb-fill',`url(#orb-soft-${family})`);
+    n.softAccent.setAttribute('fill',`url(#orb-accent-${family})`);
+    n.softDepth.setAttribute('fill',`url(#orb-depth-${family})`);
+    n.discEl.setAttribute('fill',`url(#ls-${kind})`);
+    n.orbRimEl.setAttribute('stroke',`url(#orb-rim-${kind})`);
+    for(const [layer,el] of [['bloom',n.orbBloomEl],['halo',n.orbHaloEl],['crescent',n.orbCrescentEl],['core',n.orbCoreEl]]){
+      el.setAttribute('fill',`url(#orb-${layer}-${kind})`);
+    }
+    const ink=active?C.accent:n.color;
+    n.guardEl?.setAttribute('stroke',ink);
+    const range=eng.whiskerRefs?.find(ref=>ref.id===n.id);
+    if(range)for(const el of [range.line,range.cap0,range.cap1])el.setAttribute('stroke',ink);
+    for(const edge of eng.edges)if(edge.to===n.id){
+      edge.el.setAttribute('stroke',ink);
+      edge.arrow?.setAttribute('stroke',ink);
+    }
+  }
+  function enterOrb(eng,n,now){
     const t=(now-orbStarts.get(n.id))/ORB_ENTER_MS;
     const dot=Math.min(3,n.baseR);
     n.curR=t<0?0:t<.56
@@ -3433,9 +3472,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     n.entryLabel=smoothRamp((t-.29)/.25);
     n.entryEdge=smoothRamp(t/.5);
     n.entered=t>=1;
+    paintGeneratingOrb(eng,n,t>=0 && !n.entered && state.act===1 && state.activeView==='canvas'
+      && generatingRound?.round===n.wave && orbStarts.get(n.id)>=generatingRound.since);
   }
   function finishOrbEntries(eng){
     for(const n of Object.values(eng.nodes)){
+      paintGeneratingOrb(eng,n,false);
       orbStarts.set(n.id,-Infinity);
       n.entered=true;
       n.entryEdge=1;
@@ -3474,12 +3516,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     n.heroEl.setAttribute('y',(cy+n.detailHeroY).toFixed(2));
     n.subEl.setAttribute('x',cx.toFixed(2));
     n.subEl.setAttribute('y',(cy+n.detailSubY).toFixed(2));
-    n.ctaEl.setAttribute('x',cx.toFixed(2));
-    n.ctaEl.setAttribute('y',(cy+n.detailCtaY).toFixed(2));
+    n.statusEl?.setAttribute('x',cx.toFixed(2));
+    n.statusEl?.setAttribute('y',(cy+n.detailStatusY).toFixed(2));
     n.decorGroup.setAttribute('opacity','0');
-    n.decorRing.setAttribute('cx',cx.toFixed(2));
-    n.decorRing.setAttribute('cy',cy.toFixed(2));
-    n.decorRing.setAttribute('r',Math.max(0,r*0.80).toFixed(2));
     n.decorDot.setAttribute('cx',(cx-r*0.34).toFixed(2));
     n.decorDot.setAttribute('cy',(cy-r*0.16).toFixed(2));
     n.decorRect.setAttribute('x',(cx+r*0.24).toFixed(2));
@@ -3523,24 +3562,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     }
     return null;
   }
-  function syncLegendAxisHover(run) {
-    const legend=$('canvasLegend');
-    if(!legend)return;
-    const axis=run && run.id!=='#0'?run.axis:null;
-    const col=run?runColor(run):null;
-    legend.querySelectorAll('.legend-axes button[data-legend-filter]').forEach(btn=>{
-      const match=Boolean(axis && btn.dataset.legendFilter===axis);
-      btn.classList.toggle('is-hover-match',match);
-      if(match && col)btn.style.setProperty('--legend-hover-color',col);
-      else btn.style.removeProperty('--legend-hover-color');
-    });
-  }
   function sectorLabelActiveFill(run) {
     const isLight=state.theme==='light';
     if(!run || run.isRunning)return isLight?'#0F172A':'#F8FAFC';
     if(isAdoptedChampion(run))return isLight?'#065F46':'#6EE7B7';
-    if(runColor(run)===C.regress)return isLight?'#991B1B':'#FCA5A5';
-    return isLight?'#1E40AF':'#93C5FD';
+    if(runColor(run)===C.regress)return C.regress;
+    return 'var(--ss-text-secondary)';
   }
   function applyLandscapeCalloutEmphasis(eng,run) {
     const activeId=run?landscapeCalloutIdForRun(run,eng.calloutRefs):null;
@@ -3585,7 +3612,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       restoreLandscapeDefaultOrder(eng);
     }
     applyLandscapeCalloutEmphasis(eng,focusRun);
-    syncLegendAxisHover(focusRun);
     updateLandscapeXTickHighlight(eng,nextId);
     ensureLandscapeLoop();
   }
@@ -3668,14 +3694,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         cap0.setAttribute('x1',cp.cx-5);cap0.setAttribute('x2',cp.cx+5);cap0.setAttribute('y1',y0);cap0.setAttribute('y2',y0);
         cap1.setAttribute('x1',cp.cx-5);cap1.setAttribute('x2',cp.cx+5);cap1.setAttribute('y1',y1);cap1.setAttribute('y2',y1);
       });
-      eng.calloutRefs.forEach(({id,pathEl,textEl,pillEl,dotEl,nextCallout})=>{
+      eng.calloutRefs.forEach(({id,pathEl,labelGroup,nextCallout})=>{
         const pc=m.prev.callouts[id]||nextCallout;
         const sx=lerp(pc.startX,nextCallout.startX,k), sy=lerp(pc.startY,nextCallout.startY,k);
         const ex=lerp(pc.elbowX,nextCallout.elbowX,k), ly=lerp(pc.labelY,nextCallout.labelY,k);
-        pathEl.setAttribute('d',Math.abs(sy-ly)<1?`M ${sx} ${sy} H ${nextCallout.lx+6}`:`M ${sx} ${sy} L ${ex} ${ly} H ${nextCallout.lx+6}`);
-        textEl.setAttribute('y',ly+4);
-        if(pillEl)pillEl.setAttribute('y',(ly-10).toFixed(2));
-        if(dotEl)dotEl.setAttribute('cy',ly.toFixed(2));
+        const endX=lerp(pc.lx,nextCallout.lx,k)+6;
+        pathEl.setAttribute('d',Math.abs(sy-ly)<1?`M ${sx} ${sy} H ${endX}`:`M ${sx} ${sy} L ${ex} ${ly} H ${endX}`);
+        labelGroup.setAttribute('transform',`translate(${endX} ${ly})`);
       });
       if(raw>=1)eng.morph=null;
       else activeMotion=true;
@@ -3688,8 +3713,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     let stillEntering=false;
 
     Object.values(eng.nodes).forEach(n=>{
+      if(snap && n.generating)paintGeneratingOrb(eng,n,false);
       if(eng.entering && !snap && !n.entered){
-        enterOrb(n,now);
+        enterOrb(eng,n,now);
         n.curCompactAlpha=n.entryLabel;
         n.curDetailAlpha=0;
         if(!n.entered)stillEntering=activeMotion=true;
@@ -3968,7 +3994,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     return {d,labelX,labelY};
   }
   function computeLandscapeCallouts(runs,positions,b,w) {
-    const lx=b.right+(w<=1100?12:w<1360?62:80);
+    // Shorten only the leader outside the plot. Keep the label column aligned.
+    const reach=Math.min(w-b.right-132,(w<=1100?18:w<1360?68:86)*2/3);
+    const lx=b.right+reach-6;
     const ends=[['#7','内存与 Ring · 片上驻留复用'],['#9','InCore 调优 · 双缓冲与切分'],['#10','编排与派发 · 分核细化'],['#11','编排与派发 · 尾块快路径'],...runs.filter(r=>r.isCustom).map(r=>[r.id,`${D.AXIS_META[r.axis]?.name||'定向'} · 待采样分支`])].filter(([id])=>positions[id]);
     const allPos=Object.values(positions);
     const items=ends.map(([id,label])=>{
@@ -3983,23 +4011,35 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       });
       return {id,label,p,lane,blockers,idealY,labelY:idealY};
     }).sort((a,c)=>a.idealY-c.idealY);
-    const gap=34; let prior=b.top-44;
-    items.forEach(a=>{a.labelY=Math.max(a.idealY,prior+gap);prior=a.labelY;});
-    if(items.length && items.at(-1).labelY>b.bottom+34){
-      const shift=items.at(-1).labelY-(b.bottom+34);
-      items.forEach(a=>a.labelY-=shift);
+    return items.map(a=>({...a,lx,reach}));
+  }
+  function positionLandscapeCallouts(items,b,w) {
+    // Reserve the entire hover frame even while it is invisible.
+    const gap=6;
+    const total=items.reduce((sum,a)=>sum+a.height+gap,0)-gap;
+    let top=Math.max(8,Math.min(b.top-28,b.bottom+60-total));
+    for(const a of items){
+      a.labelY=Math.max(a.idealY,top+a.height/2);
+      top=a.labelY+a.height/2+gap;
+    }
+    let bottom=Math.max(b.bottom+60,8+total);
+    for(let i=items.length-1;i>=0;i--){
+      const a=items[i];
+      a.labelY=Math.min(a.labelY,bottom-a.height/2);
+      bottom=a.labelY-a.height/2-gap;
     }
     items.forEach(a=>{
+      const {lx,reach}=a;
       const startX=a.p.cx+a.p.r+5, startY=a.p.cy;
       const hitBlockers=a.blockers.filter(q=>startY>=q.cy-q.r-10 && startY<=q.cy+q.r+10).sort((u,v)=>u.cx-v.cx);
-      let elbowX=Math.max(startX+10,b.right+(w<=1100?6:56));
+      let elbowX=Math.max(startX+4,b.right+Math.min(reach-6,(w<=1100?6:56)*2/3));
       if(hitBlockers.length){
         elbowX=Math.max(startX+8,Math.min(elbowX,hitBlockers[0].cx-hitBlockers[0].r-14));
       }
-      a.lx=lx;a.startX=startX;a.startY=startY;a.elbowX=elbowX;
+      elbowX=Math.min(elbowX,lx+2);
+      a.startX=startX;a.startY=startY;a.elbowX=elbowX;
       a.d=Math.abs(startY-a.labelY)<1?`M ${startX} ${startY} H ${lx+6}`:`M ${startX} ${startY} L ${elbowX} ${a.labelY} H ${lx+6}`;
     });
-    return items;
   }
   function createLandscapeNodeState(nodesLayer,r,p,{selected,entering}) {
     const radius=p.r, cx=p.cx, cy=p.cy, wave=Math.max(0,r.round??0);
@@ -4030,23 +4070,22 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       'aria-pressed':String(selected)
     },nodesLayer);
 
-    const orbKind=orbKindKey(r,adopted,wave);
+    const orbKind=orbKindKey(r,adopted);
     const hitEl=svgEl('circle',{cx,cy,r:Math.max(radius,12),fill:'transparent',stroke:'none',class:'bubble-hit'},g);
     const orbBloomEl=svgEl('circle',{cx,cy:cy+radius*0.24,r:entering?0:radius*1.24,fill:`url(#orb-bloom-${orbKind})`,opacity:entering?0:restAlpha*0.26,class:'orb-bloom','pointer-events':'none'},g);
     const orbHaloEl=svgEl('circle',{cx,cy:cy+radius*0.14,r:entering?0:radius*1.08,fill:`url(#orb-halo-${orbKind})`,opacity:entering?0:restAlpha*0.22,class:'orb-halo','pointer-events':'none'},g);
     const pulseEl=adopted?svgEl('circle',{cx,cy,r:radius,fill:'none',stroke:'var(--ss-pass)','stroke-width':1.6,opacity:0,class:'bubble-champion-pulse'},g):null;
-    const discEl=svgEl('circle',{cx,cy,r:entering?0:radius,fill:landscapeFill(r,adopted,wave),opacity:entering?0:restAlpha,class:'bubble-disc'},g);
+    const discEl=svgEl('circle',{cx,cy,r:entering?0:radius,fill:`url(#ls-${orbKind})`,opacity:entering?0:restAlpha,class:'bubble-disc'},g);
     const orbLayers=createGlassOrbOverlays(g,cx,cy,entering?0:radius,orbKind,entering?0:restAlpha);
 
     // Subtle geometric micro-accent inside expanded focus circle (opacity 0.08 at full hover)
     const decorGroup=svgEl('g',{class:'bubble-hover-decor',opacity:0},g);
-    const decorRing=svgEl('circle',{cx,cy,r:radius*0.8,fill:'none','stroke-width':1,'stroke-dasharray':'2 4'},decorGroup);
     const decorDot=svgEl('circle',{cx:cx-radius*0.34,cy:cy-radius*0.16,r:7,fill:'none','stroke-width':1},decorGroup);
     const decorRect=svgEl('rect',{x:cx+radius*0.24,y:cy-radius*0.18,width:11,height:11,rx:1.5,fill:'none','stroke-width':1},decorGroup);
 
     // Default rest compact 2-line label
     const compactGroup=svgEl('g',{class:'node-compact-label',opacity:entering?0:restAlpha},g);
-    const idText=adopted?`✓ ${r.id}`:r.id==='#3'?`★ ${r.id}`:r.id;
+    const idText=orbLabel(r,adopted);
     const strike=isContractInvalidated(r.id)?'line-through':'none';
     const idEl=stageText(compactGroup,cx+idX,cy+idY,idText,{'text-anchor':'middle',fill:'var(--bubble-id-ink)','font-size':idFontSize,'font-weight':550,'text-decoration':strike,class:'bubble-id'});
     const valEl=formatOrbNumericText(stageText(compactGroup,cx+valX,cy+valY,'',{'text-anchor':'middle',fill:'var(--bubble-ink)','font-family':'var(--ss-font)','font-size':valFontSize,'font-weight':800,'text-decoration':strike,class:'bubble-reading'}),reading);
@@ -4059,11 +4098,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
     // Expanded 3-tier hover detail (crossfades in on hover) — bold reference-scale hero numeral.
     const detailGroup=svgEl('g',{class:'node-hover-detail',opacity:0},g);
+    if(!detail.status)detailGroup.setAttribute('transform',`translate(0 ${8*detailScale})`);
     const kickerEl=stageText(detailGroup,cx,cy-38*detailScale,detail.kicker,{'text-anchor':'middle','font-family':'var(--ss-font)','font-size':(10.5*detailScale).toFixed(1),'font-weight':550,class:'bubble-detail-kicker'});
     const dividerEl=svgEl('line',{x1:cx-13*detailScale,x2:cx+13*detailScale,y1:cy-28*detailScale,y2:cy-28*detailScale,class:'bubble-hover-divider'},detailGroup);
     const heroEl=formatOrbNumericText(stageText(detailGroup,cx,cy+6*detailScale,'',{'text-anchor':'middle','font-family':'var(--ss-font)','font-size':(29*detailScale).toFixed(1),'font-weight':800,class:'bubble-detail-hero'}),detail.hero);
     const subEl=stageText(detailGroup,cx,cy+25*detailScale,detail.sub,{'text-anchor':'middle','font-family':'var(--ss-font)','font-size':(10.5*detailScale).toFixed(1),'font-weight':550,class:'bubble-detail-sub'});
-    const ctaEl=stageText(detailGroup,cx,cy+42*detailScale,detail.cta,{'text-anchor':'middle','font-family':'var(--ss-font)','font-size':(9.5*detailScale).toFixed(1),'font-weight':500,class:'bubble-detail-cta'});
+    const statusEl=detail.status?stageText(detailGroup,cx,cy+42*detailScale,detail.status,{'text-anchor':'middle','font-family':'var(--ss-font)','font-size':(9.5*detailScale).toFixed(1),'font-weight':500,class:'bubble-detail-cta'}):null;
+    styleOrbLabels(r.id,idEl,kickerEl,heroEl,subEl,statusEl);
 
     g.addEventListener('click',e=>selectStageRun(r,e));
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectStageRun(r,e);}});
@@ -4076,7 +4117,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       id:r.id,run:r,wave,color,missing:p.missing,adopted,isPending:Boolean(r.isRunning),
       baseCx:cx,baseCy:cy,baseR:radius,hoverR,
       detailKickerY:-38*detailScale,detailDividerY:-28*detailScale,detailDivHalf:13*detailScale,
-      detailHeroY:6*detailScale,detailSubY:25*detailScale,detailCtaY:42*detailScale,
+      detailHeroY:6*detailScale,detailSubY:25*detailScale,detailStatusY:42*detailScale,
       curCx:cx,curCy:cy,curR:entering?0:radius,
       restAlpha,curAlpha:entering?0:restAlpha,
       curCompactAlpha:entering?0:1,curDetailAlpha:0,
@@ -4084,9 +4125,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       entered:!entering,
       g,hitEl,orbBloomEl,orbHaloEl,discEl,pulseEl,
       ...orbLayers,
-      decorGroup,decorRing,decorDot,decorRect,
+      decorGroup,decorDot,decorRect,
       compactGroup,idEl,valEl,
-      detailGroup,kickerEl,dividerEl,heroEl,subEl,ctaEl
+      detailGroup,kickerEl,dividerEl,heroEl,subEl,statusEl
     };
   }
   function drawStageNode(root,r,p,{compact=false,dim=false}={}) {
@@ -4111,7 +4152,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   // v60 · ChatGPT/Codex-style Bottom Dock Approval Sheet + Chronologically Simplified Evidence Cards
   function buildStageEvidenceSvg(actNum) {
     const isLight = state.theme === 'light';
-    const coral = isLight ? '#c24136' : '#e06c5c';
+    const coral = C.regress;
     const slate = isLight ? 'rgba(100, 116, 139, 0.42)' : 'rgba(148, 163, 184, 0.44)';
     const axisInk = isLight ? '#64748b' : '#94a3b8';
     const labelInk = isLight ? '#334155' : '#cbd5e1';
@@ -4405,7 +4446,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     }
     if (state.activeView === 'canvas' && state.act === 1 && state.alertEvidenceOpen) {
       card.innerHTML = `<header class="ev-head"><h3 class="ev-title">编译期 UB 越界拦截</h3><span class="ev-metric mono">#5 · +42 KB</span><button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
-        <div class="ev-svg-wrap"><svg width="100%" height="56" viewBox="0 0 400 70" role="img" aria-label="Vec 需求 234 KB，超过 192 KB 预算 42 KB"><text x="10" y="13" fill="var(--ss-text-secondary)" font-size="10">Vec 需求 234 KB</text><text x="292" y="13" text-anchor="middle" fill="var(--ss-coral, #ed907e)" font-size="10">192 KB 预算上限</text><rect x="10" y="27" width="282" height="16" fill="var(--ss-text-secondary)" opacity=".5"/><rect x="292" y="27" width="62" height="16" fill="var(--ss-coral, #ed907e)"/><path d="M292 20V53" stroke="var(--ss-coral, #ed907e)" stroke-dasharray="3 3"/><text x="354" y="65" text-anchor="end" fill="var(--ss-coral, #ed907e)" font-size="10">+42 KB · 编译拦截</text></svg></div>
+        <div class="ev-svg-wrap"><svg width="100%" height="56" viewBox="0 0 400 70" role="img" aria-label="Vec 需求 234 KB，超过 192 KB 预算 42 KB"><text x="10" y="13" fill="var(--ss-text-secondary)" font-size="10">Vec 需求 234 KB</text><text x="292" y="13" text-anchor="middle" fill="var(--ss-anomaly)" font-size="10">192 KB 预算上限</text><rect x="10" y="27" width="282" height="16" fill="var(--ss-text-secondary)" opacity=".5"/><rect x="292" y="27" width="62" height="16" fill="var(--ss-anomaly)"/><path d="M292 20V53" stroke="var(--ss-anomaly)" stroke-dasharray="3 3"/><text x="354" y="65" text-anchor="end" fill="var(--ss-anomaly)" font-size="10">+42 KB · 编译拦截</text></svg></div>
         <p class="ev-cause">三级预取需要 <strong>234 KB</strong>，P36 在分配内存时拦截了 #5。</p>
         <footer class="ev-foot"><a class="ev-card-link" href="../../pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector">查看 P36 内存分配 ↗</a></footer>`;
       card.hidden = false;
@@ -4607,7 +4648,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       state.alertDockFeedback = '';
       state.inspectorOpen = false;
       state.runs.push(...D.BASE_RUNS.filter(r => r.round === 3).map(r => ({ ...r, isRunning: false })));
-      startEvolution(3);
+      startEvolution(3, true);
       return;
     }
     if (state.act === 1) {
@@ -4835,8 +4876,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     let curtainRef=null;
     if(state.contractEpochX!=null && positions['#10'] && positions['#11']){
       const g=svgEl('g',{class:'ls-curtain'},curtainLayer);
-      const l1=stageLine(g,0,0,0,0,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
-      const l2=stageLine(g,0,0,0,0,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
+      const l1=stageLine(g,0,0,0,0,{stroke:C.accent,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
+      const l2=stageLine(g,0,0,0,0,{stroke:C.accent,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.55});
       const pill=svgEl('g',{class:'ls-curtain-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},g);
       const tag=interventionTag(pill,'ha-gate','收紧门禁 v1→'+state.contract.version);
       // Place v1→v3 curtain left of center (~34% of #10→#11 span, clear of #10 bubble edge)
@@ -4875,16 +4916,36 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const callouts=computeLandscapeCallouts(state.runs,positions,b,w);
     const calloutRefs=[], nextCallouts={};
     callouts.forEach(a=>{
-      nextCallouts[a.id]={startX:a.startX,startY:a.startY,elbowX:a.elbowX,labelY:a.labelY,lx:a.lx};
       const cGroup=svgEl('g',{class:'landscape-callout','data-run-id':a.id},calloutsLayer);
-      const pathEl=svgEl('path',{d:a.d,fill:'none',stroke:C.muted,'stroke-width':.85,opacity:.68},cGroup);
+      const pathEl=svgEl('path',{fill:'none',stroke:C.muted,'stroke-width':.85,opacity:.68},cGroup);
       const run=state.runs.find(r=>r.id===a.id);
       const lane=a.lane;
-      const pillEl=svgEl('rect',{x:(a.lx+7).toFixed(2),y:(a.labelY-10).toFixed(2),width:168,height:20,rx:6,fill:'var(--callout-pill-bg)',stroke:'var(--callout-pill-border)','stroke-width':1,opacity:0,class:'ls-callout-pill'},cGroup);
-      const dotEl=svgEl('circle',{cx:(a.lx+6).toFixed(2),cy:a.labelY.toFixed(2),r:3,fill:C.muted,stroke:'var(--ss-bg)','stroke-width':1,opacity:0,class:'ls-callout-dot'},cGroup);
-      const textEl=stageText(cGroup,a.lx+14,a.labelY+4,a.id+' '+(w<1400?a.label.split(' · ')[0]:a.label)+(run && isPrunedRun(run)?' · 已剪枝':'')+(lane?' ↗':''),{'font-size':w<1000?9:10});
-      const textW=typeof textEl.getComputedTextLength==='function'?textEl.getComputedTextLength():0;
-      if(textW>0)pillEl.setAttribute('width',Math.ceil(textW+16));
+      cGroup.style.setProperty('--callout-color',runColor(run));
+      const labelGroup=svgEl('g',{},cGroup);
+      const pillEl=svgEl('rect',{x:0,rx:8,fill:'var(--callout-pill-bg)',stroke:'var(--callout-pill-border)','stroke-width':1,opacity:0,class:'ls-callout-pill'},labelGroup);
+      const dotEl=svgEl('circle',{cx:0,cy:0,r:3,fill:C.muted,stroke:'var(--ss-bg)','stroke-width':1,opacity:0,class:'ls-callout-dot'},labelGroup);
+      const [title,method]=a.label.split(' · ');
+      const detail=method+(run && isPrunedRun(run)?' 已剪枝':'')+(lane?' ↗':'');
+      const padX=14,padY=10,lineGap=5;
+      const titleEl=stageText(labelGroup,padX,0,title,{'font-size':14,'font-weight':600,fill:'var(--ss-text-secondary)'});
+      const detailEl=stageText(labelGroup,padX,0,detail,{'font-size':12,opacity:.84});
+      const available=w-(a.lx+6)-2*padX-6;
+      const lines=[titleEl,detailEl];
+      const boxes=lines.map(line=>{
+        const length=line.getComputedTextLength();
+        if(length>available){
+          line.setAttribute('textLength',available);
+          line.setAttribute('lengthAdjust','spacingAndGlyphs');
+        }
+        return line.getBBox();
+      });
+      a.height=boxes[0].height+lineGap+boxes[1].height+2*padY;
+      const top=-a.height/2;
+      titleEl.setAttribute('y',top+padY-boxes[0].y);
+      detailEl.setAttribute('y',top+padY+boxes[0].height+lineGap-boxes[1].y);
+      pillEl.setAttribute('y',top);
+      pillEl.setAttribute('height',a.height);
+      pillEl.setAttribute('width',Math.ceil(Math.max(...boxes.map(box=>box.width))+2*padX));
       if(lane){
         cGroup.setAttribute('role','button');
         cGroup.setAttribute('tabindex','0');
@@ -4895,8 +4956,15 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         cGroup.addEventListener('click',openLane);
         cGroup.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLane();}});
       }
-      calloutRefs.push({id:a.id,laneId:lane?.id||run?.laneId||null,axis:run?.axis||lane?.axis||null,group:cGroup,pathEl,pillEl,dotEl,textEl,nextCallout:a,curOpacity:1});
+      calloutRefs.push({id:a.id,laneId:lane?.id||run?.laneId||null,axis:run?.axis||lane?.axis||null,group:cGroup,pathEl,pillEl,dotEl,labelGroup,nextCallout:a,curOpacity:1});
     });
+
+    positionLandscapeCallouts(callouts,b,w);
+    for(const {nextCallout:a,pathEl,labelGroup} of calloutRefs){
+      nextCallouts[a.id]={startX:a.startX,startY:a.startY,elbowX:a.elbowX,labelY:a.labelY,lx:a.lx};
+      pathEl.setAttribute('d',a.d);
+      labelGroup.setAttribute('transform',`translate(${a.lx+6} ${a.labelY})`);
+    }
 
     // Smart default Z-order: OOM/failed bottom -> side-branch siblings middle -> primary evolution lineage (#0,#1,#3,#6,#8,#9,#10,#11) on top.
     const primaryLineage=getAncestryIds('#11');
@@ -4953,7 +5021,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     };
     lastLandscapeSnapshot=nextSnapshot;
     ensureLandscapeLoop();
-    $('canvasLegend').innerHTML='<span style="color:var(--primary)">●</span> 正常演进　<span style="color:var(--ss-pass)">●</span> 最终采纳　<span style="color:var(--ss-anomaly)">●</span> 性能回退 / 违例　<span style="color:var(--ss-warning)">▬</span> 停滞<br><small>圆圈随轮次递增 · 悬停原地展开详情并垂落定位至轮次轴 · min–max 样本范围</small>';
   }
   // ---------- Bullseye: editorial astronomical dial (时钟螺旋 & 动态扇区), all motion via rAF SVG attrs ----------
   const BULLSEYE_SECTOR_ORDER = ['incore', 'memory', 'dispatch', 'host'];
@@ -5016,7 +5083,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if (r.isRunning) return 'pending';
     if (isAdoptedChampion(r)) return 'green';
     if (runColor(r) === C.regress) return 'red';
-    return 'blue';
+    return 'gray';
   }
   function bullseyeEdgeControl(eng, a, b) {
     const dx = b.curCx - a.curCx, dy = b.curCy - a.curCy;
@@ -5158,7 +5225,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       for (const ch of sub) { const cw = /[\u3000-\u9fff]/.test(ch) ? 1.8 : 1; if (w + cw > 14.2) break; out += ch; w += cw; }
       sub = out.trimEnd() + '…';
     }
-    return { kicker, hero, sub, cta:orbDetailAction(r) };
+    return { kicker, hero, sub, status:orbDetailStatus(r) };
   }
   function ensureBullseyeDefs() {
     buildLandscapeGradients();
@@ -5169,7 +5236,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     svgEl('stop', { offset: '0%', 'stop-color': light ? 'rgba(16,185,129,0.14)' : 'rgba(16,185,129,0.17)' }, core);
     svgEl('stop', { offset: '62%', 'stop-color': light ? 'rgba(16,185,129,0.05)' : 'rgba(16,185,129,0.06)' }, core);
     svgEl('stop', { offset: '100%', 'stop-color': 'rgba(16,185,129,0)' }, core);
-    [['bs-arrow-blue', 'var(--primary)'], ['bs-arrow-green', 'var(--ss-pass)'], ['bs-arrow-red', 'var(--ss-anomaly)'], ['bs-arrow-pending', 'var(--bubble-pending-fill)'], ['bs-rollback-arrow', 'var(--ss-anomaly)']].forEach(([id, fill]) => {
+    [['bs-arrow-gray', C.neutral], ['bs-arrow-green', 'var(--ss-pass)'], ['bs-arrow-red', 'var(--ss-anomaly)'], ['bs-arrow-pending', 'var(--bubble-pending-fill)'], ['bs-rollback-arrow', 'var(--ss-anomaly)']].forEach(([id, fill]) => {
       const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs);
       svgEl('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill }, m);
     });
@@ -5192,11 +5259,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       'aria-label': `${r.id} ${r.shortLabel || ''} ${reading}${selected ? ' · 当前选中' : ''}`,
       'aria-pressed': String(selected)
     }, layer);
-    const orbKind = orbKindKey(r, adopted, wave);
+    const orbKind = orbKindKey(r, adopted);
     const hitEl = svgEl('circle', { cx, cy, r: Math.max(baseR, 16), fill: 'transparent', stroke: 'none', class: 'bs-hit' }, g);
     const orbBloomEl = svgEl('circle', { cx, cy: cy + baseR * 0.24, r: baseR * 1.24, fill: `url(#orb-bloom-${orbKind})`, opacity: restAlpha * 0.26, class: 'orb-bloom', 'pointer-events': 'none' }, g);
     const orbHaloEl = svgEl('circle', { cx, cy: cy + baseR * 0.14, r: baseR * 1.08, fill: `url(#orb-halo-${orbKind})`, opacity: restAlpha * 0.22, class: 'orb-halo', 'pointer-events': 'none' }, g);
-    const discEl = svgEl('circle', { cx, cy, r: baseR, fill: landscapeFill(r, adopted, wave), opacity: restAlpha, stroke: 'none', class: 'bs-disc' }, g);
+    const discEl = svgEl('circle', { cx, cy, r: baseR, fill: `url(#ls-${orbKind})`, opacity: restAlpha, stroke: 'none', class: 'bs-disc' }, g);
     const orbLayers = createGlassOrbOverlays(g, cx, cy, baseR, orbKind, restAlpha);
     const needsGuard = adopted || (numeric(r) && r.p0Latency <= activeTargetUs() && color === C.regress);
     const guardEl = needsGuard ? svgEl('circle', {
@@ -5206,7 +5273,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
     const compactGroup = svgEl('g', { class: 'bs-compact', opacity: restAlpha }, g);
     const strike = isContractInvalidated(r.id) ? 'line-through' : 'none';
-    const idEl = stageText(compactGroup, cx, cy + idOffsetY, adopted ? `✓ ${r.id}` : r.id === '#3' ? `★ ${r.id}` : r.id, {
+    const idEl = stageText(compactGroup, cx, cy + idOffsetY, orbLabel(r, adopted), {
       'text-anchor': 'middle', fill: 'var(--bubble-id-ink)', 'font-size': idFontSize,
       'font-weight': 550, 'text-decoration': strike, class: 'bs-id'
     });
@@ -5220,11 +5287,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     });
 
     const detailGroup = svgEl('g', { class: 'bs-detail', opacity: 0 }, g);
+    if (!info.status) detailGroup.setAttribute('transform', 'translate(0 8)');
     const kickerEl = stageText(detailGroup, cx, cy - 37, info.kicker, { 'text-anchor': 'middle', 'font-family': 'var(--ss-font)', 'font-size': 10, 'font-weight': 550, fill: 'var(--bubble-id-ink)', class: 'bs-detail-kicker' });
     const dividerEl = svgEl('line', { x1: cx - 18, x2: cx + 18, y1: cy - 27, y2: cy - 27, stroke: 'var(--bubble-divider)', 'stroke-width': 1, class: 'bs-detail-divider' }, detailGroup);
     const heroEl = formatOrbNumericText(stageText(detailGroup, cx, cy + 4, '', { 'text-anchor': 'middle', 'font-family': 'var(--ss-font)', 'font-size': 25, 'font-weight': 800, fill: 'var(--bubble-ink)', class: 'bs-detail-hero' }), info.hero);
     const subEl = stageText(detailGroup, cx, cy + 23, info.sub, { 'text-anchor': 'middle', 'font-family': 'var(--ss-font)', 'font-size': 10, 'font-weight': 550, fill: 'var(--bubble-sub-ink)', class: 'bs-detail-sub' });
-    const ctaEl = stageText(detailGroup, cx, cy + 40, info.cta, { 'text-anchor': 'middle', 'font-family': 'var(--ss-font)', 'font-size': 9, fill: 'var(--bubble-cta-ink)', class: 'bs-detail-cta' });
+    const statusEl = info.status ? stageText(detailGroup, cx, cy + 40, info.status, { 'text-anchor': 'middle', 'font-family': 'var(--ss-font)', 'font-size': 9, fill: 'var(--bubble-cta-ink)', class: 'bs-detail-cta' }) : null;
+    styleOrbLabels(r.id,idEl,kickerEl,heroEl,subEl,statusEl);
 
     // Understated circular editorial step marker tucked at outer shoulder on hover lineage.
     const tagGroup = svgEl('g', { class: 'bs-step-tag', opacity: 0 }, g);
@@ -5244,7 +5313,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       baseCx: cx, baseCy: cy, curCx: cx, curCy: cy, curR: baseR,
       curAlpha: restAlpha, curCompact: 1, curDetail: 0, curTag: 0,
       g, hitEl, orbBloomEl, orbHaloEl, discEl, ...orbLayers, guardEl, compactGroup, idEl, metricEl,
-      detailGroup, kickerEl, dividerEl, heroEl, subEl, ctaEl, tagGroup, tagBg, tagTx
+      detailGroup, kickerEl, dividerEl, heroEl, subEl, statusEl, tagGroup, tagBg, tagTx
     };
   }
   function applyBullseyeNodeAttrs(n, eng) {
@@ -5269,7 +5338,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     n.dividerEl.setAttribute('y1', f(cy - 27)); n.dividerEl.setAttribute('y2', f(cy - 27));
     n.heroEl.setAttribute('x', f(cx)); n.heroEl.setAttribute('y', f(cy + 4));
     n.subEl.setAttribute('x', f(cx)); n.subEl.setAttribute('y', f(cy + 23));
-    n.ctaEl.setAttribute('x', f(cx)); n.ctaEl.setAttribute('y', f(cy + 40));
+    n.statusEl?.setAttribute('x', f(cx)); n.statusEl?.setAttribute('y', f(cy + 40));
     const tagOp = Math.max(0, Math.min(1, n.curTag * n.curAlpha));
     n.tagGroup.setAttribute('opacity', tagOp.toFixed(3));
     const outA = eng ? Math.atan2(cy - eng.cy, cx - eng.cx) : -Math.PI / 2;
@@ -5299,10 +5368,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     }
   }
   function bullseyeCssColor(r) {
-    if (r.isRunning) return 'var(--bubble-pending-fill)';
-    if (isAdoptedChampion(r)) return 'var(--ss-pass)';
-    if (runColor(r) === C.regress) return 'var(--ss-anomaly)';
-    return 'var(--primary)';
+    return runColor(r);
   }
   function clearBullseyeHoverIfMatch(runId) {
     if (bullseyeEngine && bullseyeEngine.hoveredId === runId) setBullseyeHover(null);
@@ -5361,7 +5427,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         el.classList.remove('is-sector-active');
       }
     });
-    syncLegendAxisHover(focusNode ? focusNode.run : null);
     ensureBullseyeLoop();
   }
   function stopBullseyeEngine() {
@@ -5411,8 +5476,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const kNode = snap ? 1 : 1 - Math.exp(-dt * 15);
     const kText = snap ? 1 : 1 - Math.exp(-dt * 18);
     Object.values(eng.nodes).forEach(n => {
+      if(snap && n.generating)paintGeneratingOrb(eng,n,false);
       if(!snap && !n.entered){
-        enterOrb(n,now);
+        enterOrb(eng,n,now);
         n.curCompact=n.entryLabel;
         applyBullseyeNodeAttrs(n,eng);
         if(!n.entered)active=true;
@@ -5869,8 +5935,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
           l1: null, l2: null
         };
       }
-      const l1 = svgEl('path', { d: '', fill: 'none', stroke: C.normal, 'stroke-width': 1, 'stroke-dasharray': '6 5', opacity: .55 }, g);
-      const l2 = svgEl('path', { d: '', fill: 'none', stroke: C.normal, 'stroke-width': 1, 'stroke-dasharray': '6 5', opacity: .55 }, g);
+      const l1 = svgEl('path', { d: '', fill: 'none', stroke: C.accent, 'stroke-width': 1, 'stroke-dasharray': '6 5', opacity: .55 }, g);
+      const l2 = svgEl('path', { d: '', fill: 'none', stroke: C.accent, 'stroke-width': 1, 'stroke-dasharray': '6 5', opacity: .55 }, g);
       const leader=spiral?null:svgEl('path',{fill:'none',stroke:'#60A5FA','stroke-width':1,'stroke-dasharray':'2 4',opacity:.65,'pointer-events':'none'},g);
       if(!spiral)[l1,l2].forEach(l=>{l.setAttribute('stroke','#60A5FA');l.setAttribute('stroke-width','1.4');l.setAttribute('stroke-dasharray','4 3');l.setAttribute('opacity','1');});
       const pill = svgEl('g', { class: 'bs-contract-badge', role: 'button', tabindex: 0, 'data-tip': '查看 v1→v3 约束变更详情' }, g);
@@ -5919,7 +5985,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     Object.values(nodes).forEach(n => {
       n.entered=bullseyeEngine.lastNow-orbStarts.get(n.id)>=ORB_ENTER_MS;
       if(!n.entered){
-        enterOrb(n,bullseyeEngine.lastNow);
+        enterOrb(bullseyeEngine,n,bullseyeEngine.lastNow);
         n.curCompact=n.entryLabel;
       }
       applyBullseyeNodeAttrs(n, bullseyeEngine);
@@ -5929,9 +5995,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     lastBullseyeSnapshot = nextSnapshot;
     ensureBullseyeLoop();
 
-    $('canvasLegend').innerHTML = spiral
-      ? '角度 = 演进轮次（顺时针） · 半径 = 收敛耗时<br><small>悬停任一实验高亮完整前序链路并投射径向钉轴</small>'
-      : '扇区角度严格按各方向实验轮数分配 · 半径 = 收敛耗时<br><small>Fork 新方向即时生成对应扇区 · 悬停点亮跨区前序链路</small>';
   }
   function drawSwimlane(root,w,h) {
     const { left,right,top,laneIds,rowH,lastY,trackTop,zero,maxRound,x,y,bandW } = computeSwimlane({w,h,lanes:state.lanes,runs:state.runs});
@@ -5946,7 +6009,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       stageLine(root,left,yy,right,yy,{opacity:.4});
       const g=svgEl('g',lane?{role:'button',tabindex:0,class:'sw-lane-header','data-lane-id':id}:{},root);
       if(lane)svgEl('rect',{x:14,y:yy-21,width:left-25,height:43,fill:'transparent','pointer-events':'all'},g);
-      const color=id==='lane-incore'?'var(--ss-warning)':id==='lane-fork'?C.adopted:id==='lane-memory'?'var(--ss-text-secondary)':C.normal;
+      const color=id==='lane-incore'?'var(--ss-warning)':id==='lane-fork'?C.adopted:id==='lane-memory'?'var(--ss-text-secondary)':C.accent;
       svgEl('circle',{cx:23,cy:yy-5,r:3,fill:color},g);
       stageText(g,34,yy-2,lane?.name||'主干最优轨',{fill:C.text,'font-size':id==='lane-fork'?11:12,'font-weight':550,'font-family':'inherit'});
       const status=lane?({pruned:'已剪枝',plateau:'停滞',archived:'已归档',converged:'已收敛 ★',running:'待验证',active:'可继续',idle:'未开始',paused:'已暂停'}[lane.status]||lane.status):'当前合规最佳';
@@ -6004,7 +6067,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       // Place v1→v3 curtain at 34% of #10→#11 span so ◆ Fork 快路径 sits cleanly to its right (68%).
       const before=curtainFrom.round??7,after=curtainTo.round??8;
       const xx=x(before+(after-before)*0.34);
-      [-2,2].forEach(dx=>stageLine(root,xx+dx,top-67,xx+dx,zero+28,{stroke:C.normal,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.7}));
+      [-2,2].forEach(dx=>stageLine(root,xx+dx,top-67,xx+dx,zero+28,{stroke:C.accent,'stroke-width':1,'stroke-dasharray':'6 5',opacity:.7}));
       const swBadge=svgEl('g',{class:'sw-contract-badge',role:'button',tabindex:0,'data-tip':'查看 v1→v3 约束变更详情'},root);
       interventionTag(swBadge,'ha-gate','收紧门禁 v1→'+state.contract.version).place(xx,top-59);
     }
@@ -6036,7 +6099,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       if(best&&stepRuns.at(-1)?.id!==best.id)stepRuns.push(best);
     }
     let path='';stepRuns.forEach((r,i)=>{const xx=x(r.round),yy=ty(r.p0Latency);path+=i?` H ${xx} V ${yy}`:`M ${xx} ${yy}`;});
-    if(stepRuns.length){path+=` H ${right}`;svgEl('path',{d:path+` V ${trackTop+52} H ${left} Z`,fill:C.normal,opacity:.065},root);svgEl('path',{d:path,fill:'none',stroke:C.text,'stroke-width':1.7,class:'sw-latency-step'},root);}
+    if(stepRuns.length){path+=` H ${right}`;svgEl('path',{d:path+` V ${trackTop+52} H ${left} Z`,fill:C.accent,opacity:.065},root);svgEl('path',{d:path,fill:'none',stroke:C.text,'stroke-width':1.7,class:'sw-latency-step'},root);}
     const draftTarget=activeTargetUs();
     stageLine(root,left,ty(draftTarget),right,ty(draftTarget),{stroke:C.adopted,'stroke-dasharray':'4 4',opacity:.7});
     stageText(root,right+7,ty(draftTarget)+4,Math.round(draftTarget)+'μs'+(state.contractDrawerOpen&&isContractDirty()?' · 草稿':''),{fill:C.adopted,'font-size':9});
@@ -6054,7 +6117,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         stageText(root,xx+9,zero+height+4,'+5.5%',{fill:C.regress,'font-size':10});
       }
     });
-    $('canvasLegend').innerHTML='<small>波次为离散序列 · 两条证据轨与实验共用轮次轴</small>';
   }
   function openLaneControls(lane) {
     cancelEvolution();
@@ -6118,8 +6180,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if(key==='adopted')return isAdoptedChampion(r);
     if(key==='alerts')return runColor(r)===C.regress;
     if(key==='stall')return ['#6','#8','#9'].includes(r.id);
-    if(key==='normal')return runColor(r)===C.normal;
-    return r.axis===key;
+    if(key==='normal')return runColor(r)===C.neutral;
+    return false;
   }
   function applyCanvasSpotlight() {
     const nodes=[...document.querySelectorAll('#scene .canvas-node')];
@@ -6146,10 +6208,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     });
   }
   function renderInteractiveLegend() {
-    const rawNote = ($('canvasLegend').querySelector('small')?.textContent || '').trim();
-    const noteTip = rawNote || '点击状态或轨道筛选画布节点；再次点击取消筛选';
     const items = [
-      ['normal', '正常演进', 'var(--ui-accent-improve)'],
+      ['normal', '正常演进', C.neutral],
       ['adopted', '最终采纳', 'var(--ui-accent-pass)'],
       ['alerts', '性能回退', 'var(--ui-accent-hot)'],
       ['stall', '停滞', 'var(--ui-accent-warn)']
@@ -6157,8 +6217,6 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     $('canvasLegend').innerHTML =
       '<div class="legend-bar">' +
         '<div class="legend-filters">' + items.map(([key, label, color]) => `<button type="button" data-legend-filter="${key}" aria-pressed="${legendFilter === key}" style="--legend-color:${color}">${label}</button>`).join('') + '</div>' +
-        '<div class="legend-axes">' + [['incore', 'InCore'], ['memory', '内存'], ['dispatch', '编排']].map(([key, label]) => `<button type="button" data-legend-filter="${key}" aria-pressed="${legendFilter === key}">${label}</button>`).join('') + '</div>' +
-        `<button type="button" class="legend-info-btn" aria-label="图例说明" data-tip="${escapeHtml(noteTip)}">i</button>` +
       '</div>';
     $('canvasLegend').querySelectorAll('[data-legend-filter]').forEach(b => {
       b.onclick = () => {
@@ -6594,9 +6652,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const strip=()=>document.querySelectorAll('[title]').forEach(el=>{if(!el.dataset.tip)el.dataset.tip=el.getAttribute('title');el.removeAttribute('title');});
     new MutationObserver(strip).observe(document.body,{childList:true,subtree:true});strip();
     const tip=$('demoHoverTip');
-    document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-tip]');if(!el)return;tip.textContent=el.dataset.tip;tip.hidden=false;const box=el.getBoundingClientRect();tip.style.left=Math.min(box.left,innerWidth-320)+'px';tip.style.top=(box.bottom+8>innerHeight-60?box.top-48:box.bottom+8)+'px';});
+    const setTipContent=el=>{
+      if(el.closest('#view-diff .cmp-workspace'))renderDiffTip(tip,el.dataset.tip);
+      else tip.textContent=el.dataset.tip;
+    };
+    document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-tip]');if(!el)return;setTipContent(el);tip.hidden=false;const box=el.getBoundingClientRect();tip.style.left=Math.min(box.left,innerWidth-320)+'px';tip.style.top=(box.bottom+8>innerHeight-60?box.top-48:box.bottom+8)+'px';});
     document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))tip.hidden=true;});
-    document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){const b=el.getBoundingClientRect();tip.textContent=el.dataset.tip;tip.hidden=false;tip.style.left=Math.min(b.left,innerWidth-320)+'px';tip.style.top=b.bottom+8+'px';}});document.addEventListener('focusout',()=>tip.hidden=true);
+    document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){const b=el.getBoundingClientRect();setTipContent(el);tip.hidden=false;tip.style.left=Math.min(b.left,innerWidth-320)+'px';tip.style.top=b.bottom+8+'px';}});document.addEventListener('focusout',()=>tip.hidden=true);
     // v51: the drawer physically squeezes the stage. ResizeObserver on the right pane
     // keeps all four schemes 1:1 pixel-matched through the 320ms width transition.
     let stageFrame=0,lastStageW=0,lastStageH=0,lastDrawerW=drawerInnerWidth();
