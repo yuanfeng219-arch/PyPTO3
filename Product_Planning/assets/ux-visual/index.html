@@ -374,28 +374,27 @@
       container-type: inline-size;
       padding: 0;
       color: white;
-      background:
-        linear-gradient(90deg, rgba(0,0,0,.82), rgba(0,0,0,.56) 33%, transparent 48%),
-        #050505 url("../../../Design/lab-tour-demo-v4/assets/computing-innovation-bg.png") center bottom / cover no-repeat;
+      background: black;
     }
-    .cover-brand {
-      position: absolute; left: 5%; top: 6%;
-      display: flex; align-items: center; gap: 1.05cqw; letter-spacing: .06em;
-      font: 500 1.48cqw/1 "Helvetica Neue", Arial, sans-serif;
+    /* The 1920 × 796 film is framed on the doorway, including in overview. */
+    .slide--cover .cover-film, .ov-thumb-canvas .slide--cover .ov-thumb-video-poster {
+      position: absolute; left: 0; bottom: 0; width: 100%; height: 106.3%;
+      object-fit: cover; object-position: 54.65% bottom; pointer-events: none;
     }
-    .cover-brand img { width: 7cqw; height: auto; }
     .cover-copy {
-      position: absolute; left: 5%; top: 49%; transform: translateY(-50%); text-align: left;
-      font-family: "Helvetica Neue", Arial, sans-serif;
-      text-shadow: 0 2px 14px #000;
+      position: absolute; inset: 0; margin: 0;
+      background: radial-gradient(ellipse 34% 39% at 9% 59%, rgba(0,0,0,.85), rgba(0,0,0,.61) 43%, transparent 76%);
     }
-    .cover-title { margin: 0; font-family: system-ui, sans-serif; font-size: 3.65cqw; font-weight: 400; line-height: 1.06; letter-spacing: .035em; opacity: .8; }
-    .cover-sub { margin: 2.65cqw 0 0; font-size: 6.2cqw; font-weight: 700; line-height: 1.05; letter-spacing: .005em; }
-    .cover-caption { margin: .45cqw 0 0; font-size: 1.35cqw; color: #c9c9cc; letter-spacing: .065em; }
+    .cover-copy svg { display: block; text-rendering: geometricPrecision; }
+    html[data-view="slide"] body:has(.is-current .slide--cover) .dock { right: max(12vw, 80px); }
+    html[data-view="slide"]:not(.is-hud-visible) body:has(.is-current .slide--cover) .dock:not(:hover,:focus-within) { opacity: 0; }
+    .cover-copy text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
     .slide--cover .s-foot {
-      position: absolute; inset: auto 0 0; padding: .6cqw 5%; justify-content: flex-start; gap: 1cqw; letter-spacing: .06em;
-      font: 500 1.18cqw/1.2 "Helvetica Neue", Arial, sans-serif;
+      position: absolute; inset: auto 4.38% 5.44% 3.68%; margin: 0; padding: 0;
+      min-height: 0; justify-content: flex-start; align-items: flex-end; gap: 1cqw;
     }
+    .cover-ucd { width: 7.57cqw; height: auto; }
+    .cover-huawei { width: 2.7cqw; height: auto; margin: 0 0 .29cqw auto; }
     .slide--cover .shortcut-help { top: 0; opacity: 0; }
     .slide--cover .shortcut-help:is(:hover,:focus-within,[open]), html.is-hud-visible .slide--cover .shortcut-help { opacity: 1; }
     .slide--cover .shortcut-help summary { background: #ffffff1a; color: #ccc; width: 1.35cqw; height: 1.35cqw; font-size: .85cqw; }
@@ -2571,17 +2570,33 @@
     <!-- ==================== P01 · 封面 ==================== -->
     <section class="slide-wrap is-current" data-chapter="0" data-title="PyPTO 可观测体验设计汇报">
       <article class="slide slide--cover">
-        <div class="cover-brand">
-          <img src="../../../Design/lab-tour-demo-v4/assets/ascend-logo.svg" alt="Ascend">
-          <span>2026</span>
-        </div>
-        <div class="cover-copy">
-          <h1 class="cover-title">COMPUTATIONALLY<br>INTERPRETABLE<br>OBSERVABLE SYSTEMS</h1>
-          <p class="cover-sub">PyPTO 3.0</p>
-          <p class="cover-caption">Design concept</p>
-        </div>
+        <video class="cover-film" src="./kunpeng-cover.mp4" poster="./kunpeng-poster.jpg"
+               preload="none" muted playsinline disablepictureinpicture aria-hidden="true"></video>
+        <h1 class="cover-copy" aria-label="Ascend 2026 · Computationally Interpretable Observable Systems · PyPTO 3.0 Design Concept">
+          <svg viewBox="0 0 1440 810" width="100%" height="100%" aria-hidden="true">
+            <rect x="44" y="46.3" width="81" height="81.5" rx="19" fill="white"/>
+            <svg x="58.5" y="57" width="49" height="56.5" viewBox=".9 1.8 22.6 25.9" overflow="hidden">
+              <image href="../../../Design/lab-tour-demo-v4/assets/ascend-logo.svg" width="84" height="32"/>
+            </svg>
+            <text x="147" y="106.5" fill="white" font-size="53" font-weight="700" letter-spacing="10"
+                  textLength="159" lengthAdjust="spacingAndGlyphs">2026</text>
+            <g fill="#929292" font-size="43" font-weight="400" letter-spacing="8.45">
+              <text x="52" y="248.5" textLength="530" lengthAdjust="spacingAndGlyphs">COMPUTATIONALLY</text>
+              <text x="52" y="313.8" textLength="452" lengthAdjust="spacingAndGlyphs">INTERPRETABLE</text>
+              <text x="52" y="379" textLength="643" lengthAdjust="spacingAndGlyphs">OBSERVABLE SYSTEMS</text>
+            </g>
+            <text transform="translate(53 504.5) skewX(-12)" fill="white" font-size="71" font-weight="700"
+                  letter-spacing="13.97" textLength="469.07" lengthAdjust="spacingAndGlyphs">PyPTO <tspan visibility="hidden">3</tspan>.0</text>
+            <g transform="translate(381.23 504.5) skewX(-12)">
+              <text class="cover-version" fill="white" font-size="71" font-weight="700"
+                    textLength="39.57" lengthAdjust="spacingAndGlyphs" style="transform-origin:19.79px -25.61px">3</text>
+            </g>
+            <text transform="translate(53 554) skewX(-12)" fill="#5d5d5d" font-size="37" font-weight="400"
+                  letter-spacing="7.6" textLength="347" lengthAdjust="spacingAndGlyphs">DesignConcept</text>
+          </svg>
+        </h1>
         <div class="s-foot">
-          <span>UCD Center</span>
+          <img class="cover-ucd" src="./ucd-white.png" alt="UCD CENTER">
           <details class="shortcut-help">
             <summary aria-label="查看快捷键帮助" title="快捷键帮助">?</summary>
             <div class="shortcut-help__panel">
@@ -2591,6 +2606,7 @@
               <strong>F</strong> 全屏 · <strong>G</strong> 全览 · <strong>N</strong> 讲稿 · <strong>T</strong> 明暗切换
             </div>
           </details>
+          <img class="cover-huawei" src="./huawei-white.png" alt="HUAWEI">
         </div>
       </article>
       <aside class="notes">
@@ -7404,6 +7420,71 @@
       const overviewModal = document.getElementById('overviewModal');
       const overviewGrid = document.getElementById('overviewGrid');
 
+      // Play only when the real cover is on screen, in slide or scroll view.
+      const coverFilm = document.querySelector('.slide--cover .cover-film');
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const version = document.querySelector('.slide--cover .cover-version');
+      let versionMotion;
+      function playVersion(active) {
+        versionMotion?.cancel();
+        version.textContent = active ? '1' : '3';
+        if (!active) return;
+        function flipTo(digit) {
+          versionMotion = version.animate([
+            { transform: 'none', opacity: 1 },
+            { transform: 'translateY(4px) scale(1.08,.92)', opacity: 1, offset: .32 },
+            { transform: 'translateY(-25px) rotateX(85deg) scale(.8)', opacity: 0 }
+          ], { delay: digit === 2 ? 480 : 240, duration: 230, easing: 'ease-in', fill: 'forwards' });
+          versionMotion.onfinish = () => {
+            versionMotion.cancel();
+            version.textContent = String(digit);
+            versionMotion = version.animate([
+              { transform: 'translateY(20px) rotateX(-85deg) scale(.68)', opacity: 0, easing: 'ease-out' },
+              { transform: 'translateY(-6px) rotateX(0deg) scale(1.26)', opacity: 1, offset: .39, easing: 'ease-in-out' },
+              { transform: 'translateY(2px) scale(.96,.91)', offset: .67, easing: 'ease-out' },
+              { transform: 'translateY(-1px) scale(1.045)', offset: .84, easing: 'ease-in-out' },
+              { transform: 'none', opacity: 1 }
+            ], 520);
+            if (digit === 2) versionMotion.onfinish = () => flipTo(3);
+          };
+        }
+        flipTo(2);
+      }
+      let coverVisible = false;
+      // Native looping suppresses ended. Start each flip on actual playback.
+      let startVersion = true;
+      coverFilm.addEventListener('playing', () => {
+        if (!startVersion || reduceMotion.matches || coverFilm.paused) return;
+        startVersion = false;
+        playVersion(true);
+      });
+      coverFilm.addEventListener('ended', () => {
+        startVersion = true;
+        coverFilm.currentTime = 0;
+        syncCoverFilm();
+      });
+      function syncCoverFilm() {
+        if (!coverVisible || document.hidden || reduceMotion.matches || overviewModal.classList.contains('is-open')) {
+          coverFilm.pause();
+        } else {
+          coverFilm.play().catch(() => { /* Keep the poster if autoplay is blocked. */ });
+        }
+      }
+      new IntersectionObserver(([entry]) => {
+        coverVisible = entry.intersectionRatio >= .1;
+        if (!coverVisible) {
+          startVersion = true;
+          playVersion(false);
+          if (coverFilm.currentTime) coverFilm.currentTime = 0;
+        }
+        syncCoverFilm();
+      }, {threshold: .1}).observe(coverFilm.closest('.slide'));
+      document.addEventListener('visibilitychange', syncCoverFilm);
+      reduceMotion.addEventListener('change', () => {
+        if (reduceMotion.matches) playVersion(false);
+        syncCoverFilm();
+      });
+
       // Presentation-hidden pages stay in the DOM and overview order only.
       const isPresentationHidden = (index) => slides[index]?.dataset.presentation === 'hidden';
       const visibleIndices = [];
@@ -7979,6 +8060,8 @@
         }
         clone.querySelectorAll('script, style, .shortcut-help').forEach((n) => n.remove());
         // Keep thumbnails static and lightweight: no active controllers, duplicate media or heavy embeds.
+        const thumbVersion = clone.querySelector('.cover-version');
+        if (thumbVersion) thumbVersion.textContent = '3';
         clone.querySelectorAll('video').forEach((video) => {
           const poster = video.getAttribute('poster');
           if (poster) {
@@ -8215,6 +8298,7 @@
       function toggleOverview(force) {
         const open = typeof force === 'boolean' ? force : !overviewModal.classList.contains('is-open');
         overviewModal.classList.toggle('is-open', open);
+        syncCoverFilm();
         overviewModal.setAttribute('aria-hidden', String(!open));
         if (open) renderOverview();
         else {
