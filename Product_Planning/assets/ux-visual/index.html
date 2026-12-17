@@ -308,23 +308,26 @@
       display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 18px 44px rgba(10, 15, 30, 0.16);
     }
+    .slide:has(.proto-frame, .p12-slot-hint, .p13-pain-pane) > .s-head { margin-bottom: 10px; }
+    .proto-frame:has(.proto-dots) { border-radius: 15px; }
     .proto-bar {
       height: 40px; padding: 0 14px;
-      background: #171a24; border-bottom: 1px solid #282e3f;
+      background: #202020; border-bottom: 1px solid #333;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       flex-shrink: 0;
     }
-    .proto-dots { display: flex; gap: 6px; align-items: center; }
-    .proto-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; background: #384158; }
-    .proto-dots i:nth-child(1) { background: #8462bf; }
-    .proto-dots i:nth-child(2) { background: #62749a; }
-    .proto-dots i:nth-child(3) { background: #516e9f; }
+    .proto-dots { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .proto-dots i { width: 12px; height: 12px; border-radius: 50%; }
+    .proto-dots i:nth-child(1) { background: #ff5f57; }
+    .proto-dots i:nth-child(2) { background: #ffbd2e; }
+    .proto-dots i:nth-child(3) { background: #28c840; }
     .proto-url {
-      font-family: var(--font-mono); font-size: 12px; color: #9aa6be;
-      background: #0e1118; padding: 4px 12px; border-radius: 6px;
-      border: 1px solid #23293a; max-width: 620px;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font: 500 12px/1.4 var(--font-sans); color: #ccc;
+      max-width: 620px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .proto-bar:has(.proto-dots) { display: grid; grid-template-columns: 1fr minmax(0,auto) 1fr; }
+    .proto-bar .proto-actions { justify-self: end; white-space: nowrap; }
+    .shared-atlas-layer.is-docked .proto-bar { grid-template-columns: auto minmax(0,1fr) auto; }
     .proto-actions { display: flex; align-items: center; gap: 8px; }
     .proto-btn {
       display: inline-flex; align-items: center; gap: 5px;
@@ -612,14 +615,17 @@
         height 0.64s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.5s ease;
     }
-    .shared-atlas-frame .proto-bar {
-      height: 28px;
-      padding: 0 12px;
-      gap: 10px;
-    }
     .shared-atlas-frame .proto-url {
       font-size: 11px;
     }
+    .shared-atlas-frame .proto-actions a.proto-btn {
+      background: transparent;
+      border: 0;
+      color: #aaa;
+      font-weight: 400;
+    }
+    .shared-atlas-frame .proto-actions a.proto-btn:is(:hover, :focus-visible) { color: #fff; }
+    .shared-atlas-frame .proto-actions a.proto-btn:focus-visible { outline: 1px solid currentColor; }
     .shared-atlas-frame .proto-btn {
       padding: 2px 8px;
       font-size: 11px;
@@ -5263,8 +5269,8 @@
 
         <div class="s-body" style="gap: 0;">
           <div class="proto-frame p14-demo-frame" id="v2RedesignFrame">
-            <div class="proto-bar" style="height: 36px;">
-              <div class="proto-dots"><i></i><i></i><i></i></div>
+            <div class="proto-bar">
+              <div class="proto-dots" aria-hidden="true"><i></i><i></i><i></i></div>
               <div class="proto-url">五幕全链路交互原型</div>
               <div class="proto-actions">
                 <a class="proto-btn" href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html" target="_blank" rel="noopener">线上版 ↗</a>
@@ -5552,7 +5558,7 @@
 
     <section class="slide-wrap" data-chapter="5" data-title="设备泳道数据全量呈现，但瓶颈结论高度依赖人工检索">
       <article class="slide">
-        <div class="s-head" style="margin-bottom: 18px;">
+        <div class="s-head">
           <div>
             <div class="s-kicker">05 反向观测 · 运行态泳道痛点</div>
             <h2 class="s-title">设备泳道数据全量呈现，但瓶颈结论高度依赖人工检索</h2>
@@ -5619,8 +5625,8 @@
 
         <div class="s-body" style="gap: 0;">
           <div class="proto-frame p14-demo-frame" id="p14DemoFrame">
-            <div class="proto-bar" style="height: 36px;">
-              <div class="proto-dots"><i></i><i></i><i></i></div>
+            <div class="proto-bar">
+              <div class="proto-dots" aria-hidden="true"><i></i><i></i><i></i></div>
               <div class="proto-url">运行态全栈时间轴</div>
               <div class="proto-actions">
                 <a class="proto-btn proto-btn--primary" id="p14OpenFull" href="../../../Design/performance-analysis/result.html" target="_blank">新窗口全屏 ↗</a>
@@ -5677,8 +5683,8 @@
 
         <div class="s-body" style="gap: 0;">
           <div class="proto-frame p14-demo-frame" id="p19DemoFrame">
-            <div class="proto-bar" style="height: 36px;">
-              <div class="proto-dots"><i></i><i></i><i></i></div>
+            <div class="proto-bar">
+              <div class="proto-dots" aria-hidden="true"><i></i><i></i><i></i></div>
               <div class="proto-url">Agent 侧栏与多颗粒度视图</div>
               <div class="proto-actions">
                 <a class="proto-btn" href="../../../Design/full-stroy/index.html" target="_blank" title="单算子三轮对话闭环：生成审查 → 回传产物定位 → 一键重构">单算子对话闭环 ↗</a>
@@ -5930,7 +5936,7 @@
         <div class="s-body">
           <div class="proto-frame">
             <div class="proto-bar">
-              <div class="proto-dots"><i></i><i></i><i></i></div>
+              <div class="proto-dots" aria-hidden="true"><i></i><i></i><i></i></div>
               <div class="proto-url">Pass 编译诊断</div>
               <div class="proto-actions">
                 <a class="proto-btn proto-btn--primary" href="../../../Design/pass-object-inspector-visual/pass-unified-ux3.html" target="_blank">新窗口全屏 ↗</a>
@@ -6679,7 +6685,7 @@
     <div class="shared-atlas-canvas">
       <div class="proto-frame shared-atlas-frame" id="sharedAtlasFrame">
         <div class="proto-bar">
-          <div class="proto-dots"><i></i><i></i><i></i></div>
+          <div class="proto-dots" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="proto-url">Layer Atlas · 整网推理层栈（精度 / 性能 / 硬件拓扑）</div>
           <div class="proto-actions">
             <button type="button" class="proto-btn shared-dock-back" id="sharedDockBack" data-goto="28">← 放大回 P26</button>
