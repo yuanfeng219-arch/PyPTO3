@@ -3,14 +3,14 @@ export function createPlayback({ state, loadActSnapshot, renderAll, renderShell,
   function togglePlayback() {
     if (state.isPlaying) { stopPlayback(); return; }
     state.isPlaying = true;
-    let cur = state.act >= 4 ? 0 : state.act;
+    let cur = state.act >= 5 ? 0 : state.act;
     loadActSnapshot(cur, { defaultView: 'canvas' });
-    if (!state.isPlaying) return; // Reduced motion can reach the #4 decision synchronously.
+    if (!state.isPlaying) return;
     renderAll();
-    showToast('开始演进回放：Act 1 → Act 5');
+    showToast('开始演进回放：Act 1 → Act 6');
     playbackTimer = setInterval(() => {
       cur += 1;
-      if (cur > 4) { stopPlayback(); showToast('演进完成：#11 已通过 v3 全部 6 项门禁'); return; }
+      if (cur > 5) { stopPlayback(); showToast('演进完成：#11 已通过 v3 全部 6 项门禁'); return; }
       loadActSnapshot(cur, { defaultView: 'canvas' });
       renderAll();
     }, 5200);

@@ -88,7 +88,7 @@
 .ads-options {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   padding: 0 10px;
 }
 .ads-opt {
@@ -99,7 +99,7 @@
   padding: 6px 8px;
   border: 0;
   border-radius: 8px;
-  background: transparent;
+  background: var(--ui-surface-subtle);
   color: var(--ss-text);
   font: inherit;
   text-align: left;
@@ -109,7 +109,7 @@
 .ads-opt:hover,
 .ads-opt:focus-visible,
 .ads-opt.is-selected {
-  background: rgba(255, 255, 255, 0.065);
+  background: var(--ss-surface-hover);
   outline: none;
 }
 :root[data-theme="light"] .ads-opt:hover,
@@ -175,15 +175,6 @@
   transform: translateX(0);
 }
 
-@container (min-width: 590px) {
-  .ads-options {
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 8px;
-  }
-  .ads-opt { background: var(--ui-surface-subtle); }
-  .ads-opt:hover, .ads-opt:focus-visible { background: var(--ss-surface-hover); }
-}
 .ads-feedback {
   margin: 0 12px 8px;
   padding: 6px 10px;
@@ -463,9 +454,10 @@
   background: #1e293b;
 }
 
-/* Golden accuracy alert. Keep the existing card anchor and action handler. */
-#stageEvidenceCard:has(.ev-precision-cta) .ev-metric { color: var(--ss-anomaly); }
-#stageEvidenceCard .ev-precision-cta {
+/* Unified intervention jump CTA (spec from #4 Golden precision alert). */
+#stageEvidenceCard:has(.ev-precision-cta, .ev-jump-cta) .ev-metric { color: var(--ss-anomaly); }
+#stageEvidenceCard .ev-precision-cta,
+#stageEvidenceCard .ev-jump-cta {
   height: 34px;
   padding: 0 15px;
   gap: 7px;
@@ -474,21 +466,60 @@
   color: var(--ss-selection-ink);
   font-size: 13px;
   font-weight: 600;
+  text-decoration: none;
+  box-sizing: border-box;
 }
-.ev-precision-cta svg {
+.ev-precision-cta svg,
+.ev-jump-cta svg,
+.ev-secondary-cta svg {
   width: 16px;
   height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
-#stageEvidenceCard .ev-precision-cta:hover {
+#stageEvidenceCard .ev-precision-cta:hover,
+#stageEvidenceCard .ev-jump-cta:hover {
   background: color-mix(in srgb, var(--ss-selection) 90%, var(--ss-bg));
+  text-decoration: none;
 }
-#stageEvidenceCard .ev-precision-cta:focus-visible {
+#stageEvidenceCard .ev-precision-cta:focus-visible,
+#stageEvidenceCard .ev-jump-cta:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+#stageEvidenceCard .ev-secondary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  gap: 7px;
+  border: 1px solid var(--ss-border-strong, rgba(255, 255, 255, 0.16));
+  border-radius: var(--ss-ui-radius);
+  background: transparent;
+  color: var(--ss-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+#stageEvidenceCard .ev-secondary-cta:hover,
+#stageEvidenceCard .ev-secondary-cta:focus-visible {
+  background: var(--ss-surface-hover);
+  text-decoration: none;
+  outline: none;
+}
+:root[data-theme="light"] #stageEvidenceCard .ev-secondary-cta {
+  border-color: rgba(15, 23, 42, 0.18);
 }
 
 /* v62 · In-Context Canvas Alert Strip beside stall label / #10 in holding state */
