@@ -37,12 +37,20 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     clearTimeout(evolutionTimer);
     evolutionTimer = null;
   }
-  // Act 2 has two decision points: experiment #4 in R2, then #5 in R3.
+  // Every expert intervention point has its own Act:
+  // Act 2 (1): #4 precision in R2; Act 3 (2): #5 compile UB OOM in R3;
+  // Act 4 (3): #6/#8/#9 stagnation in R6; Act 5 (4): #10 boundary & Fork in R7; Act 6 (5): #11 converged.
   function atPrecisionStop() {
-    return state.act === 1 && state.evolutionStep === 2;
+    return state.act === 1 && state.evolutionStep >= 2;
+  }
+  function atPassStop() {
+    return state.act === 2 && state.evolutionStep >= 1;
   }
   function evolutionSettled() {
-    return state.act === 1 ? state.evolutionStep >= 2 : state.act !== 2 || state.evolutionStep >= 4;
+    if (state.act === 1) return state.evolutionStep >= 2;
+    if (state.act === 2) return state.evolutionStep >= 1;
+    if (state.act === 3) return state.evolutionStep >= 4;
+    return true;
   }
   function recordStoryRound(round) {
     const url = new URL(location.href);
@@ -53,52 +61,52 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     url.searchParams.delete('precisionDisposition');
     history.replaceState(history.state, '', url);
   }
-  function startEvolution(initialRound = 0, continuing = false) {
+  function startEvolution(initialStep = 0, continuing = false) {
     cancelEvolution();
     const generation = evolutionGeneration;
     const act = state.act;
-    const isAct2 = act === 1;
-    const rounds = isAct2 ? [0, 1, 2, 3] : [3, 4, 5, 6, 6];
-    const last = isAct2 ? (initialRound === 3 ? 3 : 2) : rounds.length - 1;
+    const isPrecisionAct = act === 1;
+    const isPassAct = act === 2;
+    const isEarlyAct = isPrecisionAct || isPassAct;
+    const rounds = isPrecisionAct ? [0, 1, 2] : isPassAct ? [2, 3] : [3, 4, 5, 6, 6];
+    const last = rounds.length - 1;
     const source = state.runs.map(r => ({...r}));
     const sourceAudit = [...state.auditEvents];
     const sourceThread = [...state.threadMessages];
     function step(n) {
       if (generation !== evolutionGeneration || state.act !== act) return;
-      if (n > initialRound && (state.activeView !== 'canvas' || state.inspectorOpen || document.querySelector('.modal-backdrop:not([hidden]),.floating-panel:not([hidden])'))) { cancelEvolution(); return; }
+      if (n > initialStep && (state.activeView !== 'canvas' || state.inspectorOpen || document.querySelector('.modal-backdrop:not([hidden]),.floating-panel:not([hidden])'))) { cancelEvolution(); return; }
       state.evolutionStep = n;
       const settled = n === last;
       document.body.classList.toggle('evolution-alert-arriving', settled);
       state.runs = source.filter(r => r.round <= rounds[n]);
       state.alertEvidenceOpen = settled;
-      if (!isAct2) state.story.refute.viewed = settled;
+      if (!isEarlyAct) state.story.refute.viewed = settled;
       const latest = [...state.runs].filter(r=>r.buildOk&&r.testsOk).sort((a,b)=>a.p0Latency-b.p0Latency)[0];
-      state.selectedRunId = isAct2 && settled ? (atPrecisionStop() ? '#4' : '#5') : latest?.id || '#0';
+      state.selectedRunId = isEarlyAct && settled ? (isPrecisionAct ? '#4' : '#5') : latest?.id || '#0';
       state.bullseyeFocusId = state.selectedRunId;
       state.gateCandidateId = latest?.id || '#0';
       state.auditEvents = sourceAudit.filter(e=>settled || !/停滞|连续 3 轮/.test(e.title));
       state.threadMessages = settled ? [...sourceThread] : [{role:'agent',ts:'14:02',text:rounds[n]===0 ? '#0 基线已完成，开始逐轮探索。' : `Round ${rounds[n]} 实验完成，继续探索下一轮。`}];
       const incore = state.lanes.find(l=>l.id==='lane-incore');
-      if (incore) incore.status = settled && !isAct2 ? 'plateau' : 'active';
-      if (isAct2 && settled) {
-        recordStoryRound(n);
-        if (atPrecisionStop()) {
-          state.threadMessages = [{role:'agent', ts:'场景记录', text:'#3 stage2：398 μs。#4 从父 #2 的 452 μs 改善至 410 μs（−9.3%），Golden 未通过；先调查精度，再继续 R3。'}];
-          if (state.isPlaying) stopPlayback();
-        } else {
-          state.threadMessages = [{role:'agent', ts:'14:08', text:'#5 三级预取在 P36 分配内存地址阶段超出 UB 预算 42 KB，编译已拦截。'}];
-        }
+      if (incore) incore.status = settled && !isEarlyAct ? 'plateau' : 'active';
+      if (isPrecisionAct && settled) {
+        recordStoryRound(2);
+        state.threadMessages = [{role:'agent', ts:'场景记录', text:'#3 stage2：398 μs。#4 从父 #2 的 452 μs 改善至 410 μs（−9.3%），Golden 未通过；先调查精度，再继续 R3。'}];
+      } else if (isPassAct && settled) {
+        recordStoryRound(null);
+        state.threadMessages = [{role:'agent', ts:'14:08', text:'#5 三级预取在 P36 分配内存地址阶段超出 UB 预算 42 KB，编译已拦截。'}];
       }
-      // Only newly generated Act 2 rounds qualify, never a restored snapshot or the baseline.
-      generatingRound = isAct2 && (n > initialRound || continuing) && state.activeView === 'canvas'
+      // Only newly generated Act 2 / Act 3 rounds qualify, never a restored snapshot or the baseline.
+      generatingRound = isEarlyAct && (n > initialStep || continuing) && state.activeView === 'canvas'
         ? { round: rounds[n], since: performance.now() } : null;
-      landscapeMorphPending = n > 0 && (isAct2 || !settled);
+      landscapeMorphPending = n > 0 && (isEarlyAct || !settled);
       renderAll();
-      if (n < last) evolutionTimer = setTimeout(()=>step(n+1), isAct2 ? 720 : n===last-1 ? 550 : 700);
+      if (n < last) evolutionTimer = setTimeout(()=>step(n+1), isEarlyAct ? 720 : n===last-1 ? 550 : 700);
       else evolutionTimer = null;
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) step(last);
-    else step(initialRound);
+    else step(initialStep);
   }
   let introTransitionId = 0;
   async function launchCodexCanvas() {
@@ -182,21 +190,21 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   };
 
   function freshStoryState(actNum) {
-    if (actNum >= 4) {
+    if (actNum >= 5) {
       return {
         refute: { viewed: true, choice: 'prune-dispatch' },
         gate: { viewed: true, choice: 'tighten-v3' },
         fork: { viewed: true, choice: 'fork-fastpath' },
       };
     }
-    if (actNum === 3) {
+    if (actNum === 4) {
       return {
         refute: { viewed: true, choice: 'prune-dispatch' },
         gate: { viewed: true, choice: null },
         fork: { viewed: true, choice: null },
       };
     }
-    if (actNum === 2) {
+    if (actNum === 3) {
       return {
         refute: { viewed: true, choice: null },
         gate: { viewed: false, choice: null },
@@ -212,9 +220,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
   function getPendingDecisionCount() {
     if (state.act === 0 || !evolutionSettled()) return 0;
-    if (state.act === 1) return state.passDecision ? 0 : 1;
-    if (state.act === 2) return state.story.refute.choice ? 0 : 1;
-    if (state.act === 3) {
+    if (state.act === 1) return state.precisionDecision ? 0 : 1;
+    if (state.act === 2) return state.passDecision ? 0 : 1;
+    if (state.act === 3) return state.story.refute.choice ? 0 : 1;
+    if (state.act === 4) {
       if (!state.story.gate.choice) return 1;
       return state.story.gate.choice === 'tighten-v3' && !state.story.fork.choice ? 1 : 0;
     }
@@ -262,7 +271,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   }
 
   function syncStoryAnchors() {
-    const hasFork = state.act >= 4 || (state.act === 3 && state.story.gate.choice === 'tighten-v3');
+    const hasFork = state.act >= 5 || (state.act === 4 && state.story.gate.choice === 'tighten-v3');
     const at = state.humanAnchors.findIndex((a) => a.id === 'ha-fork');
     if (hasFork && at === -1) {
       state.humanAnchors.push({
@@ -275,23 +284,23 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   }
 
   function syncStoryLanes() {
-    const dispatchActive = state.act >= 3 || (state.act === 2 && state.story.refute.choice === 'prune-dispatch');
+    const dispatchActive = state.act >= 4 || (state.act === 3 && state.story.refute.choice === 'prune-dispatch');
     const di = state.lanes.findIndex((l) => l.id === 'lane-dispatch');
     if (!dispatchActive && di !== -1) state.lanes.splice(di, 1);
     if (dispatchActive && di === -1) {
       const base = D.BASE_LANES.find((l) => l.id === 'lane-dispatch');
       if (base) state.lanes.push({ ...base, status: 'running' });
     }
-    if (state.act === 2) {
+    if (state.act === 3) {
       const incore = state.lanes.find((l) => l.id === 'lane-incore');
       if (incore) incore.status = state.story.refute.choice === 'prune-dispatch' ? 'pruned' : 'plateau';
     }
-    const forkActive = state.act >= 4 || (state.act === 3 && state.story.fork.choice === 'fork-fastpath');
+    const forkActive = state.act >= 5 || (state.act === 4 && state.story.fork.choice === 'fork-fastpath');
     const fi = state.lanes.findIndex((l) => l.id === 'lane-fork');
     if (!forkActive && fi !== -1) state.lanes.splice(fi, 1);
     if (forkActive && fi === -1) {
       const base = D.BASE_LANES.find((l) => l.id === 'lane-fork');
-      if (base) state.lanes.push({ ...base, status: state.act >= 4 ? 'converged' : 'running' });
+      if (base) state.lanes.push({ ...base, status: state.act >= 5 ? 'converged' : 'running' });
     }
   }
 
@@ -315,7 +324,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   function setStoryChoice(key, choice) {
     const s = state.story[key];
     if (!s) return;
-    if (state.act >= 4) {
+    if (state.act >= 5) {
       showToast('当前决策已生效');
       return;
     }
@@ -345,7 +354,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
   function resetStoryChoice(key) {
     const s = state.story[key];
-    if (!s || state.act >= 4) return;
+    if (!s || state.act >= 5) return;
     s.choice = null;
     if (key === 'gate') {
       applyV1Contract();
@@ -364,15 +373,21 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     stopPlayback();
     loadActSnapshot(actNum, { keepView: true, keepPrecision: actNum >= 2 });
     renderAll();
-    if (actNum !== 0) showToast(actNum === 3 ? '#10 边界退化待确认' : actNum === 4 ? '#11 达成 214.0 μs · 6/6 门禁通过' : '已切换探索阶段');
+    if (actNum !== 0) {
+      showToast(actNum === 2 ? '进入 R3 编译观测 · #5 UB 越界拦截'
+        : actNum === 4 ? '#10 边界退化待确认'
+        : actNum === 5 ? '#11 达成 214.0 μs · 6/6 门禁通过'
+        : '已切换探索阶段');
+    }
   }
 
-  // ---------- Scenario Snapshots (state.act 0..4 · Act 1–5) ----------
+  // ---------- Scenario Snapshots (state.act 0..5 · Act 1–6) ----------
   function loadActSnapshot(actNum, options = {}) {
     cancelEvolution();
     document.body.classList.remove('evolution-alert-arriving');
-    state.evolutionStep = [1, 2].includes(actNum) ? 0 : 6;
-    state.passDecision = actNum >= 2 ? 'ub-ban' : null;
+    state.evolutionStep = [1, 2, 3].includes(actNum) ? 0 : 6;
+    state.precisionDecision = actNum >= 2 ? 'rollback-2' : null;
+    state.passDecision = actNum >= 3 ? 'ub-ban' : null;
     if(actNum===0)orbStarts.clear();
     lastLandscapeSnapshot = null;
     introTransitionId += 1;
@@ -401,7 +416,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if (actNum === 0 || options.keepView) state.activeView = 'canvas';
     state.story = freshStoryState(actNum);
     state.alertDockDismissed = false;
-    state.alertEvidenceOpen = (actNum === 3);
+    state.alertEvidenceOpen = (actNum === 4);
     state.alertHoldMode = false;
     state.alertDockFeedback = '';
     state.alertDockDraft = '';
@@ -425,8 +440,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     state.selectedCompareIds = [];
     if (!options.keepInspector) state.inspectorOpen = false;
 
-    // v59: Act 3（data-act=2）默认保持 v1，v3 只在专家收紧门禁后生效；Act 4 为历史终态。
-    if (actNum >= 4) applyV3Contract();
+    // v59: Act 5（data-act=4）默认保持 v1，v3 只在专家收紧门禁后生效；Act 6 为历史终态。
+    if (actNum >= 5) applyV3Contract();
     else applyV1Contract();
 
     const precisionEvents = options.keepPrecision ? state.auditEvents.filter(e => e.title.startsWith('#4 ')) : [];
@@ -443,12 +458,21 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       state.activeView = options.defaultView || 'canvas';
     }
     if (actNum === 1) {
-      state.runs = state.runs.filter(r => r.round <= 3);
+      state.runs = state.runs.filter(r => r.round <= 2);
       state.humanAnchors = [];
-      state.reflexionRules = state.reflexionRules.filter(r => r.id !== 'rx-1' && (options.round === 3 || r.id !== 'rx-2'));
+      state.reflexionRules = state.reflexionRules.filter(r => r.id !== 'rx-1' && r.id !== 'rx-2');
       state.auditEvents = state.auditEvents.filter(e => !/#11|停滞|连续 3 轮/.test(e.title));
     }
-    if ([1, 2].includes(actNum)) startEvolution(actNum === 1 ? options.round : 0);
+    if (actNum === 2) {
+      state.runs = state.runs.filter(r => r.round <= 3);
+      state.humanAnchors = [];
+      state.reflexionRules = state.reflexionRules.filter(r => r.id !== 'rx-1');
+      state.auditEvents = state.auditEvents.filter(e => !/#11|停滞|连续 3 轮/.test(e.title));
+    }
+    if ([1, 2, 3].includes(actNum)) {
+      const initialStep = actNum === 1 && options.round === 2 ? 2 : 0;
+      startEvolution(initialStep);
+    }
   }
 
   // ---------- Computed Helpers ----------
@@ -564,7 +588,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     saveViewState();
     document.documentElement.dataset.theme = state.theme;
     document.body.classList.toggle('codex-intro', state.act === 0);
-    document.body.classList.toggle('pass-intercept-act', state.act === 1);
+    document.body.classList.toggle('pass-intercept-act', state.act === 2);
     $('codexIntroStage').hidden = state.act !== 0;
     const canvas = state.activeView === 'canvas';
     $('canvasWorkbench').hidden = !canvas;
@@ -611,8 +635,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if ($('stageBudgetWrap')) $('stageBudgetWrap').hidden = !canvas;
     if (!canvas) closeBudgetPopover();
     const best = getIncumbentBestRun();
-    // v59: Act 3 的读数聚焦当前 #10（主场景 206.1 μs），不回退到停滞阶段的最优值。
-    const act4Run = state.act === 3 ? state.runs.find((r) => r.id === '#10') : null;
+    // v59: Act 5 的读数聚焦当前 #10（主场景 206.1 μs），不回退到停滞阶段的最优值。
+    const act4Run = state.act === 4 ? state.runs.find((r) => r.id === '#10') : null;
     const focalRun = act4Run || best;
     $('edScopeLine').textContent = `PYPTO · [32, 4096] · 910B2 · FP16/BF16`;
     $('edFocalValue').textContent = focalRun ? focalRun.p0Latency.toFixed(1) : '待采样';
@@ -629,20 +653,22 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     $('badgeGateDot').className = 'tab-status-dot';
     const ACT_TIPS = [
       'Act 1 · Codex 从头编写算子',
-      'Act 2 · 精度定位与 Pass 编译观测',
-      'Act 3 · 继续演进与停滞决策',
-      'Act 4 · 边界告警与 Fork 决策',
-      'Act 5 · 收敛验收',
+      'Act 2 · #4 精度定位与处置',
+      'Act 3 · #5 Pass 编译拦截与决策',
+      'Act 4 · #9 停滞反证与转向决策',
+      'Act 5 · #10 边界告警与 Fork 决策',
+      'Act 6 · #11 收敛验收',
     ];
     $('seqTrack').innerHTML = ACT_TIPS.map((tip, i) => {
-      const ds = i === 1 ? (state.passDecision ? 'decided' : 'pending')
-        : i === 2 ? (state.story.refute.choice ? 'decided' : 'pending')
-        : i === 3 ? (state.story.fork.choice ? 'decided' : 'pending')
-        : i === 4 ? 'decided' : '';
+      const ds = i === 1 ? (state.precisionDecision ? 'decided' : 'pending')
+        : i === 2 ? (state.passDecision ? 'decided' : 'pending')
+        : i === 3 ? (state.story.refute.choice ? 'decided' : 'pending')
+        : i === 4 ? (state.story.fork.choice ? 'decided' : 'pending')
+        : i === 5 ? 'decided' : '';
       return `<button class="seq-step-btn ${state.act===i?'is-active':''}" type="button" data-act="${i}" data-decision="${ds}" aria-current="${state.act===i?'step':'false'}" data-tip="${tip}">${i+1}</button>`;
     }).join('');
     $('playbackBtn').setAttribute('aria-label', state.isPlaying?'暂停故事回放':'播放故事回放');
-    $('playbackBtn').setAttribute('data-tip', state.isPlaying?'暂停故事回放':'播放 Act 1–5 故事快照');
+    $('playbackBtn').setAttribute('data-tip', state.isPlaying?'暂停故事回放':'播放 Act 1–6 故事快照');
     $('playbackBtn').innerHTML = state.isPlaying ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5 12.5 8 5 12.5Z" fill="currentColor"/></svg>';
     $('auditBadge').textContent = String(getPendingDecisionCount());
     renderStageBudget();
@@ -1453,7 +1479,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         <button class="btn ins-tool-btn" id="inspectComputeExplorer" type="button" data-tip="打开 Compute Explorer 核查 ${r.id} 的 Graph / Assignment / Pipeline">Compute Explorer&nbsp;↗</button>
       </div>
       <div class="ins-actions-grid">
-        ${r.id === '#10' && state.act === 3 ? '<button class="btn" id="inspectGateAlert" type="button">查看报警原因（待核查）</button>' : ''}
+        ${r.id === '#10' && state.act === 4 ? '<button class="btn" id="inspectGateAlert" type="button">查看报警原因（待核查）</button>' : ''}
         <button class="btn" id="openCandidateFork" type="button">派生分支</button>
         ${lane?`<button class="btn" id="inspectPrune" type="button">${lane.status==='pruned'?'恢复路径':'剪枝路径'}</button>`:''}
       </div>`;
@@ -1542,7 +1568,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     }
     if (!state.runs.some(r=>r.id==='#10')) {
       state.runs.push({...D.BASE_RUNS.find(r=>r.id==='#10'),isRunning:false});
-      state.act=Math.max(3,state.act);
+      state.act=Math.max(4,state.act);
       showToast('已载入 #10 历史回放记录，当前未触发设备执行');
     }
   }
@@ -1615,9 +1641,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       const newAnchor = newX < 92 ? 'start' : 'end';
       const newLblX = newAnchor === 'end' ? newX - 5 : newX + 5;
 
-      // v59: #11 是 Act 4 历史结果；Act<4 不画未来点，避免回退时也看到 Fork 成功。
+      // v59: #11 是 Act 6 历史结果；Act<6 不画未来点，避免回退时也看到 Fork 成功。
       const markers = [
-        ...(state.act >= 4 ? [{ id: '#11', pct: -1.8, lblX: 22, anchor: 'start' }] : []),
+        ...(state.act >= 5 ? [{ id: '#11', pct: -1.8, lblX: 22, anchor: 'start' }] : []),
         { id: '#7', pct: 4.2, lblX: 236, anchor: 'end' },
         { id: '#10', pct: 5.5, lblX: 300, anchor: 'end' },
       ];
@@ -1790,9 +1816,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       : '0 轮状态变化';
 
     // Block 3 footer
-    // v59: 拟议态不显示 #11 成功；Fork 未拍板前只说明其为 Act 4 历史结果。
-    const isProposed = state.act === 3 && state.story.gate.choice !== 'tighten-v3';
-    const forkDone = state.act >= 4 || state.story.fork.choice === 'fork-fastpath';
+    // v59: 拟议态不显示 #11 成功；Fork 未拍板前只说明其为 Act 6 历史结果。
+    const isProposed = state.act === 4 && state.story.gate.choice !== 'tighten-v3';
+    const forkDone = state.act >= 5 || state.story.fork.choice === 'fork-fastpath';
     const footerLeftHtml = isProposed
       ? `<span class="cc-ctx mono">待确认 · 当前仍为 v1</span>`
       : isCanon
@@ -1923,7 +1949,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
       return `<svg class="iv-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="24 核组负载对比：#9 核极差 2.46 倍，转向 24 核错峰编排">
         <text x="12" y="12" text-anchor="start" fill="var(--ss-anomaly)" font-size="10" font-weight="600">#9 · 核极差 2.46×</text>
-        <text x="384" y="12" text-anchor="end" fill="var(--ss-text-secondary)" font-size="9.5" font-weight="600">${state.story.refute.choice === 'prune-dispatch' || state.act >= 3 ? '#10 · 核极差 1.08×' : '目标 · 核间均衡'}</text>
+        <text x="384" y="12" text-anchor="end" fill="var(--ss-text-secondary)" font-size="9.5" font-weight="600">${state.story.refute.choice === 'prune-dispatch' || state.act >= 4 ? '#10 · 核极差 1.08×' : '目标 · 核间均衡'}</text>
         ${leftBars}
         <line x1="10" y1="${baseY}" x2="152" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
         <text x="45" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5">CG 0–11</text>
@@ -1933,7 +1959,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         <path d="M232,39 L224,35.2 L224,42.8 Z" fill="var(--intervention-ink)"/>
         ${rightBars}
         <line x1="242" y1="${baseY}" x2="384" y2="${baseY}" stroke="var(--ss-divider)" stroke-width="1"/>
-        <text x="313" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">${state.story.refute.choice === 'prune-dispatch' || state.act >= 3 ? '#10 错峰后' : '预期均衡'}</text>
+        <text x="313" y="68" text-anchor="middle" fill="var(--ss-text-muted)" font-size="8.5" class="cc-lbl-cn">${state.story.refute.choice === 'prune-dispatch' || state.act >= 4 ? '#10 错峰后' : '预期均衡'}</text>
       </svg>`;
     }
 
@@ -2022,7 +2048,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const card = $('interventionCard');
     if (!card) return;
     const { viewed, choice: chosen } = state.story[key];
-    const hasDispatch = chosen === 'prune-dispatch' || state.act >= 3;
+    const hasDispatch = chosen === 'prune-dispatch' || state.act >= 4;
     const m = {
       refute: {
         pill: '反证转编排', ctx: '#9 → #10',
@@ -2129,8 +2155,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     interventionPreview.dismiss();
     cancelEvolution();
     const key = IV_TO_STORY[id] || (['refute', 'gate', 'fork'].includes(id) ? id : 'refute');
-    // v60: Act 2 & Act 3 use the unified Bottom Dock Approval Sheet + on-canvas Evidence Card (no Stage-1 center modal).
-    if (state.act === 2 && evolutionSettled() && key === 'refute') {
+    // v60: Act 4 & Act 5 use the unified Bottom Dock Approval Sheet + on-canvas Evidence Card (no Stage-1 center modal).
+    if (state.act === 3 && evolutionSettled() && key === 'refute') {
       state.activeView = 'canvas';
       state.story.refute.viewed = true;
       state.alertDockDismissed = false;
@@ -2140,7 +2166,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       renderAll();
       return;
     }
-    if (state.act === 3 && (key === 'gate' || key === 'fork')) {
+    if (state.act === 4 && (key === 'gate' || key === 'fork')) {
       state.activeView = 'canvas';
       state.story.gate.viewed = true;
       state.alertDockDismissed = false;
@@ -2328,7 +2354,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const modeTitleEl = $('toolModalModeTitle');
 
     if (titleEl) titleEl.textContent = toolKey === 'pass-inspector' ? `${run?.id || ''} · ${run?.id === '#5' ? 'P36 内存地址分配' : run?.id === '#11' ? 'P36 内存复用' : 'Pass 编译观测'}` : formatEvidenceAnchor(run);
-    const passAction = state.act === 1 && run?.id === '#5' ? '沉淀禁区并继续' : '返回画布';
+    const passAction = state.act === 2 && run?.id === '#5' ? '沉淀禁区并继续' : '返回画布';
     const action = $('refuteWithEvidenceBtn');
     // Graph owns the precision decision. Back only dismisses the investigation.
     action.hidden = precision;
@@ -2810,7 +2836,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       closeToolModal();
       if (precision) return;
       if (activeTool === 'pass-inspector') {
-        if (state.act === 1 && run?.id === '#5') handleAlertDockOption(1);
+        if (state.act === 2 && run?.id === '#5') handleAlertDockOption(1);
         return;
       }
       state.pendingRefutation = {
@@ -2927,9 +2953,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     else { _viewRenderCache.canvas = ''; _viewRenderCache.diff = ''; _viewRenderCache.gate = ''; }
   }
   function viewCacheKey(view) {
-    if (view === 'diff') return `${state.act}|${state.theme}|${(state.diffRunIds || []).join(',')}|${state.contract.version}|${state.passDecision || ''}`;
-    if (view === 'gate') return `${state.act}|${state.theme}|${state.gateCandidateId}|${state.contract.version}|${state.passDecision || ''}`;
-    return `${state.act}|${state.theme}|${state.canvasScheme}|${state.evolutionStep}|${state.contractDrawerOpen}|${state.contract.version}|${state.passDecision || ''}`;
+    if (view === 'diff') return `${state.act}|${state.theme}|${(state.diffRunIds || []).join(',')}|${state.contract.version}|${state.precisionDecision || ''}|${state.passDecision || ''}`;
+    if (view === 'gate') return `${state.act}|${state.theme}|${state.gateCandidateId}|${state.contract.version}|${state.precisionDecision || ''}|${state.passDecision || ''}`;
+    return `${state.act}|${state.theme}|${state.canvasScheme}|${state.evolutionStep}|${state.contractDrawerOpen}|${state.contract.version}|${state.precisionDecision || ''}|${state.passDecision || ''}`;
   }
   function renderActiveViewContent(force = true) {
     if (state.act === 0) return;
@@ -3472,7 +3498,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     n.entryLabel=smoothRamp((t-.29)/.25);
     n.entryEdge=smoothRamp(t/.5);
     n.entered=t>=1;
-    paintGeneratingOrb(eng,n,t>=0 && !n.entered && state.act===1 && state.activeView==='canvas'
+    paintGeneratingOrb(eng,n,t>=0 && !n.entered && (state.act===1 || state.act===2) && state.activeView==='canvas'
       && generatingRound?.round===n.wave && orbStarts.get(n.id)>=generatingRound.since);
   }
   function finishOrbEntries(eng){
@@ -4159,8 +4185,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const divider = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.12)';
     const passInk = isLight ? '#059669' : '#34d399';
 
-    if (actNum === 2) {
-      // Act 2 Stage 3B: ONLY #9's 24 cores (CG 0–11 congested slow vs CG 12–23 idle fast). ZERO #10!
+    if (actNum === 3) {
+      // Act 4 Stage: ONLY #9's 24 cores (CG 0–11 congested slow vs CG 12–23 idle fast). ZERO #10!
       const W = 360, H = 68, baseY = 50;
       const heights = [36, 35, 37, 34, 36, 35, 36, 34, 37, 35, 36, 35, 14, 15, 13, 15, 14, 14, 15, 13, 14, 15, 14, 13];
       const bars = heights.map((h, i) => {
@@ -4210,7 +4236,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const card = $('stageEvidenceCard');
     const pane = $('canvasStagePane');
     document.querySelectorAll('.landscape-callout[data-run-id="#7"]').forEach(n => {
-      n.style.display = state.act === 1 && card && !card.hidden ? 'none' : '';
+      n.style.display = state.act === 2 && card && !card.hidden ? 'none' : '';
     });
     if (!card || !pane || card.hidden) return;
     const pb = pane.getBoundingClientRect();
@@ -4237,7 +4263,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       return Math.min(Math.max(16, rawX), maxX);
     };
 
-    const targetIds = state.act === 1 ? [atPrecisionStop() ? '#4' : '#5'] : state.act === 2 ? ['#6', '#8', '#9'] : ['#10'];
+    const targetIds = state.act === 1 ? ['#4'] : state.act === 2 ? ['#5'] : state.act === 3 ? ['#6', '#8', '#9'] : ['#10'];
     const nodes = [...document.querySelectorAll('#scene .canvas-node')].filter((n) =>
       targetIds.some((id) => n.dataset.runId === id || n.getAttribute('aria-label')?.startsWith(id + ' '))
     );
@@ -4274,13 +4300,13 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
     const centerX = (minLeft + maxRight) / 2;
     let x, y;
-    if (state.act === 1) {
+    if (state.act === 1 || state.act === 2) {
       y = Math.max(minTopY, minTop - cardH - 20);
-      const sibling = document.querySelector('#scene .canvas-node[data-run-id="#7"]');
+      const sibling = state.act === 2 ? document.querySelector('#scene .canvas-node[data-run-id="#7"]') : null;
       const siblingRect = sibling?.querySelector('.bubble-disc, .bs-disc, circle')?.getBoundingClientRect();
       const siblingRight = state.canvasScheme === 'landscape' && siblingRect ? siblingRect.right - pb.left + 20 : 16;
       x = clampX(Math.max(centerX - cardW / 2, siblingRight), y);
-    } else if (state.act === 2) {
+    } else if (state.act === 3) {
       // Anchor cleanly ABOVE the amber stall label ("停滞 · #6 / #8 / #9 样本包络重叠") and hold alert strip with 16px breathing room.
       let anchorTop = stallRect ? Math.min(minTop, stallRect.top) : minTop;
       const stripEl = $('stageAlertStrip');
@@ -4351,7 +4377,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const stripW = strip.offsetWidth || 92;
     const stripH = strip.offsetHeight || 22;
 
-    if (state.act === 2) {
+    if (state.act === 3) {
       const stallEl = document.querySelector('#scene .stage-stall-label');
       const sr = stallEl ? stallEl.getBoundingClientRect() : null;
       if (sr && sr.width > 0 && sr.height > 0 && getComputedStyle(stallEl).opacity !== '0') {
@@ -4382,7 +4408,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
           return;
         }
       }
-    } else if (state.act === 3) {
+    } else if (state.act === 4) {
       const n10 = [...document.querySelectorAll('#scene .canvas-node')].find((n) => n.dataset.runId === '#10');
       const r10 = n10 ? n10.getBoundingClientRect() : null;
       if (r10 && r10.width > 0 && r10.height > 0) {
@@ -4403,8 +4429,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   function renderStageAlertStrip() {
     const strip = $('stageAlertStrip');
     if (!strip) return;
-    const showAct3 = state.activeView === 'canvas' && state.act === 2 && state.alertHoldMode;
-    const showAct4 = state.activeView === 'canvas' && state.act === 3 && state.alertHoldMode;
+    const showAct3 = state.activeView === 'canvas' && state.act === 3 && state.alertHoldMode;
+    const showAct4 = state.activeView === 'canvas' && state.act === 4 && state.alertHoldMode;
     if (!showAct3 && !showAct4) {
       strip.hidden = true;
       return;
@@ -4424,9 +4450,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   function renderStageEvidenceCard() {
     const card = $('stageEvidenceCard');
     if (!card) return;
-    card.classList.toggle('is-compile-evidence', state.act === 1);
+    card.classList.toggle('is-compile-evidence', state.act === 1 || state.act === 2);
     document.querySelectorAll('.landscape-callout[data-run-id="#7"]').forEach(n => {
-      n.style.display = state.act === 1 && state.alertEvidenceOpen ? 'none' : '';
+      n.style.display = state.act === 2 && state.alertEvidenceOpen ? 'none' : '';
     });
     if (state.activeView === 'canvas' && atPrecisionStop() && state.alertEvidenceOpen) {
       card.innerHTML = `<header class="ev-head">
@@ -4444,16 +4470,16 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       card.hidden = false;
       return;
     }
-    if (state.activeView === 'canvas' && state.act === 1 && state.alertEvidenceOpen) {
+    if (state.activeView === 'canvas' && atPassStop() && state.alertEvidenceOpen) {
       card.innerHTML = `<header class="ev-head"><h3 class="ev-title">编译期 UB 越界拦截</h3><span class="ev-metric mono">#5 · +42 KB</span><button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
         <div class="ev-svg-wrap"><svg width="100%" height="56" viewBox="0 0 400 70" role="img" aria-label="Vec 需求 234 KB，超过 192 KB 预算 42 KB"><text x="10" y="13" fill="var(--ss-text-secondary)" font-size="10">Vec 需求 234 KB</text><text x="292" y="13" text-anchor="middle" fill="var(--ss-anomaly)" font-size="10">192 KB 预算上限</text><rect x="10" y="27" width="282" height="16" fill="var(--ss-text-secondary)" opacity=".5"/><rect x="292" y="27" width="62" height="16" fill="var(--ss-anomaly)"/><path d="M292 20V53" stroke="var(--ss-anomaly)" stroke-dasharray="3 3"/><text x="354" y="65" text-anchor="end" fill="var(--ss-anomaly)" font-size="10">+42 KB · 编译拦截</text></svg></div>
         <p class="ev-cause">三级预取需要 <strong>234 KB</strong>，P36 在分配内存时拦截了 #5。</p>
-        <footer class="ev-foot"><a class="ev-card-link" href="../../pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector">查看 P36 内存分配 ↗</a></footer>`;
+        <footer class="ev-foot"><a class="ev-primary-cta ev-jump-cta" href="../../pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector" data-tip="在 Pass 对象检查器查看 P36 内存分配"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="5" rx="1.2"/><rect x="3" y="11" width="14" height="5" rx="1.2"/><path d="M11.5 4v5M8.5 11v5"/></svg>查看 P36 内存分配</a></footer>`;
       card.hidden = false;
       return;
     }
-    const isAct3 = state.activeView === 'canvas' && state.act === 2 && state.alertEvidenceOpen;
-    const isAct4 = state.activeView === 'canvas' && state.act === 3 && state.alertEvidenceOpen;
+    const isAct3 = state.activeView === 'canvas' && state.act === 3 && state.alertEvidenceOpen;
+    const isAct4 = state.activeView === 'canvas' && state.act === 4 && state.alertEvidenceOpen;
     if (!isAct3 && !isAct4) {
       card.hidden = true;
       card.innerHTML = '';
@@ -4462,10 +4488,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const splitFooter = Boolean(state.alertDockDismissed);
 
     if (isAct3) {
+      const assignIcon = `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3.5" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="3.5" width="5.5" height="5.5" rx="1.2"/><rect x="3" y="11" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="11" width="5.5" height="5.5" rx="1.2"/></svg>`;
       const footHtml = splitFooter
-        ? `<a class="ev-card-link" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">Compute Explorer · Assignment ↗</a>
-           <button type="button" class="ev-primary-cta" data-ev-action="commit-prune-dispatch" data-tip="剪枝当前停滞的 InCore 路径，转向 24 核 SPMD 错峰编排">剪枝并转核间调度 →</button>`
-        : `<a class="ev-card-link" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">在 Compute Explorer 查看分核明细 ↗</a>`;
+        ? `<a class="ev-secondary-cta" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">${assignIcon}查看分核明细</a>
+           <button type="button" class="ev-primary-cta ev-jump-cta" data-ev-action="commit-prune-dispatch" data-tip="剪枝当前停滞的 InCore 路径，转向 24 核 SPMD 错峰编排">剪枝并转核间调度</button>`
+        : `<a class="ev-primary-cta ev-jump-cta" href="../../PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">${assignIcon}在 Compute Explorer 查看分核明细</a>`;
       card.innerHTML = `
         <header class="ev-head">
           <h3 class="ev-title">核间负载失衡</h3>
@@ -4474,15 +4501,16 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
           </button>
         </header>
-        <div class="ev-svg-wrap">${buildStageEvidenceSvg(2)}</div>
+        <div class="ev-svg-wrap">${buildStageEvidenceSvg(3)}</div>
         <p class="ev-cause"><strong>12 个核先跑完。</strong>把部分任务从慢核分给空闲核。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
     } else {
+      const diffIcon = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5V10M8 16.5V4.5M12.5 16.5V7.5M17 16.5V12"/></svg>`;
       const footHtml = splitFooter
-        ? `<button type="button" class="ev-card-link" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">多轮对照 · 边界明细 ↗</button>
-           <button type="button" class="ev-primary-cta" data-ev-action="commit-fork-fastpath" data-tip="收紧至 v3（≤ +2.0%）并基于 #10 Fork t_dim≤4 快路径">收紧 v3 并 Fork 快路径 →</button>`
-        : `<button type="button" class="ev-card-link" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">对比各 Shape 的耗时 ↗</button>`;
+        ? `<button type="button" class="ev-secondary-cta" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">${diffIcon}边界明细</button>
+           <button type="button" class="ev-primary-cta ev-jump-cta" data-ev-action="commit-fork-fastpath" data-tip="收紧至 v3（≤ +2.0%）并基于 #10 Fork t_dim≤4 快路径">收紧 v3 并 Fork 快路径</button>`
+        : `<button type="button" class="ev-primary-cta ev-jump-cta" data-ev-action="open-diff-10" data-tip="在多轮对照查看 #10 的边界 shape 退化明细">${diffIcon}对比各 Shape 的耗时</button>`;
       card.innerHTML = `
         <header class="ev-head">
           <h3 class="ev-title">小 Shape 和尾块超限</h3>
@@ -4491,7 +4519,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
           </button>
         </header>
-        <div class="ev-svg-wrap">${buildStageEvidenceSvg(3)}</div>
+        <div class="ev-svg-wrap">${buildStageEvidenceSvg(4)}</div>
         <p class="ev-cause"><strong>#10 未通过 v3。</strong>24 核静态切分下，两组耗时涨幅超过 2%。</p>
         <footer class="ev-foot">${footHtml}</footer>
       `;
@@ -4512,10 +4540,10 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         placeholder: '填写其他精度处理意见...',
       };
     }
-    if (state.act === 1) {
+    if (atPassStop()) {
       return {stage:'alert',reopenLabel:'#5 编译期内存越界 · 展开诊断与决策', question:'#5 编译期内存越界被拦截，你想如何处理？',options:[{num:'1',label:'保留三级预取，调小分块',selected:state.passDecision==='smaller-tile'},{num:'2',label:'将 UB 限为 2 槽以内，继续演进',recommended:true,selected:false}],placeholder:'填写其他优化方向...'};
     }
-    if (state.act === 2) {
+    if (state.act === 3) {
       return {
         stage: 'alert',
         reopenLabel: '#9 停滞告警 · 展开诊断与决策',
@@ -4527,7 +4555,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         placeholder: '填写其他优化方向...',
       };
     }
-    if (state.act === 3) {
+    if (state.act === 4) {
       return {
         stage: 'alert',
         reopenLabel: '#10 边界告警 · 展开诊断与决策',
@@ -4644,25 +4672,25 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if (atPrecisionStop()) {
       if (idx === 0) return openPrecision();
       recordPrecision(state);
+      state.precisionDecision = 'rollback-2';
       state.alertDockDraft = '';
       state.alertDockFeedback = '';
       state.inspectorOpen = false;
-      state.runs.push(...D.BASE_RUNS.filter(r => r.round === 3).map(r => ({ ...r, isRunning: false })));
-      startEvolution(3, true);
+      goToStoryAct(2);
       return;
     }
-    if (state.act === 1) {
+    if (atPassStop()) {
       state.passDecision = idx === 1 ? 'ub-ban' : 'smaller-tile';
       if (idx === 1) {
         state.reflexionRules.unshift({id:'rx-1',source:'Pass 编译观测 · #5 / P36',rule:'UB 同时驻留不超过 2 槽位；禁止三级预取超出 192 KB 预算。'});
-        goToStoryAct(2);
+        goToStoryAct(3);
       } else {
         state.alertDockFeedback = '已记录：保持三级预取思路，尝试调小分块。';
         renderAlertExperience();
       }
       return;
     }
-    if (state.act === 2) {
+    if (state.act === 3) {
       if (idx === 0) {
         state.story.refute.choice = 'keep-incore';
         state.alertDockDismissed = true;
@@ -4679,12 +4707,12 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
           title: '专家拍板 · 停滞反证',
           detail: '剪枝停滞 InCore，转向 24 核 SPMD 错峰编排',
         });
-        goToStoryAct(3);
+        goToStoryAct(4);
       }
       return;
     }
 
-    if (state.act === 3) {
+    if (state.act === 4) {
       if (idx === 0) {
         applyGateDecision('tighten-v3');
         state.story.gate.choice = 'tighten-v3';
@@ -4705,7 +4733,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
           title: '专家拍板 · 边界收紧与路线分岔',
           detail: '收紧至 v3（≤ +2.0%），保留 #10 24核收益并 Fork t_dim≤4 快路径',
         });
-        goToStoryAct(4);
+        goToStoryAct(5);
       }
     }
   }
@@ -6280,22 +6308,22 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       const s = state.story[key];
       const chosen = s.choice;
       const selectedOptionId = Object.keys(CHOICE_BY_OPTION).find((o) => CHOICE_BY_OPTION[o] === chosen) || null;
-      const locked = state.act >= 4
-        || (key === 'refute' && state.act === 3)
-        || (key === 'gate' && state.act <= 2)
-        || (key === 'fork' && (state.act < 3 || state.story.gate.choice !== 'tighten-v3'));
+      const locked = state.act >= 5
+        || (key === 'refute' && state.act === 4)
+        || (key === 'gate' && state.act <= 3)
+        || (key === 'fork' && (state.act < 4 || state.story.gate.choice !== 'tighten-v3'));
       const statusNotes = {
         'prune-dispatch': '✓ 已转向 24 核错峰编排',
         'keep-incore': '✓ 保持单核微调',
         'tighten-v3': '✓ v3 硬门禁已生效',
         'ship-v1': '✓ 按 v1 放行',
-        'fork-fastpath': state.act >= 4 ? '✓ 已派生快路径 · 收敛至 #11' : '✓ 已派生快路径',
+        'fork-fastpath': state.act >= 5 ? '✓ 已派生快路径 · 收敛至 #11' : '✓ 已派生快路径',
         'rollback-base': '✓ 已回退 #3/#9',
       };
       const statusNote = chosen ? statusNotes[chosen] : key === 'fork' && locked ? '需先确认门禁' : '待确认';
-      const links = (tpl.links || []).filter((link) => link.action !== 'compare-10-11' || state.act >= 4);
+      const links = (tpl.links || []).filter((link) => link.action !== 'compare-10-11' || state.act >= 5);
       const chips = key === 'fork'
-        ? [{ text: '保留 24 核收益', cls: 'is-purple' }, state.act >= 4
+        ? [{ text: '保留 24 核收益', cls: 'is-purple' }, state.act >= 5
           ? { text: '→ #11 · 6/6 通过', cls: 'is-pass' } : { text: '新增快路径', cls: '' }]
         : tpl.chips || [];
       return { ...tpl, key, chosen: Boolean(chosen), selectedOptionId, statusNote, locked, links, chips };
@@ -6303,7 +6331,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   }
 
   function renderDecisionCards() {
-    const cards = getDecisionCards().filter((c) => state.act >= 3 || c.key === 'refute');
+    const cards = getDecisionCards().filter((c) => state.act >= 4 || c.key === 'refute');
     const pending = getPendingDecisionCount();
     $('auditPanelSub').textContent = pending > 0 ? `${pending} 项待确认` : '已全部确认';
     $('auditCardsContainer').innerHTML = cards.map((c, i) => {
@@ -6382,15 +6410,15 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         } else if (act === 'goto-boundary') {
           $('auditPanel').hidden = true;
           $('auditToggle').setAttribute('aria-expanded', 'false');
-          goToStoryAct(3);
+          goToStoryAct(4);
         } else if (act === 'goto-converged') {
           $('auditPanel').hidden = true;
           $('auditToggle').setAttribute('aria-expanded', 'false');
-          goToStoryAct(4);
+          goToStoryAct(5);
         } else if (act === 'goto-stagnation') {
           $('auditPanel').hidden = true;
           $('auditToggle').setAttribute('aria-expanded', 'false');
-          goToStoryAct(2);
+          goToStoryAct(3);
         }
       };
     });
@@ -6454,16 +6482,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       $('contractDrawer').scrollTop=0;
       $('cdHeadToggle').focus({preventScroll:true});
     });
-    on('playbackBtn','click',()=>{
-      if (!atPrecisionStop()) return togglePlayback();
-      state.alertDockDismissed = false;
-      state.alertEvidenceOpen = true;
-      renderAlertExperience();
-    });
+    on('playbackBtn','click',togglePlayback);
     on('alertReopenPill','click',()=>{
       state.alertDockDismissed = false;
       state.alertHoldMode = false;
-      if ([1, 2, 3].includes(state.act)) {
+      if ([1, 2, 3, 4].includes(state.act)) {
         state.alertEvidenceOpen = true;
       }
       renderAlertExperience();
@@ -6576,8 +6599,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
           if (next) setStoryChoice(key, next);
           break;
         }
-        case 'goto-boundary': goToStoryAct(3); closeInterventionCard(); break;
-        case 'goto-converged': goToStoryAct(4); closeInterventionCard(); break;
+        case 'goto-boundary': goToStoryAct(4); closeInterventionCard(); break;
+        case 'goto-converged': goToStoryAct(5); closeInterventionCard(); break;
         case 'open-cc': closeInterventionCard(); openContractChangeCard(getCanonicalV1V3Transition()); break;
         case 'open-fork': openInterventionCard('ha-fork'); break;
         case 'perf-lane': {
@@ -6754,16 +6777,16 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   const params = new URLSearchParams(location.search);
   const saved = loadSavedViewState();
   const requestedAct = Number(params.get('act'));
-  const hasUrlAct = Number.isInteger(requestedAct) && requestedAct >= 1 && requestedAct <= 5;
+  const hasUrlAct = Number.isInteger(requestedAct) && requestedAct >= 1 && requestedAct <= 6;
   const requestedView = params.get('view');
   const validViews = ['canvas', 'diff', 'gate'];
-  const restoredView = requestedAct === 1 || (requestedAct === 2 && !requestedView) ? 'canvas' : validViews.includes(requestedView)
+  const restoredView = requestedAct === 1 || ((requestedAct === 2 || requestedAct === 3) && !requestedView) ? 'canvas' : validViews.includes(requestedView)
     ? requestedView
     : (saved && validViews.includes(saved.activeView) ? saved.activeView : 'canvas');
   let bootAct = hasUrlAct
     ? requestedAct - 1
-    : (saved && Number.isInteger(saved.act) && saved.act >= 0 && saved.act <= 4 ? saved.act : 0);
-  if (bootAct === 0 && restoredView !== 'canvas') bootAct = 4;
+    : (saved && Number.isInteger(saved.act) && saved.act >= 0 && saved.act <= 5 ? saved.act : 0);
+  if (bootAct === 0 && restoredView !== 'canvas') bootAct = 5;
   if (saved && (saved.theme === 'dark' || saved.theme === 'light')) state.theme = saved.theme;
   if (saved?.skin === 'soft-gradient') state.skin = saved.skin;
   document.documentElement.dataset.skin = state.skin;
@@ -6772,7 +6795,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   });
   if (saved && saved.canvasScheme) state.canvasScheme = saved.canvasScheme;
   const round = bootAct === 1 ? Number(params.get('round')) : 0;
-  const directRound = round === 2 || round === 3 ? round : 0;
+  if (bootAct === 1 && round === 3) bootAct = 2;
+  const directRound = bootAct === 1 && round === 2 ? 2 : 0;
   loadActSnapshot(bootAct, { defaultView: restoredView, round: directRound });
   if (atPrecisionStop() && params.get('precisionDisposition') === 'rollback-2') {
     showPrecisionFeedback();
