@@ -4437,7 +4437,7 @@ return { persistView, loadSavedViewState };
 
   // ---------- Global Static Wiring ----------
   // Open stage: one shared object model, one camera per scheme, no layout docks.
-  let stagePositions = {}, stageSize={w:0,h:0}, activeMetric='latency';
+  let stagePositions = {}, stageSize={w:0,h:0}, activeMetric='latency', embedPanelMode=null;
   const C={neutral:'var(--ss-text-muted)',accent:'var(--primary)',adopted:'var(--ss-pass)',regress:'var(--ss-anomaly)',muted:'var(--ss-text-muted)',text:'var(--ss-text)',line:'var(--ss-boundary)'};
   // Bold editorial round scale: R0 28 → R7 68 → fork 72 (proportionally down-scaled on small stages).
   const WAVE_RADII=[28,33,38,43,48,54,61,68,72];
@@ -6201,6 +6201,9 @@ return { persistView, loadSavedViewState };
     return innerWidth<=1100 || (state.contractDrawerOpen && innerWidth<=1480);
   }
   function plotBounds(w,h) {
+    if (embedPanelMode === 'landscape-tall') {
+      return { left: 92, right: w - 184, top: 72, bottom: h - 126 };
+    }
     // Extra breathing room around the enlarged sculptural spheres and the stall label.
     const compact=w<=1100 || separateCanvasFooter();
     const left=compact?76:(state.contractDrawerOpen?84:118);
@@ -8204,7 +8207,8 @@ return { persistView, loadSavedViewState };
     state.theme = document.documentElement.dataset.theme = params.get('theme');
   }
   const panel = params.get('embedPanel');
-  const EMBED_PANELS = ['contract','gates','release','contract-change','landscape','landscape-stall','landscape-endpoint','landscape-recover'];
+  const EMBED_PANELS = ['contract','gates','release','contract-change','landscape','landscape-tall','landscape-stall','landscape-endpoint','landscape-recover'];
+  embedPanelMode = panel;
   if (EMBED_PANELS.includes(panel)) {
     const root = document.createElement('div');
     root.id = 'storyPanel';
@@ -8362,6 +8366,20 @@ return { persistView, loadSavedViewState };
       const minY = Math.min(bounds.top - 54, ...pts.map(p => p.cy - p.r - 48));
       const maxY = Math.max(bounds.bottom + 84, ...pts.map(p => p.cy + p.r + 58));
       setFittedViewBox(stage, 44, minY, 1528, maxY, 1340 / 388);
+    } else if (panel === 'landscape-tall') {
+      const w = 1040, h = 720;
+      const stage = renderStaticLandscape(w, h);
+      const scene = $('scene');
+      const boxes = [...scene.children].filter(el => {
+        const cs = getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0;
+      }).map(el => el.getBBox()).filter(b => b.width > 0 || b.height > 0);
+      const pts = Object.values(stagePositions);
+      const minX = Math.min(...boxes.map(b => b.x), ...pts.map(p => p.cx - p.r)) - 14;
+      const maxX = Math.max(...boxes.map(b => b.x + b.width), ...pts.map(p => p.cx + p.r)) + 14;
+      const minY = Math.min(...boxes.map(b => b.y), ...pts.map(p => p.cy - p.r)) - 12;
+      const maxY = Math.max(...boxes.map(b => b.y + b.height), ...pts.map(p => p.cy + p.r)) + 12;
+      setFittedViewBox(stage, minX, minY, maxX, maxY, w / h);
     } else {
       const stage = renderStaticLandscape(1540, 740);
       const cropFocus = {
