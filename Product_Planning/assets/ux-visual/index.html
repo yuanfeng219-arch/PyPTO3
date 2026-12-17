@@ -4,6 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>构建 PyPTO 全栈可观测与 AI-Native 研发体验体系 · 视觉化 PPT 稿</title>
+  <script>
+    // Apply the requested palette before the first paint, even in a direct slide link.
+    (() => {
+      let theme = new URLSearchParams(location.search).get('theme');
+      if (theme !== 'dark' && theme !== 'light') {
+        try { theme = localStorage.getItem('pypto.ux-visual.theme'); } catch {}
+      }
+      document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+    })();
+  </script>
   <style>
     :root {
       --slide-inset: 28px;
@@ -21,6 +31,8 @@
       --text-2: #515c6c;
       --muted: #677182;
       --primary: #5660ba;
+      --primary-solid: #5660ba;
+      --section-accent: var(--violet);
       --primary-soft: rgba(86,96,186, 0.09);
       --primary-border: rgba(86,96,186, 0.28);
       --violet: #6b62bb;
@@ -41,26 +53,35 @@
     }
 
     html[data-theme="dark"] {
-      --surface: #12151d;
-      --surface-2: #191e2a;
-      --surface-3: #22293a;
-      --border: #272f42;
-      --border-strong: #39445c;
-      --text: #f3f6fb;
-      --text-2: #c4ccdc;
-      --muted: #8a95ab;
-      --primary: #9bade6;
-      --primary-soft: rgba(155,173,230, 0.15);
-      --primary-border: rgba(155,173,230, 0.36);
-      --violet: #bcb1ef;
-      --violet-soft: rgba(188,177,239, 0.15);
-      --emerald: #b9cbf4;
-      --emerald-soft: rgba(185,203,244, 0.14);
+      color-scheme: dark;
+      /* Neutral surfaces at every depth. Accent colors belong to text and data. */
+      --bg: #000;
+      --stage-bg: var(--bg);
+      --surface: #000;
+      --surface-2: #191919;
+      --surface-3: #292929;
+      --frame-bg: #101010;
+      --border: #383838;
+      --border-strong: #707070;
+      --text: #f5f5f5;
+      --text-2: #ccc;
+      --muted: #aaa;
+      --primary: #acbaff;
+      --primary-solid: #484848;
+      --primary-soft: var(--surface-3);
+      --primary-border: #585858;
+      --violet: #c0afff;
+      --violet-soft: var(--surface-3);
+      --emerald: #9fcaff;
+      --emerald-soft: var(--surface-3);
       --amber: #b9cbf4;
-      --amber-soft: rgba(185,203,244, 0.14);
-      --rose: #bcb1ef;
-      --rose-soft: rgba(188,177,239, 0.14);
-      --frame-bg: #0b0d12;
+      --amber-soft: var(--surface-3);
+      --rose: #d4b5ff;
+      --rose-soft: var(--surface-3);
+      --media-bg: var(--frame-bg);
+      --media-panel: var(--surface-2);
+      --media-header: var(--surface-3);
+      --media-badge: #ccc;
     }
 
     * { box-sizing: border-box; }
@@ -129,12 +150,12 @@
     .counter { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 54px; text-align: center; }
 
     /* ── Stage & 16:9 Scaling ── */
-    html[data-view="slide"] body { overflow: hidden; background: #090b10; }
+    html[data-view="slide"] body { overflow: hidden; background: var(--stage-bg, #090b10); }
     html[data-view="slide"] .stage {
       position: fixed; inset: 0;
       display: grid; place-items: center;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-      background: #090b10; overflow: hidden;
+      background: var(--stage-bg, #090b10); overflow: hidden;
     }
     html[data-view="scroll"] body { background: var(--surface-3); }
     html[data-view="scroll"] .stage {
@@ -336,7 +357,7 @@
       border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #eef2ff;
     }
     .proto-btn:hover { background: rgba(255,255,255,0.14); }
-    .proto-btn--primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .proto-btn--primary { background:var(--primary-solid); border-color: var(--primary); color: #fff; }
     .proto-viewport {
       flex: 1; min-height: 0; position: relative; overflow: hidden; background: #0f1117;
     }
@@ -448,7 +469,7 @@
     }
     .cta-badge {
       width: 44px; height: 44px; border-radius: 12px;
-      background: var(--primary); color: #fff;
+      background:var(--primary-solid); color: #fff;
       font-family: var(--font-mono); font-size: 18px; font-weight: 800;
       display: grid; place-items: center; flex-shrink: 0;
     }
@@ -964,7 +985,7 @@
       width: 100%;
       padding: 14px 18px;
       border-radius: 12px;
-      background: var(--primary);
+      background:var(--primary-solid);
       border: 0;
       color: #fff;
       font-family: var(--font-sans);
@@ -1034,7 +1055,7 @@
       flex-shrink: 0;
     }
     .ux-hl-tab.is-active .ux-hl-num {
-      background: var(--primary);
+      background:var(--primary-solid);
       border-color: var(--primary);
       color: #fff;
     }
@@ -1068,7 +1089,7 @@
     .p14-hl-pill:hover { border-color: var(--primary-border); color: var(--text); }
     .p14-hl-pill.is-active {
       border-color: var(--primary);
-      background: var(--primary);
+      background:var(--primary-solid);
       color: #fff;
     }
     .p14-hl-pill i {
@@ -1238,7 +1259,7 @@
       flex-shrink: 0;
     }
     .p14-hl-card.is-active i {
-      background: var(--primary);
+      background:var(--primary-solid);
       border-color: var(--primary);
       color: #fff;
     }
@@ -1370,7 +1391,7 @@
       color: var(--primary);
     }
     .p18-step-dot.is-active {
-      background: var(--primary);
+      background:var(--primary-solid);
       border-color: var(--primary);
       color: #fff;
       box-shadow: 0 3px 10px rgba(86,96,186, 0.22);
@@ -1559,7 +1580,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--primary);
+      background:var(--primary-solid);
       color: #fff;
       display: grid;
       place-items: center;
@@ -1895,7 +1916,7 @@
       gap: 6px;
       padding: 3px 9px;
       border-radius: 999px;
-      background: var(--primary);
+      background:var(--primary-solid);
       color: #fff;
       font-family: var(--font-mono);
       font-size: 10px;
@@ -2076,7 +2097,7 @@
       border: 0;
       padding: 5px 12px;
       border-radius: 999px;
-      background: var(--primary);
+      background:var(--primary-solid);
       color: #fff;
       font-family: var(--font-mono);
       font-size: 11px;
@@ -2203,41 +2224,41 @@
     .ha-title-row .s-title { min-width:0 }
     .ha-nav a { display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;text-decoration:none }
     .contract-grid { flex:1;min-height:0;display:grid;grid-template-columns:400px 1fr;grid-template-rows:1fr 1fr;gap:12px }
-    .contract-grid>div { display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#f4f5f8;border:1px solid #dfe3eb;border-radius:16px;min-height:0 }
+    .contract-grid>div { display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:var(--surface-2);border:1px solid #dfe3eb;border-radius:16px;min-height:0 }
     .contract-grid>div:first-child { grid-row:span 2;background:#e8edf7 }
-    .contract-grid header { display:flex;align-items:center;gap:10px;color:#515c6c;font-size:14px }
+    .contract-grid header { display:flex;align-items:center;gap:10px;color:var(--text-2);font-size:14px }
     .contract-grid strong { font-size:17px;color:#152841 }
     .contract-grid header>span { margin-left:auto }
     .contract-grid iframe,.terrain iframe { flex:1;width:100%;min-height:0;border:1px solid #2b2e35;border-radius:12px;background:#0e0f12;box-shadow:0 4px 12px rgba(37,44,57,.18);color-scheme:dark }
     .contract-grid button { font:inherit;font-size:13px;font-weight:650;border:0;border-radius:7px;padding:3px 12px;cursor:pointer;background:#e5ebf5;color:#566680 }
-    .contract-grid button[aria-pressed=true] { background:var(--primary);color:white }
+    .contract-grid button[aria-pressed=true] { background:var(--primary-solid);color:white }
 
     .ha .s-body > a.s-tag { align-self:flex-end }
     .issue-open, .ce-open-link { display:inline-flex;gap:6px;align-items:center;border:1px solid #d5e2fa;background:var(--primary-soft,#e8edf7);color:var(--primary,#5660ba);font:600 12.5px/18px var(--font-sans,sans-serif);padding:6px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;flex-shrink:0;text-decoration:none;transition:background .15s,border-color .15s }
     .issue-open:hover, .ce-open-link:hover { background:#e8edf7;border-color:#b9cbf4 }
-    .issue-modal a { color:#5660ba;text-decoration:none }
+    .issue-modal a { color:var(--primary);text-decoration:none }
     .issue-modal { margin:auto;width:min(660px,92vw);padding:0;border:0;border-radius:22px;color:#192b45;box-shadow:0 22px 90px #10284b33 }
     .issue-modal::backdrop { background:#0f203761;backdrop-filter:blur(4px) }
     .issue-modal>div { padding:34px;background:white;font-size:17px;line-height:1.7 }
     .issue-modal button { float:right;border:0;background:#edf2fa;color:#344661;border-radius:50%;width:34px;height:34px;font-size:22px;cursor:pointer }
     .issue-modal h2 { margin:18px 0 10px;font-size:24px }
-    .issue-modal p { margin:12px 0;color:#515c6c }
-    .issue-modal b { display:block;padding:16px;background:#e8edf7;color:#5660ba;border-radius:12px;margin:20px 0 }
+    .issue-modal p { margin:12px 0;color:var(--text-2) }
+    .issue-modal b { display:block;padding:16px;background:#e8edf7;color:var(--primary);border-radius:12px;margin:20px 0 }
     .issue-modal.is-voice > div { padding:28px 32px 30px }
     .issue-voice-top { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px }
     .issue-voice-top button { float:none;flex:none }
-    .issue-voice-top a { font-size:13.5px;font-weight:650;color:#5660ba;text-decoration:none }
+    .issue-voice-top a { font-size:13.5px;font-weight:650;color:var(--primary);text-decoration:none }
     .issue-voice-top a:hover { text-decoration:underline }
     .issue-voice-who { display:flex;align-items:center;gap:12px;margin-bottom:18px }
     .issue-voice-ava { width:48px;height:48px;border-radius:50%;overflow:hidden;background:#e8edf7;border:2px solid #fff;box-shadow:0 3px 12px rgba(37,44,57,.14);flex:none }
     .issue-voice-ava img { width:100%;height:100%;display:block;object-fit:cover }
     .issue-voice-meta { display:flex;flex-direction:column;gap:3px }
-    .issue-voice-role { font-size:16px;font-weight:800;color:#252c39;line-height:1.25 }
-    .issue-voice-src { font-family:var(--font-mono);font-size:12px;color:#677182 }
-    .issue-voice-quote { display:flex;align-items:flex-start;gap:10px;padding:18px 20px;border-radius:14px;background:#f4f5f8;border:1px solid #dfe3eb;border-left:3px solid #5660ba }
-    .issue-voice-qmark { font-family:Georgia,serif;font-size:40px;line-height:.8;color:#5660ba;opacity:.42;flex:none;margin-top:2px;user-select:none }
+    .issue-voice-role { font-size:16px;font-weight:800;color:var(--text);line-height:1.25 }
+    .issue-voice-src { font-family:var(--font-mono);font-size:12px;color:var(--muted) }
+    .issue-voice-quote { display:flex;align-items:flex-start;gap:10px;padding:18px 20px;border-radius:14px;background:var(--surface-2) }
+    .issue-voice-qmark { font-family:Georgia,serif;font-size:40px;line-height:.8;color:var(--primary);opacity:.42;flex:none;margin-top:2px;user-select:none }
     .issue-voice-txt { font-size:15px;line-height:1.68;color:#334155;font-weight:500 }
-    .issue-voice-txt b { display:inline;padding:0;margin:0;background:none;border-radius:0;color:#252c39;font-weight:750 }
+    .issue-voice-txt b { display:inline;padding:0;margin:0;background:none;border-radius:0;color:var(--text);font-weight:750 }
     .issue-voice-list { display:flex;flex-direction:column;gap:16px }
     .issue-modal.is-multi { width:min(720px,92vw) }
     .issue-modal.is-multi > div { padding:24px 30px 26px }
@@ -2252,11 +2273,11 @@
     .ha-graphic { flex:1;min-height:0;width:100%;font-weight:650;font-variant-numeric:tabular-nums }
     .ha-graphic a:hover { text-decoration:underline }
     .terrain { flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 205px;gap:12px }
-    .terrain>div { padding:10px 14px;border:1px solid #dde5f1;background:#f4f5f8;border-radius:16px;display:flex;flex-direction:column;gap:7px;min-height:0;font-size:13.5px;color:#515c6c }
+    .terrain>div { padding:10px 14px;border:1px solid #dde5f1;background:var(--surface-2);border-radius:16px;display:flex;flex-direction:column;gap:7px;min-height:0;font-size:13.5px;color:var(--text-2) }
     .terrain>div:first-child { grid-column:span 3;background:#e8edf7 }
     .terrain header { display:flex;align-items:center;gap:10px;font-size:13.5px }
-    .terrain strong { font-size:16px;color:#252c39;white-space:nowrap }
-    .terrain a { color:#5660ba;margin-left:auto;font-weight:600;font-size:13px;white-space:nowrap }
+    .terrain strong { font-size:16px;color:var(--text);white-space:nowrap }
+    .terrain a { color:var(--primary);margin-left:auto;font-weight:600;font-size:13px;white-space:nowrap }
 
     /* P18 (section #p19) · Native 1328×512 Concentric Rings + Organic Backdrop Groups */
     .ov-thumb-canvas .p19-concentric .s-head { align-items:flex-end;margin-bottom:12px }
@@ -2348,10 +2369,10 @@
     .p20-actions { display:grid;grid-template-columns:repeat(3,1fr);gap:18px;flex:none }
     .p20-act-card { background:#fff;border:1px solid #dfe3eb;border-radius:18px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 10px rgba(37,44,57,.03) }
     .p20-act-head { display:flex;align-items:baseline;gap:10px }
-    .p20-idx { font-family:var(--font-mono);font-size:12px;font-weight:750;color:#5660ba;letter-spacing:.04em }
-    .p20-act-head strong { font-size:18px;font-weight:750;color:#252c39;letter-spacing:-.01em }
-    .p20-act-head span:last-child { margin-left:auto;font-size:13px;color:#677182;font-weight:500 }
-    .p20-viz { height:110px;border-radius:12px;background:#f4f5f8;border:1px solid #eef2f7;overflow:hidden;display:flex;align-items:center;justify-content:center }
+    .p20-idx { font-family:var(--font-mono);font-size:12px;font-weight:750;color:var(--primary);letter-spacing:.04em }
+    .p20-act-head strong { font-size:18px;font-weight:750;color:var(--text);letter-spacing:-.01em }
+    .p20-act-head span:last-child { margin-left:auto;font-size:13px;color:var(--muted);font-weight:500 }
+    .p20-viz { height:110px;border-radius:12px;background:var(--surface-2);border:1px solid #eef2f7;overflow:hidden;display:flex;align-items:center;justify-content:center }
     .p20-viz svg { width:100%;height:100%;display:block }
 
     .p20-bridge { height:48px;flex:none;width:100%;display:block }
@@ -2359,10 +2380,10 @@
     .p20-loop { flex:1;min-height:0;background:#f7faff;border:1px solid #dbe6f6;border-radius:20px;padding:18px 22px;display:grid;grid-template-columns:372px 32px 1fr;gap:8px;align-items:stretch }
     .p20-rule-box { background:#fff;border:1px solid #dfe3eb;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between }
     .p20-box-head { display:flex;align-items:center;justify-content:space-between;gap:8px }
-    .p20-box-head strong { font-size:17px;font-weight:750;color:#252c39 }
-    .p20-box-head span { font-size:12px;font-weight:600;color:#5660ba;background:#edf4ff;padding:2px 10px;border-radius:999px }
+    .p20-box-head strong { font-size:17px;font-weight:750;color:var(--text) }
+    .p20-box-head span { font-size:12px;font-weight:600;color:var(--primary);background:#edf4ff;padding:2px 10px;border-radius:999px }
     .p20-rule-list { display:flex;flex-direction:column;gap:10px;margin:auto 0 }
-    .p20-rule-item { display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#f4f5f8;border:1px solid #edf2f7;font-size:14.5px;font-weight:650;color:#1e293b }
+    .p20-rule-item { display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--surface-2);border:1px solid #edf2f7;font-size:14.5px;font-weight:650;color:#1e293b }
     .p20-rule-item b { flex:none;color:#565eb4;align-self:flex-start }
     .p20-decision { font-size:16px;line-height:1.45;font-weight:550;color:#39455b;margin:0 }
     .p20-stage .p20-rule-item { padding:10px 12px;line-height:1.45;font-weight:500 }
@@ -2380,12 +2401,12 @@
     /* P21 Release Gate True Dark Embed */
     .p21-stage { flex:1;min-height:0;display:flex;flex-direction:column;gap:12px }
     .p21-embed-card { flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#e8edf7;border:1px solid #dbe5f4;border-radius:16px }
-    .p21-embed-card header { display:flex;align-items:center;gap:12px;font-size:13.5px;color:#515c6c }
-    .p21-embed-card strong { font-size:16px;color:#252c39;white-space:nowrap }
-    .p21-embed-card a { margin-left:auto;color:#5660ba;font-weight:600;font-size:13px;white-space:nowrap }
+    .p21-embed-card header { display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--text-2) }
+    .p21-embed-card strong { font-size:16px;color:var(--text);white-space:nowrap }
+    .p21-embed-card a { margin-left:auto;color:var(--primary);font-weight:600;font-size:13px;white-space:nowrap }
     .p21-embed-card iframe { flex:1;width:100%;min-height:0;border:1px solid #2b2e35;border-radius:12px;background:#0e0f12;box-shadow:0 4px 14px rgba(37,44,57,.2);color-scheme:dark }
     .p21-chips { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:none }
-    .p21-chip { display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f4f5f8;border:1px solid #dfe3eb;border-radius:12px;font-size:13.5px;color:#50627c }
+    .p21-chip { display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface-2);border:1px solid #dfe3eb;border-radius:12px;font-size:13.5px;color:#50627c }
     .p21-chip strong { font-size:14.5px;color:#0f1f38;white-space:nowrap }
 
     /* ── Agenda 5-card layout for the added Compute Explorer section ── */
@@ -2429,12 +2450,12 @@
       padding: 13px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
     }
     html[data-theme="dark"] .ce-arch-core {
-      background: rgba(155,173,230, 0.14); border-color: rgba(155,173,230, 0.36);
+      background: var(--surface-3); border-color: var(--border);
     }
     .ce-arch-core-left { display: flex; align-items: baseline; gap: 12px; }
     .ce-arch-core-left strong { font-size: 20px; font-weight: 800; color: #252c39; letter-spacing: -0.01em; }
     html[data-theme="dark"] .ce-arch-core-left strong { color: #e8edf7; }
-    .ce-arch-core-left span { font-size: 13.5px; color: #516e9f; font-weight: 600; }
+    .ce-arch-core-left span { font-size: 13.5px; color: var(--emerald); font-weight: 600; }
     html[data-theme="dark"] .ce-arch-core-left span { color: #9db8f8; }
     .ce-arch-layers {
       display: flex; align-items: center; gap: 8px;
@@ -2462,7 +2483,7 @@
       flex: 1; min-height: 0; border-radius: 12px; background: #f4f5f8; border: 1px solid #eef2f7;
       overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 6px;
     }
-    html[data-theme="dark"] .ce-arch-card-viz { background: #141925; border-color: #273044; }
+    html[data-theme="dark"] .ce-arch-card-viz { background: var(--frame-bg); border-color: var(--border); }
     .ce-arch-card-viz svg { width: 100%; height: 100%; display: block; }
 
     .ce-arch-loop {
@@ -2470,11 +2491,11 @@
       background: #f4f5f8; border: 1px solid #dfe3eb; border-radius: 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    html[data-theme="dark"] .ce-arch-loop { background: #181f2e; border-color: #2a3449; }
+    html[data-theme="dark"] .ce-arch-loop { background: var(--surface-2); border-color: var(--border); }
     .ce-arch-loop-step { font-size: 13.5px; font-weight: 650; color: var(--text); white-space: nowrap; }
     .ce-arch-loop-arrow { color: var(--primary); font-size: 15px; font-weight: 700; flex: none; }
     .ce-arch-loop-end {
-      padding: 7px 18px; border-radius: 10px; background: var(--primary); color: #fff;
+      padding: 7px 18px; border-radius: 10px; background:var(--primary-solid); color: #fff;
       font-size: 13.5px; font-weight: 700; white-space: nowrap;
     }
 
@@ -2488,8 +2509,8 @@
       padding: 10px 14px; background: #f4f5f8; border: 1px solid #dfe3eb; border-radius: 16px;
     }
     .ce-embed-card.is-hero { background: #e8edf7; border-color: #dbe5f4; }
-    html[data-theme="dark"] .ce-embed-card { background: #171d2a; border-color: #283145; }
-    html[data-theme="dark"] .ce-embed-card.is-hero { background: #1a2336; border-color: #304266; }
+    html[data-theme="dark"] .ce-embed-card { background: var(--surface-2); border-color: var(--border); }
+    html[data-theme="dark"] .ce-embed-card.is-hero { background: var(--surface-3); border-color: var(--border); }
     .ce-embed-card header {
       display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: #515c6c; flex: none;
     }
@@ -2514,7 +2535,7 @@
       width: 118%; height: 118%; transform: scale(0.8475);
     }
     html[data-theme="dark"] .p21-chip {
-      background: #171d2a; border-color: #283145; color: #a7b4cc;
+      background: var(--surface-2); border-color: var(--border); color: #a7b4cc;
     }
     html[data-theme="dark"] .p21-chip strong { color: #e8edf7; }
 
@@ -2541,7 +2562,7 @@
       <button class="ctrl-btn" id="btnNotes" title="快捷键 N">讲稿</button>
       <button class="ctrl-btn" id="btnView">长文审阅</button>
       <button class="ctrl-btn" id="btnFullscreen" title="快捷键 F">全屏</button>
-      <button class="ctrl-btn" id="btnTheme">深色</button>
+      <button class="ctrl-btn" id="btnTheme" type="button" aria-keyshortcuts="T" title="切换明暗主题 (T)">深色</button>
     </div>
   </header>
 
@@ -2567,7 +2588,7 @@
               <strong>快捷键帮助</strong><br />
               <strong>↑ / ↓</strong> 逐步回退 / 前进（含翻页）<br />
               <strong>← / →</strong> 整页切换<br />
-              <strong>F</strong> 全屏 · <strong>G</strong> 全览 · <strong>N</strong> 讲稿
+              <strong>F</strong> 全屏 · <strong>G</strong> 全览 · <strong>N</strong> 讲稿 · <strong>T</strong> 明暗切换
             </div>
           </details>
         </div>
@@ -2629,7 +2650,7 @@
 
     <!-- ==================== P03 · 趋势一：角色与杠杆重构 ==================== -->
     <section class="slide-wrap" data-chapter="1" data-title="模型与算子开发中的分工变化：从人工串行执行转向人机协同的“定义—纠偏—验收”">
-      <article class="slide">
+      <article class="slide slide--workflow">
         <div class="s-head">
           <div>
             <div class="s-kicker">01 趋势与标杆洞察 · 趋势</div>
@@ -3108,12 +3129,12 @@
           <!-- Main Visual Stage: 4 Real Official NVIDIA Screenshots (Systems -> Compute -> Nsight Copilot Sidebar) -->
           <div style="flex:1; min-height:0; display:grid; grid-template-columns: 0.96fr 68px 0.88fr 12px 0.68fr; gap:0; align-items:stretch;">
             <!-- Col 1: Nsight Systems Timeline -->
-            <div style="display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:#14171f; border:1px solid var(--border-strong); min-height:0;">
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; background:#1b1f2b; border-bottom:1px solid #2b3244; flex-shrink:0;">
+            <div style="display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:var(--media-panel, #14171f); border:1px solid var(--border-strong); min-height:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; background:var(--media-header, #1b1f2b); border-bottom:1px solid #2b3244; flex-shrink:0;">
                 <span class="s-caption" style="font-family:var(--font-mono); font-weight:800; color:#9bade6; letter-spacing:0.05em;">01 / NSIGHT SYSTEMS · 系统时间轴</span>
                 <span style="font-size:14px; color:#9aa6be;">右键 Profile Kernel</span>
               </div>
-              <div style="flex:1; min-height:0; padding:6px; display:flex; align-items:center; justify-content:center; background:#0f1218;">
+              <div style="flex:1; min-height:0; padding:6px; display:flex; align-items:center; justify-content:center; background:var(--media-bg, #0f1218);">
                 <img loading="lazy" decoding="async" src="../benchmarks/nsight-systems-timeline-gui.png" alt="NVIDIA Nsight Systems 时间轴与右键下钻 Profile Kernel 官方界面截图" style="width:100%; height:100%; object-fit:contain; border-radius:6px;" />
               </div>
             </div>
@@ -3143,22 +3164,22 @@
 
             <!-- Col 2: Nsight Compute Roofline + Speed of Light -->
             <div style="display:grid; grid-template-rows: 0.94fr 1.06fr; gap:10px; min-height:0;">
-              <div style="display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:#14171f; border:1px solid var(--border-strong); min-height:0;">
-                <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 11px; background:#1b1f2b; border-bottom:1px solid #2b3244; flex-shrink:0;">
+              <div style="display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:var(--media-panel, #14171f); border:1px solid var(--border-strong); min-height:0;">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 11px; background:var(--media-header, #1b1f2b); border-bottom:1px solid #2b3244; flex-shrink:0;">
                   <span class="s-caption" style="font-family:var(--font-mono); font-weight:800; color:#b9cbf4; letter-spacing:0.05em;">02 / COMPUTE · ROOFLINE</span>
                   <span style="font-size:14px; color:#9aa6be;">算力与访存边界</span>
                 </div>
-                <div style="flex:1; min-height:0; padding:5px; display:flex; align-items:center; justify-content:center; background:#1c1f24;">
+                <div style="flex:1; min-height:0; padding:5px; display:flex; align-items:center; justify-content:center; background:var(--media-bg, #1c1f24);">
                   <img loading="lazy" decoding="async" src="../benchmarks/nsight-compute-roofline.png" alt="NVIDIA Nsight Compute Roofline 官方界面截图" style="width:100%; height:100%; object-fit:contain; border-radius:4px;" />
                 </div>
               </div>
 
-              <div style="display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:#14171f; border:1px solid var(--border-strong); min-height:0;">
-                <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 11px; background:#1b1f2b; border-bottom:1px solid #2b3244; flex-shrink:0;">
+              <div style="display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:var(--media-panel, #14171f); border:1px solid var(--border-strong); min-height:0;">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 11px; background:var(--media-header, #1b1f2b); border-bottom:1px solid #2b3244; flex-shrink:0;">
                   <span class="s-caption" style="font-family:var(--font-mono); font-weight:800; color:#b9cbf4; letter-spacing:0.05em;">03 / SPEED OF LIGHT · 规则诊断</span>
                   <span style="font-size:14px; color:#9aa6be;">指标 + 规则定位</span>
                 </div>
-                <div style="flex:1; min-height:0; padding:5px; display:flex; align-items:center; justify-content:center; background:#1c1f24;">
+                <div style="flex:1; min-height:0; padding:5px; display:flex; align-items:center; justify-content:center; background:var(--media-bg, #1c1f24);">
                   <img loading="lazy" decoding="async" src="../benchmarks/nsight-compute-report.png" alt="NVIDIA Nsight Compute Speed of Light 报告与规则建议官方界面截图" style="width:100%; height:100%; object-fit:contain; border-radius:4px;" />
                 </div>
               </div>
@@ -3169,7 +3190,7 @@
 
             <!-- Col 3: Real Official NVIDIA Nsight Copilot AI Sidebar Screenshot -->
             <div style="display:flex; flex-direction:column; border-radius:14px; overflow:hidden; background:#1f1f1f; border:1.5px solid rgba(107,98,187,0.55); min-height:0; box-shadow:0 4px 18px rgba(107,98,187,0.12);">
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:7px 11px; background:#231b35; border-bottom:1px solid rgba(107,98,187,0.35); flex-shrink:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:7px 11px; background:var(--media-header, #231b35); border-bottom:1px solid rgba(107,98,187,0.35); flex-shrink:0;">
                 <span class="s-caption" style="font-family:var(--font-mono); font-weight:800; color:#bcb1ef; letter-spacing:0.05em;">04 / NSIGHT COPILOT</span>
                 <span style="font-size:14px; color:#d9d3f6; font-weight:700;">内置 AI 辅助侧栏</span>
               </div>
@@ -3229,7 +3250,7 @@
               </div>
 
               <!-- Real Official Graphsignal TUI Screenshot -->
-              <div style="flex:1; min-height:0; border-radius:10px; background:#0d1117; border:1px solid var(--border); padding:6px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+              <div style="flex:1; min-height:0; border-radius:10px; background:var(--media-bg, #0d1117); border:1px solid var(--border); padding:6px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
                 <img loading="lazy" decoding="async" src="../benchmarks/graphsignal-top.png" alt="Graphsignal graphsignal-top 实时界面：单屏聚合 2×Blackwell GPU 硬件遥测、SGLang 推理指标与 Kernel 耗时拆解" style="width:100%; height:100%; object-fit:contain;" />
               </div>
 
@@ -3258,10 +3279,10 @@
 
               <!-- 2 Real Official Wafer UI Screenshots -->
               <div style="flex:1; min-height:0; display:grid; grid-template-rows: 1.18fr 0.82fr; gap:8px;">
-                <div style="border-radius:10px; background:#ffffff; border:1px solid var(--border); padding:6px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:0;">
+                <div style="border-radius:10px; background:var(--media-bg, #ffffff); border:1px solid var(--border); padding:6px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:0;">
                   <img loading="lazy" decoding="async" src="../benchmarks/wafer-prefill-vs-decode.png" alt="Wafer AI Prefill 与 Decode 阶段推理 Trace 对比视图" style="width:100%; height:100%; object-fit:contain;" />
                 </div>
-                <div style="border-radius:10px; background:#ffffff; border:1px solid var(--border); padding:6px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:0;">
+                <div style="border-radius:10px; background:var(--media-bg, #ffffff); border:1px solid var(--border); padding:6px 8px; display:flex; align-items:center; justify-content:center; overflow:hidden; min-height:0;">
                   <img loading="lazy" decoding="async" src="../benchmarks/wafer-fusion-opportunities.png" alt="Wafer AI 跨算子融合机会自动发现与收益估算列表" style="width:100%; height:100%; object-fit:contain;" />
                 </div>
               </div>
@@ -3282,14 +3303,14 @@
           </div>
 
           <!-- Elevated High-Contrast Takeaway Banner -->
-          <div style="flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 18px; border-radius:12px; background:linear-gradient(95deg, #252c39 0%, #102a27 100%); border:1px solid rgba(81,110,159,0.45); box-shadow:0 8px 20px rgba(37,44,57,0.12); color:#f8fafc;">
+          <div style="flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 18px; border-radius:12px; background:var(--media-panel, linear-gradient(95deg, #252c39 0%, #102a27 100%)); border:1px solid rgba(81,110,159,0.45); box-shadow:0 8px 20px rgba(37,44,57,0.12); color:#f8fafc;">
             <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-              <span class="mono" style="font-size:14px; font-weight:800; letter-spacing:0.04em; color:#042f2e; background:#b9cbf4; padding:4px 10px; border-radius:999px; flex-shrink:0;">共性启示</span>
+              <span class="mono" style="font-size:14px; font-weight:800; letter-spacing:0.04em; color:#042f2e; background:var(--media-badge, #b9cbf4); padding:4px 10px; border-radius:999px; flex-shrink:0;">共性启示</span>
               <span style="font-size:16px; font-weight:700; letter-spacing:-0.01em; color:#ffffff; white-space:nowrap;">让 Agent 读取关键指标，比较结果并调整下一轮尝试</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-              <span style="font-size:16px; padding:4px 10px; border-radius:8px; background:rgba(107,98,187,0.22); border:1px solid rgba(188,177,239,0.45); color:#e6e4f8;"><strong>给 Agent：</strong>读取指标与瓶颈摘要</span>
-              <span style="font-size:16px; padding:4px 10px; border-radius:8px; background:rgba(81,110,159,0.18); border:1px solid rgba(185,203,244,0.45); color:#e1e7f6;"><strong>给人类：</strong>对照原始数据核验结论</span>
+              <span style="font-size:16px; padding:4px 10px; border-radius:8px; background:var(--media-header, rgba(107,98,187,0.22)); border:1px solid rgba(188,177,239,0.45); color:#e6e4f8;"><strong>给 Agent：</strong>读取指标与瓶颈摘要</span>
+              <span style="font-size:16px; padding:4px 10px; border-radius:8px; background:var(--media-header, rgba(81,110,159,0.18)); border:1px solid rgba(185,203,244,0.45); color:#e1e7f6;"><strong>给人类：</strong>对照原始数据核验结论</span>
             </div>
           </div>
         </div>
@@ -3318,7 +3339,7 @@
             <!-- INDUSTRY GAP PREMISE BAR -->
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px; border-radius: 8px; background: var(--primary-soft); border: 1px solid var(--primary-border); flex-shrink: 0;">
               <div style="display: flex; align-items: center; gap: 8px; font-size:16px; color: var(--text);">
-                <span class="mono" style="font-size:14px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--primary); color: #fff; white-space: nowrap;">方案验收</span>
+                <span class="mono" style="font-size:14px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background:var(--primary-solid); color: #fff; white-space: nowrap;">方案验收</span>
                 <span>Agent 给出多个候选方案后，开发者需要<strong>对比实测结果、核查风险</strong>，才能决定采用哪个方案。</span>
               </div>
             </div>
@@ -3331,12 +3352,12 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid var(--border); gap: 8px;">
                   <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
                     <span style="width: 7px; height: 7px; border-radius: 50%; background: #5660ba; flex-shrink: 0;"></span>
-                    <span class="mono s-caption" style="font-weight: 700; color: #5660ba; white-space: nowrap;">DEVIN REVIEW</span>
+                    <span class="mono s-caption" style="font-weight: 700; color: var(--primary); white-space: nowrap;">DEVIN REVIEW</span>
                     <span style="font-size:16px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">· 对话退居底栏，风险与验证清单前置</span>
                   </div>
-                  <span style="font-size:14px; font-weight: 700; color: #516e9f; background: rgba(81,110,159,0.12); padding: 2px 7px; border-radius: 999px; white-space: nowrap;">验证前置</span>
+                  <span style="font-size:14px; font-weight: 700; color: var(--emerald); background:var(--media-header, rgba(81,110,159,0.12)); padding: 2px 7px; border-radius: 999px; white-space: nowrap;">验证前置</span>
                 </div>
-                <div style="flex: 1; background: #111214; overflow: hidden; min-height: 0; position: relative;">
+                <div style="flex: 1; background:var(--media-bg, #111214); overflow: hidden; min-height: 0; position: relative;">
                   <img loading="lazy" decoding="async" src="../benchmarks/devin-review-ui.png" alt="Cognition Devin Review 真实界面：右侧独立展示 7 Potential bugs 与 6 Flags，对话退居底部辅助栏" style="width: 100%; height: 100%; object-fit: cover; object-position: right top; display: block;"/>
                 </div>
               </div>
@@ -3346,12 +3367,12 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid var(--border); gap: 8px;">
                   <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
                     <span style="width: 7px; height: 7px; border-radius: 50%; background: #6b62bb; flex-shrink: 0;"></span>
-                    <span class="mono s-caption" style="font-weight: 700; color: #6b62bb; white-space: nowrap;">LANGFUSE TRACE</span>
+                    <span class="mono s-caption" style="font-weight: 700; color: var(--violet); white-space: nowrap;">LANGFUSE TRACE</span>
                     <span style="font-size:16px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">· 分支谱系替代滚屏，耗时与评测联动</span>
                   </div>
-                  <span style="font-size:14px; font-weight: 700; color: #6b62bb; background: rgba(107,98,187,0.12); padding: 2px 7px; border-radius: 999px; white-space: nowrap;">谱系 × 评测</span>
+                  <span style="font-size:14px; font-weight: 700; color: var(--violet); background:var(--media-header, rgba(107,98,187,0.12)); padding: 2px 7px; border-radius: 999px; white-space: nowrap;">谱系 × 评测</span>
                 </div>
-                <div style="flex: 1; background: #ffffff; overflow: hidden; min-height: 0; position: relative;">
+                <div style="flex: 1; background:var(--media-bg, #ffffff); overflow: hidden; min-height: 0; position: relative;">
                   <img loading="lazy" decoding="async" src="../benchmarks/langfuse-trace-ui.png" alt="Langfuse Agent Trace 真实界面：多分支执行树与单步耗时、Scores 评测面板同屏联动" style="width: 100%; height: 100%; object-fit: cover; object-position: right top; display: block;"/>
                 </div>
               </div>
@@ -3361,19 +3382,19 @@
             <!-- BOTTOM 20%: EXPANDED 4-PILLAR AI-NATIVE HUMAN DECISION UX STRIP -->
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 6px 0 4px;">
               <div style="padding: 6px 10px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid #5660ba;">
-                <div style="font-size:16px; font-weight: 800; color: #5660ba;">01 · 交互主次反转</div>
+                <div style="font-size:16px; font-weight: 800; color: var(--primary);">01 · 交互主次反转</div>
                 <div style="font-size:16px; color: var(--text-2); margin-top: 3px; line-height: 1.4;">优先展示风险清单和验证结果</div>
               </div>
               <div style="padding: 6px 10px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid #516e9f;">
-                <div style="font-size:16px; font-weight: 800; color: #516e9f;">02 · 剥离 AI 自述</div>
+                <div style="font-size:16px; font-weight: 800; color: var(--emerald);">02 · 剥离 AI 自述</div>
                 <div style="font-size:16px; color: var(--text-2); margin-top: 3px; line-height: 1.4;">分开呈现 AI 判断和独立实测结果</div>
               </div>
               <div style="padding: 6px 10px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid #6b62bb;">
-                <div style="font-size:16px; font-weight: 800; color: #6b62bb;">03 · 非线性谱系画布</div>
+                <div style="font-size:16px; font-weight: 800; color: var(--violet);">03 · 非线性谱系画布</div>
                 <div style="font-size:16px; color: var(--text-2); margin-top: 3px; line-height: 1.4;">用分支树与 Diff 对比候选方案</div>
               </div>
               <div style="padding: 6px 10px; border-radius: 8px; background: var(--surface-2); border-left: 3px solid #62749a;">
-                <div style="font-size:16px; font-weight: 800; color: #62749a;">04 · 局部与全局同屏</div>
+                <div style="font-size:16px; font-weight: 800; color: var(--amber);">04 · 局部与全局同屏</div>
                 <div style="font-size:16px; color: var(--text-2); margin-top: 3px; line-height: 1.4;">对照单步耗时、源码与整网收益</div>
               </div>
             </div>
@@ -3473,27 +3494,27 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--border); gap: 8px;">
                   <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
                     <span style="width: 7px; height: 7px; border-radius: 50%; background: #8462bf; flex-shrink: 0;"></span>
-                    <span class="mono s-caption" style="font-weight: 700; color: #8462bf; white-space: nowrap;">TOOLKIT SWIMLANE</span>
+                    <span class="mono s-caption" style="font-weight: 700; color: var(--toolkit-label, #8462bf); white-space: nowrap;">TOOLKIT SWIMLANE</span>
                     <span style="font-size:16px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">· Toolkit 泳道满屏内部编号，缺算子语义与关键路径</span>
                   </div>
-                  <span style="font-size:14px; font-weight: 700; color: #8462bf; background: rgba(132,98,191,0.1); padding: 2px 8px; border-radius: 999px; white-space: nowrap;">现状：语义缺失</span>
+                  <span style="font-size:14px; font-weight: 700; color: var(--toolkit-label, #8462bf); background:var(--media-header, rgba(132,98,191,0.1)); padding: 2px 8px; border-radius: 999px; white-space: nowrap;">现状：语义缺失</span>
                 </div>
-                <div style="flex: 1; background: #18181b; overflow: hidden; min-height: 0;">
+                <div style="flex: 1; background:var(--media-bg, #18181b); overflow: hidden; min-height: 0;">
                   <img loading="lazy" decoding="async" src="../evidence/real-swimlane-raw.png" alt="PyPTO 原始泳道图真实截图：满屏 0-4-3-12-0() 任务编号" style="width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block;"/>
                 </div>
               </div>
 
               <!-- LARGE PLATE 2: DIY DEPS SELF-RESCUE TOOL -->
               <div style="flex: 1.15; display: flex; flex-direction: column; background: var(--surface); border: 1.2px solid rgba(98,116,154,0.45); border-radius: 10px; overflow: hidden; min-height: 0;">
-                <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--border); background: rgba(98,116,154,0.06); gap: 8px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--border); background:var(--media-header, rgba(98,116,154,0.06)); gap: 8px;">
                   <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
                     <span style="width: 7px; height: 7px; border-radius: 50%; background: #62749a; flex-shrink: 0;"></span>
-                    <span class="mono s-caption" style="font-weight: 700; color: #62749a; white-space: nowrap;">DIY DEPS VIEWER</span>
+                    <span class="mono s-caption" style="font-weight: 700; color: var(--amber); white-space: nowrap;">DIY DEPS VIEWER</span>
                     <span style="font-size:16px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">· 研发自研依赖视图（285 节点 · 596 边 · 高亮冗余边）</span>
                   </div>
-                  <span style="font-size:14px; font-weight: 800; color: #62749a; background: rgba(98,116,154,0.14); padding: 2px 8px; border-radius: 999px; white-space: nowrap;">自研补位</span>
+                  <span style="font-size:14px; font-weight: 800; color: var(--amber); background:var(--media-header, rgba(98,116,154,0.14)); padding: 2px 8px; border-radius: 999px; white-space: nowrap;">自研补位</span>
                 </div>
-                <div style="flex: 1; background: #181a1f; overflow: hidden; min-height: 0;">
+                <div style="flex: 1; background:var(--media-bg, #181a1f); overflow: hidden; min-height: 0;">
                   <img loading="lazy" decoding="async" src="../evidence/real-diy-deps.png" alt="一线开发者自制 Deps 依赖分析视图真实截图" style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;"/>
                 </div>
               </div>
@@ -3927,8 +3948,8 @@
 
                 <!-- Expanded Focused Field View -->
                 <div class="p10-detail">
-                  <div style="flex: 1; min-height: 0; border-radius: 10px; background: #11141c; border: 1px solid #272e40; display: flex; flex-direction: column; overflow: hidden;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; background: #181c27; border-bottom: 1px solid #252c3d;">
+                  <div style="flex: 1; min-height: 0; border-radius: 10px; background:var(--media-bg, #11141c); border: 1px solid #272e40; display: flex; flex-direction: column; overflow: hidden;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; background:var(--media-panel, #181c27); border-bottom: 1px solid #252c3d;">
                       <div style="display: flex; align-items: center; gap: 6px;">
                         <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></span>
                         <span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;"></span>
@@ -3941,7 +3962,7 @@
                     <div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px dashed #2b3347;">
                       <div style="display:flex; align-items:center; gap:10px;">
                         <span class="mono" style="font-size:10.5px; color:#94a3b8; width:58px;">AICore</span>
-                        <div style="flex:1; height:14px; background:#1b2030; border-radius:4px; display:flex; gap:4px; padding:2px;">
+                        <div style="flex:1; height:14px; background:var(--media-header, #1b2030); border-radius:4px; display:flex; gap:4px; padding:2px;">
                           <span style="width:26%; background:#3b82f6; border-radius:2px;"></span>
                           <span style="width:16%; background:#8b5cf6; border-radius:2px;"></span>
                           <span style="width:34%; background:#3b82f6; border-radius:2px;"></span>
@@ -3950,7 +3971,7 @@
                       </div>
                       <div style="display:flex; align-items:center; gap:10px;">
                         <span class="mono" style="font-size:10.5px; color:#94a3b8; width:58px;">Vector</span>
-                        <div style="flex:1; height:14px; background:#1b2030; border-radius:4px; display:flex; gap:4px; padding:2px;">
+                        <div style="flex:1; height:14px; background:var(--media-header, #1b2030); border-radius:4px; display:flex; gap:4px; padding:2px;">
                           <span style="width:14%; background:#10b981; border-radius:2px;"></span>
                           <span style="width:40%; background:#f59e0b; border-radius:2px;"></span>
                           <span style="width:24%; background:#10b981; border-radius:2px;"></span>
@@ -3958,14 +3979,14 @@
                       </div>
                       <div style="display:flex; align-items:center; gap:10px;">
                         <span class="mono" style="font-size:10.5px; color:#94a3b8; width:58px;">MTE2</span>
-                        <div style="flex:1; height:14px; background:#1b2030; border-radius:4px; display:flex; gap:4px; padding:2px;">
+                        <div style="flex:1; height:14px; background:var(--media-header, #1b2030); border-radius:4px; display:flex; gap:4px; padding:2px;">
                           <span style="width:48%; background:#ef4444; opacity:0.88; border-radius:2px;"></span>
                           <span style="width:22%; background:#64748b; border-radius:2px;"></span>
                         </div>
                       </div>
                     </div>
                     <!-- Agent Terminal Failing to Consume GUI -->
-                    <div class="mono" style="flex: 1; padding: 12px 16px; font-size: 12px; line-height: 1.65; color: #cbd5e1; background: #0d1017; display: flex; flex-direction: column; justify-content: center;">
+                    <div class="mono" style="flex: 1; padding: 12px 16px; font-size: 12px; line-height: 1.65; color: #cbd5e1; background:var(--media-bg, #0d1017); display: flex; flex-direction: column; justify-content: center;">
                       <div><span style="color:#60a5fa;">$</span> agent read_profile ./msprof_out/ --summary</div>
                       <div style="color:#f87171; font-weight:700; margin-top:4px;">[ERR] 仅提供图形化报表文件，缺少面向 Agent 的结构化瓶颈与硬件水位摘要</div>
                       <div style="color:#94a3b8; margin-top:3px;">→ 观测结果无法喂入多轮调优闭环，只能退回人工截屏口述或盲猜修改</div>
@@ -4000,8 +4021,8 @@
 
                 <!-- Expanded Focused Field View -->
                 <div class="p10-detail">
-                  <div style="flex: 1; min-height: 0; border-radius: 10px; background: #0d1017; border: 1px solid #272e40; display: flex; flex-direction: column; overflow: hidden;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; background: #181c27; border-bottom: 1px solid #252c3d;">
+                  <div style="flex: 1; min-height: 0; border-radius: 10px; background:var(--media-bg, #0d1017); border: 1px solid #272e40; display: flex; flex-direction: column; overflow: hidden;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; background:var(--media-panel, #181c27); border-bottom: 1px solid #252c3d;">
                       <div style="display: flex; align-items: center; gap: 6px;">
                         <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></span>
                         <span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;"></span>
@@ -4051,8 +4072,8 @@
 
                 <!-- Expanded Focused Field View -->
                 <div class="p10-detail">
-                  <div style="flex: 1; min-height: 0; border-radius: 10px; background: #0d1017; border: 1px solid #272e40; display: flex; flex-direction: column; overflow: hidden;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; background: #181c27; border-bottom: 1px solid #252c3d;">
+                  <div style="flex: 1; min-height: 0; border-radius: 10px; background:var(--media-bg, #0d1017); border: 1px solid #272e40; display: flex; flex-direction: column; overflow: hidden;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; background:var(--media-panel, #181c27); border-bottom: 1px solid #252c3d;">
                       <div style="display: flex; align-items: center; gap: 6px;">
                         <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></span>
                         <span style="width:8px;height:8px;border-radius:50%;background:#f59e0b;"></span>
@@ -5548,7 +5569,7 @@
               <span style="color:var(--text-3);">→</span>
               <span class="mono" style="font-size:11.5px; color:var(--primary);">目标 <strong>220.0 μs</strong></span>
               <span style="color:var(--text-3);">→</span>
-              <span class="mono" style="font-size:12px; font-weight:800; color:var(--emerald); padding:3px 9px; border-radius:999px; background:rgba(81,110,159,0.12); border:1px solid rgba(81,110,159,0.32);">收敛 #11：214.0 μs（2.25× · 6/6 门禁）</span>
+              <span class="mono" style="font-size:12px; font-weight:800; color:var(--emerald); padding:3px 9px; border-radius:999px; background:var(--media-header, rgba(81,110,159,0.12)); border:1px solid rgba(81,110,159,0.32);">收敛 #11：214.0 μs（2.25× · 6/6 门禁）</span>
             </div>
           </div>
 
@@ -5575,7 +5596,7 @@
               <div>
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
                   <span class="mono" style="font-size:11px; font-weight:800; color:var(--rose);">ACT 2 · 拦截</span>
-                  <span class="mono" style="font-size:10px; padding:2px 6px; border-radius:6px; background:rgba(106,83,159,0.1); color:var(--rose); font-weight:700;">Pass 弹层</span>
+                  <span class="mono" style="font-size:10px; padding:2px 6px; border-radius:6px; background:var(--media-header, rgba(106,83,159,0.1)); color:var(--rose); font-weight:700;">Pass 弹层</span>
                 </div>
                 <div style="font-size:14.5px; font-weight:800; color:var(--text); margin-bottom:6px; line-height:1.3;">#5 UB 越界拦截<br/>唤起 Pass 工作台</div>
                 <p style="font-size:12px; color:var(--text-2); line-height:1.52; margin:0;">R0→R3 自动演进触发 <code>#5</code> 越界，画布内直接弹层打开 <strong>Pass 编译工作台</strong>（<code>qk_pv</code> 内存分配），把 <code>UB ≤ 2 槽位</code> 写回规则。</p>
@@ -5590,7 +5611,7 @@
               <div>
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
                   <span class="mono" style="font-size:11px; font-weight:800; color:var(--amber);">ACT 3 · 纠偏</span>
-                  <span class="mono" style="font-size:10px; padding:2px 6px; border-radius:6px; background:rgba(98,116,154,0.12); color:var(--amber); font-weight:700;">停滞诊断</span>
+                  <span class="mono" style="font-size:10px; padding:2px 6px; border-radius:6px; background:var(--media-header, rgba(98,116,154,0.12)); color:var(--amber); font-weight:700;">停滞诊断</span>
                 </div>
                 <div style="font-size:14.5px; font-weight:800; color:var(--text); margin-bottom:6px; line-height:1.3;">#9 核间停滞云<br/>多轮对照切换策略</div>
                 <p style="font-size:12px; color:var(--text-2); line-height:1.52; margin:0;">R3→R5 收益停滞于 <code>#9</code>，借由多轮对照矩阵与 <strong>24 核横向负载</strong> 定位不均根因，专家采纳策略转向。</p>
@@ -5620,7 +5641,7 @@
               <div>
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
                   <span class="mono" style="font-size:11px; font-weight:800; color:var(--emerald);">ACT 5 · 验收</span>
-                  <span class="mono" style="font-size:10px; padding:2px 6px; border-radius:6px; background:rgba(81,110,159,0.12); color:var(--emerald); font-weight:700;">6/6 全绿</span>
+                  <span class="mono" style="font-size:10px; padding:2px 6px; border-radius:6px; background:var(--media-header, rgba(81,110,159,0.12)); color:var(--emerald); font-weight:700;">6/6 全绿</span>
                 </div>
                 <div style="font-size:14.5px; font-weight:800; color:var(--text); margin-bottom:6px; line-height:1.3;">#11 靶心收敛<br/>可追溯验收交付</div>
                 <p style="font-size:12px; color:var(--text-2); line-height:1.52; margin:0;"><code>#11</code> 实测 <strong>214.0 μs（2.25×）</strong>，性能、精度、内存与泛化 <strong>6/6 门禁全绿</strong>，一键归档可追溯验收报告。</p>
@@ -5633,9 +5654,9 @@
           </div>
 
           <!-- Bottom Narrative Bridge -->
-          <div style="flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 16px; border-radius:10px; background:linear-gradient(95deg, #252c39 0%, #252c39 100%); border:1px solid rgba(117,135,219,0.4); color:#f8fafc; font-size:12.5px;">
+          <div style="flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 16px; border-radius:10px; background:var(--media-panel, linear-gradient(95deg, #252c39 0%, #252c39 100%)); border:1px solid rgba(117,135,219,0.4); color:#f8fafc; font-size:12.5px;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <span class="mono" style="font-size:10.5px; font-weight:800; color:#252c39; background:#9bade6; padding:3px 9px; border-radius:999px; flex-shrink:0;">承上启下</span>
+              <span class="mono" style="font-size:10.5px; font-weight:800; color:#252c39; background:var(--media-badge, #9bade6); padding:3px 9px; border-radius:999px; flex-shrink:0;">承上启下</span>
               <span>五幕闭环将 P03「定义—纠偏—验收」落到真实算子；<strong>Act 2 / Act 3 唤起的底层 Pass 与泳道专业能力，将在第五章逐层深潜。</strong></span>
             </div>
           </div>
@@ -5706,7 +5727,7 @@
                     <span class="mono" style="font-size:12px; font-weight:800; color:#fff; background:var(--emerald); padding:2px 8px; border-radius:6px;">03</span>
                     <strong style="font-size:16px; color:var(--text);">多轮结构化对照 + 严守证据与未核验边界</strong>
                   </div>
-                  <span class="mono" style="font-size:10.5px; color:var(--emerald); background:rgba(81,110,159,0.12); padding:2px 8px; border-radius:999px; font-weight:700;">剥离自述</span>
+                  <span class="mono" style="font-size:10.5px; color:var(--emerald); background:var(--media-header, rgba(81,110,159,0.12)); padding:2px 8px; border-radius:999px; font-weight:700;">剥离自述</span>
                 </div>
                 <p style="font-size:12.5px; color:var(--text-2); line-height:1.58; margin:0 0 10px;">
                   空白拖拽框选任意实验进入<strong>无竖线固定表头对照矩阵</strong>，动态算加速比并嵌入单色 24 核横向负载；原始 Counter 不编造物理量，新增 Fork 严格保持 <code>pending</code> 待核查状态。
@@ -5725,7 +5746,7 @@
                     <span class="mono" style="font-size:12px; font-weight:800; color:#fff; background:var(--amber); padding:2px 8px; border-radius:6px;">04</span>
                     <strong style="font-size:16px; color:var(--text);">单页深潜不离场：Pass 全屏弹层 + 3 级检查器</strong>
                   </div>
-                  <span class="mono" style="font-size:10.5px; color:var(--amber); background:rgba(98,116,154,0.12); padding:2px 8px; border-radius:999px; font-weight:700;">跨层贯通</span>
+                  <span class="mono" style="font-size:10.5px; color:var(--amber); background:var(--media-header, rgba(98,116,154,0.12)); padding:2px 8px; border-radius:999px; font-weight:700;">跨层贯通</span>
                 </div>
                 <p style="font-size:12.5px; color:var(--text-2); line-height:1.58; margin:0 0 10px;">
                   Act 2 编译越界时直接在画布内全屏弹层打开 <strong>Pass 编译诊断工作台</strong>（<code>qk_pv</code> 内存分配）；侧栏 3 级证据检查器开关不压缩画布，关闭返回后当前幕次、视角与决策状态零丢失。
@@ -5816,7 +5837,7 @@
 
     <!-- ==================== Demo 转场页 · 聚焦反向观测主线（复用 P13 架构图） ==================== -->
     <section class="slide-wrap" id="p17-reverse-transition" data-chapter="5" data-title="切入反向观测主线：从整网异常逐层向下定界与定位">
-      <article class="slide">
+      <article class="slide slide--reverse">
         <div class="s-body" style="justify-content: center;">
           <div class="hero-box hero-box--clean">
             <svg viewBox="0 0 1280 510" width="100%" height="100%" role="group" aria-labelledby="p17-rev-title p17-rev-desc">
@@ -7912,6 +7933,7 @@
         const idMap = new Map();
         const idNodes = [];
         clone.querySelectorAll('[id]').forEach((node, i) => {
+          if (node instanceof SVGGradientElement) node.dataset.gradient = node.id;
           idMap.set(node.id, `ov-thumb-${idx}-${i}`);
           idNodes.push(node);
         });
@@ -8156,10 +8178,22 @@
         btnNotes.classList.toggle('is-on', !on);
       });
 
+      function syncThemeButton() {
+        const target = html.dataset.theme === 'dark' ? '浅色' : '深色';
+        btnTheme.textContent = target;
+        btnTheme.title = '切换到' + target + '模式 (T)';
+      }
+      syncThemeButton();
       btnTheme.addEventListener('click', () => {
-        const dark = html.dataset.theme === 'dark';
-        html.dataset.theme = dark ? 'light' : 'dark';
-        btnTheme.textContent = dark ? '深色' : '浅色';
+        const theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+        html.dataset.theme = theme;
+        syncThemeButton();
+        try { localStorage.setItem('pypto.ux-visual.theme', theme); } catch {}
+        const url = new URL(location.href);
+        if (url.searchParams.has('theme')) {
+          url.searchParams.set('theme', theme);
+          history.replaceState(history.state, '', url);
+        }
       });
 
       function toggleFullscreen() {
@@ -8208,6 +8242,12 @@
         if (e.target.closest?.('.issue-open') && e.key === ' ') return;
         if (html.classList.contains('ppto-assist-enabled')) return;
         if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (e.target === btnTheme && (e.key === ' ' || e.key === 'Enter')) return;
+        if (e.key.toLowerCase() === 't' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+            !e.repeat && !e.isComposing && !e.target.isContentEditable) {
+          btnTheme.click();
+          return;
+        }
         const shortcutHelp = document.querySelector('.shortcut-help');
         if (e.key === 'Escape' && shortcutHelp.open) { shortcutHelp.open = false; shortcutHelp.querySelector('summary').focus(); return; }
         if (e.target.closest?.('.shortcut-help, .contract-grid button, .ha-nav a') && (e.key === ' ' || e.key === 'Enter')) return;
@@ -8465,14 +8505,13 @@ html[data-view] .slide,.slide :where(div,section,aside,figure,article,button,a,s
 .slide :is(div,section,article,button,a,span)::before,
 .slide :is(div,section,article,button,a,span)::after {box-shadow:none!important}
 .slide hr,.dock-sep {display:none}
-.slide .s-head {--ascend-red:#c31d20}
-.slide .s-kicker {letter-spacing:.075em;color:var(--ascend-red)}
+.slide .s-kicker {letter-spacing:.075em;color:var(--section-accent)}
 .slide .s-head :is(.ce-open-link,.issue-open) {
-  color:var(--ascend-red);
-  background:color-mix(in srgb,var(--ascend-red) 8%,white);
+  color:var(--section-accent);
+  background:var(--violet-soft);
 }
 .slide .s-head :is(.ce-open-link,.issue-open):is(:hover,:focus-visible) {
-  background:var(--ascend-red);color:white;
+  background:var(--section-accent);color:var(--surface);
 }
 .slide .s-title {text-wrap:balance}
 .slide .s-kicker {line-height:18px;display:flex;margin-bottom:10px}
@@ -8490,7 +8529,7 @@ html[data-view] .slide,.slide :where(div,section,aside,figure,article,button,a,s
 .slide .s-body :is(div,section)[style*="background:var(--surface);"][style*="border:1px solid var(--border)"] {background-color:var(--card-fill)!important}
 .slide .s-body [style*="border-top:3px"] [style*="background:var(--surface-2)"] {background-color:var(--surface)!important}
 .slide :is(.p10-panel,.p19-turn,.ux-hl-tab,.p14-hl-card).is-active,.ov-item.is-current {background-color:var(--primary-soft)}
-.slide .p18-step-dot.is-active {background:var(--primary);color:white}
+.slide .p18-step-dot.is-active {background:var(--primary-solid);color:white}
 .slide .shot-thumb.is-active span {background:#b9cbf4;color:#101010}
 .slide .shot-thumb.is-active img {opacity:1}
 .slide .p26-stage {background:var(--card-fill)}
@@ -8499,8 +8538,8 @@ html[data-view] .slide,.slide :where(div,section,aside,figure,article,button,a,s
 .slide .p26-sol {border-radius:10px}
 .slide .p26-stage-meta,.slide .p26-q {background-color:var(--surface)}
 .slide .p12-slot-hint {background-color:var(--surface-3);border-radius:var(--card-radius)}
-.slide .p20-act-card,.slide .p20-rule-box,.slide .p20-synergy-box {background-color:#f4f5f8}
-.slide :is(.p20-act-card,.p20-rule-box) :is(.p20-viz,.p20-rule-item) {background-color:#fff}
+.slide .p20-act-card,.slide .p20-rule-box,.slide .p20-synergy-box {background-color:var(--surface-2)}
+.slide :is(.p20-act-card,.p20-rule-box) :is(.p20-viz,.p20-rule-item) {background-color:var(--surface)}
 .slide :is(a,button,[tabindex="0"]):focus-visible {outline:2px dashed var(--muted);outline-offset:2px}
 </style>
 
@@ -8518,7 +8557,7 @@ html[data-view] .slide,.slide :where(div,section,aside,figure,article,button,a,s
 .slide .p10-panel.is-active[data-accent="rose"]{background:#e6e4f8}
 html[data-theme="dark"] .slide .p10-panel.is-active{background:var(--surface-3)}
 /* Diagram colors belong to the source artwork. Keep slide typography independent. */
-.slide :is(svg,.p26-layout) {
+:where(html[data-theme="light"]) .slide :is(svg,.p26-layout) {
       --surface: #ffffff;
       --surface-2: #f5f7fb;
       --border: #dfe4ee;
@@ -8536,21 +8575,10 @@ html[data-theme="dark"] .slide .p10-panel.is-active{background:var(--surface-3)}
       --rose-soft: rgba(220, 38, 38, 0.1);
 }
 html[data-theme="dark"] .slide :is(svg,.p26-layout) {
-      --surface: #12151d;
-      --surface-2: #191e2a;
-      --border: #272f42;
-      --border-strong: #39445c;
-      --text: #f3f6fb;
-      --text-2: #c4ccdc;
-      --muted: #8a95ab;
-      --primary: #4f7fff;
-      --primary-soft: rgba(79, 127, 255, 0.15);
-      --violet: #a78bfa;
-      --violet-soft: rgba(167, 139, 250, 0.15);
+      --primary: #91b8ff;
+      --violet: #c0a5ff;
       --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.14);
       --rose: #f87171;
-      --rose-soft: rgba(248, 113, 113, 0.14);
 }
 </style>
 <style id="reading-scale">
@@ -8590,6 +8618,106 @@ html[data-theme="dark"] .slide :is(svg,.p26-layout) {
 .slide .p13-pain-card p + p {margin-top:6px;font-weight:650;color:var(--primary)}
 .slide .p13-pain-pane {gap:12px}
 .slide .p13-pain-pane .p13-pain-list {gap:12px}
+</style>
+<style id="dark-artwork">
+/* Keep the original SVGs intact. Bright inks carry information on dark surfaces,
+   while solid fills behind white labels retain their deeper tones. */
+html[data-theme="dark"] {
+  --toolkit-label: #c4a6ff;
+  --plot-blue: #92baff;
+  --plot-violet: #c3a8ff;
+  --plot-orange: #ffb375;
+  --plot-green: #64e4b8;
+  --plot-red: #ff9399;
+}
+html[data-theme="dark"] .slide svg :is(text,tspan):is([fill="#1953fc"],[fill="#2563eb"],[fill="#4f7fff"],[fill="#1d4ed8"]) {fill:var(--plot-blue)}
+html[data-theme="dark"] .slide svg text:is([fill="#7c3aed"],[fill="#4f46e5"]) {fill:var(--plot-violet)}
+html[data-theme="dark"] .slide svg text:is([fill="#d97706"],[fill="#ea580c"]) {fill:var(--plot-orange)}
+html[data-theme="dark"] .slide svg text:is([fill="#059669"],[fill="#047857"]) {fill:var(--plot-green)}
+html[data-theme="dark"] .slide svg text:is([fill="#dc2626"],[fill="#ef4444"]) {fill:var(--plot-red)}
+html[data-theme="dark"] .slide svg :is(text,g):is([fill="#475569"],[fill="#64748b"],[fill="#1e293b"]) {fill:var(--text-2)}
+html[data-theme="dark"] .slide svg g[fill="#94a3b8"] {fill:var(--text-2);opacity:.85}
+html[data-theme="dark"] .slide svg text:is([opacity^="0.3"],[opacity^="0.4"],[opacity^="0.5"]) {opacity:.73}
+html[data-theme="dark"] .slide svg text[fill="#dc2626"][opacity] {opacity:.93}
+html[data-theme="dark"] .slide svg :is([stroke="#1953fc"],[stroke="#2563eb"],[stroke="#2554d8"]) {stroke:#709eff}
+html[data-theme="dark"] .slide svg [stroke="#7c3aed"] {stroke:#aa88ff}
+html[data-theme="dark"] .slide svg [stroke="#dc2626"] {stroke:#ff747d}
+html[data-theme="dark"] .slide svg [stroke="#059669"] {stroke:#45c9a1}
+html[data-theme="dark"] .slide svg [stroke="currentColor"]:is([stroke-opacity="0.16"],[stroke-opacity="0.22"],[stroke-opacity="0.25"]) {stroke-opacity:.44}
+
+html[data-theme="dark"] .slide--workflow svg [stroke-opacity="0.14"] {stroke-opacity:.39}
+html[data-theme="dark"] .slide--workflow stop[stop-color="#64748b"][stop-opacity="0.45"] {stop-opacity:.85}
+html[data-theme="dark"] .slide--workflow svg [stroke="#dc2626"] {stroke-opacity:.83}
+html[data-theme="dark"] .slide--workflow circle[fill="#dc2626"] {fill:#ff747d}
+
+/* Both lifecycle views share the orange return ribbon. The second view keeps
+   its forward path secondary without fading out the text inside it. */
+html[data-theme="dark"] .slide svg stop:is([stop-color="#ea580c"],[stop-color="#dc4c08"]) {stop-color:#b44a12}
+html[data-theme="dark"] .slide svg polygon:is([fill="#ea580c"],[fill="#dc4c08"]) {fill:#b44a12}
+html[data-theme="dark"] .slide--reverse svg g:is([opacity="0.22"],[opacity="0.30"]) {opacity:.68}
+html[data-theme="dark"] .slide--reverse svg g:is([opacity="0.22"],[opacity="0.30"]) :is(text,tspan) {opacity:.91}
+html[data-theme="dark"] .slide--reverse stop[stop-color="#94a3b8"] {stop-color:#485673}
+html[data-theme="dark"] .slide--reverse polygon[fill="#94a3b8"] {fill:#374256}
+
+/* Demo captions, version picker and linked issue dialog. */
+html[data-theme="dark"] :is(.contract-grid,.p21-embed-card) strong,
+html[data-theme="dark"] :is(.issue-modal,.issue-voice-role,.issue-voice-txt b) {color:var(--text)}
+html[data-theme="dark"] :is(.issue-voice-txt,.issue-modal p) {color:var(--text-2)}
+html[data-theme="dark"] .issue-modal>div {background:var(--surface)}
+html[data-theme="dark"] :is(.issue-modal button,.contract-grid button:not([aria-pressed="true"])) {background:var(--surface-3);color:var(--text)}
+html[data-theme="dark"] .issue-modal b {background:var(--primary-soft);color:var(--primary)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric :is(.p18-scen-node,.p18-tool-tile,.p18-bottom-strip) {background:var(--surface-3);color:var(--text)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric :is(.p18-tool-label,.p18-strip-step) {color:var(--text)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-org-tag:is(.src,.cmp,.run) {background:var(--surface);color:var(--plot-blue)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-org-tag.src {color:var(--plot-violet)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-org-tag.cmp {color:var(--plot-orange)}
+html[data-theme="dark"] .p19-concentric ellipse[fill^="rgba"] {fill:var(--frame-bg)}
+
+/* Intervention diagrams, two-phase curve and Compute Explorer schematics. */
+html[data-theme="dark"] .p20-loop {background:var(--frame-bg)}
+html[data-theme="dark"] .p20-rule-item {color:var(--text)}
+html[data-theme="dark"] .p20-decision {color:var(--text-2)}
+html[data-theme="dark"] .p20-rule-item b {color:var(--primary)}
+html[data-theme="dark"] .p20-box-head span {background:var(--primary-soft)}
+html[data-theme="dark"] .p20-stage [fill="#fef3c7"] {fill:#404040}
+html[data-theme="dark"] .p20-stage [fill="#fff1f3"] {fill:#421f31}
+html[data-theme="dark"] .p20-stage [fill="#ecfdf5"] {fill:#343434}
+html[data-theme="dark"] .p20-stage :is([fill="#edf4ff"],[fill="#f0f6ff"]) {fill:#242424}
+html[data-theme="dark"] .p20-stage [fill="#ffffff"] {fill:var(--surface)}
+html[data-theme="dark"] .p20-curve-wrap stop {stop-color:var(--plot-blue)}
+html[data-theme="dark"] .p20-curve-wrap stop:last-child {stop-color:var(--plot-green)}
+html[data-theme="dark"] .ce-arch-card-viz :is([fill="#ffffff"],[fill="#e9eff8"]) {fill:#363636}
+html[data-theme="dark"] .ce-arch-card-viz [fill="#fee2e2"] {fill:#783543}
+html[data-theme="dark"] .ce-arch-card-viz [fill="#dcfce7"] {fill:#145647}
+html[data-theme="dark"] .ce-arch-card-viz [fill="#eff6ff"] {fill:#1b3563}
+html[data-theme="dark"] .ce-arch-card-viz [stroke="#cbd5e1"] {stroke:#7484a1}
+html[data-theme="dark"] .slide svg rect[fill="#059669"]:has(+ text[fill="#fff"]) {fill:#047356}
+html[data-theme="dark"] .slide svg circle[fill="#ef4444"]:has(+ text[fill="#fff"]) {fill:#c52d42}
+
+/* Neutral presentation chrome, including embedded demo frames and overview. */
+html[data-theme="dark"] .slide--cover {background-color:var(--bg)}
+html[data-theme="dark"][data-view="scroll"] body {background:var(--bg)}
+html[data-theme="dark"] :is(.hero-box--dark,.proto-viewport,.shot-main,.shot-thumb,.infra-case,.infra-dialog,.fs-modal,.ce-embed-viewport,.ce-embed-viewport iframe,.p21-embed-card iframe,.contract-grid iframe,.terrain iframe) {background:var(--frame-bg)}
+html[data-theme="dark"] :is(.shot-caption,.shot-thumb span) {background:rgb(16 16 16 / .86)}
+html[data-theme="dark"] .slide .shot-thumb.is-active span {background:#ccc}
+html[data-theme="dark"] :is(.overview,.ov-thumb-canvas .ov-embed-poster,.ov-thumb-canvas .ov-dock-poster,.ov-thumb-canvas .p12-slot-hint) {background:var(--frame-bg)}
+html[data-theme="dark"] :is(.infra-dialog,.fs-modal,.issue-modal)::backdrop {background:rgb(0 0 0 / .8)}
+html[data-theme="dark"] :is(.infra-dialog button,.fs-modal .fs-cap button,.infra-strip button,.issue-voice-ava) {background:var(--surface-3)}
+html[data-theme="dark"] .infra-strip button:is(:hover,[aria-pressed=true]),
+html[data-theme="dark"] .infra-dialog button:hover {background:var(--primary-solid)}
+html[data-theme="dark"] .slide .s-head :is(.ce-open-link,.issue-open):is(:hover,:focus-visible),
+html[data-theme="dark"] .slide .cta-badge {background:var(--primary-solid)!important;color:var(--text)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric :is(.p18-core-hub,.p18-strip-cta) {background:#363636}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-tool-glyph {background:#eee}
+
+/* SVG panels and annotations. Keep series, alerts and workflow arrows in color. */
+html[data-theme="dark"] .slide svg rect[rx]:is([fill-opacity="0.05"],[fill-opacity="0.06"],[fill-opacity="0.07"],[fill-opacity="0.08"],[fill-opacity="0.1"],[fill-opacity="0.12"],[fill-opacity="0.14"],[fill^="color-mix"]) {
+  fill:var(--surface-3);fill-opacity:1;
+}
+html[data-theme="dark"] :is(.slide--workflow,.p19-concentric) radialGradient stop,
+html[data-theme="dark"] .p19-concentric linearGradient stop,
+html[data-theme="dark"] .slide svg linearGradient:is([id^="p12Shaft"],[data-gradient^="p12Shaft"],[id="p3CoreGlass"],[data-gradient="p3CoreGlass"]) stop {stop-color:#aaa}
+html[data-theme="dark"] .slide svg linearGradient:is([id="p10Blackbox"],[data-gradient="p10Blackbox"]) stop {stop-color:var(--surface-2)}
 </style>
 
 </body>
