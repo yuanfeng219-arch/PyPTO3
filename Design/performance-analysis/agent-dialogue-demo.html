@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PyPTO Agent · 对话驱动多颗粒度观测</title>
+<link rel="stylesheet" href="../csa-operator-lens/vendor/path.css" />
+<link rel="stylesheet" href="./demo-shell.css?v=1" />
+<link rel="stylesheet" href="./agent-browser-shell.css" />
+<style>
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('../lab-tour-demo-v3/assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+
+  /* ── 100% 复用 lab-tour-demo-v3/agent.html (Codex Desktop 级视觉体系) ── */
+  .hp-app.ag-app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 28px;
+    height: 100vh;
+    background: var(--page);
+  }
+  .ag-main {
+    display: grid;
+    grid-template-columns: 52px 232px minmax(0, 1fr) 0px;
+    min-height: 0;
+    transition: grid-template-columns 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ag-main.has-panel {
+    grid-template-columns: 52px 0px minmax(300px, 24%) minmax(0, 1fr);
+  }
+  .ag-main > * { min-height: 0; min-width: 0; }
+
+  /* 最左图标栏 */
+  .ag-rail {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 10px 0 12px; background: var(--page);
+    border-right: 1px solid var(--divider, #222);
+  }
+  .ag-rail > * { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #7c7c7c; }
+  .ag-rail > .is-on { background: #232323; color: var(--text); position: relative; }
+  .ag-rail > .is-on::after { content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+  .ag-rail svg { width: 18px; height: 18px; }
+  .ag-rail > .sp { flex: 1; }
+
+  /* 会话侧栏（右侧面板展开时自动平滑收起，释放画布宽度） */
+  .ag-side {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    padding: 10px 8px 12px; background: var(--surface);
+    border-right: 1px solid var(--divider, #222);
+    transition: opacity 0.25s ease, padding 0.35s ease;
+  }
+  .ag-main.has-panel .ag-side { opacity: 0; padding-inline: 0; border-right-width: 0; pointer-events: none; }
+  .ag-side-h { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 8px 0 10px; white-space: nowrap; }
+  .ag-side-h b { font: 600 15px var(--sans); color: var(--text); }
+  .ag-side-h .chev { width: 12px; height: 12px; color: var(--dim); }
+  .ag-side-h .tools { margin-left: auto; display: flex; gap: 10px; color: var(--dim); }
+  .ag-side-h .tools svg { width: 15px; height: 15px; }
+  .ag-row {
+    display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; padding: 6px 10px;
+    border: 0; border-radius: 9px; background: transparent; color: var(--muted);
+    font: 13px/1.4 var(--sans); text-align: left; cursor: default; white-space: nowrap;
+  }
+  .ag-row svg { width: 15px; height: 15px; flex: none; color: var(--dim); }
+  .ag-row.is-on { background: #232323; color: var(--text); }
+  .ag-row.is-on svg { color: var(--muted); }
+  button.ag-row { cursor: pointer; }
+  button.ag-row:hover { background: #202020; color: var(--text); }
+  .ag-sec { margin: 16px 10px 6px; color: var(--dim); font: 12px var(--sans); white-space: nowrap; }
+  .ag-threads { margin: 0; padding: 0; list-style: none; }
+  .ag-thread {
+    display: flex; align-items: center; gap: 8px; min-height: 32px;
+    padding: 5px 10px 5px 30px; border-radius: 9px; color: var(--muted); font: 13px/1.4 var(--sans);
+  }
+  .ag-thread b { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-thread time { color: var(--dim); font: 11px var(--mono); }
+  .ag-thread.is-on { background: #232323; color: var(--text); }
+  .ag-thread .st { width: 7px; height: 7px; flex: none; border-radius: 50%; }
+  .ag-thread .st[data-state="run"] { width: 11px; height: 11px; border: 1.5px solid #555; border-top-color: var(--lime); animation: ag-spin 0.8s linear infinite; }
+  .ag-thread .st[data-state="done"] { background: var(--lime); }
+
+  /* 对话栏 */
+  .ag-chat-pane { position: relative; display: flex; flex-direction: column; background: var(--canvas); }
+  .ag-chat-head { display: flex; align-items: center; gap: 10px; height: 44px; flex: none; padding: 0 14px 0 20px; border-bottom: 1px solid rgb(255 255 255 / 4%); }
+  .ag-chat-head b { font: 600 13px var(--sans); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ag-chat-head small { color: var(--dim); font: 11px var(--mono); white-space: nowrap; }
+  .ag-head-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .ag-mini-btn {
+    height: 28px; padding: 0 10px; border: 1px solid #2c2c2f; border-radius: 8px;
+    background: #1a1a1c; color: var(--muted); font: 500 11.5px var(--sans); cursor: pointer;
+  }
+  .ag-mini-btn:hover { background: #242428; color: var(--text); border-color: #3f3f46; }
+  .ag-icon-btn {
+    display: grid; place-items: center; width: 30px; height: 30px; border: 0;
+    border-radius: 8px; background: transparent; color: var(--dim); cursor: pointer;
+  }
+  .ag-icon-btn svg { width: 16px; height: 16px; }
+  .ag-icon-btn:hover { background: #222; color: var(--text); }
+  .ag-icon-btn[aria-pressed="true"] { color: var(--text); background: #232326; }
+  .ag-icon-btn[disabled] { opacity: 0.35; cursor: default; background: transparent; }
+
+  /* 拖拽释放遮罩 */
+  .ag-drop-mask {
+    position: absolute; inset: 44px 12px 12px; z-index: 30;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 16px; border: 1.5px dashed var(--lime);
+    background: rgba(19, 19, 19, 0.9); backdrop-filter: blur(5px); pointer-events: none;
+  }
+  .ag-chat-pane.is-dragover .ag-drop-mask { display: flex; }
+  .ag-drop-mask b { font: 600 14px var(--sans); color: var(--lime); }
+  .ag-drop-mask span { font: 12px var(--mono); color: var(--muted); }
+
+  .ag-scroll { flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; scrollbar-color: #38383c transparent; scrollbar-width: thin; }
+  .ag-col {
+    width: 100%; max-width: 740px; min-height: 100%; margin: 0 auto;
+    padding: 16px 26px 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .ag-main.has-panel .ag-col { padding: 12px 14px 14px; }
+  .ag-main.has-panel .ag-tray { display: none; }
+  .ag-main.has-panel .ag-composer { margin-top: 0; }
+  .ag-main.has-panel #attachBadge { display: none; }
+
+  /* 默认待拖入态（复刻 Codex Hero） */
+  .ag-hero { margin: auto; padding-bottom: 4vh; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+  .ag-hero-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: #1d1d1d; color: var(--muted); }
+  .ag-hero-ic svg { width: 28px; height: 28px; }
+  .ag-hero h2 { margin: 0; font: 500 clamp(20px, 1.8vw, 26px)/1.35 var(--sans); letter-spacing: -0.01em; color: var(--text); }
+  .ag-hero h2 u { text-decoration: underline dotted #6c6c6c; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+  .ag-hero p { margin: 0; color: var(--dim); font-size: 13px; max-width: 460px; }
+
+  /* 模拟本地产物包文件夹（还原截图2：_jit_l3_decode_csa_20260903_010617） */
+  .artifact-folder {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 9px 14px; border-radius: 10px;
+    background: #1b1e24; border: 1px solid #323c4e;
+    color: #e6eefb; font: 500 13px var(--mono);
+    cursor: grab; user-select: none;
+    box-shadow: var(--demo-shadow-float);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .artifact-folder:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--lime) 55%, transparent); }
+  .artifact-folder:active { cursor: grabbing; transform: scale(0.98); }
+  .artifact-folder small { font: 400 11.5px var(--sans); color: var(--muted); margin-left: 4px; }
+  .folder-ic { width: 18px; height: 15px; flex: none; }
+
+  /* 对话消息（100% 沿用 agent.html） */
+  .msg { animation: ag-in 0.28s ease both; }
+  @keyframes ag-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .msg-user-wrap { align-self: flex-end; max-width: 88%; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .msg-attach {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 10px; border-radius: 10px;
+    background: #1d1f24; border: 1px solid #2e323c;
+    font: 12px var(--mono); color: #dce6f5;
+  }
+  .msg-attach small { font: 11px var(--sans); color: var(--muted); }
+  .msg-user { padding: 10px 14px; border-radius: 16px; background: #262626; color: #ececec; font-size: 13.5px; line-height: 1.65; }
+  .msg-agent { color: #d4d4d4; font-size: 13.5px; line-height: 1.72; }
+  .msg-agent p { margin: 0 0 8px; }
+  .msg-agent b { color: var(--text); font-weight: 600; }
+  .msg-agent code { font: 12.5px var(--mono); color: #e8e8e8; background: rgb(255 255 255 / 6%); padding: 1px 5px; border-radius: 4px; }
+
+  /* Codex 风格动作行（进行中文字流光 ag-shine，完成后静默灰） */
+  .acts { display: grid; gap: 2px; margin: 2px 0 10px; }
+  .act-row {
+    display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start;
+    padding: 3px 0; color: var(--muted); font-size: 13px; line-height: 1.55; animation: ag-in 0.25s ease both;
+  }
+  .act-row svg { width: 15px; height: 15px; margin-top: 3px; color: var(--dim); }
+  .act-row .t b { font-weight: 500; color: var(--text); }
+  .act-row .t code { font: 12px var(--mono); color: var(--muted); background: none; padding: 0; }
+  .act-row .add { color: #a5e780; font: 12px var(--mono); margin-left: 6px; }
+  .act-row[data-state="run"] .t {
+    background: linear-gradient(90deg, #8a8a8a 0%, #f0f0f0 45%, #8a8a8a 90%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
+    color: transparent; animation: ag-shine 1.6s linear infinite;
+  }
+  .act-row[data-state="run"] .t b, .act-row[data-state="run"] .t code, .act-row[data-state="run"] .add { color: transparent; }
+  @keyframes ag-shine { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+  @keyframes ag-spin { to { transform: rotate(360deg); } }
+
+  /* ── 复刻 agent.html .lens-card 风格的性能概览卡片（克制、精密、可点击展开右侧） ── */
+  .lens-card {
+    width: 100%; text-align: left; border: 1px solid rgb(255 255 255 / 7%);
+    margin: 6px 0 4px; padding: 13px 15px; border-radius: var(--demo-radius-card);
+    background: var(--surface); color: var(--text); font-family: var(--sans);
+    cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+  }
+  .lens-card:hover { border-color: color-mix(in srgb, var(--lime) 48%, transparent); background: #1c1c1e; transform: translateY(-1px); }
+  .lens-card.is-active { border-color: color-mix(in srgb, var(--lime) 55%, transparent); }
+  .lens-card-h { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 13px; }
+  .lens-card-h svg { width: 15px; height: 15px; color: var(--lime); flex: none; }
+  .lens-card-h small { margin-left: auto; color: var(--dim); font: 11px var(--mono); font-weight: 400; }
+
+  /* 对话内嵌的真实 Demo 预览视口（复用 ../device-perf-lane/critical-path-preview.html） */
+  .card-preview-box {
+    position: relative;
+    width: 100%;
+    height: 196px;
+    margin: 10px 0 8px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #111;
+    border: 1px solid rgb(255 255 255 / 8%);
+  }
+  .card-preview-box iframe {
+    width: 172%;
+    height: 240%;
+    border: 0;
+    display: block;
+    transform: scale(0.58);
+    transform-origin: top left;
+    pointer-events: none;
+    background: #111;
+  }
+  .ag-main.has-panel .card-preview-box { height: 132px; }
+  .ag-main.has-panel .card-preview-box iframe {
+    width: 285%;
+    height: 360%;
+    transform: scale(0.35);
+  }
+
+  .lens-card-f {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 9px; border-top: 1px solid rgb(255 255 255 / 6%);
+    font-size: 12px; color: var(--muted);
+  }
+  .lens-card-cta { color: var(--lime); font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+
+  /* Codex 风格追问建议芯片 */
+  .suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; height: 31px; padding: 0 13px; border: 0;
+    border-radius: var(--demo-radius-control); background: var(--lime-tint, rgb(177 239 107 / 12%));
+    color: #c5f39c; font: 500 12.5px var(--sans); cursor: pointer;
+  }
+  .chip:hover { background: color-mix(in srgb, var(--lime) 22%, transparent); }
+
+  /* 底部 Codex 输入区（.ag-tray + .ag-composer + 白色圆形 .send 键） */
+  .ag-dock { flex: none; width: calc(100% - 48px); max-width: 740px; margin: 4px auto 14px; }
+  .ag-main.has-panel .ag-dock { width: calc(100% - 28px); }
+  .ag-tray {
+    display: flex; align-items: center; gap: 14px; margin: 0 14px; padding: 7px 14px 13px;
+    border-radius: 14px 14px 0 0; background: #1b1b1b; color: var(--muted); font: 12px var(--sans);
+    overflow: hidden;
+  }
+  .ag-tray span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .ag-tray svg { width: 13px; height: 13px; color: var(--dim); flex: none; }
+  .ag-tray .more { color: var(--dim); letter-spacing: 0.1em; margin-left: auto; }
+  .ag-composer {
+    position: relative; margin-top: -8px; border-radius: 18px; background: var(--surface);
+    box-shadow: 0 0 0 1px rgb(226 227 233 / 8%), var(--demo-shadow-float);
+  }
+  .ag-composer:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--lime) 40%, transparent); }
+  .ag-staged-files {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 11px 14px 2px;
+  }
+  .ag-staged-files[hidden] { display: none; }
+  .ag-staged-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 10px; border-radius: 9px;
+    background: #20232a; border: 1px solid #323846;
+    font: 500 12px var(--mono); color: #e4ebf7;
+  }
+  .ag-staged-chip small { font: 400 11px var(--sans); color: var(--muted); }
+  .ag-composer textarea {
+    display: block; width: 100%; min-height: 56px; max-height: 120px; resize: none;
+    border: 0; background: transparent; padding: 10px 15px 2px;
+    outline: none; color: #ececec; font: 13.5px/1.6 var(--sans);
+  }
+  .ag-composer textarea::placeholder { color: #5f5f63; }
+  .ag-comp-f { display: flex; align-items: center; gap: 4px; padding: 5px 8px 8px; }
+  .ag-tool {
+    display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 8px;
+    border-radius: 8px; color: var(--muted); font: 12px var(--sans); white-space: nowrap;
+  }
+  .ag-tool svg { width: 14px; height: 14px; color: var(--dim); }
+  .ag-tool.sq { width: 28px; padding: 0; justify-content: center; }
+  .ag-model { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font: 12px var(--sans); white-space: nowrap; }
+  .ag-model small { color: var(--dim); }
+  .ag-model svg { width: 11px; height: 11px; color: var(--dim); }
+  .send {
+    display: grid; place-items: center; width: 30px; height: 30px; margin-left: 4px;
+    border: 0; border-radius: 50%; background: #ececec; color: #111; cursor: pointer; flex: none;
+  }
+  .send svg { width: 15px; height: 15px; }
+  .send:hover { background: #fff; }
+
+  /* 右侧可视化面板（点击概览卡片后展开） */
+  .ag-vis-pane {
+    display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    background: var(--surface); border-left: 1px solid var(--divider, #222);
+    overflow: hidden; opacity: 0; transition: opacity 0.3s ease 0.14s;
+  }
+  .ag-main.has-panel .ag-vis-pane { opacity: 1; }
+  .ag-vis-bar {
+    height: 44px; flex: none; padding: 0 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--page); border-bottom: 1px solid var(--divider, #222);
+  }
+  .vis-tabs { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; }
+  .vis-tab {
+    display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px;
+    border-radius: 9px; border: 0; background: transparent; color: var(--muted);
+    font: 500 12.5px var(--sans); cursor: pointer; white-space: nowrap;
+  }
+  .vis-tab:hover { color: var(--text); background: #1c1c1e; }
+  .vis-tab.is-on { background: var(--surface); color: var(--text); }
+  .vis-tab i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .vis-bar-r { display: flex; align-items: center; gap: 8px; flex: none; }
+  .vis-gran { font: 500 11px var(--mono); color: var(--lime); padding: 2px 9px; border-radius: 999px; background: rgb(177 239 107 / 11%); }
+  .vis-close {
+    width: 28px; height: 28px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--dim); font-size: 16px; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .vis-close:hover { background: #262628; color: var(--text); }
+
+  .vis-body { flex: 1; min-height: 0; position: relative; background: var(--page); }
+  .vis-frame-wrap { display: none; width: 100%; height: 100%; }
+  .vis-frame-wrap.is-on { display: block; }
+  .vis-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--page); }
+
+  /* 底部 28px 状态栏（与 agent.html 一致） */
+  .hp-status {
+    display: flex; align-items: center; padding: 0 14px;
+    background: var(--page); border-top: 1px solid var(--divider, #222);
+    color: var(--dim); font: 11.5px var(--mono);
+  }
+</style>
+</head>
+<body>
+<div class="hp-app ag-app">
+  <main class="ag-main" id="main">
+    <!-- Codex 最左图标栏 -->
+    <div class="ag-rail">
+      <span class="is-on" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.5 9 10 3.5 16.5 9v7.5h-13z"/></svg></span>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 3.5h6v4h4v6h-4v3H7v-3H3v-6h4z"/></svg></span>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg></span>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6" cy="5" r="1.8"/><circle cx="6" cy="15" r="1.8"/><circle cx="14" cy="9" r="1.8"/><path d="M6 7v6M14 11c0 3-3 2.5-6.5 3.5"/></svg></span>
+      <span aria-hidden="true" class="sp"></span>
+      <span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="2.5"/><path d="M10 2.8v2.4M10 14.8v2.4M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M4.9 15.1l1.7-1.7M13.4 6.6l1.7-1.7"/></svg></span>
+    </div>
+
+    <!-- Codex 会话侧栏 -->
+    <nav class="ag-side" aria-label="会话">
+      <div class="ag-side-h">
+        <b>Agent</b>
+        <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+        <span class="tools" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="7" cy="7" r="4.3"/><path d="m10.2 10.2 3.3 3.3"/></svg></span>
+      </div>
+      <button class="ag-row" id="newChatBtn" type="button">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 2.5h-5v10h10v-5"/><path d="M12 2l2 2-6 6H6V8z"/></svg>新聊天
+      </button>
+      <p class="ag-sec">项目</p>
+      <div class="ag-row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>deepseek_v4_flash_dspark</div>
+      <ul class="ag-threads" id="threadList">
+        <li class="ag-thread is-on" id="activeThread"><span class="st" id="threadSt" data-state="done"></span><b>_jit_l3_decode_csa 分析</b><time>刚刚</time></li>
+        <li class="ag-thread"><b>qk_plan · 块排序</b><time>昨天</time></li>
+        <li class="ag-thread"><b>kv_touch · KV 预取</b><time>昨天</time></li>
+      </ul>
+    </nav>
+
+    <!-- 中间对话区 -->
+    <section class="ag-chat-pane" id="chatPane" aria-label="Agent 对话">
+      <header class="ag-chat-head">
+        <b id="headTitle">_jit_l3_decode_csa_20260903_010617</b>
+        <small id="headMeta">a2a3 · 72 核 Trace</small>
+        <div class="ag-head-actions">
+          <button class="ag-icon-btn" id="panelToggle" type="button" aria-pressed="false" title="展开 / 收起右侧可视化面板">
+            <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2"/><path d="M11 3v12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="ag-drop-mask" aria-hidden="true">
+        <b>释放以导入执行产物包并开始分析</b>
+        <span>_jit_l3_decode_csa_20260903_010617</span>
+      </div>
+
+      <div class="ag-scroll" id="scroll">
+        <div class="ag-col" id="chat" role="log" aria-live="polite"></div>
+      </div>
+
+      <div class="ag-dock">
+        <div class="ag-tray" aria-label="运行环境">
+          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>deepseek_v4_flash_dspark</span>
+          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="7.5" rx="1.2"/><path d="M1.5 13h13"/></svg>a2a3 · 执行产物</span>
+          <span class="more" aria-hidden="true">···</span>
+        </div>
+        <form class="ag-composer" id="composer">
+          <div class="ag-staged-files" id="stagedFiles">
+            <span class="ag-staged-chip">
+              <svg class="folder-ic" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M1.5 3.2A1.7 1.7 0 0 1 3.2 1.5h4.2l1.8 1.9h7.6a1.7 1.7 0 0 1 1.7 1.7v7.7a1.7 1.7 0 0 1-1.7 1.7H3.2a1.7 1.7 0 0 1-1.7-1.7V3.2Z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/></svg>
+              <span>_jit_l3_decode_csa_20260903_010617</span>
+              <small>312 MB</small>
+            </span>
+          </div>
+          <textarea id="prompt" aria-label="继续对话" placeholder="输入问题按需唤起视图（如：只看关键路径原子组件 / 下钻编译期 Pass）">请可视化分析这次运行产物包的算子性能，找出关键瓶颈。</textarea>
+          <div class="ag-comp-f">
+            <span class="ag-tool sq" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></span>
+            <span class="ag-tool" id="attachBadge"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>@_jit_l3_decode_csa_20260903_010617</span>
+            <span class="ag-model">Observability Agent <small>高</small><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></span>
+            <button class="send" id="send" type="submit" aria-label="发送" title="发送（Enter）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 右侧可视化面板（点击性能概览卡片后展开） -->
+    <section class="ag-vis-pane" aria-label="可视化面板">
+      <header class="ag-vis-bar">
+        <div class="vis-tabs" id="visTabs" role="tablist"></div>
+        <div class="vis-bar-r">
+          <span class="vis-gran" id="visGran">整体工作台</span>
+          <button type="button" class="vis-close" id="visClose" title="收起右侧面板">×</button>
+        </div>
+      </header>
+      <div class="vis-body">
+        <div class="vis-frame-wrap" data-view="0"><iframe data-src="./result.html#from-lane" title="Device Perf Lane · 72核设备泳道图"></iframe></div>
+        <div class="vis-frame-wrap" data-view="1"><iframe data-src="../device-perf-lane/critical-path-compact.html" title="关键路径 · 紧凑骨架原子组件"></iframe></div>
+        <div class="vis-frame-wrap" data-view="2"><iframe data-src="../pass-object-inspector-visual/pass-unified-ux3.html" title="Pass 编译诊断工作台 · qk_pv"></iframe></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hp-status">
+    <span id="statusText">Agent · _jit_l3_decode_csa_20260903_010617 · 已生成性能概览卡片</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const ARTIFACT = '_jit_l3_decode_csa_20260903_010617';
+  const FOLDER_SVG = `<svg class="folder-ic" viewBox="0 0 20 16" fill="none" aria-hidden="true"><path d="M1.5 3.2A1.7 1.7 0 0 1 3.2 1.5h4.2l1.8 1.9h7.6a1.7 1.7 0 0 1 1.7 1.7v7.7a1.7 1.7 0 0 1-1.7 1.7H3.2a1.7 1.7 0 0 1-1.7-1.7V3.2Z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/></svg>`;
+  const ACT_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m5.8 8.2 1.5 1.5 3-3.2"/></svg>`;
+
+  const VIEWS = [
+    { title: 'Device Perf Lane · 泳道图', color: '#b1ef6b', gran: '整体工作台' },
+    { title: '关键路径 · 紧凑骨架', color: '#a78bfa', gran: '原子化组件' },
+    { title: 'Pass 编译诊断 · qk_pv', color: '#60a5fa', gran: '跨层编译视图' }
+  ];
+
+  const main = document.getElementById('main');
+  const chatPane = document.getElementById('chatPane');
+  const chat = document.getElementById('chat');
+  const scroll = document.getElementById('scroll');
+  const promptEl = document.getElementById('prompt');
+  const stagedFiles = document.getElementById('stagedFiles');
+  const composer = document.getElementById('composer');
+  const headTitle = document.getElementById('headTitle');
+  const headMeta = document.getElementById('headMeta');
+  const threadSt = document.getElementById('threadSt');
+  const statusText = document.getElementById('statusText');
+  const panelToggle = document.getElementById('panelToggle');
+  const newChatBtn = document.getElementById('newChatBtn');
+  const visTabs = document.getElementById('visTabs');
+  const visGran = document.getElementById('visGran');
+  const visClose = document.getElementById('visClose');
+  const frameWraps = Array.from(document.querySelectorAll('.vis-frame-wrap'));
+
+  let opened = new Set();
+  let activeView = -1;
+  let phase = 0; // 0: idle drag-in, 1: analyzed + overview card, 2: lane opened, 3: atomic, 4: pass
+  let timers = [];
+
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  const toBottom = () => { scroll.scrollTop = scroll.scrollHeight; };
+  const notifyParent = idx => { try { window.parent?.postMessage({ type: 'ppt-p32:sync', index: idx }, '*'); } catch {} };
+
+  function ensureFrame(idx) {
+    const f = frameWraps[idx]?.querySelector('iframe[data-src]');
+    if (f && !f.getAttribute('src')) f.setAttribute('src', f.dataset.src);
+  }
+
+  function renderTabs() {
+    visTabs.innerHTML = '';
+    [...opened].sort().forEach(i => {
+      const v = VIEWS[i];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vis-tab' + (i === activeView ? ' is-on' : '');
+      b.innerHTML = `<i style="background:${v.color}"></i><span>${v.title}</span>`;
+      b.addEventListener('click', () => openPanel(i));
+      visTabs.appendChild(b);
+    });
+  }
+
+  function openPanel(idx) {
+    opened.add(idx);
+    activeView = idx;
+    ensureFrame(idx);
+    visGran.textContent = VIEWS[idx].gran;
+    renderTabs();
+    frameWraps.forEach((w, i) => w.classList.toggle('is-on', i === idx));
+    main.classList.add('has-panel');
+    panelToggle.setAttribute('aria-pressed', 'true');
+    chat.querySelectorAll('.lens-card[data-view]').forEach(c => c.classList.toggle('is-active', Number(c.dataset.view) === idx));
+    statusText.textContent = `Agent · 已展开右侧可视化面板：${VIEWS[idx].title}（${VIEWS[idx].gran}）`;
+    notifyParent(idx === 0 ? 1 : 2);
+  }
+
+  function closePanel() {
+    main.classList.remove('has-panel');
+    panelToggle.setAttribute('aria-pressed', 'false');
+    activeView = -1;
+    statusText.textContent = `Agent · ${ARTIFACT} · 右侧面板已收起`;
+    notifyParent(0);
+  }
+
+  /* ── 态 0：默认态（文件已拖入输入框、文字已预填，等待点击发送发起对话） ── */
+  function showIdleDrop() {
+    clearTimers();
+    opened.clear(); activeView = -1; phase = 0;
+    main.classList.remove('has-panel');
+    panelToggle.setAttribute('aria-pressed', 'false');
+    headTitle.textContent = '新聊天';
+    headMeta.textContent = 'deepseek_v4_flash_dspark';
+    threadSt.dataset.state = 'done';
+    statusText.textContent = `Agent · 已载入 ${ARTIFACT} · 等待发起对话`;
+    stagedFiles.hidden = false;
+    promptEl.value = '请可视化分析这次运行产物包的算子性能，找出关键瓶颈。';
+
+    chat.innerHTML = `
+      <div class="ag-hero">
+        <span class="ag-hero-ic" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5c3 0 4.6 1.8 5.2 3.6 2.6.2 5.3 2.3 5.3 5.6 0 1.6-.6 2.7-1.3 3.5 1 1 1.6 2.2 1.6 3.7 0 3.4-3 5.6-5.8 5.4-1 1.6-2.8 2.7-5 2.7s-4-1.1-5-2.7c-2.8.2-5.8-2-5.8-5.4 0-1.5.6-2.7 1.6-3.7-.7-.8-1.3-1.9-1.3-3.5 0-3.3 2.7-5.4 5.3-5.6.6-1.8 2.2-3.6 5.2-3.6z"/><path d="m12 13.5 3 3-3 3M17.5 20h4"/></svg></span>
+        <h2>想在 <u>deepseek_v4_flash_dspark</u> 里分析什么？</h2>
+        <p>Agent 将解析执行产物中的多核 Trace 与 Pass IR，生成性能概览并按需唤起可视化面板。</p>
+      </div>`;
+    notifyParent(0);
+  }
+
+  /* ── 态 1：发起对话 → Codex 流光动作行 → 内嵌性能概览卡片 ── */
+  function startAnalysis(animate = true, autoOpen = false) {
+    clearTimers();
+    phase = 1;
+    headTitle.textContent = ARTIFACT;
+    headMeta.textContent = 'a2a3 · 72 核 Trace';
+    stagedFiles.hidden = true;
+    const userText = promptEl.value.trim() || '请可视化分析这次运行产物包的算子性能，找出关键瓶颈。';
+    promptEl.value = '';
+    chat.innerHTML = '';
+
+    const userWrap = document.createElement('div');
+    userWrap.className = 'msg msg-user-wrap';
+    userWrap.innerHTML = `
+      <div class="msg-attach">${FOLDER_SVG}<span>${ARTIFACT}</span><small>312 MB · Trace + IR</small></div>
+      <div class="msg-user">${userText}</div>`;
+
+    const agentMsg = document.createElement('div');
+    agentMsg.className = 'msg msg-agent';
+    agentMsg.innerHTML = `
+      <div class="acts">
+        <div class="act-row" data-state="${animate ? 'run' : 'done'}">${ACT_ICON}<div class="t"><b>解析执行产物包</b> <code>${ARTIFACT}</code><span class="add">72 核 · 4,038 blocks</span></div></div>
+        <div class="act-row" data-state="${animate ? 'wait' : 'done'}" style="${animate ? 'display:none;' : ''}">${ACT_ICON}<div class="t"><b>构建 30 步关键路径</b> 与三口径耗时拆解<span class="add">E2E 4.82 ms</span></div></div>
+        <div class="act-row" data-state="${animate ? 'wait' : 'done'}" style="${animate ? 'display:none;' : ''}">${ACT_ICON}<div class="t"><b>定位 Top 1 瓶颈算子</b> <code>qk_pv</code><span class="add">1.55 ms · 2.3× 偏斜</span></div></div>
+      </div>
+      <div id="overviewResult" style="${animate ? 'display:none;' : ''}">
+        <p>已完成产物包解析。整段推理耗时 <b>4.82 ms</b>，核心瓶颈集中在 <code>qk_pv</code>（占关键路径 <b>28%</b>，长尾核耗时偏斜 <b>2.3×</b>）。点击下方性能概览卡片即可展开右侧设备泳道图面板：</p>
+        <button type="button" class="lens-card" data-view="0" id="overviewCard">
+          <div class="lens-card-h">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+            <span>性能概览 · ${ARTIFACT}</span>
+            <small>rank0/d0 · 72 核</small>
+          </div>
+          <div class="card-preview-box">
+            <iframe src="../device-perf-lane/critical-path-preview.html" title="Device Perf Lane 关键路径局部预览" tabindex="-1"></iframe>
+          </div>
+          <div class="lens-card-f">
+            <span>Device Perf Lane · 关键路径局部预览</span>
+            <span class="lens-card-cta">打开右侧泳道图面板 →</span>
+          </div>
+        </button>
+        <div class="suggest" id="followChips">
+          <button type="button" class="chip" id="chipAtom">只抽出「关键路径紧凑骨架」原子组件</button>
+          <button type="button" class="chip" id="chipPass">下钻 qk_pv 编译期 Pass 与源码</button>
+        </div>
+      </div>`;
+
+    chat.append(userWrap, agentMsg);
+    document.getElementById('overviewCard').addEventListener('click', () => { phase = Math.max(phase, 2); openPanel(0); });
+    document.getElementById('chipAtom').addEventListener('click', () => runFollowUp(1));
+    document.getElementById('chipPass').addEventListener('click', () => runFollowUp(2));
+
+    if (animate) {
+      threadSt.dataset.state = 'run';
+      statusText.textContent = `Agent · 正在解析 ${ARTIFACT}…`;
+      const rows = agentMsg.querySelectorAll('.act-row');
+      timers.push(setTimeout(() => { rows[0].dataset.state = 'done'; rows[1].style.display = ''; rows[1].dataset.state = 'run'; toBottom(); }, 340));
+      timers.push(setTimeout(() => { rows[1].dataset.state = 'done'; rows[2].style.display = ''; rows[2].dataset.state = 'run'; toBottom(); }, 680));
+      timers.push(setTimeout(() => {
+        rows[2].dataset.state = 'done';
+        threadSt.dataset.state = 'done';
+        document.getElementById('overviewResult').style.display = '';
+        statusText.textContent = `Agent · ${ARTIFACT} · 已生成性能概览卡片，点击展开右侧泳道图`;
+        toBottom();
+        if (autoOpen) { phase = 2; openPanel(0); }
+      }, 1020));
+    } else {
+      threadSt.dataset.state = 'done';
+      statusText.textContent = `Agent · ${ARTIFACT} · 已生成性能概览卡片，点击展开右侧泳道图`;
+      if (autoOpen) { phase = 2; openPanel(0); }
+    }
+    toBottom();
+  }
+
+  /* ── 追问轮次：按需唤起原子化组件 / 跨层编译视图 ── */
+  function runFollowUp(viewIdx) {
+    if (phase === 0) startAnalysis(false, true);
+    if (chat.querySelector(`.lens-card[data-view="${viewIdx}"]`)) { openPanel(viewIdx); return; }
+    phase = Math.max(phase, viewIdx + 2);
+    const isAtom = viewIdx === 1;
+    const u = document.createElement('div');
+    u.className = 'msg msg-user-wrap';
+    u.innerHTML = `<div class="msg-user">${isAtom ? '全量泳道信息太密，只抽出「关键路径紧凑骨架」原子组件看主干耗时。' : '顺着 qk_pv 下钻编译期 Pass，排查片上内存超限与源码 IR 对照。'}</div>`;
+    const a = document.createElement('div');
+    a.className = 'msg msg-agent';
+    a.innerHTML = `
+      <div class="acts"><div class="act-row" data-state="done">${ACT_ICON}<div class="t"><b>${isAtom ? '抽取独立原子组件' : '关联产物 Pass IR 并跨层唤起'}</b> <code>${isAtom ? 'critical-path-compact' : 'pass-unified-ux3'}</code></div></div></div>
+      <p>${isAtom ? '已屏蔽重型工作台外壳，在右侧独立渲染 <b>关键路径紧凑骨架</b> 原子组件：' : '已跨层切入 <b>Pass 编译诊断实机</b>，可直接核查 5 类编译预警与源码 Diff：'}</p>
+      <button type="button" class="lens-card" data-view="${viewIdx}">
+        <div class="lens-card-h">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+          <span>${VIEWS[viewIdx].title}</span>
+          <small>${VIEWS[viewIdx].gran}</small>
+        </div>
+        <div class="lens-card-f">
+          <span>已在右侧标签页打开，点击随时切回</span>
+          <span class="lens-card-cta">聚焦此视图 →</span>
+        </div>
+      </button>`;
+    chat.append(u, a);
+    a.querySelector('.lens-card').addEventListener('click', () => openPanel(viewIdx));
+    toBottom();
+    openPanel(viewIdx);
+  }
+
+  /* ── 真实拖拽事件 ── */
+  chatPane.addEventListener('dragover', e => { e.preventDefault(); chatPane.classList.add('is-dragover'); });
+  chatPane.addEventListener('dragleave', e => { if (!chatPane.contains(e.relatedTarget)) chatPane.classList.remove('is-dragover'); });
+  chatPane.addEventListener('drop', e => { e.preventDefault(); chatPane.classList.remove('is-dragover'); startAnalysis(true, false); });
+
+  newChatBtn.addEventListener('click', showIdleDrop);
+  visClose.addEventListener('click', closePanel);
+  panelToggle.addEventListener('click', () => {
+    if (main.classList.contains('has-panel')) closePanel();
+    else openPanel(activeView >= 0 ? activeView : 0);
+  });
+
+  promptEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); composer.requestSubmit(); }
+  });
+  composer.addEventListener('submit', e => {
+    e.preventDefault();
+    const q = promptEl.value.trim();
+    promptEl.value = '';
+    if (phase === 0) { startAnalysis(true, false); return; }
+    if (/ub|pass|diff|源码|编译|oom/i.test(q)) runFollowUp(2);
+    else if (/关键路径|骨架|原子|精简/i.test(q)) runFollowUp(1);
+    else openPanel(0);
+  });
+
+  /* ── 与汇报页 P32 方向键 / Stepper 同步 ── */
+  window.addEventListener('message', e => {
+    if (e.data?.type !== 'ppt-p32:step' || !Number.isInteger(e.data.index)) return;
+    const idx = e.data.index;
+    const anim = e.data.animate !== false;
+    if (idx === 0) {
+      showIdleDrop();
+    } else if (idx === 1) {
+      if (phase === 0) startAnalysis(anim, true);
+      else openPanel(0);
+    } else if (idx === 2) {
+      runFollowUp(1);
+    }
+  });
+
+  // 默认状态：产物包已拖入输入框、文字已输入，等待点击发送按钮发起对话
+  showIdleDrop();
+})();
+</script>
+</body>
+</html>
