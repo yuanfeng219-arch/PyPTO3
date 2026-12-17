@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="dark">
 <head>
+  <script src="../deck-navigation.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>编译并上板 · CSA</title>
@@ -1032,7 +1033,7 @@ function showResult(active) {
   if (active) {
     leaving = true;
     laneView.inert = true;
-    resultShell.querySelector('iframe').focus({ preventScroll: true });
+    if (window.name !== 'pypto-deck-agent') resultShell.querySelector('iframe').focus({ preventScroll: true });
   } else {
     restoreLane();
   }
