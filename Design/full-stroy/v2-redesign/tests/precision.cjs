@@ -141,19 +141,25 @@ const url = process.env.FULL_STORY_URL || 'http://127.0.0.1:8796/Design/full-str
     assert.match(await page.locator('.ads-feedback').innerText(), /请确认继续 R3/);
     assert.equal(await page.locator('#scene .canvas-node').count(), 5);
     await page.click('[data-ads-opt="1"]');
-    await page.waitForURL(/round=3/);
+    await page.waitForURL(/act=3/);
+    await page.locator('[data-ev-action="open-pass-inspector"]').waitFor();
     assert.match(await card.innerText(), /#5 · \+42 KB/);
+    assert.equal(await page.locator('#seqTrack .is-active').innerText(), '3');
     await page.reload();
     await page.locator('[data-ev-action="open-pass-inspector"]').waitFor();
     assert.equal(await page.locator('#scene .canvas-node').count(), 7);
-    console.log('Precision alert, Graph, Tensor Dump, recheck and #5 handoff passed.');
+    console.log('Precision alert, Graph, Tensor Dump, recheck and #5 Act 3 handoff passed.');
 
     await page.goto(url + '?act=2&round=2');
     const before = graphRequests.length;
     await page.click('[data-ads-opt="1"]');
+    await page.locator('[data-ev-action="open-pass-inspector"]').waitFor();
     assert.match(await card.innerText(), /#5 · \+42 KB/);
+    assert.equal(await page.locator('#seqTrack .is-active').innerText(), '3');
     assert.equal(graphRequests.length, before);
     await page.click('[data-ads-opt="1"]');
+    await page.locator('[data-ev-action="open-compute-assignment"]').first().waitFor();
+    assert.equal(await page.locator('#seqTrack .is-active').innerText(), '4');
     await page.locator('[data-ev-action="open-compute-assignment"]').first().click();
     await frame.locator('#csaExplorer').waitFor();
     assert.equal(await frame.locator('.precision-graph-actions').count(), 0);

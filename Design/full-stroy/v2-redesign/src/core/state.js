@@ -67,8 +67,10 @@ export function createState(D) {
 
     nextSeq: 12,
 
-    // v59/v60 · 共享专家决策状态机：Act 2 停滞反证 / Act 3 门禁与路线分岔。
+    // v59/v60 · 共享专家决策状态机：Act 4 停滞反证 / Act 5 门禁与路线分岔。
     // viewed 只表示“已查看原因”，choice 才表示“已拍板”；查看不会自动批准。
+    precisionDecision: null,
+    passDecision: null,
     story: {
       refute: { viewed: false, choice: null }, // null | 'keep-incore' | 'prune-dispatch'
       gate: { viewed: false, choice: null },   // null | 'ship-v1' | 'tighten-v3'

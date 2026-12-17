@@ -26,11 +26,11 @@ fs.mkdirSync(dir,{recursive:true});
  await p.screenshot({path:file+'.png',animations:'disabled'});
  };
  const click=async s=>{await p.locator(s).first().click();await p.clock.runFor(450)};
- for(let a=1;a<=5;a++){
+ for(let a=1;a<=6;a++){
  await p.goto(url+'?act='+a);
  await shot('act'+a);
  assert.equal(await p.locator('#seqTrack .is-active').innerText(),String(a));
- if(a===4){
+ if(a===5){
    // A pruned path must not expose the links underneath its historical readings.
    await click('#themeToggleBtn');
    await click('#skinPicker input[value="soft-gradient"]');

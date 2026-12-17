@@ -1843,6 +1843,124 @@
       else stopMorph();
     }
 
+    function changeSort(shell, prevSort) {
+      stopMorph?.();
+      clearRowHover();
+      hideHoverTip();
+      const rows = shell.querySelector('.csa-rt-rows');
+      if (!rows) { render(); return; }
+      const top = rows.scrollTop;
+      const reduce = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const before = new Map();
+      if (!reduce) {
+        for (const row of rows.querySelectorAll('.csa-rt-row')) {
+          const panel = row.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? row.nextElementSibling : null;
+          before.set(row.dataset.rtGroup, {
+            y: row.getBoundingClientRect().top,
+            panelY: panel ? panel.getBoundingClientRect().top : null,
+          });
+        }
+      }
+
+      const rd = rankData();
+      if (!rd) { render(); return; }
+      const bounds = windowBounds(rd);
+      const enclosure = rows.querySelector('.csa-rt-slow-enclosure');
+      const hoverOverlay = rows.querySelector('.csa-rt-hover-overlay');
+      shell.dataset.sort = state.sortBy;
+      [host, opts.row2Slot].forEach(root => {
+        root?.querySelectorAll('[data-rt-sort]').forEach(b => {
+          const active = b.dataset.rtSort === state.sortBy;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+      });
+      const axisColId = shell.querySelector('.csa-rt-axis .csa-rt-col-id');
+      if (axisColId) axisColId.textContent = state.sortBy !== 'group' ? 'Lane · Group' : 'Group · Lane';
+
+      rows.innerHTML = buildRowsHtml(rd, bounds).replace(/\stitle="/g, ' data-rt-tip="');
+      if (enclosure) rows.append(enclosure);
+      if (hoverOverlay) {
+        hoverOverlay.hidden = true;
+        rows.append(hoverOverlay);
+      }
+      restoreRowsScroll(rows, top);
+      global.PtoStoryPipeline?.reveal(rows);
+      drawSlowEnclosure();
+      if (reduce) return;
+
+      const animations = [];
+      const rowTiming = { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' };
+      const idSwapped = (prevSort === 'group') !== (state.sortBy === 'group');
+      for (const row of rows.querySelectorAll('.csa-rt-row')) {
+        const prev = before.get(row.dataset.rtGroup);
+        if (!prev) continue;
+        const dy = prev.y - row.getBoundingClientRect().top;
+        if (Math.abs(dy) >= 0.5) {
+          animations.push(row.animate(
+            [{ transform: 'translateY(' + dy.toFixed(2) + 'px)' }, { transform: 'translateY(0)' }],
+            rowTiming
+          ));
+        }
+        const panel = row.nextElementSibling?.classList?.contains('csa-rt-incore-panel') ? row.nextElementSibling : null;
+        if (panel && prev.panelY != null) {
+          const pdy = prev.panelY - panel.getBoundingClientRect().top;
+          if (Math.abs(pdy) >= 0.5) {
+            animations.push(panel.animate(
+              [{ transform: 'translateY(' + pdy.toFixed(2) + 'px)' }, { transform: 'translateY(0)' }],
+              rowTiming
+            ));
+          }
+        }
+        if (idSwapped) {
+          const colId = row.querySelector('.csa-rt-col-id');
+          if (colId) {
+            animations.push(colId.animate(
+              [{ opacity: 0.45 }, { opacity: 1 }],
+              { duration: 240, easing: 'ease-out', fill: 'both' }
+            ));
+          }
+        }
+      }
+      if (idSwapped && axisColId) {
+        animations.push(axisColId.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 220, easing: 'ease-out', fill: 'both' }));
+      }
+      if (state.lens === 'runtime') {
+        const enteringDuration = state.sortBy === 'duration' && prevSort !== 'duration';
+        const leavingDuration = prevSort === 'duration' && state.sortBy !== 'duration';
+        if (enteringDuration || leavingDuration) {
+          shell.querySelectorAll('.csa-rt-slow-heading,.csa-rt-slow-enclosure').forEach(el => {
+            animations.push(el.animate(
+              enteringDuration
+                ? [{ opacity: 0, visibility: 'visible' }, { opacity: 1, visibility: 'visible' }]
+                : [{ opacity: 1, visibility: 'visible' }, { opacity: 0, visibility: 'visible' }],
+              enteringDuration
+                ? { duration: 260, delay: 140, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' }
+                : { duration: 180, easing: 'ease-out', fill: 'none' }
+            ));
+          });
+        }
+      }
+
+      const events = new AbortController();
+      const cleanup = () => {
+        events.abort();
+        animations.forEach(a => a.cancel());
+        if (stopMorph === cleanup) stopMorph = null;
+      };
+      stopMorph = cleanup;
+      for (const type of ['pointerdown', 'keydown', 'resize', 'pagehide']) {
+        global.addEventListener(type, cleanup, { capture: true, signal: events.signal });
+      }
+      if (animations.length) {
+        Promise.allSettled(animations.map(a => a.finished)).then(() => {
+          if (stopMorph === cleanup) cleanup();
+        });
+      } else {
+        cleanup();
+      }
+    }
+
     function render() {
       stopMorph?.();
       clearRowHover();
@@ -1984,8 +2102,13 @@
         return;
       }
       if (btn.dataset.rtSort) {
-        state.sortBy = btn.dataset.rtSort;
-        render();
+        const nextSort = btn.dataset.rtSort;
+        if (nextSort === state.sortBy) return;
+        const prevSort = state.sortBy;
+        state.sortBy = nextSort;
+        const shell = host.querySelector('.csa-rt-shell');
+        if (shell) changeSort(shell, prevSort);
+        else render();
         return;
       }
       if (btn.dataset.rtToggle) {
