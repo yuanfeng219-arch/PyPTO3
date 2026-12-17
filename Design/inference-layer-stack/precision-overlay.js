@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const button = get("precision-mode");
   if (!button) return;
   const scene = get("scene");
@@ -44,7 +44,7 @@
   };
   const MT_COLOR = { L1: "#4d88ff", L0A: "#a855f7", L0C: "#14b8a6", UB: "#ffab3d" };
 
-  // TP8 Rank cosine at first-bad CSA layer (Rank 4 hits first-bad; others stay within threshold)
+  // 16-Rank cosine at first-bad CSA layer (Rank 4 hits first-bad; others stay within threshold)
   const RANK_METRICS = [
     { cos: 0.99992, rel: 0.0011, maxAbs: 0.0032 },
     { cos: 0.99989, rel: 0.0014, maxAbs: 0.0039 },
@@ -54,6 +54,14 @@
     { cos: 0.99988, rel: 0.0015, maxAbs: 0.0041 },
     { cos: 0.99990, rel: 0.0013, maxAbs: 0.0036 },
     { cos: 0.99987, rel: 0.0016, maxAbs: 0.0043 },
+    { cos: 0.99991, rel: 0.0012, maxAbs: 0.0035 },
+    { cos: 0.99988, rel: 0.0015, maxAbs: 0.0040 },
+    { cos: 0.99990, rel: 0.0013, maxAbs: 0.0037 },
+    { cos: 0.99987, rel: 0.0016, maxAbs: 0.0042 },
+    { cos: 0.99992, rel: 0.0011, maxAbs: 0.0033 },
+    { cos: 0.99989, rel: 0.0014, maxAbs: 0.0038 },
+    { cos: 0.99986, rel: 0.0017, maxAbs: 0.0045 },
+    { cos: 0.99990, rel: 0.0013, maxAbs: 0.0036 },
   ];
 
   // Golden baseline options: default to PyTorch Eager / native torch_npu, switchable to GPU A100
@@ -186,11 +194,13 @@
       const cos = cosList[layer];
       const st = layerState(layer, fb, cosList);
       const pos = displayedPositions[layer] || position(layer);
-      // In 2.5D, anchor along the clean bottom-right outer edge of the slabs; in Side, directly below slabs
-      const bx = isIso ? pos.x + planeWidth * sp.px + 26 : pos.x;
-      const by = isIso ? pos.y + planeHeight + planeWidth * sp.py + 36 : pos.y + planeHeight + 44;
+      // Anchor directly beneath each slab's bottom-right corner so every layer maps strictly vertically to its curve dot
+      const rx = isIso ? pos.x + planeWidth * sp.px : pos.x;
+      const ry = isIso ? pos.y + planeHeight + planeWidth * sp.py : pos.y + planeHeight;
+      const bx = rx;
+      const by = ry + (isIso ? 42 : 44);
       const dy = cosToDy(cos);
-      pts.push({ layer, cos, st, pos, x: bx, y: by + dy, by, ty: by + thrDy });
+      pts.push({ layer, cos, st, pos, rx, ry, x: bx, y: by + dy, by, ty: by + thrDy });
       thrPts.push(`${bx.toFixed(1)},${(by + thrDy).toFixed(1)}`);
 
       if (st === "root" || st === "prop") {
@@ -199,32 +209,34 @@
       }
     });
 
-    // 1. Slab edge alert highlight (red on first-bad layer, amber on downstream propagation)
+    // 1. Clean 1-to-1 vertical alignment stems from each slab corner to the cosine curve
     const edgeG = el("g", { "pointer-events": "none" });
-    pts.forEach(({ pos, st, x, y }) => {
+    pts.forEach(({ pos, rx, ry, st, x, y }) => {
       if (st !== "root" && st !== "prop") return;
-      const col = st === "root" ? danger : warn;
-      const sw = st === "root" ? 4.2 : 2.2;
-      const op = st === "root" ? 0.96 : 0.72;
-      // Front vertical spine of the layer slab
-      edgeG.append(el("line", {
-        x1: pos.x, y1: pos.y, x2: pos.x, y2: pos.y + planeHeight,
-        stroke: col, "stroke-width": sw, "stroke-linecap": "round", opacity: op,
-      }));
-      // In 2.5D, highlight the bottom-right edge of the first-bad slab leading directly to the curve drop
-      if (isIso) {
-        const rx = pos.x + planeWidth * sp.px;
-        const ry = pos.y + planeHeight + planeWidth * sp.py;
-        if (st === "root") {
-          edgeG.append(
-            el("line", { x1: pos.x, y1: pos.y + planeHeight, x2: rx, y2: ry, stroke: danger, "stroke-width": 3.5, "stroke-linecap": "round", opacity: 0.92 }),
-            el("line", { x1: rx, y1: ry, x2: x, y2: y, stroke: danger, "stroke-width": 1.8, "stroke-dasharray": "4 3", opacity: 0.85 })
-          );
-        } else {
-          edgeG.append(
-            el("line", { x1: rx, y1: ry - planeHeight, x2: rx, y2: ry, stroke: warn, "stroke-width": 2, "stroke-linecap": "round", opacity: 0.65 })
-          );
+      if (st === "root") {
+        // Emphasize only the first-bad slab's bottom edge & a single clean vertical drop to its curve dot
+        if (isIso) {
+          edgeG.append(el("line", {
+            x1: pos.x, y1: pos.y + planeHeight, x2: rx, y2: ry,
+            stroke: danger, "stroke-width": 3.5, "stroke-linecap": "round", opacity: 0.95,
+          }));
         }
+        edgeG.append(
+          el("line", {
+            x1: rx, y1: ry, x2: x, y2: y,
+            stroke: danger, "stroke-width": 2.4, "stroke-dasharray": "5 4", opacity: 0.92,
+          }),
+          el("circle", { cx: rx, cy: ry, r: 4, fill: danger })
+        );
+      } else {
+        // Subtle vertical alignment ticks for downstream layers so each dot clearly belongs to its slab
+        edgeG.append(
+          el("line", {
+            x1: rx, y1: ry, x2: x, y2: y,
+            stroke: warn, "stroke-width": 1.2, "stroke-dasharray": "3 4", opacity: 0.32,
+          }),
+          el("circle", { cx: rx, cy: ry, r: 2.2, fill: warn, opacity: 0.65 })
+        );
       }
     });
     overlay.append(edgeG);
@@ -235,7 +247,7 @@
         overlay.append(el("polygon", {
           points: [...errAreaTop, ...errAreaBot].join(" "),
           fill: warn,
-          "fill-opacity": 0.16,
+          "fill-opacity": 0.1,
           "pointer-events": "none",
         }));
       }
@@ -243,16 +255,21 @@
         points: thrPts.join(" "),
         fill: "none",
         stroke: warn,
-        "stroke-width": 1.6,
-        "stroke-dasharray": "7 5",
-        opacity: comp ? 0.78 : 0.25,
+        "stroke-width": 1.8,
+        "stroke-dasharray": "8 6",
+        opacity: comp ? 0.72 : 0.25,
         "pointer-events": "none",
       }));
       const lastP = pts[pts.length - 1];
-      overlay.append(el("text", {
-        x: lastP.x + 18, y: lastP.ty + 5,
-        fill: warn, "font-size": 15, "font-family": "ui-monospace, monospace", opacity: 0.9, "pointer-events": "none",
+      const thrLabel = el("g", {
+        "data-prec-fixed": "thr", "data-ax": lastP.x, "data-ay": lastP.ty,
+        transform: `translate(${lastP.x} ${lastP.ty})`, "pointer-events": "none",
+      });
+      thrLabel.append(el("text", {
+        x: 12, y: 4,
+        fill: warn, "font-size": 11.5, "font-weight": 600, "font-family": "var(--font-mono)", opacity: 0.95,
       }, `阈值 cos ≥ ${thresholdCos.toFixed(4)}`));
+      overlay.append(thrLabel);
 
       // Split continuous Cosine polyline into clean segment (ok) and degraded segment (root -> end)
       const okPts = [];
@@ -270,21 +287,21 @@
       if (okPts.length > 1) {
         overlay.append(el("polyline", {
           points: okPts.join(" "),
-          fill: "none", stroke: okCol, "stroke-width": 2.2,
+          fill: "none", stroke: okCol, "stroke-width": 2.4,
           "stroke-linecap": "round", "stroke-linejoin": "round", "pointer-events": "none",
         }));
       }
       if (badPts.length > 1) {
         overlay.append(el("polyline", {
           points: badPts.join(" "),
-          fill: "none", stroke: warn, "stroke-width": 3,
+          fill: "none", stroke: warn, "stroke-width": 3.4,
           "stroke-linecap": "round", "stroke-linejoin": "round", "pointer-events": "none",
         }));
       }
     }
 
-    // 3. Per-layer interactive nodes along the Cosine curve + prominent first-bad callout
-    pts.forEach(({ layer, cos, st, x, y, ty }) => {
+    // 3. Per-layer interactive nodes along the Cosine curve + prominent readable callouts
+    pts.forEach(({ layer, cos, st, x, y }) => {
       const col = st === "root" ? danger : st === "prop" ? warn : okCol;
       const mark = el("g", {
         transform: `translate(${x} ${y})`,
@@ -297,38 +314,39 @@
 
       // Invisible generous hit target + visible node dot
       mark.append(
-        el("circle", { cx: 0, cy: 0, r: 16, fill: "transparent" }),
+        el("circle", { cx: 0, cy: 0, r: 18, fill: "transparent" }),
         el("circle", {
           cx: 0, cy: 0,
-          r: st === "root" ? 8.5 : st === "prop" ? 4.5 : 3.2,
+          r: st === "root" ? 9 : st === "prop" ? 4.8 : 3.2,
           fill: col,
           stroke: "var(--bg)",
-          "stroke-width": st === "root" ? 2.5 : 1.4,
+          "stroke-width": st === "root" ? 2.6 : 1.5,
           ...(st === "root" ? { class: "prec-alert-ring" } : {}),
         })
       );
 
       if (st === "root") {
-        // Vertical cliff drop line from threshold down to first-bad point
-        const dropLen = ty - y; // negative (ty is above y)
-        mark.append(
-          el("line", { x1: 0, y1: dropLen, x2: 0, y2: -9, stroke: danger, "stroke-width": 2, "stroke-dasharray": "4 3" }),
-          el("line", { x1: 0, y1: 10, x2: 0, y2: 34, stroke: danger, "stroke-width": 2.2 }),
-          el("rect", { x: -118, y: 34, width: 236, height: 34, rx: 17, fill: "#141414", stroke: danger, "stroke-width": 2.2 }),
-          el("path", { d: "M-6 34 L0 27 L6 34 Z", fill: danger }),
+        const callout = el("g", { "data-prec-fixed": "root", "data-ax": 0, "data-ay": 0 });
+        callout.append(
+          el("line", { x1: 0, y1: 7, x2: 0, y2: 20, stroke: danger, "stroke-width": 1.6 }),
+          el("rect", { x: -72, y: 20, width: 144, height: 26, rx: 13, fill: "var(--panel)", stroke: danger, "stroke-width": 1.6 }),
           el("text", {
-            x: 0, y: 56,
-            "text-anchor": "middle", fill: danger, "font-size": 16, "font-weight": 800,
-          }, `▲ 精度首错 L${layer} · ${cos.toFixed(4)}`)
+            x: 0, y: 37,
+            "text-anchor": "middle", fill: danger, "font-size": 12, "font-weight": 700, "font-family": "var(--font-mono)",
+          }, `L${layer} 首错 · ${cos.toFixed(4)}`)
         );
+        mark.append(callout);
       } else if (st === "prop" && layer === TOTAL_LAYERS - 1) {
-        mark.append(
-          el("rect", { x: -78, y: 18, width: 156, height: 26, rx: 13, fill: "#141414", stroke: warn, "stroke-width": 1.6 }),
+        const callout = el("g", { "data-prec-fixed": "prop", "data-ax": 0, "data-ay": 0 });
+        callout.append(
+          el("line", { x1: 6, y1: 0, x2: 14, y2: 0, stroke: warn, "stroke-width": 1.5 }),
+          el("rect", { x: 14, y: -12, width: 128, height: 24, rx: 12, fill: "var(--panel)", stroke: warn, "stroke-width": 1.5 }),
           el("text", {
-            x: 0, y: 35,
-            "text-anchor": "middle", fill: warn, "font-size": 13, "font-weight": 700,
-          }, `下游传播 · ${cos.toFixed(4)}`)
+            x: 78, y: 4,
+            "text-anchor": "middle", fill: warn, "font-size": 11.5, "font-weight": 650, "font-family": "var(--font-mono)",
+          }, `L${layer} 传播 · ${cos.toFixed(4)}`)
         );
+        mark.append(callout);
       }
 
       const stateLabel = st === "root" ? "首错层 · 点击进入层内图" : st === "prop" ? "下游传播" : "精度达标";
@@ -344,7 +362,32 @@
       };
       overlay.append(mark);
     });
+    syncPrecisionFixedLabels();
   }
+
+  function syncPrecisionFixedLabels() {
+    if (!origin || !overlay.isConnected) return;
+    const ctm = scene.getScreenCTM?.();
+    if (!ctm || ctm.a <= 0) return;
+    const inv = Math.max(0.85, Math.min(14, 1 / ctm.a));
+    overlay.querySelectorAll("[data-prec-fixed]").forEach((g) => {
+      const ax = Number(g.dataset.ax || 0), ay = Number(g.dataset.ay || 0);
+      g.setAttribute("transform", `translate(${ax} ${ay}) scale(${inv})`);
+      const rect = g.querySelector("rect"), text = g.querySelector("text");
+      if (rect && text) {
+        const w = Math.ceil(text.getComputedTextLength() + 20);
+        if (g.dataset.precFixed === "root") {
+          rect.setAttribute("width", String(w));
+          rect.setAttribute("x", String(-w / 2));
+        } else if (g.dataset.precFixed === "prop") {
+          rect.setAttribute("width", String(w));
+          text.setAttribute("x", String(14 + w / 2));
+        }
+      }
+    });
+  }
+  new MutationObserver(syncPrecisionFixedLabels).observe(scene, { attributes: true, attributeFilter: ["viewBox"] });
+  if (window.ResizeObserver) new ResizeObserver(syncPrecisionFixedLabels).observe(scene);
 
   function jumpToLayerFront(layer) {
     selectRequest(requestIndex, layer);
@@ -426,6 +469,7 @@
   function syncCompareBtn() {
     if (!compareBtn) return;
     const show = Boolean(origin && !get("inference-front").hidden && isComparable());
+    document.body.classList.toggle("prec-dual-open", Boolean(show && frontDiffOpen));
     compareBtn.hidden = !show;
     if (baselineBtn) baselineBtn.hidden = true;
     if (!show) return;
@@ -777,14 +821,16 @@
     }
   };
 
-  // Rank precision view integration (reuses TP8 rank scene)
+  // Rank precision view integration (16-Rank scene, auto-synced in split-screen)
   function showRankPrecision() {
     rankPrecisionOpen = true;
     rankDetail = false;
     rankOverviewCamera = null;
     if (selectedRank >= RANK_METRICS.length) selectedRank = 4;
-    if (rankPrimary) renderKVMemory();
-    else setRankPrimary(true, false);
+    if (rankPrimary || rankSplit) {
+      rankSceneKey = "";
+      renderKVMemory();
+    } else toggleRankSplit();
     updateViewportReadout();
   }
 
@@ -801,26 +847,31 @@
     const relVal = fixed ? 0.0011 : m.rel;
     const label = el("g", {
       "data-rank-precision": id,
+      "data-anchor-x": x,
+      "data-anchor-y": y,
+      "data-full-label": `cos ${cosVal.toFixed(4)}`,
+      "data-compact-label": cosVal.toFixed(4),
       transform: `translate(${x} ${y})`,
       "text-anchor": "middle",
-      "font-size": 30,
+      "font-size": 28,
       "font-weight": 650,
       fill: hot ? "#ffffff" : "var(--ink)",
     });
     label.append(
-      el("rect", { x: -130, width: 260, height: 92, rx: 12, fill: hot ? "#ff4b7b" : "var(--surface)" }),
-      el("text", { y: 35 }, `cos ${cosVal.toFixed(4)}`),
-      el("text", { y: 74, "font-size": 25 }, hot ? `▲ 首错 · rel ${(relVal * 100).toFixed(1)}%` : `rel ${(relVal * 100).toFixed(2)}%`)
+      el("rect", { x: -105, width: 210, height: 84, rx: 12, fill: hot ? "#ff4b7b" : "var(--surface)" }),
+      el("text", { y: 34 }, `cos ${cosVal.toFixed(4)}`),
+      el("text", { y: 68, "font-size": 24 }, hot ? `rel ${(relVal * 100).toFixed(1)}%` : `rel ${(relVal * 100).toFixed(2)}%`)
     );
     group.append(label);
-    group.dataset.tooltip = `L${selected} · TP8 · R${id} · cos ${cosVal.toFixed(5)} · rel-p99 ${(relVal * 100).toFixed(2)}%`;
+    const rootLayer = DEFAULT_ROOT_LAYER;
+    group.dataset.tooltip = `L${rootLayer} · 16 Rank · R${id} · cos ${cosVal.toFixed(5)} · rel-p99 ${(relVal * 100).toFixed(2)}%`;
     group.setAttribute("aria-label", group.dataset.tooltip);
   };
 
   window.appendRankPrecisionPanel = (world) => {
     const bounds = world.getBBox();
     const chart = el("g", {
-      transform: `translate(${bounds.x + bounds.width + 28} ${bounds.y})`,
+      transform: `translate(${bounds.x + bounds.width + 72} ${bounds.y})`,
       role: "group",
       "aria-label": "R0 与 R4 精度指标对比",
     });
@@ -828,8 +879,8 @@
     const txt = (x, y, v, attrs = {}) => chart.append(el("text", { x, y, fill: "var(--ink)", "font-size": 12, ...attrs }, v));
     const b = curBaseline();
     const hot = fixed ? "#22c68a" : "#ff4b7b";
-    txt(0, 16, `L${selected} · QK-PV (qk_exp) · R0 vs R4`, { "font-size": 16, "font-weight": 700 });
-    txt(0, 38, `TP8 按 Head 切分 · Rank 4 承载 Head 20–24（含 Outlier Head #21，max logit 28.4）`, { fill: "var(--muted)" });
+    txt(0, 16, `L${DEFAULT_ROOT_LAYER} · QK-PV (qk_exp) · R0 vs R4`, { "font-size": 16, "font-weight": 700 });
+    txt(0, 38, `16 Rank 分片 · Rank 4 承载 Head 20–24（含 Outlier Head #21，max logit 28.4）`, { fill: "var(--muted)" });
 
     const rows = [
       ["Head 分片 / Max Logit", "H0–4 / 11.2", "H20–24 / 28.4", "Outlier 尖峰"],
@@ -837,13 +888,14 @@
       ["超容差元素 (32×128)", "0 / 4,096", fixed ? "0 / 4,096" : "132 / 4,096", fixed ? "已清零" : "+3.22%"],
       ["最大容差比 / 首错格", "0.28×tol / 无", fixed ? "0.24×tol / 无" : "2.09×tol / [1,113]", fixed ? "通过" : "tile (0,7)"],
     ];
-    ["R0", "R4", "对比"].forEach((h, i) => txt(250 + i * 96, 66, h, { "text-anchor": "end", fill: i === 1 ? hot : "var(--muted)" }));
+    const cols = [256, 396, 500];
+    ["R0", "R4", "对比"].forEach((h, i) => txt(cols[i], 66, h, { "text-anchor": "end", fill: i === 1 ? hot : "var(--muted)" }));
     rows.forEach(([k, r0, r4, diff], i) => {
       const y = 92 + i * 28;
       txt(0, y, k);
-      txt(250, y, r0, { "text-anchor": "end", "font-family": "ui-monospace, monospace" });
-      txt(346, y, r4, { "text-anchor": "end", "font-family": "ui-monospace, monospace", fill: i === 0 ? "var(--ink)" : hot, "font-weight": 650 });
-      txt(442, y, diff, { "text-anchor": "end", "font-family": "ui-monospace, monospace", fill: i > 0 ? hot : "var(--muted)" });
+      txt(cols[0], y, r0, { "text-anchor": "end", "font-family": "var(--font-mono)" });
+      txt(cols[1], y, r4, { "text-anchor": "end", "font-family": "var(--font-mono)", fill: i === 0 ? "var(--ink)" : hot, "font-weight": 650 });
+      txt(cols[2], y, diff, { "text-anchor": "end", "font-family": "var(--font-mono)", fill: i > 0 ? hot : "var(--muted)" });
     });
 
     txt(0, 214, fixed ? "已保留 FP32 中间链，Outlier Head #21 不再发生 BF16 ULP 截断" : "L30 Head #21 大 logit 下 BF16 舍入步长放大，经 Exponential 触发超容差", { "font-size": 12.5, "font-weight": 600 });
@@ -857,9 +909,21 @@
     chart.append(btn);
   };
 
-  new MutationObserver(() => {
-    if (!rankPrimary) rankPrecisionOpen = false;
-  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  function syncRankPrecisionState() {
+    const shouldEnable = Boolean(origin && (rankPrimary || rankSplit));
+    if (shouldEnable === rankPrecisionOpen) return;
+    rankPrecisionOpen = shouldEnable;
+    if (shouldEnable) {
+      rankDetail = false;
+      rankOverviewCamera = null;
+    }
+    rankSceneKey = "";
+    requestAnimationFrame(() => {
+      renderKVMemory();
+      updateViewportReadout();
+    });
+  }
+  new MutationObserver(syncRankPrecisionState).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   // Bottom drawer -> Right-side Data Dump Precision Inspector (1:1 aligned with full-stroy/v2)
   const drawer = get("precision-workspace");
@@ -1057,10 +1121,10 @@
           ${histBars}
           <line x1="${tolX.toFixed(1)}" y1="${padT - 4}" x2="${tolX.toFixed(1)}" y2="${padT + ph}" stroke="#f05a54" stroke-width="1.3" stroke-dasharray="3 2"/>
           <rect x="${(tolX - 36).toFixed(1)}" y="2" width="72" height="15" rx="7.5" fill="rgba(240,90,84,0.16)" stroke="#f05a54" stroke-width="0.9"/>
-          <text x="${tolX.toFixed(1)}" y="12.5" text-anchor="middle" fill="#f05a54" font-size="9" font-weight="700" font-family="ui-monospace,monospace">容差线 1×tol</text>
-          <text x="${padL}" y="${H - 3}" fill="var(--muted)" font-size="9" font-family="ui-monospace,monospace">1e-4×tol</text>
-          <text x="${tolX.toFixed(1)}" y="${H - 3}" text-anchor="middle" fill="#f05a54" font-size="9" font-weight="600" font-family="ui-monospace,monospace">1×tol</text>
-          <text x="${W - padR}" y="${H - 3}" text-anchor="end" fill="var(--muted)" font-size="9" font-family="ui-monospace,monospace">100×tol</text>
+          <text x="${tolX.toFixed(1)}" y="12.5" text-anchor="middle" fill="#f05a54" font-size="9" font-weight="700" font-family="var(--font-mono)">容差线 1×tol</text>
+          <text x="${padL}" y="${H - 3}" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">1e-4×tol</text>
+          <text x="${tolX.toFixed(1)}" y="${H - 3}" text-anchor="middle" fill="#f05a54" font-size="9" font-weight="600" font-family="var(--font-mono)">1×tol</text>
+          <text x="${W - padR}" y="${H - 3}" text-anchor="end" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">100×tol</text>
         </svg>
       `;
 
@@ -1190,7 +1254,7 @@
     renderHud();
     drawLayerBars();
     renderFront(kinds[ratios[selected]]);
-    if (rankPrimary && rankPrecisionOpen) {
+    if ((rankPrimary || rankSplit) && rankPrecisionOpen) {
       rankSceneKey = "";
       renderKVMemory();
     }
@@ -1216,6 +1280,7 @@
     button.setAttribute("aria-pressed", "true");
     get("issue-tags").setAttribute("aria-pressed", "false");
     refreshAll();
+    syncRankPrecisionState();
   }
 
   // Sync HUD view switcher when user cycles view via the top-left dial or opens/closes front layer view
@@ -1225,7 +1290,7 @@
   const frontHost = get("inference-front");
   if (frontHost) {
     new MutationObserver(() => {
-      if (frontHost.hidden) { frontDiffOpen = false; lastFocusedKey = ""; }
+      if (frontHost.hidden) { frontDiffOpen = false; lastFocusedKey = ""; document.body.classList.remove("prec-dual-open"); }
       if (origin) renderHud();
     }).observe(frontHost, { attributes: true, attributeFilter: ["hidden"] });
   }
@@ -1250,7 +1315,8 @@
     setViewInstant(previous.view);
     scene.setAttribute("viewBox", previous.camera);
     sceneZoom = previous.zoom;
-    if (rankPrimary) {
+    if (rankPrimary || rankSplit) {
+      rankSceneKey = "";
       rankOverviewCamera = null;
       renderKVMemory();
     }

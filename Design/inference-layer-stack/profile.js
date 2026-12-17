@@ -42,13 +42,15 @@
   let lastEventClickId=-1,lastEventClickTs=0;
   const ANOMALY_RANK_TIMES=[
     [4.35,3.84],[4.32,3.81],[4.38,3.86],[4.34,3.83],
-    [4.36,3.85],[4.33,3.82],[4.37,3.86],[4.35,3.84]
+    [4.36,3.85],[4.33,3.82],[4.37,3.86],[4.35,3.84],
+    [4.34,3.83],[4.36,3.85],[4.33,3.82],[4.37,3.86],
+    [4.35,3.84],[4.32,3.81],[4.38,3.86],[4.34,3.83]
   ];
   const ANOMALY_DOMAIN_ROWS=[
     ['Serving / 队列',0.18,0.18,'ok','请求长度与 KV 页一致'],
     ['Host 调度下发',0.24,0.24,'ok','Worker 派发对齐，无排队'],
-    ['HCCL 跨卡通信',0.15,0.15,'ok','8 卡同步无单卡慢链路'],
-    ['Device 执行窗 (CSA)',3.84,3.83,'hot','8 卡共性拉长 · 属算子/编译问题']
+    ['HCCL 跨卡通信',0.15,0.15,'ok','16 卡同步无单卡慢链路'],
+    ['Device 执行窗 (CSA)',3.84,3.83,'hot','16 卡共性拉长 · 属算子/编译问题']
   ];
   const prevRankTimingSample=window.rankTimingSample;
   const prevLabelRankTiming=window.labelRankTiming;
@@ -59,28 +61,29 @@
     const [total,csa]=ANOMALY_RANK_TIMES[id]||[4.35,3.84];
     const bounds=group.getBBox();
     const x=bounds.x+bounds.width/2,y=bounds.y+bounds.height+14;
-    const label=el('g',{'data-rank-timing':id,transform:`translate(${x} ${y})`,
-      'text-anchor':'middle','font-size':30,'font-weight':600,fill:'#171717'});
+    const label=el('g',{'data-rank-timing':id,'data-anchor-x':x,'data-anchor-y':y,
+      'data-full-label':`L36 ${total.toFixed(2)} ms`,'data-compact-label':`${total.toFixed(2)} ms`,
+      transform:`translate(${x} ${y})`,'text-anchor':'middle','font-size':28,'font-weight':600,fill:'#171717'});
     label.append(
-      el('rect',{x:-132,width:264,height:92,rx:12,fill:'#f36249'}),
-      el('text',{y:35},`L36 ${total.toFixed(2)} ms`),
-      el('text',{y:74},id===0?'CSA 3.84 ms · 点击定界':'CSA '+csa.toFixed(2)+' ms · 共性慢')
+      el('rect',{x:-105,width:210,height:84,rx:12,fill:'#f36249'}),
+      el('text',{y:34},`L36 ${total.toFixed(2)} ms`),
+      el('text',{y:68},`CSA ${csa.toFixed(2)} ms`)
     );
     group.append(label);
-    group.dataset.tooltip=`L36 · R${id} · 总耗时 ${total.toFixed(2)} ms · CSA ${csa.toFixed(2)} ms · 8 卡共性慢，点击进入域级定界`;
+    group.dataset.tooltip=`L36 · R${id} · 总耗时 ${total.toFixed(2)} ms · CSA ${csa.toFixed(2)} ms · 16 卡共性慢，点击进入域级定界`;
     group.setAttribute('aria-label',group.dataset.tooltip);
   };
   window.appendRankInvestigation=world=>{
     if(!rankTimingMode)return prevAppendRankInvestigation?.(world);
     const bounds=world.getBBox();
-    const chart=el('g',{transform:`translate(${bounds.x+bounds.width+28} ${bounds.y})`,'data-rank-comparison':'rank',
-      role:'group','aria-label':'L36 CSA · R0 与 R1 宏观域级对比'});
+    const chart=el('g',{transform:`translate(${bounds.x+bounds.width+72} ${bounds.y})`,'data-rank-comparison':'rank',
+      role:'group','aria-label':`L36 CSA · R${selectedRank} 与全卡均值宏观域级对比`});
     world.append(chart);
     const txt=(x,y,value,attrs={})=>chart.append(el('text',{x,y,fill:'var(--ink)','font-size':12,...attrs},value));
     const hot='#f36249',base='#999',scale=46;
-    txt(0,15,'L36 CSA · 8 卡共性慢确认（R0 vs 全卡均值）',{'font-size':15,'font-weight':650});
-    txt(0,38,'已排除单卡拖尾与通信不均 · 8 张卡 CSA 均在 3.81–3.86 ms 区间',{fill:'var(--muted)'});
-    ['R0','8卡均值','差值'].forEach((v,i)=>txt(332+i*60,64,v,{'text-anchor':'end',fill:i===0?hot:'var(--muted)'}));
+    txt(0,15,`L36 CSA · 16 卡共性慢确认（R${selectedRank} vs 全卡均值）`,{'font-size':15,'font-weight':650});
+    txt(0,38,'已排除单卡拖尾与通信不均 · 16 张卡 CSA 均在 3.81–3.86 ms 区间',{fill:'var(--muted)'});
+    ['R'+selectedRank,'16卡均值','差值'].forEach((v,i)=>txt(332+i*60,64,v,{'text-anchor':'end',fill:i===0?hot:'var(--muted)'}));
     txt(126,64,'域级耗时（ms）',{fill:'var(--muted)'});
     ANOMALY_DOMAIN_ROWS.forEach(([label,r0,r1,status],i)=>{
       const top=82+i*32;
@@ -97,30 +100,32 @@
     });
     txt(0,222,'下一步：打开 Trace 泳道定位 CSA 算子并下钻 L2',{'font-size':13,'font-weight':600});
     txt(0,242,'已排除单卡与外部通信，进泳道图确认 CSA 异常后双击下钻 72 核查负载与 Pass。',{fill:'var(--muted)'});
-    const triageBtn=el('g',{role:'button',tabindex:0,'aria-label':'查看 R0 原始 Trace 泳道定界',transform:'translate(0 262)',style:'cursor:pointer'});
+    const triageBtn=el('g',{role:'button',tabindex:0,'aria-label':`查看 R${selectedRank} 原始 Trace 泳道定界`,transform:'translate(0 262)',style:'cursor:pointer'});
     triageBtn.append(
       el('rect',{width:236,height:30,rx:15,fill:'#f36249'}),
-      el('text',{x:118,y:19,'text-anchor':'middle',fill:'#fff','font-size':12,'font-weight':600},'查看 R0 Trace 泳道定界 →')
+      el('text',{x:118,y:19,'text-anchor':'middle',fill:'#fff','font-size':12,'font-weight':600},`查看 R${selectedRank} Trace 泳道定界 →`)
     );
     const goTriage=e=>{e.stopPropagation();openTriageTimeline();};
     triageBtn.onclick=goTriage;
     triageBtn.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();goTriage(e);}};
     chart.append(triageBtn);
   };
-  new MutationObserver(()=>{
-    if(!rankPrimary&&rankTimingMode){rankTimingMode=false;}
-    else if(rankPrimary&&active&&datasetMode==='anomaly'&&selected===ANOMALY_LAYER&&!rankTimingMode){
-      rankTimingMode=true;rankChecked=true;selectedRank=0;rankDetail=false;rankOverviewCamera=null;
-      requestAnimationFrame(()=>{renderKVMemory();updateViewportReadout();});
-    }
-  }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  function syncRankTimingState(){
+    const shouldEnable=Boolean((rankPrimary||rankSplit)&&active&&datasetMode==='anomaly');
+    if(shouldEnable===rankTimingMode)return;
+    rankTimingMode=shouldEnable;
+    if(shouldEnable){rankChecked=true;rankDetail=false;rankOverviewCamera=null;}
+    rankSceneKey='';
+    requestAnimationFrame(()=>{renderKVMemory();updateViewportReadout();});
+  }
+  new MutationObserver(syncRankTimingState).observe(document.body,{attributes:true,attributeFilter:['class']});
   function openRankCompare(){
     triageOpen=false;
     rankTimingMode=true;rankChecked=true;
     rankDetail=false;rankOverviewCamera=null;
     selectedRank=0;
-    if(rankPrimary)renderKVMemory();
-    else setRankPrimary(true,false);
+    if(rankPrimary||rankSplit){rankSceneKey='';renderKVMemory();}
+    else toggleRankSplit();
     updateViewportReadout();
   }
   function openTriageTimeline(){
@@ -205,6 +210,7 @@
     win=0;focus=-1;zoom=false;filter=0;overviews.clear();
     prepare();
     refresh();
+    syncRankTimingState();
   }
   const overviews=new Map();
   let visible=[];
@@ -376,8 +382,13 @@
     const segments=`<div class="p-stack"><i style="width:${pct(r.att,r.span)}"></i><i style="width:${pct(r.moe,r.span)}"></i></div>`;
     const anomalySummaryAction=isAnomaly
       ?`<button type="button" data-do="layer:${slow}" class="p-anomaly-box ${verifiedFindings?'is-done':''}" data-tooltip="点击进入 L${slow} 层内图拆解子层并排查单卡/多卡">${verifiedFindings
-          ?`<b>✓ 已在 L2 核实根因 · L${slow} ↗</b><span>qk_pv 2.3× 块负载不均 · Merge Pass P28–P30 流水退化</span>`
-          :`<b>异常尖峰 · L${slow} (CSA) ${ms(max)} ms ↗</b><span>远高于正常层 (~0.8–1.1 ms)，点击拆解层内子层并排查单卡/多卡</span>`}</button>`
+          ?`<div class="p-anom-head"><span class="p-anom-kicker"><i class="p-anom-dot"></i>已核实根因</span><svg class="p-anom-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></div>
+            <div class="p-anom-main"><span class="p-anom-layer">L${slow}<em>CSA</em></span><b class="p-anom-val">${ms(max)}<small>ms</small></b></div>
+            <div class="p-anom-foot"><span>qk_pv 2.3× · P28–P30</span><span class="p-anom-cta">查看证据</span></div>`
+          :`<div class="p-anom-head"><span class="p-anom-kicker"><i class="p-anom-dot"></i>异常尖峰</span><svg class="p-anom-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></div>
+            <div class="p-anom-main"><span class="p-anom-layer">L${slow}<em>CSA</em></span><b class="p-anom-val">${ms(max)}<small>ms</small></b></div>
+            <div class="p-anom-meter" aria-hidden="true"><i class="p-anom-base"></i><i class="p-anom-peak"></i></div>
+            <div class="p-anom-foot"><span>基准 ~0.9 ms</span><span class="p-anom-cta">进入排查</span></div>`}</button>`
       :btn('layer:'+slow,'最慢 L'+slow+' · '+ms(max)+' ms ↗','进入当前窗口耗时最长的层');
     summary.innerHTML=`<strong>${ms(r.span)} <small>ms</small></strong>${segments}
       <div>Attention <span>${ms(r.att)} ms</span></div><div>MoE <span>${ms(r.moe)} ms</span></div>
@@ -387,18 +398,18 @@
     const total=event(order[0])[1]||1;
     const moeTasks=filter===2?[...order].sort((a,b)=>a-b).filter(i=>i>=r.ids[3]&&i<=r.ids[4]&&/^(MoeDistribute|GroupedMatmul)/.test(name(event(i)))):[];
     const anomalyDetailCard=(isAnomaly&&selected===ANOMALY_LAYER)?`<div class="p-handoff-card ${verifiedFindings?'is-done':''}">
-        <div class="p-handoff-title"><b>${verifiedFindings?'✓ 已在 L2 核实根因':rankChecked?'Step 4 · 泳道定界后双击 CSA 下钻 L2':'Step 2 · 锁定 CSA 子层，排查单卡 vs 多卡'}</b><span>${verifiedFindings?'计算 & Pass 闭环':rankChecked?'8 卡共性慢':'CSA 3.84 ms'}</span></div>
+        <div class="p-handoff-title"><b>${verifiedFindings?'✓ 已在 L2 核实根因':rankChecked?'Step 4 · 泳道定界后双击 CSA 下钻 L2':'Step 2 · 锁定 CSA 子层，排查单卡 vs 多卡'}</b><span>${verifiedFindings?'计算 & Pass 闭环':rankChecked?'16 卡共性慢':'CSA 3.84 ms'}</span></div>
         <p>${verifiedFindings
           ?'已在 Device Perf Lane 核实：qk_pv 块负载不均 (2.3×) 与 csa_merge_pack_publish P28–P30 流水退化是全卡共性瓶颈。'
           :rankChecked
-            ?'已确认 8 卡共性慢（排除单卡拖尾与通信链路）；打开 Trace 泳道定界并双击红色 SparseAttnSharedkv 下钻 L2 查核级负载均衡与 Pass。'
+            ?'已确认 16 卡共性慢（排除单卡拖尾与通信链路）；打开 Trace 泳道定界并双击红色 SparseAttnSharedkv 下钻 L2 查核级负载均衡与 Pass。'
             :'当前在层内图已锁定异常位于 CSA 子层，MoE 正常；先对比多 Rank 耗时确认是单卡问题还是全卡共性问题。'}</p>
         <div class="p-handoff-actions">
           ${verifiedFindings
             ?`${btn('triage:0','回看 L3 Trace 泳道','打开 L36 原始 Trace 泳道')}${btn('perflane:8589934645|qk_pv_aiv','再次下钻 L2 设备泳道 ↗','进入 Device Perf Lane 查看 72 核与 Pass 证据')}`
             :rankChecked
-              ?`${btn('triage:0','打开 L3 Trace 泳道定界 →','打开 L36 原始 Trace 泳道，双击 CSA 算子下钻 L2')}${btn('rankcompare:0','回看 8 Rank 视图','返回 8 Rank 耗时对比')}`
-              :btn('rankcompare:0','查看多 Rank 耗时（单卡 vs 多卡）→','打开 8 Rank 同屏对比，判断单卡慢还是全卡慢')}
+              ?`${btn('triage:0','打开 L3 Trace 泳道定界 →','打开 L36 原始 Trace 泳道，双击 CSA 算子下钻 L2')}${btn('rankcompare:0','回看 16 Rank 视图','返回 16 Rank 耗时对比')}`
+              :btn('rankcompare:0','查看多 Rank 耗时（单卡 vs 多卡）→','打开 16 Rank 同屏对比，判断单卡慢还是全卡慢')}
         </div>
       </div>`:'';
     detail.innerHTML=`<div class="p-line"><b>L${selected} · ${kinds[ratios[selected]]}</b><span class="p-right">${ms(r.span)} ms</span></div>
@@ -536,7 +547,7 @@
           );
           surface.parentNode.append(badge);
           const tag=el('g',{role:'button',tabindex:0,'data-prof-rank-tag':'',transform:`translate(${width+14} 24)`,
-            'aria-label':'查看多 Rank 耗时对比','data-tooltip':'排查单卡问题还是多卡共性问题（对比 R0–R7）',style:'cursor:pointer'});
+            'aria-label':'查看多 Rank 耗时对比','data-tooltip':'排查单卡问题还是多卡共性问题（对比 R0–R15）',style:'cursor:pointer'});
           tag.append(
             el('rect',{width:104,height:22,rx:11,fill:'#ff9800'}),
             el('circle',{cx:12,cy:11,r:7,fill:'#171717'}),
@@ -854,6 +865,7 @@
     menu.setAttribute('aria-pressed','false');
     get('issue-tags').setAttribute('aria-pressed','true');
     root.replaceChildren();
+    syncRankTimingState();
     if(viewIndex===1&&!rankPrimary)requestAnimationFrame(()=>{if(!active&&viewIndex===1)fitFrontGraph()});
   }
   async function open(initialTab=0){
@@ -877,7 +889,7 @@
         if(!anomalyData)anomalyData=buildAnomalyData(origData);
         data=anomalyData;
       }else data=origData;
-      if(active){prepare();refresh()}
+      if(active){prepare();refresh();syncRankTimingState();}
     }catch(err){
       loading=null;
       if(active){panel.hidden=false;controls.replaceChildren();root.innerHTML='<p>加载失败 · '+esc(err.message)+'</p>'+btn('retry','重试','重新加载本地数据');}

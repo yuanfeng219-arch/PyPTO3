@@ -664,117 +664,248 @@
     .atlas-anchor--blue { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
     .atlas-anchor--emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(5, 150, 105, 0.28); }
 
-    /* ── P29 Before → After 3-Row Paired Matrix (Syncs with P30 01/02/03) ── */
-    .p29-matrix {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .p29-col-heads {
-      display: grid;
-      grid-template-columns: 1fr 44px 1.08fr;
-      align-items: center;
-      gap: 8px;
-      padding: 0 4px;
-      flex-shrink: 0;
-    }
-    .p29-col-head {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-    .p29-col-head--before { color: var(--rose); }
-    .p29-col-head--after { color: var(--primary); }
-    .p29-rows {
+    /* ── P26 Layer Atlas Spatial Overview (Asymmetric 2.5D Hub + 3 Editorial Tracks) ── */
+    .p26-layout {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .p29-row {
-      display: grid;
-      grid-template-columns: 1fr 44px 1.08fr;
+      grid-template-columns: 496px minmax(0, 1fr);
+      gap: 32px;
       align-items: stretch;
-      gap: 8px;
-      min-height: 0;
     }
-    .p29-card {
-      border-radius: 14px;
-      padding: 16px 20px;
+    .p26-stage {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--border-strong) 42%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
+        linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      padding: 18px 20px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 6px;
+      justify-content: space-between;
+      overflow: hidden;
       min-height: 0;
     }
-    .p29-card--before {
-      background: color-mix(in srgb, var(--rose) 5%, var(--surface));
-      border: 1px solid color-mix(in srgb, var(--rose) 22%, var(--border));
-    }
-    .p29-card--after {
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-left-width: 4px;
-    }
-    .p29-card--violet { border-left-color: var(--violet); background: color-mix(in srgb, var(--violet) 5%, var(--surface)); }
-    .p29-card--blue { border-left-color: var(--primary); background: color-mix(in srgb, var(--primary) 5%, var(--surface)); }
-    .p29-card--emerald { border-left-color: var(--emerald); background: color-mix(in srgb, var(--emerald) 5%, var(--surface)); }
-    .p29-card-top {
+    .p26-stage-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
     }
-    .p29-badge {
+    .p26-stage-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-2);
+    }
+    .p26-stage-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .p26-svg-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px -4px;
+    }
+    .p26-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 452px;
+      display: block;
+    }
+    .p26-svg .p26-dim {
+      transition: opacity 0.24s ease, filter 0.24s ease;
+    }
+    .p26-stage-foot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      flex-shrink: 0;
+    }
+    .p26-q {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .p26-q-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .p26-q--1 .p26-q-dot { background: var(--violet); }
+    .p26-q--2 .p26-q-dot { background: var(--primary); }
+    .p26-q--3 .p26-q-dot { background: var(--emerald); }
+
+    .p26-tracks {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .p26-tracks-head {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 284px;
+      gap: 20px;
+      padding: 2px 12px 10px;
+      border-bottom: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .p26-th {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+    .p26-th--pain { color: var(--rose); }
+    .p26-th--sol { color: var(--primary); }
+
+    .p26-track-list {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+    .p26-track {
+      --acc: var(--primary);
+      --acc-soft: var(--primary-soft);
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 284px;
+      gap: 20px;
+      align-items: center;
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease;
+      cursor: default;
+    }
+    .p26-track:last-child { border-bottom-color: transparent; }
+    .p26-track:hover {
+      background: color-mix(in srgb, var(--acc) 4%, var(--surface-2));
+    }
+    .p26-track--violet { --acc: var(--violet); --acc-soft: var(--violet-soft); }
+    .p26-track--blue { --acc: var(--primary); --acc-soft: var(--primary-soft); }
+    .p26-track--emerald { --acc: var(--emerald); --acc-soft: var(--emerald-soft); }
+
+    .p26-num {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--acc);
+      text-align: center;
+    }
+
+    .p26-problem {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .p26-prob-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .p26-pain-tag {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
-      white-space: nowrap;
+      background: var(--rose-soft);
+      color: var(--rose);
+      flex-shrink: 0;
     }
-    .p29-badge--before { background: var(--rose-soft); color: var(--rose); }
-    .p29-badge--violet { background: var(--violet-soft); color: var(--violet); }
-    .p29-badge--blue { background: var(--primary-soft); color: var(--primary); }
-    .p29-badge--emerald { background: var(--emerald-soft); color: var(--emerald); }
-    .p29-card h3 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.3;
-    }
-    .p29-card p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--text-2);
-      line-height: 1.48;
-    }
-    .p29-card code {
+    .p26-prob-scope {
       font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      color: var(--text);
-    }
-    .p29-arrow {
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      font-weight: 800;
+      font-size: 11px;
       color: var(--muted);
     }
+    .p26-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.34;
+      letter-spacing: -0.015em;
+    }
+    .p26-symptom {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .p26-sol {
+      align-self: center;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--acc-soft);
+      border: 1px solid color-mix(in srgb, var(--acc) 22%, transparent);
+      border-left: 3.5px solid var(--acc);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .p26-track:hover .p26-sol {
+      transform: translateX(3px);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--acc) 14%, transparent);
+    }
+    .p26-sol-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--acc);
+      letter-spacing: 0.02em;
+    }
+    .p26-sol-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .p26-sol-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-2);
+      opacity: 0.82;
+    }
+
+    /* Cross-highlight between right tracks and left 2.5D Layer Atlas SVG */
+    .p26-layout:has(.p26-track[data-dim="1"]:hover) .p26-svg .p26-dim:not(.p26-dim-1),
+    .p26-layout:has(.p26-track[data-dim="2"]:hover) .p26-svg .p26-dim:not(.p26-dim-2),
+    .p26-layout:has(.p26-track[data-dim="3"]:hover) .p26-svg .p26-dim:not(.p26-dim-3) {
+      opacity: 0.24;
+    }
+    .p26-layout:has(.p26-track[data-dim="1"]:hover) .p26-q--1 { border-color: var(--violet); background: var(--violet-soft); color: var(--violet); }
+    .p26-layout:has(.p26-track[data-dim="2"]:hover) .p26-q--2 { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .p26-layout:has(.p26-track[data-dim="3"]:hover) .p26-q--3 { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
     .shared-atlas-layer.is-docked .shared-atlas-frame {
       left: 52px;
       top: 118px;
@@ -6109,92 +6240,216 @@
         刚才的 Demo 演示了从目标约束出发的算子正向人机协同调优；接下来我们回到这张总图，把视线切到下方这条「反向观测」主线——当模型推理或算子运行出现异常时，如何从整网层栈、设备泳道到编译 Pass 逐层定界：失败发生在哪一层、链路是什么样子的、以及下一步怎么修。下面进入第二组实机演示。
       </aside>
     </section>
-    <section class="slide-wrap" data-chapter="5" data-title="整网推理层栈：一屏打通精度定位、性能穿透与硬件拓扑定界">
+    <section class="slide-wrap" data-chapter="5" data-title="整网推理三类典型排障黑盒：精度难溯源、耗时对不上、慢卡找不到">
       <article class="slide">
-        <div class="s-head" style="margin-bottom: 16px;">
+        <div class="s-head" style="margin-bottom: 18px;">
           <div>
-            <div class="s-kicker">05 反向观测 · 模型推理层</div>
-            <h2 class="s-title">整网推理层栈：一屏打通精度定位、性能穿透与硬件拓扑定界</h2>
+            <div class="s-kicker">05 反向观测 · 模型推理层痛点</div>
+            <h2 class="s-title">整网推理三类典型排障黑盒：精度难溯源、耗时对不上、慢卡找不到</h2>
           </div>
-          <span class="s-tag tag-violet">Before → After · 对应下页 01–03</span>
         </div>
         <div class="s-body">
-          <div class="p29-matrix">
-            <div class="p29-col-heads">
-              <div class="p29-col-head p29-col-head--before">BEFORE · 整网推理三类黑盒痛点（呼应 P10 调研）</div>
-              <div></div>
-              <div class="p29-col-head p29-col-head--after">AFTER · P27 Layer Atlas 一屏三联动定界</div>
+          <div class="p26-layout">
+            <!-- Left: Spatial 2.5D Layer Atlas Anchor Diagram -->
+            <div class="p26-stage" aria-label="整网推理三类黑盒问题空间分布图">
+              <div class="p26-stage-head">
+                <span class="p26-stage-kicker">三类问题 · 空间锚点</span>
+                <span class="p26-stage-meta">43 Layers × 16 NPU</span>
+              </div>
+
+              <div class="p26-svg-wrap">
+                <svg class="p26-svg" viewBox="0 0 456 436" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="层栈精度拐点、性能穿透与物理拓扑三联动空间图">
+                  <defs>
+                    <linearGradient id="p26Beam" x1="360" y1="36" x2="360" y2="316" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.16"/>
+                      <stop offset="50%" stop-color="var(--primary)" stop-opacity="0.92"/>
+                      <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.28"/>
+                    </linearGradient>
+                    <linearGradient id="p26HotLayer" x1="88" y1="126" x2="292" y2="178" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.26"/>
+                      <stop offset="100%" stop-color="#dc2626" stop-opacity="0.22"/>
+                    </linearGradient>
+                    <marker id="p26ArrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--primary)"/>
+                    </marker>
+                  </defs>
+
+                  <!-- Base Isometric Hardware Plane (Dim 03: Physical Topology) -->
+                  <g class="p26-dim p26-dim-3">
+                    <!-- Hardware Base Plate -->
+                    <polygon points="186,288 338,342 186,396 34,342" fill="color-mix(in srgb, var(--emerald) 7%, var(--surface))" stroke="var(--emerald)" stroke-opacity="0.5" stroke-width="1.4"/>
+                    <polygon points="186,396 338,342 338,350 186,404" fill="color-mix(in srgb, var(--emerald) 16%, var(--surface))"/>
+                    <polygon points="186,396 34,342 34,350 186,404" fill="color-mix(in srgb, var(--emerald) 11%, var(--surface))"/>
+
+                    <!-- NPU Interconnect Lines -->
+                    <line x1="122" y1="342" x2="250" y2="342" stroke="var(--emerald)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3"/>
+                    <line x1="154" y1="322" x2="218" y2="362" stroke="var(--emerald)" stroke-opacity="0.45" stroke-width="1.2"/>
+                    <line x1="218" y1="322" x2="154" y2="362" stroke="var(--emerald)" stroke-opacity="0.45" stroke-width="1.2"/>
+
+                    <!-- NPU Nodes (Isometric diamonds) -->
+                    <polygon points="154,313 176,321 154,329 132,321" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
+                    <polygon points="218,313 240,321 218,329 196,321" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
+                    <polygon points="122,334 144,342 122,350 100,342" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
+                    <polygon points="186,334 208,342 186,350 164,342" fill="color-mix(in srgb, var(--emerald) 18%, var(--surface))" stroke="var(--emerald)" stroke-width="1.4"/>
+                    <polygon points="154,354 176,362 154,370 132,362" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
+                    <polygon points="218,354 240,362 218,370 196,362" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
+                    <!-- Slow Rank Highlight -->
+                    <polygon points="250,334 274,342 250,350 226,342" fill="color-mix(in srgb, var(--rose) 22%, var(--surface))" stroke="var(--rose)" stroke-width="1.8"/>
+                    <circle cx="250" cy="342" r="3" fill="var(--rose)"/>
+
+                    <!-- Dim 03 Callout -->
+                    <path d="M274 342 L316 342 L328 362 L344 362" stroke="var(--emerald)" stroke-width="1.3" fill="none"/>
+                    <rect x="344" y="346" width="104" height="32" rx="8" fill="var(--surface)" stroke="var(--emerald)" stroke-opacity="0.55" stroke-width="1.2"/>
+                    <text x="354" y="360" fill="var(--emerald)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">03 物理拓扑</text>
+                    <text x="354" y="372" fill="var(--muted)" font-size="9.5" font-weight="600">Rank 11 慢卡定界</text>
+                    <text x="42" y="408" fill="var(--emerald)" font-size="10" font-weight="700" font-family="var(--font-mono)">Pod / Board / NPU</text>
+                  </g>
+
+                  <!-- Vertical Performance Penetration Spine (Dim 02: Performance) -->
+                  <g class="p26-dim p26-dim-2">
+                    <!-- Top Token Pill -->
+                    <rect x="318" y="14" width="124" height="28" rx="14" fill="color-mix(in srgb, var(--primary) 10%, var(--surface))" stroke="var(--primary)" stroke-opacity="0.45" stroke-width="1.2"/>
+                    <text x="380" y="32" text-anchor="middle" fill="var(--primary)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">02 性能穿透</text>
+
+                    <!-- Vertical Penetration Axis -->
+                    <line x1="380" y1="46" x2="380" y2="233" stroke="url(#p26Beam)" stroke-width="2.2" marker-end="url(#p26ArrowBlue)"/>
+
+                    <!-- Penetration Nodes -->
+                    <circle cx="380" cy="74" r="4" fill="var(--primary)"/>
+                    <text x="392" y="78" fill="var(--text-2)" font-size="10" font-weight="700" font-family="var(--font-mono)">Token / Req</text>
+
+                    <circle cx="380" cy="134" r="4" fill="var(--primary)"/>
+                    <text x="392" y="138" fill="var(--text-2)" font-size="10" font-weight="700" font-family="var(--font-mono)">Task / Batch</text>
+
+                    <circle cx="380" cy="196" r="4" fill="var(--primary)"/>
+                    <text x="392" y="200" fill="var(--text-2)" font-size="10" font-weight="700" font-family="var(--font-mono)">Block / Op</text>
+
+                    <!-- Mini Traceview Bar Cluster -->
+                    <g transform="translate(324, 242)">
+                      <rect x="0" y="0" width="118" height="44" rx="8" fill="var(--surface)" stroke="var(--primary)" stroke-opacity="0.38" stroke-width="1.1"/>
+                      <rect x="8" y="9" width="34" height="6" rx="3" fill="var(--primary)" fill-opacity="0.85"/>
+                      <rect x="46" y="9" width="22" height="6" rx="3" fill="var(--primary)" fill-opacity="0.4"/>
+                      <rect x="72" y="9" width="38" height="6" rx="3" fill="var(--violet)" fill-opacity="0.75"/>
+                      <rect x="16" y="19" width="48" height="6" rx="3" fill="var(--primary)" fill-opacity="0.55"/>
+                      <rect x="68" y="19" width="36" height="6" rx="3" fill="var(--emerald)" fill-opacity="0.75"/>
+                      <text x="8" y="37" fill="var(--primary)" font-size="9.2" font-weight="700" font-family="var(--font-mono)">Traceview 泳道联动</text>
+                    </g>
+
+                    <!-- Horizontal bridge from stack to spine -->
+                    <line x1="286" y1="196" x2="372" y2="196" stroke="var(--primary)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3"/>
+                  </g>
+
+                  <!-- 2.5D Isometric Layer Stack (Dim 01: Precision Inflection) -->
+                  <g class="p26-dim p26-dim-1">
+                    <!-- Bottom Layers (L42, L36) -->
+                    <polygon points="186,214 294,250 186,286 78,250" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.1"/>
+                    <text x="108" y="254" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">L42</text>
+
+                    <polygon points="186,184 294,220 186,256 78,220" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.1"/>
+                    <text x="108" y="224" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">L31</text>
+
+                    <!-- Highlighted Inflection Layer: L30 CSA -->
+                    <polygon points="186,144 300,182 186,220 72,182" fill="url(#p26HotLayer)" stroke="var(--violet)" stroke-width="2"/>
+                    <polygon points="186,220 300,182 300,188 186,226" fill="var(--violet)" fill-opacity="0.28"/>
+                    <polygon points="186,220 72,182 72,188 186,226" fill="var(--violet)" fill-opacity="0.18"/>
+                    <!-- Precision Inflection Dot & Pulse -->
+                    <circle cx="192" cy="182" r="11" fill="var(--violet)" fill-opacity="0.16"/>
+                    <circle cx="192" cy="182" r="5" fill="var(--rose)" stroke="var(--surface)" stroke-width="1.5"/>
+                    <text x="114" y="186" fill="var(--violet)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">L30 CSA</text>
+
+                    <!-- Upper Normal Layers (L29, L14, L0) -->
+                    <polygon points="186,110 294,146 186,182 78,146" fill="color-mix(in srgb, var(--surface) 88%, transparent)" stroke="var(--border-strong)" stroke-width="1.1"/>
+                    <polygon points="186,80 294,116 186,152 78,116" fill="color-mix(in srgb, var(--surface) 90%, transparent)" stroke="var(--border-strong)" stroke-width="1.1"/>
+                    <polygon points="186,50 294,86 186,122 78,86" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                    <text x="112" y="90" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">L0</text>
+
+                    <!-- Dim 01 Callout -->
+                    <path d="M72 182 L52 182 L44 156" stroke="var(--violet)" stroke-width="1.4" fill="none"/>
+                    <circle cx="72" cy="182" r="3" fill="var(--violet)"/>
+                    <rect x="8" y="16" width="136" height="44" rx="10" fill="var(--surface)" stroke="var(--violet)" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <text x="18" y="34" fill="var(--violet)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">01 精度拐点</text>
+                    <text x="18" y="49" fill="var(--text-2)" font-size="9.5" font-weight="600">L30 标红 → QK-PV 微图</text>
+                    <line x1="44" y1="60" x2="44" y2="156" stroke="var(--violet)" stroke-width="1.4" stroke-dasharray="3 3"/>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="p26-stage-foot">
+                <div class="p26-q p26-q--1"><span class="p26-q-dot"></span>哪一层偏离</div>
+                <div class="p26-q p26-q--2"><span class="p26-q-dot"></span>哪段最耗时</div>
+                <div class="p26-q p26-q--3"><span class="p26-q-dot"></span>哪张卡拖尾</div>
+              </div>
             </div>
 
-            <div class="p29-rows">
-              <!-- Row 01: Precision -->
-              <div class="p29-row">
-                <div class="p29-card p29-card--before">
-                  <div class="p29-card-top">
-                    <span class="p29-badge p29-badge--before">痛点 01 · 整网精度</span>
-                    <span class="mono" style="font-size: 11px; color: var(--muted);">L0 … L42 黑盒串联</span>
-                  </div>
-                  <h3>单算子全过，整网长文本吐字错 / NaN，首个偏离层难锁定</h3>
-                  <p>BF16 物理底噪与真实精度缺陷混杂，排查常漏检 <code>k_cache / v_cache</code> 隐式状态，易在下游受连累层空耗时间。</p>
-                </div>
-                <div class="p29-arrow" style="color: var(--violet);">→</div>
-                <div class="p29-card p29-card--after p29-card--violet">
-                  <div class="p29-card-top">
-                    <span class="p29-badge p29-badge--violet">01 · 精度拐点</span>
-                    <span class="mono" style="font-size: 11px; color: var(--violet);">五要素门禁 × L30 拐点 × 算子微图</span>
-                  </div>
-                  <h3>层栈精度雷达自动标红首个拐点，一键下钻算子微图定位出错节点</h3>
-                  <p>先过输入/权重/配置/种子/版本门禁排假告警，再在 43 层图谱标红源头层（如 L30 CSA）并穿透至 <code>QK-PV online-softmax</code> 定位存储槽。</p>
-                </div>
+            <!-- Right: Problem-First Editorial Breakdown -->
+            <div class="p26-tracks">
+              <div class="p26-tracks-head">
+                <div></div>
+                <span class="p26-th p26-th--pain">典型排障痛点</span>
+                <span class="p26-th p26-th--sol">体验设计策略</span>
               </div>
 
-              <!-- Row 02: Performance & E2E -->
-              <div class="p29-row">
-                <div class="p29-card p29-card--before">
-                  <div class="p29-card-top">
-                    <span class="p29-badge p29-badge--before">痛点 02 · 口径割裂</span>
-                    <span class="mono" style="font-size: 11px; color: var(--muted);">E2E ≠ worker.run ≠ 泳道</span>
+              <div class="p26-track-list">
+                <!-- Problem 01: Precision -->
+                <div class="p26-track p26-track--violet" data-dim="1">
+                  <span class="p26-num">01</span>
+                  <div class="p26-problem">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">精度难溯源</span>
+                      <span class="p26-prob-scope">L0 … L42 黑盒串联</span>
+                    </div>
+                    <h3 class="p26-title">单算子全过但整网吐字错，首个偏离层难锁定</h3>
+                    <p class="p26-symptom">BF16 底噪与真实缺陷混杂，常在下游受连累层空耗排查时间。</p>
                   </div>
-                  <h3>端到端与底层耗时对不上，请求与 Batch 耗时归属模糊</h3>
-                  <p>Serving、框架调度与底层泳道各看各的，缺乏统一空间锚点，难以看清耗时落在哪一层、哪个多流任务或 KV Cache 操作。</p>
-                </div>
-                <div class="p29-arrow" style="color: var(--primary);">→</div>
-                <div class="p29-card p29-card--after p29-card--blue">
-                  <div class="p29-card-top">
-                    <span class="p29-badge p29-badge--blue">02 · 性能穿透</span>
-                    <span class="mono" style="font-size: 11px; color: var(--primary);">2.5D/Front/Side × Traceview</span>
+                  <div class="p26-sol">
+                    <span class="p26-sol-kicker">01 · 异常前置 + 渐进下钻</span>
+                    <span class="p26-sol-text">先排噪再标红首个拐点，层到算子钻取</span>
+                    <span class="p26-sol-meta">视觉显著性 · 渐进披露</span>
                   </div>
-                  <h3>以层栈为空间锚点，逐级穿透 Token → Task → Block → NPU</h3>
-                  <p>联动展示 vLLM / PyPTO 执行区间、请求生命周期、动态 Batch 与底部 Traceview，并支持切入层内泳道态无缝承接 P28–P29。</p>
                 </div>
-              </div>
 
-              <!-- Row 03: Multi-Rank & Topology -->
-              <div class="p29-row">
-                <div class="p29-card p29-card--before">
-                  <div class="p29-card-top">
-                    <span class="p29-badge p29-badge--before">痛点 03 · 多卡长尾</span>
-                    <span class="mono" style="font-size: 11px; color: var(--muted);">16+ 卡 EP / TP 通信黑盒</span>
+                <!-- Problem 02: Performance -->
+                <div class="p26-track p26-track--blue" data-dim="2">
+                  <span class="p26-num">02</span>
+                  <div class="p26-problem">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">耗时对不上</span>
+                      <span class="p26-prob-scope">E2E ≠ 框架 ≠ 泳道</span>
+                    </div>
+                    <h3 class="p26-title">端到端与底层耗时口径割裂，Batch 归属模糊</h3>
+                    <p class="p26-symptom">Serving、框架调度与泳道各看各的，看不清耗时落在哪一层。</p>
                   </div>
-                  <h3>多卡并行慢卡与跨节点通信阻塞无空间直觉，日志定界慢</h3>
-                  <p>多卡负载偏斜或集合通信拖尾时，仅靠文本日志难以判断瓶颈卡在机内还是跨节点，也难以关联到具体物理卡位。</p>
+                  <div class="p26-sol">
+                    <span class="p26-sol-kicker">02 · 空间锚定 + 跨层贯通</span>
+                    <span class="p26-sol-text">以层栈为统一坐标，串联请求到泳道视图</span>
+                    <span class="p26-sol-meta">统一心智模型 · 跨视角联动</span>
+                  </div>
                 </div>
-                <div class="p29-arrow" style="color: var(--emerald);">→</div>
-                <div class="p29-card p29-card--after p29-card--emerald">
-                  <div class="p29-card-top">
-                    <span class="p29-badge p29-badge--emerald">03 · 物理拓扑</span>
-                    <span class="mono" style="font-size: 11px; color: var(--emerald);">逻辑并行 ↔ Pod / Board / NPU</span>
+
+                <!-- Problem 03: Hardware Topology -->
+                <div class="p26-track p26-track--emerald" data-dim="3">
+                  <span class="p26-num">03</span>
+                  <div class="p26-problem">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">慢卡找不到</span>
+                      <span class="p26-prob-scope">16+ 卡 EP / TP 拖尾</span>
+                    </div>
+                    <h3 class="p26-title">多卡慢卡与跨节点阻塞缺空间直觉，日志定界慢</h3>
+                    <p class="p26-symptom">集合通信拖尾时，靠文本日志难判断瓶颈卡在机内还是跨节点。</p>
                   </div>
-                  <h3>并行分组直连物理硬件拓扑，一眼锁定异常慢卡与通信热区</h3>
-                  <p>将 TP / CP / EP / DP / PP 逻辑分组映射到真实物理 Pod、板卡与 NPU 互联链路，快速定界慢卡所在物理节点。</p>
+                  <div class="p26-sol">
+                    <span class="p26-sol-kicker">03 · 拓扑具象 + 逻辑映射</span>
+                    <span class="p26-sol-text">并行切分还原为物理空间，直觉定位热区</span>
+                    <span class="p26-sol-meta">空间直觉 · 逻辑↔物理同屏</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
         <div class="s-foot">
-          <span>反向观测第 1 问：先在整网层回答「失败发生在哪一层、哪张卡、哪个算子」</span>
-          <span>下一页实机按 01 → 02 → 03 逐项验证</span>
+          <span>整网推理层定位目标：故障层定位 · 端到端耗时归因 · 慢卡物理定界</span>
+          <span>Layer Atlas 整网推理层栈</span>
         </div>
       </article>
       <aside class="notes">

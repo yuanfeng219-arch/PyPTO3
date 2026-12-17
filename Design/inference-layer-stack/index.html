@@ -5,7 +5,7 @@
 <title>Layer Stack · 模型推理</title>
 
 
-<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=pass-subject-1"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
+<link rel="stylesheet" href="inference-controls/liquid-glass.css"><link rel="stylesheet" href="inference-layer-stack.css?v=font-unified-2"><!-- SHARED_HARDWARE_CSS_START --><style>/* Source Pattern rules, scoped to the physical scene. Host overrides follow. */
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp{fill: #151515; stroke: #444444; stroke-width: calc(1.5px / var(--zk, 1)); vector-effect: non-scaling-stroke;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sp.is-on{stroke: #5C5C5C;}
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-splabel{font-size: 11px; fill: #E8E8E8;}
@@ -162,7 +162,7 @@
 /* At POD focus, column names carry the local labels; global plane labels remain
  * readable when zooming out without expanding into headline-sized text. */
 :is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-sw1label,:is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-rocelabel,:is(#parallel-rank-scene,#lingqu-scene) .lingqu-physical .p-planelabel{font-size:2.6px}
-#physical-path .physical-metric{margin-left:8px;color:#aaa;font:11px ui-monospace,monospace}
+#physical-path .physical-metric{margin-left:8px;color:#aaa;font:11px var(--font-mono)}
 
 /* Theme values inherit through SVG use shadow trees, including global defs. */
 :root{--deployment-glyph-dark:inline;--deployment-glyph-light:none}
@@ -275,14 +275,14 @@
 
 
 
-<link rel="stylesheet" href="canvas-layout.css"><link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="canvas-layout.css"><link rel="stylesheet" href="profile.css?v=font-unified-2">
 <script src="ai-infra-research/reports/llm-compute/diagram-legend-library/op-icons.js"></script>
 <script src="ai-infra-research/reports/llm-compute/diagram-legend-library/op-glyph.js?v=b1b82b6de8e9"></script>
 <link rel="stylesheet" href="ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.css?v=1ebd4f4b7530">
 <script src="ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.js?v=b768afde1cac"></script>
 <link rel="stylesheet" href="ai-infra-research/patterns/serving-address-and-projection/pattern.css">
 <link rel="stylesheet" href="serving-369.css?v=d8972761057f">
-<link rel="stylesheet" href="eplb-overlay.css"><link rel="stylesheet" href="precision-overlay.css">
+<link rel="stylesheet" href="eplb-overlay.css"><link rel="stylesheet" href="precision-overlay.css?v=font-unified-2">
 <script src="ai-infra-research/patterns/serving-address-and-projection/pattern.js"></script>
 <script src="serving-369-data.js"></script>
 <template id="v41-assets"><link rel="stylesheet" href="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.css"><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/offline-data.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/routing.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/model-bindings.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/adapter.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/decorate.js"></script><script src="inference-layer-stack-v41.js?v=18e21595efdc"></script></template>
@@ -684,15 +684,15 @@ const FlashFront = (() => {
 .ev .step-picker{max-width:220px}.ev .view-note{color:#999;margin-left:6px}.ev .tools{margin-left:auto;display:flex;gap:6px}
 .ev .stage{position:absolute;top:110px;left:16px;right:16px;bottom:100px}
 .ev .stage svg{width:100%;height:100%;display:block;touch-action:none;user-select:none;outline:none}
-.ev svg text{fill:#999;font:10px ui-monospace,monospace;pointer-events:none}
+.ev svg text{fill:#999;font:10px var(--font-mono);pointer-events:none}
 .ev svg .layer{fill:#ddd;font:17px system-ui}.ev svg .sublabel{fill:#aaa;font:10px system-ui}
 .ev [data-event]{cursor:pointer;outline:none}.ev [data-event]:focus-visible{fill:#e5df91}
 .ev .evidence-panel{position:absolute;z-index:10;top:114px;right:28px;width:330px;max-height:calc(100% - 210px);overflow:auto;background:#222e;backdrop-filter:blur(20px);padding:22px;border-radius:16px}
 .ev .evidence-panel h2{font-size:16px;overflow-wrap:anywhere;margin:6px 30px 12px 0;font-weight:500}
-.ev .evidence-panel p{color:#bbb;line-height:1.7}.ev .evidence-panel dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font:11px ui-monospace,monospace}
-.ev .evidence-panel dt{color:#999}.ev .evidence-panel dd{margin:0;overflow-wrap:anywhere}.ev .evidence-panel pre{font:10px/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#bbb}
+.ev .evidence-panel p{color:#bbb;line-height:1.7}.ev .evidence-panel dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font:11px var(--font-mono)}
+.ev .evidence-panel dt{color:#999}.ev .evidence-panel dd{margin:0;overflow-wrap:anywhere}.ev .evidence-panel pre{font:10px/1.7 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#bbb}
 .ev .panel-close{position:absolute;right:10px;top:10px}.ev .evidence-panel a{color:#ddd}.ev .skew{color:#e5a352}
-.ev .tip{position:fixed;z-index:100;pointer-events:none;background:#282828;padding:10px 14px;border-radius:8px;white-space:pre-wrap;max-width:440px;font:11px/1.7 ui-monospace,monospace;color:#ddd}
+.ev .tip{position:fixed;z-index:100;pointer-events:none;background:#282828;padding:10px 14px;border-radius:8px;white-space:pre-wrap;max-width:440px;font:11px/1.7 var(--font-mono);color:#ddd}
 @media(max-width:800px){.ev header{top:14px;left:16px}.ev h1{font-size:14px}.ev .scope{max-width:240px}.ev .view-controls{left:16px;right:16px;top:92px;flex-wrap:wrap}.ev .view-note{display:none}.ev .stage{top:175px}.ev .evidence-panel{right:16px;width:300px;top:178px}}
 
 /* Reuse the original time navigation and task line weight. */
@@ -716,10 +716,10 @@ const FlashFront = (() => {
 .ev .navigator.sequence-nav button[aria-current=step] .sequence-label{display:block!important;background:none;padding:0}
 
 /* SVG coordinates follow the stage; type stays in screen pixels. */
-.ev svg text{font:11px ui-monospace,monospace}
+.ev svg text{font:11px var(--font-mono)}
 .ev svg .layer{font:23px system-ui}
 .ev svg .sublabel{font:12px system-ui}
-.ev svg .row-number{font:10px ui-monospace,monospace}
+.ev svg .row-number{font:10px var(--font-mono)}
 .ev .stage{bottom:82px}
 
 .ev .playback{left:28px;right:auto}
@@ -729,14 +729,14 @@ const FlashFront = (() => {
   .ev-playback .bottom-controls{left:76px;width:auto}
 }
 
-.ev svg .path-segment-label { fill: #fff; font: 12px ui-monospace, monospace; }
-.ev svg .path-tick { fill: #aaa; font: 11px ui-monospace, monospace; }
+.ev svg .path-segment-label { fill: #fff; font: 12px var(--font-mono); }
+.ev svg .path-tick { fill: #aaa; font: 11px var(--font-mono); }
 
 /* Section and lane typography follow the Device Perf Lane label hierarchy. */
 .ev .stage svg .path-heading { fill: #ddd; font: 500 16px system-ui; letter-spacing: -.01em; }
 .ev .stage svg .path-status { fill: #999; font: 11px system-ui; }
 .ev .stage svg .layer { fill: #bbb; font: 500 14px system-ui; }
-.ev .stage svg .lane-label.sublabel { fill: #999; font: 11px ui-monospace, monospace; }
+.ev .stage svg .lane-label.sublabel { fill: #999; font: 11px var(--font-mono); }
 
 :root[data-theme="light"] .ev .lane-heading-badge { fill: #e6e6e6; }
 :root[data-theme="light"] .ev .lane-heading-icon { stroke: #555; }
@@ -3591,11 +3591,13 @@ return opened=>window.PTO_SEMANTIC_COMPUTATION_GRAPH.materialize(window.PTO_CSA_
 
 
 <section id="identity" class="identity" aria-label="当前层"><h2 id="identity-layer"></h2><h3 id="identity-name"></h3></section>
+<div class="architecture-heading"><h2 class="pane-title" id="architecture-title">Model Architecture</h2><div class="architecture-scope">Decode · 43 层耗时</div></div>
 <div id="hover-preview" class="hover-preview" hidden></div>
 <div class="workspace-split"><section class="atlas-pane"><div class="view"><svg id="scene" viewBox="-352 -210 2220 1260" role="group" aria-label="DeepSeek V4 模型层栈"><g id="guides" aria-hidden="true"></g><g id="planes"></g><g id="request-links"></g><g id="request-cache" aria-label="各层 KV 缓存"></g><g id="annotation"></g><g id="side-rms" aria-hidden="true" pointer-events="none"></g><g id="flow-ports"></g></svg></div>
 
 </section></div><section id="inference-front" hidden><nav class="architecture-nav" aria-label="层内图导航"><button id="architecture-model" data-tooltip="返回模型层栈，保留当前视野">Model</button><span>›</span><span id="architecture-layer"></span><button id="architecture-fold-csa" hidden>收起 CSA</button><button id="architecture-prev" class="icon-button" data-tooltip="上一层" aria-label="上一层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button id="architecture-next" class="icon-button" data-tooltip="下一层" aria-label="下一层"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button id="architecture-close" class="icon-button" data-tooltip="关闭层内图" aria-label="关闭层内图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></nav><svg id="front-graph" viewBox="0 0 800 700" width="100%" height="100%" role="group" aria-label="层内计算图"></svg></section>
-<button id="rank-return" hidden data-tooltip="返回层栈，保留视野">返回层栈 ↗</button><aside id="kv-memory" aria-label="Rank 内存与 KV 存储"><div id="kv-memory-graphic"></div><output id="kv-memory-status" aria-live="polite"></output><button id="kv-inspect-clear" type="button" hidden data-tooltip="取消缓存检查，保留播放位置">取消检查</button></aside>
+<div id="pane-divider" role="separator" tabindex="0" aria-label="调整 Layer Stack 与 Rank 分屏比例" aria-controls="scene kv-memory" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50"></div>
+<button id="rank-return" hidden data-tooltip="返回层栈，保留视野">返回层栈 ↗</button><aside id="kv-memory" aria-label="Rank 内存与 KV 存储"><h2 class="pane-title" id="rank-title">Rank</h2><div id="rank-tools"><button type="button" id="rank-fit" hidden>全部 Rank</button><button type="button" id="rank-split" aria-pressed="false" title="同时查看 Layer Stack 和全部 Rank"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M8 2v12"/></svg><span>分屏</span></button></div><div id="kv-memory-graphic"></div><output id="kv-memory-status" aria-live="polite"></output><button id="kv-inspect-clear" type="button" hidden data-tooltip="取消缓存检查，保留播放位置">取消检查</button></aside>
 <section id="token-workspace" aria-labelledby="token-title" hidden>
  <div id="observation-resize" role="separator" aria-label="调整观察面板高度" aria-orientation="horizontal" tabindex="0" data-tooltip="上下拖动调整高度；方向键微调；双击恢复默认高度"><span></span></div>
  <div class="token-heading"><h2 id="token-title">Token</h2><nav id="observation-modes" class="observation-modes" aria-label="底部观察维度"><button type="button" data-observe="tokens" aria-pressed="true" data-tooltip="观察缓存位置与逻辑页">Token / Page</button><button type="button" data-observe="tasks" aria-pressed="false" data-tooltip="Batch 与 KV Head 如何生成 Task">Task Generation</button><button type="button" data-observe="blocks" aria-pressed="false" data-tooltip="观察执行 Block 与 Task 分工">Block Assignment</button></nav>
@@ -4737,6 +4739,11 @@ function setViewInstant(index){
  paintGeometry();
  resetSceneView();
  paintRequestLinks();
+ syncStackDial();
+}
+function syncStackDial(){
+ const v=viewPresets[viewIndex];
+ if(rankSplit)renderKVMemory();
  document.getElementById('view-name').textContent=v.name;
  document.getElementById('cycle-view').setAttribute('aria-label',`当前视角 ${v.name}，点击切换 ${viewPresets[(viewIndex+1)%viewPresets.length].name}`);
  document.getElementById('dial-marker').setAttribute('transform',`rotate(${v.angle} 74 74)`);
@@ -4772,6 +4779,11 @@ function fitFrontGraph(apply=true,scope){
   safe.top=mobile?260:innerWidth<=940?166:74;
   safe.bottom=!get('trace-workspace').hidden?14:mobile?(get('perf-detail').hidden?108:34):88;
   safe.right=safe.left;
+ }
+ if(document.body.classList.contains('rank-split')){
+  safe.left=safe.right=20;
+  safe.top=Math.ceil(get('inference-front').querySelector('.architecture-nav').getBoundingClientRect().bottom)+4;
+  if(verticalLayout.matches)safe.bottom=12;
  }
  const availableWidth=Math.max(100,rect.width-safe.left-safe.right),availableHeight=Math.max(100,rect.height-safe.top-safe.bottom);
  const bounds=scope??((!isQwen()||frontGraph.querySelector("[data-csa-back]"))?frontGraph.querySelector('.layer-architecture-frame rect').getBBox():{x:-10,y:-30,width:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().width+20:870,height:isQwen()&&paExpanded&&executionSelection.task!==null?taskGraphLayout().height+40:paDetailActive()?2170:750});
@@ -4830,6 +4842,7 @@ function resetSceneView(apply=true){
  const token=get('token-workspace'),bottom=token.hidden?90:token.getBoundingClientRect().height+(innerWidth<=600?120:90);
  const right=innerWidth<=600?155:innerWidth<=1000?210:330;
  const safe={left:innerWidth<=600?20:140,top:innerWidth<=600?165:90,right,bottom};
+ if(document.body.classList.contains('rank-split'))safe.left=safe.right=22;
  const width=Math.max(120,rect.width-safe.left-safe.right),height=Math.max(160,rect.height-safe.top-safe.bottom);
  let bounds;
  if(viewIndex===1){const x=position(selected).x;bounds={x:x-30,y:130,width:planeWidth+80,height:900};}
@@ -4995,7 +5008,7 @@ function appendGlyph(parent,x,y,width,height,label,role){
 const observationSizeObserver=new ResizeObserver(()=>{const panel=get('token-workspace'),hardware=get('lingqu-workspace'),trace=get('trace-workspace'),pass=get('pass-workspace');document.documentElement.style.setProperty('--token-clearance',Math.max(panel.hidden?0:panel.getBoundingClientRect().height,hardware.hidden?0:hardware.getBoundingClientRect().height,trace.hidden?0:trace.getBoundingClientRect().height,pass.hidden?0:pass.getBoundingClientRect().height)+'px');if(!panel.hidden&&isQwen())renderExecutionWorkspace();});observationSizeObserver.observe(get('token-workspace'));observationSizeObserver.observe(get('lingqu-workspace'));observationSizeObserver.observe(get('trace-workspace'));observationSizeObserver.observe(get('pass-workspace'));
 let servingAtlas369, eplbAtlasOverlay;
 function renderArchitectureDetail(){
- get('architecture-layer').textContent='L'+selected+' · '+model.decoder+' · '+kinds[ratios[selected]];
+ get('architecture-layer').textContent=rankSplit ? model.decoder : 'L'+selected+' · '+model.decoder+' · '+kinds[ratios[selected]];
  get('architecture-fold-csa').hidden=!get('front-graph').querySelector('[data-csa-explorer]');
  get('architecture-prev').disabled=selected===0;
  get('architecture-next').disabled=selected===lastLayer;
@@ -5243,15 +5256,98 @@ function inspectCacheToken(index,range=null){
  render();
 }
 get('kv-inspect-clear').onclick=()=>{cacheFocus=null;inspectedToken=null;inspectedRange=null;render();};
-let rankPrimary=false,selectedRank=0;
-let rankSwapTransition=null;
+let rankPrimary=false,selectedRank=0,rankSplit=false;
+const splitButton=get('rank-split');
+const divider=get('pane-divider'),verticalLayout=matchMedia('(max-width:760px)');
+let splitFromRank=false;
+function setPaneSize(value){
+ const size=Math.max(25,Math.min(75,Math.round(value)));
+ divider.setAttribute('aria-valuenow',size);
+ document.body.style.setProperty('--stack-share',size+'%');
+ if(sceneZoom===1)resetSceneView();
+ if(isFrontViewport()&&frontZoom===1)fitFrontGraph();
+}
+function syncDividerAxis(){
+ divider.setAttribute('aria-orientation',verticalLayout.matches?'horizontal':'vertical');
+}
+verticalLayout.addEventListener('change',syncDividerAxis);
+syncDividerAxis();
+divider.onpointerdown=e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ e.preventDefault();
+ divider.setPointerCapture(e.pointerId);
+ divider.classList.add('dragging');
+};
+divider.onpointermove=e=>{
+ if(divider.hasPointerCapture(e.pointerId))
+  setPaneSize(100*(verticalLayout.matches?e.clientY/innerHeight:e.clientX/innerWidth));
+};
+divider.onlostpointercapture=()=>divider.classList.remove('dragging');
+divider.ondblclick=()=>setPaneSize(50);
+divider.onkeydown=e=>{
+ const step=verticalLayout.matches?{ArrowUp:-2,ArrowDown:2}:{ArrowLeft:-2,ArrowRight:2};
+ const value=Number(divider.getAttribute('aria-valuenow'));
+ const next={Home:25,End:75,Enter:50}[e.key]??(value+step[e.key]);
+ if(!Number.isFinite(next))return;
+ e.preventDefault();e.stopPropagation();setPaneSize(next);
+};
+function toggleRankSplit(){
+ if(!rankSplit){
+  splitFromRank=rankPrimary;
+  if(rankPrimary){
+   setRankPrimary(false,false);
+   setViewInstant(viewIndex);
+  }
+ }
+ rankSplit=!rankSplit;
+ document.body.classList.toggle('rank-split',rankSplit);
+ if(isFrontViewport() && !isQwen())renderArchitectureDetail();
+ splitButton.setAttribute('aria-pressed',String(rankSplit));
+ splitButton.querySelector('span').textContent=rankSplit?'退出分屏':'分屏';
+ splitButton.title=rankSplit?'返回单屏':'同时查看 Layer Stack 和全部 Rank';
+ cancelAnimationFrame(rankFocusMotion);
+ rankDetail=false;rankSceneKey='';rankOverviewCamera=null;
+ renderKVMemory();
+ resetSceneView();
+ if(isFrontViewport())fitFrontGraph();
+ if(!rankSplit&&splitFromRank)setRankPrimary(true,false);
+ updateViewportReadout();
+}
+splitButton.onclick=toggleRankSplit;
+get('rank-fit').onclick=()=>{
+ if(rankDetail)returnRankOverview();
+ else{rankSceneKey='';renderKVMemory();}
+};
+
+let rankSwapTransition=null,thumbnailCamera=null;
+function fitStackThumbnail(){
+ const svg=document.body.classList.contains('front-view')?frontGraph:zoomScene;
+ const b=svg.getBBox();
+ if(!(b.width>0&&b.height>0))return;
+ thumbnailCamera={svg,box:svg.getAttribute('viewBox')};
+ const pad=Math.max(b.width/230,b.height/180);
+ svg.setAttribute('viewBox',[b.x-8*pad,b.y-6*pad,b.width+16*pad,b.height+32*pad].join(' '));
+}
 function setRankPrimary(value,animate=true){
+ if(value&&rankSplit){splitFromRank=false;toggleRankSplit();}
  if(value===rankPrimary)return;
  const update=()=>{
   rankPrimary=value;document.body.classList.toggle('rank-primary',value);
   if(!value&&rankGraphOpen())setRankGraphOpen(false,false);
   syncFrontVisibility();
-  get('rank-return').hidden=!value;rankSceneKey='';renderKVMemory();if(!value){get('open-front').hidden=false;get('open-front').textContent='进入当前层 ↗';get('view-name').textContent=viewPresets[viewIndex].name;}
+  if(value)fitStackThumbnail();
+  else if(thumbnailCamera){
+   thumbnailCamera.svg.setAttribute('viewBox',thumbnailCamera.box);thumbnailCamera=null;
+  }
+  const tools=get('rank-tools');
+  if(value)get('rank-return').after(tools);
+  else get('kv-memory').prepend(tools);
+  get('rank-return').hidden=!value;rankSceneKey='';renderKVMemory();if(!value){
+   get('open-front').hidden=false;
+   get('open-front').removeAttribute('aria-label');
+   get('open-front').dataset.tooltip='查看当前层算子与缓存';
+   syncStackDial();
+  }
  };
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!animate||reduced){rankSwapTransition?.skipTransition?.();update();return;}
@@ -5491,11 +5587,11 @@ function rankPosition(r){
  }
  const a=rackShape(),gap=180;
  const x=r.dp*rankSpacing.x+Math.floor(r.dp/a.dp)*gap,y=r.tp*rankSpacing.y+Math.floor(r.tp/a.tp)*gap,z=r.pp*rankSpacing.z+Math.floor(r.pp/a.pp)*gap;
- return [537+(x-y)*Math.sqrt(3)/2*RANK_SCALE,325+((x+y)*.5-z)*RANK_SCALE];
+ return [537+(x-y)*Math.sqrt(3)/2*RANK_SCALE,325-((x+y)*.5+z)*RANK_SCALE];
 }
 
  function bandPort(i,center=false){const values=[10,14,30,4],layout=rankContentLayout(values,true);let z=layout.iz;for(let j=0;j<i;j++)z+=values[j]*6.7*layout.scale+layout.gap;const h=values[i]*6.7*layout.scale;return P(viewMode==='Side'?245:center?122.5:239,viewMode==='Front'?0:77.5,z+h/2);}
- return {port:bandPort,live:id=>{renderRank=id;const l=rankContentLayout([10,14,30,4],true),pitch=30*6.7*l.scale/43,z=l.iz+24*6.7*l.scale+l.gap*2+selected*pitch;return block(l.ix,l.iy,z,245-l.ix*2,155-l.iy*2,Math.max(2,pitch*.65),'#F5F5F5',false);},position:id=>rankPosition(ranks[id]),anchor:id=>{const [x,y]=rankPosition(ranks[id]),p=P(245,155,180);return{x:x+RANK_SCALE*(p[0]-440),y:y+RANK_SCALE*p[1]};},draw(id){
+ return {block,outline,port:bandPort,live:id=>{renderRank=id;const l=rankContentLayout([10,14,30,4],true),pitch=30*6.7*l.scale/43,z=l.iz+24*6.7*l.scale+l.gap*2+selected*pitch;return block(l.ix,l.iy,z,245-l.ix*2,155-l.iy*2,Math.max(2,pitch*.65),'#F5F5F5',false);},position:id=>rankPosition(ranks[id]),anchor:id=>{const [x,y]=rankPosition(ranks[id]),p=P(245,155,180);return{x:x+RANK_SCALE*(p[0]-440),y:y+RANK_SCALE*p[1]};},draw(id){
   renderRank=id;cats=[{value:10,color:'#BCA0F3'},{value:14,color:'#BCA0F3'},{value:30,color:'#3187EC'},{value:4,color:'#D0D0D0'},{value:6,color:'#000000'}];const names=[['公共权重',39.5],['本地专家',127.9],['请求 KV',283.3],['运行缓冲',405.2]];return drawRank()+names.map(([name,z],index)=>{if(viewMode==='Top')return '';const p=bandPort(index,true);return `<text class="rank-band-name" x="${p[0]}" y="${p[1]}" fill="#fff" font-size="15" text-anchor="middle" dominant-baseline="middle" style="pointer-events:none">${name}</text>`;}).join('');
  }};
 }
@@ -5534,7 +5630,7 @@ function returnRankOverview(){
  if(rankOverviewCamera){get('parallel-rank-scene')?.setAttribute('viewBox',rankOverviewCamera);rankSceneZoom=rankOverviewZoom;}
  updateViewportReadout();
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&rankPrimary&&rankDetail&&get('info-panel').hidden){e.preventDefault();returnRankOverview();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&(rankPrimary||rankSplit)&&rankDetail&&get('info-panel').hidden){e.preventDefault();returnRankOverview();}});
 const minRankZoom = 0.5;
 function zoomRank(factor){
  const svg=get('parallel-rank-scene');if(!svg)return;
@@ -5544,9 +5640,9 @@ function zoomRank(factor){
  svg.setAttribute('viewBox',`${cx-b.width*r/2} ${cy-b.height*r/2} ${b.width*r} ${b.height*r}`);rankSceneZoom=next;
 }
 function renderParallelRankScene(){
- syncRankDial();
- const timing=window.rankTimingSample?.(),precision=window.rankPrecisionSample?.(),sample=timing||precision;
- const target=get('kv-memory-graphic'),key=[!!timing,!!precision,rankViewIndex,rankDetail,selectedRank,document.documentElement.dataset.theme].join('/');
+ if(!rankSplit)syncRankDial();
+ const timing=window.rankTimingSample?.(),precision=window.rankPrecisionSample?.(),sample=timing||precision,anomalyRanks=!!window.profileAtlas?.rankTimingActive?.();
+ const target=get('kv-memory-graphic'),key=[!!timing,anomalyRanks,!!precision,rankViewIndex,rankDetail,selectedRank,document.documentElement.dataset.theme].join('/');
  get('kv-memory-status').textContent='Rank '+selectedRank+' · L'+selected+' · KV 随本分区请求维护；专家按 EP 分片';
  if(key===rankSceneKey&&get('parallel-rank-scene')){syncRankRuntime();return;}
  rankSceneKey=key;target.replaceChildren();rankSceneZoom=1;
@@ -5554,13 +5650,13 @@ function renderParallelRankScene(){
  const ink='var(--ink)',muted='var(--muted)';
  const title=(x,y,t,size=18)=>el('text',{x,y,fill:ink,'font-size':size},t);
  const activate=(g,id)=>{g.dataset.rankId=id;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-pressed',String(selectedRank===id));g.dataset.tooltip='Rank '+id+' · DP'+id+' / TP1 · EP组0';g.onclick=()=>focusRank(id,g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusRank(id,g);}};};
- svg.append(title(30,30,timing?'L36 CSA · TP8':precision?'L'+selected+' CSA · TP8 精度漂移':rankDetail?'':'同一组 16 Rank · Attention：TP1 / DP16 · MoE：EP16'));
+ const sceneTitle=el('text',{x:30,y:30,fill:ink,'font-size':18,'font-family':'var(--font-sans)','font-weight':500,'data-rank-scene-title':''},timing?(anomalyRanks?'L36 CSA · 16 Rank 共性异常':'L36 CSA · TP8'):precision?'L30 CSA · 16 Rank 精度漂移':rankDetail?'':'同一组 16 Rank · Attention：TP1 / DP16 · MoE：EP16');svg.append(sceneTitle);
  {
   const coords=[],original=sourceRankRenderer(rankViews[rankViewIndex],selectedRank);
   const world=el('g',{}),links=el('g',{'data-rank-links':rankRelation});world.append(links);
   for(const id of (rankDetail?[selectedRank]:Array.from({length:sample?.length ?? 16},(_,i)=>i))){
    const [x,y]=rankDetail?[537,325]:original.position(id),group=el('g',{transform:`translate(${x} ${y}) scale(.36) translate(-440 0)`});
-   group.innerHTML=original.draw(id);group.insertBefore(el('g',{'data-rank-live':id}),group.querySelector('.rank-band-name'));group.querySelectorAll('title').forEach(n=>n.remove());if(rankDetail)group.querySelectorAll('.rank-band-name').forEach(n=>n.remove());group.querySelectorAll('.rank-wall-label text,.rank-external-label text').forEach((n,i)=>{if(i===1)n.textContent=sample?'TP '+id:'Attention TP1 · DP '+id+' · EP '+id;});activate(group,id);world.append(group);coords.push(original.anchor(id));
+   group.innerHTML=original.draw(id);group.insertBefore(el('g',{'data-rank-live':id}),group.querySelector('.rank-band-name'));group.querySelectorAll('title').forEach(n=>n.remove());if(rankDetail)group.querySelectorAll('.rank-band-name').forEach(n=>n.remove());group.querySelectorAll('.rank-wall-label text,.rank-external-label text').forEach((n,i)=>{if(i===1)n.textContent=sample&&!anomalyRanks&&!precision?'TP '+id:'Attention TP1 · DP '+id+' · EP '+id;});activate(group,id);world.append(group);coords.push(original.anchor(id));
   }
   if(rankDetail && !sample){
    // Adapter labels only: source geometry remains unchanged. Band heights are
@@ -5579,17 +5675,80 @@ function renderParallelRankScene(){
   }
   svg.append(world);target.append(svg);
   if(timing)world.querySelectorAll('[data-rank-id]').forEach(group=>window.labelRankTiming(group,Number(group.dataset.rankId)));if(precision)world.querySelectorAll('[data-rank-id]').forEach(group=>window.labelRankPrecision(group,Number(group.dataset.rankId)));
-  if(timing && rankDetail && (selectedRank===4 || (selectedRank===0 && window.profileAtlas?.rankTimingActive?.())))window.appendRankInvestigation(world);if(precision && rankDetail)window.appendRankPrecisionPanel(world);
+  if(timing && rankDetail && (selectedRank===4 || anomalyRanks))window.appendRankInvestigation(world);if(precision && rankDetail)window.appendRankPrecisionPanel(world);
   const b=world.getBBox();svg.setAttribute('viewBox',`${b.x-170} ${b.y-230} ${b.width+340} ${b.height+460}`);
   if(sample)svg.setAttribute('viewBox',`${b.x-70} ${b.y-100} ${b.width+140} ${b.height+165}`);
   svg.firstElementChild.setAttribute('x',b.x);svg.firstElementChild.setAttribute('y',b.y-50);
  }
  if(!svg.isConnected)target.append(svg);
  syncRankRuntime();
- svg.onwheel=e=>{e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?svg.clientHeight:1);zoomRank(Math.exp(-Math.max(-160,Math.min(160,delta))*.0015));updateViewportReadout();};
+ const syncRankBadges=()=>{
+  if(!svg.isConnected)return;
+  const titleEl=svg.querySelector('[data-rank-scene-title]');
+  const svgCtm=svg.getScreenCTM?.();
+  if(titleEl&&svgCtm&&svgCtm.a>0){
+   const tx=Number(titleEl.getAttribute('x')||0),ty=Number(titleEl.getAttribute('y')||0);
+   const tk=Math.max(.85,Math.min(12,(13/18)/svgCtm.a));
+   titleEl.setAttribute('transform',`translate(${tx} ${ty}) scale(${tk}) translate(${-tx} ${-ty})`);
+  }
+  const badges=[...svg.querySelectorAll('[data-rank-timing],[data-rank-precision]')];
+  if(!badges.length)return;
+  const items=[];
+  for(const badge of badges){
+   const group=badge.closest('[data-rank-id]');
+   const ctm=group?.getScreenCTM?.();
+   if(!ctm||ctm.a<=0)continue;
+   if(!badge.dataset.anchorX){
+    const m=(badge.getAttribute('transform')||'').match(/translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/);
+    badge.dataset.anchorX=m?m[1]:'0';badge.dataset.anchorY=m?m[2]:'0';
+   }
+   const ax=Number(badge.dataset.anchorX),ay=Number(badge.dataset.anchorY);
+   items.push({badge,id:Number(group.dataset.rankId||0),ax,ay,s:ctm.a,sx:ctm.a*ax+ctm.e,sy:ctm.d*ay+ctm.f});
+  }
+  if(!items.length)return;
+  let minDx=Infinity;
+  for(let i=0;i<items.length;i++){
+   for(let j=i+1;j<items.length;j++){
+    if(Math.abs(items[i].sy-items[j].sy)<28){
+     minDx=Math.min(minDx,Math.abs(items[i].sx-items[j].sx));
+    }
+   }
+  }
+  const compact=items.length>1&&minDx<135;
+  const stagger=compact&&minDx<72;
+  for(const item of items){
+   const {badge,id,ax,ay,s}=item;
+   const rect=badge.querySelector('rect'),texts=[...badge.querySelectorAll('text')];
+   const baseFont=Number(badge.getAttribute('font-size'))||28;
+   const targetPx=compact?10.5:11.5;
+   const k=Math.max(.85,Math.min(18,(targetPx/baseFont)/s));
+   if(badge.dataset.compactLabel&&texts.length>=2){
+    texts[0].textContent=compact?badge.dataset.compactLabel:(badge.dataset.fullLabel||texts[0].textContent);
+    texts[1].style.display=compact?'none':'';
+    if(rect){rect.setAttribute('height',compact?'46':'84');rect.setAttribute('rx',compact?'10':'12');}
+    texts[0].setAttribute('y',compact?'33':'34');
+   }
+   if(rect&&texts.length){
+    let maxW=0;
+    for(const t of texts){if(t.style.display!=='none')maxW=Math.max(maxW,t.getComputedTextLength());}
+    const pad=compact?20:26,w=Math.max(compact?96:168,Math.ceil(maxW+pad));
+    rect.setAttribute('width',String(w));
+    rect.setAttribute('x',String(-w/2));
+   }
+   const yShift=stagger?(id%2)*54:0;
+   badge.setAttribute('transform',`translate(${ax} ${ay}) scale(${k}) translate(0 ${yShift})`);
+  }
+ };
+ syncRankBadges();
+ new MutationObserver(syncRankBadges).observe(svg,{attributes:true,attributeFilter:['viewBox']});
+ if(window.ResizeObserver){
+  const ro=new ResizeObserver(()=>{if(svg.isConnected)syncRankBadges();else ro.disconnect();});
+  ro.observe(target);
+ }
+ svg.onwheel=e=>{e.stopPropagation();e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?svg.clientHeight:1);zoomRank(Math.exp(-Math.max(-160,Math.min(160,delta))*.0015));updateViewportReadout();};
  svg.onpointerdown=e=>{
   if(e.button!==0)return;const start={x:e.clientX,y:e.clientY,b:svg.getAttribute('viewBox').split(' ').map(Number)};let moved=false;
-  const move=v=>{const dx=v.clientX-start.x,dy=v.clientY-start.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.setPointerCapture(e.pointerId);}const r=svg.getBoundingClientRect();svg.setAttribute('viewBox',`${start.b[0]-dx*start.b[2]/r.width} ${start.b[1]-dy*start.b[3]/r.height} ${start.b[2]} ${start.b[3]}`);};
+  const move=v=>{const dx=v.clientX-start.x,dy=v.clientY-start.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.setPointerCapture(e.pointerId);}const scale=svg.getScreenCTM().a;svg.setAttribute('viewBox',`${start.b[0]-dx/scale} ${start.b[1]-dy/scale} ${start.b[2]} ${start.b[3]}`);};
   const done=()=>{svg.removeEventListener('pointermove',move);svg.removeEventListener('pointerup',done);if(moved)svg.addEventListener('click',e=>e.stopPropagation(),{once:true,capture:true});};svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',done);
  };
 }
@@ -5724,7 +5883,7 @@ get('lingqu-resize').onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e
 
 function syncRankRuntime(){
  const svg=get('parallel-rank-scene');if(!svg)return;
- if(window.rankTimingSample?.()){get('kv-memory-status').textContent='L36 · Decode · TP8';return;}if(window.rankPrecisionSample?.()){get('kv-memory-status').textContent='L'+selected+' · 精度漂移 · TP8';return;}
+ if(window.rankTimingSample?.()){get('kv-memory-status').textContent=window.profileAtlas?.rankTimingActive?.()?'L36 · Decode · 16 Rank 共性异常':'L36 · Decode · TP8';return;}if(window.rankPrecisionSample?.()){get('kv-memory-status').textContent='L30 · CSA · 16 Rank 精度漂移';return;}
  const renderer=sourceRankRenderer(rankViews[rankViewIndex],selectedRank);
  svg.querySelectorAll('[data-rank-live]').forEach(g=>{g.innerHTML=renderer.live(Number(g.dataset.rankLive));g.dataset.layer=selected;g.dataset.position=positions[phase];});
  const runtime=svg.querySelector('[data-rank-runtime]');
@@ -5740,7 +5899,7 @@ function dsWorkerSummary(id){
 }
 function renderProfileRanks(){
  if(atlasV41Page){V41Atlas.memory(selected,rankPrimary);return;}
- if(rankPrimary&&!isQwen()){renderParallelRankScene();return;}
+ if((rankPrimary||rankSplit)&&!isQwen()){renderParallelRankScene();return;}
  const target=get('kv-memory-graphic');
  const dsRanks=window.TrainingRankPatternPlanner.enumerateRanks({worldSize:16,dimensions:{tp:1,pp:1,cp:1,ep:16,edp:1},sourceLevel:'source-derived'});
  const dsGroups=window.TrainingRankPatternPlanner.buildGroups(dsRanks);
@@ -5763,7 +5922,7 @@ function renderProfileRanks(){
   return `<svg viewBox="335 220 505 610" aria-hidden="true"><g data-rank-body-scale="0.8" transform="translate(575 510) scale(.8) translate(-575 -510)">${g.polygon([[0,0,height],[245,0,height],[245,155,height],[245,155,0],[0,155,0],[0,0,0]],light?'rgb(0 0 0 / 5%)':'transparent')}${body}${frame}${compactReplica?'':`<g transform="matrix(.8660254 -.5 0 1 ${wall[0]} ${wall[1]-75})" fill="${ink}"><text font-size="25" font-weight="600">${isQwen()?'Rank':'Rank'} ${rank} · ${isQwen()?'内存':'KV'}</text><text y="23" font-size="13">${isQwen()?'TP 2 · 结构分区':'TP 1 · DP 16'}</text></g>`}${isQwen()?label(30,'参数权重',13):label(18,'公共权重',11)+label(47,'本地专家',11)}${label(385,'运行缓冲',13)}${label(210,'KV 缓存',20)}${compactReplica?'':`<text x="575" y="779" text-anchor="middle" fill="${ink}" font-size="16">L${selected} · ${isQwen()?'Paged KV':kinds[ratios[selected]]}</text>`}</g></svg>`.replace(/font-size="([\d.]+)"/g,(_,size)=>`font-size="${Number(size)/.8}"`);
  };
  const existing=target.querySelector('.rank-overview');
- if(!rankPrimary&&existing){
+ if(!rankPrimary&&!rankSplit&&existing){
   // Keep the click target alive while layer playback updates its SVG content.
   const buffer=document.createElement('div');buffer.innerHTML=cube(selectedRank);
   const oldSvg=existing.querySelector('svg'),newSvg=buffer.querySelector('svg');
@@ -5773,7 +5932,7 @@ function renderProfileRanks(){
   return;
  }
  target.replaceChildren();
- if(!rankPrimary){entry.innerHTML=cube(selectedRank);entry.querySelector('svg').style.viewTransitionName='rank-swap-cube';entry.onclick=()=>setRankPrimary(true);target.append(entry);}
+ if(!rankPrimary&&!rankSplit){entry.innerHTML=cube(selectedRank);entry.querySelector('svg').style.viewTransitionName='rank-swap-cube';entry.onclick=()=>setRankPrimary(true);target.append(entry);}
  else {
   const pair=document.createElement('div');pair.className='rank-pair'+(isQwen()?'':' worker-grid');
   for(let rank=0;rank<(isQwen()?2:16);rank++){
@@ -5823,7 +5982,20 @@ function renderProfileRanks(){
  get('kv-memory-status').textContent=isQwen()?(rankPrimary?'TP 2 · 当前 L'+selected+' · 内存分配数据未接入':'Rank '+selectedRank+' · TP 2'):'Rank '+selectedRank+' · Attention DP'+selectedRank+' / TP1 · MoE EP {0–15}';
  get('kv-inspect-clear').hidden=true;
 }
-function renderKVMemory(){renderProfileRanks();}
+function renderKVMemory(){
+ // Rank-only Top has no layer counterpart. Resolve the shared projections by name.
+ if(rankSplit){
+  const next=rankViews.indexOf(viewPresets[viewIndex].name);
+  if(next!==rankViewIndex){
+   cancelAnimationFrame(rankFocusMotion);
+   rankViewIndex=next;rankOverviewCamera=null;
+  }
+ }
+ get('rank-tools').hidden=atlasV41Page;
+ get('rank-fit').hidden=!rankSplit||isQwen();
+ get('rank-fit').textContent=rankDetail?'返回全部 Rank':'适应画布';
+ renderProfileRanks();
+}
 const pagedHeadSelect=get('paged-head');
 for(let head=0;head<8;head++){
  const option=document.createElement('option');option.value=head;option.textContent=head;pagedHeadSelect.append(option);
@@ -6486,9 +6658,8 @@ async function openArchitecture(){
  await tweenCamera(returnProjection,to,fromBox,toBox);
  const source=captureShared(groups[selected]);
  viewIndex=1;document.body.classList.add('front-view');syncFrontVisibility();renderArchitectureDetail();fitFrontGraph();
- document.getElementById('view-name').textContent='Front';get('scene').dataset.view='front';
- get('cycle-view').setAttribute('aria-label','当前视角 Front，点击切换 Side');
- document.querySelectorAll('#dial-cube path').forEach((p,i)=>p.setAttribute('d',viewPresets[1].cube[i]));
+ get('scene').dataset.view='front';
+ syncStackDial();
  await morphShared(source);lockCamera(false);get('layer-frame-close')?.focus();
 }
 async function closeArchitecture(nextView=returnView,focusTarget=get('open-front'),direct=false){
@@ -6715,7 +6886,7 @@ let restoringScene=false,sceneSaveTimer=0;
 function captureSceneState(){
  return {version:1,model:modelId,layer:selected,request:requestIndex,positions:{...positions},dsRequest,
   view:viewIndex,returnView,architectureCamera,returnProjection,rankPrimary,rank:selectedRank,rankView:rankViewIndex,rankDetail,rankOverviewCamera,rankOverviewZoom,
-  cameras:{scene:get('scene').getAttribute('viewBox'),front:get('front-graph').getAttribute('viewBox'),rank:get('parallel-rank-scene')?.getAttribute('viewBox')},
+  cameras:{scene:thumbnailCamera?.svg===zoomScene?thumbnailCamera.box:zoomScene.getAttribute('viewBox'),front:thumbnailCamera?.svg===frontGraph?thumbnailCamera.box:frontGraph.getAttribute('viewBox'),rank:get('parallel-rank-scene')?.getAttribute('viewBox')},
   zoom:{scene:sceneZoom,front:frontZoom,rank:rankSceneZoom,frontBaseWidth,frontBaseHeight},playing:playback!==null,
   pass:!get('pass-workspace').hidden,passHeight:get('pass-workspace').style.height,
   trace:!get('trace-workspace').classList.contains('profiling')&&!traceData?.eventTracks&&!get('trace-workspace').hidden,traceHeight:get('trace-workspace').style.getPropertyValue('--trace-height'),traceState:traceView?.getState(),lingqu:!get('lingqu-workspace').hidden,lingquHeight:get('lingqu-workspace').style.getPropertyValue('--lingqu-height'),panel:!get('token-workspace').hidden,panelHeight:get('token-workspace').style.getPropertyValue('--observation-height'),
@@ -6771,6 +6942,7 @@ function restoreSceneState(state){
    get(id)?.setAttribute('viewBox',box);
   }
   frontBaseWidth=Number(state.zoom?.frontBaseWidth)||frontWidth;frontBaseHeight=Number(state.zoom?.frontBaseHeight)||frontHeight;sceneZoom=Number(state.zoom?.scene)||1;frontZoom=Number(state.zoom?.front)||1;
+  if(rankPrimary&&!rankGraphOpen())fitStackThumbnail();
   updateViewportReadout();restoringScene=false;if(state.playing&&!document.hidden)togglePlayback();
  };
  requestAnimationFrame(()=>requestAnimationFrame(restoreCameras));return true;

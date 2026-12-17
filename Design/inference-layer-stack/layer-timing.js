@@ -134,7 +134,7 @@
     rankDetail = false;
     rankOverviewCamera = null;
     if (selectedRank >= rankTimes.length) selectedRank = 0;
-    if (rankPrimary) renderKVMemory();
+    if (rankPrimary || rankSplit) renderKVMemory();
     else setRankPrimary(true, false);
     updateViewportReadout();
   }
@@ -166,7 +166,7 @@
     graph.append(anchor);
   }
   new MutationObserver(() => {
-    if (!rankPrimary) rankTimingOpen = false;
+    if (!rankPrimary && !rankSplit) rankTimingOpen = false;
   }).observe(document.body, {attributes:true, attributeFilter:["class"]});
   window.tintLayerTimingFront = svg => {
     if (!origin || selected !== spikeLayer) return;

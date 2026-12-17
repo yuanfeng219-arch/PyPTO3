@@ -42,7 +42,7 @@ body.perf-mode:not(.rank-primary):has(#trace-workspace:not([hidden])) .atlas-pan
 .p-gradient {width:58px;height:5px;background:linear-gradient(90deg,#b9a986,#f36249)}
 .p-map {display:flex;height:clamp(90px,13vh,165px);align-items:stretch;gap:2px;margin:9px 0 15px}
 #prof .p-map button {padding:0 0 18px;flex:1;position:relative;min-width:0;align-items:center;display:flex;flex-direction:column;justify-content:flex-end;border-radius:0}
-.p-map i {width:76%;font:normal 10px/15px system-ui;color:#111;min-height:3px}
+.p-map i {width:76%;font:normal 10px/15px var(--font-sans);color:#111;min-height:3px}
 .p-map small {position:absolute;bottom:0}
 #prof .p-map button[aria-pressed=true] {background:var(--surface);color:var(--ink)}
 #prof .p-map button[aria-pressed=true] i {background:var(--ink)!important;color:var(--bg)}
@@ -133,7 +133,7 @@ body.perf-mode:not(.rank-primary):has(#trace-workspace:not([hidden])) .atlas-pan
   .p-event b {display:block}
 }
 
-body.perf-mode:has(#trace-workspace:not([hidden])):not(.rank-primary) #kv-memory {display:none}
+body.perf-mode:has(#trace-workspace:not([hidden])):not(.rank-primary):not(.rank-split) #kv-memory {display:none}
 body.perf-mode.front-view:has(#trace-workspace:not([hidden])):not(.rank-primary) #inference-front,
 body.perf-mode.front-view:has(#trace-workspace:not([hidden])):not(.rank-primary) #front-graph {
   height:calc(100dvh - var(--token-clearance) - 68px)!important;
@@ -179,7 +179,11 @@ body.perf-mode #trace-workspace .lingqu-heading {position:relative}
 #perf-controls b {min-width:34px;text-align:center;margin:0 4px 0 9px;font-weight:550}
 #perf-controls i {height:14px;width:1px;background:var(--line);margin:0 5px}
 #perf-controls button,#perf-controls select {padding:6px 10px}
-#perf-summary {margin-top:22px;width:176px}
+#perf-summary {margin-top:22px;width:198px}
+body.rank-split #perf-summary {position:fixed;left:24px;top:calc(var(--pane-top,136px) + 34px);margin-top:0;z-index:13}
+@media(max-width:760px){
+  body.rank-split #perf-summary {left:16px;top:calc(var(--pane-top,124px) + 26px)}
+}
 #perf-summary strong {font-size:24px;font-weight:450}
 #perf-summary small {font-size:13px;color:var(--muted)}
 #perf-summary div:not(.p-stack) {line-height:23px;color:var(--muted)}
@@ -195,7 +199,7 @@ body.perf-mode #trace-workspace .lingqu-heading {position:relative}
 #perf-detail p {font-size:11px;color:var(--muted);line-height:1.6}
 .perf-parts {display:flex;gap:3px}
 .perf-parts button {padding:5px 8px}
-body.perf-mode.front-view:not(.rank-primary):has(#trace-workspace:not([hidden])) #kv-memory {display:none}
+body.perf-mode.front-view:not(.rank-primary):not(.rank-split):has(#trace-workspace:not([hidden])) #kv-memory {display:none}
 body.perf-mode :is(.s369-pins,.eplb-pins) {display:none}
 @media(max-width:1160px){
 
@@ -242,11 +246,11 @@ body.perf-mode :is(.s369-pins,.eplb-pins) {display:none}
 #perf-task-toggle[hidden] {display:none}
 #perf-task-toggle[aria-expanded="true"] {background:var(--ink);color:var(--bg)}
 
-#layer-timing-bars .duration-value {fill:var(--muted);font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#layer-timing-bars .duration-value {fill:var(--muted);font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 #layer-timing-bars .duration-value.current,#layer-timing-bars g[role=button]:is(:hover,:focus-visible) .duration-value {fill:var(--ink)}
 #layer-timing-bars .duration-value.hot {fill:#ff8059}
 [data-theme=light] #layer-timing-bars .duration-value.hot {fill:#ba411b}
-body.perf-mode.front-view:not(.rank-primary) .view-dial {top:84px;transform-origin:top right}
+body.perf-mode.front-view:not(.rank-primary):not(.rank-split) .view-dial {top:84px;transform-origin:top right}
 @media(min-width:751px){
   body.perf-mode.front-view:has(#perf-detail:not([hidden])) .view-dial {top:74px;transform:scale(.65)}
   body.perf-mode.front-view #perf-detail {top:232px;max-height:calc(100dvh - 330px);overflow:auto;display:block;scrollbar-width:thin}
@@ -274,21 +278,89 @@ body.perf-mode.front-view:not(.rank-primary) .view-dial {top:84px;transform-orig
 .p-ds-switch {margin-bottom:8px;font-size:11px}
 .p-ds-switch button,.p-dataset button {padding:3px 9px;font-size:11px}
 #perf-summary button.p-anomaly-box {
-  display:block;width:100%;text-align:left;white-space:normal;
-  margin:12px 0 0;padding:8px 10px;border-radius:8px;
-  border-left:2px solid #f36249;background:rgba(243,98,73,.12);
-  font-size:11px;line-height:1.45!important;color:var(--ink)
+  --anom-accent:#f36249;
+  --anom-ink:#ff836c;
+  display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;white-space:normal;
+  margin:14px 0 0;padding:11px 12px 10px;border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--anom-accent) 30%,var(--line));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--anom-accent) 11%,var(--panel)) 0%,color-mix(in srgb,var(--panel) 92%,transparent) 68%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 7%,transparent),0 8px 20px rgba(0,0,0,.22);
+  backdrop-filter:blur(10px);
+  color:var(--ink);
+  transition:border-color .16s ease,background-color .16s ease,transform .16s ease,box-shadow .16s ease;
 }
-#perf-summary button.p-anomaly-box:hover {background:rgba(243,98,73,.22);color:var(--ink)}
-#perf-summary button.p-anomaly-box b {display:block;color:var(--ink);font-weight:600;line-height:1.4}
-#perf-summary button.p-anomaly-box span {float:none!important;display:block;color:var(--muted);margin-top:4px;line-height:1.5}
-#perf-summary button.p-anomaly-box.is-done {border-left-color:#63e6b3;background:rgba(99,230,179,.12)}
-#perf-summary button.p-anomaly-box.is-done:hover {background:rgba(99,230,179,.22)}
+:root[data-theme=light] #perf-summary button.p-anomaly-box {
+  --anom-ink:#d13d24;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.06);
+}
+#perf-summary button.p-anomaly-box:hover {
+  border-color:color-mix(in srgb,var(--anom-accent) 68%,var(--ink));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--anom-accent) 18%,var(--panel)) 0%,color-mix(in srgb,var(--panel) 96%,transparent) 72%);
+  transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 10px 24px rgba(0,0,0,.28);
+  color:var(--ink);
+}
+#perf-summary button.p-anomaly-box.is-done {--anom-accent:#34d399;--anom-ink:#5ce6b4}
+:root[data-theme=light] #perf-summary button.p-anomaly-box.is-done {--anom-ink:#0f9d63}
+#perf-summary .p-anom-head,
+#perf-summary .p-anom-main,
+#perf-summary .p-anom-foot {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2;
+}
+#perf-summary .p-anom-head span,
+#perf-summary .p-anom-main span,
+#perf-summary .p-anom-foot span {float:none}
+#perf-summary .p-anom-kicker {
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10.5px;font-weight:600;letter-spacing:.03em;color:var(--anom-ink);
+}
+#perf-summary .p-anom-dot {
+  width:6px;height:6px;border-radius:50%;background:var(--anom-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--anom-accent) 24%,transparent);
+}
+#perf-summary .p-anom-arrow {
+  width:13px;height:13px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease,stroke .16s ease;
+}
+#perf-summary button.p-anomaly-box:hover .p-anom-arrow {stroke:var(--ink);transform:translate(1.5px,-1.5px)}
+#perf-summary .p-anom-layer {
+  display:inline-flex;align-items:baseline;gap:5px;
+  font:600 14px/1 var(--font-mono);color:var(--ink);letter-spacing:-.02em;
+}
+#perf-summary .p-anom-layer em {
+  font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.04em;
+  padding:2px 5px;border-radius:4px;
+  background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted);
+}
+#perf-summary .p-anom-val {
+  font:600 15px/1 var(--font-mono);
+  font-variant-numeric:tabular-nums;color:var(--anom-ink);
+}
+#perf-summary .p-anom-val small {font-size:10.5px;font-weight:500;margin-left:2px;color:var(--muted)}
+#perf-summary .p-anom-meter {
+  position:relative;height:3px;border-radius:999px;overflow:hidden;
+  background:color-mix(in srgb,var(--ink) 10%,transparent);
+}
+#perf-summary .p-anom-base {
+  position:absolute;left:0;top:0;bottom:0;width:22%;
+  background:color-mix(in srgb,var(--ink) 32%,transparent);border-radius:999px;
+}
+#perf-summary .p-anom-peak {
+  position:absolute;left:22%;right:0;top:0;bottom:0;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--anom-accent) 45%,transparent),var(--anom-accent));
+  border-radius:0 999px 999px 0;
+}
+#perf-summary .p-anom-foot {
+  padding-top:1px;font-size:10.5px;color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+#perf-summary .p-anom-cta {color:var(--ink);font-weight:500;opacity:.85;transition:opacity .16s ease}
+#perf-summary button.p-anomaly-box:hover .p-anom-cta {opacity:1}
 .p-handoff-card {margin:8px 0;padding:10px 11px;border-radius:10px;border:1px solid rgba(243,98,73,.42);background:rgba(243,98,73,.09);font-size:11.5px;line-height:1.55}
 .p-handoff-card.is-done {border-color:rgba(99,230,179,.45);background:rgba(99,230,179,.09)}
 .p-handoff-title {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
 .p-handoff-title b {color:var(--ink);font-size:12px;font-weight:600}
-.p-handoff-title span {color:#f36249;font-family:ui-monospace,Consolas,monospace;font-size:11px}
+.p-handoff-title span {color:#f36249;font-family:var(--font-mono);font-size:11px}
 .p-handoff-card.is-done .p-handoff-title span {color:#63e6b3}
 .p-handoff-card p {margin:0 0 8px!important;color:var(--muted);font-size:11px}
 .p-handoff-actions {display:flex;gap:6px;flex-wrap:wrap}
