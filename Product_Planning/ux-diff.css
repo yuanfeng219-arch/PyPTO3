@@ -1,0 +1,66 @@
+* {box-sizing:border-box}
+html {font:13px var(--font-sans);color:var(--text);background:var(--surface-2);--accent:#5965ce}
+html[data-theme=dark] {--accent:#b5bcff;--surface-2:#101012;--surface:#19191c;--surface-3:#2b2b30}
+body {margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer {padding:12px 20px;background:var(--surface)}
+header,.group,label,.label,#caption,nav {display:flex;align-items:center}
+header {gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+strong {font:700 17px var(--font-mono);letter-spacing:-.04em;margin-right:12px}
+button,a,input {border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+button,a {padding:7px 12px;white-space:nowrap;border-radius:8px;font-weight:550}
+button:hover,a:hover {background:var(--surface-3)}
+button:disabled {opacity:.32;cursor:default}
+:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+#back {margin-left:-10px;color:var(--text-2)}
+.group {background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
+#layout [aria-pressed=true],nav [aria-current] {background:var(--accent);color:var(--surface)}
+#nav {margin:auto}
+#nav button,#zoom :is(#plus,#minus) {font:20px/18px Arial;width:32px;padding:6px 0}
+#reset {min-width:60px}
+label,input,nav button {font:13px var(--font-mono);font-variant-numeric:tabular-nums}
+label {color:var(--muted);gap:6px;padding-right:6px}
+input {cursor:text;color:var(--text);width:32px;text-align:center;border-radius:4px;padding:4px 0}
+main {min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 18px 16px}
+section {display:grid;grid-template-rows:42px minmax(0,1fr);min-height:0;min-width:0}
+.label {gap:10px;color:var(--muted);font-size:12px}
+.label b {font-size:13px;color:var(--text);display:flex;align-items:center;gap:7px}
+.label b:before {content:'';width:7px;height:7px;border-radius:50%;background:var(--muted)}
+#after .label b:before {background:var(--accent)}
+.label button {margin-left:auto;padding:5px 8px}
+.viewport {display:flex;min-height:0;overflow:auto;scrollbar-width:thin;background:var(--surface-2)}
+.paper {margin:auto;position:relative;overflow:hidden;flex:none;box-shadow:0 4px 20px #0001}
+iframe {position:absolute;inset:0;border:0;width:1440px;height:810px;transform-origin:0 0}
+main:not([data-mode=split]) {grid-template-columns:1fr}
+main:not([data-mode=split]) section {grid-area:1/1}
+main[data-mode=before] #after,main[data-mode=after] #before {visibility:hidden;pointer-events:none}
+footer {border-top:1px solid var(--border);min-width:0}
+#caption {justify-content:space-between;gap:24px;margin-bottom:10px}
+#title {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#tip {color:var(--muted);font-size:12px;white-space:nowrap}
+nav {overflow:auto;gap:3px;scrollbar-width:thin}
+nav button {flex:1;min-width:29px;padding:7px 0;color:var(--text-2);border-radius:6px}
+nav .start {margin-left:8px}
+@media(max-width:960px){
+ header,footer {padding:8px 12px} header {gap:5px} strong,#tip {display:none}
+ main {padding:0 8px 8px;gap:4px}
+ button,a {padding:6px 8px}
+}
+@media(max-aspect-ratio: 6/5) {
+ main[data-mode=split] {grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+ section {grid-template-rows:30px minmax(0,1fr)}
+}
+
+/* Overlay the original exactly on the optimized canvas without resizing either frame. */
+main.peek #before {grid-area:1/2}
+main.peek #after {grid-area:1/1}
+@media(max-aspect-ratio: 6/5) {main.peek #before {grid-area:2/1}}
+
+.label {position:relative;z-index:1;transform:translateY(var(--gap,0));margin-inline:var(--indent,0)}
+.label button {border-radius:6px}
+@media(max-width:580px) {
+  #layout {margin-left:auto}
+  #nav {order:2;margin:0 auto}
+  #zoom {order:3}
+  #full,#theme {order:4}
+  header {justify-content:center}
+}

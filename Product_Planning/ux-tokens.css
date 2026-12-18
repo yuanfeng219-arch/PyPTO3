@@ -1,0 +1,89 @@
+:root {
+      --slide-inset: 28px;
+      /* Sequential fills for related measurements and flat illustrations. */
+      --blue-200: #a8d4ff;
+      --blue-400: #589fff;
+      --blue-600: #205ee6;
+      --signal-blue: #398cff;
+      --signal-violet: #a677ff;
+      --signal-green: #00dc92;
+      --signal-yellow: #ffca00;
+      --reverse-ink: #795d00;
+      --signal-red: #ff5362;
+      --on-accent: #080808;
+      --font-size-caption: 10px;
+      --font-size-footer: 12px;
+      --font-footer: 400 var(--font-size-footer)/1.36 var(--font-sans);
+      --font-weight-slide-title: 900;
+      --bg: #0a0c10;
+      --surface: #ffffff;
+      --image-mat: var(--surface);
+      --surface-2: #f4f5f8;
+      --surface-3: #e9ebf1;
+      --border: #dfe3eb;
+      --border-strong: #c5cedf;
+      --text: #252c39;
+      --text-2: #515c6c;
+      --muted: #677182;
+      --primary: #5660ba;
+      --primary-solid: #5660ba;
+      --section-accent: var(--violet);
+      --primary-soft: rgba(86,96,186, 0.09);
+      --primary-border: rgba(86,96,186, 0.28);
+      --violet: #6b62bb;
+      --violet-soft: rgba(107,98,187, 0.1);
+      --emerald: #516e9f;
+      --emerald-soft: rgba(81,110,159, 0.1);
+      --amber: #62749a;
+      --amber-soft: rgba(98,116,154, 0.11);
+      --rose: #6a539f;
+      --rose-soft: rgba(106,83,159, 0.1);
+      --frame-bg: #111319;
+      --font-cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC";
+      --font-sans: var(--font-cjk), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", "Menlo", "DejaVu Sans Mono", var(--font-cjk), ui-monospace, monospace;
+      --r-lg: 16px;
+      --r-md: 12px;
+      --r-sm: 8px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      /* Neutral surfaces at every depth. Accent colors belong to text and data. */
+      --bg: #000;
+      --stage-bg: var(--bg);
+      --surface: #000;
+      --surface-2: #191919;
+      --surface-3: #292929;
+      --frame-bg: #101010;
+      --image-mat: var(--frame-bg);
+      --border: #383838;
+      --border-strong: #707070;
+      --text: #f5f5f5;
+      --text-2: #ccc;
+      --muted: #b5b5b5;
+      /* Shared high-contrast inks for diagrams, labels, controls and values. */
+      --plot-blue: #92baff;
+      --plot-violet: #c3a8ff;
+      --plot-orange: var(--signal-yellow);
+      --reverse-ink: var(--signal-yellow);
+      --plot-green: #64e4b8;
+      --plot-red: #ff9399;
+      --primary: var(--plot-blue);
+      --primary-solid: #484848;
+      --primary-soft: var(--surface-3);
+      --primary-border: #585858;
+      --violet: var(--plot-violet);
+      --violet-soft: var(--surface-3);
+      --emerald: var(--plot-green);
+      --emerald-soft: var(--surface-3);
+      --amber: var(--plot-orange);
+      --amber-soft: var(--surface-3);
+      --rose: var(--plot-red);
+      --rose-soft: var(--surface-3);
+      --media-bg: var(--frame-bg);
+      --media-panel: var(--surface-2);
+      --media-header: var(--surface-3);
+      --media-badge: #ccc;
+    }
+

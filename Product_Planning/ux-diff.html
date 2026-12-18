@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PyPTO · 逐页对比</title>
+<link rel="stylesheet" href="ux-tokens.css">
+<link rel="stylesheet" href="ux-diff.css">
+<script defer src="ux-diff.js"></script>
+</head>
+<body>
+<header>
+  <a id="back" href="ux-review.html">‹ 返回演示</a>
+  <strong>Diff</strong>
+  <div class="group" id="layout" aria-label="比较方式">
+    <button data-mode="split">并排</button><button data-mode="before">优化前</button><button data-mode="after">优化后</button>
+  </div>
+  <div class="group" id="nav">
+    <button id="prev" aria-label="上一页">‹</button>
+    <label><input id="page" aria-label="页码" inputmode="numeric" maxlength="3" value="01"> / <span id="total">–</span></label>
+    <button id="next" aria-label="下一页">›</button>
+  </div>
+  <div class="group" id="zoom">
+    <button id="minus" aria-label="缩小">−</button><button id="reset" title="复位缩放">适应</button><button id="plus" aria-label="放大">+</button>
+  </div>
+  <button id="theme">浅色</button><button id="full">全屏</button>
+</header>
+<main>
+  <section id="before">
+    <div class="label"><b>优化前</b><span>新版原稿</span><button title="切换单侧与并排">放大 ↗</button></div>
+    <div class="viewport"><div class="paper"><iframe title="优化前" allow="autoplay; fullscreen"></iframe></div></div>
+  </section>
+  <section id="after">
+    <div class="label"><b>优化后</b><span>视觉优化版</span><button title="切换单侧与并排">放大 ↗</button></div>
+    <div class="viewport"><div class="paper"><iframe title="优化后" allow="autoplay; fullscreen"></iframe></div></div>
+  </section>
+</main>
+<footer>
+  <div id="caption"><span id="title" role="status">正在载入两个版本…</span><span id="tip">← → 翻页　·　按住空格查看原稿，松开返回</span></div>
+  <nav aria-label="逐页跳转"></nav>
+</footer>
+</body>
+</html>
