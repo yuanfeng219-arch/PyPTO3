@@ -589,10 +589,10 @@
     }
     .shared-atlas-frame {
       position: absolute;
-      left: 16px;
-      top: 56px;
-      width: 1408px;
-      height: 740px;
+      left: 40px;
+      top: 96px;
+      width: 1360px;
+      height: 696px;
       pointer-events: auto;
       border-radius: 12px;
       transition:
@@ -603,48 +603,30 @@
         box-shadow 0.5s ease;
     }
     .shared-atlas-frame .proto-bar {
-      height: 28px;
-      padding: 0 12px;
+      height: 32px;
+      padding: 0 14px;
       gap: 10px;
     }
     .shared-atlas-frame .proto-url {
-      font-size: 11px;
+      font-size: 11.5px;
     }
     .shared-atlas-frame .proto-btn {
-      padding: 2px 8px;
+      padding: 3px 10px;
       font-size: 11px;
     }
     .slide--atlas-stage {
-      padding: 12px 16px 14px;
+      padding: 20px 40px 18px;
     }
     .slide--atlas-stage .s-head {
-      align-items: center;
-      margin-bottom: 8px;
-      min-height: 36px;
+      align-items: flex-end;
+      margin-bottom: 12px;
     }
     .slide--atlas-stage .atlas-head-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       min-width: 0;
     }
-    .slide--atlas-stage .atlas-kicker-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--violet-soft);
-      color: var(--violet);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
     .slide--atlas-stage .s-title {
-      font-size: 20px;
-      line-height: 1.2;
+      font-size: 26px;
+      line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -913,7 +895,6 @@
     .p26-layout:has(.p26-track[data-dim="1"]:hover) .p26-q--1 { border-color: var(--violet); background: var(--violet-soft); color: var(--violet); }
     .p26-layout:has(.p26-track[data-dim="2"]:hover) .p26-q--2 { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
     .p26-layout:has(.p26-track[data-dim="3"]:hover) .p26-q--3 { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald); }
-
     /* ── P15 Forward Preparation Pain (Reuses p26 asym 496px + 3 editorial tracks) ── */
     .p15-layout .p26-stage {
       background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
@@ -936,6 +917,65 @@
     .p15-layout:has(.p26-track[data-dim="2"]:hover) .p15-q--2 { border-color: var(--violet); background: var(--violet-soft); color: var(--violet); }
     .p15-layout:has(.p26-track[data-dim="3"]:hover) .p15-q--3 { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
 
+
+    /* ── L2 Swimlane Compact Unified Track Cards (Shares P26 Editorial Language inside 472px Right Pane) ── */
+    .p28-tracks-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 8px;
+      border-bottom: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .p28-track-list {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .p28-track {
+      --acc: var(--primary);
+      --acc-soft: var(--primary-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .p28-track:hover {
+      border-color: color-mix(in srgb, var(--acc) 36%, transparent);
+      background: color-mix(in srgb, var(--acc) 3%, var(--surface));
+    }
+    .p28-track--violet { --acc: var(--violet); --acc-soft: var(--violet-soft); }
+    .p28-track--blue { --acc: var(--primary); --acc-soft: var(--primary-soft); }
+    .p28-track--emerald { --acc: var(--emerald); --acc-soft: var(--emerald-soft); }
+    .p28-track-top {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+    .p28-track .p26-num { font-size: 22px; padding-top: 2px; }
+    .p28-track .p26-title { font-size: 15px; line-height: 1.3; }
+    .p28-track .p26-symptom { font-size: 12px; line-height: 1.4; }
+    .p28-track .p26-sol {
+      padding: 8px 11px;
+      gap: 3px;
+      border-radius: 10px;
+      align-self: stretch;
+    }
+    .p28-track .p26-sol-text { font-size: 12.5px; line-height: 1.35; }
+    html[data-view="slide"] .slide-wrap.is-current .p28-track {
+      animation: p13In 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html[data-view="slide"] .slide-wrap.is-current .p28-track:nth-child(1) { animation-delay: 0.14s; }
+    html[data-view="slide"] .slide-wrap.is-current .p28-track:nth-child(2) { animation-delay: 0.24s; }
+    html[data-view="slide"] .slide-wrap.is-current .p28-track:nth-child(3) { animation-delay: 0.34s; }
     .shared-atlas-layer.is-docked .shared-atlas-frame {
       left: 52px;
       top: 118px;
@@ -6511,210 +6551,193 @@
       </article>
       <aside class="notes">
         <div class="notes-label"><span>P24 转场备注</span><span>30 sec</span></div>
-        刚才的 Demo 演示了从目标约束出发的算子正向人机协同调优；接下来我们回到这张总图，把视线切到下方这条「反向观测」主线——当模型推理或算子运行出现异常时，如何从整网层栈、设备泳道到编译 Pass 逐层定界：失败发生在哪一层、链路是什么样子的、以及下一步怎么修。下面进入第二组实机演示。
+        刚才的 Demo 演示了从目标约束出发的算子正向人机协同调优；接下来回到总图，切入下方「反向观测」主线。下面我们带着同一宗真实故障（DeepSeek-V4 整网推理异常），沿 L3 整网 → L2 运行态 → L1 编译源码逐层下钻，依次回答三个问题：失败发生在哪一层、链路里到底谁卡住了、底层为什么错及怎么修。
       </aside>
     </section>
-    <section class="slide-wrap" data-chapter="5" data-title="整网推理三类典型排障黑盒：精度难溯源、耗时对不上、慢卡找不到">
+    <section class="slide-wrap" data-chapter="5" data-title="反向观测全景：从整网、运行态到编译期，打穿三层排障黑盒">
       <article class="slide">
         <div class="s-head" style="margin-bottom: 18px;">
           <div>
-            <div class="s-kicker">05 反向观测 · 模型推理层痛点</div>
-            <h2 class="s-title">整网推理三类典型排障黑盒：精度难溯源、耗时对不上、慢卡找不到</h2>
+            <div class="s-kicker">05 反向观测 · 三层排障总输入</div>
+            <h2 class="s-title">反向观测全景：从整网、运行态到编译期，打穿三层排障黑盒</h2>
           </div>
         </div>
         <div class="s-body">
           <div class="p26-layout">
-            <!-- Left: Spatial 2.5D Layer Atlas Anchor Diagram -->
-            <div class="p26-stage" aria-label="整网推理三类黑盒问题空间分布图">
+            <!-- Left: 3-Layer Vertical Penetration Spatial Anchor Diagram -->
+            <div class="p26-stage" aria-label="L3整网到L2运行态再到L1编译期三层穿透空间图">
               <div class="p26-stage-head">
-                <span class="p26-stage-kicker">三类问题 · 空间锚点</span>
-                <span class="p26-stage-meta">43 Layers × 16 NPU</span>
+                <span class="p26-stage-kicker">三层穿透 · 同一宗故障主线</span>
+                <span class="p26-stage-meta">L3 → L2 → L1</span>
               </div>
 
               <div class="p26-svg-wrap">
-                <svg class="p26-svg" viewBox="0 0 456 436" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="层栈精度拐点、性能穿透与物理拓扑三联动空间图">
+                <svg class="p26-svg" viewBox="0 0 456 436" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="L3整网推理层栈、L2运行态泳道与L1编译期Pass三层穿透示意图">
                   <defs>
-                    <linearGradient id="p26Beam" x1="360" y1="36" x2="360" y2="316" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.16"/>
-                      <stop offset="50%" stop-color="var(--primary)" stop-opacity="0.92"/>
-                      <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.28"/>
+                    <linearGradient id="p26Tier1Fill" x1="20" y1="16" x2="436" y2="128" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.11"/>
+                      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.03"/>
                     </linearGradient>
-                    <linearGradient id="p26HotLayer" x1="88" y1="126" x2="292" y2="178" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.26"/>
-                      <stop offset="100%" stop-color="#dc2626" stop-opacity="0.22"/>
+                    <linearGradient id="p26Tier2Fill" x1="20" y1="160" x2="436" y2="274" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#1953fc" stop-opacity="0.11"/>
+                      <stop offset="100%" stop-color="#1953fc" stop-opacity="0.03"/>
                     </linearGradient>
-                    <marker id="p26ArrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="var(--primary)"/>
+                    <linearGradient id="p26Tier3Fill" x1="20" y1="306" x2="436" y2="420" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#059669" stop-opacity="0.11"/>
+                      <stop offset="100%" stop-color="#059669" stop-opacity="0.03"/>
+                    </linearGradient>
+                    <marker id="p26DownV" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#7c3aed"/>
+                    </marker>
+                    <marker id="p26DownB" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1953fc"/>
                     </marker>
                   </defs>
 
-                  <!-- Base Isometric Hardware Plane (Dim 03: Physical Topology) -->
-                  <g class="p26-dim p26-dim-3">
-                    <!-- Hardware Base Plate -->
-                    <polygon points="186,288 338,342 186,396 34,342" fill="color-mix(in srgb, var(--emerald) 7%, var(--surface))" stroke="var(--emerald)" stroke-opacity="0.5" stroke-width="1.4"/>
-                    <polygon points="186,396 338,342 338,350 186,404" fill="color-mix(in srgb, var(--emerald) 16%, var(--surface))"/>
-                    <polygon points="186,396 34,342 34,350 186,404" fill="color-mix(in srgb, var(--emerald) 11%, var(--surface))"/>
-
-                    <!-- NPU Interconnect Lines -->
-                    <line x1="122" y1="342" x2="250" y2="342" stroke="var(--emerald)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3"/>
-                    <line x1="154" y1="322" x2="218" y2="362" stroke="var(--emerald)" stroke-opacity="0.45" stroke-width="1.2"/>
-                    <line x1="218" y1="322" x2="154" y2="362" stroke="var(--emerald)" stroke-opacity="0.45" stroke-width="1.2"/>
-
-                    <!-- NPU Nodes (Isometric diamonds) -->
-                    <polygon points="154,313 176,321 154,329 132,321" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
-                    <polygon points="218,313 240,321 218,329 196,321" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
-                    <polygon points="122,334 144,342 122,350 100,342" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
-                    <polygon points="186,334 208,342 186,350 164,342" fill="color-mix(in srgb, var(--emerald) 18%, var(--surface))" stroke="var(--emerald)" stroke-width="1.4"/>
-                    <polygon points="154,354 176,362 154,370 132,362" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
-                    <polygon points="218,354 240,362 218,370 196,362" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.2"/>
-                    <!-- Slow Rank Highlight -->
-                    <polygon points="250,334 274,342 250,350 226,342" fill="color-mix(in srgb, var(--rose) 22%, var(--surface))" stroke="var(--rose)" stroke-width="1.8"/>
-                    <circle cx="250" cy="342" r="3" fill="var(--rose)"/>
-
-                    <!-- Dim 03 Callout -->
-                    <path d="M274 342 L316 342 L328 362 L344 362" stroke="var(--emerald)" stroke-width="1.3" fill="none"/>
-                    <rect x="344" y="346" width="104" height="32" rx="8" fill="var(--surface)" stroke="var(--emerald)" stroke-opacity="0.55" stroke-width="1.2"/>
-                    <text x="354" y="360" fill="var(--emerald)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">03 物理拓扑</text>
-                    <text x="354" y="372" fill="var(--muted)" font-size="9.5" font-weight="600">Rank 11 慢卡定界</text>
-                    <text x="42" y="408" fill="var(--emerald)" font-size="10" font-weight="700" font-family="var(--font-mono)">Pod / Board / NPU</text>
-                  </g>
-
-                  <!-- Vertical Performance Penetration Spine (Dim 02: Performance) -->
-                  <g class="p26-dim p26-dim-2">
-                    <!-- Top Token Pill -->
-                    <rect x="318" y="14" width="124" height="28" rx="14" fill="color-mix(in srgb, var(--primary) 10%, var(--surface))" stroke="var(--primary)" stroke-opacity="0.45" stroke-width="1.2"/>
-                    <text x="380" y="32" text-anchor="middle" fill="var(--primary)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">02 性能穿透</text>
-
-                    <!-- Vertical Penetration Axis -->
-                    <line x1="380" y1="46" x2="380" y2="233" stroke="url(#p26Beam)" stroke-width="2.2" marker-end="url(#p26ArrowBlue)"/>
-
-                    <!-- Penetration Nodes -->
-                    <circle cx="380" cy="74" r="4" fill="var(--primary)"/>
-                    <text x="392" y="78" fill="var(--text-2)" font-size="10" font-weight="700" font-family="var(--font-mono)">Token / Req</text>
-
-                    <circle cx="380" cy="134" r="4" fill="var(--primary)"/>
-                    <text x="392" y="138" fill="var(--text-2)" font-size="10" font-weight="700" font-family="var(--font-mono)">Task / Batch</text>
-
-                    <circle cx="380" cy="196" r="4" fill="var(--primary)"/>
-                    <text x="392" y="200" fill="var(--text-2)" font-size="10" font-weight="700" font-family="var(--font-mono)">Block / Op</text>
-
-                    <!-- Mini Traceview Bar Cluster -->
-                    <g transform="translate(324, 242)">
-                      <rect x="0" y="0" width="118" height="44" rx="8" fill="var(--surface)" stroke="var(--primary)" stroke-opacity="0.38" stroke-width="1.1"/>
-                      <rect x="8" y="9" width="34" height="6" rx="3" fill="var(--primary)" fill-opacity="0.85"/>
-                      <rect x="46" y="9" width="22" height="6" rx="3" fill="var(--primary)" fill-opacity="0.4"/>
-                      <rect x="72" y="9" width="38" height="6" rx="3" fill="var(--violet)" fill-opacity="0.75"/>
-                      <rect x="16" y="19" width="48" height="6" rx="3" fill="var(--primary)" fill-opacity="0.55"/>
-                      <rect x="68" y="19" width="36" height="6" rx="3" fill="var(--emerald)" fill-opacity="0.75"/>
-                      <text x="8" y="37" fill="var(--primary)" font-size="9.2" font-weight="700" font-family="var(--font-mono)">Traceview 泳道联动</text>
-                    </g>
-
-                    <!-- Horizontal bridge from stack to spine -->
-                    <line x1="286" y1="196" x2="372" y2="196" stroke="var(--primary)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3"/>
-                  </g>
-
-                  <!-- 2.5D Isometric Layer Stack (Dim 01: Precision Inflection) -->
+                  <!-- ═══ TIER 01: L3 整网推理层 (Dim 1 · Violet) ═══ -->
                   <g class="p26-dim p26-dim-1">
-                    <!-- Bottom Layers (L42, L36) -->
-                    <polygon points="186,214 294,250 186,286 78,250" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.1"/>
-                    <text x="108" y="254" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">L42</text>
+                    <rect x="14" y="14" width="428" height="114" rx="14" fill="url(#p26Tier1Fill)" stroke="var(--violet)" stroke-opacity="0.4" stroke-width="1.3"/>
+                    <g transform="translate(26, 26)">
+                      <polygon points="56,56 106,72 56,88 6,72" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>
+                      <polygon points="56,36 108,53 56,70 4,53" fill="color-mix(in srgb, var(--violet) 22%, var(--surface))" stroke="var(--violet)" stroke-width="1.8"/>
+                      <circle cx="58" cy="53" r="4" fill="var(--rose)"/>
+                      <polygon points="56,16 106,32 56,48 6,32" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>
+                      <text x="56" y="12" text-anchor="middle" fill="var(--violet)" font-size="9.5" font-weight="800" font-family="var(--font-mono)">43 Layers × 16 NPU</text>
+                    </g>
+                    <rect x="152" y="26" width="84" height="20" rx="10" fill="var(--violet-soft)"/>
+                    <text x="194" y="39.5" text-anchor="middle" fill="var(--violet)" font-size="10" font-weight="800" font-family="var(--font-mono)">01 · L3 整网</text>
+                    <text x="246" y="40" fill="var(--muted)" font-size="10" font-weight="700" font-family="var(--font-mono)">Layer Atlas · P26</text>
+                    <text x="152" y="67" fill="var(--text)" font-size="13.5" font-weight="800">精度拐点 · 性能穿透 · 物理拓扑</text>
+                    <text x="152" y="88" fill="var(--text-2)" font-size="11.5" font-weight="600">一屏收拢 43 层×16 卡，30 秒锁定异常层</text>
+                    <rect x="152" y="98" width="166" height="20" rx="6" fill="var(--surface)" stroke="var(--violet)" stroke-opacity="0.35"/>
+                    <text x="160" y="111.5" fill="var(--violet)" font-size="10" font-weight="800" font-family="var(--font-mono)">输出线索：L30 CSA / Rank 11</text>
+                  </g>
 
-                    <polygon points="186,184 294,220 186,256 78,220" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.1"/>
-                    <text x="108" y="224" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">L31</text>
+                  <!-- Connector L3 -> L2 -->
+                  <line x1="228" y1="128" x2="228" y2="154" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#p26DownV)"/>
+                  <rect x="242" y="133" width="150" height="18" rx="9" fill="var(--surface)" stroke="var(--border)"/>
+                  <text x="317" y="145.5" text-anchor="middle" fill="var(--text-2)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">下钻 L30 CSA → 72 核 Trace</text>
 
-                    <!-- Highlighted Inflection Layer: L30 CSA -->
-                    <polygon points="186,144 300,182 186,220 72,182" fill="url(#p26HotLayer)" stroke="var(--violet)" stroke-width="2"/>
-                    <polygon points="186,220 300,182 300,188 186,226" fill="var(--violet)" fill-opacity="0.28"/>
-                    <polygon points="186,220 72,182 72,188 186,226" fill="var(--violet)" fill-opacity="0.18"/>
-                    <!-- Precision Inflection Dot & Pulse -->
-                    <circle cx="192" cy="182" r="11" fill="var(--violet)" fill-opacity="0.16"/>
-                    <circle cx="192" cy="182" r="5" fill="var(--rose)" stroke="var(--surface)" stroke-width="1.5"/>
-                    <text x="114" y="186" fill="var(--violet)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">L30 CSA</text>
+                  <!-- ═══ TIER 02: L2 运行态泳道层 (Dim 2 · Blue) ═══ -->
+                  <g class="p26-dim p26-dim-2">
+                    <rect x="14" y="160" width="428" height="114" rx="14" fill="url(#p26Tier2Fill)" stroke="var(--primary)" stroke-opacity="0.4" stroke-width="1.3"/>
+                    <g transform="translate(26, 178)">
+                      <rect x="0" y="0" width="112" height="78" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-opacity="0.32" stroke-width="1.1"/>
+                      <rect x="8" y="12" width="26" height="8" rx="3" fill="var(--primary)" fill-opacity="0.28"/>
+                      <rect x="38" y="12" width="42" height="8" rx="3" fill="var(--rose)" fill-opacity="0.85"/>
+                      <rect x="84" y="12" width="20" height="8" rx="3" fill="var(--primary)" fill-opacity="0.28"/>
+                      <rect x="8" y="28" width="38" height="8" rx="3" fill="var(--primary)" fill-opacity="0.45"/>
+                      <rect x="50" y="28" width="52" height="8" rx="3" fill="var(--amber)" fill-opacity="0.8"/>
+                      <rect x="14" y="44" width="60" height="8" rx="3" fill="var(--primary)" fill-opacity="0.24"/>
+                      <line x1="8" y1="62" x2="104" y2="62" stroke="var(--primary)" stroke-width="1.6" stroke-dasharray="3 2"/>
+                      <text x="56" y="73" text-anchor="middle" fill="var(--primary)" font-size="8.8" font-weight="800" font-family="var(--font-mono)">72 核 · 4,038 Blocks</text>
+                    </g>
+                    <rect x="152" y="172" width="94" height="20" rx="10" fill="var(--primary-soft)"/>
+                    <text x="199" y="185.5" text-anchor="middle" fill="var(--primary)" font-size="10" font-weight="800" font-family="var(--font-mono)">02 · L2 运行态</text>
+                    <text x="254" y="186" fill="var(--muted)" font-size="10" font-weight="700" font-family="var(--font-mono)">Perf Lane · P27–28</text>
+                    <text x="152" y="213" fill="var(--text)" font-size="13.5" font-weight="800">结论前置 · 分位降噪 · 因果归因</text>
+                    <text x="152" y="234" fill="var(--text-2)" font-size="11.5" font-weight="600">开屏 3 秒直出关键路径与三口径拆解</text>
+                    <rect x="152" y="244" width="188" height="20" rx="6" fill="var(--surface)" stroke="var(--primary)" stroke-opacity="0.35"/>
+                    <text x="160" y="257.5" fill="var(--primary)" font-size="10" font-weight="800" font-family="var(--font-mono)">输出线索：qk_pv · 2.3× 负载偏斜</text>
+                  </g>
 
-                    <!-- Upper Normal Layers (L29, L14, L0) -->
-                    <polygon points="186,110 294,146 186,182 78,146" fill="color-mix(in srgb, var(--surface) 88%, transparent)" stroke="var(--border-strong)" stroke-width="1.1"/>
-                    <polygon points="186,80 294,116 186,152 78,116" fill="color-mix(in srgb, var(--surface) 90%, transparent)" stroke="var(--border-strong)" stroke-width="1.1"/>
-                    <polygon points="186,50 294,86 186,122 78,86" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.2"/>
-                    <text x="112" y="90" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">L0</text>
+                  <!-- Connector L2 -> L1 -->
+                  <line x1="228" y1="274" x2="228" y2="300" stroke="#1953fc" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#p26DownB)"/>
+                  <rect x="242" y="279" width="158" height="18" rx="9" fill="var(--surface)" stroke="var(--border)"/>
+                  <text x="321" y="291.5" text-anchor="middle" fill="var(--text-2)" font-size="9.5" font-weight="700" font-family="var(--font-mono)">下钻 qk_pv → Pass 编译/源码</text>
 
-                    <!-- Dim 01 Callout -->
-                    <path d="M72 182 L52 182 L44 156" stroke="var(--violet)" stroke-width="1.4" fill="none"/>
-                    <circle cx="72" cy="182" r="3" fill="var(--violet)"/>
-                    <rect x="8" y="16" width="136" height="44" rx="10" fill="var(--surface)" stroke="var(--violet)" stroke-opacity="0.55" stroke-width="1.3"/>
-                    <text x="18" y="34" fill="var(--violet)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">01 精度拐点</text>
-                    <text x="18" y="49" fill="var(--text-2)" font-size="9.5" font-weight="600">L30 标红 → QK-PV 微图</text>
-                    <line x1="44" y1="60" x2="44" y2="156" stroke="var(--violet)" stroke-width="1.4" stroke-dasharray="3 3"/>
+                  <!-- ═══ TIER 03: L1 编译与源码层 (Dim 3 · Emerald) ═══ -->
+                  <g class="p26-dim p26-dim-3">
+                    <rect x="14" y="306" width="428" height="114" rx="14" fill="url(#p26Tier3Fill)" stroke="var(--emerald)" stroke-opacity="0.4" stroke-width="1.3"/>
+                    <g transform="translate(26, 324)">
+                      <rect x="0" y="0" width="112" height="78" rx="10" fill="var(--surface)" stroke="var(--emerald)" stroke-opacity="0.35" stroke-width="1.1"/>
+                      <line x1="12" y1="32" x2="100" y2="32" stroke="var(--emerald)" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round"/>
+                      <circle cx="20" cy="32" r="5" fill="#1953fc"/>
+                      <circle cx="48" cy="32" r="5" fill="#7c3aed"/>
+                      <circle cx="76" cy="32" r="5" fill="#059669"/>
+                      <line x1="88" y1="10" x2="88" y2="56" stroke="#059669" stroke-width="2" stroke-dasharray="3 2"/>
+                      <text x="56" y="18" text-anchor="middle" fill="var(--emerald)" font-size="8.8" font-weight="800" font-family="var(--font-mono)">DSL → Pass → ISA</text>
+                      <rect x="12" y="54" width="88" height="16" rx="5" fill="var(--emerald-soft)"/>
+                      <text x="56" y="65" text-anchor="middle" fill="var(--emerald)" font-size="8.8" font-weight="800" font-family="var(--font-mono)">5 类故障上板前拦截</text>
+                    </g>
+                    <rect x="152" y="318" width="94" height="20" rx="10" fill="var(--emerald-soft)"/>
+                    <text x="199" y="331.5" text-anchor="middle" fill="var(--emerald)" font-size="10" font-weight="800" font-family="var(--font-mono)">03 · L1 编译期</text>
+                    <text x="254" y="332" fill="var(--muted)" font-size="10" font-weight="700" font-family="var(--font-mono)">Pass 诊断 · P29–30</text>
+                    <text x="152" y="359" fill="var(--text)" font-size="13.5" font-weight="800">Pass 回放 · 四维同屏 · 源码 Diff</text>
+                    <text x="152" y="380" fill="var(--text-2)" font-size="11.5" font-weight="600">打破高阶封装黑盒，直达 Python DSL 改动行</text>
+                    <rect x="152" y="390" width="194" height="20" rx="6" fill="var(--surface)" stroke="var(--emerald)" stroke-opacity="0.35"/>
+                    <text x="160" y="403.5" fill="var(--emerald)" font-size="10" font-weight="800" font-family="var(--font-mono)">输出闭环：左移拦截 341 / 507018</text>
                   </g>
                 </svg>
               </div>
 
               <div class="p26-stage-foot">
-                <div class="p26-q p26-q--1"><span class="p26-q-dot"></span>哪一层偏离</div>
-                <div class="p26-q p26-q--2"><span class="p26-q-dot"></span>哪段最耗时</div>
-                <div class="p26-q p26-q--3"><span class="p26-q-dot"></span>哪张卡拖尾</div>
+                <div class="p26-q p26-q--1"><span class="p26-q-dot"></span>哪一层出错 (L3)</div>
+                <div class="p26-q p26-q--2"><span class="p26-q-dot"></span>谁卡住链路 (L2)</div>
+                <div class="p26-q p26-q--3"><span class="p26-q-dot"></span>怎么修根因 (L1)</div>
               </div>
             </div>
 
-            <!-- Right: Problem-First Editorial Breakdown -->
+            <!-- Right: Master Problem-First Breakdown Mapping 1-to-1 to the 3 Stories -->
             <div class="p26-tracks">
               <div class="p26-tracks-head">
                 <div></div>
-                <span class="p26-th p26-th--pain">典型排障痛点</span>
-                <span class="p26-th p26-th--sol">体验设计策略</span>
+                <span class="p26-th p26-th--pain">各层核心排障黑盒（输入）</span>
+                <span class="p26-th p26-th--sol">体验破局策略（对应后续实机）</span>
               </div>
 
               <div class="p26-track-list">
-                <!-- Problem 01: Precision -->
+                <!-- Story 01: L3 Inference -->
                 <div class="p26-track p26-track--violet" data-dim="1">
                   <span class="p26-num">01</span>
                   <div class="p26-problem">
                     <div class="p26-prob-meta">
-                      <span class="p26-pain-tag">精度难溯源</span>
-                      <span class="p26-prob-scope">L0 … L42 黑盒串联</span>
+                      <span class="p26-pain-tag">L3 空间黑盒</span>
+                      <span class="p26-prob-scope">43 层 × 16 卡整网推理</span>
                     </div>
-                    <h3 class="p26-title">单算子全过但整网吐字错，首个偏离层难锁定</h3>
-                    <p class="p26-symptom">BF16 底噪与真实缺陷混杂，常在下游受连累层空耗排查时间。</p>
+                    <h3 class="p26-title">精度难溯源、耗时对不上、慢卡找不到</h3>
+                    <p class="p26-symptom">单算子全过但整网吐字错，Serving/框架/泳道口径割裂，多卡通信拖尾缺空间直觉。</p>
                   </div>
                   <div class="p26-sol">
-                    <span class="p26-sol-kicker">01 · 异常前置 + 渐进下钻</span>
-                    <span class="p26-sol-text">先排噪再标红首个拐点，层到算子钻取</span>
-                    <span class="p26-sol-meta">视觉显著性 · 渐进披露</span>
+                    <span class="p26-sol-kicker">故事一 · 层栈统一坐标系</span>
+                    <span class="p26-sol-text">精度拐点、性能穿透与物理拓扑一屏锚定，30 秒锁定 L30 CSA</span>
+                    <span class="p26-sol-meta">Layer Atlas 实机 · P26</span>
                   </div>
                 </div>
 
-                <!-- Problem 02: Performance -->
+                <!-- Story 02: L2 Runtime Swimlane -->
                 <div class="p26-track p26-track--blue" data-dim="2">
                   <span class="p26-num">02</span>
                   <div class="p26-problem">
                     <div class="p26-prob-meta">
-                      <span class="p26-pain-tag">耗时对不上</span>
-                      <span class="p26-prob-scope">E2E ≠ 框架 ≠ 泳道</span>
+                      <span class="p26-pain-tag">L2 信息过载</span>
+                      <span class="p26-prob-scope">72 核 · 4,038 块设备泳道</span>
                     </div>
-                    <h3 class="p26-title">端到端与底层耗时口径割裂，Batch 归属模糊</h3>
-                    <p class="p26-symptom">Serving、框架调度与泳道各看各的，看不清耗时落在哪一层。</p>
+                    <h3 class="p26-title">全量数据平铺无重点，关键路径与偏斜靠人工翻</h3>
+                    <p class="p26-symptom">200–450 MB 大文件充斥内部编号，缺核间依赖与三口径拆解，一线被迫手写脚本自救。</p>
                   </div>
                   <div class="p26-sol">
-                    <span class="p26-sol-kicker">02 · 空间锚定 + 跨层贯通</span>
-                    <span class="p26-sol-text">以层栈为统一坐标，串联请求到泳道视图</span>
-                    <span class="p26-sol-meta">统一心智模型 · 跨视角联动</span>
+                    <span class="p26-sol-kicker">故事二 · 结论前置 + 视觉降噪</span>
+                    <span class="p26-sol-text">首屏 3 秒直出 Top 1 主谋 qk_pv，分位明度热区自浮</span>
+                    <span class="p26-sol-meta">Device Perf Lane · P27–28</span>
                   </div>
                 </div>
 
-                <!-- Problem 03: Hardware Topology -->
+                <!-- Story 03: L1 Compile Pass -->
                 <div class="p26-track p26-track--emerald" data-dim="3">
                   <span class="p26-num">03</span>
                   <div class="p26-problem">
                     <div class="p26-prob-meta">
-                      <span class="p26-pain-tag">慢卡找不到</span>
-                      <span class="p26-prob-scope">16+ 卡 EP / TP 拖尾</span>
+                      <span class="p26-pain-tag">L1 封装黑盒</span>
+                      <span class="p26-prob-scope">Python DSL → Pass → ISA</span>
                     </div>
-                    <h3 class="p26-title">多卡慢卡与跨节点阻塞缺空间直觉，日志定界慢</h3>
-                    <p class="p26-symptom">集合通信拖尾时，靠文本日志难判断瓶颈卡在机内还是跨节点。</p>
+                    <h3 class="p26-title">高阶封装冲优期不透明，越界与死锁上板才暴露</h3>
+                    <p class="p26-symptom">L1/UB 超限（341）与跨核死锁（507018）拖到真机才炸，IR 变换与源码行难以对照。</p>
                   </div>
                   <div class="p26-sol">
-                    <span class="p26-sol-kicker">03 · 拓扑具象 + 逻辑映射</span>
-                    <span class="p26-sol-text">并行切分还原为物理空间，直觉定位热区</span>
-                    <span class="p26-sol-meta">空间直觉 · 逻辑↔物理同屏</span>
+                    <span class="p26-sol-kicker">故事三 · 编译透明 + 错误左移</span>
+                    <span class="p26-sol-text">Pass 回放 + 四维同屏 + 源码 Diff，五类故障上板前拦截</span>
+                    <span class="p26-sol-meta">Pass 编译诊断 · P29–30</span>
                   </div>
                 </div>
               </div>
@@ -6722,13 +6745,13 @@
           </div>
         </div>
         <div class="s-foot">
-          <span>整网推理层定位目标：故障层定位 · 端到端耗时归因 · 慢卡物理定界</span>
-          <span>Layer Atlas 整网推理层栈</span>
+          <span>统一方法论：以「降噪与结论前置 · 统一空间锚点 · 跨层证据穿透」打通 L3 → L2 → L1 三层反向观测</span>
+          <span>反向观测总输入</span>
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P25 演讲备注</span><span>1 min</span></div>
-        呼应 P10 调研，整网推理排障有三类最高损耗的黑盒：一是精度偏离难定界（单算子全过但整网吐字错），二是端到端与底层耗时口径割裂，三是多卡并行慢卡与通信长尾缺少空间直觉。下一页实机演示 Layer Atlas，我们将严格按右侧 01 精度拐点 → 02 性能穿透 → 03 物理拓扑三步逐项验证，一屏回答反向观测第 1 问：“失败发生在哪一层、哪张卡、哪个算子”。
+        <div class="notes-label"><span>P25 演讲备注 · 反向观测总输入</span><span>1.5 min</span></div>
+        这一页是后面三段反向排障故事的总输入：面对研发最高频的整网异常，我们不是做三个互不相干的可视化工具，而是沿 L3 整网 → L2 运行态 → L1 编译期打穿三层黑盒——第一段在整网层栈用统一坐标系 30 秒把 43 层×16 卡收敛到 L30 CSA；第二段钻进 72 核泳道用结论前置与视觉降噪 3 秒揪出 Top 1 瓶颈 qk_pv；第三段再穿透到 Pass 编译期，把上板才炸的五类暗坑左移拦截并直达源码。下面按 01 → 02 → 03 逐层实机验证。
       </aside>
     </section>
 
@@ -6737,7 +6760,7 @@
       <article class="slide slide--atlas-stage">
         <div class="s-head">
           <div class="atlas-head-main">
-            <span class="atlas-kicker-pill">05 反向观测 · 模型推理实机</span>
+            <div class="s-kicker" style="margin-bottom: 6px;">05 反向观测 · L3 整网实机</div>
             <h2 class="s-title">整网推理层栈：精度定位、性能穿透与硬件拓扑一屏联动</h2>
           </div>
           <div class="atlas-head-meta" aria-label="对应 P25 三项演示锚点">
@@ -6758,57 +6781,87 @@
 
     <section class="slide-wrap" data-chapter="5" data-title="设备泳道数据全量呈现，但瓶颈结论高度依赖人工检索">
       <article class="slide" style="padding: 26px 52px 26px;">
-        <div class="s-head" style="margin-bottom: 18px;">
+        <div class="s-head" style="margin-bottom: 14px;">
           <div>
-            <div class="s-kicker">05 反向观测 · 运行态泳道痛点</div>
+            <div class="s-kicker">05 反向观测 · L2 运行态泳道痛点</div>
             <h2 class="s-title">设备泳道数据全量呈现，但瓶颈结论高度依赖人工检索</h2>
           </div>
         </div>
         <div class="s-body" style="margin-top: 0;">
           <div class="p13-pain-pane" style="gap: 10px;">
-            <div class="p13-context-strip">
-              <span>呼应内部调研 · 运行态性能与调度是最高频排障场景</span>
-              <span class="mono" style="font-size: 11px;">200–450 MB</span>
+            <div class="p28-tracks-head">
+              <span class="p26-th p26-th--pain">L2 深潜痛点 · 体验设计策略</span>
+              <span class="mono" style="font-size: 11px; color: var(--muted);">200–450 MB · 72 核</span>
             </div>
 
-            <div class="p13-pain-list" style="gap: 12px;">
-              <div class="p13-pain-card">
-                <span class="p13-pain-num">01</span>
-                <div style="min-width: 0; flex: 1;">
-                  <b>满屏内部编号与 4,038 块平铺，热点无从下手</b>
-                  <span>原始泳道充斥内部任务编号，72 核任务块同色平铺，大文件反复缩放仍难锁定慢速区段。</span>
-                  <div class="p13-need-row"><em>诉求</em><span>结论前置 + 热区自浮：首屏直出 Top 1 瓶颈，按耗时自动分级高亮</span></div>
+            <div class="p28-track-list">
+              <!-- L2 Pain 01 -->
+              <div class="p28-track p28-track--violet">
+                <div class="p28-track-top">
+                  <span class="p26-num">01</span>
+                  <div class="p26-problem" style="gap: 4px;">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">热点难锁定</span>
+                      <span class="p26-prob-scope">4,038 块同色平铺</span>
+                    </div>
+                    <h3 class="p26-title">满屏内部编号，大文件反复缩放仍无从下手</h3>
+                    <p class="p26-symptom">全量数据平等铺开，把检索成本全部转嫁给人脑。</p>
+                  </div>
+                </div>
+                <div class="p26-sol">
+                  <span class="p26-sol-kicker">01 · 结论前置 + 视觉降噪</span>
+                  <span class="p26-sol-text">首屏 3 秒直出 Top 1 主谋 qk_pv，分位明度热区自浮</span>
                 </div>
               </div>
 
-              <div class="p13-pain-card">
-                <span class="p13-pain-num">02</span>
-                <div style="min-width: 0; flex: 1;">
-                  <b>关键路径与核间依赖断裂，倒逼研发自研补位</b>
-                  <span>仅列起止时间，缺失阻塞因果、2.3× 负载偏斜与空泡归因，一线被迫手写 285 节点 Deps 视图自救。</span>
-                  <div class="p13-need-row"><em>诉求</em><span>主线显性化 + 因果归因：映射关键路径与三口径耗时拆解，指明优化方向</span></div>
+              <!-- L2 Pain 02 -->
+              <div class="p28-track p28-track--blue">
+                <div class="p28-track-top">
+                  <span class="p26-num">02</span>
+                  <div class="p26-problem" style="gap: 4px;">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">因果链断裂</span>
+                      <span class="p26-prob-scope">2.3× 偏斜 · 缺依赖</span>
+                    </div>
+                    <h3 class="p26-title">仅列起止时间缺阻塞因果，倒逼研发手写脚本自救</h3>
+                    <p class="p26-symptom">看不清关键路径与空泡归因，一线被迫自写 285 节点 Deps 视图。</p>
+                  </div>
+                </div>
+                <div class="p26-sol">
+                  <span class="p26-sol-kicker">02 · 主线显性 + 因果归因</span>
+                  <span class="p26-sol-text">自动点亮真实关键路径与三口径耗时拆解，指明优化动作</span>
                 </div>
               </div>
 
-              <div class="p13-pain-card">
-                <span class="p13-pain-num">03</span>
-                <div style="min-width: 0; flex: 1;">
-                  <b>运行态观测与编译/源码割裂，难以闭环复测</b>
-                  <span>分析后仍需截图跨仓沟通、人工反查编译 Pass 与源码，且缺少结构化事实供 Agent 协同调优。</span>
-                  <div class="p13-need-row"><em>诉求</em><span>编运一体 + 人机协同：从瓶颈任务一键下钻 IR/Pass，无缝承接 Agent 重构</span></div>
+              <!-- L2 Pain 03 -->
+              <div class="p28-track p28-track--emerald">
+                <div class="p28-track-top">
+                  <span class="p26-num">03</span>
+                  <div class="p26-problem" style="gap: 4px;">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">编运断层</span>
+                      <span class="p26-prob-scope">泳道 ≠ IR / 源码</span>
+                    </div>
+                    <h3 class="p26-title">运行态与编译源码割裂，难以闭环重构复测</h3>
+                    <p class="p26-symptom">定位后仍需截图跨仓反查 Pass，缺结构化事实给 Agent 协同。</p>
+                  </div>
+                </div>
+                <div class="p26-sol">
+                  <span class="p26-sol-kicker">03 · 编运一体 + 证据穿透</span>
+                  <span class="p26-sol-text">从瓶颈任务一键下钻 IR/Pass 切片，无缝承接编译诊断</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="s-foot" style="margin-top: 12px;">
+        <div class="s-foot" style="margin-top: 10px;">
           <span>数据基准：DeepSeek-V4 CSA 真实上板 Trace（rank0/d0 · 4.82 ms · 72 核 · 86 launch · 4,038 blocks）</span>
-          <span>运行态全栈时间轴与关键路径归因</span>
+          <span>L2 运行态深潜痛点与策略</span>
         </div>
       </article>
       <aside class="notes">
         <div class="notes-label"><span>P27 演讲备注</span><span>1.5 min</span></div>
-        左侧承接上一页停靠的实时画面，右侧结合前文调研（运行态性能与调度是最核心高频排障场景）拆解现状泳道的三大症结，并逐一引出运行态泳道体验设计的三项核心诉求：结论前置与热区自浮、主线显性化与因果归因、编运一体与人机协同。
+        上一页已经在整网里锁定了 L30 CSA，现在进入反向观测第二站，回答第 2 问：“进到核里，72 核、4,038 个任务块，链路里到底是谁卡住了？”左侧承接上一页停靠的实时画面，右侧结合内部调研拆解现状泳道的三大症结——数据全量不等于结论可见，并引出 UX 三项破局诉求：结论前置与热区自浮、主线显性化与因果归因、编运一体与证据穿透。
       </aside>
     </section>
 
@@ -6816,7 +6869,7 @@
       <article class="slide" style="padding: 22px 40px 20px;">
         <div class="s-head">
           <div>
-            <div class="s-kicker" style="margin-bottom: 6px;">05 反向观测 · 运行态泳道实机</div>
+            <div class="s-kicker" style="margin-bottom: 6px;">05 反向观测 · L2 运行态实机</div>
             <h2 class="s-title" style="font-size: 26px;">Device Perf Lane：结论先行的 72 核设备泳道诊断工作台</h2>
           </div>
 
@@ -6825,18 +6878,18 @@
             <button type="button" class="p18-step-dot is-active" role="tab" aria-selected="true"
               data-p18-idx="0"
               data-p18-tag="01 · 抓主线"
-              data-p18-title="结论前置 · 首屏直出瓶颈"
-              data-p18-desc="顶部 50px 默认结论条直出 Top 1 瓶颈（qk_pv · 1.55 ms · 占关键路径 28% · 2.3× 偏斜），联动点亮真实关键路径段且切 Rank 实时重算">01</button>
+              data-p18-title="结论前置 · 开屏 3 秒直出瓶颈"
+              data-p18-desc="首屏结论条直出 Top 1 主谋（qk_pv · 1.55 ms · 占关键路径 28% · 2.3× 偏斜），联动点亮真实关键路径段且切 Rank 实时重算">01</button>
             <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
               data-p18-idx="1"
               data-p18-tag="02 · 看重点"
-              data-p18-title="分位明度 · 4,038 块热区自浮"
-              data-p18-desc="克制单色标尺仅保留红/琥珀用于空泡与低并行告警；4,038 块按 75%/95% 耗时分位 13 ms 动态提亮，配合底栏常驻图例零悬停识热区">02</button>
+              data-p18-title="视觉降噪 · 4,038 块热区自浮"
+              data-p18-desc="克制单色标尺仅保留红/琥珀用于空泡与低并行告警；4,038 块按耗时分位自动提亮异常长尾，零悬停一眼锁定热区">02</button>
             <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
               data-p18-idx="2"
               data-p18-tag="03 · 追证据"
-              data-p18-title="多维透镜 · 证据与优化候选"
-              data-p18-desc="右侧分析栏按“关键路径优先 + 分布异常补位”排序优化候选，提供槽位占用/真正计算/槽内等待三口径拆解、尾块浪费核算与可验证证据抽屉">03</button>
+              data-p18-title="因果归因 · 三口径直指优化动作"
+              data-p18-desc="右侧按“关键路径优先 + 分布异常补位”排序优化候选，提供槽位占用/真正计算/槽内等待三口径拆解、尾块浪费核算与可验证证据抽屉">03</button>
           </div>
         </div>
 
@@ -6858,175 +6911,206 @@
         <div class="s-foot" style="margin-top: 8px; padding-top: 8px;">
           <div class="p18-spotlight" id="p18Spotlight">
             <span class="p18-spot-badge" id="p18SpotBadge">01 · 抓主线</span>
-            <span class="p18-spot-text" id="p18SpotText"><strong>结论前置 · 首屏直出瓶颈</strong>：顶部 50px 默认结论条直出 Top 1 瓶颈（qk_pv · 1.55 ms · 占关键路径 28% · 2.3× 偏斜），联动点亮真实关键路径段且切 Rank 实时重算</span>
+            <span class="p18-spot-text" id="p18SpotText"><strong>结论前置 · 开屏 3 秒直出瓶颈</strong>：首屏结论条直出 Top 1 主谋（qk_pv · 1.55 ms · 占关键路径 28% · 2.3× 偏斜），联动点亮真实关键路径段且切 Rank 实时重算</span>
           </div>
           <span class="mono" id="p18SpotCounter" style="flex-shrink: 0; margin-left: 16px;">01 / 03</span>
         </div>
       </article>
       <aside class="notes">
         <div class="notes-label"><span>P28 演讲备注 / 产品体验亮点</span><span>2 min</span></div>
-        全宽画布直接展示 Device Perf Lane 实机原型，按方向键依次切出 3 项核心体验亮点：01 首屏默认结论条与关键路径联动、02 75%/95% 分位明度热区自浮、03 优化候选与三口径证据抽屉。锁定瓶颈任务后，进一步还可借助对话交互与编译期视图下钻溯源（自然引出 P29–P31）。整机泳道把瓶颈定界到 qk_pv 后，接着用第四章的 Compute Explorer 对照核函数的数据分配与事件 Trace，必要时沿计算图核查 Data Dump。
-      </aside>
-    </section>
-
-    <!-- ==================== P29 · 反向观测：对话驱动多颗粒度 UI 调用 ==================== -->
-    <section class="slide-wrap" data-chapter="5" data-title="对话驱动观测：通过与 Agent 灵活交互，按需调用多颗粒度 UI 与可视化渲染">
-      <article class="slide" style="padding: 22px 40px 20px;">
-        <div class="s-head">
-          <div>
-            <div class="s-kicker" style="margin-bottom: 6px;">05 反向观测 · 对话式交互</div>
-            <h2 class="s-title" style="font-size: 26px;">对话驱动观测：通过与 Agent 灵活交互，按需调用多颗粒度 UI 与可视化渲染</h2>
-          </div>
-
-          <!-- Compact 3-Scenario Stepper (Matches P18, Drives Native Slide-In Agent Dialog) -->
-          <div class="p18-stepper" id="p19Stepper" role="tablist" aria-label="三种对话调用场景切换">
-            <button type="button" class="p18-step-dot is-active" role="tab" aria-selected="true"
-              data-p19-idx="0"
-              data-p19-tag="01 · 整屏工作台级"
-              data-p19-title="宏观初筛"
-              data-p19-desc="原生左侧 Agent 对话框推入，一句话触发全局性能分析，右侧自动拉起完整 72 核泳道工作台与 30 步关键路径">01</button>
-            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
-              data-p19-idx="1"
-              data-p19-tag="02 · 局部特征组件"
-              data-p19-title="中观聚焦"
-              data-p19-desc="在左侧继续追问 qk_pv 块负载不均，右侧实时聚焦目标算子热区、2.3× 尾块分布与三口径耗时拆解">02</button>
-            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
-              data-p19-idx="2"
-              data-p19-tag="03 · 跨层编译切片"
-              data-p19-title="微观溯源"
-              data-p19-desc="由运行态证据直追编译期根因，右侧按需切换至 Pass 36 内存分配与源码切片，无缝承接代码重构与复测">03</button>
-          </div>
-        </div>
-
-        <div class="s-body" style="gap: 0;">
-          <div class="proto-frame p14-demo-frame" id="p19DemoFrame">
-            <div class="proto-bar" style="height: 36px;">
-              <div class="proto-dots"><i></i><i></i><i></i></div>
-              <div class="proto-url">Agent 侧栏与多颗粒度视图</div>
-              <div class="proto-actions">
-                <a class="proto-btn" href="../Design/full-stroy/index.html" target="_blank" title="单算子三轮对话闭环：生成审查 → 回传产物定位 → 一键重构">单算子对话闭环 ↗</a>
-                <a class="proto-btn proto-btn--primary" id="p19OpenFull" href="../Design/lab-tour-demo-v3/loading.html#analysis" target="_blank">新窗口全屏 ↗</a>
-              </div>
-            </div>
-            <div class="proto-viewport">
-              <iframe id="iframe-p19-stage" class="proto-iframe" data-src="../Design/lab-tour-demo-v3/loading.html#analysis" title="原生 Agent 侧栏推入与多颗粒度调用演示"></iframe>
-            </div>
-          </div>
-        </div>
-
-        <div class="s-foot" style="margin-top: 8px; padding-top: 8px;">
-          <div class="p18-spotlight" id="p19Spotlight">
-            <span class="p18-spot-badge" id="p19SpotBadge">01 · 整屏工作台级</span>
-            <span class="p18-spot-text" id="p19SpotText"><strong>宏观初筛</strong>：原生左侧 Agent 对话框推入，一句话触发全局性能分析，右侧自动拉起完整 72 核泳道工作台与 30 步关键路径</span>
-          </div>
-          <span class="mono" id="p19Counter" style="flex-shrink: 0; margin-left: 16px;">01 / 03</span>
-        </div>
-      </article>
-      <aside class="notes">
-        <div class="notes-label"><span>P29 演讲备注 / 对话式交互</span><span>2 min</span></div>
-        直接复用 Demo 原生的左侧 Agent 对话框推入动效，按方向键在左侧原生对话框中依次触发三种不同颗粒度的调用诉求：01 整屏工作台初筛、02 局部特征组件实时聚焦 qk_pv、03 跨层切换至 Pass 36 编译切片。同时右上角保留单算子三轮对话闭环原型入口（生成审查 → 回传产物定位 → 一键重构），覆盖轻量单步交互场景。
+        全宽画布展示 Device Perf Lane 实机，把专家排障经验翻译成三步视觉先验：01 结论前置，开屏 3 秒直出 Top 1 主谋 qk_pv 与关键路径；02 视觉降噪，4,038 块按耗时分位自动浮现热区；03 因果归因，通过三口径拆解与证据抽屉给出优化候选。整机泳道把瓶颈定界到 qk_pv 后，既可接第四章 Compute Explorer 对照数据分配与 Data Dump，也可顺势下钻 P29–P30 编译期透明化，提前拦截底层暗坑。
       </aside>
     </section>
 
     <section class="slide-wrap" data-chapter="5" data-title="编译期透明化：打破高阶封装黑盒，实现五类典型错误左移拦截">
       <article class="slide">
-        <div class="s-head">
+        <div class="s-head" style="margin-bottom: 18px;">
           <div>
-            <div class="s-kicker">05 反向观测 · 编译期 Pass</div>
+            <div class="s-kicker">05 反向观测 · L1 编译期 Pass 痛点</div>
             <h2 class="s-title">编译期透明化：打破高阶封装黑盒，实现五类典型错误左移拦截</h2>
           </div>
-          <span class="s-tag tag-emerald">排障左移</span>
         </div>
         <div class="s-body">
-          <div class="hero-box">
-            <svg viewBox="0 0 1280 430" width="100%" height="100%" aria-label="编译期五类典型错误左移拦截图">
-              <!-- Pipeline backbone -->
-              <rect x="44" y="166" width="1192" height="18" rx="9" fill="currentColor" fill-opacity="0.08"/>
-              <rect x="44" y="166" width="960" height="18" rx="9" fill="#059669" fill-opacity="0.28"/>
+          <div class="p26-layout">
+            <!-- Left: Compile-Time Left-Shift Shield Anchor SVG (Unified with P25) -->
+            <div class="p26-stage" aria-label="编译期五类典型错误左移拦截空间锚点图">
+              <div class="p26-stage-head">
+                <span class="p26-stage-kicker">编译期拦截防线 · 5 类高频故障</span>
+                <span class="p26-stage-meta">DSL → Pass → ISA</span>
+              </div>
 
-              <!-- Pipeline stage labels -->
-              <g font-size="15" font-weight="800" fill="currentColor">
-                <circle cx="96" cy="175" r="14" fill="#1953fc"/><text x="96" y="218" text-anchor="middle">Python DSL</text>
-                <circle cx="330" cy="175" r="14" fill="#7c3aed"/><text x="330" y="218" text-anchor="middle">前端 & 切分 Pass</text>
-                <circle cx="585" cy="175" r="14" fill="#059669"/><text x="585" y="218" text-anchor="middle">内存 & 同步 Pass</text>
-                <circle cx="845" cy="175" r="14" fill="#d97706"/><text x="845" y="218" text-anchor="middle">PTO-ISA 降级</text>
-                <circle cx="1140" cy="175" r="16" fill="#dc2626"/><text x="1140" y="218" text-anchor="middle" fill="#dc2626">上板运行</text>
-              </g>
+              <div class="p26-svg-wrap">
+                <svg class="p26-svg" viewBox="0 0 456 436" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="编译期五类错误左移拦截与四维透视示意图">
+                  <rect x="64" y="18" width="10" height="316" rx="5" fill="#059669" fill-opacity="0.2"/>
+                  <rect x="64" y="334" width="10" height="72" rx="5" fill="#dc2626" fill-opacity="0.16"/>
 
-              <!-- Vertical Left-Shift Shield Line -->
-              <line x1="990" y1="24" x2="990" y2="404" stroke="#059669" stroke-width="2.5" stroke-dasharray="7 5"/>
-              <rect x="912" y="26" width="156" height="30" rx="15" fill="#059669"/>
-              <text x="990" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">编译期拦截防线</text>
+                  <g class="p26-dim p26-dim-1">
+                    <circle cx="69" cy="40" r="9" fill="#1953fc"/>
+                    <text x="52" y="44" text-anchor="end" fill="var(--text)" font-size="10.5" font-weight="800" font-family="var(--font-mono)">DSL</text>
+                    <circle cx="69" cy="108" r="9" fill="#7c3aed"/>
+                    <text x="52" y="112" text-anchor="end" fill="var(--violet)" font-size="10" font-weight="800" font-family="var(--font-mono)">Pass</text>
+                    <line x1="78" y1="62" x2="106" y2="62" stroke="#d97706" stroke-width="1.6"/>
+                    <rect x="106" y="36" width="332" height="48" rx="11" fill="color-mix(in srgb, var(--amber) 9%, var(--surface))" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <text x="120" y="56" fill="#d97706" font-size="11.5" font-weight="800" font-family="var(--font-mono)">01 · frontend-cast</text>
+                    <text x="276" y="56" fill="var(--muted)" font-size="10" font-weight="700" font-family="var(--font-mono)">前端 Pass</text>
+                    <text x="120" y="74" fill="var(--text)" font-size="12" font-weight="700">BF16→FP32 隐式降级，悄悄拖慢算力</text>
+                    <line x1="78" y1="120" x2="106" y2="120" stroke="#7c3aed" stroke-width="1.6"/>
+                    <rect x="106" y="94" width="332" height="48" rx="11" fill="color-mix(in srgb, var(--violet) 9%, var(--surface))" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <text x="120" y="114" fill="#7c3aed" font-size="11.5" font-weight="800" font-family="var(--font-mono)">02 · split-rowsum</text>
+                    <text x="276" y="114" fill="var(--muted)" font-size="10" font-weight="700" font-family="var(--font-mono)">切分 Pass</text>
+                    <text x="120" y="132" fill="var(--text)" font-size="12" font-weight="700">切分退化与冗余计算，放大核间偏斜</text>
+                  </g>
 
-              <!-- 5 Error Cards anchored above & below pipeline -->
-              <!-- E1 -->
-              <line x1="220" y1="162" x2="220" y2="112" stroke="#d97706" stroke-width="2"/>
-              <rect x="110" y="42" width="220" height="72" rx="12" fill="#d97706" fill-opacity="0.1" stroke="#d97706" stroke-width="1.8"/>
-              <text x="128" y="72" font-size="14" font-weight="800" fill="#d97706" class="mono">01 · frontend-cast</text>
-              <text x="128" y="98" font-size="13.5" fill="currentColor">BF16→FP32 隐式降级</text>
+                  <g class="p26-dim p26-dim-2">
+                    <circle cx="69" cy="206" r="9" fill="#059669"/>
+                    <text x="52" y="210" text-anchor="end" fill="var(--emerald)" font-size="10" font-weight="800" font-family="var(--font-mono)">Mem</text>
+                    <line x1="78" y1="178" x2="106" y2="178" stroke="#dc2626" stroke-width="1.6"/>
+                    <rect x="106" y="152" width="332" height="48" rx="11" fill="color-mix(in srgb, var(--rose) 9%, var(--surface))" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <text x="120" y="172" fill="#dc2626" font-size="11.5" font-weight="800" font-family="var(--font-mono)">03 · mem-oom</text>
+                    <text x="276" y="172" fill="var(--rose)" font-size="10" font-weight="700" font-family="var(--font-mono)">拦截 errcode 341</text>
+                    <text x="120" y="190" fill="var(--text)" font-size="12" font-weight="700">L1 / UB 片上存储超限与地址冲突</text>
+                    <line x1="78" y1="236" x2="106" y2="236" stroke="#dc2626" stroke-width="1.6"/>
+                    <rect x="106" y="210" width="332" height="48" rx="11" fill="color-mix(in srgb, var(--rose) 9%, var(--surface))" stroke="#dc2626" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <text x="120" y="230" fill="#dc2626" font-size="11.5" font-weight="800" font-family="var(--font-mono)">04 · sync-deadlock</text>
+                    <text x="276" y="230" fill="var(--rose)" font-size="10" font-weight="700" font-family="var(--font-mono)">拦截 errcode 507018</text>
+                    <text x="120" y="248" fill="var(--text)" font-size="12" font-weight="700">Cube↔Vec 跨核握手失配引发死锁</text>
+                  </g>
 
-              <!-- E2 -->
-              <line x1="400" y1="238" x2="400" y2="288" stroke="#7c3aed" stroke-width="2"/>
-              <rect x="285" y="288" width="230" height="72" rx="12" fill="#7c3aed" fill-opacity="0.1" stroke="#7c3aed" stroke-width="1.8"/>
-              <text x="303" y="318" font-size="14" font-weight="800" fill="#7c3aed" class="mono">02 · split-rowsum</text>
-              <text x="303" y="344" font-size="13.5" fill="currentColor">切分退化 / 冗余计算</text>
+                  <g class="p26-dim p26-dim-3">
+                    <circle cx="69" cy="292" r="9" fill="#d97706"/>
+                    <text x="52" y="296" text-anchor="end" fill="#d97706" font-size="10" font-weight="800" font-family="var(--font-mono)">ISA</text>
+                    <line x1="78" y1="292" x2="106" y2="292" stroke="#d97706" stroke-width="1.6"/>
+                    <rect x="106" y="268" width="332" height="48" rx="11" fill="color-mix(in srgb, var(--amber) 9%, var(--surface))" stroke="#d97706" stroke-opacity="0.55" stroke-width="1.3"/>
+                    <text x="120" y="288" fill="#d97706" font-size="11.5" font-weight="800" font-family="var(--font-mono)">05 · backend-spill</text>
+                    <text x="276" y="288" fill="var(--muted)" font-size="10" font-weight="700" font-family="var(--font-mono)">PTO-ISA 降级</text>
+                    <text x="120" y="306" fill="var(--text)" font-size="12" font-weight="700">后端向量寄存器溢出，联动源码 Diff 定位</text>
 
-              <!-- E3 -->
-              <line x1="530" y1="162" x2="530" y2="112" stroke="#dc2626" stroke-width="2"/>
-              <rect x="420" y="42" width="220" height="72" rx="12" fill="#dc2626" fill-opacity="0.1" stroke="#dc2626" stroke-width="1.8"/>
-              <text x="438" y="72" font-size="14" font-weight="800" fill="#dc2626" class="mono">03 · mem-oom</text>
-              <text x="438" y="98" font-size="13.5" fill="currentColor">L1 / UB 片上存储超限</text>
+                    <line x1="16" y1="336" x2="440" y2="336" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+                    <rect x="148" y="324" width="160" height="24" rx="12" fill="#059669"/>
+                    <text x="228" y="340" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">编译期左移拦截防线</text>
 
-              <!-- E4 -->
-              <line x1="690" y1="238" x2="690" y2="288" stroke="#dc2626" stroke-width="2"/>
-              <rect x="575" y="288" width="230" height="72" rx="12" fill="#dc2626" fill-opacity="0.1" stroke="#dc2626" stroke-width="1.8"/>
-              <text x="593" y="318" font-size="14" font-weight="800" fill="#dc2626" class="mono">04 · sync-deadlock</text>
-              <text x="593" y="344" font-size="13.5" fill="currentColor">Cube↔Vec 跨核死锁</text>
+                    <circle cx="69" cy="388" r="10" fill="#dc2626"/>
+                    <text x="52" y="392" text-anchor="end" fill="#dc2626" font-size="10" font-weight="800">上板</text>
+                    <rect x="106" y="360" width="332" height="54" rx="12" fill="color-mix(in srgb, var(--emerald) 10%, var(--surface))" stroke="#059669" stroke-opacity="0.45" stroke-width="1.3"/>
+                    <text x="122" y="382" fill="#059669" font-size="13" font-weight="800">大幅节省上板排障机时</text>
+                    <text x="122" y="402" fill="var(--text-2)" font-size="11.5" font-weight="600">把真机才炸的 341 / 507018 提前拦截在编译画布</text>
+                  </g>
+                </svg>
+              </div>
 
-              <!-- E5 -->
-              <line x1="810" y1="162" x2="810" y2="112" stroke="#d97706" stroke-width="2"/>
-              <rect x="700" y="42" width="220" height="72" rx="12" fill="#d97706" fill-opacity="0.1" stroke="#d97706" stroke-width="1.8"/>
-              <text x="718" y="72" font-size="14" font-weight="800" fill="#d97706" class="mono">05 · backend-spill</text>
-              <text x="718" y="98" font-size="13.5" fill="currentColor">后端向量寄存器溢出</text>
+              <div class="p26-stage-foot">
+                <div class="p26-q p26-q--1"><span class="p26-q-dot"></span>哪步 Pass 埋雷</div>
+                <div class="p26-q p26-q--2"><span class="p26-q-dot"></span>硬件约束冲突</div>
+                <div class="p26-q p26-q--3"><span class="p26-q-dot"></span>源码怎么改</div>
+              </div>
+            </div>
 
-              <!-- Right side saved cost -->
-              <rect x="1030" y="266" width="218" height="104" rx="14" fill="#059669" fill-opacity="0.1" stroke="#059669"/>
-              <text x="1139" y="304" text-anchor="middle" font-size="16" font-weight="800" fill="#059669">大幅节省上板机时</text>
-              <text x="1139" y="334" text-anchor="middle" font-size="13.5" fill="currentColor" opacity="0.78">避免 errcode 341 / 507018</text>
-              <text x="1139" y="356" text-anchor="middle" font-size="13.5" fill="currentColor" opacity="0.78">等到真机才暴露</text>
-            </svg>
-          </div>
+            <!-- Right: Unified Problem-First Editorial Breakdown -->
+            <div class="p26-tracks">
+              <div class="p26-tracks-head">
+                <div></div>
+                <span class="p26-th p26-th--pain">L1 编译期排障痛点</span>
+                <span class="p26-th p26-th--sol">体验设计策略</span>
+              </div>
 
-          <div class="strip-3">
-            <div class="chip-card"><span class="chip-num">1</span><div><b>四维同屏投影</b><span>跨核流水 · 内存水位 · Task · ISA</span></div></div>
-            <div class="chip-card"><span class="chip-num">2</span><div><b>Pass 演化回放</b><span>P-01→P36 拖动看每步变换</span></div></div>
-            <div class="chip-card"><span class="chip-num">3</span><div><b>多级源码左右 Diff</b><span>Pass IR / .pto / .cpp 仅看改动</span></div></div>
+              <div class="p26-track-list">
+                <div class="p26-track p26-track--violet" data-dim="1">
+                  <span class="p26-num">01</span>
+                  <div class="p26-problem">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">封装黑盒</span>
+                      <span class="p26-prob-scope">P-01 … P36 隐式变换</span>
+                    </div>
+                    <h3 class="p26-title">高阶封装 80→100% 冲优不透明，隐式降级与退化难察觉</h3>
+                    <p class="p26-symptom">改一行 Python DSL，不知道哪个 Pass 悄悄插入了 Cast 或切分退化。</p>
+                  </div>
+                  <div class="p26-sol">
+                    <span class="p26-sol-kicker">01 · 错误前置 + Pass 回放</span>
+                    <span class="p26-sol-text">5 类故障编译期预警，拖动回放每步 IR 变换</span>
+                    <span class="p26-sol-meta">过程时间化 · 点击即聚焦</span>
+                  </div>
+                </div>
+
+                <div class="p26-track p26-track--blue" data-dim="2">
+                  <span class="p26-num">02</span>
+                  <div class="p26-problem">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">硬件暗坑</span>
+                      <span class="p26-prob-scope">errcode 341 / 507018</span>
+                    </div>
+                    <h3 class="p26-title">片上内存超限与跨核同步死锁，拖到上板才炸</h3>
+                    <p class="p26-symptom">UB/L1 水位与 Cube↔Vec 握手全靠专家脑补，上板试错机时损耗极大。</p>
+                  </div>
+                  <div class="p26-sol">
+                    <span class="p26-sol-kicker">02 · 四维同屏空间投影</span>
+                    <span class="p26-sol-text">跨核流水、内存水位、Task 与 ISA 同屏联动</span>
+                    <span class="p26-sol-meta">约束空间化 · 上板前拦截</span>
+                  </div>
+                </div>
+
+                <div class="p26-track p26-track--emerald" data-dim="3">
+                  <span class="p26-num">03</span>
+                  <div class="p26-problem">
+                    <div class="p26-prob-meta">
+                      <span class="p26-pain-tag">源码断层</span>
+                      <span class="p26-prob-scope">IR / .pto / .cpp / DSL</span>
+                    </div>
+                    <h3 class="p26-title">看见底层 IR 与寄存器溢出报错，找不到改哪行源码</h3>
+                    <p class="p26-symptom">多级中间产物冗长割裂，人工逐行对照改动成本高且易漏改。</p>
+                  </div>
+                  <div class="p26-sol">
+                    <span class="p26-sol-kicker">03 · 多级源码左右 Diff</span>
+                    <span class="p26-sol-text">Pass IR / PTO-ISA 与 Python 源码双向联动对照</span>
+                    <span class="p26-sol-meta">精准溯源 · 只看有效改动</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <div class="s-foot">
-          <span>调研结论：高阶封装在 0→80% 阶段显著提效，但在 80→100% 冲优阶段若缺乏编译透明化则构成上限，需前置呈现错误边界</span>
-          <span>源码—IR—内存透视</span>
+          <span>调研结论：高阶封装在 0→80% 阶段显著提效，但在 80→100% 冲优阶段必须靠编译透明化将错误边界前置</span>
+          <span>L1 编译期深潜痛点与策略</span>
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P30 演讲备注</span><span>1 min</span></div>
-        编译期透明化的核心商业价值就是“排障左移”：把原本上板才炸出来的内存越界（341）、跨核死锁（507018）和隐式降级，全部拦截在编译期画布上。
+        <div class="notes-label"><span>P29 演讲备注</span><span>1 min</span></div>
+        进入反向观测第三站，回答第 3 问：“qk_pv 底层为什么错、下一步怎么修？”沿用前两层同样的框架拆解 L1 编译期的三大痛点与 UX 破局：一是高阶封装冲优期不透明，用 Pass 回放与五类错误预警把黑盒时间化；二是片上内存越界（341）与跨核死锁（507018）拖到上板才炸，用跨核流水/内存水位四维同屏把硬件约束空间化；三是 IR 与源码断层，用多级源码左右 Diff 直达修改行。下一页在 Pass 实机中按 01 → 02 → 03 逐项验证。
       </aside>
     </section>
 
-    <!-- ==================== P31 · 反向观测：编译期 Pass 诊断实机原型 ==================== -->
+    <!-- ==================== P30 · 反向观测：编译期 Pass 诊断实机原型 ==================== -->
     <section class="slide-wrap" data-chapter="5" data-title="Pass 编译诊断工作台原型（qk_pv 五类典型错误）">
-      <article class="slide">
+      <article class="slide" style="padding: 22px 40px 20px;">
         <div class="s-head">
           <div>
-            <div class="s-kicker">05 反向观测 · 编译期实机</div>
-            <h2 class="s-title">Pass 编译诊断工作台原型（<code>qk_pv</code> 五类典型错误）</h2>
+            <div class="s-kicker" style="margin-bottom: 6px;">05 反向观测 · L1 编译期实机</div>
+            <h2 class="s-title" style="font-size: 26px;">Pass 编译诊断工作台原型（<code>qk_pv</code> 五类典型错误）</h2>
           </div>
-          <span class="s-tag tag-emerald">编译期 Pass · 交互原型</span>
+
+          <!-- Compact 3-Highlight Stepper (Unified with P28 & P31) -->
+          <div class="p18-stepper" id="p31Stepper" role="tablist" aria-label="Pass 编译诊断体验亮点切换">
+            <button type="button" class="p18-step-dot is-active" role="tab" aria-selected="true"
+              data-p31-idx="0"
+              data-p31-tag="01 · 拦截定位"
+              data-p31-title="点击错误即聚焦画布"
+              data-p31-desc="点击右上角「错误与预警」切换内存 OOM / 同步死锁等 5 类故障，画布与对象检查器联动聚焦出错 Pass 节点">01</button>
+            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+              data-p31-idx="1"
+              data-p31-tag="02 · 空间透视"
+              data-p31-title="跨核流水与源码同屏"
+              data-p31-desc="开启顶部「跨核流水」与「源码分屏」开关，Cube↔Vec 同步脉络、片上内存水位与 Python DSL 源码同屏联动">02</button>
+            <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+              data-p31-idx="2"
+              data-p31-tag="03 · 源码溯源"
+              data-p31-title="Pass IR 左右对照 Diff"
+              data-p31-desc="拉起底部「对照」抽屉查看 Pass IR / PTO-ISA 左右对照与统一 Diff，精准定位每步变换对应的代码改动行">03</button>
+          </div>
         </div>
-        <div class="s-body">
-          <div class="proto-frame">
-            <div class="proto-bar">
+
+        <div class="s-body" style="gap: 0;">
+          <div class="proto-frame p14-demo-frame">
+            <div class="proto-bar" style="height: 36px;">
               <div class="proto-dots"><i></i><i></i><i></i></div>
               <div class="proto-url">Pass 编译诊断</div>
               <div class="proto-actions">
@@ -7037,29 +7121,81 @@
               <iframe id="iframe-pass" class="proto-iframe" data-src="../Design/pass-object-inspector-visual/pass-unified-ux3.html" title="Pass 编译诊断工作台实机原型"></iframe>
             </div>
           </div>
-
-          <div class="strip-3">
-            <div class="chip-card"><span class="chip-num">1</span><div><b>点击错误即聚焦画布</b><span>右侧 5 类错误列表联动对象检查器</span></div></div>
-            <div class="chip-card"><span class="chip-num">2</span><div><b>源码分屏与跨核流水</b><span>Python DSL 源码分屏联动 Cube↔Vec 跨核流水</span></div></div>
-            <div class="chip-card"><span class="chip-num">3</span><div><b>底部滑出 IR 对照</b><span>Pass IR / PTO-ISA 左右对照与统一 Diff 溯源</span></div></div>
-          </div>
         </div>
-        <div class="s-foot">
-          <span>对应能力：<strong>源码—IR—内存透视与编译期左移诊断</strong></span>
+
+        <div class="s-foot" style="margin-top: 8px; padding-top: 8px;">
+          <div class="p18-spotlight" id="p31Spotlight">
+            <span class="p18-spot-badge" id="p31SpotBadge">01 · 拦截定位</span>
+            <span class="p18-spot-text" id="p31SpotText"><strong>点击错误即聚焦画布</strong>：点击右上角「错误与预警」切换内存 OOM / 同步死锁等 5 类故障，画布与对象检查器联动聚焦出错 Pass 节点</span>
+          </div>
+          <span class="mono" id="p31SpotCounter" style="flex-shrink: 0; margin-left: 16px;">01 / 03</span>
         </div>
       </article>
       <aside class="notes">
-        <div class="notes-label"><span>P31 演讲备注 / 实机演示</span><span>2.5 min</span></div>
-        演示建议：点右上角「错误与预警」切换内存 OOM / 同步死锁案例，开启顶部「跨核流水」与「源码分屏」开关，再拉起底部「对照」抽屉展示 Pass IR / PTO-ISA 左右对照与统一 Diff。
+        <div class="notes-label"><span>P30 演讲备注 / 实机演示</span><span>2.5 min</span></div>
+        演示建议：顺着 qk_pv 主线，按方向键依次切出与 P29 一一对应的 3 步演示：01 点右上角「错误与预警」切换内存 OOM / 同步死锁案例聚焦画布；02 开启顶部「跨核流水」与「源码分屏」开关；03 拉起底部「对照」抽屉展示 Pass IR / PTO-ISA 左右对照与统一 Diff。到此，第五章反向观测从 L3 整网 → L2 运行态 → L1 编译期三层全部收官；接下来跳出单一链路，先在 P31 探讨我们在 Agent 场景下对工具可视化使用形态的思考，再在 P32 给出 Agent 时代 PyPTO 可视化、可观测体系建设的整体思考。
       </aside>
     </section>
 
-    <!-- ==================== P32 · 方案总收束：Agent 时代 PyPTO 的四大核心护城河 ==================== -->
-    <section class="slide-wrap" data-chapter="5" data-title="Agent 时代 PyPTO 可观测体验的四大核心护城河">
+    <!-- ==================== P31 · Agent 场景下工具可视化使用形态思考 ==================== -->
+    <section class="slide-wrap" data-chapter="5" data-title="Agent 时代的工具可视化形态：从固定重型面板转向对话按需唤起">
+      <article class="slide" style="padding: 20px 40px 18px;">
+        <div class="s-head" style="margin-bottom: 12px;">
+          <div>
+            <div class="s-kicker" style="margin-bottom: 6px;">Agent 交互形态思考 · 按需可视化</div>
+            <h2 class="s-title" style="font-size: 26px;">Agent 时代的工具可视化形态：从固定重型面板转向对话按需唤起</h2>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="p18-stepper" id="p19Stepper" role="tablist" aria-label="三种对话调用颗粒度切换">
+              <button type="button" class="p18-step-dot is-active" role="tab" aria-selected="true"
+                data-p19-idx="0"
+                data-p19-tag="01 · 拖入产物包"
+                data-p19-title="解析与概览卡片"
+                data-p19-desc="拖入 _jit_l3_decode_csa_20260903_010617 产物包，Agent 自动解析并在对话内输出「性能概览卡片」">01</button>
+              <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+                data-p19-idx="1"
+                data-p19-tag="02 · 展开整体泳道"
+                data-p19-title="卡片唤起面板"
+                data-p19-desc="点击对话中的「性能概览卡片」，右侧丝滑展开真实 72 核 Device Perf Lane 泳道图面板">02</button>
+              <button type="button" class="p18-step-dot" role="tab" aria-selected="false"
+                data-p19-idx="2"
+                data-p19-tag="03 · 原子与跨层"
+                data-p19-title="按需抽取组件"
+                data-p19-desc="继续对话屏蔽重型外壳，按需抽取「关键路径紧凑骨架」原子组件，或下钻 Pass 编译诊断视图">03</button>
+            </div>
+            <a class="proto-btn" href="../Design/performance-analysis/agent-dialogue-demo.html" target="_blank" style="height:32px; display:inline-flex; align-items:center;">全屏 ↗</a>
+          </div>
+        </div>
+
+        <div class="s-body" style="gap: 0;">
+          <div class="proto-frame p14-demo-frame" id="p19DemoFrame" style="border-radius: 14px;">
+            <div class="proto-viewport">
+              <iframe id="iframe-p32-agent" class="proto-iframe" data-src="../Design/performance-analysis/agent-dialogue-demo.html" title="PyPTO Agent 真实对话驱动多颗粒度可视化演示"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="s-foot" style="margin-top: 8px; padding-top: 8px;">
+          <div class="p18-spotlight" id="p19Spotlight">
+            <span class="p18-spot-badge" id="p19SpotBadge">01 · 拖入产物包</span>
+            <span class="p18-spot-text" id="p19SpotText"><strong>解析与概览卡片</strong>：拖入 _jit_l3_decode_csa_20260903_010617 产物包，Agent 自动解析并在对话内输出「性能概览卡片」</span>
+          </div>
+          <span class="mono" id="p19Counter" style="flex-shrink: 0; margin-left: 16px;">01 / 03</span>
+        </div>
+      </article>
+      <aside class="notes">
+        <div class="notes-label"><span>P31 演讲备注 / Agent 工具可视化形态思考</span><span>2 min</span></div>
+        讲完正向生成与反向观测后，我们跳出来思考一个更本质的问题：在 Agent 时代，开发者到底该怎么“使用”这些可视化工具？过去的模式是开发者自己记入口、开重型工作台、手工筛数据；我们的思考是把整套可视化能力做成“可合可拆的对话驱动形态”——01 开发者直接把执行产物包拖进 Agent，对话内即刻产出内嵌关键路径预览的性能概览卡片；02 点击卡片才滑开右侧完整 72 核泳道面板；03 继续追问时，按需只抽取「关键路径紧凑骨架」这类原子化组件，或跨层唤起 Pass 编译诊断。既能合起来做专业工作台，也能拆成原子组件随问随用。下一页从全局视角收束我们在 Agent 时代对 PyPTO 可视化、可观测体系建设的整体思考。
+      </aside>
+    </section>
+
+    <!-- ==================== P32 · Agent 时代 PyPTO 可视化与可观测体系建设整体思考 ==================== -->
+    <section class="slide-wrap" data-chapter="5" data-title="Agent 时代 PyPTO 可视化与可观测体系建设的整体思考">
       <article class="slide">
         <div class="s-head">
           <div>
-            <div class="s-kicker">05 反向观测 · 全方案总收束</div>
+            <div class="s-kicker">整体思考 · 可视化与可观测体系建设</div>
             <h2 class="s-title">Agent 时代 PyPTO 可观测体验的四大核心护城河</h2>
           </div>
         </div>
@@ -8189,23 +8325,16 @@
       }
       p18Dots.forEach((d, i) => d.addEventListener('click', () => activateP18(i)));
 
-      // P19 Native Slide-In Agent Dialog (loading.html#analysis) -> 3 Interactive Scenarios via postMessage
+      // P31 Embedded Authentic Agent Browser Shell (agent-dialogue-demo.html) <-> Bidirectional Sync
       const p19Stepper = document.getElementById('p19Stepper');
       const p19Panels = Array.from(document.querySelectorAll('#p19Stepper .p18-step-dot'));
       const p19SpotBadge = document.getElementById('p19SpotBadge');
       const p19SpotText = document.getElementById('p19SpotText');
       const p19Counter = document.getElementById('p19Counter');
-      const p19Iframe = document.getElementById('iframe-p19-stage');
+      const p32Iframe = document.getElementById('iframe-p32-agent');
       let p19ActiveIdx = 0;
-      function sendP19Scenario(idx) {
-        if (!p19Iframe || !p19Iframe.contentWindow) return;
-        try { p19Iframe.contentWindow.postMessage({ type: 'ppt-p19:scenario', index: idx }, '*'); } catch {}
-      }
-      if (p19Iframe) {
-        p19Iframe.addEventListener('load', () => setTimeout(() => sendP19Scenario(p19ActiveIdx), 180));
-      }
-      function activateP19(idx) {
-        if (idx < 0 || idx >= p19Panels.length) return;
+
+      function syncP32Chrome(idx) {
         p19ActiveIdx = idx;
         p19Panels.forEach((d, i) => {
           const active = i === idx;
@@ -8213,17 +8342,63 @@
           d.setAttribute('aria-selected', String(active));
         });
         const cur = p19Panels[idx];
-        if (p19SpotBadge && cur.dataset.p19Tag) p19SpotBadge.textContent = cur.dataset.p19Tag;
-        if (p19SpotText && cur.dataset.p19Title) {
+        if (p19SpotBadge && cur?.dataset.p19Tag) p19SpotBadge.textContent = cur.dataset.p19Tag;
+        if (p19SpotText && cur?.dataset.p19Title) {
           p19SpotText.innerHTML = '<strong>' + cur.dataset.p19Title + '</strong>：' + (cur.dataset.p19Desc || '');
         }
         if (p19Counter) p19Counter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(p19Panels.length).padStart(2, '0');
-        sendP19Scenario(idx);
       }
+
+      function sendP32Step(idx, animate = true) {
+        if (!p32Iframe || !p32Iframe.contentWindow) return;
+        try { p32Iframe.contentWindow.postMessage({ type: 'ppt-p32:step', index: idx, animate }, '*'); } catch {}
+      }
+
+      function activateP19(idx, animate = true) {
+        if (idx < 0 || idx >= p19Panels.length) return;
+        syncP32Chrome(idx);
+        sendP32Step(idx, animate);
+      }
+
+      if (p32Iframe) {
+        p32Iframe.addEventListener('load', () => setTimeout(() => sendP32Step(p19ActiveIdx, false), 140));
+      }
+      window.addEventListener('message', (e) => {
+        if (e.data?.type === 'ppt-p32:sync' && Number.isInteger(e.data.index)) {
+          syncP32Chrome(e.data.index);
+        }
+      });
       function isOnP19() {
         return Boolean(p19Stepper && slides[current]?.contains(p19Stepper));
       }
-      p19Panels.forEach((d, i) => d.addEventListener('click', () => activateP19(i)));
+      p19Panels.forEach((d, i) => d.addEventListener('click', () => activateP19(i, true)));
+
+      // P30 Pass Compile Diagnostics 3-Highlight Stepper (Unified with P28 & P31)
+      const p31Stepper = document.getElementById('p31Stepper');
+      const p31Dots = Array.from(document.querySelectorAll('#p31Stepper .p18-step-dot'));
+      const p31SpotBadge = document.getElementById('p31SpotBadge');
+      const p31SpotText = document.getElementById('p31SpotText');
+      const p31SpotCounter = document.getElementById('p31SpotCounter');
+      let p31ActiveIdx = 0;
+      function activateP31(idx) {
+        if (idx < 0 || idx >= p31Dots.length) return;
+        p31ActiveIdx = idx;
+        p31Dots.forEach((d, i) => {
+          const active = i === idx;
+          d.classList.toggle('is-active', active);
+          d.setAttribute('aria-selected', String(active));
+        });
+        const cur = p31Dots[idx];
+        if (p31SpotBadge && cur.dataset.p31Tag) p31SpotBadge.textContent = cur.dataset.p31Tag;
+        if (p31SpotText && cur.dataset.p31Title) {
+          p31SpotText.innerHTML = '<strong>' + cur.dataset.p31Title + '</strong>：' + (cur.dataset.p31Desc || '');
+        }
+        if (p31SpotCounter) p31SpotCounter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(p31Dots.length).padStart(2, '0');
+      }
+      function isOnP31() {
+        return Boolean(p31Stepper && slides[current]?.contains(p31Stepper));
+      }
+      p31Dots.forEach((d, i) => d.addEventListener('click', () => activateP31(i)));
       // V2 Screenshot Gallery switcher (P16)
       const v2MainImg = document.getElementById('v2MainImg');
       const v2MainCap = document.getElementById('v2MainCap');
@@ -8894,6 +9069,9 @@
         if (isOnP19() && prevSlide !== current) {
           activateP19(prevSlide > current ? p19Panels.length - 1 : 0);
         }
+        if (isOnP31() && prevSlide !== current) {
+          activateP31(prevSlide > current ? p31Dots.length - 1 : 0);
+        }
         syncSharedAtlas(current);
         slides.forEach((s, i) => s.classList.toggle('is-current', i === current));
         ensureIframes(slides[current]);
@@ -9013,6 +9191,7 @@
           if (isOnP12() && p12Stage === 0) { setP12Stage(1); return; }
           if (isOnP18() && p18ActiveIdx < p18Dots.length - 1) { activateP18(p18ActiveIdx + 1); return; }
           if (isOnP19() && p19ActiveIdx < p19Panels.length - 1) { activateP19(p19ActiveIdx + 1); return; }
+          if (isOnP31() && p31ActiveIdx < p31Dots.length - 1) { activateP31(p31ActiveIdx + 1); return; }
           const nextIndex = stepVisibleIndex(current, 1);
           if (nextIndex !== current) go(nextIndex);
         }
@@ -9023,6 +9202,7 @@
           if (isOnP12() && p12Stage === 1) { setP12Stage(0); return; }
           if (isOnP18() && p18ActiveIdx > 0) { activateP18(p18ActiveIdx - 1); return; }
           if (isOnP19() && p19ActiveIdx > 0) { activateP19(p19ActiveIdx - 1); return; }
+          if (isOnP31() && p31ActiveIdx > 0) { activateP31(p31ActiveIdx - 1); return; }
           const prevIndex = stepVisibleIndex(current, -1);
           if (prevIndex !== current) go(prevIndex);
         }

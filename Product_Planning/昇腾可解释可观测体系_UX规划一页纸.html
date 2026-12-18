@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>昇腾可解释可观测体系 · UX 架构规划</title>
+  <style>
+    :root {
+      --stage-bg: #0b0e14;
+      --paper: #f9fafc;
+      --white: #ffffff;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+
+      --cyan: #0284c7;
+      --cyan-soft: rgba(2, 132, 199, 0.06);
+      --cyan-border: rgba(2, 132, 199, 0.28);
+
+      --blue: #1953fc;
+      --blue-soft: rgba(25, 83, 252, 0.06);
+      --blue-border: rgba(25, 83, 252, 0.25);
+
+      --violet: #6d28d9;
+      --emerald: #047857;
+      --emerald-border: rgba(4, 120, 87, 0.24);
+
+      --amber: #b45309;
+      --amber-border: rgba(180, 83, 9, 0.28);
+
+      --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", "Menlo", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--stage-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .slide {
+      width: 1440px;
+      height: 810px;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding: 34px 52px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transform: scale(var(--scale, 1));
+      transform-origin: center center;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.58);
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--cyan) 0%, var(--blue) 35%, var(--emerald) 70%, var(--amber) 100%);
+    }
+
+    /* ==================== HEADER ==================== */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--line);
+      flex-shrink: 0;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .title-line {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+    .subtitle strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .meta-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--white);
+      border: 1px solid var(--line);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .print-btn {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: rgba(25, 83, 252, 0.14); }
+
+    /* ==================== 4-TIER ARCHITECTURE ==================== */
+    .arch {
+      flex: 1;
+      min-height: 0;
+      padding: 20px 0 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tier {
+      display: grid;
+      grid-template-columns: 156px 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .tier-axis {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-left: 14px;
+      border-left: 3px solid var(--blue);
+    }
+    .tier-axis.l4 { border-left-color: var(--cyan); }
+    .tier-axis.l3 { border-left-color: var(--blue); }
+    .tier-axis.l2 { border-left-color: var(--emerald); }
+    .tier-axis.l1 { border-left-color: var(--amber); }
+
+    .tier-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+    }
+    .tier-axis.l4 .tier-code { color: var(--cyan); }
+    .tier-axis.l3 .tier-code { color: var(--blue); }
+    .tier-axis.l2 .tier-code { color: var(--emerald); }
+    .tier-axis.l1 .tier-code { color: var(--amber); }
+
+    .tier-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .tier-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* ── L4: Tool Layer ── */
+    .l4-body {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .tool-card {
+      background: var(--white);
+      border: 1px solid var(--cyan-border);
+      border-top: 3px solid var(--cyan);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .tool-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tool-head b {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .tool-head span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .tool-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    /* ── L3: Scenario Layer (Visual Hero) ── */
+    .l3-body {
+      display: grid;
+      grid-template-columns: 1fr 126px 1fr;
+      background: linear-gradient(135deg, #101727 0%, #1a243b 100%);
+      color: #f8fafc;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+    }
+    .loop-side {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .loop-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .loop-head b {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .loop-head span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #60a5fa;
+      letter-spacing: 0.05em;
+    }
+    .loop-head.rev span { color: #a78bfa; }
+
+    .loop-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .cap b {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .cap span {
+      display: block;
+      font-size: 12.2px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .loop-bridge {
+      background: rgba(96, 165, 250, 0.08);
+      border-left: 1px dashed rgba(255, 255, 255, 0.16);
+      border-right: 1px dashed rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px 10px;
+      gap: 8px;
+    }
+    .bridge-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(96, 165, 250, 0.16);
+      border: 1.5px solid #60a5fa;
+      color: #93c5fd;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .loop-bridge b {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .loop-bridge span {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.3;
+    }
+
+    /* ── L2: Design Asset Layer ── */
+    .l2-body {
+      background: var(--white);
+      border: 1px solid var(--emerald-border);
+      border-radius: 14px;
+      padding: 18px 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .sys-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+    .sys-col:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -14px;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      background: var(--line);
+    }
+    .sys-col b {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sys-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+    .sys-col > span {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.45;
+      padding-left: 15px;
+    }
+
+    /* ── L1: Skill Engineering Layer ── */
+    .l1-body {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      align-items: center;
+    }
+    .skill-step {
+      background: var(--white);
+      border: 1px solid var(--amber-border);
+      background-image: linear-gradient(180deg, rgba(180, 83, 9, 0.035) 0%, transparent 45%);
+      border-radius: 12px;
+      padding: 15px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .skill-step-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .skill-step-head b {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .skill-step-head span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--amber);
+    }
+    .skill-step p {
+      margin: 0;
+      font-size: 12.2px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+    .pipe-arrow {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    /* ==================== FOOTER ==================== */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .footer strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    @media print {
+      @page { size: 1440px 810px landscape; margin: 0; }
+      html, body { background: #ffffff; }
+      .print-btn { display: none !important; }
+      .stage { position: static; display: block; }
+      .slide { transform: none !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <article class="slide" aria-label="昇腾可解释可观测体系 UX 架构规划">
+      <!-- ==================== HEADER ==================== -->
+      <header class="header">
+        <div>
+          <div class="kicker">Ascend Explainable Observability · UX Architecture</div>
+          <div class="title-line">
+            <h1>昇腾可解释可观测体系 · UX 架构规划</h1>
+            <span class="subtitle">从 <strong>多端工具触达</strong> 到 <strong>核心场景闭环</strong>，向下沉淀 <strong>设计资产与可执行 Skill</strong> 的四层 UX 体系</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <span class="meta-pill">算子 · 编译 · 运行态 · 整网 · Agent</span>
+          <span class="meta-pill">UX 部门规划</span>
+          <button class="print-btn" id="printBtn" type="button">导出 PDF</button>
+        </div>
+      </header>
+
+      <!-- ==================== 4-TIER SOLID ARCHITECTURE ==================== -->
+      <section class="arch" aria-label="UX 四层体系架构">
+        <!-- L4: Tool Layer -->
+        <div class="tier">
+          <div class="tier-axis l4">
+            <span class="tier-code">LAYER 04</span>
+            <span class="tier-name">工具层</span>
+            <span class="tier-note">多端触达载具</span>
+          </div>
+          <div class="l4-body">
+            <div class="tool-card">
+              <div class="tool-head">
+                <b>IDE &amp; 独立观测工作台</b>
+                <span>WORKBENCH</span>
+              </div>
+              <p>承载演进画布、层栈、泳道与编译诊断等全幅深度交互视图</p>
+            </div>
+            <div class="tool-card">
+              <div class="tool-head">
+                <b>CLI &amp; Agent 对话终端</b>
+                <span>AGENTIC CLI</span>
+              </div>
+              <p>融入编码 Agent 与终端，按颗粒度返回结构化反馈或视图</p>
+            </div>
+            <div class="tool-card">
+              <div class="tool-head">
+                <b>CI 门禁 &amp; 回归看板</b>
+                <span>CI / CD GATE</span>
+              </div>
+              <p>接入构建与跨代回归，常态化输出三轴评测与回退拦截</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- L3: Scenario Layer (Dark Focal Hero) -->
+        <div class="tier">
+          <div class="tier-axis l3">
+            <span class="tier-code">LAYER 03</span>
+            <span class="tier-name">场景体验层</span>
+            <span class="tier-note">核心业务作业面</span>
+          </div>
+          <div class="l3-body">
+            <div class="loop-side">
+              <div class="loop-head">
+                <b>正向 · 掌控 AI 演进</b>
+                <span>UNDERSTAND &amp; STEER</span>
+              </div>
+              <div class="loop-cols">
+                <div class="cap">
+                  <b>演进画布</b>
+                  <span>契约约束、并行试验与门禁验收</span>
+                </div>
+                <div class="cap">
+                  <b>计算探索</b>
+                  <span>逻辑、数据分配与执行三视角联动</span>
+                </div>
+                <div class="cap">
+                  <b>跨代迁移</b>
+                  <span>代际硬件差异显式化与源码回指</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="loop-bridge">
+              <div class="bridge-icon">⇄</div>
+              <b>对话式<br/>调查入口</b>
+              <span>连续追问直达<br/>专业视图</span>
+            </div>
+
+            <div class="loop-side">
+              <div class="loop-head rev">
+                <b>反向 · 穿透全栈排障</b>
+                <span>LOCATE &amp; EXPLAIN</span>
+              </div>
+              <div class="loop-cols">
+                <div class="cap">
+                  <b>整网层栈</b>
+                  <span>精度首次偏离与慢卡拓扑定界</span>
+                </div>
+                <div class="cap">
+                  <b>运行泳道</b>
+                  <span>多核关键路径与负载偏斜核查</span>
+                </div>
+                <div class="cap">
+                  <b>编译诊断</b>
+                  <span>Pass 变换与片上存储约束左移</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- L2: Design Asset Layer -->
+        <div class="tier">
+          <div class="tier-axis l2">
+            <span class="tier-code">LAYER 02</span>
+            <span class="tier-name">设计资产层</span>
+            <span class="tier-note">跨仓复用积木库</span>
+          </div>
+          <div class="l2-body">
+            <div class="sys-col">
+              <b><span class="sys-dot"></span>AI Infra 正式图元库</b>
+              <span>标准化算子、片上/片外存储、核组任务与关系线图元</span>
+            </div>
+            <div class="sys-col">
+              <b><span class="sys-dot"></span>19+ 领域可视化 Pattern</b>
+              <span>沉淀泳道、依赖图、内存生命期、帕累托与 IR Diff 组件</span>
+            </div>
+            <div class="sys-col">
+              <b><span class="sys-dot"></span>空间系统交互规范</b>
+              <span>开放主舞台、原地 Zoom-In 下钻、统一色标与设计 Token</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- L1: Skill Engineering Layer -->
+        <div class="tier">
+          <div class="tier-axis l1">
+            <span class="tier-code">LAYER 01</span>
+            <span class="tier-name">Skill 工程层</span>
+            <span class="tier-note">规范即代码 · 规模放大</span>
+          </div>
+          <div class="l1-body">
+            <div class="skill-step">
+              <div class="skill-step-head">
+                <b>上游领域核查 Skill</b>
+                <span>STAGE 01</span>
+              </div>
+              <p>源码映射与领域事实建模，输出带行级证据的对象模型</p>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="skill-step">
+              <div class="skill-step-head">
+                <b>中游图元与契约 Skill</b>
+                <span>STAGE 02</span>
+              </div>
+              <p>自动绑定调查规范与正式图元选型，校验版本防漂移</p>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="skill-step">
+              <div class="skill-step-head">
+                <b>下游界面生成与质检 Skill</b>
+                <span>STAGE 03</span>
+              </div>
+              <p>融合空间 UI 与设计 Token，赋能研发自助产出合规观测视图</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FOOTER ==================== -->
+      <footer class="footer">
+        <span><strong>UX 部门交付闭环：</strong>工具触达 → 场景样板 → 图元与 Pattern 资产 → 6 大可执行 Agent Skill</span>
+        <span><strong>运作飞轮：</strong>标杆真题牵引 → 样板验证 → 资产沉淀 → Skill 规模复用</span>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      const slide = document.querySelector('.slide');
+      function fit() {
+        const scale = Math.min(window.innerWidth / 1440, window.innerHeight / 810);
+        slide.style.setProperty('--scale', scale.toFixed(4));
+      }
+      window.addEventListener('resize', fit);
+      fit();
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>
