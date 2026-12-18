@@ -1570,6 +1570,56 @@
     const compileFrame = compileWorkspace.querySelector('#atlas-compile-frame');
     const compilePopout = compileWorkspace.querySelector('#atlas-compile-popout');
     const compileResize = compileWorkspace.querySelector('#atlas-compile-resize');
+    const isDeckP26 = new URLSearchParams(location.search).get('deckEmbed') === 'p26' && window.parent !== window;
+    if (isDeckP26 && compilePopout) {
+      compilePopout.title = '平滑下钻至 P27 Pass 编译诊断工作台';
+      compilePopout.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+          window.parent.postMessage({
+            type: 'ppt-p26:drill-p27',
+            query: state.compileQuery || '',
+            href: compilePopout.getAttribute('href') || PASS_UX3_URL
+          }, '*');
+        } catch {}
+      });
+    }
+    if (isDeckP26) {
+      let lastP26SceneKey = '';
+      let p26SceneTimer = null;
+      const detectP26Scene = () => {
+        if (compileWorkspace && !compileWorkspace.hidden) {
+          return { key: 'compile', tone: 'emerald', badge: '编译穿透 · Code ↔ IR', title: '内联编译分析工作台', desc: '已关联 qk_pv 编译切片，点击右上角「新窗口 ↗」可平滑下钻 P27 Pass 编译诊断' };
+        }
+        const passDlg = document.getElementById('pass-dialog');
+        if (passDlg && passDlg.open) {
+          return { key: 'pass-dialog', tone: 'emerald', badge: '编译证据链 · Pass 切片', title: '运行态直钻编译证据', desc: '核对当前瓶颈任务的 Pass 变换切片与实测耗时指标' };
+        }
+        const drawer = document.querySelector('.drawer.open, aside.drawer:not([hidden])');
+        const selName = document.getElementById('selection-name')?.textContent?.trim();
+        if (drawer && selName) {
+          return { key: 'drawer', tone: 'violet', badge: '因果归因 · 任务详情', title: '三口径拆解与任务证据', desc: `正在检视 ${selName} 的槽位占用 / 真正计算 / 等待拆解与核间分布` };
+        }
+        const panel = document.getElementById('analysis-panel-anchor');
+        if (panel && panel.classList.contains('is-open')) {
+          return { key: 'analysis', tone: 'blue', badge: '性能分析 · 瓶颈排序', title: '关键路径优先 + 分布异常补位', desc: '按贡献度排序优化候选并核算尾块浪费与空泡归因' };
+        }
+        return { key: 'lane', tone: 'blue', badge: '72 核泳道 · 结论前置', title: '开屏 3 秒直出 Top 1 主谋', desc: '承接 L30 CSA 线索，首屏直出 qk_pv (1.55 ms · 28% · 2.3× 偏斜) 与分位明度热区' };
+      };
+      const scheduleP26Scene = () => {
+        clearTimeout(p26SceneTimer);
+        p26SceneTimer = setTimeout(() => {
+          const s = detectP26Scene();
+          if (s.key === lastP26SceneKey) return;
+          lastP26SceneKey = s.key;
+          try { window.parent.postMessage({ type: 'ppt-p26:scene', ...s }, '*'); } catch {}
+        }, 90);
+      };
+      document.addEventListener('click', scheduleP26Scene, true);
+      document.addEventListener('change', scheduleP26Scene, true);
+      setTimeout(scheduleP26Scene, 280);
+    }
 
     function syncCompilePillState() {
       const compileWrap = document.querySelector('#lane-ovl [data-menu="compile"]');
