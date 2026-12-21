@@ -7972,7 +7972,7 @@
 
     <!-- ==================== P07 · 宏观层：整网推理痛点与解法 ==================== -->
     <!-- ==================== P13 · 新第四章 1/3：AI-Native 旗舰场景主线（Full-Story V2 五幕全链路） ==================== -->
-    <section class="slide-wrap" data-chapter="4" data-presentation="hidden" data-title="一镜到底的五幕人机协同调优：从 Codex 发起约束到 2.25× 可信收敛">
+    <section class="slide-wrap" data-chapter="4" data-presentation="hidden" data-skip-presentation data-title="一镜到底的五幕人机协同调优：从 Codex 发起约束到 2.25× 可信收敛">
       <article class="slide">
         <div class="s-head">
           <div>
@@ -8095,7 +8095,7 @@
     </section>
 
     <!-- ==================== P14 · 新第四章 2/3：V2-Redesign 四大核心 UX 设计机制 ==================== -->
-    <section class="slide-wrap" data-chapter="4" data-presentation="hidden" data-title="V2-Redesign 四大设计亮点：把高阶算子调优沉淀为可验证的人机共读画布">
+    <section class="slide-wrap" data-chapter="4" data-presentation="hidden" data-skip-presentation data-title="V2-Redesign 四大设计亮点：把高阶算子调优沉淀为可验证的人机共读画布">
       <article class="slide">
         <div class="s-head">
           <div>
@@ -8193,7 +8193,7 @@
     </section>
 
     <!-- ==================== P15 · 新第四章 3/3：Full-Story V2 旗舰原型交互演示页 ==================== -->
-    <section class="slide-wrap" data-chapter="4" data-presentation="hidden" data-title="Full-Story V2 旗舰工作台：五幕人机协同实机演示">
+    <section class="slide-wrap" data-chapter="4" data-presentation="hidden" data-skip-presentation data-title="Full-Story V2 旗舰工作台：五幕人机协同实机演示">
       <article class="slide" style="padding: 22px 40px 20px;">
         <div class="s-head">
           <div>
@@ -10169,6 +10169,8 @@
         });
       });
 
+      const isDeckEditing = () => document.getElementById('deck-edit-toggle')?.getAttribute('aria-pressed') === 'true';
+
       // P05 Two-Stage Sliding Stage (Stage 0: Closed Copilot + Analysis -> Stage 1: Analysis + 2.5D Open Base)
       const p5Viewport = document.getElementById('p5Viewport');
       let p5Stage = 0;
@@ -10180,7 +10182,7 @@
         return Boolean(p5Viewport && slides[current]?.contains(p5Viewport));
       }
       if (p5Viewport) {
-        p5Viewport.addEventListener('click', () => setP5Stage(p5Stage === 0 ? 1 : 0));
+        p5Viewport.addEventListener('click', () => { if (isDeckEditing()) return; setP5Stage(p5Stage === 0 ? 1 : 0); });
       }
 
       // P12 Dynamic 2-Stage Progression (Stage 0: Developer + PyPTO Stack -> Stage 1: + External Multi-Agent)
@@ -10194,7 +10196,7 @@
         return Boolean(p12StageEl && slides[current]?.contains(p12StageEl));
       }
       if (p12StageEl) {
-        p12StageEl.addEventListener('click', () => setP12Stage(p12Stage === 0 ? 1 : 0));
+        p12StageEl.addEventListener('click', () => { if (isDeckEditing()) return; setP12Stage(p12Stage === 0 ? 1 : 0); });
       }
 
       // P10 3-Panel Focus Accordion switcher
@@ -10759,6 +10761,7 @@
       });
 
       let current = 0;
+      const hostDeckChangeListeners = new Set();
 
       // P15–P22 · 正向理解与工具串联
       document.querySelectorAll('.ha-nav a').forEach((link) => {
@@ -10843,7 +10846,7 @@
       }
 
       function handleDemoWheel(entry, deltaY) {
-        if (!entry || html.dataset.view !== 'slide' || slides[current]?.id !== entry.id) return;
+        if (isDeckEditing() || !entry || html.dataset.view !== 'slide' || slides[current]?.id !== entry.id) return;
         if (Math.abs(deltaY) < 14) return;
         const now = Date.now();
         if (now < entry.lockUntil) return;
@@ -10860,7 +10863,7 @@
       expandSlides.forEach((entry) => {
         entry.iframe?.addEventListener('load', () => syncDemoExpansion(entry));
         entry.el.addEventListener('wheel', (e) => {
-          if (html.dataset.view !== 'slide' || slides[current]?.id !== entry.id || e.ctrlKey) return;
+          if (isDeckEditing() || html.dataset.view !== 'slide' || slides[current]?.id !== entry.id || e.ctrlKey) return;
           handleDemoWheel(entry, e.deltaY);
         }, { passive: true });
         if (window.ResizeObserver && entry.viewport) {
@@ -11411,7 +11414,20 @@
         if (prevSlide !== current && prevSlideEl && nextSlideEl) {
           startArchMorph(prevSlideEl, nextSlideEl);
         }
+        hostDeckChangeListeners.forEach((fn) => {
+          try { fn(current); } catch (err) { console.error(err); }
+        });
       }
+
+      window.__pyptoDeckHost = {
+        getCurrentDomIndex: () => current,
+        goDom: (domIndex) => { go(domIndex); },
+        onChange: (fn) => {
+          if (typeof fn !== 'function') return () => {};
+          hostDeckChangeListeners.add(fn);
+          return () => hostDeckChangeListeners.delete(fn);
+        },
+      };
 
       btnPrev.addEventListener('click', () => { const target = stepVisibleIndex(current, -1); if (target !== current) go(target); });
       btnNext.addEventListener('click', () => { const target = stepVisibleIndex(current, 1); if (target !== current) go(target); });
@@ -11480,6 +11496,7 @@
       });
 
       window.addEventListener('keydown', (e) => {
+        if (e.target?.closest?.('input, textarea, [contenteditable], #deck-inspector, .deck-copy-input')) return;
         const issueModal = document.querySelector('.issue-modal[open]');
         if (issueModal) {
           if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -11498,31 +11515,32 @@
         if (e.key === 'n' || e.key === 'N') { btnNotes.click(); return; }
         if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); return; }
         if (html.dataset.view !== 'slide') return;
+        const editing = isDeckEditing();
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
           e.preventDefault();
-          if (isOnP05() && p5Stage === 0) { setP5Stage(1); return; }
-          if (isOnP10() && p10ActiveIdx < p10Panels.length - 1) { activateP10(p10ActiveIdx + 1); return; }
-          if (isOnP12() && p12Stage === 0) { setP12Stage(1); return; }
-          if (isOnP18() && p18ActiveIdx < p18Dots.length - 1) { activateP18(p18ActiveIdx + 1); return; }
-          if (isOnP19() && p19ActiveIdx < p19Panels.length - 1) { activateP19(p19ActiveIdx + 1); return; }
-          if (isOnP28() && p28ActiveIdx < P28_POINTS.length - 1) { activateP28(p28ActiveIdx + 1); return; }
-          if (isOnP29() && p29ActiveIdx < P29_STEPS.length - 1) { activateP29(p29ActiveIdx + 1); return; }
-          if (isOnP30() && p30ActiveIdx < p30Cards.length - 1) { activateP30(p30ActiveIdx + 1); return; }
-          if (isOnP31() && p31ActiveIdx < p31Dots.length - 1) { activateP31(p31ActiveIdx + 1); return; }
+          if (!editing && isOnP05() && p5Stage === 0) { setP5Stage(1); return; }
+          if (!editing && isOnP10() && p10ActiveIdx < p10Panels.length - 1) { activateP10(p10ActiveIdx + 1); return; }
+          if (!editing && isOnP12() && p12Stage === 0) { setP12Stage(1); return; }
+          if (!editing && isOnP18() && p18ActiveIdx < p18Dots.length - 1) { activateP18(p18ActiveIdx + 1); return; }
+          if (!editing && isOnP19() && p19ActiveIdx < p19Panels.length - 1) { activateP19(p19ActiveIdx + 1); return; }
+          if (!editing && isOnP28() && p28ActiveIdx < P28_POINTS.length - 1) { activateP28(p28ActiveIdx + 1); return; }
+          if (!editing && isOnP29() && p29ActiveIdx < P29_STEPS.length - 1) { activateP29(p29ActiveIdx + 1); return; }
+          if (!editing && isOnP30() && p30ActiveIdx < p30Cards.length - 1) { activateP30(p30ActiveIdx + 1); return; }
+          if (!editing && isOnP31() && p31ActiveIdx < p31Dots.length - 1) { activateP31(p31ActiveIdx + 1); return; }
           const nextIndex = stepVisibleIndex(current, 1);
           if (nextIndex !== current) go(nextIndex);
         }
         else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
           e.preventDefault();
-          if (isOnP05() && p5Stage === 1) { setP5Stage(0); return; }
-          if (isOnP10() && p10ActiveIdx > 0) { activateP10(p10ActiveIdx - 1); return; }
-          if (isOnP12() && p12Stage === 1) { setP12Stage(0); return; }
-          if (isOnP18() && p18ActiveIdx > 0) { activateP18(p18ActiveIdx - 1); return; }
-          if (isOnP19() && p19ActiveIdx > 0) { activateP19(p19ActiveIdx - 1); return; }
-          if (isOnP28() && p28ActiveIdx > 0) { activateP28(p28ActiveIdx - 1); return; }
-          if (isOnP29() && p29ActiveIdx > 0) { activateP29(p29ActiveIdx - 1); return; }
-          if (isOnP30() && p30ActiveIdx > 0) { activateP30(p30ActiveIdx - 1); return; }
-          if (isOnP31() && p31ActiveIdx > 0) { activateP31(p31ActiveIdx - 1); return; }
+          if (!editing && isOnP05() && p5Stage === 1) { setP5Stage(0); return; }
+          if (!editing && isOnP10() && p10ActiveIdx > 0) { activateP10(p10ActiveIdx - 1); return; }
+          if (!editing && isOnP12() && p12Stage === 1) { setP12Stage(0); return; }
+          if (!editing && isOnP18() && p18ActiveIdx > 0) { activateP18(p18ActiveIdx - 1); return; }
+          if (!editing && isOnP19() && p19ActiveIdx > 0) { activateP19(p19ActiveIdx - 1); return; }
+          if (!editing && isOnP28() && p28ActiveIdx > 0) { activateP28(p28ActiveIdx - 1); return; }
+          if (!editing && isOnP29() && p29ActiveIdx > 0) { activateP29(p29ActiveIdx - 1); return; }
+          if (!editing && isOnP30() && p30ActiveIdx > 0) { activateP30(p30ActiveIdx - 1); return; }
+          if (!editing && isOnP31() && p31ActiveIdx > 0) { activateP31(p31ActiveIdx - 1); return; }
           const prevIndex = stepVisibleIndex(current, -1);
           if (prevIndex !== current) go(prevIndex);
         }
@@ -11727,6 +11745,98 @@ document.querySelectorAll('.fs-deck [data-zoom]').forEach(b=>b.onclick=()=>{
  popup(b.querySelector('strong')?.textContent||img.alt,img);
 });
 })();
+</script>
+
+<script type="application/json" id="deck-copy-edits">{}</script>
+<script src="./assets/deck-kit/core.js"></script>
+<script>
+DeckKit.define('nav', (d, s) => {
+  if (d.role !== 'deck') return;
+  const host = window.__pyptoDeckHost;
+  const topbarControls = document.querySelector('.topbar .controls');
+  const dock = document.querySelector('.dock');
+  if (!topbarControls || !dock) return;
+
+  s.css(`
+    :root { --deck-footer-height: 54px; }
+    .deck-editor-controls { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .deck-editor-controls #deck-edit-toggle { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border, #dfe4ee); background: var(--surface, #fff); color: var(--text-2, #3d4659); font-family: var(--font-sans, system-ui, sans-serif); font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .deck-editor-controls #deck-edit-toggle:hover { border-color: var(--border-strong, #c5cedf); color: var(--text, #0f1420); background: var(--surface-2, #f5f7fb); }
+    .deck-editor-controls #deck-edit-toggle[aria-pressed="true"] { background: var(--primary-soft, rgba(25, 83, 252, 0.09)); border-color: var(--primary-border, rgba(25, 83, 252, 0.28)); color: var(--primary, #1953fc); }
+    .deck-editor-controls #deck-edit-status { color: var(--muted, #687387); font-size: 11px; line-height: 1.2; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #deck-edit-dock-toggle[aria-pressed="true"] { color: var(--primary, #1953fc); }
+    #deck-edit-dock-toggle { white-space: nowrap; }
+  `);
+
+  const controls = s.html(topbarControls, '<div class="deck-editor-controls"></div>');
+  d.nav = document.querySelector('.topbar');
+  s.cleanup(() => { delete d.nav; });
+
+  const dockBtn = document.createElement('button');
+  dockBtn.type = 'button';
+  dockBtn.id = 'deck-edit-dock-toggle';
+  dockBtn.title = '编辑幻灯片文案与样式';
+  dockBtn.textContent = '编辑';
+  dock.append(dockBtn);
+  s.cleanup(() => dockBtn.remove());
+
+  function syncDockButton() {
+    const toggle = document.getElementById('deck-edit-toggle');
+    const pressed = toggle?.getAttribute('aria-pressed') === 'true';
+    dockBtn.setAttribute('aria-pressed', String(pressed));
+    dockBtn.textContent = pressed ? '完成' : '编辑';
+  }
+  const controlsObserver = new MutationObserver(syncDockButton);
+  controlsObserver.observe(controls, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  s.cleanup(() => controlsObserver.disconnect());
+  s.on(d, 'plugins', syncDockButton);
+  s.on(dockBtn, 'click', () => {
+    const toggle = document.getElementById('deck-edit-toggle');
+    if (toggle) toggle.click();
+    syncDockButton();
+  });
+
+  let fromHost = false;
+  function syncFromHost(domIndex) {
+    const page = d.all?.[domIndex];
+    if (!page) return;
+    const pageIndex = d.pages.indexOf(page);
+    if (pageIndex < 0) return;
+    d.all.forEach((slide) => { if (slide.hidden) slide.hidden = false; });
+    if (d.page === page && d.i === pageIndex) return;
+    const before = d.page;
+    fromHost = true;
+    try {
+      d.page = page;
+      d.i = pageIndex;
+      if (before && before !== page) d.emit('leave', before);
+      d.emit('change', before);
+    } finally {
+      fromHost = false;
+    }
+  }
+
+  s.on(d, 'change', () => {
+    d.all.forEach((slide) => { if (slide.hidden) slide.hidden = false; });
+    if (fromHost) return;
+    const domIndex = d.all.indexOf(d.page);
+    if (domIndex < 0) return;
+    if (host?.getCurrentDomIndex?.() !== domIndex) host?.goDom?.(domIndex);
+  });
+
+  if (host) {
+    const off = host.onChange((domIndex) => syncFromHost(domIndex));
+    if (typeof off === 'function') s.cleanup(off);
+    const initial = host.getCurrentDomIndex?.();
+    if (Number.isInteger(initial)) syncFromHost(initial);
+  }
+}, []);
+
+DeckKit.start({
+  root: '#deckStage',
+  selector: ':scope > section.slide-wrap',
+  plugins: { editor: true },
+}).catch((error) => console.error(error));
 </script>
 </body>
 </html>

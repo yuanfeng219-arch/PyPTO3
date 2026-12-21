@@ -6,7 +6,7 @@
   <link rel="icon" href="data:," />
   <title>PyPTO Spatial Workbench · Decode 稀疏注意力</title>
   <link rel="stylesheet" href="./liquid-glass-controls/liquid-glass.css" />
-  <link rel="stylesheet" href="./styles.css?v=188" />
+  <link rel="stylesheet" href="./styles.css?v=203" />
 </head>
 <body class="codex-intro">
   <div class="app-shell" id="appShell">
@@ -575,6 +575,13 @@
   <script src="./glyphs/op-icons.js?v=81"></script>
   <script src="./glyphs/op-glyph.js?v=81"></script>
   <script src="./data.js?v=83"></script>
-  <script type="module" src="./app.js?v=199"></script>
+  <script type="module">
+    if (window.frameElement?.id === 'workbenchFrame' || new URLSearchParams(location.search).has('embedded')) {
+      await import('./app.js?v=203');
+    } else {
+      const { mountDesktop } = await import('./src/views/desktop.js?v=203');
+      mountDesktop();
+    }
+  </script>
 </body>
 </html>

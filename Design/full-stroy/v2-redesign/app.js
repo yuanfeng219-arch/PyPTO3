@@ -7,7 +7,7 @@ import { createPlayback } from './src/scenario/playback.js?v=149';
 import { applyScenario } from './src/scenario/snapshot.js?v=149';
 import { precisionContext, isPrecisionResult, recordPrecision } from './src/scenario/precision.js';
 import { createDiffView } from './src/views/diff.js?v=156';
-import { createGateView } from './src/views/gate.js';
+import { createGateView } from './src/views/gate.js?v=202';
 import { createState, cloneContract } from './src/core/state.js?v=132';
 import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 /* ==========================================================================
@@ -23,13 +23,19 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   'use strict';
 
   const D = window.PTO_V2_DATA;
-  const $ = (id) => document.getElementById(id);
+  // The same dock and its listeners travel between the workbench and desktop.
+  const composer = document.getElementById('composerPopover');
+  const composerHome = document.createComment('composer');
+  composer.before(composerHome);
+  const $ = id => document.getElementById(id) ??
+    (composer.ownerDocument !== document ? composer.ownerDocument.getElementById(id) : null);
 
 
   const INTRO_DEFAULT_PROMPT = '从头帮我写一个 decode_sparse_attn_csa 算子，跑在 Ascend 910B2 24 核上。主场景 [32, 4096] 端到端耗时压到 220 μs 以内，精度不能回退，最多自动探索 30 轮。';
   let introSentPrompt = '';
   let evolutionTimer = null;
   let evolutionGeneration = 0;
+  let nextStoryStep = null;
   let generatingRound = null;
   function cancelEvolution() {
     generatingRound = null;
@@ -63,7 +69,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   }
   function startEvolution(initialStep = 0, continuing = false) {
     cancelEvolution();
-    const generation = evolutionGeneration;
+    let generation = evolutionGeneration;
     const act = state.act;
     const isPrecisionAct = act === 1;
     const isPassAct = act === 2;
@@ -78,6 +84,14 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       if (n > initialStep && (state.activeView !== 'canvas' || state.inspectorOpen || document.querySelector('.modal-backdrop:not([hidden]),.floating-panel:not([hidden])'))) { cancelEvolution(); return; }
       state.evolutionStep = n;
       const settled = n === last;
+      // Keep the full source snapshot available if inspection paused the timer.
+      nextStoryStep = settled ? null : () => {
+        cancelEvolution();
+        generation = evolutionGeneration;
+        state.inspectorOpen = false;
+        state.activeView = 'canvas';
+        step(n + 1);
+      };
       document.body.classList.toggle('evolution-alert-arriving', settled);
       state.runs = source.filter(r => r.round <= rounds[n]);
       state.alertEvidenceOpen = settled;
@@ -118,6 +132,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     if (!reduced) await new Promise(resolve => setTimeout(resolve, 180));
     if (transitionId !== introTransitionId || state.act !== 0) return;
     const note = [introSentPrompt, $('composerInput').value.trim()].filter(Boolean).join('\n');
+    if (note) introSentPrompt = note;
     loadActSnapshot(1, { defaultView: 'canvas' });
     if (note) state.threadMessages.push({role:'user', ts:nowTs(), text:note});
     renderAll();
@@ -188,6 +203,37 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     'rollback-base': '回退 #3/#9 重搜',
     'fork-fastpath': '保留 24 核收益，派生小 Shape 快路径',
   };
+
+  const desktop = typeof window.frameElement?.updateStory === 'function' ? window.frameElement : null;
+  function syncDesktop() {
+    if (!desktop) return;
+    const run = state.act === 5 && state.runs.find(r => r.id === '#11');
+    desktop.updateStory({
+      act: state.act, step: state.evolutionStep, ready: evolutionSettled(),
+      theme: state.theme, skin: state.skin, prompt: introSentPrompt || INTRO_DEFAULT_PROMPT,
+      passed: run && gateVerdict(run).pass,
+      signed: state.gateSignoffs?.['#11'] === JSON.stringify(state.contract),
+      investigated: state.auditEvents.some(e => e.title === '#4 精度调查已处置 → #2'),
+      refute: state.story.refute.choice,
+      gate: state.story.gate.choice, fork: state.story.fork.choice
+    });
+  }
+
+  function desktopAction(action, value) {
+    if (action === 'navigate') return goToStoryAct(value);
+    if (action === 'layout') {
+      composer.ownerDocument.getElementById('demoHoverTip').hidden = true;
+      if (value && composer.parentNode !== value) value.append(composer);
+      if (!value && composer.ownerDocument !== document) composerHome.after(composer);
+      if (state.act && state.activeView === 'canvas') positionStageEvidenceCard();
+      return;
+    }
+    if (action !== 'step' || !nextStoryStep) return;
+    if (!$('toolModalBackdrop').hidden) closeToolModal();
+    document.querySelectorAll('.modal-backdrop,.floating-panel').forEach(el => el.hidden = true);
+    state.inspectorOpen = false;
+    nextStoryStep();
+  }
 
   function freshStoryState(actNum) {
     if (actNum >= 5) {
@@ -384,6 +430,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   // ---------- Scenario Snapshots (state.act 0..5 · Act 1–6) ----------
   function loadActSnapshot(actNum, options = {}) {
     cancelEvolution();
+    nextStoryStep = null;
     document.body.classList.remove('evolution-alert-arriving');
     state.evolutionStep = [1, 2, 3].includes(actNum) ? 0 : 6;
     state.precisionDecision = actNum >= 2 ? 'rollback-2' : null;
@@ -673,6 +720,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     $('auditBadge').textContent = String(getPendingDecisionCount());
     renderStageBudget();
     renderCompareFloatBar(); renderComposerDock();
+    syncDesktop();
   }
 
 
@@ -1496,7 +1544,11 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
   const { compareRunTitle, renderDiffView, renderDiffTip } = createDiffView({ D, $, state, RADAR_AXES, escapeHtml, inspectorCapabilityProfile, openSingleToolModal, radarPoint, radarPoints, saveViewState });
 
-  const { renderGatePlot, renderGateView } = createGateView({ D, $, state, cancelEvolution, compareRunTitle, escapeHtml, nowTs, openGenericModal, renderAll, renderShell, saveViewState, showToast });
+  const { gateVerdict, renderGatePlot, renderGateView } = createGateView({
+    D, $, state, cancelEvolution, compareRunTitle, escapeHtml, nowTs, openGenericModal,
+    renderAll, renderShell, saveViewState, showToast, syncDesktop,
+    onReport: id => desktop?.recordTurn('查看 ' + id + ' 的验收报告。', '已打开完整报告，可以核对覆盖范围和签核状态。')
+  });
 
   // ---------- Floating Bottom Agent Composer Dock ----------
   function renderComposerDock() {
@@ -1531,6 +1583,8 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       spawnQuickHypothesisRun(requested,axis,text);
       state.threadMessages.push({role:'agent',ts:nowTs(),text:'已记录分支假设。等待外部编译与设备采样，尚无性能或验收结论。'});
     }
+    desktop?.recordTurn(text, state.threadMessages.at(-1)?.role === 'agent'
+      ? state.threadMessages.at(-1).text : '我已在工作台更新了这项操作。');
     state.threadOpen=true;renderComposerDock();
   }
 
@@ -4243,7 +4297,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     const cardW = card.offsetWidth || 400;
     const cardH = card.offsetHeight || 196;
     const sheet = $('alertDockSheet');
-    const sb = (sheet && !sheet.hidden) ? sheet.getBoundingClientRect() : null;
+    const sb = (sheet?.ownerDocument === document && !sheet.hidden) ? sheet.getBoundingClientRect() : null;
     const maxBottomY = sb ? (sb.top - pb.top - 14) : (pb.height - 150);
 
     const navEl = $('topCenterBar');
@@ -4648,6 +4702,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   }
 
   function openPrecision() {
+    desktop?.recordTurn(getAlertDockConfig()?.options[0].label || '在计算图里核查 #4。', '我已打开 #4 的计算图，可以对照超差张量和源码。');
     openSingleToolModal('compute-explorer', state.runs.find(r => r.id === '#4'));
   }
 
@@ -4686,6 +4741,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         goToStoryAct(3);
       } else {
         state.alertDockFeedback = '已记录：保持三级预取思路，尝试调小分块。';
+        desktop?.recordTurn(getAlertDockConfig()?.options[0].label, state.alertDockFeedback);
         renderAlertExperience();
       }
       return;
@@ -4745,6 +4801,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     state.threadMessages.push({ role: 'user', ts: nowTs(), text });
     state.threadMessages.push({ role: 'agent', ts: nowTs(), text: `已记录：「${text}」，可继续查看证据或选择上方方案。` });
     state.auditEvents.push({ ts: nowTs(), kind: 'human', title: '专家补充方向', detail: text });
+    desktop?.recordTurn(text, state.threadMessages.at(-1).text);
     state.alertDockFeedback = `已记录自定义方向：「${text}」`;
     renderComposerDock();
     renderAlertExperience();
@@ -5104,7 +5161,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   function bullseyeSafeFrame(w, h) {
     const gate = $('bullseyeGateBar'), dock = $('composerPopover');
     const gateBottom = gate && !gate.hidden ? gate.getBoundingClientRect().bottom : 112;
-    const dockTop = dock ? dock.getBoundingClientRect().top : h - 136;
+    const dockTop = dock?.ownerDocument === document && dock.offsetHeight ? dock.getBoundingClientRect().top : h - 72;
     return computeDialFrame({w,h,gateBottom,dockTop});
   }
   function bullseyeArrowKind(r) {
@@ -6165,7 +6222,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       const b=plotBounds(stageSize.w,stageSize.h);
       const xLabelY=b.bottom+(stageSize.h<840?60:68);
       // Keep the budget outside the centered composer and decision sheet.
-      const dockRight=(stageSize.w+$('composerPopover').offsetWidth)/2;
+      const dockRight=(stageSize.w + (composer.ownerDocument === document ? composer.offsetWidth : 0))/2;
       const leftPx=Math.min(Math.max(b.right+16,dockRight+8),stageSize.w-182);
       wrap.style.left=leftPx+'px';
       wrap.style.right='auto';
@@ -6426,8 +6483,15 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
 
   function wireStaticEvents() {
     onIntroEvents();
+    // Delegation must follow the active document for keyboard, attachment and tooltip events.
+    const onDocument = (type, listener) => {
+      document.addEventListener(type, listener);
+      desktop?.ownerDocument.addEventListener(type, e => {
+        if (composer.ownerDocument === e.currentTarget) listener(e);
+      });
+    };
     const on=(id,event,fn)=>{if($(id))$(id).addEventListener(event,fn);};
-    document.addEventListener('click',e=>{
+    onDocument('click',e=>{
       const view=e.target.closest('[data-view]');if(view){switchTopView(view.dataset.view);}
       const scheme=e.target.closest('[data-canvas-scheme]');if(scheme){const target=SCHEME_TAB_TARGETS[scheme.dataset.canvasScheme];if(target){const prevScheme=state.canvasScheme;state.canvasScheme=target.scheme;if(target.bullseyeLayout)state.bullseyeLayout=target.bullseyeLayout;closeSchemePickerMenu();if(state.canvasScheme==='landscape'&&prevScheme!=='landscape'){lastLandscapeSnapshot=null;}renderAll();}}
       const act=e.target.closest('[data-act]');if(act){stopPlayback();loadActSnapshot(Number(act.dataset.act),{keepView:true});renderAll();}
@@ -6457,6 +6521,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       if (target.name === 'skin') {
         state.skin = target.value;
         document.documentElement.dataset.skin = state.skin;
+        syncDesktop();
         const engine = landscapeEngine || bullseyeEngine;
         if (engine) Object.values(engine.nodes).forEach(alignCompactOrbLabels);
         saveViewState();
@@ -6498,14 +6563,16 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
       state.alertEvidenceOpen = !state.alertEvidenceOpen;
       renderAlertExperience();
     });
+    const skipDecision = () => {
+      state.alertDockDismissed = true;
+      state.alertEvidenceOpen = false;
+      renderAlertExperience();
+      desktop?.recordTurn('跳过', '已收起这次提示，保留当前进度。随时可以重新展开。');
+    };
     on('alertDockSheet','click',(e)=>{
+      composer.ownerDocument.getElementById('demoHoverTip').hidden = true;
       const skip = e.target.closest('[data-ads-action="skip"]');
-      if (skip) {
-        state.alertDockDismissed = true;
-        state.alertEvidenceOpen = false;
-        renderAlertExperience();
-        return;
-      }
+      if (skip) return skipDecision();
       const opt = e.target.closest('[data-ads-opt]');
       if (opt) {
         handleAlertDockOption(Number(opt.dataset.adsOpt));
@@ -6560,7 +6627,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     on('composerHeaderToggle','click',()=>{state.threadOpen=!state.threadOpen;renderComposerDock();});
     on('composerSettingsBtn','click',()=>navigateToContract());
     on('composerAttachBtn','click',()=>{const menu=$('composerAttachMenu');menu.hidden=!menu.hidden;$('composerAttachBtn').setAttribute('aria-expanded',String(!menu.hidden));});
-    document.addEventListener('click',e=>{
+    onDocument('click',e=>{
       const attach=e.target.closest('[data-attach-context]');
       if(attach){const contract=attach.dataset.attachContext==='contract';addComposerChip({id:contract?'active-contract':'node-'+state.selectedRunId,label:contract?'契约 '+state.contract.version:'实验 '+state.selectedRunId});}
       const remove=e.target.closest('[data-remove-context]');if(remove){state.attachedChips=state.attachedChips.filter(ch=>ch.id!==remove.dataset.removeContext);renderComposerDock();}
@@ -6638,9 +6705,9 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     on('contractChangeBackdrop','click',e=>{if(e.target===$('contractChangeBackdrop'))closeContractChangeCard();});
     on('interventionBackdrop','click',e=>{if(e.target===$('interventionBackdrop'))closeInterventionCard();});
     on('auditDrawerBackdrop','click',e=>{if(e.target===$('auditDrawerBackdrop'))$('auditDrawerBackdrop').hidden=true;});
-    document.addEventListener('keydown',e=>{
+    onDocument('keydown',e=>{
       if ($('skinPicker').matches(':popover-open')) return;
-      const ae = document.activeElement;
+      const ae = e.currentTarget.activeElement;
       const inEditable = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
       if(e.key==='Escape' && interventionPreview.active){
         e.preventDefault();
@@ -6658,11 +6725,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
         closeToolModal();
         return;
       }
-      if (dockOpen && !anyModalOpen) {
-        state.alertDockDismissed = true;
-        state.alertEvidenceOpen = false;
-        renderAlertExperience();
-      }
+      if (dockOpen && !anyModalOpen) skipDecision();
       closeToolModal();closeInterventionCard();closeContractChangeCard();document.querySelectorAll('.modal-backdrop,.floating-panel').forEach(el=>el.hidden=true);state.inspectorOpen=false;state.threadOpen=false;state.cdNlOpen=false;state.cdCubeOpen=false;closeBudgetPopover();closeSchemePickerMenu();renderComposerDock();closeStageMetricMenu();state.bullseyeGateFilter=null;if(state.contractDrawerOpen)renderContractDrawer();renderOpenStage();
     });
     window.addEventListener('message', (e) => {
@@ -6674,14 +6737,23 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
     // One tooltip owner; strip native titles on existing and newly rendered fragments.
     const strip=()=>document.querySelectorAll('[title]').forEach(el=>{if(!el.dataset.tip)el.dataset.tip=el.getAttribute('title');el.removeAttribute('title');});
     new MutationObserver(strip).observe(document.body,{childList:true,subtree:true});strip();
-    const tip=$('demoHoverTip');
-    const setTipContent=el=>{
-      if(el.closest('#view-diff .cmp-workspace'))renderDiffTip(tip,el.dataset.tip);
-      else tip.textContent=el.dataset.tip;
+    const showTip = e => {
+      const el = e.target.closest('[data-tip]');
+      if (!el) return;
+      const tip = e.currentTarget.getElementById('demoHoverTip');
+      if (el.closest('#view-diff .cmp-workspace')) renderDiffTip(tip, el.dataset.tip);
+      else tip.textContent = el.dataset.tip;
+      tip.hidden = false;
+      const box = el.getBoundingClientRect();
+      const view = e.currentTarget.defaultView;
+      tip.style.left = Math.min(box.left, view.innerWidth - 320) + 'px';
+      tip.style.top = (box.bottom + 8 > view.innerHeight - 60 ? box.top - 48 : box.bottom + 8) + 'px';
     };
-    document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-tip]');if(!el)return;setTipContent(el);tip.hidden=false;const box=el.getBoundingClientRect();tip.style.left=Math.min(box.left,innerWidth-320)+'px';tip.style.top=(box.bottom+8>innerHeight-60?box.top-48:box.bottom+8)+'px';});
-    document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))tip.hidden=true;});
-    document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){const b=el.getBoundingClientRect();setTipContent(el);tip.hidden=false;tip.style.left=Math.min(b.left,innerWidth-320)+'px';tip.style.top=b.bottom+8+'px';}});document.addEventListener('focusout',()=>tip.hidden=true);
+    const hideTip = e => { e.currentTarget.getElementById('demoHoverTip').hidden = true; };
+    onDocument('pointerover', showTip);
+    onDocument('pointerout', e => { if (e.target.closest('[data-tip]')) hideTip(e); });
+    onDocument('focusin', showTip);
+    onDocument('focusout', hideTip);
     // v51: the drawer physically squeezes the stage. ResizeObserver on the right pane
     // keeps all four schemes 1:1 pixel-matched through the 320ms width transition.
     let stageFrame=0,lastStageW=0,lastStageH=0,lastDrawerW=drawerInnerWidth();
@@ -6773,6 +6845,7 @@ import { persistView, loadSavedViewState } from './src/core/session.js?v=132';
   }
 
   // ---------- Boot ----------
+  if (desktop) desktop.runAction = desktopAction;
   wireStaticEvents();
   const params = new URLSearchParams(location.search);
   const saved = loadSavedViewState();
