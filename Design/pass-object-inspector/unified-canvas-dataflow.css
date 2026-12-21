@@ -1,0 +1,654 @@
+@import url('./unified-canvas-diagnostics.css');
+
+/* ============================================================================
+ * Pass Unified Dataflow Edition (In-Canvas Integrated Architecture)
+ * - Data Allocation fuses directly into .pu-mem-band (GM ⇄ Pipe ⇄ SRAM Watermark)
+ * - Data Dependency fuses directly above scope.qk-pv inside .pu-viewport
+ * ============================================================================ */
+
+.pu-heading-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pu-edition-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(147, 197, 253, 0.95);
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.34);
+  white-space: nowrap;
+}
+
+.pu-legend-key .k-anti {
+  background: transparent;
+  border-top: 2px dashed #f87171;
+  height: 0;
+}
+
+/* ============================================================================
+ * 1. IN-BAND DATA ALLOCATION (Fused inside .pu-mem-band in infinite canvas)
+ * ============================================================================ */
+
+.pu-mem-band.has-df-alloc {
+  height: auto !important;
+  padding-bottom: 14px;
+}
+
+.df-inband-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.df-inband-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.df-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.34);
+  white-space: nowrap;
+}
+
+.df-inband-caption {
+  font-size: 11px;
+  color: rgba(203, 213, 225, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.df-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
+}
+
+.df-filter-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.78);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.df-filter-btn:hover {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.df-filter-btn.is-active {
+  color: #f8fafc;
+  background: rgba(59, 130, 246, 0.32);
+}
+
+/* GM / HBM Boundary Allocation Strip embedded inside .pu-mem-band */
+.df-gm-inband-section {
+  position: relative;
+  margin: 10px 14px 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(12, 16, 24, 0.72);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+}
+
+.df-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.df-section-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(147, 197, 253, 0.9);
+}
+
+.df-section-stat {
+  font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(148, 163, 184, 0.88);
+}
+
+.df-gm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 6px;
+}
+
+.df-gm-chip {
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(20, 25, 36, 0.85);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+.df-gm-chip:hover {
+  border-color: rgba(96, 165, 250, 0.6);
+  background: rgba(30, 41, 59, 0.82);
+}
+
+.df-gm-chip.is-selected {
+  border-color: #60a5fa;
+  background: rgba(37, 99, 235, 0.26);
+  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.4);
+}
+
+.df-gm-chip.is-traced {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.24);
+}
+
+.df-gm-chip.is-dimmed {
+  opacity: 0.34;
+}
+
+.df-gm-chip.is-unborn {
+  opacity: 0.42;
+  border-style: dashed;
+}
+
+.df-gm-chip.is-pass-injected {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(120, 53, 15, 0.22);
+}
+
+.df-gm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.df-gm-name {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.df-gm-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 9.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(148, 163, 184, 0.9);
+}
+
+.df-gm-addr {
+  font-size: 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(148, 163, 184, 0.66);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.df-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.df-tag.t-in { color: #93c5fd; background: rgba(59, 130, 246, 0.16); }
+.df-tag.t-out { color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
+.df-tag.t-idx { color: #c4b5fd; background: rgba(139, 92, 246, 0.16); }
+.df-tag.t-pipe { color: #fcd34d; background: rgba(245, 158, 11, 0.2); }
+.df-tag.t-warn { color: #fca5a5; background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(248, 113, 113, 0.35); }
+.df-tag.t-crit { color: #fde68a; background: rgba(245, 158, 11, 0.24); border: 1px solid rgba(251, 191, 36, 0.42); }
+
+/* Footer inside .pu-mem-band: Real P36 Pipe Slots + SRAM Alloc Summary + PH-MR-001 */
+.df-mem-footer-inband {
+  margin: 10px 14px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.df-sram-pipe-row {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 8px;
+}
+
+.df-subpanel {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(12, 16, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.df-pipe-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.df-pipe-mini {
+  text-align: left;
+  padding: 5px 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(30, 27, 22, 0.58);
+  color: #f1f5f9;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.df-pipe-mini.is-unborn {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.df-pipe-mini.is-selected,
+.df-pipe-mini:hover {
+  border-color: #fbbf24;
+  background: rgba(120, 53, 15, 0.28);
+}
+
+.df-sram-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.df-sram-pill {
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(20, 25, 36, 0.85);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.df-sram-pill:hover {
+  border-color: #60a5fa;
+  color: #fff;
+}
+
+.df-sram-pill.is-selected,
+.df-sram-pill.is-traced {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.28);
+  color: #f8fafc;
+}
+
+.df-sram-pill.is-dimmed {
+  opacity: 0.32;
+}
+
+.df-sram-pill.is-degraded {
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(127, 29, 29, 0.26);
+  color: #fecaca;
+}
+
+.df-pool-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.df-hint-banner {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.36);
+  font-size: 11px;
+  color: #fecaca;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Highlight native watermark tier when traced from GM chip */
+.pu-mem-tier.is-df-tier-traced {
+  outline: 1.5px solid rgba(56, 189, 248, 0.72);
+  border-radius: 8px;
+  background: rgba(14, 116, 144, 0.12);
+}
+
+/* ============================================================================
+ * 2. IN-CANVAS DATA DEPENDENCY BAND (Positioned above scope.qk-pv inside viewport)
+ * ============================================================================ */
+
+.pu-dep-band-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.df-dep-band {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 14px;
+  background: rgba(15, 19, 28, 0.9);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+  color: #e5e7eb;
+  overflow: hidden;
+}
+
+.df-dep-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.df-dep-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.68fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.df-dep-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.df-dep-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.82));
+  border: 1px solid rgba(96, 165, 250, 0.46);
+}
+
+.df-center-title {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #f8fafc;
+}
+
+.df-center-kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 8px;
+  font-size: 10px;
+  margin: 0;
+}
+
+.df-center-kv dt { color: rgba(148, 163, 184, 0.82); }
+.df-center-kv dd {
+  margin: 0;
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #f1f5f9;
+}
+
+.df-task-card {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(18, 22, 33, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.df-task-card.is-critical {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(69, 44, 15, 0.25);
+}
+
+.df-task-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.df-task-name {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #f8fafc;
+}
+
+.df-task-timing {
+  font-size: 9.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(148, 163, 184, 0.9);
+}
+
+.df-task-card.is-critical .df-task-timing {
+  color: #fde68a;
+}
+
+.df-edge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.df-edge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+}
+
+.df-edge-pill.src-tensormap {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(14, 116, 144, 0.2);
+  color: #bae6fd;
+}
+
+.df-edge-pill.src-explicit {
+  border-style: dashed;
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(180, 83, 9, 0.2);
+  color: #fde68a;
+}
+
+.df-edge-pill.src-creator {
+  border-style: dotted;
+  border-color: rgba(148, 163, 184, 0.36);
+  background: rgba(148, 163, 184, 0.08);
+  color: #cbd5e1;
+}
+
+.df-edge-pill.is-selected {
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+
+.df-edge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.src-tensormap .df-edge-dot { background: #38bdf8; }
+.src-explicit .df-edge-dot { background: #fbbf24; }
+.src-creator .df-edge-dot { background: #94a3b8; }
+
+.df-intra-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.df-intra-card {
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(18, 22, 33, 0.85);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.df-intra-card.kind-anti {
+  border-style: dashed;
+  border-color: rgba(248, 113, 113, 0.58);
+  background: rgba(127, 29, 29, 0.24);
+}
+
+.df-intra-card.kind-pipe { border-color: rgba(251, 191, 36, 0.36); }
+.df-intra-card.kind-index { border-color: rgba(167, 139, 250, 0.4); }
+.df-intra-card.is-inactive { opacity: 0.36; }
+.df-intra-card.is-selected { box-shadow: 0 0 0 1.5px #60a5fa; }
+
+.df-intra-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.df-intra-path {
+  font-size: 9.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: rgba(148, 163, 184, 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Hide legacy 2-box task nodes when our upgraded in-canvas dependency band is active */
+body.pu-dataflow-edition.df-dep-active [data-node-id="task.plan"],
+body.pu-dataflow-edition.df-dep-active [data-node-id="task.qk-pv"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Highlight canvas node traced from Memory Allocation or Data Dependency */
+.pu-nodes-layer .is-df-traced {
+  outline: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.24), 0 10px 28px rgba(14, 165, 233, 0.28) !important;
+}
+
+/* Inspector additions */
+.df-insp-section {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.df-insp-section:last-child { border-bottom: 0; }
+.df-insp-kicker {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #93c5fd;
+  margin-bottom: 6px;
+}
+.df-insp-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f8fafc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin: 0 0 6px;
+}
+.df-insp-dl {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 5px 8px;
+  margin: 0;
+  font-size: 11.5px;
+}
+.df-insp-dl dt { color: rgba(148, 163, 184, 0.85); }
+.df-insp-dl dd {
+  margin: 0;
+  color: #f1f5f9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  word-break: break-all;
+}
+.df-insp-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.df-insp-gm-item {
+  padding: 8px 9px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.df-insp-gm-item:last-child {
+  margin-bottom: 0;
+}

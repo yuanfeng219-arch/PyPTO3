@@ -793,6 +793,18 @@
         tags: ["UX-3", "Python DSL", "IR Diff", "Memory Overlap", "32B Stride", "Ring Heap", "Data Movement"]
       },
       {
+        title: "Pass 编译诊断 · qk_pv 数据分配与依赖视角",
+        subtitle: "GM ⇄ Pipe ⇄ 片上 SRAM 三层分配追踪 + 1-hop TensorMap/Explicit 依赖与反依赖",
+        category: "开发工具",
+        status: "新增",
+        version: "07 / Dataflow",
+        updatedAt: "2026-12-18",
+        description: "基于 DeepSeek V4 l3_decode_csa 真实编译与运行时 DFX 数据（deps.json / chip_swimlane_records.json / P36 & P40 dump）构建的新版本：在保留编译诊断、Pass 时间轴与 IR 对照基础上，新增「数据分配」（14 个 GM Tensor ⇄ 跨核 Pipe 槽位 ⇄ 5 个片上 SRAM 池双向追踪 + PH-MR-001 退化高亮）与「数据依赖」（qk_pv 1-hop 邻域 17 入边/4 出边、TensorMap/Creator/Explicit 筛选、真机关键路径提前量与 P35 复用反依赖）。",
+        href: "Design/pass-object-inspector/pass-unified-dataflow.html",
+        preview: "Design/assets/launch-previews/pass-atlas.png",
+        tags: ["Data Allocation", "Data Dependency", "TensorMap", "GM-SRAM", "PH-MR-001", "qk_pv"]
+      },
+      {
         title: "Pass 编译诊断 · 错误与预警列表",
         subtitle: "右侧错误与预警列表 + 5 类典型编译问题定位 · P11 数据块变化与源码修复",
         category: "开发工具",
@@ -817,6 +829,7 @@
           { label: "原版", href: "Design/pass-object-inspector/pass-unified.html" },
           { label: "高保真", href: "Design/pass-object-inspector/pass-unified-optimized.html" },
           { label: "错误与预警版", href: "Design/pass-object-inspector/pass-unified-diagnostics.html" },
+          { label: "数据分配与依赖版", href: "Design/pass-object-inspector/pass-unified-dataflow.html" },
           { label: "UX-3 透视版", href: "Design/pass-object-inspector/pass-unified-ux3.html" }
         ],
         preview: "Design/assets/launch-previews/pass-atlas.png",

@@ -4278,75 +4278,187 @@
                 <circle r="19" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2"/>
                 <path d="M -5,0 L 5,0 M 1,-4 L 5.5,0 L 1,4" fill="none" stroke="currentColor" stroke-opacity="0.58" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
               </g>
-              <!-- 同源观测数据分别支持计算与核验 -->
-              <g transform="translate(502 34)">
-                <text y="14" class="mono" font-size="11" font-weight="800" letter-spacing="1.4" fill="var(--primary)">02 / HUMAN × AI · STAGE 3.0</text>
-                <text y="44" font-size="20.5" font-weight="700" fill="currentColor">同一份观测数据，支撑 AI 迭代与人的判断</text>
-                <path d="M0 60H744" stroke="currentColor" stroke-opacity=".1"/>
-                <rect x="82" y="84" width="580" height="66" rx="12" fill="var(--surface-2)" stroke="var(--border)"/>
-                <path d="M108 118h14l6 -12 8 26 8 -33 8 19h16" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linejoin="round"/>
-                <text x="186" y="123" font-size="17" font-weight="700" fill="currentColor">跨层观测数据</text>
-                <path d="M320 103V131" stroke="var(--border-strong)"/>
-                <text x="344" y="122" font-size="14" fill="var(--text-2)">性能指标　·　执行轨迹　·　评测结果</text>
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <!-- RIGHT ZONE (60%): STAGE 3.0 · 同源观测底座 × 人机共读双向闭环       -->
+              <!-- ══════════════════════════════════════════════════════════════════ -->
+              <g transform="translate(502, 34)">
+                <text x="0" y="14" class="mono" font-size="11" font-weight="800" letter-spacing="1.4" fill="var(--primary)">02 / STAGE 3.0 · HUMAN × AI CO-READ</text>
+                <text x="0" y="44" font-size="20.5" font-weight="700" fill="currentColor">同源观测底座：双向支撑 AI 迭代与人的裁决</text>
+                <text x="744" y="42" text-anchor="end" font-size="11.5" font-weight="600" fill="currentColor" opacity="0.5">一次采集 · 机读契约 × 人读证据</text>
+                <line x1="0" y1="60" x2="744" y2="60" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
 
-                <g fill="none" stroke-width="1.8">
-                  <path d="M372 150V174H192Q180 174 180 186V201" stroke="var(--violet)" marker-end="url(#p4ArrViolet)"/>
-                  <path d="M372 150V174H552Q564 174 564 186V201" stroke="var(--primary)" marker-end="url(#p4ArrBlue)"/>
-                </g>
-                <circle cx="372" cy="174" r="4" fill="var(--primary)"/>
+                <!-- ─── TOP SHARED SOURCE BUS: 同源跨层观测底座 ─── -->
+                <g transform="translate(0, 74)">
+                  <rect x="0" y="0" width="744" height="60" rx="12" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.2"/>
+                  <line x1="20" y1="0" x2="188" y2="0" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="24" cy="30" r="9" fill="var(--primary)" fill-opacity="0.14"/>
+                  <circle cx="24" cy="30" r="4.2" fill="var(--primary)"/>
+                  <text x="42" y="23" class="mono" font-size="9" font-weight="800" fill="var(--primary)" letter-spacing="0.6">UNIFIED OBSERVABILITY</text>
+                  <text x="42" y="43" font-size="15" font-weight="800" fill="currentColor">同源跨层观测底座</text>
+                  <line x1="206" y1="14" x2="206" y2="46" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>
 
-                <g transform="translate(0 208)" fill="var(--violet)">
-                  <rect width="360" height="260" rx="16" fill="var(--violet-soft)" stroke="var(--violet)" stroke-opacity=".32"/>
-                  <text x="22" y="30" font-size="11" class="mono" font-weight="700" letter-spacing="1.2">AI / FEEDBACK</text>
-                  <text x="22" y="62" font-size="22" font-weight="800">AI 需要可计算的反馈</text>
-                  <rect x="22" y="82" width="316" height="102" rx="10" fill="var(--surface)"/>
-                  <g font-size="12" font-weight="600" text-anchor="middle">
-                    <g transform="translate(70 120)">
-                      <rect x="-23" y="-17" width="46" height="34" rx="5" fill="var(--violet-soft)" stroke="var(--violet)"/>
-                      <path d="M-10 -17V17M-23 -6H23M-23 6H23" stroke="var(--violet)"/>
-                      <text y="47">读取指标</text>
-                    </g>
-                    <g transform="translate(180 120)">
-                      <path d="M-24 16H24M-24 -8H24" stroke="var(--violet)" stroke-dasharray="3 3"/>
-                      <path d="M-16 14V2M-5 14V-4M6 14V-16M17 14V-12" stroke="var(--violet)" stroke-width="7"/>
-                      <text y="47">计算差异</text>
-                    </g>
-                    <g transform="translate(290 120)">
-                      <path d="M15 -8A17 17 0 0 0 -17 0M-15 8A17 17 0 0 0 17 0M15 -17V-8H6M-15 17V8H-6" fill="none" stroke="var(--violet)" stroke-width="2.4"/>
-                      <text y="47">调整策略</text>
-                    </g>
-                    <path d="M105 120H143M215 120H253" stroke="var(--violet)" stroke-width="1.6" marker-end="url(#p4ArrViolet)"/>
+                  <!-- 4 Semantic Signal Pills -->
+                  <g font-size="11.5" font-weight="600" text-anchor="middle">
+                    <rect x="222" y="17" width="114" height="26" rx="13" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>
+                    <text x="279" y="34" fill="currentColor" opacity="0.78">统一对象 ID</text>
+
+                    <rect x="344" y="17" width="126" height="26" rx="13" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>
+                    <text x="407" y="34" fill="currentColor" opacity="0.78">性能与硬件指标</text>
+
+                    <rect x="478" y="17" width="124" height="26" rx="13" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>
+                    <text x="540" y="34" fill="currentColor" opacity="0.78">IR / Trace 轨迹</text>
+
+                    <rect x="610" y="17" width="118" height="26" rx="13" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>
+                    <text x="669" y="34" fill="currentColor" opacity="0.78">独立评测基线</text>
                   </g>
-                  <text x="22" y="215" font-size="15" fill="var(--text-2)">指标有明确的对象、单位和判定条件，</text>
-                  <text x="22" y="239" font-size="15" fill="var(--text-2)">Agent 才能比较结果，决定下一步行动。</text>
                 </g>
 
-                <g transform="translate(384 208)" fill="var(--primary)">
-                  <rect width="360" height="260" rx="16" fill="var(--primary-soft)" stroke="var(--primary)" stroke-opacity=".32"/>
-                  <text x="22" y="30" font-size="11" class="mono" font-weight="700" letter-spacing="1.2">HUMAN / EVIDENCE</text>
-                  <text x="22" y="62" font-size="22" font-weight="800">人需要可验证的证据</text>
-                  <rect x="22" y="82" width="316" height="102" rx="10" fill="var(--surface)"/>
-                  <g font-size="12" font-weight="600" text-anchor="middle">
-                    <g transform="translate(70 120)">
-                      <path d="M-23 -12H23M-23 0H9M-23 12H17" stroke="var(--primary)" stroke-width="6"/>
-                      <text y="47">对照基线</text>
-                    </g>
-                    <g transform="translate(180 120)">
-                      <path d="M-23 -14H11M-15 -4H2M-8 6H3" stroke="var(--primary)" stroke-width="5"/>
-                      <circle cx="8" cy="2" r="12" stroke="var(--primary)" stroke-width="2" fill="var(--primary-soft)"/>
-                      <path d="M17 11L25 19" stroke="var(--primary)" stroke-width="3"/>
-                      <text y="47">追溯来源</text>
-                    </g>
-                    <g transform="translate(290 120)">
-                      <circle r="18" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
-                      <path d="M-9 0L-2 7L10 -7" stroke="var(--primary)" stroke-width="3" fill="none"/>
-                      <text y="47">核验结论</text>
-                    </g>
-                    <path d="M105 120H143M215 120H253" stroke="var(--primary)" stroke-width="1.6" marker-end="url(#p4ArrBlue)"/>
-                  </g>
-                  <text x="22" y="215" font-size="15" fill="var(--text-2)">结论能追溯到原始记录和独立评测，</text>
-                  <text x="22" y="239" font-size="15" fill="var(--text-2)">开发者才能判断收益、风险与适用范围。</text>
+                <!-- ─── DUAL-PROTOCOL ROUTING BUS ─── -->
+                <g fill="none" stroke-width="1.6">
+                  <line x1="372" y1="134" x2="372" y2="150" stroke="currentColor" stroke-opacity="0.28"/>
+                  <path d="M 372,150 L 185,150 Q 173,150 173,162 L 173,170" stroke="var(--violet)" marker-end="url(#p4ArrViolet)"/>
+                  <path d="M 372,150 L 559,150 Q 571,150 571,162 L 571,170" stroke="var(--primary)" marker-end="url(#p4ArrBlue)"/>
                 </g>
+                <circle cx="372" cy="150" r="3.8" fill="var(--primary)"/>
+
+                <!-- Protocol Contract Tags on Bus -->
+                <g text-anchor="middle" font-size="10" font-weight="700">
+                  <rect x="208" y="140" width="128" height="20" rx="10" fill="var(--surface)" stroke="var(--violet)" stroke-opacity="0.38" stroke-width="1"/>
+                  <text x="272" y="153.5" fill="var(--violet)" class="mono">CLI / JSON 原子契约</text>
+
+                  <rect x="412" y="140" width="120" height="20" rx="10" fill="var(--surface)" stroke="var(--primary)" stroke-opacity="0.42" stroke-width="1"/>
+                  <text x="472" y="153.5" fill="var(--primary)">交互式证据画布</text>
+                </g>
+
+                <!-- ─── LEFT CARD: AI / COMPUTABLE FEEDBACK ─── -->
+                <g transform="translate(0, 174)">
+                  <rect x="0" y="0" width="346" height="224" rx="14" fill="var(--surface)" stroke="var(--violet)" stroke-opacity="0.38" stroke-width="1.3"/>
+                  <path d="M 14,1 H 332 A 13,13 0 0 1 345,14 V 62 H 1 V 14 A 13,13 0 0 1 14,1 Z" fill="var(--violet)" fill-opacity="0.035"/>
+                  <circle cx="22" cy="23" r="8" fill="var(--violet)" fill-opacity="0.14"/>
+                  <circle cx="22" cy="23" r="4" fill="var(--violet)"/>
+                  <text x="36" y="27" class="mono" font-size="10" font-weight="800" fill="var(--violet)" letter-spacing="0.8">AI · COMPUTABLE FEEDBACK</text>
+                  <rect x="268" y="13" width="60" height="20" rx="10" fill="var(--violet-soft)" stroke="var(--violet)" stroke-opacity="0.28" stroke-width="1"/>
+                  <text x="298" y="26.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--violet)">机器闭环</text>
+                  <text x="18" y="52" font-size="17" font-weight="800" fill="currentColor">AI 需要可计算的反馈</text>
+                  <line x1="18" y1="63" x2="328" y2="63" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
+
+                  <!-- Precision Schematic: Structured Telemetry Contract -> Computable Convergence Loop -->
+                  <rect x="18" y="73" width="310" height="86" rx="10" fill="var(--surface-2)" stroke="currentColor" stroke-opacity="0.09" stroke-width="1"/>
+
+                  <!-- Sub-panel A: Structured Contract Snippet -->
+                  <rect x="28" y="83" width="134" height="66" rx="7" fill="var(--surface)" stroke="var(--violet)" stroke-opacity="0.28" stroke-width="1"/>
+                  <text x="36" y="96" class="mono" font-size="8" font-weight="700" fill="currentColor" opacity="0.42" letter-spacing="0.6">STRUCTURED SIGNAL</text>
+                  <line x1="36" y1="101" x2="154" y2="101" stroke="currentColor" stroke-opacity="0.07"/>
+                  <text x="36" y="114" class="mono" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.82">obj: Matmul_L12</text>
+                  <text x="36" y="128" class="mono" font-size="9.5" font-weight="800" fill="var(--violet)">Δlat: -18.4%</text>
+                  <rect x="118" y="118" width="36" height="13" rx="6.5" fill="var(--emerald-soft)"/>
+                  <text x="136" y="127.5" text-anchor="middle" class="mono" font-size="8" font-weight="800" fill="var(--emerald)">PASS</text>
+                  <text x="36" y="142" class="mono" font-size="9" fill="currentColor" opacity="0.56">bound: MTE2 · 84%</text>
+
+                  <!-- Arrow -->
+                  <line x1="165" y1="116" x2="181" y2="116" stroke="var(--violet)" stroke-width="1.5" marker-end="url(#p4ArrViolet)"/>
+
+                  <!-- Sub-panel B: 3-Step Auto Convergence Rail -->
+                  <g font-size="10.5" font-weight="700">
+                    <rect x="186" y="83" width="122" height="19" rx="5" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+                    <text x="195" y="96" class="mono" font-size="9" font-weight="800" fill="var(--violet)" opacity="0.78">01</text>
+                    <text x="212" y="96" fill="currentColor" opacity="0.78">统一口径读取</text>
+
+                    <rect x="186" y="106.5" width="122" height="19" rx="5" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+                    <text x="195" y="119.5" class="mono" font-size="9" font-weight="800" fill="var(--violet)" opacity="0.85">02</text>
+                    <text x="212" y="119.5" fill="currentColor" opacity="0.82">量化归因 Δ</text>
+
+                    <rect x="186" y="130" width="122" height="19" rx="5" fill="var(--violet-soft)" stroke="var(--violet)" stroke-opacity="0.45" stroke-width="1"/>
+                    <text x="195" y="143" class="mono" font-size="9" font-weight="800" fill="var(--violet)">03</text>
+                    <text x="212" y="143" fill="var(--violet)">剪枝与策略收敛</text>
+
+                    <!-- Loop-back dashed arc -->
+                    <path d="M 308,139.5 C 321,139.5 321,92.5 310,92.5" fill="none" stroke="var(--violet)" stroke-opacity="0.58" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+                    <path d="M 313,89.5 L 309,92.5 L 313,95.5" fill="none" stroke="var(--violet)" stroke-opacity="0.72" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- Insight Copy -->
+                  <text x="18" y="182" font-size="13" font-weight="700" fill="currentColor" opacity="0.88">对象可寻址、口径唯一、门禁可计算</text>
+                  <text x="18" y="203" font-size="12" fill="currentColor" opacity="0.56">Agent 无需“看图猜日志”，以实测 Δ 信号驱动多路寻优</text>
+                </g>
+
+                <!-- ─── CENTER SYNERGY BRIDGE: 人机双向协同闭环 ─── -->
+                <g transform="translate(346, 174)">
+                  <text x="26" y="85" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--violet)">候选归因</text>
+                  <line x1="4" y1="98" x2="46" y2="98" stroke="var(--violet)" stroke-width="1.5" marker-end="url(#p4ArrViolet)"/>
+
+                  <line x1="48" y1="132" x2="6" y2="132" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#p4ArrBlue)"/>
+                  <text x="26" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--primary)">纠偏门禁</text>
+                </g>
+
+                <!-- ─── RIGHT CARD: HUMAN / VERIFIABLE EVIDENCE ─── -->
+                <g transform="translate(398, 174)">
+                  <rect x="0" y="0" width="346" height="224" rx="14" fill="var(--surface)" stroke="var(--primary)" stroke-opacity="0.55" stroke-width="1.5"/>
+                  <path d="M 14,1 H 332 A 13,13 0 0 1 345,14 V 62 H 1 V 14 A 13,13 0 0 1 14,1 Z" fill="var(--primary)" fill-opacity="0.045"/>
+                  <circle cx="22" cy="23" r="4.8" fill="var(--primary)" filter="url(#p4Glow)"/>
+                  <circle cx="22" cy="23" r="1.8" fill="#fff"/>
+                  <text x="36" y="27" class="mono" font-size="10" font-weight="800" fill="var(--primary)" letter-spacing="0.8">HUMAN · VERIFIABLE EVIDENCE</text>
+                  <rect x="268" y="13" width="60" height="20" rx="10" fill="var(--primary-soft)" stroke="var(--primary-border)" stroke-width="1"/>
+                  <text x="298" y="26.5" text-anchor="middle" font-size="10" font-weight="700" fill="var(--primary)">专家裁决</text>
+                  <text x="18" y="52" font-size="17" font-weight="800" fill="currentColor">人需要可验证的证据</text>
+                  <line x1="18" y1="63" x2="328" y2="63" stroke="var(--primary)" stroke-opacity="0.16" stroke-width="1"/>
+
+                  <!-- Precision Schematic: Baseline Diff -> Source Lineage -> Gate Verdict -->
+                  <rect x="18" y="73" width="310" height="86" rx="10" fill="var(--surface-2)" stroke="var(--primary)" stroke-opacity="0.14" stroke-width="1"/>
+
+                  <!-- Stage 1: Baseline Diff -->
+                  <rect x="26" y="83" width="96" height="66" rx="7" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>
+                  <text x="34" y="96" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.72">基线对照</text>
+                  <line x1="34" y1="101" x2="114" y2="101" stroke="currentColor" stroke-opacity="0.07"/>
+                  <text x="34" y="113" class="mono" font-size="8" fill="currentColor" opacity="0.46">Base</text>
+                  <rect x="57" y="107" width="54" height="7" rx="3.5" fill="currentColor" fill-opacity="0.2"/>
+                  <text x="34" y="128" class="mono" font-size="8" font-weight="700" fill="var(--primary)">Cand</text>
+                  <rect x="57" y="122" width="40" height="7" rx="3.5" fill="var(--primary)"/>
+                  <text x="34" y="142" class="mono" font-size="8.5" font-weight="800" fill="var(--primary)">-18.4% 收益</text>
+
+                  <!-- Arrow 1 -->
+                  <line x1="124" y1="116" x2="133" y2="116" stroke="var(--primary)" stroke-width="1.4" marker-end="url(#p4ArrBlue)"/>
+
+                  <!-- Stage 2: Traceable Lineage -->
+                  <rect x="136" y="83" width="96" height="66" rx="7" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>
+                  <text x="144" y="96" font-size="9.5" font-weight="700" fill="currentColor" opacity="0.72">原貌穿透</text>
+                  <line x1="144" y1="101" x2="224" y2="101" stroke="currentColor" stroke-opacity="0.07"/>
+                  <line x1="148" y1="109" x2="148" y2="139" stroke="var(--primary)" stroke-opacity="0.35" stroke-width="1.2"/>
+                  <circle cx="148" cy="110" r="2.2" fill="var(--primary)"/>
+                  <text x="156" y="113" font-size="9" font-weight="600" fill="currentColor" opacity="0.78">IR / 源码锚点</text>
+                  <circle cx="148" cy="124" r="2.2" fill="var(--primary)"/>
+                  <text x="156" y="127" font-size="9" font-weight="600" fill="currentColor" opacity="0.78">Trace 泳道</text>
+                  <circle cx="148" cy="138" r="2.2" fill="var(--primary)"/>
+                  <text x="156" y="141" font-size="9" font-weight="600" fill="currentColor" opacity="0.78">独立精度评测</text>
+
+                  <!-- Arrow 2 -->
+                  <line x1="234" y1="116" x2="243" y2="116" stroke="var(--primary)" stroke-width="1.4" marker-end="url(#p4ArrBlue)"/>
+
+                  <!-- Stage 3: Gate Verdict -->
+                  <rect x="246" y="83" width="74" height="66" rx="7" fill="var(--primary-soft)" stroke="var(--primary)" stroke-opacity="0.45" stroke-width="1"/>
+                  <text x="283" y="96" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--primary)">门禁裁决</text>
+                  <circle cx="283" cy="117" r="12" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.6"/>
+                  <path d="M 278,117 L 281.5,120.5 L 288.5,113" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="283" y="142" text-anchor="middle" font-size="9" font-weight="700" fill="var(--primary)">采纳 / 纠偏</text>
+
+                  <!-- Insight Copy -->
+                  <text x="18" y="182" font-size="13" font-weight="700" fill="currentColor" opacity="0.88">结论前置、基线可比、原貌一键穿透</text>
+                  <text x="18" y="203" font-size="12" fill="currentColor" opacity="0.56">每条结论锚定原始记录与独立评测，防幻觉可拍板</text>
+                </g>
+
+                <!-- ─── BOTTOM TELEMETRY DATUM BAR (ALIGNED WITH LEFT ZONE y=418) ─── -->
+                <line x1="0" y1="418" x2="744" y2="418" stroke="currentColor" stroke-opacity="0.1" stroke-width="1"/>
+                <text x="0" y="438" class="mono" font-size="10" font-weight="700" fill="currentColor" opacity="0.42" letter-spacing="1">SHARED TRUTH</text>
+                <text x="0" y="461" font-size="14" font-weight="700" fill="currentColor" opacity="0.72">同源语义 · 消除人机割裂</text>
+
+                <line x1="238" y1="428" x2="238" y2="466" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+                <text x="256" y="438" class="mono" font-size="10" font-weight="800" fill="var(--primary)" opacity="0.88" letter-spacing="1">CO-READ CORE</text>
+                <circle cx="262" cy="456" r="3.6" fill="var(--primary)"/>
+                <text x="274" y="461" font-size="14.5" font-weight="800" fill="var(--primary)">机器可算 × 人类可核验</text>
+
+                <line x1="498" y1="428" x2="498" y2="466" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+                <text x="516" y="438" class="mono" font-size="10" font-weight="700" fill="currentColor" opacity="0.42" letter-spacing="1">OPEN CONTRACT</text>
+                <text x="516" y="461" font-size="14" font-weight="600" fill="currentColor" opacity="0.72">开放原子契约 · 适配多 Agent</text>
               </g>
             </svg>
           </div>
