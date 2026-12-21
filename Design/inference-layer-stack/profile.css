@@ -179,13 +179,16 @@ body.perf-mode #trace-workspace .lingqu-heading {position:relative}
 #perf-controls b {min-width:34px;text-align:center;margin:0 4px 0 9px;font-weight:550}
 #perf-controls i {height:14px;width:1px;background:var(--line);margin:0 5px}
 #perf-controls button,#perf-controls select {padding:6px 10px}
-#perf-summary {margin-top:22px;width:198px}
+body.perf-mode #identity {top:96px}
+body.perf-mode #identity > h2,
+body.perf-mode #identity > h3 {display:none}
+#perf-summary {margin-top:0;width:214px}
 body.rank-split #perf-summary {position:fixed;left:24px;top:calc(var(--pane-top,136px) + 34px);margin-top:0;z-index:13}
 @media(max-width:760px){
   body.rank-split #perf-summary {left:16px;top:calc(var(--pane-top,124px) + 26px)}
 }
-#perf-summary strong {font-size:24px;font-weight:450}
-#perf-summary small {font-size:13px;color:var(--muted)}
+#perf-summary strong {font:500 32px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#perf-summary small {font:400 13px/1 var(--font-sans);color:var(--muted);letter-spacing:0}
 #perf-summary div:not(.p-stack) {line-height:23px;color:var(--muted)}
 #perf-summary span {float:right;color:var(--ink)}
 #perf-summary button {margin-top:14px;background:var(--surface);color:var(--ink)}

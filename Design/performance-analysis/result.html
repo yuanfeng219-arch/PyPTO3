@@ -662,6 +662,107 @@ body.cpi-host .lane-toolbar-group .lane-toolbar{position:static;transform:none;t
 <link rel="stylesheet" href="./vendor/liquid-glass-controls/liquid-glass.css?v=final-v2"><link rel="stylesheet" href="./liquid-final.css?v=8"><script defer src="./vendor/liquid-glass-controls/liquid-glass.js?v=final-v2"></script><script defer src="./liquid-final.js?v=8"></script><style>
 /* The task inspector heading does not need a divider. */
 #task-drawer > .drawer-head{border-bottom:0;box-shadow:none}
+  /* Agent stats-lane-only preset (Step 2): show ONLY performance stats + pure 72-core lane (no critical path, no feature overlays, no potential-perf card) */
+  body.agent-stats-lane-only .lane-toolbar-group,
+  body.agent-stats-lane-only #stats-close,
+  body.agent-stats-lane-only .ux1-e2e-bar,
+  body.agent-stats-lane-only #atlas-lead-finding,
+  body.agent-stats-lane-only .atlas-spotlight,
+  body.agent-stats-lane-only #lead-finding,
+  body.agent-stats-lane-only #path-analysis-lane,
+  body.agent-stats-lane-only .trace-pair > .sec:first-child,
+  body.agent-stats-lane-only #analysis-panel-anchor,
+  body.agent-stats-lane-only #lane [data-result-region],
+  body.agent-stats-lane-only #lane [data-result-tag],
+  body.agent-stats-lane-only #lane .task-analysis-area,
+  body.agent-stats-lane-only #lane .task-feature-layer,
+  body.agent-stats-lane-only #lane .ovl-ribbon,
+  body.agent-stats-lane-only #lane .ovl-bands {
+    display: none !important;
+  }
+  body.agent-stats-lane-only .run-header.compact .perf-overview {
+    position: static !important;
+    display: grid !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    padding: 8px 24px 12px !important;
+    height: auto !important;
+    border-bottom: 1px solid #26262b;
+  }
+  body.agent-stats-lane-only .trace-pair {
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  body.agent-stats-lane-only .lane-axis-sticky {
+    padding-top: 0 !important;
+  }
+
+  /* Agent single-dependency-only preset: hide full-workbench chrome and show only the longest single-dependency chain */
+  body.agent-single-only #run-header,
+  body.agent-single-only .ux1-e2e-bar,
+  body.agent-single-only #atlas-lead-finding,
+  body.agent-single-only .atlas-spotlight,
+  body.agent-single-only #lead-finding,
+  body.agent-single-only #path-analysis-lane,
+  body.agent-single-only .trace-pair > .sec:first-child,
+  body.agent-single-only #lane-navigator,
+  body.agent-single-only #analysis-panel-anchor,
+  body.agent-single-only #lane [data-result-region],
+  body.agent-single-only #lane [data-result-tag] {
+    display: none !important;
+  }
+  body.agent-single-only .trace-pair {
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  #agent-single-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #2b2b32;
+    background: #16161a;
+    font-family: var(--font, Inter, sans-serif);
+    flex-shrink: 0;
+  }
+  #agent-single-banner .asb-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  #agent-single-banner .asb-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0f0f4;
+  }
+  #agent-single-banner .asb-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: rgba(253, 86, 68, 0.16);
+    color: #ff7a6b;
+    border: 1px solid rgba(253, 86, 68, 0.35);
+  }
+  #agent-single-banner .asb-chain {
+    font: 11.5px/1.4 var(--mono, monospace);
+    color: #a1a1aa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #agent-single-banner .asb-meta {
+    flex-shrink: 0;
+    font: 500 11.5px var(--mono, monospace);
+    color: #b1ef6b;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(177, 239, 107, 0.1);
+  }
 </style>
 <link rel="stylesheet" href="./result-polish.css?v=21">
 <link rel="stylesheet" href="./inline-lane-style.css">
@@ -2941,6 +3042,48 @@ if (D) {
     _notifyLane: () => ux1LaneListeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } })
   };
   loadRank(D.ranks[0].rank);
+  const agentPreset = new URLSearchParams(location.search).get('agentPreset');
+  if (agentPreset === 'stats-lane-only') {
+    document.body.classList.add('agent-stats-lane-only');
+    ovl.ribbon = false;
+    ovl.bands = false;
+    ovl.marks = false;
+    taskLayer = 'none';
+    laneColor = 'none';
+    laneAll = true;
+    recommendedFocus = null;
+    $('analysis-panel-anchor')?.classList.remove('results-open');
+    $('run-header')?.classList.add('stats-pinned');
+    renderLane();
+  } else if (agentPreset === 'critical-features') {
+    ovl.ribbon = true;
+    ovl.bands = true;
+    taskLayer = 'recommended';
+    renderLane();
+  } else if (agentPreset === 'single-chain-only' && singleChains.length) {
+    document.body.classList.add('agent-single-only');
+    singleSelected = 0;
+    laneView = 'core';
+    laneAll = true;
+    taskLayer = 'none';
+    laneRange = window.SingleDependency.focusRange(singleChains[0], R.launches, R.kpi.windowUs);
+    renderSinglePanel();
+    const chain = singleChains[0];
+    const tag = singleChainTag(chain);
+    const laneSec = $('lane-wrap')?.parentElement;
+    if (laneSec && !$('agent-single-banner')) {
+      const banner = document.createElement('div');
+      banner.id = 'agent-single-banner';
+      banner.innerHTML = `<div class="asb-left"><div class="asb-title"><span>最长单依赖链路 · 任务链 1（${chain.length} 个 Task）</span><span class="asb-tag">${esc(tag.label)}</span></div><div class="asb-chain">${esc(chain.map(singleTaskName).join(' → '))}</div></div><div class="asb-meta">聚焦窗口 ${(laneRange[0]/1000).toFixed(2)} – ${(laneRange[1]/1000).toFixed(2)} ms</div>`;
+      laneSec.prepend(banner);
+    }
+    renderLane();
+    requestAnimationFrame(() => {
+      renderLane();
+      centerSingleChain();
+      setTimeout(centerSingleChain, 180);
+    });
+  }
 }
 })();
 </script>

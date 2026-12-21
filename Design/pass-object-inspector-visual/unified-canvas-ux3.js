@@ -3623,7 +3623,7 @@
     resetDiagSimBaseline();
     state.sim.diagCase = caseId;
     stopMorphAnim();
-    dockView = hasMemoryView(caseId) ? 'memory' : null;
+    dockView = null;
     if (state.showIrDrawer) toggleIrDrawer(false);
 
     if (caseId === 'none') {
@@ -3811,129 +3811,246 @@
 
   function renderInteractiveMorphStage() {
     const t = clamp01(morphT);
-    const tSplit = easeInOut(clamp01(t / 0.5));        // 0..0.5: ND -> NZ block split + column reorder
+    const tSplit = easeInOut(clamp01(t / 0.5));        // 0..0.5: ND -> NZ fractal block split
     const tCast = easeInOut(clamp01((t - 0.5) / 0.5)); // 0.5..1: BF16 (2B) -> FP32 (4B, 2x width)
+    const isNz = tSplit >= 0.5;
 
-    // Color interpolation: ice-blue (#9ed4f7) -> warm amber (#e9bd66)
-    const cr = Math.round(lerpNum(158, 233, tCast));
-    const cg = Math.round(lerpNum(212, 189, tCast));
-    const cb = Math.round(lerpNum(247, 102, tCast));
-    const cellRgb = `rgb(${cr} ${cg} ${cb})`;
-
-    // 8 rows × 12 cols = 96 persistent large tactile cells (2 × 3 fractal blocks of 4×4)
-    const rows = 8, cols = 12, blk = 4;
-    const baseCellW = 31, cellH = 29, gap = 3.5;
-    const curCellW = lerpNum(baseCellW, baseCellW * 1.82, tCast); // Physically inflates ~2x wide!
+    // 4 rows × 12 cols = 48 spacious cells (1 × 3 fractal blocks of 4×4, Format Lab glyph style)
+    const rows = 4, cols = 12, blk = 4;
+    const baseCellW = 42, cellH = 38, gap = 4.5;
+    const curCellW = lerpNum(baseCellW, 62, tCast); // Visually inflates for FP32 +16b overhead
     const blkGapX = lerpNum(0, 22, tSplit);
-    const maxGapY = 18;
-    const blkGapY = lerpNum(0, maxGapY, tSplit);
 
     const totalW = cols * (curCellW + gap) - gap + 2 * blkGapX;
-    const ox = Math.max(24, (860 - totalW) / 2);
-    const oy = 30;
-    const stageHeight = oy + rows * (cellH + gap) - gap + (rows / blk - 1) * maxGapY + 16;
+    const ox = Math.max(18, (860 - totalW) / 2);
+    const oy = 26;
+    const stageHeight = Math.round(oy + rows * (cellH + gap) - gap + 14);
 
     const cellRect = (r, c) => {
-      const br = Math.floor(r / blk), bc = Math.floor(c / blk);
+      const bc = Math.floor(c / blk);
       const x = ox + c * (curCellW + gap) + bc * blkGapX;
-      const y = oy + r * (cellH + gap) + br * blkGapY;
-      return { x, y, br, bc };
+      const y = oy + r * (cellH + gap);
+      return { x, y, br: 0, bc };
     };
 
-    // Draw fractal block frames fading in as tSplit -> 1
+    // Reading order in 4×12 view: ND (row-major) vs NZ (outer block · inner Z row-major)
+    const readingSlotOf = (r, c) => {
+      if (!isNz) return r * cols + c;
+      const bc = Math.floor(c / blk);
+      return bc * (blk * blk) + r * blk + (c % blk);
+    };
+
+    const hr = Math.max(0, Math.min(rows - 1, morphHoverCell.r));
+    const hc = Math.max(0, Math.min(cols - 1, morphHoverCell.c));
+    const hoverSlot = readingSlotOf(hr, hc);
+    const hBc = Math.floor(hc / blk);
+
+    // 1. Fractal block outlines (Format Lab .format-fractal-outline style)
     let blockFrames = '';
     if (tSplit > 0.05) {
-      for (let br = 0; br < 2; br++) {
-        for (let bc = 0; bc < 3; bc++) {
-          const p0 = cellRect(br * blk, bc * blk);
-          const p1 = cellRect(br * blk + blk - 1, bc * blk + blk - 1);
-          const fw = p1.x + curCellW - p0.x + 8;
-          const fh = p1.y + cellH - p0.y + 8;
-          const op = (tSplit * 0.72).toFixed(2);
-          blockFrames += `<rect x="${(p0.x - 4).toFixed(1)}" y="${(p0.y - 4).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="6" fill="${cellRgb}" fill-opacity="${tSplit * 0.07}"/>`;
-          if (br === 0) {
-            const lbl = bc < 2 ? `NZ 块 ${bc}` : '… NZ 块 31';
-            blockFrames += `<text x="${(p0.x - 4 + fw / 2).toFixed(1)}" y="${(p0.y - 10).toFixed(1)}" text-anchor="middle" fill="${cellRgb}" fill-opacity="${op}" font-size="15" font-weight="600" font-family="var(--font-mono)">${lbl}</text>`;
-          }
-        }
+      for (let bc = 0; bc < 3; bc++) {
+        const p0 = cellRect(0, bc * blk);
+        const p1 = cellRect(blk - 1, bc * blk + blk - 1);
+        const fw = p1.x + curCellW - p0.x + 10;
+        const fh = p1.y + cellH - p0.y + 10;
+        const isHoverBlk = bc === hBc;
+        const strokeCol = isHoverBlk ? '#8fb5ff' : '#5a92e6';
+        const strokeOp = (tSplit * (isHoverBlk ? 0.95 : 0.72)).toFixed(2);
+        const fillOp = (tSplit * (isHoverBlk ? 0.11 : 0.05)).toFixed(2);
+        blockFrames += `<rect x="${(p0.x - 5).toFixed(1)}" y="${(p0.y - 5).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}" rx="9" fill="#4369ef" fill-opacity="${fillOp}" stroke="${strokeCol}" stroke-opacity="${strokeOp}" stroke-width="${isHoverBlk ? 2 : 1.6}"/>`;
+        const lbl = bc < 2 ? `NZ 块 ${bc}` : '… NZ 块 31';
+        blockFrames += `<text x="${(p0.x - 5 + fw / 2).toFixed(1)}" y="${(p0.y - 11).toFixed(1)}" text-anchor="middle" fill="#8fa4d4" fill-opacity="${(tSplit * 0.92).toFixed(2)}" font-size="12" font-weight="600" font-family="var(--font-mono)">${lbl}</text>`;
       }
     }
 
-    // Draw all 96 persistent interactive cells + memory-order path on block (0,0)
-    const hr = morphHoverCell.r, hc = morphHoverCell.c;
+    // 2. All 48 Format Lab logical tensor cells (clean indigo + amber expansion bar, no repeated +16b noise)
     let cellsHtml = '';
+    const padHalfW = Math.max(0, curCellW - baseCellW);
+    const showPadHalf = tCast > 0.12 && padHalfW >= 3;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const { x, y, br, bc } = cellRect(r, c);
-        const isHover = r === hr && c === hc;
-        const inFirstBlk = br === 0 && bc === 0;
-        const ndOrder = r * 512 + c;
-        const nzLocal = (c % blk) * blk + (r % blk);
-        const op = isHover ? 1 : inFirstBlk ? (0.42 - (tSplit > 0.5 ? (c % blk) : (r % blk)) * 0.06) : 0.16;
-        cellsHtml += `<rect class="pu-morph-cell" data-mr="${r}" data-mc="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${curCellW.toFixed(1)}" height="${cellH}" rx="3.5" fill="${cellRgb}" fill-opacity="${op.toFixed(2)}"/>`;
-        if (isHover) {
-          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#101216" font-size="13" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${curCellW > 36 ? `FP32` : `${r},${c}`}</text>`;
-        } else if (inFirstBlk && ((tSplit < 0.5 && r === 0) || (tSplit >= 0.5 && c === 0))) {
-          const idxLabel = tSplit < 0.5 ? ndOrder : nzLocal;
-          cellsHtml += `<text x="${(x + curCellW / 2).toFixed(1)}" y="${(y + cellH / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#f4f4f5" font-size="14" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${idxLabel}</text>`;
+        const { x, y } = cellRect(r, c);
+        const slot = readingSlotOf(r, c);
+        const logicalIdx = r * cols + c;
+        const isCursor = r === hr && c === hc;
+        const trailDelta = hoverSlot - slot;
+        const isTrail1 = !isCursor && trailDelta === 1;
+        const isTrail2 = !isCursor && trailDelta === 2;
+        const isCompleted = !isCursor && !isTrail1 && !isTrail2 && slot < hoverSlot;
+
+        let fill = '#5868ee';
+        let txtPrimary = '#ffffff';
+        let txtSub = 'rgba(255,255,255,0.74)';
+        let stroke = 'rgba(255,255,255,0.14)';
+        let strokeW = 1;
+        if (isCursor) {
+          fill = '#04d793';
+          txtPrimary = '#081a13';
+          txtSub = 'rgba(8,26,19,0.78)';
+          stroke = '#ffffff';
+          strokeW = 2;
+        } else if (isTrail1) {
+          fill = '#c7f25a';
+          txtPrimary = '#172005';
+          txtSub = 'rgba(23,32,5,0.76)';
+          stroke = 'rgba(255,255,255,0.28)';
+        } else if (isTrail2) {
+          fill = '#4fe0aa';
+          txtPrimary = '#081a13';
+          txtSub = 'rgba(8,26,19,0.72)';
+          stroke = 'rgba(255,255,255,0.22)';
+        } else if (isCompleted) {
+          fill = '#6349df';
+          stroke = 'rgba(255,255,255,0.18)';
         }
+
+        const dataW = showPadHalf ? baseCellW : curCellW;
+        cellsHtml += `<g class="pu-morph-cell${isCursor ? ' is-cursor' : ''}" data-mr="${r}" data-mc="${c}">`;
+        cellsHtml += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${curCellW.toFixed(1)}" height="${cellH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>`;
+        if (showPadHalf && !isCursor) {
+          const px = x + dataW;
+          const pw = Math.max(2, curCellW - dataW);
+          cellsHtml += `<rect x="${px.toFixed(1)}" y="${(y + 1.5).toFixed(1)}" width="${(pw - 1.5).toFixed(1)}" height="${cellH - 3}" rx="4.5" fill="#ffaa3b" fill-opacity="${(0.86 * tCast).toFixed(2)}" pointer-events="none"/>`;
+        }
+        const cxText = x + (showPadHalf && !isCursor ? dataW / 2 : curCellW / 2);
+        cellsHtml += `<text x="${cxText.toFixed(1)}" y="${(y + 16).toFixed(1)}" text-anchor="middle" fill="${txtPrimary}" font-size="11" font-weight="700" font-family="var(--font-mono)" pointer-events="none">${isCursor && tCast > 0.65 ? `L${logicalIdx}·FP32` : `L${logicalIdx}`}</text>`;
+        cellsHtml += `<text x="${cxText.toFixed(1)}" y="${(y + 29).toFixed(1)}" text-anchor="middle" fill="${txtSub}" font-size="9" font-weight="500" font-family="var(--font-mono)" pointer-events="none">(${r},${c})</text>`;
+        cellsHtml += `</g>`;
       }
     }
 
-    // Animated memory scanline trajectory inside block (0,0) morphing from horizontal ND -> vertical/Z NZ
-    const scanPts = [];
-    for (let k = 0; k < 4; k++) {
-      const pNd = cellRect(0, k);
-      const pNz = cellRect(k, 0);
-      const sx = lerpNum(pNd.x + curCellW / 2, pNz.x + curCellW / 2, tSplit);
-      const sy = lerpNum(pNd.y + cellH / 2, pNz.y + cellH / 2, tSplit);
-      scanPts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+    // 3. Format Lab Z-order / NZ reading-order white trajectory + double-chevron arrowheads (>>)
+    const chevronAt = (x1, y1, x2, y2, frac = 0.5) => {
+      const mx = x1 + (x2 - x1) * frac;
+      const my = y1 + (y2 - y1) * frac;
+      const deg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+      return `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${deg.toFixed(1)})" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M-6,-3.5 L-2,0 L-6,3.5"/><path d="M-1,-3.5 L3,0 L-1,3.5"/></g>`;
+    };
+    const centerOf = (r, c) => {
+      const p = cellRect(r, c);
+      return { x: p.x + curCellW / 2, y: p.y + cellH / 2 };
+    };
+
+    let trajPath = '';
+    let trajConnector = '';
+    let trajChevrons = '';
+    if (!isNz) {
+      const p00 = centerOf(0, 0), p0e = centerOf(0, cols - 1);
+      const p10 = centerOf(1, 0), p1e = centerOf(1, cols - 1);
+      trajPath = `M ${p00.x.toFixed(1)},${p00.y.toFixed(1)} L ${p0e.x.toFixed(1)},${p0e.y.toFixed(1)} L ${p10.x.toFixed(1)},${p10.y.toFixed(1)} L ${p1e.x.toFixed(1)},${p1e.y.toFixed(1)}`;
+      trajChevrons += chevronAt(p00.x, p00.y, p0e.x, p0e.y, 0.3);
+      trajChevrons += chevronAt(p00.x, p00.y, p0e.x, p0e.y, 0.72);
+      trajChevrons += chevronAt(p0e.x, p0e.y, p10.x, p10.y, 0.5);
+      trajChevrons += chevronAt(p10.x, p10.y, p1e.x, p1e.y, 0.5);
+    } else {
+      const zPts = [
+        centerOf(0, 0), centerOf(0, 3),
+        centerOf(1, 0), centerOf(1, 3),
+        centerOf(2, 0), centerOf(2, 3),
+        centerOf(3, 0), centerOf(3, 3)
+      ];
+      trajPath = 'M ' + zPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ');
+      trajChevrons += chevronAt(zPts[0].x, zPts[0].y, zPts[1].x, zPts[1].y, 0.5);
+      trajChevrons += chevronAt(zPts[1].x, zPts[1].y, zPts[2].x, zPts[2].y, 0.5);
+      trajChevrons += chevronAt(zPts[6].x, zPts[6].y, zPts[7].x, zPts[7].y, 0.5);
+
+      const b1Start = centerOf(0, 4);
+      trajConnector = `<path d="M ${zPts[7].x.toFixed(1)},${zPts[7].y.toFixed(1)} L ${b1Start.x.toFixed(1)},${b1Start.y.toFixed(1)}" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+      trajChevrons += chevronAt(zPts[7].x, zPts[7].y, b1Start.x, b1Start.y, 0.5);
     }
-    const scanPath = `<polyline points="${scanPts.join(' ')}" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+
+    const scanOverlay = `
+      <g class="pu-fl-arrows" pointer-events="none">
+        <path d="${trajPath}" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        ${trajConnector}
+        ${trajChevrons}
+      </g>`;
+
+    // 4. Streamlined 1D Physical Slots ribbon (10 spacious slots, sleek amber bottom bar in FP32)
+    const orderedCells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        orderedCells.push({ r, c, slot: readingSlotOf(r, c), logicalIdx: r * cols + c });
+      }
+    }
+    orderedCells.sort((a, b) => a.slot - b.slot);
+    const slotCount = 10;
+    const winStart = Math.max(0, Math.min(orderedCells.length - slotCount, hoverSlot - 3));
+    const visibleSlots = orderedCells.slice(winStart, winStart + slotCount);
+    const isFp32 = tCast > 0.35;
+    const slotsHtml = visibleSlots.map((item) => {
+      const isActive = item.r === hr && item.c === hc;
+      const isTrail = !isActive && hoverSlot - item.slot > 0 && hoverSlot - item.slot <= 2;
+      const cls = (isActive ? ' is-cursor' : isTrail ? ' is-trail' : '') + (isFp32 ? ' is-fp32' : '');
+      return `
+        <button type="button" class="pu-fl-slot pu-morph-cell${cls}" data-mr="${item.r}" data-mc="${item.c}">
+          <span class="pu-fl-slot-off">@${item.slot}</span>
+          <span class="pu-fl-slot-lid">L${item.logicalIdx}</span>
+          <span class="pu-fl-slot-rc">(${item.r},${item.c})</span>
+        </button>`;
+    }).join('');
 
     // Live computed stats for current t
     const curBytes = lerpNum(2, 4, tCast).toFixed(1).replace(/\.0$/, '');
     const curKiB = Math.round(lerpNum(32, 64, tCast));
-    const phaseLabel = t < 0.15 ? 'ND · BF16' : t < 0.6 ? 'NZ 分形' : 'FP32 · 2×';
+    const phaseLabel = t < 0.15 ? 'ND · BF16' : t < 0.6 ? 'NZ 分形' : 'NZ · FP32 · 2×';
     const phaseCls = t < 0.15 ? '' : t < 0.6 ? ' is-nz' : ' is-fp32';
 
     const ndAddrBytes = (hr * 512 + hc) * 2;
     const nzBlkId = Math.floor(hc / 4) * 2 + Math.floor(hr / 4);
-    const nzAddrBytes = nzBlkId * 1024 + ((hc % 4) * 16 + (hr % 4)) * 4;
+    const nzAddrBytes = nzBlkId * 1024 + ((hr % 4) * 16 + (hc % 4)) * 4;
     const padWidthPct = Math.round(46 * tCast);
     const bf16WidthScale = 100 - padWidthPct;
 
     return `
-      <div class="pu-morph-stage">
-        <div class="pu-morph-canvas-box">
+      <div class="pu-morph-stage pu-fl-stage">
+        <div class="pu-morph-canvas-box pu-fl-logical-card">
           <div class="pu-morph-hud">
-            <span class="pu-morph-phase-pill${phaseCls}">${phaseLabel}</span>
+            <div class="pu-fl-hud-left">
+              <span class="pu-fl-card-title">2D logical tensor</span>
+              <span class="pu-morph-phase-pill${phaseCls}">${phaseLabel}</span>
+              <span class="pu-fl-legend">
+                <span><i class="is-tile"></i>数据</span>
+                <span><i class="is-cursor"></i>游标</span>
+                <span><i class="is-pad"></i>+16b 膨胀</span>
+              </span>
+            </div>
             <span class="pu-morph-live-stats">
-              <span><strong class="${tCast > 0.3 ? 'is-warn' : ''}">${curBytes} B</strong> / 元素</span>
+              <span><strong class="${tCast > 0.3 ? 'is-warn' : ''}">${curBytes} B</strong>/元素</span>
               <span>UB <strong class="${tCast > 0.3 ? 'is-warn' : ''}">${curKiB} KiB</strong></span>
             </span>
           </div>
-          <svg class="pu-morph-svg" viewBox="0 0 860 ${stageHeight}" aria-label="交互式 Tensor 到 Tile 空间变形舞台">
+          <svg class="pu-morph-svg" viewBox="0 0 860 ${stageHeight}" aria-label="交互式 2D Logical Tensor 到 NZ/FP32 映射舞台">
             ${blockFrames}
             ${cellsHtml}
-            ${scanPath}
+            ${scanOverlay}
           </svg>
         </div>
 
-        <div class="pu-morph-controls">
-          <button type="button" class="pu-morph-play" data-morph-play="1">${morphPlaying ? '❚❚' : '▶'}</button>
+        <div class="pu-fl-physical-card">
+          <div class="pu-fl-phys-head">
+            <span class="pu-fl-card-title">1D physical slots</span>
+            <span class="pu-fl-phys-meta">${isNz ? 'NZ' : 'ND'} · @${winStart}..@${winStart + visibleSlots.length - 1} · ${isFp32 ? '4B/slot (2×)' : '2B/slot'}</span>
+          </div>
+          <div class="pu-fl-slots-row" role="list" aria-label="一维物理内存槽位">
+            ${slotsHtml}
+          </div>
+        </div>
+
+        <div class="pu-morph-controls pu-fl-playback">
+          <button type="button" class="pu-morph-play pu-fl-play-btn" data-morph-play="1">${morphPlaying ? '❚❚ Pause' : '▶ Play'}</button>
           <div class="pu-morph-slider-wrap">
             <input type="range" class="pu-morph-slider" data-morph-scrub="1" min="0" max="100" step="1" value="${Math.round(t * 100)}" aria-label="拖动查看 ND 到 NZ 与 BF16 到 FP32 连续变化">
             <div class="pu-morph-stops">
               <button type="button" data-morph-jump="0" class="${t < 0.25 ? 'is-hit' : ''}">ND · 32K</button>
-              <button type="button" data-morph-jump="50" class="${t >= 0.25 && t < 0.75 ? 'is-hit' : ''}">NZ 分块</button>
+              <button type="button" data-morph-jump="50" class="${t >= 0.25 && t < 0.75 ? 'is-hit' : ''}">NZ 分形</button>
               <button type="button" data-morph-jump="100" class="${t >= 0.75 ? 'is-hit' : ''}">FP32 · 64K</button>
             </div>
           </div>
         </div>
 
-        <div class="pu-morph-xray">
-          <span class="pu-xray-cell-id">Q[${hr},${hc}]</span>
+        <div class="pu-morph-xray pu-fl-trace-bar">
+          <span class="pu-xray-cell-id">Q[${hr},${hc}] · @${hoverSlot}</span>
           <div class="pu-bit-strip" aria-label="BF16 到 FP32 位宽变化">
             <span class="pu-bit-seg pu-bit-s" style="width:${(bf16WidthScale * 0.10).toFixed(1)}%">S</span>
             <span class="pu-bit-seg pu-bit-e" style="width:${(bf16WidthScale * 0.48).toFixed(1)}%">8b Exp</span>
@@ -3950,7 +4067,7 @@
   }
 
   function refreshMorphModalInPlace() {
-    if (!castPopoverHost || dockView !== 'frontend-cast' || state.sim.castStep === 'fix') return;
+    if (!castPopoverHost || dockView !== 'frontend-cast') return;
     const stage = castPopoverHost.querySelector('.pu-morph-stage');
     if (stage) {
       stage.outerHTML = renderInteractiveMorphStage();
@@ -3985,30 +4102,6 @@
 
 
   function renderCastDataPopover() {
-    const tab = state.sim.castStep === 'fix' ? 'fix' : 'compare';
-
-    const fixView = `
-      <div class="pu-cdp-code-wrap">
-        <div class="pu-cdp-code-box">
-          <div class="pu-cdp-code-head">
-            <span>修改前 · 开发者 PyPTO 源码（循环内先乘 FP32 系数，触发 P11 隐式 Cast + 重排）</span>
-            <span>68 µs · AIC 54%</span>
-          </div>
-          <pre class="pu-cdp-code-pre"><span class="ln-dim">for qk_it in pl.range(qk_lane_iters):</span>
-<span class="ln-del">-   q_scaled = q_slice * scale_fp32                          # BF16 与 FP32 混算 → P11 被迫插入隐式 Cast</span>
-<span class="ln-dim">    qk_raw = pl.tensor.matmul(q_scaled, qk_kv, b_trans=True, out_dtype=pl.FP32)</span></pre>
-        </div>
-        <div class="pu-cdp-code-box is-after">
-          <div class="pu-cdp-code-head">
-            <span>修改后 · 保持 BF16 直接进 matmul，利用 Cube 原生 FP32 累加后再乘系数</span>
-            <span>45 µs (-34%) · AIC 81%</span>
-          </div>
-          <pre class="pu-cdp-code-pre"><span class="ln-dim">for qk_it in pl.range(qk_lane_iters):</span>
-<span class="ln-add">+   qk_raw = pl.tensor.matmul(q_slice, qk_kv, b_trans=True, out_dtype=pl.FP32)  # 保持 BF16 直连 Mem.Mat</span>
-<span class="ln-add">+   qk_raw = qk_raw * scale_fp32                             # 累加后已是 FP32，零额外 Cast</span></pre>
-        </div>
-      </div>`;
-
     return `
       <div class="pu-cast-data-popover" role="region" aria-label="P11 Q Tile 交互式空间变形镜头">
         <div class="pu-cdp-head">
@@ -4017,14 +4110,10 @@
             <span class="pu-cdp-title">Q Tile 精度转换 <em>32 × 512</em></span>
           </div>
           <div class="pu-cdp-head-right">
-            <div class="pu-cdp-tabs" role="group" aria-label="切换视图">
-              <button type="button" data-cast-step="compare" class="${tab === 'compare' ? 'is-active' : ''}">变形</button>
-              <button type="button" data-cast-step="fix" class="${tab === 'fix' ? 'is-active' : ''}">源码</button>
-            </div>
             <button type="button" class="pu-cdp-close" data-cast-close="1" aria-label="收起镜头">×</button>
           </div>
         </div>
-        <div class="pu-cdp-body-pad">${tab === 'fix' ? fixView : renderInteractiveMorphStage()}</div>
+        <div class="pu-cdp-body-pad">${renderInteractiveMorphStage()}</div>
         <div class="pu-cdp-foot">
           <span><strong>68 → 45 µs</strong> (-34%) · <strong>-32 KiB UB</strong></span>
           <span class="pu-cdp-foot-actions">

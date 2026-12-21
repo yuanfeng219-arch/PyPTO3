@@ -4,6 +4,12 @@
   const scene = get("scene");
   const overlay = el("g", { id: "precision-layer-bars" });
   scene.append(overlay);
+  const summaryEl = document.createElement("div");
+  summaryEl.id = "precision-summary";
+  summaryEl.className = "prec-summary";
+  summaryEl.hidden = true;
+  summaryEl.setAttribute("aria-label", "精度统计与异常列表");
+  get("identity")?.append(summaryEl);
 
   const TOTAL_LAYERS = 43;
   const DEFAULT_ROOT_LAYER = 30; // L30 is CSA (even index in deepseekRatios)
@@ -159,9 +165,117 @@
     return "ok";
   }
 
+  // Render precision statistics (frameless) + single precision anomaly card in the top-left #identity slot
+  function renderPrecisionSummary() {
+    if (!summaryEl) return;
+    const frontOpen = Boolean(get("inference-front") && !get("inference-front").hidden);
+    const show = Boolean(origin) && viewIndex !== 1 && !frontOpen;
+    summaryEl.hidden = !show;
+    if (!show) {
+      summaryEl.replaceChildren();
+      return;
+    }
+
+    const cosList = buildLayerCos();
+    const fb = getFirstBadLayer(cosList);
+    const comp = isComparable();
+    const states = cosList.map((_, l) => layerState(l, fb, cosList));
+    const okCount = states.filter((s) => s === "ok").length;
+    const rootCount = states.filter((s) => s === "root").length;
+    const propCount = states.filter((s) => s === "prop").length;
+    const badCount = rootCount + propCount;
+
+    let minCos = Infinity;
+    let minLayer = 0;
+    cosList.forEach((c, l) => {
+      if (c < minCos) {
+        minCos = c;
+        minLayer = l;
+      }
+    });
+
+    const badRanks = RANK_METRICS
+      .map((m, idx) => ({ ...m, rank: idx }))
+      .filter((m) => !fixed && m.cos < thresholdCos);
+    const worstRank = badRanks.length
+      ? badRanks.reduce((a, c) => (c.cos < a.cos ? c : a), badRanks[0])
+      : null;
+
+    const passCompat = COMPAT.filter((c) => c.ok).length;
+    const okPct = ((okCount / TOTAL_LAYERS) * 100).toFixed(1);
+    const rootPct = ((rootCount / TOTAL_LAYERS) * 100).toFixed(1);
+    const propPct = ((propCount / TOTAL_LAYERS) * 100).toFixed(1);
+
+    const arrowSvg = '<svg class="prec-anom-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg>';
+
+    const totalSpanMs = 44.458;
+    const totalAttMs = 24.354;
+    const totalMoeMs = 20.054;
+    const attPct = ((totalAttMs / totalSpanMs) * 100).toFixed(1);
+    const moePct = ((totalMoeMs / totalSpanMs) * 100).toFixed(1);
+
+    let cardHtml = "";
+    if (!comp) {
+      const failedItems = COMPAT.filter((c) => !c.ok).map((c) => c.label).join(" · ");
+      cardHtml = `
+        <div class="prec-anom-card is-warn" role="status">
+          <div class="prec-anom-head"><span class="prec-anom-kicker"><i class="prec-anom-dot"></i>可比门禁未通过</span></div>
+          <div class="prec-anom-main"><span class="prec-anom-title">${failedItems || "前置条件失配"}</span></div>
+          <div class="prec-anom-foot"><span>对齐输入/权重/版本后再定位</span></div>
+        </div>
+      `;
+    } else if (badCount === 0) {
+      cardHtml = `
+        <div class="prec-anom-card is-ok" role="status">
+          <div class="prec-anom-head"><span class="prec-anom-kicker"><i class="prec-anom-dot"></i>精度验证通过</span></div>
+          <div class="prec-anom-main"><span class="prec-anom-title">43 层<em>全达标</em></span><b class="prec-anom-val">${minCos.toFixed(4)}<small>min</small></b></div>
+          <div class="prec-anom-foot"><span>16 Rank 一致 · 阈值 ${thresholdCos.toFixed(3)}</span><span class="prec-anom-cta">已收敛</span></div>
+        </div>
+      `;
+    } else {
+      const rootKind = kinds[ratios[fb]] || "CSA";
+      const rootCos = cosList[fb];
+      const dropPct = Math.max(12, Math.min(86, ((1 - rootCos) / 0.014) * 100)).toFixed(0);
+      const rankHint = worstRank ? `R${worstRank.rank} 漂移` : `阈值 ${thresholdCos.toFixed(3)}`;
+      cardHtml = `
+        <button type="button" class="prec-anom-card is-danger" data-prec-action="layer:${fb}" data-tooltip="点击进入 L${fb} 层内图排查精度首错根因">
+          <div class="prec-anom-head"><span class="prec-anom-kicker"><i class="prec-anom-dot"></i>精度异常</span>${arrowSvg}</div>
+          <div class="prec-anom-main"><span class="prec-anom-title">L${fb}<em>${rootKind}</em></span><b class="prec-anom-val">${rootCos.toFixed(4)}<small>cos</small></b></div>
+          <div class="prec-anom-meter" aria-hidden="true"><i class="prec-anom-base"></i><i class="prec-anom-drop" style="width:${dropPct}%"></i></div>
+          <div class="prec-anom-foot"><span>OP_SOFTMAX · ${rankHint}</span><span class="prec-anom-cta">进入排查</span></div>
+        </button>
+      `;
+    }
+
+    summaryEl.innerHTML = `
+      <div class="prec-sum-stats">
+        <strong>${totalSpanMs.toFixed(3)} <small>ms</small></strong>
+        <div class="p-stack" aria-hidden="true"><i style="width:${attPct}%"></i><i style="width:${moePct}%"></i></div>
+        <div class="prec-sum-kv">
+          <div><span>整网层数</span><b>${TOTAL_LAYERS} 层</b></div>
+          <div><span>Attention</span><b>${totalAttMs.toFixed(3)} ms</b></div>
+          <div><span>MoE</span><b>${totalMoeMs.toFixed(3)} ms</b></div>
+        </div>
+      </div>
+      ${cardHtml}
+    `;
+
+    summaryEl.querySelectorAll("[data-prec-action]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const [kind, raw] = btn.dataset.precAction.split(":");
+        const val = Number(raw);
+        if (kind === "layer" && Number.isFinite(val)) {
+          jumpToLayerFront(val);
+        }
+      });
+    });
+  }
+
   // Top HUD bar removed per user request — keep canvas clean and rely on native controls
   function renderHud() {
     syncCompareBtn();
+    renderPrecisionSummary();
   }
 
   // Draw 43-layer precision overlay on Side & 2.5D views
@@ -1385,6 +1499,18 @@
   }
   model.addEventListener("change", syncModel);
   syncModel();
+
+  if (new URLSearchParams(location.search).get("scene") === "precision") {
+    const openDefaultPrecision = () => {
+      if (button.hidden || origin) return;
+      if (typeof restoringScene !== "undefined" && restoringScene) {
+        requestAnimationFrame(openDefaultPrecision);
+        return;
+      }
+      openPrecision();
+    };
+    openDefaultPrecision();
+  }
 })();
 
 

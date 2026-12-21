@@ -71,9 +71,11 @@
   .ag-sec { margin: 16px 10px 6px; color: var(--dim); font: 12px var(--sans); white-space: nowrap; }
   .ag-threads { margin: 0; padding: 0; list-style: none; }
   .ag-thread {
-    display: flex; align-items: center; gap: 8px; min-height: 32px;
-    padding: 5px 10px 5px 30px; border-radius: 9px; color: var(--muted); font: 13px/1.4 var(--sans);
+    display: flex; align-items: center; gap: 8px; min-height: 34px;
+    padding: 5px 10px 5px 12px; border-radius: 9px; color: var(--muted); font: 12.5px/1.4 var(--sans);
+    cursor: pointer; transition: background 0.14s ease, color 0.14s ease;
   }
+  .ag-thread:hover { background: #1f1f22; color: var(--text); }
   .ag-thread b { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ag-thread time { color: var(--dim); font: 11px var(--mono); }
   .ag-thread.is-on { background: #232323; color: var(--text); }
@@ -156,22 +158,25 @@
     font: 12px var(--mono); color: #dce6f5;
   }
   .msg-attach small { font: 11px var(--sans); color: var(--muted); }
-  .msg-user { padding: 10px 14px; border-radius: 16px; background: #262626; color: #ececec; font-size: 13.5px; line-height: 1.65; }
-  .msg-agent { color: #d4d4d4; font-size: 13.5px; line-height: 1.72; }
+  .msg-user-wrap + .msg-agent { margin-top: -2px; }
+  .msg-agent + .msg-user-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / 5%); }
+  .msg-user { padding: 8px 13px; border-radius: 14px; background: #29292f; border: 1px solid rgb(255 255 255 / 8%); color: #f4f4f6; font-size: 13px; line-height: 1.5; }
+  .msg-agent { color: #b8b8c0; font-size: 13px; line-height: 1.58; }
   .msg-agent p { margin: 0 0 8px; }
-  .msg-agent b { color: var(--text); font-weight: 600; }
-  .msg-agent code { font: 12.5px var(--mono); color: #e8e8e8; background: rgb(255 255 255 / 6%); padding: 1px 5px; border-radius: 4px; }
+  .msg-agent b { color: #f0f0f4; font-weight: 600; }
+  .msg-agent code { font: 12px var(--mono); color: #d8d8e0; background: rgb(255 255 255 / 6%); padding: 1px 5px; border-radius: 4px; }
 
-  /* Codex 风格动作行（进行中文字流光 ag-shine，完成后静默灰） */
-  .acts { display: grid; gap: 2px; margin: 2px 0 10px; }
+  /* 静默低噪工具动作行 */
+  .acts { display: grid; gap: 2px; margin: 0 0 6px; }
   .act-row {
-    display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start;
-    padding: 3px 0; color: var(--muted); font-size: 13px; line-height: 1.55; animation: ag-in 0.25s ease both;
+    display: flex; align-items: center; gap: 6px;
+    padding: 1px 0; color: #71717a; font-size: 11.5px; line-height: 1.4; animation: ag-in 0.25s ease both;
   }
-  .act-row svg { width: 15px; height: 15px; margin-top: 3px; color: var(--dim); }
-  .act-row .t b { font-weight: 500; color: var(--text); }
-  .act-row .t code { font: 12px var(--mono); color: var(--muted); background: none; padding: 0; }
-  .act-row .add { color: #a5e780; font: 12px var(--mono); margin-left: 6px; }
+  .act-row svg { width: 13px; height: 13px; color: #52525b; flex: none; }
+  .act-row .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .act-row .t b { font-weight: 500; color: #8b8b94; }
+  .act-row .t code { font: 11px var(--mono); color: #71717a; background: none; padding: 0; }
+  .act-row .add { color: #71717a; font: 11px var(--mono); margin-left: 6px; }
   .act-row[data-state="run"] .t {
     background: linear-gradient(90deg, #8a8a8a 0%, #f0f0f0 45%, #8a8a8a 90%);
     background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
@@ -181,18 +186,27 @@
   @keyframes ag-shine { from { background-position: 120% 0; } to { background-position: -100% 0; } }
   @keyframes ag-spin { to { transform: rotate(360deg); } }
 
-  /* ── 复刻 agent.html .lens-card 风格的性能概览卡片（克制、精密、可点击展开右侧） ── */
+  /* ── 紧凑单行视图卡片（主次分明：激活态高亮，历史态沉退） ── */
   .lens-card {
-    width: 100%; text-align: left; border: 1px solid rgb(255 255 255 / 7%);
-    margin: 6px 0 4px; padding: 13px 15px; border-radius: var(--demo-radius-card);
-    background: var(--surface); color: var(--text); font-family: var(--sans);
-    cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+    width: 100%; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid rgb(255 255 255 / 7%);
+    margin: 4px 0 2px; padding: 9px 12px; border-radius: 10px;
+    background: #17171a; color: var(--muted); font-family: var(--sans);
+    cursor: pointer; transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
   }
-  .lens-card:hover { border-color: color-mix(in srgb, var(--lime) 48%, transparent); background: #1c1c1e; transform: translateY(-1px); }
-  .lens-card.is-active { border-color: color-mix(in srgb, var(--lime) 55%, transparent); }
-  .lens-card-h { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 600; font-size: 13px; }
-  .lens-card-h svg { width: 15px; height: 15px; color: var(--lime); flex: none; }
-  .lens-card-h small { margin-left: auto; color: var(--dim); font: 11px var(--mono); font-weight: 400; }
+  .lens-card:hover { border-color: rgb(255 255 255 / 20%); background: #1d1d21; color: var(--text); }
+  .lens-card.is-active {
+    border-color: color-mix(in srgb, var(--lime) 48%, transparent);
+    background: color-mix(in srgb, var(--lime) 8%, #17171a);
+    color: var(--text);
+  }
+  .lens-card-h { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 12.5px; min-width: 0; }
+  .lens-card-h span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lens-card-h .lc-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--dim); }
+  .lens-card.is-active .lens-card-h .lc-dot { background: var(--lime); box-shadow: 0 0 0 3px rgb(177 239 107 / 20%); }
+  .lens-card-cta { flex: none; font-size: 11.5px; font-weight: 500; color: var(--dim); white-space: nowrap; }
+  .lens-card.is-active .lens-card-cta { color: var(--lime); font-weight: 600; }
 
   /* 对话内嵌的真实 Demo 预览视口（复用 ../device-perf-lane/critical-path-preview.html） */
   .card-preview-box {
@@ -329,6 +343,178 @@
     background: var(--page); border-top: 1px solid var(--divider, #222);
     color: var(--dim); font: 11.5px var(--mono);
   }
+
+  /* ── 对话内嵌小粒度 UI 对象（单依赖链 / 核间偏斜分布） ── */
+  .mini-widget {
+    margin-top: 8px;
+    border-radius: 12px;
+    border: 1px solid #2b2b30;
+    background: #161619;
+    overflow: hidden;
+    transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .mini-widget[data-jump] {
+    cursor: pointer;
+  }
+  .mini-widget[data-jump]:hover {
+    border-color: color-mix(in srgb, var(--lime) 55%, #3f3f46);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+  }
+  .mini-widget[data-jump]:hover .mw-cta {
+    text-decoration: underline;
+  }
+  .mw-cta {
+    color: var(--lime); font: 500 11.5px var(--sans); white-space: nowrap;
+  }
+  .mw-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px;
+    border-bottom: 1px solid #232328;
+    background: #1a1a1e;
+    font: 500 12px var(--sans); color: #ececef;
+    min-width: 0;
+  }
+  .mw-head > span:first-child {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mw-head .mw-tag {
+    margin-left: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 2px 8px; border-radius: 999px;
+    font: 600 10.5px var(--sans);
+    background: rgba(253, 86, 68, 0.15); color: #ff7a6b;
+    border: 1px solid rgba(253, 86, 68, 0.32);
+  }
+  .mw-head .mw-tag.is-amber {
+    background: rgba(255, 171, 61, 0.14); color: #ffbe5c;
+    border-color: rgba(255, 171, 61, 0.32);
+  }
+  .mw-head small { color: var(--dim); font: 400 11px var(--mono); flex-shrink: 0; white-space: nowrap; }
+  .mw-body { padding: 13px 14px; }
+  .mw-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 13px;
+    border-top: 1px solid #232328;
+    background: #141417;
+    font: 11.5px var(--mono); color: var(--muted);
+  }
+  .mw-foot button {
+    border: 0; background: transparent; padding: 0; cursor: pointer;
+    color: var(--lime); font: 500 11.5px var(--sans); white-space: nowrap;
+  }
+  .mw-foot button:hover { text-decoration: underline; }
+
+  /* 右侧面板展开（窄对话栏）时的自适应布局 */
+  .ag-main.has-panel .mw-head { padding: 8px 11px; gap: 6px; }
+  .ag-main.has-panel .mw-head small { display: none; }
+  .ag-main.has-panel .mw-body { padding: 10px 11px; }
+  .ag-main.has-panel .skew-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .ag-main.has-panel .skew-kpi { padding: 6px 8px; }
+  .ag-main.has-panel .skew-kpi b { font-size: 13px; white-space: nowrap; }
+  .ag-main.has-panel .mw-foot { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 11px; }
+  .ag-main.has-panel .mw-foot .mw-cta { align-self: flex-end; }
+
+  /* 01 · 最长单依赖任务链 */
+  .chain-flow {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    align-items: stretch;
+  }
+  .chain-node {
+    position: relative;
+    padding: 10px 10px 9px;
+    border-radius: 9px;
+    background: #1e1e23;
+    border: 1px solid #2f2f37;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .chain-node::after {
+    content: "→";
+    position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+    font: 700 11px var(--mono); color: #ff7a6b; z-index: 2;
+  }
+  .chain-node:last-child::after { display: none; }
+  .chain-node .cn-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .chain-node .cn-idx {
+    width: 17px; height: 17px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #ececef; color: #111; font: 700 10px var(--mono);
+  }
+  .chain-node .cn-gap {
+    font: 500 10px var(--mono); color: #ff8c7a;
+    background: rgba(253, 86, 68, 0.12); padding: 1px 5px; border-radius: 4px;
+  }
+  .chain-node .cn-name {
+    font: 500 11px/1.35 var(--mono); color: #e8e8ee;
+    word-break: break-all;
+  }
+  .chain-node .cn-val {
+    margin-top: auto; padding-top: 4px;
+    display: flex; align-items: baseline; justify-content: space-between;
+    font: 600 13px var(--mono); color: #fff;
+  }
+  .chain-node .cn-val small { font: 400 10px var(--mono); color: var(--dim); }
+  .chain-others {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+  }
+  .chain-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 9px; border-radius: 7px;
+    background: #1b1b20; border: 1px solid #2a2a31;
+    font: 11px var(--mono); color: var(--muted);
+  }
+  .chain-pill b { color: #d8d8df; font-weight: 500; }
+
+  /* 02 · 单算子核间偏斜分布 */
+  .skew-kpis {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    margin-bottom: 12px;
+  }
+  .skew-kpi {
+    padding: 7px 9px; border-radius: 8px;
+    background: #1c1c21; border: 1px solid #292930;
+  }
+  .skew-kpi span { display: block; font: 10.5px var(--sans); color: var(--dim); margin-bottom: 2px; }
+  .skew-kpi b { font: 600 14px var(--mono); color: #f0f0f4; }
+  .skew-kpi b.is-hot { color: #ff6c5b; }
+  .skew-bars {
+    position: relative;
+    height: 92px; padding: 10px 6px 0;
+    border-radius: 8px; background: #121215; border: 1px solid #24242a;
+    display: flex; align-items: flex-end; gap: 4px;
+  }
+  .skew-bars .p50-line {
+    position: absolute; left: 6px; right: 6px; bottom: 42%;
+    border-top: 1px dashed rgba(177, 239, 107, 0.55); pointer-events: none;
+  }
+  .skew-bars .p50-line i {
+    position: absolute; right: 2px; top: -15px;
+    font: 500 9.5px var(--mono); font-style: normal; color: var(--lime);
+  }
+  .skew-bar {
+    flex: 1; min-width: 0; border-radius: 3px 3px 0 0;
+    background: #4e5360; transition: filter 0.14s ease;
+  }
+  .skew-bar.is-warn { background: #e89b3c; }
+  .skew-bar.is-hot { background: #fd5644; box-shadow: 0 0 8px rgba(253, 86, 68, 0.35); }
+  .skew-axis {
+    display: flex; justify-content: space-between; margin-top: 5px;
+    font: 10px var(--mono); color: var(--dim);
+  }
+  .skew-split {
+    margin-top: 10px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .skew-split-bar {
+    display: flex; height: 6px; border-radius: 999px; overflow: hidden; gap: 2px;
+  }
+  .skew-split-bar .s-comp { background: #79a6d9; width: 68%; }
+  .skew-split-bar .s-setup { background: #aa98cd; width: 11%; }
+  .skew-split-bar .s-tail { background: #fd5644; width: 21%; }
+  .skew-split-leg {
+    display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--muted);
+  }
+  .skew-split-leg b { color: #e8e8ee; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -357,7 +543,7 @@
       <p class="ag-sec">项目</p>
       <div class="ag-row"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v6.5H2z"/></svg>deepseek_v4_flash_dspark</div>
       <ul class="ag-threads" id="threadList">
-        <li class="ag-thread is-on" id="activeThread"><span class="st" id="threadSt" data-state="done"></span><b>_jit_l3_decode_csa 分析</b><time>刚刚</time></li>
+        <li class="ag-thread is-on"><span class="st" data-state="done"></span><b>_jit_l3_decode_csa 分析</b><time>刚刚</time></li>
         <li class="ag-thread"><b>qk_plan · 块排序</b><time>昨天</time></li>
         <li class="ag-thread"><b>kv_touch · KV 预取</b><time>昨天</time></li>
       </ul>
@@ -419,9 +605,9 @@
         </div>
       </header>
       <div class="vis-body">
-        <div class="vis-frame-wrap" data-view="0"><iframe data-src="./result.html#from-lane" title="Device Perf Lane · 72核设备泳道图"></iframe></div>
-        <div class="vis-frame-wrap" data-view="1"><iframe data-src="../device-perf-lane/critical-path-compact.html" title="关键路径 · 紧凑骨架原子组件"></iframe></div>
-        <div class="vis-frame-wrap" data-view="2"><iframe data-src="../pass-object-inspector-visual/pass-unified-ux3.html" title="Pass 编译诊断工作台 · qk_pv"></iframe></div>
+        <div class="vis-frame-wrap" data-view="0"><iframe data-src="./result.html?agentPreset=stats-lane-only#from-lane" title="统计数据 + 72 核泳道图"></iframe></div>
+        <div class="vis-frame-wrap" data-view="1"><iframe data-src="./result.html?agentPreset=critical-features#from-lane" title="关键路径 + 关键特征叠加图层"></iframe></div>
+        <div class="vis-frame-wrap" data-view="2"><iframe data-src="./result.html?agentPreset=single-chain-only#from-lane" title="最长单依赖链路聚焦视图"></iframe></div>
       </div>
     </section>
   </main>
@@ -438,9 +624,9 @@
   const ACT_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m5.8 8.2 1.5 1.5 3-3.2"/></svg>`;
 
   const VIEWS = [
-    { title: 'Device Perf Lane · 泳道图', color: '#b1ef6b', gran: '整体工作台' },
-    { title: '关键路径 · 紧凑骨架', color: '#a78bfa', gran: '原子化组件' },
-    { title: 'Pass 编译诊断 · qk_pv', color: '#60a5fa', gran: '跨层编译视图' }
+    { title: '统计与 72 核泳道图', color: '#b1ef6b', gran: '72 核泳道' },
+    { title: '关键路径 · 特征叠加', color: '#a78bfa', gran: '关键路径 + 特征图层' },
+    { title: '最长单依赖链路', color: '#ff7a6b', gran: '任务链 1 · 4 Task' }
   ];
 
   const main = document.getElementById('main');
@@ -452,7 +638,6 @@
   const composer = document.getElementById('composer');
   const headTitle = document.getElementById('headTitle');
   const headMeta = document.getElementById('headMeta');
-  const threadSt = document.getElementById('threadSt');
   const statusText = document.getElementById('statusText');
   const panelToggle = document.getElementById('panelToggle');
   const newChatBtn = document.getElementById('newChatBtn');
@@ -460,13 +645,12 @@
   const visGran = document.getElementById('visGran');
   const visClose = document.getElementById('visClose');
   const frameWraps = Array.from(document.querySelectorAll('.vis-frame-wrap'));
+  const threadItems = Array.from(document.querySelectorAll('#threadList .ag-thread[data-scenario]'));
 
   let opened = new Set();
   let activeView = -1;
-  let phase = 0; // 0: idle drag-in, 1: analyzed + overview card, 2: lane opened, 3: atomic, 4: pass
-  let timers = [];
+  let currentScenario = 0;
 
-  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   const toBottom = () => { scroll.scrollTop = scroll.scrollHeight; };
   const notifyParent = idx => { try { window.parent?.postMessage({ type: 'ppt-p32:sync', index: idx }, '*'); } catch {} };
 
@@ -477,7 +661,7 @@
 
   function renderTabs() {
     visTabs.innerHTML = '';
-    [...opened].sort().forEach(i => {
+    [...opened].forEach(i => {
       const v = VIEWS[i];
       const b = document.createElement('button');
       b.type = 'button';
@@ -497,9 +681,13 @@
     frameWraps.forEach((w, i) => w.classList.toggle('is-on', i === idx));
     main.classList.add('has-panel');
     panelToggle.setAttribute('aria-pressed', 'true');
-    chat.querySelectorAll('.lens-card[data-view]').forEach(c => c.classList.toggle('is-active', Number(c.dataset.view) === idx));
-    statusText.textContent = `Agent · 已展开右侧可视化面板：${VIEWS[idx].title}（${VIEWS[idx].gran}）`;
-    notifyParent(idx === 0 ? 1 : 2);
+    chat.querySelectorAll('.lens-card[data-view]').forEach(c => {
+      const on = Number(c.dataset.view) === idx;
+      c.classList.toggle('is-active', on);
+      const cta = c.querySelector('.lens-card-cta');
+      if (cta) cta.textContent = on ? '当前视图' : '切换 →';
+    });
+    statusText.textContent = `Agent · 右侧面板已渲染：${VIEWS[idx].title}（${VIEWS[idx].gran}）`;
   }
 
   function closePanel() {
@@ -507,146 +695,130 @@
     panelToggle.setAttribute('aria-pressed', 'false');
     activeView = -1;
     statusText.textContent = `Agent · ${ARTIFACT} · 右侧面板已收起`;
-    notifyParent(0);
   }
 
-  /* ── 态 0：默认态（文件已拖入输入框、文字已预填，等待点击发送发起对话） ── */
-  function showIdleDrop() {
-    clearTimers();
-    opened.clear(); activeView = -1; phase = 0;
-    main.classList.remove('has-panel');
-    panelToggle.setAttribute('aria-pressed', 'false');
-    headTitle.textContent = '新聊天';
-    headMeta.textContent = 'deepseek_v4_flash_dspark';
-    threadSt.dataset.state = 'done';
-    statusText.textContent = `Agent · 已载入 ${ARTIFACT} · 等待发起对话`;
-    stagedFiles.hidden = false;
-    promptEl.value = '请可视化分析这次运行产物包的算子性能，找出关键瓶颈。';
+  function highlightThread() {}
 
-    chat.innerHTML = `
-      <div class="ag-hero">
-        <span class="ag-hero-ic" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5c3 0 4.6 1.8 5.2 3.6 2.6.2 5.3 2.3 5.3 5.6 0 1.6-.6 2.7-1.3 3.5 1 1 1.6 2.2 1.6 3.7 0 3.4-3 5.6-5.8 5.4-1 1.6-2.8 2.7-5 2.7s-4-1.1-5-2.7c-2.8.2-5.8-2-5.8-5.4 0-1.5.6-2.7 1.6-3.7-.7-.8-1.3-1.9-1.3-3.5 0-3.3 2.7-5.4 5.3-5.6.6-1.8 2.2-3.6 5.2-3.6z"/><path d="m12 13.5 3 3-3 3M17.5 20h4"/></svg></span>
-        <h2>想在 <u>deepseek_v4_flash_dspark</u> 里分析什么？</h2>
-        <p>Agent 将解析执行产物中的多核 Trace 与 Pass IR，生成性能概览并按需唤起可视化面板。</p>
-      </div>`;
-    notifyParent(0);
-  }
+  const STEP1_HTML = `
+    <div class="msg msg-user-wrap">
+      <div class="msg-attach">${FOLDER_SVG}<span>${ARTIFACT}</span><small>72 核 · 4,038 blocks</small></div>
+      <div class="msg-user">帮我可视化分析下这次算子执行的性能</div>
+    </div>
+    <div class="msg msg-agent">
+      <div class="acts">
+        <div class="act-row" data-state="done">${ACT_ICON}<div class="t"><b>解析执行产物包</b> <code>${ARTIFACT}</code><span class="add">72 核 · 4,038 blocks</span></div></div>
+        <div class="act-row" data-state="done">${ACT_ICON}<div class="t"><b>汇总端到端基础统计与异常指标</b><span class="add">E2E 4.82 ms · Top 1 qk_pv</span></div></div>
+      </div>
+      <p>已完成解析，本次运行的基础性能统计如下（点击下方卡片可展开右侧统计与 72 核泳道图）：</p>
+      <div class="mini-widget" data-jump="1" role="button" tabindex="0" aria-label="点击打开右侧统计与 72 核泳道图">
+        <div class="mw-head">
+          <span>性能基础统计 · ${ARTIFACT}</span>
+          <small>rank0 / d0 · 72 核</small>
+          <span class="mw-tag">存在长尾偏斜</span>
+        </div>
+        <div class="mw-body">
+          <div class="skew-kpis" style="margin-bottom:0;">
+            <div class="skew-kpi"><span>执行窗口耗时</span><b>4.82 ms</b></div>
+            <div class="skew-kpi"><span>任务提交 / 块数</span><b>4,038 blocks</b></div>
+            <div class="skew-kpi"><span>Top 1 瓶颈</span><b class="is-hot">qk_pv · 28%</b></div>
+            <div class="skew-kpi"><span>核间最大偏斜</span><b class="is-hot">2.30×</b></div>
+          </div>
+        </div>
+        <div class="mw-foot">
+          <span>关键路径 30 步 · 连续单依赖链 8 条（最长 4 Task）</span>
+          <span class="mw-cta">打开右侧统计 + 72 核泳道图 →</span>
+        </div>
+      </div>
+    </div>`;
 
-  /* ── 态 1：发起对话 → Codex 流光动作行 → 内嵌性能概览卡片 ── */
-  function startAnalysis(animate = true, autoOpen = false) {
-    clearTimers();
-    phase = 1;
+  const STEP3_HTML = `
+    <div class="msg msg-user-wrap">
+      <div class="msg-user">查看关键路径，并叠加关键特征图层。</div>
+    </div>
+    <div class="msg msg-agent">
+      <div class="acts">
+        <div class="act-row" data-state="done">${ACT_ICON}<div class="t"><b>已叠加</b> 关键路径 · 并行宽度 · 特征包络</div></div>
+      </div>
+      <p>右侧已切换为关键路径视图，并高亮低并行真空区与尾块/偏斜特征包络。</p>
+    </div>`;
+
+  const STEP4_HTML = `
+    <div class="msg msg-user-wrap">
+      <div class="msg-user">只查看最长单依赖链路，把其他无关统计和工具栏都去掉。</div>
+    </div>
+    <div class="msg msg-agent">
+      <div class="acts">
+        <div class="act-row" data-state="done">${ACT_ICON}<div class="t"><b>已聚焦</b> 任务链 1 · 4 个串行 Task</div></div>
+      </div>
+      <p>右侧已聚焦展示 <b>任务链 1（优先建议融合）</b> 关联泳道，其余统计与工具栏已收起。</p>
+    </div>`;
+
+  function renderScenario(idx, fromParent = false) {
+    currentScenario = Math.max(0, Math.min(3, idx));
+    highlightThread(currentScenario);
+    stagedFiles.hidden = true;
+    promptEl.value = '';
+    opened.clear();
+    activeView = -1;
     headTitle.textContent = ARTIFACT;
     headMeta.textContent = 'a2a3 · 72 核 Trace';
-    stagedFiles.hidden = true;
-    const userText = promptEl.value.trim() || '请可视化分析这次运行产物包的算子性能，找出关键瓶颈。';
-    promptEl.value = '';
-    chat.innerHTML = '';
 
-    const userWrap = document.createElement('div');
-    userWrap.className = 'msg msg-user-wrap';
-    userWrap.innerHTML = `
-      <div class="msg-attach">${FOLDER_SVG}<span>${ARTIFACT}</span><small>312 MB · Trace + IR</small></div>
-      <div class="msg-user">${userText}</div>`;
-
-    const agentMsg = document.createElement('div');
-    agentMsg.className = 'msg msg-agent';
-    agentMsg.innerHTML = `
-      <div class="acts">
-        <div class="act-row" data-state="${animate ? 'run' : 'done'}">${ACT_ICON}<div class="t"><b>解析执行产物包</b> <code>${ARTIFACT}</code><span class="add">72 核 · 4,038 blocks</span></div></div>
-        <div class="act-row" data-state="${animate ? 'wait' : 'done'}" style="${animate ? 'display:none;' : ''}">${ACT_ICON}<div class="t"><b>构建 30 步关键路径</b> 与三口径耗时拆解<span class="add">E2E 4.82 ms</span></div></div>
-        <div class="act-row" data-state="${animate ? 'wait' : 'done'}" style="${animate ? 'display:none;' : ''}">${ACT_ICON}<div class="t"><b>定位 Top 1 瓶颈算子</b> <code>qk_pv</code><span class="add">1.55 ms · 2.3× 偏斜</span></div></div>
-      </div>
-      <div id="overviewResult" style="${animate ? 'display:none;' : ''}">
-        <p>已完成产物包解析。整段推理耗时 <b>4.82 ms</b>，核心瓶颈集中在 <code>qk_pv</code>（占关键路径 <b>28%</b>，长尾核耗时偏斜 <b>2.3×</b>）。点击下方性能概览卡片即可展开右侧设备泳道图面板：</p>
-        <button type="button" class="lens-card" data-view="0" id="overviewCard">
-          <div class="lens-card-h">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
-            <span>性能概览 · ${ARTIFACT}</span>
-            <small>rank0/d0 · 72 核</small>
-          </div>
-          <div class="card-preview-box">
-            <iframe src="../device-perf-lane/critical-path-preview.html" title="Device Perf Lane 关键路径局部预览" tabindex="-1"></iframe>
-          </div>
-          <div class="lens-card-f">
-            <span>Device Perf Lane · 关键路径局部预览</span>
-            <span class="lens-card-cta">打开右侧泳道图面板 →</span>
-          </div>
-        </button>
-        <div class="suggest" id="followChips">
-          <button type="button" class="chip" id="chipAtom">只抽出「关键路径紧凑骨架」原子组件</button>
-          <button type="button" class="chip" id="chipPass">下钻 qk_pv 编译期 Pass 与源码</button>
-        </div>
-      </div>`;
-
-    chat.append(userWrap, agentMsg);
-    document.getElementById('overviewCard').addEventListener('click', () => { phase = Math.max(phase, 2); openPanel(0); });
-    document.getElementById('chipAtom').addEventListener('click', () => runFollowUp(1));
-    document.getElementById('chipPass').addEventListener('click', () => runFollowUp(2));
-
-    if (animate) {
-      threadSt.dataset.state = 'run';
-      statusText.textContent = `Agent · 正在解析 ${ARTIFACT}…`;
-      const rows = agentMsg.querySelectorAll('.act-row');
-      timers.push(setTimeout(() => { rows[0].dataset.state = 'done'; rows[1].style.display = ''; rows[1].dataset.state = 'run'; toBottom(); }, 340));
-      timers.push(setTimeout(() => { rows[1].dataset.state = 'done'; rows[2].style.display = ''; rows[2].dataset.state = 'run'; toBottom(); }, 680));
-      timers.push(setTimeout(() => {
-        rows[2].dataset.state = 'done';
-        threadSt.dataset.state = 'done';
-        document.getElementById('overviewResult').style.display = '';
-        statusText.textContent = `Agent · ${ARTIFACT} · 已生成性能概览卡片，点击展开右侧泳道图`;
-        toBottom();
-        if (autoOpen) { phase = 2; openPanel(0); }
-      }, 1020));
+    if (currentScenario === 0) {
+      main.classList.remove('has-panel');
+      panelToggle.setAttribute('aria-pressed', 'false');
+      statusText.textContent = `Agent · ${ARTIFACT} · 已输出性能基础统计`;
+      promptEl.value = '';
+      promptEl.placeholder = '继续对话分析当前算子性能…';
+      chat.innerHTML = STEP1_HTML;
+    } else if (currentScenario === 1) {
+      promptEl.value = '查看关键路径，并叠加关键特征图层';
+      promptEl.placeholder = '继续对话分析当前算子性能…';
+      chat.innerHTML = STEP1_HTML;
+      openPanel(0);
+    } else if (currentScenario === 2) {
+      promptEl.value = '只查看最长单依赖链路，把其他无关统计和工具栏都去掉。';
+      promptEl.placeholder = '继续对话分析当前算子性能…';
+      chat.innerHTML = STEP1_HTML + STEP3_HTML;
+      opened.add(0);
+      openPanel(1);
     } else {
-      threadSt.dataset.state = 'done';
-      statusText.textContent = `Agent · ${ARTIFACT} · 已生成性能概览卡片，点击展开右侧泳道图`;
-      if (autoOpen) { phase = 2; openPanel(0); }
+      promptEl.value = '';
+      promptEl.placeholder = '继续对话分析当前算子性能…';
+      chat.innerHTML = STEP1_HTML + STEP3_HTML + STEP4_HTML;
+      opened.add(0);
+      opened.add(1);
+      openPanel(2);
     }
+
+    chat.querySelectorAll('[data-jump]').forEach(el => {
+      const go = () => renderScenario(Number(el.dataset.jump), false);
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+    chat.querySelectorAll('.lens-card[data-view]').forEach(el => {
+      el.addEventListener('click', () => openPanel(Number(el.dataset.view)));
+    });
     toBottom();
+    if (!fromParent) notifyParent(currentScenario);
   }
 
-  /* ── 追问轮次：按需唤起原子化组件 / 跨层编译视图 ── */
-  function runFollowUp(viewIdx) {
-    if (phase === 0) startAnalysis(false, true);
-    if (chat.querySelector(`.lens-card[data-view="${viewIdx}"]`)) { openPanel(viewIdx); return; }
-    phase = Math.max(phase, viewIdx + 2);
-    const isAtom = viewIdx === 1;
-    const u = document.createElement('div');
-    u.className = 'msg msg-user-wrap';
-    u.innerHTML = `<div class="msg-user">${isAtom ? '全量泳道信息太密，只抽出「关键路径紧凑骨架」原子组件看主干耗时。' : '顺着 qk_pv 下钻编译期 Pass，排查片上内存超限与源码 IR 对照。'}</div>`;
-    const a = document.createElement('div');
-    a.className = 'msg msg-agent';
-    a.innerHTML = `
-      <div class="acts"><div class="act-row" data-state="done">${ACT_ICON}<div class="t"><b>${isAtom ? '抽取独立原子组件' : '关联产物 Pass IR 并跨层唤起'}</b> <code>${isAtom ? 'critical-path-compact' : 'pass-unified-ux3'}</code></div></div></div>
-      <p>${isAtom ? '已屏蔽重型工作台外壳，在右侧独立渲染 <b>关键路径紧凑骨架</b> 原子组件：' : '已跨层切入 <b>Pass 编译诊断实机</b>，可直接核查 5 类编译预警与源码 Diff：'}</p>
-      <button type="button" class="lens-card" data-view="${viewIdx}">
-        <div class="lens-card-h">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/></svg>
-          <span>${VIEWS[viewIdx].title}</span>
-          <small>${VIEWS[viewIdx].gran}</small>
-        </div>
-        <div class="lens-card-f">
-          <span>已在右侧标签页打开，点击随时切回</span>
-          <span class="lens-card-cta">聚焦此视图 →</span>
-        </div>
-      </button>`;
-    chat.append(u, a);
-    a.querySelector('.lens-card').addEventListener('click', () => openPanel(viewIdx));
-    toBottom();
-    openPanel(viewIdx);
-  }
+  /* ── 侧栏步骤切换 ── */
+  threadItems.forEach(item => {
+    const go = () => renderScenario(Number(item.dataset.scenario), false);
+    item.addEventListener('click', go);
+    item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
 
   /* ── 真实拖拽事件 ── */
   chatPane.addEventListener('dragover', e => { e.preventDefault(); chatPane.classList.add('is-dragover'); });
   chatPane.addEventListener('dragleave', e => { if (!chatPane.contains(e.relatedTarget)) chatPane.classList.remove('is-dragover'); });
-  chatPane.addEventListener('drop', e => { e.preventDefault(); chatPane.classList.remove('is-dragover'); startAnalysis(true, false); });
+  chatPane.addEventListener('drop', e => { e.preventDefault(); chatPane.classList.remove('is-dragover'); renderScenario(0, false); });
 
-  newChatBtn.addEventListener('click', showIdleDrop);
+  newChatBtn.addEventListener('click', () => renderScenario(0, false));
   visClose.addEventListener('click', closePanel);
   panelToggle.addEventListener('click', () => {
     if (main.classList.contains('has-panel')) closePanel();
-    else openPanel(activeView >= 0 ? activeView : 0);
+    else openPanel(activeView >= 0 ? activeView : (currentScenario > 0 ? currentScenario - 1 : 0));
   });
 
   promptEl.addEventListener('keydown', e => {
@@ -656,29 +828,20 @@
     e.preventDefault();
     const q = promptEl.value.trim();
     promptEl.value = '';
-    if (phase === 0) { startAnalysis(true, false); return; }
-    if (/ub|pass|diff|源码|编译|oom/i.test(q)) runFollowUp(2);
-    else if (/关键路径|骨架|原子|精简/i.test(q)) runFollowUp(1);
-    else openPanel(0);
+    if (/单依赖|融合|任务链/i.test(q)) renderScenario(3, false);
+    else if (/关键路径|特征|图层|叠加/i.test(q)) renderScenario(2, false);
+    else if (/泳道|72|面板|展开/i.test(q)) renderScenario(1, false);
+    else renderScenario(0, false);
   });
 
-  /* ── 与汇报页 P32 方向键 / Stepper 同步 ── */
+  /* ── 与汇报页 P33 方向键 / Stepper 同步 ── */
   window.addEventListener('message', e => {
     if (e.data?.type !== 'ppt-p32:step' || !Number.isInteger(e.data.index)) return;
-    const idx = e.data.index;
-    const anim = e.data.animate !== false;
-    if (idx === 0) {
-      showIdleDrop();
-    } else if (idx === 1) {
-      if (phase === 0) startAnalysis(anim, true);
-      else openPanel(0);
-    } else if (idx === 2) {
-      runFollowUp(1);
-    }
+    renderScenario(e.data.index, true);
   });
 
-  // 默认状态：产物包已拖入输入框、文字已输入，等待点击发送按钮发起对话
-  showIdleDrop();
+  // 默认展示步骤 1：对话内输出性能基础统计数据
+  renderScenario(0, true);
 })();
 </script>
 </body>

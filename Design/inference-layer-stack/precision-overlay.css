@@ -1379,3 +1379,256 @@ body.prec-dual-open:not(.rank-primary):not(.rank-split) #kv-memory {
 .prec-crit-callout:hover rect {
   fill: #2a121b;
 }
+
+/* Top-left Precision Summary (frameless stats + single anomaly card, replaces #identity L1 in precision mode) */
+body:has(#scene.precision-active) #identity {
+  top: 96px;
+}
+body:has(#scene.precision-active) #identity > h2,
+body:has(#scene.precision-active) #identity > h3 {
+  display: none;
+}
+body.front-view #precision-summary,
+body:has(#inference-front:not([hidden])) #precision-summary {
+  display: none !important;
+}
+#precision-summary {
+  pointer-events: auto;
+  width: 214px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: var(--font-sans);
+  color: var(--ink);
+}
+body.rank-split #precision-summary {
+  position: fixed;
+  left: 24px;
+  top: calc(var(--pane-top, 136px) + 38px);
+  margin-top: 0;
+  z-index: 13;
+}
+@media (max-width: 760px) {
+  body.rank-split #precision-summary {
+    left: 16px;
+    top: calc(var(--pane-top, 124px) + 28px);
+  }
+}
+.prec-sum-stats {
+  display: flex;
+  flex-direction: column;
+}
+.prec-sum-stats strong {
+  font: 500 32px/1.1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.prec-sum-stats strong.is-danger { color: var(--ink); }
+.prec-sum-stats strong.is-ok { color: var(--prec-ok); }
+.prec-sum-stats strong.is-warn { color: var(--prec-warn); }
+.prec-sum-stats strong small {
+  font: 400 13px/1 var(--font-sans);
+  color: var(--muted);
+  margin-left: 3px;
+  letter-spacing: 0;
+}
+.prec-sum-bar {
+  display: flex;
+  gap: 2px;
+  height: 3px;
+  margin: 10px 0 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.prec-sum-bar i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+.prec-sum-bar .seg-ok { background: color-mix(in srgb, var(--ink) 32%, transparent); }
+.prec-sum-bar .seg-root { background: var(--prec-danger); min-width: 5px; }
+.prec-sum-bar .seg-prop { background: var(--prec-warn); }
+.prec-sum-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: 13px;
+  line-height: 23px;
+}
+.prec-sum-kv > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.prec-sum-kv span { color: var(--muted); }
+.prec-sum-kv b {
+  font: 400 13px/23px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.prec-anom-card {
+  --card-accent: var(--prec-danger);
+  --card-ink: var(--prec-danger);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 32%, var(--prec-border));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--card-accent) 12%, var(--prec-card-solid)) 0%,
+    var(--prec-card) 70%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.prec-anom-card.is-warn {
+  --card-accent: var(--prec-warn);
+  --card-ink: var(--prec-warn);
+}
+.prec-anom-card.is-ok {
+  --card-accent: var(--prec-ok);
+  --card-ink: var(--prec-ok);
+}
+:root[data-theme="light"] .prec-anom-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+button.prec-anom-card {
+  cursor: pointer;
+}
+button.prec-anom-card:hover {
+  border-color: color-mix(in srgb, var(--card-accent) 70%, var(--ink));
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+.prec-anom-head,
+.prec-anom-main,
+.prec-anom-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.2;
+}
+.prec-anom-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--card-ink);
+}
+.prec-anom-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--card-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--card-accent) 24%, transparent);
+}
+.prec-anom-arrow {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.16s ease, stroke 0.16s ease;
+}
+button.prec-anom-card:hover .prec-anom-arrow {
+  stroke: var(--ink);
+  transform: translate(1.5px, -1.5px);
+}
+.prec-anom-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font: 600 14px/1 var(--font-mono);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.prec-anom-title em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--muted);
+}
+.prec-anom-val {
+  font: 600 14.5px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--card-ink);
+}
+.prec-anom-val small {
+  font-size: 10px;
+  font-weight: 500;
+  margin-left: 2px;
+  color: var(--muted);
+}
+.prec-anom-meter {
+  position: relative;
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.prec-anom-base {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  border-radius: 999px;
+}
+.prec-anom-drop {
+  position: absolute;
+  left: 18%;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 45%, transparent), var(--card-accent));
+  border-radius: 0 999px 999px 0;
+}
+.prec-anom-foot {
+  padding-top: 1px;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.prec-anom-cta {
+  color: var(--ink);
+  font-weight: 500;
+  opacity: 0.85;
+  white-space: nowrap;
+  transition: opacity 0.16s ease;
+}
+button.prec-anom-card:hover .prec-anom-cta {
+  opacity: 1;
+}
+
+.rank-split #precision-summary {
+  width: 198px;
+}
+@media (max-width: 1000px) {
+  body:has(#scene.precision-active) #identity {
+    top: 82px;
+  }
+  #precision-summary {
+    width: 186px;
+  }
+}

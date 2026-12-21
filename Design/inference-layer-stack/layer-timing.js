@@ -3,11 +3,65 @@
   const scene = get("scene");
   const overlay = el("g", {id: "layer-timing-bars"});
   scene.append(overlay);
+  const timingSummary = document.createElement("div");
+  timingSummary.id = "timing-summary";
+  timingSummary.hidden = true;
+  timingSummary.setAttribute("aria-label", "整体耗时统计与异常卡片");
+  get("identity")?.append(timingSummary);
   const style = document.createElement("style");
   style.textContent = "#scene.layer-timing-active [data-matrix] { filter: grayscale(1); }";
   document.head.append(style);
   style.textContent += `
     body:has(#scene.layer-timing-active) .s369-pins {display:none}
+    body:has(#scene.layer-timing-active) #identity {top:96px}
+    body:has(#scene.layer-timing-active) #identity > h2,
+    body:has(#scene.layer-timing-active) #identity > h3 {display:none}
+    body.front-view #timing-summary,
+    body:has(#inference-front:not([hidden])) #timing-summary {display:none !important}
+    #timing-summary {pointer-events:auto;width:214px;display:flex;flex-direction:column;gap:14px;font-family:var(--font-sans);color:var(--ink)}
+    #timing-summary .ts-stats {display:flex;flex-direction:column}
+    #timing-summary .ts-stats strong {font:500 32px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--ink)}
+    #timing-summary .ts-stats strong small {font:400 13px/1 var(--font-sans);color:var(--muted);margin-left:3px;letter-spacing:0}
+    #timing-summary .ts-bar {display:flex;gap:2px;height:3px;margin:10px 0 9px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+    #timing-summary .ts-bar i {display:block;height:100%}
+    #timing-summary .ts-bar .seg-base {background:color-mix(in srgb,var(--ink) 32%,transparent)}
+    #timing-summary .ts-bar .seg-hot {background:#f36249;min-width:6px}
+    #timing-summary .ts-kv {display:flex;flex-direction:column;gap:2px;font-size:11.5px;line-height:1.6}
+    #timing-summary .ts-kv > div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #timing-summary .ts-kv span {color:var(--muted)}
+    #timing-summary .ts-kv b {font:500 11.5px/1.4 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+    #timing-summary .ts-kv b.is-hot {color:#ff836c}
+    :root[data-theme="light"] #timing-summary .ts-kv b.is-hot {color:#d13d24}
+    #timing-summary button.ts-anom-card {
+      --anom-accent:#f36249;--anom-ink:#ff836c;
+      display:flex;flex-direction:column;gap:7px;width:100%;text-align:left;
+      padding:11px 12px 10px;border-radius:10px;cursor:pointer;
+      border:1px solid color-mix(in srgb,var(--anom-accent) 30%,var(--line));
+      background:linear-gradient(160deg,color-mix(in srgb,var(--anom-accent) 11%,var(--panel)) 0%,color-mix(in srgb,var(--panel) 92%,transparent) 68%);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.22);
+      backdrop-filter:blur(10px);color:var(--ink);
+      transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+    }
+    :root[data-theme="light"] #timing-summary button.ts-anom-card {--anom-ink:#d13d24;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.06)}
+    #timing-summary button.ts-anom-card:hover {
+      border-color:color-mix(in srgb,var(--anom-accent) 68%,var(--ink));
+      transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.28);
+    }
+    #timing-summary .ts-head,#timing-summary .ts-main,#timing-summary .ts-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2}
+    #timing-summary .ts-kicker {display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;letter-spacing:.03em;color:var(--anom-ink)}
+    #timing-summary .ts-dot {width:6px;height:6px;border-radius:50%;background:var(--anom-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--anom-accent) 24%,transparent)}
+    #timing-summary .ts-arrow {width:13px;height:13px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease,stroke .16s ease}
+    #timing-summary button.ts-anom-card:hover .ts-arrow {stroke:var(--ink);transform:translate(1.5px,-1.5px)}
+    #timing-summary .ts-layer {display:inline-flex;align-items:baseline;gap:5px;font:600 14px/1 var(--font-mono);color:var(--ink);letter-spacing:-.02em}
+    #timing-summary .ts-layer em {font-style:normal;font-size:9.5px;font-weight:600;padding:2px 5px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
+    #timing-summary .ts-val {font:600 14.5px/1 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--anom-ink)}
+    #timing-summary .ts-val small {font-size:10px;font-weight:500;margin-left:2px;color:var(--muted)}
+    #timing-summary .ts-meter {position:relative;height:3px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+    #timing-summary .ts-base {position:absolute;left:0;top:0;bottom:0;width:30%;background:color-mix(in srgb,var(--ink) 32%,transparent);border-radius:999px}
+    #timing-summary .ts-peak {position:absolute;left:30%;right:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--anom-accent) 45%,transparent),var(--anom-accent));border-radius:0 999px 999px 0}
+    #timing-summary .ts-foot {padding-top:1px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+    #timing-summary .ts-cta {color:var(--ink);font-weight:500;opacity:.85}
+    #timing-summary button.ts-anom-card:hover .ts-cta {opacity:1}
     .timing-strip {display:none}
     #scene[data-view="2.5d"] .timing-strip {display:inline}
     #scene[data-view="front"] #layer-timing-bars {display:none}
@@ -194,6 +248,48 @@
     }
   };
   let origin;
+  function renderTimingSummary() {
+    const frontOpen = Boolean(get("inference-front") && !get("inference-front").hidden);
+    const show = Boolean(origin) && viewIndex !== 1 && !frontOpen;
+    timingSummary.hidden = !show;
+    if (!show) {
+      timingSummary.replaceChildren();
+      return;
+    }
+    const allMs = layers.map(l => referenceMs[l - 33] ?? exampleMs[l % exampleMs.length]);
+    const totalMs = allMs.reduce((a, b) => a + b, 0);
+    const spikeMs = allMs[spikeLayer] ?? maxMs;
+    const avgBase = (totalMs - spikeMs) / Math.max(1, allMs.length - 1);
+    const basePct = (((totalMs - spikeMs) / totalMs) * 100).toFixed(1);
+    const hotPct = ((spikeMs / totalMs) * 100).toFixed(1);
+    timingSummary.innerHTML = `
+      <div class="ts-stats">
+        <strong>${totalMs.toFixed(1)} <small>ms</small></strong>
+        <div class="ts-bar" aria-hidden="true"><i class="seg-base" style="width:${basePct}%"></i><i class="seg-hot" style="width:${hotPct}%"></i></div>
+        <div class="ts-kv">
+          <div><span>整网层数</span><b>${allMs.length} 层</b></div>
+          <div><span>均层基准</span><b>${avgBase.toFixed(1)} ms</b></div>
+          <div><span>峰值尖峰</span><b class="is-hot">L${spikeLayer} (${spikeMs.toFixed(1)} ms)</b></div>
+        </div>
+      </div>
+      <button type="button" class="ts-anom-card" data-tooltip="点击进入 L${spikeLayer} 层内图查看 CSA 耗时分解">
+        <div class="ts-head"><span class="ts-kicker"><i class="ts-dot"></i>异常尖峰</span><svg class="ts-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></div>
+        <div class="ts-main"><span class="ts-layer">L${spikeLayer}<em>CSA</em></span><b class="ts-val">${spikeMs.toFixed(2)}<small>ms</small></b></div>
+        <div class="ts-meter" aria-hidden="true"><i class="ts-base"></i><i class="ts-peak"></i></div>
+        <div class="ts-foot"><span>基准 ~${avgBase.toFixed(1)} ms</span><span class="ts-cta">进入排查</span></div>
+      </button>`;
+    timingSummary.querySelector(".ts-anom-card")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectRequest(requestIndex, spikeLayer);
+      draw();
+      openArchitecture();
+    });
+  }
+  new MutationObserver(() => { if (origin) renderTimingSummary(); }).observe(scene, {attributes: true, attributeFilter: ["data-view"]});
+  const timingFrontHost = get("inference-front");
+  if (timingFrontHost) {
+    new MutationObserver(() => { if (origin) renderTimingSummary(); }).observe(timingFrontHost, {attributes: true, attributeFilter: ["hidden"]});
+  }
   function close(keepRank = false) {
     if (!origin) return;
     const previous = origin;
@@ -206,6 +302,7 @@
     button.setAttribute("aria-pressed","false");
     get("issue-tags").setAttribute("aria-pressed","true");
     overlay.replaceChildren();
+    renderTimingSummary();
     renderFront(kinds[ratios[selected]]);
     setViewInstant(previous.view);
     scene.setAttribute("viewBox", previous.camera);
@@ -275,6 +372,7 @@
     button.setAttribute("aria-pressed","true");
     get("issue-tags").setAttribute("aria-pressed","false");
     draw();
+    renderTimingSummary();
     if (rankPrimary) showRankTiming();
     renderFront(kinds[ratios[selected]]);
   }

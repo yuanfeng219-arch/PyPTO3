@@ -380,6 +380,10 @@
     toggle.setAttribute('aria-label',detail.hidden?'展开设备任务列表':'收起设备任务列表');
     if(!view){detail.replaceChildren();return;}
     const segments=`<div class="p-stack"><i style="width:${pct(r.att,r.span)}"></i><i style="width:${pct(r.moe,r.span)}"></i></div>`;
+    const totalSpan=rows.reduce((s,x)=>s+x.span,0);
+    const totalAtt=rows.reduce((s,x)=>s+x.att,0);
+    const totalMoe=rows.reduce((s,x)=>s+x.moe,0);
+    const totalSegments=`<div class="p-stack"><i style="width:${pct(totalAtt,totalSpan)}"></i><i style="width:${pct(totalMoe,totalSpan)}"></i></div>`;
     const anomalySummaryAction=isAnomaly
       ?`<button type="button" data-do="layer:${slow}" class="p-anomaly-box ${verifiedFindings?'is-done':''}" data-tooltip="点击进入 L${slow} 层内图拆解子层并排查单卡/多卡">${verifiedFindings
           ?`<div class="p-anom-head"><span class="p-anom-kicker"><i class="p-anom-dot"></i>已核实根因</span><svg class="p-anom-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></div>
@@ -390,8 +394,8 @@
             <div class="p-anom-meter" aria-hidden="true"><i class="p-anom-base"></i><i class="p-anom-peak"></i></div>
             <div class="p-anom-foot"><span>基准 ~0.9 ms</span><span class="p-anom-cta">进入排查</span></div>`}</button>`
       :btn('layer:'+slow,'最慢 L'+slow+' · '+ms(max)+' ms ↗','进入当前窗口耗时最长的层');
-    summary.innerHTML=`<strong>${ms(r.span)} <small>ms</small></strong>${segments}
-      <div>Attention <span>${ms(r.att)} ms</span></div><div>MoE <span>${ms(r.moe)} ms</span></div>
+    summary.innerHTML=`<strong>${ms(totalSpan)} <small>ms</small></strong>${totalSegments}
+      <div>整网层数 <span>${rows.length} 层</span></div><div>Attention <span>${ms(totalAtt)} ms</span></div><div>MoE <span>${ms(totalMoe)} ms</span></div>
       ${anomalySummaryAction}`;
     if(detail.hidden){detail.replaceChildren();return;}
     const order=localTasks().sort((a,b)=>event(b)[1]-event(a)[1]);
@@ -948,7 +952,8 @@
   const available=()=>menu.hidden=atlasV41Page||get('model-select').value!=='deepseek';
   function defaultScene(){
     available();
-    if(menu.hidden||active||new URLSearchParams(location.search).has('experiment'))return;
+    const params=new URLSearchParams(location.search);
+    if(menu.hidden||active||params.has('experiment')||params.get('scene')==='precision')return;
     if(restoringScene)requestAnimationFrame(defaultScene);
     else open();
   }
