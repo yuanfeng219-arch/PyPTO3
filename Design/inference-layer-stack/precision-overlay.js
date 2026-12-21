@@ -369,7 +369,7 @@
     if (!origin || !overlay.isConnected) return;
     const ctm = scene.getScreenCTM?.();
     if (!ctm || ctm.a <= 0) return;
-    const inv = Math.max(0.85, Math.min(14, 1 / ctm.a));
+    const inv = Math.max(0.35, Math.min(24, 1 / ctm.a));
     overlay.querySelectorAll("[data-prec-fixed]").forEach((g) => {
       const ax = Number(g.dataset.ax || 0), ay = Number(g.dataset.ay || 0);
       g.setAttribute("transform", `translate(${ax} ${ay}) scale(${inv})`);
@@ -389,6 +389,28 @@
   new MutationObserver(syncPrecisionFixedLabels).observe(scene, { attributes: true, attributeFilter: ["viewBox"] });
   if (window.ResizeObserver) new ResizeObserver(syncPrecisionFixedLabels).observe(scene);
 
+  function syncFrontFixedLabels() {
+    const fg = get("front-graph");
+    if (!fg || !fg.isConnected) return;
+    const badges = fg.querySelectorAll("[data-prec-front-fixed]");
+    if (!badges.length) return;
+    const fgCtm = fg.getScreenCTM?.();
+    if (!fgCtm || fgCtm.a <= 0) return;
+    badges.forEach((g) => {
+      const parentCtm = g.parentNode?.getScreenCTM?.();
+      const scaleA = (parentCtm && parentCtm.a > 0) ? parentCtm.a : fgCtm.a;
+      const inv = Math.max(0.25, Math.min(24, 1 / scaleA));
+      const ax = Number(g.dataset.ax || 0);
+      const ay = Number(g.dataset.ay || 0);
+      g.setAttribute("transform", `translate(${ax} ${ay}) scale(${inv.toFixed(4)})`);
+    });
+  }
+  const frontGraphEl = get("front-graph");
+  if (frontGraphEl) {
+    new MutationObserver(syncFrontFixedLabels).observe(frontGraphEl, { attributes: true, attributeFilter: ["viewBox"] });
+    if (window.ResizeObserver) new ResizeObserver(syncFrontFixedLabels).observe(frontGraphEl);
+  }
+
   function jumpToLayerFront(layer) {
     selectRequest(requestIndex, layer);
     if (frontDiffOpen) FlashFront?.expandAll?.();
@@ -398,18 +420,22 @@
 
   // Front view (Layer Architecture + CSA Explorer) precision tinting
   function appendActionPill(parent, x, y, width, bg, fg, label, tip, onClick) {
+    const ay = y + 11;
     const tag = el("g", {
       role: "button",
       tabindex: 0,
       "aria-label": label,
-      transform: `translate(${x} ${y})`,
+      transform: `translate(${x} ${ay})`,
+      "data-prec-front-fixed": "left-center",
+      "data-ax": x,
+      "data-ay": ay,
       "data-tooltip": tip,
     });
     tag.style.cursor = "pointer";
     tag.style.pointerEvents = "all";
     tag.append(
-      el("rect", { width, height: 22, rx: 11, fill: bg }),
-      el("text", { x: width / 2, y: 15, "text-anchor": "middle", fill: fg, "font-size": 11.5, "font-weight": 650 }, label)
+      el("rect", { x: 0, y: -11, width, height: 22, rx: 11, fill: bg }),
+      el("text", { x: width / 2, y: 4, "text-anchor": "middle", fill: fg, "font-size": 11.5, "font-weight": 650 }, label)
     );
     const run = (event) => {
       event.preventDefault();
@@ -589,10 +615,17 @@
         const bw = Math.max(82, label.length * 7.2 + 16);
         const bgCol = linkSt === "crit" ? "#ff4b7b" : linkSt === "prop" ? "#ffab3d" : "var(--surface)";
         const fgCol = linkSt === "crit" ? "#fff" : linkSt === "prop" ? "#141414" : "var(--ink)";
-        linkLayer.append(
-          el("rect", { x: mx - bw / 2, y: ly - 10, width: bw, height: 20, rx: 10, fill: bgCol }),
-          el("text", { x: mx, y: ly + 4, "text-anchor": "middle", fill: fgCol, "font-size": 10.5, "font-weight": 700 }, label)
+        const pillGroup = el("g", {
+          transform: `translate(${mx} ${ly})`,
+          "data-prec-front-fixed": "center",
+          "data-ax": mx,
+          "data-ay": ly,
+        });
+        pillGroup.append(
+          el("rect", { x: -bw / 2, y: -10, width: bw, height: 20, rx: 10, fill: bgCol }),
+          el("text", { x: 0, y: 4, "text-anchor": "middle", fill: fgCol, "font-size": 10.5, "font-weight": 700 }, label)
         );
+        linkLayer.append(pillGroup);
       }
     }
 
@@ -750,12 +783,16 @@
         if (showCritCallout) {
           const calloutText = `${badgeText} ↗`;
           const bw = Math.max(146, calloutText.length * 7.6 + 24);
-          const bx = (width - bw) / 2;
+          const ax = width / 2;
+          const ay = -1;
           const badge = el("g", {
             class: "prec-crit-callout",
             role: "button",
             tabindex: 0,
-            transform: `translate(${bx} -26)`,
+            transform: `translate(${ax} ${ay})`,
+            "data-prec-front-fixed": "bottom-center",
+            "data-ax": ax,
+            "data-ay": ay,
             "aria-label": `${calloutText}，点击打开精度详情`,
             "data-tooltip": "点击打开 qk_exp 数值与精度详情 (Data Dump)",
             "data-precision-badge": "",
@@ -763,9 +800,9 @@
           badge.style.cursor = "pointer";
           badge.style.pointerEvents = "all";
           badge.append(
-            el("rect", { width: bw, height: 20, rx: 10, fill: "#141414", stroke: "#ff4b7b", "stroke-width": 1.8 }),
-            el("path", { d: `M${bw / 2 - 4.5} 20 L${bw / 2} 25 L${bw / 2 + 4.5} 20 Z`, fill: "#ff4b7b" }),
-            el("text", { x: bw / 2, y: 13.8, "text-anchor": "middle", fill: "#ff4b7b", "font-size": 11, "font-weight": 800 }, calloutText)
+            el("rect", { x: -bw / 2, y: -25, width: bw, height: 20, rx: 10, fill: "#141414", stroke: "#ff4b7b", "stroke-width": 1.8 }),
+            el("path", { d: "M-4.5 -5 L0 0 L4.5 -5 Z", fill: "#ff4b7b" }),
+            el("text", { x: 0, y: -11.2, "text-anchor": "middle", fill: "#ff4b7b", "font-size": 11, "font-weight": 800 }, calloutText)
           );
           const openDetails = (event) => {
             event.preventDefault();
@@ -819,6 +856,7 @@
         lastFocusedKey = key;
       }
     }
+    requestAnimationFrame(syncFrontFixedLabels);
   };
 
   // Rank precision view integration (16-Rank scene, auto-synced in split-screen)

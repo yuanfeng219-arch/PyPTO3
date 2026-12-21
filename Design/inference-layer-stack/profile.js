@@ -719,13 +719,15 @@
     const info=isComm?'AllToAllV × 258 · AllGather × 86 · 早于 W1，未提供有效跨 Rank 链路':
       isMoe?'Dispatch '+us(r.d[1])+' µs · Combine '+us(r.e[1])+' µs · 两者间隔 '+us(r.e[0]-end(r.d))+' µs':
       scope==='attention'?'第一对 HcPre 到 HcPost 的区间，包含其他流的并发任务，不能据此确定算子归属':'按时间交集显示 · 并发任务不代表同层归属';
+    const isDeckP25=new URLSearchParams(location.search).get('deckEmbed')==='p25';
     const isAnomalyCsa=e=>datasetMode==='anomaly'&&selected===ANOMALY_LAYER&&e[2]===195&&/SparseAttn/i.test(name(e));
     const draw=i=>{
       const e=event(i), left=Math.max(e[0],start),width=Math.max(0,Math.min(end(e),stop)-left);
       const hot=isAnomalyCsa(e), kind=purpose(e), tone=hot?'#f36249':purposes[kind][1];
       const text=hot?esc(short(e))+' · CSA 异常 ('+ms(e[1])+' ms)':(width/span>.07?esc(short(e)):'');
-      return btn('event:'+i,text,taskInfo(e)+(hot?' · L36 CSA 异常算子 · 双击下钻 L2 设备泳道':' · 双击下钻 L2 设备泳道'),focus===i,
-        'left:'+pct(left-start,span)+';width:'+pct(width,span)+';background:'+tone+(hot?';color:#fff;font-weight:600':''),kind);
+      const hotHint=isDeckP25?' · L36 CSA 异常算子 · 点击下钻 P26 L2 设备泳道':' · L36 CSA 异常算子 · 双击下钻 L2 设备泳道';
+      return btn('event:'+i,text,taskInfo(e)+(hot?hotHint:' · 双击下钻 L2 设备泳道'),focus===i,
+        'left:'+pct(left-start,span)+';width:'+pct(width,span)+';background:'+tone+(hot?';color:#fff;font-weight:600;cursor:pointer':''),kind);
     };
     const note=info+'。'+overlapText+(isComm?'按 Stream、Task 和时间戳匹配 HCCL 记录。':'')+'时间相对 vLLM 首个设备任务，任务时长显示完整记录。';
     const [purposeName,baseTone]=purposes[purpose(current)];
@@ -828,10 +830,17 @@
       case 'back':case 'forward':return changeWin(win+(op==='back'?-1:1));
       case 'task':return showScope(filter===1?'attention':filter===2?'moe':'layer',i,true);
       case 'event':{
+        const ev=event(i);
+        const isDeckP25=new URLSearchParams(location.search).get('deckEmbed')==='p25';
+        if(isDeckP25&&ev&&datasetMode==='anomaly'&&selected===ANOMALY_LAYER&&ev[2]===195&&/SparseAttn/i.test(name(ev))){
+          focus=i;
+          const task=ANOMALY_TASK_MAP[name(ev)]||'8589934645|qk_pv_aiv';
+          try{window.parent.postMessage({type:'ppt-p25:drill-p26',task,layer:selected,label:short(ev),ms:ms(ev[1])},'*');}catch{}
+          break;
+        }
         const now=performance.now();
         if(datasetMode==='anomaly'&&selected===ANOMALY_LAYER&&i===lastEventClickId&&now-lastEventClickTs<450){
           lastEventClickId=-1;lastEventClickTs=0;
-          const ev=event(i);
           const task=ev&&ANOMALY_TASK_MAP[name(ev)]||'8589934645|qk_pv_aiv';
           return window.PerfLaneHandoff?.open?.(task,{layer:selected,kind:kinds[ratios[selected]]});
         }
@@ -945,4 +954,60 @@
   }
   get('model-select').addEventListener('change',defaultScene);
   defaultScene();
+
+  // P25 Deck Embed: report live active scene on user mouse/control interactions
+  if(new URLSearchParams(location.search).get('deckEmbed')==='p25'&&window.parent!==window){
+    let lastDeckSceneKey='';
+    function detectDeckScene(){
+      const visible=id=>{const el=get(id);return Boolean(el&&!el.hidden);};
+      const pressed=id=>get(id)?.getAttribute('aria-pressed')==='true';
+      const expanded=id=>get(id)?.getAttribute('aria-expanded')==='true';
+      if(visible('precision-workspace')||pressed('precision-mode')){
+        return {key:'precision',tone:'violet',badge:'精度定位 · 首错定界',title:'五要素门禁与精度拐点',desc:'逐层追踪 PyPTO 与原生精度首错、Rank 漂移与 QK-PV 算子排布，快速锁定首个异常层'};
+      }
+      if(visible('trace-workspace')){
+        const hasHotCsa=Boolean(get('trace-workspace')?.textContent?.includes('CSA 异常'));
+        if(hasHotCsa){
+          return {key:'trace-csa',tone:'rose',badge:'Traceview · CSA 异常',title:'层内设备泳道锁定 CSA 异常',desc:'已定界 L36 SparseAttnSharedkv (3.273 ms) 异常算子，单击红色异常条直接平滑下钻 P26 72 核设备泳道'};
+        }
+        return {key:'trace',tone:'blue',badge:'Traceview · 性能穿透',title:'端到端设备时间轴穿透',desc:'对齐 vLLM Serving、PyPTO 框架与设备任务泳道，查看并发流区间与动态 Batch 调度耗时'};
+      }
+      if(visible('lingqu-workspace')||expanded('lingqu-mode')){
+        return {key:'lingqu',tone:'emerald',badge:'物理拓扑 · Lingqu 硬件',title:'集群 / 机框物理坐标映射',desc:'检查 Rank 与 Pod / Board / NPU 的物理拓扑对应关系，直观识别慢卡与跨卡派发落点'};
+      }
+      if(visible('token-workspace')||expanded('token-mode')){
+        return {key:'token',tone:'blue',badge:'Token / Task · 缓存追踪',title:'KV 缓存位置与 Block 分配',desc:'追踪 Token 的 Paged KV 缓存落点，以及 Attention Task 如何生成并分配到计算 Block'};
+      }
+      if(visible('pass-workspace')||expanded('pass-mode')){
+        return {key:'pass',tone:'emerald',badge:'Pass 编译 · QK-PV',title:'层内算子编译变换预览',desc:'在整网画布内联检视 QK-PV 的 Pass 演化过程，无缝衔接后续 L1 编译期深度诊断'};
+      }
+      if(expanded('graph-entry')){
+        return {key:'graph',tone:'violet',badge:'层内计算图 · 算子拓扑',title:'单层算子与数据流视图',desc:'检视当前层内部 Attention / MoE 算子拓扑、张量数据流与片上缓存关系'};
+      }
+      if(pressed('layer-timing')){
+        return {key:'timing',tone:'blue',badge:'耗时分析 · 43 层对比',title:'Decode 全层耗时分布对比',desc:'横向比较全部 43 层前向执行耗时，快速识别 Attention / MoE 热点层'};
+      }
+      if(pressed('profile-mode')||document.body.classList.contains('perf-mode')){
+        if(datasetMode==='anomaly'){
+          return {key:'perf-anomaly',tone:'violet',badge:'推理性能 · 异常定界',title:'43 层 × 16 卡耗时热力定界',desc:'对比 16 卡耗时排除通信拖尾并锁定异常层，打开底部 Traceview 点击红色 CSA 条可下钻 P26'};
+        }
+        return {key:'perf',tone:'blue',badge:'推理性能 · 执行窗口',title:'整网推理性能与窗口全景',desc:'按执行窗口查看 43 层耗时热力分布、vLLM 设备任务与多卡并行执行概况'};
+      }
+      return {key:'overview',tone:'violet',badge:'整网总览 · 2.5D 层栈',title:'43 层 × 16 卡整网推理层栈',desc:'一屏联动整网结构、精度定位、推理性能与物理拓扑，点击任意层或底部视图/场景即可实时切换'};
+    }
+    let sceneReportTimer=null;
+    function scheduleDeckSceneReport(){
+      clearTimeout(sceneReportTimer);
+      sceneReportTimer=setTimeout(()=>{
+        const s=detectDeckScene();
+        if(s.key===lastDeckSceneKey)return;
+        lastDeckSceneKey=s.key;
+        try{window.parent.postMessage({type:'ppt-p25:scene',...s},'*');}catch{}
+      },90);
+    }
+    document.addEventListener('click',scheduleDeckSceneReport,true);
+    document.addEventListener('change',scheduleDeckSceneReport,true);
+    setTimeout(scheduleDeckSceneReport,260);
+    setTimeout(scheduleDeckSceneReport,900);
+  }
 })();

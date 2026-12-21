@@ -226,5 +226,45 @@
   <script src="./qk-pv-dsl-bundle.js?v=1"></script>
   <script src="./pass-unified-data.js?v=1"></script>
   <script src="./unified-canvas-ux3.js"></script>
+  <script>
+    (() => {
+      if (new URLSearchParams(location.search).get('deckEmbed') !== 'p27' || window.parent === window) return;
+      let lastKey = '';
+      let timer = null;
+      function detectScene() {
+        const irDrawer = document.getElementById('puIrDrawer');
+        if (irDrawer && !irDrawer.hasAttribute('inert') && !irDrawer.hidden) {
+          return { key: 'ir-diff', tone: 'emerald', badge: '源码溯源 · IR 左右 Diff', title: 'Pass IR / PTO-ISA 对照抽屉', desc: '左右对照并高亮有效变更，精准定位每步 Pass 对应的 Python DSL 修改行' };
+        }
+        const codeSplit = document.getElementById('puCodeSplit');
+        const codeBtn = document.getElementById('puCodeSplitToggle');
+        if ((codeSplit && !codeSplit.hidden) || codeBtn?.getAttribute('aria-pressed') === 'true') {
+          return { key: 'code-split', tone: 'blue', badge: '源码分屏 · DSL 联动', title: 'Python DSL 与编译画布同屏', desc: '点击任意 Pass 或算子节点同步高亮 Python 源码行，打通 IR 与源码断层' };
+        }
+        const dpBtn = document.getElementById('puDpBandToggle');
+        if (dpBtn?.getAttribute('aria-pressed') === 'true') {
+          return { key: 'pipeline', tone: 'violet', badge: '空间透视 · 跨核流水', title: 'Cube↔Vec 跨核同步与内存水位', desc: '同屏呈现 AIC/AIV 握手脉络与 L1/UB 片上内存水位，上板前暴露 341 / 507018' };
+        }
+        const diagBtn = document.getElementById('puDiagToggle');
+        const diagPanel = document.getElementById('puDiagPanel');
+        if (diagBtn?.getAttribute('aria-expanded') === 'true' && diagPanel && !diagPanel.hidden) {
+          return { key: 'diag', tone: 'rose', badge: '拦截定位 · 五类典型错误', title: '点击错误即聚焦出错 Pass', desc: '切换内存 OOM (341) / 同步死锁 (507018) 等 5 类故障，画布与检查器联动聚焦' };
+        }
+        return { key: 'canvas', tone: 'emerald', badge: 'Pass 画布 · 过程时间化', title: 'qk_pv 编译变换回放', desc: '拖动底部时间轴回放每步 IR 演化，开启跨核流水、源码分屏或 IR 对照即可深入溯源' };
+      }
+      function scheduleReport() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          const s = detectScene();
+          if (s.key === lastKey) return;
+          lastKey = s.key;
+          try { window.parent.postMessage({ type: 'ppt-p27:scene', ...s }, '*'); } catch {}
+        }, 90);
+      }
+      document.addEventListener('click', scheduleReport, true);
+      document.addEventListener('change', scheduleReport, true);
+      setTimeout(scheduleReport, 260);
+    })();
+  </script>
 </body>
 </html>

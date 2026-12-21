@@ -5644,14 +5644,14 @@ function renderParallelRankScene(){
  if(!rankSplit)syncRankDial();
  const timing=window.rankTimingSample?.(),precision=window.rankPrecisionSample?.(),sample=timing||precision,anomalyRanks=!!window.profileAtlas?.rankTimingActive?.();
  const target=get('kv-memory-graphic'),key=[!!timing,anomalyRanks,!!precision,rankViewIndex,rankDetail,selectedRank,document.documentElement.dataset.theme].join('/');
- get('kv-memory-status').textContent='Rank '+selectedRank+' · L'+selected+' · KV 随本分区请求维护；专家按 EP 分片';
+ get('kv-memory-status').textContent='';
  if(key===rankSceneKey&&get('parallel-rank-scene')){syncRankRuntime();return;}
  rankSceneKey=key;target.replaceChildren();rankSceneZoom=1;
  const svg=el('svg',{id:'parallel-rank-scene',role:'group','aria-label':rankViews[rankViewIndex]+' · '+rankRelation});
  const ink='var(--ink)',muted='var(--muted)';
  const title=(x,y,t,size=18)=>el('text',{x,y,fill:ink,'font-size':size},t);
  const activate=(g,id)=>{g.dataset.rankId=id;g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-pressed',String(selectedRank===id));g.dataset.tooltip='Rank '+id+' · DP'+id+' / TP1 · EP组0';g.onclick=()=>focusRank(id,g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focusRank(id,g);}};};
- const sceneTitle=el('text',{x:30,y:30,fill:ink,'font-size':18,'font-family':'var(--font-sans)','font-weight':500,'data-rank-scene-title':''},timing?(anomalyRanks?'L36 CSA · 16 Rank 共性异常':'L36 CSA · TP8'):precision?'L30 CSA · 16 Rank 精度漂移':rankDetail?'':'同一组 16 Rank · Attention：TP1 / DP16 · MoE：EP16');svg.append(sceneTitle);
+ const sceneTitle=el('text',{x:30,y:30,fill:ink,'font-size':18,'font-family':'var(--font-sans)','font-weight':500,'data-rank-scene-title':''},timing?(anomalyRanks?'L36 CSA · 16 Rank 共性异常':'L36 CSA · TP8'):precision?'L30 CSA · 16 Rank 精度漂移':'');svg.append(sceneTitle);
  {
   const coords=[],original=sourceRankRenderer(rankViews[rankViewIndex],selectedRank);
   const world=el('g',{}),links=el('g',{'data-rank-links':rankRelation});world.append(links);
@@ -5889,7 +5889,7 @@ function syncRankRuntime(){
  svg.querySelectorAll('[data-rank-live]').forEach(g=>{g.innerHTML=renderer.live(Number(g.dataset.rankLive));g.dataset.layer=selected;g.dataset.position=positions[phase];});
  const runtime=svg.querySelector('[data-rank-runtime]');
  if(runtime){const p=positions[phase];runtime.textContent='L'+selected+' · '+(phase==='prefill'?'Prefill 查询 ':'Decode 输入 ')+p+' · SWA '+cacheStart(p)+'–'+p+' · 写 '+p;}
- const status=get('kv-memory-status');status.textContent='Rank '+selectedRank+' · L'+selected+' · '+requestSteps[requestIndex].label+' · '+dsWorkerSummary(selectedRank);
+ const status=get('kv-memory-status');status.textContent='';
 }
 
 function dsWorkerSummary(id){
@@ -5929,7 +5929,7 @@ function renderProfileRanks(){
   const oldSvg=existing.querySelector('svg'),newSvg=buffer.querySelector('svg');
   if(oldSvg&&newSvg)oldSvg.innerHTML=newSvg.innerHTML;
   existing.setAttribute('aria-label',entry.getAttribute('aria-label'));existing.dataset.tooltip=entry.dataset.tooltip;
-  get('kv-memory-status').textContent=isQwen()?'Rank '+selectedRank+' · TP 2':'Rank '+selectedRank+' · '+dsWorkerSummary(selectedRank);
+  get('kv-memory-status').textContent='';
   return;
  }
  target.replaceChildren();

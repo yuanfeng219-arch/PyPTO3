@@ -1,0 +1,349 @@
+/* Presentation surfaces. Keep embedded applications and drawing primitives independent. */
+.slide {
+  --card-fill:var(--surface-2);
+  --node-fill:var(--surface-3);
+  --card-hover:var(--surface-3);
+  --card-radius:14px;
+  --card-gap:16px;
+}
+html[data-view] .slide,.slide :where(div,section,aside,figure,article,button,a,span,header,footer,summary,iframe,li,blockquote,pre,code,table,th,td),
+.topbar,.notes,.dock,.overview-box,.ov-item,.ov-thumb,.ov-hidden-tag,.ctrl-btn,.chap-btn,.shortcut-help__panel,.shared-atlas-frame {
+  border:0!important;
+}
+.slide :where(div,section,figure,article,button,a,span,iframe,li,blockquote,pre),.shared-atlas-frame {box-shadow:none!important}
+.slide :is(div,section,article,button,a,span)::before,
+.slide :is(div,section,article,button,a,span)::after {box-shadow:none!important}
+.slide hr,.dock-sep {display:none}
+.slide .s-kicker {letter-spacing:.075em;color:var(--section-accent)}
+.slide .s-head :is(.ce-open-link,.issue-open) {
+  color:var(--section-accent);
+  background:var(--violet-soft);
+}
+.slide .s-head :is(.ce-open-link,.issue-open):is(:hover,:focus-visible) {
+  background:var(--section-accent);color:var(--surface);
+}
+/* The image itself keeps its native colors. The surrounding mat follows the deck. */
+html[data-theme="dark"] .s-body :is(div,figure):has(> img:only-child):is([style*="background:#fff" i],[style*="background: #fff" i]) {background-color:var(--image-mat)!important}
+/* Only the slide sets horizontal page margins. Keep padding inside actual cards. */
+.slide .s-body > .hero-box {padding-inline:0!important}
+.slide .s-body > .hero-box.infra-skills {background:transparent}
+.slide .infra-skills svg rect[fill="var(--surface)"] {fill:var(--card-fill)}
+.slide .infra-skills svg rect[fill="var(--surface-2)"][stroke="var(--border)"] {fill:var(--surface-3)}
+.slide .s-title {text-wrap:balance}
+.slide .s-kicker {line-height:18px;display:flex;margin-bottom:10px}
+.slide .s-kicker-row {height:18px;margin-bottom:10px}
+.slide .s-kicker-row .s-kicker {margin-bottom:0}
+.slide :is(.hero-box:not(.hero-box--clean),.chip-card,.agenda-card,.kpi-tile,.p13-pain-card,.p12b-road-card,.ce-arch-in,.ce-arch-card,.ce-embed-card,.cta-card,.p26-track,.p20-act-card,.p20-rule-box,.p20-synergy-box,.p21-embed-card,.issue-voice-quote,.p12b-input-card,.p10-panel,.contract-grid>div,.terrain>div) {
+  background-color:var(--card-fill);
+  border-radius:var(--card-radius);
+}
+.slide :is(.strip-3,.strip-4) {gap:var(--card-gap)}
+.slide :is(.chip-card,.agenda-card,.kpi-tile,.cta-card,.p12b-road-card,.ce-arch-card,.p20-act-card,.p26-track) {transition:background-color .18s ease}
+.slide :is(.agenda-card,.cta-card,.p12b-road-card,.ux-hl-tab,.p14-hl-card,.p19-turn,.p18-step-dot,.p10-panel):hover,
+.slide .p26-track:hover,.ov-item:hover,.ctrl-btn:hover {background-color:var(--surface-3)}
+.slide :is(.hero-box,.p19-agent,.p20-act-card,.p20-rule-box,.ce-arch-card,.ce-arch-in,.p12b-core) :is(.kpi-tile,.p20-viz,.p20-rule-item,.ce-arch-card-viz,.chip-card,.p12b-dual-box) {background-color:var(--surface)}
+.slide .s-body :is(div,section)[style*="background:var(--surface);"][style*="border:1px solid var(--border)"] {background-color:var(--card-fill)!important}
+.slide .s-body [style*="border-top:3px"] [style*="background:var(--surface-2)"] {background-color:var(--surface)!important}
+.slide :is(.p10-panel,.p19-turn,.ux-hl-tab,.p14-hl-card).is-active,.ov-item.is-current {background-color:var(--primary-soft)}
+.slide .p18-step-dot.is-active {background:var(--primary-solid);color:white}
+.slide .shot-thumb.is-active span {background:#b9cbf4;color:#101010}
+.slide .shot-thumb.is-active img {opacity:1}
+.slide .p26-stage {background:var(--card-fill)}
+.slide .p26-track-list {gap:12px}
+.slide .p26-track {padding:8px 12px}
+.slide .p26-sol {border-radius:10px}
+.slide .p26-stage-meta,.slide .p26-q {background-color:var(--surface)}
+.slide .p12-slot-hint {background-color:var(--surface-3);border-radius:var(--card-radius)}
+.slide .p20-act-card,.slide .p20-rule-box,.slide .p20-synergy-box {background-color:var(--surface-2)}
+.slide :is(.p20-act-card,.p20-rule-box) :is(.p20-viz,.p20-rule-item) {background-color:var(--surface)}
+.slide :is(a,button,[tabindex="0"]):focus-visible {outline:2px dashed var(--muted);outline-offset:2px}
+
+
+
+.slide .p10-accordion .p10-panel.is-active{background:#e6e4f8}
+.slide .p10-accordion .p10-panel .p10-compact-desc {font-size:15px;line-height:1.65}
+.slide .p10-accordion .p10-panel .p10-title {font-size:18px}
+.slide .p10-accordion .p10-panel span[style*="width:58px"] {font-size:13px!important;color:#d9e3f2!important}
+.slide .p10-panel .p10-detail > div:first-child > div:not(:first-child){font-size:15px!important;line-height:1.85!important}
+.slide .p10-panel .p10-detail > div:first-child > div:first-child span.mono{font-size:13px!important}
+.slide .p10-panel .p10-detail > div:first-child > div:first-child{padding:11px 15px!important}
+.slide .p10-panel .p10-detail > div:first-child > div:not(:first-child) .mono{font-size:14px!important}
+.slide .p10-panel .p10-detail > div:last-child{font-size:14px!important}
+.slide .p10-panel.is-active[data-accent="amber"]{background:#e1e7f6}
+.slide .p10-panel.is-active[data-accent="rose"]{background:#e6e4f8}
+html[data-theme="dark"] .slide .p10-panel.is-active{background:var(--surface-3)}
+/* Diagram colors belong to the source artwork. Keep slide typography independent. */
+:where(html[data-theme="light"]) .slide :is(svg,.p26-layout) {
+      --surface: #ffffff;
+      --surface-2: #f5f7fb;
+      --border: #dfe4ee;
+      --border-strong: #c5cedf;
+      --text: #0f1420;
+      --text-2: #3d4659;
+      --muted: #687387;
+      --primary: #1953fc;
+      --primary-soft: rgba(25, 83, 252, 0.09);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.1);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.1);
+      --rose: #dc2626;
+      --rose-soft: rgba(220, 38, 38, 0.1);
+}
+/* Text sizes on the 1440 × 810 presentation canvas. */
+.slide .s-caption {font-size:var(--font-size-caption)}
+.slide .s-title code {font-size:inherit}
+/* Sources, demo summaries and counters share the same type as the footer. */
+.slide:not(.slide--cover) .s-foot :is(span,strong,code) {font:inherit}
+.slide .s-kicker {font-size:14px}
+.slide .s-tag,.slide .issue-open,.slide .ce-open-link {font-size:14px}
+.slide .agenda-card h3 {font-size:24px}
+.slide .agenda-card p {font-size:16px;line-height:1.5;color:var(--text-2)}
+.slide .chip-card b,.slide .fs-shot b,#design28 .chip-card b {font-size:17px}
+.slide .chip-card div span,#design28 .chip-card div span {font-size:14px;line-height:1.4;color:var(--text-2)}
+.slide .fs-shot strong,.slide .cta-card h4 {font-size:20px}
+.slide .fs-shot p,.slide .cta-card p {font-size:15px;line-height:1.42}
+.slide .slot-pill {font-size:14px}
+.slide .p10-compact-desc,.slide .p10-accordion .p10-panel .p10-compact-desc {font-size:15px;line-height:1.5}
+.slide .ha-title-row .s-title {width:100%}
+.slide.ha .s-body header,.slide.ha .contract-grid header,.slide.ha .p21-chip,
+.slide .ce-arch-card-sub,.slide .ce-arch-in p,.slide .ce-arch-core-left span,.slide .ce-arch-loop-step,
+.slide .p20-rule-item {font-size:14px}
+.slide.ha header strong,.slide .ce-arch-in strong,.slide .ce-arch-card-head strong {font-size:18px}
+.slide.ha .p21-chip strong {font-size:17px}
+.slide .p21-chip {flex-wrap:wrap;column-gap:8px;row-gap:3px;line-height:1.36}
+.slide .p26-title {font-size:21px;line-height:1.32}
+.slide .p26-symptom,.slide .p26-sol-text {font-size:15px;line-height:1.45}
+.slide :is(.p26-q,.p26-sol-kicker,.p26-th,.p26-pain-tag,.p26-stage-kicker) {font-size:14px}
+.slide :is(.p26-prob-scope,.p26-stage-meta) {font-size:var(--font-size-caption)}
+.slide .p26-sol-meta {font-size:14px}
+.slide .p13-context-strip {font-size:15px;line-height:1.4;padding:12px 18px}
+.slide .p13-pain-list {display:grid;grid-template-rows:repeat(3,minmax(0,1fr));justify-content:stretch}
+.slide .p13-pain-card {display:grid;grid-template-columns:36px 1fr;align-content:center;gap:12px;padding:18px 20px}
+.slide .p13-pain-card .p13-pain-num {font-size:17px;display:grid;width:36px;height:36px;margin:0;color:var(--primary);background:var(--primary-soft)}
+.slide .p13-pain-card b {font-size:22px;line-height:36px;margin:0 0 9px}
+.slide .p13-pain-card p {margin:0;font-size:16px;line-height:1.5;color:var(--text-2)}
+.slide .p13-pain-card p + p {margin-top:6px;font-weight:650;color:var(--primary)}
+.slide .p13-pain-pane {gap:12px}
+.slide .p13-pain-pane .p13-pain-list {gap:12px}
+
+
+/* Keep the original SVGs intact. Bright inks carry information on dark surfaces,
+   while solid fills behind white labels retain their deeper tones. */
+html[data-theme="dark"] {
+  --toolkit-label: var(--plot-violet);
+  --terminal-muted: var(--muted);
+}
+html[data-theme="dark"] .slide svg :is(text,tspan):is([fill="#1953fc"],[fill="#2563eb"],[fill="#4f7fff"],[fill="#1d4ed8"]) {fill:var(--plot-blue)}
+html[data-theme="dark"] .slide svg text:is([fill="#7c3aed"],[fill="#4f46e5"]) {fill:var(--plot-violet)}
+html[data-theme="dark"] .slide svg text:is([fill="#d97706"],[fill="#ea580c"]) {fill:var(--plot-orange)}
+html[data-theme="dark"] .slide svg text:is([fill="#059669"],[fill="#047857"]) {fill:var(--plot-green)}
+html[data-theme="dark"] .slide svg text:is([fill="#dc2626"],[fill="#ef4444"],[fill="#f87171"]) {fill:var(--plot-red)}
+html[data-theme="dark"] .slide svg :is(text,g):is([fill="#475569"],[fill="#64748b"],[fill="#1e293b"]) {fill:var(--text-2)}
+html[data-theme="dark"] .slide svg g[fill="#94a3b8"] {fill:var(--text-2);opacity:.85}
+html[data-theme="dark"] .slide svg text:is([opacity^="0.3"],[opacity^="0.4"],[opacity^="0.5"]) {opacity:.80}
+html[data-theme="dark"] .slide svg text[fill="#dc2626"][opacity] {opacity:.93}
+html[data-theme="dark"] .slide svg :is([stroke="#1953fc"],[stroke="#2563eb"],[stroke="#2554d8"]) {stroke:#709eff}
+html[data-theme="dark"] .slide svg [stroke="#7c3aed"] {stroke:#aa88ff}
+html[data-theme="dark"] .slide svg [stroke="#dc2626"] {stroke:#ff747d}
+html[data-theme="dark"] .slide svg [stroke="#059669"] {stroke:#45c9a1}
+html[data-theme="dark"] .slide svg [stroke="currentColor"]:is([stroke-opacity="0.16"],[stroke-opacity="0.22"],[stroke-opacity="0.25"]) {stroke-opacity:.44}
+
+.slide--workflow {--workflow-ground:var(--surface)}
+html[data-theme="dark"] .slide--workflow {--workflow-ground:#12151d}
+html[data-theme="dark"] .slide--workflow svg [stroke-opacity="0.14"] {stroke-opacity:.39}
+html[data-theme="dark"] .slide--workflow svg [stroke="#dc2626"] {stroke-opacity:.83}
+html[data-theme="dark"] .slide--workflow circle[fill="#dc2626"] {fill:#ff747d}
+
+/* Preserve the SVG gradients and matching arrowheads in both themes.
+   Keep secondary labels legible on the reverse path. */
+html[data-theme="dark"] .slide svg:has(.arch-stage,.arch-ribbon-main),
+html[data-theme="dark"] .slide--reverse svg {
+  & > g:is([opacity="0.22"],[opacity="0.30"]) {
+    opacity:1;
+    & :is(path,polygon,circle,rect,line) {opacity:.46}
+    & :is(text,tspan) {opacity:1;fill:var(--muted)}
+    & text[fill="#ffffff"] {fill:var(--text)}
+  }
+}
+
+/* Demo captions, version picker and linked issue dialog. */
+html[data-theme="dark"] :is(.contract-grid,.p21-embed-card) strong,
+html[data-theme="dark"] :is(.issue-modal,.issue-voice-role,.issue-voice-txt b) {color:var(--text)}
+html[data-theme="dark"] :is(.issue-voice-txt,.issue-modal p) {color:var(--text-2)}
+html[data-theme="dark"] .issue-modal>div {background:var(--surface)}
+html[data-theme="dark"] .issue-modal a {color:var(--primary)}
+html[data-theme="dark"] .issue-voice-quote {background:var(--surface-2);border:0}
+html[data-theme="dark"] .issue-voice-src {color:var(--muted)}
+html[data-theme="dark"] .issue-voice-qmark {color:var(--violet);opacity:1}
+html[data-theme="dark"] :is(.issue-modal button,.contract-grid button:not([aria-pressed="true"])) {background:var(--surface-3);color:var(--text)}
+html[data-theme="dark"] .issue-modal b {background:var(--primary-soft);color:var(--primary)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric :is(.p18-scen-node,.p18-tool-tile,.p18-bottom-strip) {background:var(--surface-3);color:var(--text)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric :is(.p18-tool-label,.p18-strip-step) {color:var(--text)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-org-tag:is(.src,.cmp,.run) {background:var(--surface);color:var(--plot-blue)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-org-tag.src {color:var(--plot-violet)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-org-tag.cmp {color:var(--plot-orange)}
+html[data-theme="dark"] .p19-concentric ellipse[fill^="rgba"] {fill:var(--frame-bg)}
+
+/* Intervention diagrams, two-phase curve and Compute Explorer schematics. */
+html[data-theme="dark"] .p20-loop {background:var(--frame-bg)}
+html[data-theme="dark"] .p20-rule-item {color:var(--text)}
+html[data-theme="dark"] .p20-decision {color:var(--text-2)}
+html[data-theme="dark"] .p20-rule-item b {color:var(--primary)}
+html[data-theme="dark"] .p20-box-head span {background:var(--primary-soft)}
+html[data-theme="dark"] .p20-stage [fill="#fef3c7"] {fill:#404040}
+html[data-theme="dark"] .p20-stage [fill="#fff1f3"] {fill:#421f31}
+html[data-theme="dark"] .p20-stage [fill="#ecfdf5"] {fill:#343434}
+html[data-theme="dark"] .p20-stage :is([fill="#edf4ff"],[fill="#f0f6ff"]) {fill:#242424}
+html[data-theme="dark"] .p20-stage [fill="#ffffff"] {fill:var(--surface)}
+html[data-theme="dark"] .ce-arch-card-viz :is([fill="#ffffff"],[fill="#e9eff8"]) {fill:#363636}
+html[data-theme="dark"] .ce-arch-card-viz [fill="#fee2e2"] {fill:#783543}
+html[data-theme="dark"] .ce-arch-card-viz [fill="#dcfce7"] {fill:#145647}
+html[data-theme="dark"] .ce-arch-card-viz [fill="#eff6ff"] {fill:#1b3563}
+html[data-theme="dark"] .ce-arch-card-viz [stroke="#cbd5e1"] {stroke:#7484a1}
+html[data-theme="dark"] .slide svg rect[fill="#059669"]:has(+ text[fill="#fff"]) {fill:#047356}
+html[data-theme="dark"] .slide svg circle[fill="#ef4444"]:has(+ text[fill="#fff"]) {fill:#c52d42}
+
+/* Neutral presentation chrome, including embedded demo frames and overview. */
+html[data-theme="dark"] .slide--cover {background-color:var(--bg)}
+html[data-theme="dark"][data-view="scroll"] body {background:var(--bg)}
+html[data-theme="dark"] :is(.hero-box--dark,.proto-viewport,.shot-main,.shot-thumb,.infra-case,.infra-dialog,.fs-modal,.ce-embed-viewport,.ce-embed-viewport iframe,.p21-embed-card iframe,.contract-grid iframe,.terrain iframe) {background:var(--frame-bg)}
+html[data-theme="dark"] :is(.shot-caption,.shot-thumb span) {background:rgb(16 16 16 / .86)}
+html[data-theme="dark"] .slide .shot-thumb.is-active span {background:#ccc}
+html[data-theme="dark"] :is(.overview,.ov-thumb-canvas .ov-embed-poster,.ov-thumb-canvas .ov-dock-poster,.ov-thumb-canvas .p12-slot-hint) {background:var(--frame-bg)}
+html[data-theme="dark"] :is(.infra-dialog,.fs-modal,.issue-modal)::backdrop {background:rgb(0 0 0 / .8)}
+html[data-theme="dark"] :is(.infra-dialog button,.fs-modal .fs-cap button,.infra-strip button,.issue-voice-ava) {background:var(--surface-3)}
+html[data-theme="dark"] .infra-strip button:is(:hover,[aria-pressed=true]),
+html[data-theme="dark"] .infra-dialog button:hover {background:var(--primary-solid)}
+html[data-theme="dark"] .slide .s-head :is(.ce-open-link,.issue-open):is(:hover,:focus-visible),
+html[data-theme="dark"] .slide .cta-badge {background:var(--primary-solid)!important;color:var(--text)}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-strip-cta {background:#363636}
+html[data-theme="dark"] :is(#p19,.ov-thumb-canvas) .p19-concentric .p18-tool-glyph {background:var(--frame-bg)}
+
+/* SVG panels and annotations. Keep series, alerts and workflow arrows in color. */
+html[data-theme="dark"] .slide svg rect[rx]:is([fill-opacity="0.05"],[fill-opacity="0.06"],[fill-opacity="0.07"],[fill-opacity="0.08"],[fill-opacity="0.1"],[fill-opacity="0.12"],[fill-opacity="0.14"],[fill^="color-mix"]) {
+  fill:var(--surface-3);fill-opacity:1;
+}
+
+/* All rounded SVG cards, badges and chart tiles use fill only. Keep gradient
+   fills, open line-art and dashed fault locators independent of card styling. */
+.slide svg rect[rx]:not([fill="none"],[data-fault-range]) {stroke:none!important}
+.slide svg rect[rx][stroke][fill="var(--surface)"]:not([fill-opacity]) {fill:var(--card-fill)}
+.slide :is(.p26-stage,.p24-plate,.ce-arch-card-viz) svg rect[rx][stroke][fill="var(--surface)"] {fill:var(--surface-3)}
+.slide svg rect[rx][stroke][fill="var(--surface-2)"][stroke="var(--border-strong)"] {fill:var(--surface-3)}
+.slide svg rect[rx][stroke][fill="currentColor"][fill-opacity="0.04"] {fill:var(--card-fill);fill-opacity:1}
+/* Neutral panels keep the same inset as the slide. Color is reserved for data. */
+.slide .case-pair {
+  flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card-gap)
+}
+.slide .case-panel {
+  min-width:0;min-height:0;padding:22px;display:flex;flex-direction:column;gap:12px;
+  background:var(--card-fill);border-radius:var(--card-radius)
+}
+.slide .case-panel > :last-child {min-height:48px}
+.slide .case-panel svg rect[rx]:is([fill="var(--surface)"],[fill="var(--surface-2)"])[stroke] {fill:var(--surface-3)}
+.slide .case-panel svg rect[fill="var(--rose-soft)"] {fill:var(--surface-3)}
+.slide svg rect[rx]:is([fill="var(--violet-soft)"],[fill="var(--primary-soft)"],[fill="var(--emerald-soft)"],[fill="var(--rose-soft)"]):not([data-fault-range]) {fill:var(--surface-3)}
+.slide svg :is(circle,ellipse):not([fill="none"]) {stroke:none!important}
+.slide svg circle[fill="var(--surface)"][stroke] {fill:var(--node-fill)}
+.slide svg circle[fill="var(--surface)"][stroke="#059669"] {fill:var(--signal-green)}
+.slide svg circle[fill="var(--surface)"][stroke="#dc2626"] {fill:var(--signal-red)}
+.slide--workflow svg circle[r="10"] + circle {display:none}
+.slide--workflow svg circle[r="10"][stroke="currentColor"] {fill:var(--muted)}
+.slide svg circle[fill="var(--primary-soft)"] {fill:var(--surface-3)}
+.slide svg circle[fill="none"]:is([r="42"],[r="62"],[r="19"]) {display:none}
+.slide svg :is(.diagram-node,.diagram-node ~ text) {filter:none}
+.slide svg [data-series="blue-light"] {--series:var(--blue-200)}
+.slide svg [data-series="blue-mid"] {--series:var(--blue-400)}
+.slide svg [data-series="blue-strong"] {--series:var(--blue-600)}
+.slide svg [data-series="blue"] {--series:var(--signal-blue)}
+.slide svg [data-series="green"] {--series:var(--signal-green)}
+.slide svg [data-series="yellow"] {--series:var(--signal-yellow)}
+.slide svg [data-series="red"] {--series:var(--signal-red)}
+.slide svg [data-series="violet"] {--series:var(--signal-violet)}
+.slide svg [data-series] {fill:var(--series)!important;fill-opacity:1!important;stroke:none!important}
+.slide svg :is([data-on-series],.diagram-node[data-series] ~ text) {
+  fill:var(--on-accent)!important;opacity:1!important;font-weight:750
+}
+.slide svg [data-series="blue-strong"] + text[data-on-series] {fill:white!important}
+html[data-theme="dark"] .slide svg text:is([opacity="0.6"],[opacity="0.62"],[opacity="0.65"]) {opacity:.78}
+html[data-theme="dark"] .slide .ce-arch-core {background:var(--surface-3)}
+html[data-theme="dark"] .slide .ce-arch-layers {background:var(--surface-2)}
+html[data-theme="dark"] .slide :is(.p20-stage,.p18-tool-glyph,.p12-tri-loop,.p24-diagram) svg :is(rect,circle,path),
+html[data-theme="dark"] .slide :is(.p12-tri-loop,.p24-diagram) :is(rect,circle,path) {
+  &[fill="#2563eb"],&[fill="#1953fc"],&[fill="#ffffff"][stroke="#2563eb"],&[fill="#60a5fa"],&[fill="#dbeafe"] {fill:var(--signal-blue)}
+  &[fill="#4f46e5"],&[fill="#7c3aed"],&[fill="#818cf8"],&[fill="#c7d2fe"] {fill:var(--signal-violet)}
+  &[fill="#059669"],&[fill="#86efac"],&[fill="#4ade80"] {fill:var(--signal-green)}
+  &[fill="#fde68a"],&[fill="#d97706"],&[fill="#fcd34d"] {fill:var(--signal-yellow)}
+  &[fill="#fca5a5"],&[fill="#ef4444"],&[fill="#fff1f3"] {fill:var(--signal-red)}
+}
+html[data-theme="dark"] .slide .p20-stage circle[fill="#fff1f3"] + path {stroke:var(--on-accent)}
+html[data-theme="dark"] .slide .p29-micro-viz rect[fill="#d97706"] {fill:var(--signal-yellow)}
+html[data-theme="dark"] .slide .p29-micro-viz rect[fill="#1953fc"] {fill:var(--signal-blue)}
+html[data-theme="dark"] .slide .p29-micro-viz rect[fill="#e11d48"] {fill:var(--signal-red)}
+
+/* The new gate and intervention layouts use the deck palette, not the iframe palette. */
+.slide .gate-card,.slide .terrain>div:first-child,.slide .ha-problem-strip .ha-problem-card,
+.slide .p21-chip,.slide .p21-embed-card, :is(#p18,.ov-thumb-canvas) .p20-stage .p20-loop {
+  background:var(--card-fill); border-radius:var(--card-radius); color:var(--text-2)
+}
+.slide :is(.gate-card,.terrain,.p21-embed-card) header,
+.slide .ha-problem-strip .ha-problem-text,
+:is(#p18,.ov-thumb-canvas) .p20-stage :is(.p20-rule-item,.p20-act-head span:last-child,.p20-box-head span) {color:var(--text-2)}
+.slide :is(.gate-card,.terrain,.p21-embed-card,.p21-chip,.p20-stage) strong,
+.slide .ha-problem-strip .ha-problem-text b {color:var(--text)}
+.slide :is(.gate-card,.terrain,.p21-embed-card) a,.slide .p20-stage .p20-idx {color:var(--primary)}
+.slide .gate-card button {background:var(--surface-3);color:var(--text-2)}
+.slide .gate-card button[aria-pressed=true] {background:var(--primary-solid);color:white}
+.slide .gate-card button:hover {color:var(--primary)}
+.slide .ha-problem-strip .ha-problem-card .ha-problem-label {background:var(--surface-3);color:var(--primary)}
+.slide .ha-problem-strip .ha-problem-card.is-amber .ha-problem-label {color:var(--violet)}
+html[data-theme=dark] .slide .p20-stage svg text:is([fill="#0f172a"],[fill="#334155"],[fill="#475569"],[fill="#64748b"]) {fill:var(--text-2)}
+html[data-theme=dark] :is(.dock,.topbar) {background:color-mix(in srgb,var(--surface-2) 95%,transparent)}
+html[data-view=slide] .stage {background:var(--stage-bg,#090b10)}
+html[data-view=slide]:not(.is-hud-visible) .dock:not(:hover,:focus-within) {opacity:0}
+#btnDiff {color:var(--section-accent);background:var(--violet-soft)}
+#btnDiff:hover {background:var(--surface-3)}
+@media(max-width:900px){.topbar .brand {display:none}.controls{flex-shrink:0}.chapter-nav{min-width:0}}
+
+
+/* Keep loaded canvas dimensions stable on page changes. */
+html[data-view="slide"] .slide-wrap:not(.is-current):has(#iframe-layer-stack-inline[src],#iframe-lane[src],#iframe-p19-stage[src]) {
+  display:flex;position:absolute;visibility:hidden;pointer-events:none
+}
+
+/* Semantic colors for the Compute Explorer, Pass tabs and captions. */
+html[data-theme] .slide :is(.ce-embed-card,.ce-embed-card.is-hero,.p21-chip) {background:var(--card-fill);color:var(--text-2)}
+html[data-theme] .slide .ce-embed-card header {color:var(--text-2)}
+html[data-theme] .slide :is(.ce-embed-card,.p21-chip) strong {color:var(--text)}
+.slide .p30-step {background:var(--card-fill)}
+.slide .p30-step:hover {background:var(--card-hover)}
+.slide .p30-step.is-active {background:var(--violet-soft)}
+.slide .p30-step .p30-step-title {color:var(--text-2)}
+.slide .p30-step.is-active .p30-step-title {color:var(--violet)}
+.slide .p30-step .p30-step-code,.slide .p30-step.is-active .p30-step-code {color:var(--text-2);background:var(--surface)}
+.slide .p30-step .p30-step-desc,.slide .p30-step.is-active .p30-step-desc {color:var(--text-2)}
+.slide #p30Counter {color:var(--text-2)!important;background:var(--surface-2)!important}
+.slide .s-foot .cover-meta {font:inherit}
+.slide .s-foot .end-back-btn {padding:4px 12px}
+
+/* Dark presentation text and annotation surfaces. Keep image assets untouched. */
+html[data-theme="dark"] .slide {
+  & .cover-copy text[fill="#5d5d5d"] {fill:var(--muted)}
+  & :is(.ce-arch-layers i,.ce-arch-loop-arrow) {color:var(--muted)}
+  & :is(.p31-kpi-item strong,.p31-cc-item b,.p31-wf-cap b) {color:var(--text)}
+  & :is(.p31-kpi-item span,.p31-cc-item span,.p31-wf-cap span) {color:var(--text-2)}
+  & .p31-quad-kicker {color:var(--section-accent)}
+  & .p31-wf-cap {background:var(--surface-2)}
+  & :is(.p31-wf-tier,.p31-wf-pill) {background:var(--surface-3);color:var(--primary)}
+  & :is(.p29-glass-lens,.p29-reticle)[data-step="0"] {--lens-acc:var(--signal-red)}
+  & :is(.p29-glass-lens,.p29-reticle)[data-step="1"] {--lens-acc:var(--plot-blue)}
+  & :is(.p29-glass-lens,.p29-reticle)[data-step="2"] {--lens-acc:var(--plot-green)}
+  & .p29-glass-lens {background:var(--surface-2)}
+  & .p29-lens-pills {background:var(--surface-3)}
+  & :is(.p29-lens-kpi small,.p29-lens-desc,.p29-lens-pill) {color:var(--text-2)}
+  & :is(.p29-lens-title,.p29-lens-pill:hover) {color:var(--text)}
+  & :is(.p29-lens-pill.is-active,.p29-reticle .p29-reticle-tag) {background:var(--lens-acc);color:var(--on-accent)}
+  & .p29-micro-viz text[fill="#fff"] {fill:var(--on-accent)}
+  & .p29-micro-viz rect[rx="7"] {fill:var(--surface-3);stroke:none}
+}
