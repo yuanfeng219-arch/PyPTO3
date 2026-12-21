@@ -646,7 +646,7 @@
 }
 .codex-intro-stage [hidden] { display: none !important; }
 .codex-intro-stage[hidden] { display: none; }
-.codex-intro-stage svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.codex-intro-stage svg:not(:where(.agent-dock *)) { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .codex-intro-stage button { font-family: inherit; cursor: pointer; }
 .codex-intro-stage button:focus-visible, .codex-intro-stage textarea:focus-visible { outline: 2px solid #4879df; outline-offset: 2px; }
 

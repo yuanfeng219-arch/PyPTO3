@@ -1,4 +1,4 @@
-export function createGateView({ D, $, state, cancelEvolution, compareRunTitle, escapeHtml, nowTs, openGenericModal, renderAll, renderShell, saveViewState, showToast }) {
+export function createGateView({ D, $, state, cancelEvolution, compareRunTitle, escapeHtml, nowTs, openGenericModal, renderAll, renderShell, saveViewState, showToast, syncDesktop, onReport }) {
   // ---------- VIEW 3: Acceptance Gate (Scenario A #11 vs Scenario D #10) ----------
   // v47 release console. Metrics stay in the original contract/data vocabulary.
   const GATE_AXES = {
@@ -63,11 +63,12 @@ export function createGateView({ D, $, state, cancelEvolution, compareRunTitle, 
     const suffix=r.id.slice(1);
     $('gateArtifacts').innerHTML=`<div class="gate-artifacts-list">${[`decode_sparse_attn_csa_r${suffix}.pto`,`kernel_910b2_r${suffix}.o`,`bench_v3_r${suffix}.json`,`golden_verify_r${suffix}.log`].map((name,i)=>`<span class="gate-artifact-chip mono" data-tip="${r.id} · ${['固定版本源码锚点','Ascend 910B2 编译对象','当前契约压力覆盖摘要','Golden 对拍与误差记录'][i]} · ${!r.buildOk&&i?'编译阻断，产物待生成':'历史产物索引，原始文件待复核'}">${name}</span>`).join('')}</div>`;
     /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll('#gateVerdict [data-gate-cand]')).forEach(b=>b.onclick=()=>selectGateRun(b.dataset.gateCand));
-    $('gateSignoff').onclick=()=>{if(!gateVerdict(r).pass)return;state.gateSignoffs=state.gateSignoffs||{};state.gateSignoffs[r.id]=JSON.stringify(state.contract);state.auditEvents.push({ts:nowTs(),kind:'human',title:`签核放行 ${r.id} · ${state.contract.version}`,detail:`${gateRationale(r)} 历史记录采纳；原始采集待真机复核。`});renderGateVerdict();showToast(`${r.id} 采纳决定已写入版本流水`);};
+    $('gateSignoff').onclick=()=>{if(!gateVerdict(r).pass)return;state.gateSignoffs=state.gateSignoffs||{};state.gateSignoffs[r.id]=JSON.stringify(state.contract);state.auditEvents.push({ts:nowTs(),kind:'human',title:`签核放行 ${r.id} · ${state.contract.version}`,detail:`${gateRationale(r)} 历史记录采纳；原始采集待真机复核。`});renderGateVerdict();syncDesktop?.();showToast(`${r.id} 采纳决定已写入版本流水`);};
     $('generatePrReportBtn').onclick=()=>openGateReport(r);
     $('gateDeepCompare').onclick=()=>{state.diffRunIds=r.id==='#11'?['#10','#11']:[r.id,'#11'];state.activeView='diff';saveViewState();renderAll();};
   }
   function openGateReport(r) {
+    onReport?.(r.id);
     cancelEvolution();
     const v=gateVerdict(r),content=[`# 验收报告 · ${r.id} · ${state.contract.version}`,v.text,gateRationale(r),'',`硬件：Ascend 910B2 · 24 AIC / 48 AIV`,`复现指纹：${state.contract.fingerprint}`,`Golden 红线：rtol=1/128；最大相对误差：${r.maxRelErr}`,'数据状态：历史采样记录 · 原始采集待真机复核','',...v.coverage.map(s=>`${s.status.padEnd(4)}  ${s.shape} · ${s.metric}`),'',`签核：${state.gateSignoffs?.[r.id]===JSON.stringify(state.contract)?'已采纳放行':'尚未签核'}`].join('\n');
     openGenericModal(`验收报告 · ${r.id}`,`<pre class="code-editor-area" style="margin:0;white-space:pre-wrap;min-height:240px">${escapeHtml(content)}</pre>`,true,content);
@@ -186,5 +187,5 @@ export function createGateView({ D, $, state, cancelEvolution, compareRunTitle, 
     $('gateAxisNote').textContent=mode==='acc'?'真实 maxRelErr · FP16 Golden rtol=1/128 · × 不参与有效前沿；未计时解置于右侧轨道。':'左下更优 · 前沿仅纳入通过硬约束且有实测坐标的解；#5 未计时，置于右侧轨道。';
   }
 
-  return { renderGatePlot, renderGateView };
+  return { gateVerdict, renderGatePlot, renderGateView };
 }
