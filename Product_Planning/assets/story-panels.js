@@ -3791,8 +3791,8 @@ return { persistView, loadSavedViewState };
         // A top-level file:// Explorer would return to the ES-module entry.
         // Keep a local receiver around the full Explorer for #4's evidence return.
         standaloneLink.href = deckScene && precision && location.protocol === 'file:'
-          ? `./story-panels.html?deckScene=precision&act=2&round=2&view=canvas&fullExplorer=${view}`
-          : `../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=${view}&v=182${contextQuery}`;
+          ? `./story-panels.html?v=20261222-1&deckScene=precision&act=2&round=2&view=canvas&fullExplorer=${view}`
+          : `../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=${view}&v=186${contextQuery}`;
         switchEl.dataset.liquidGlass = 'control';
       } else switchEl.removeAttribute('data-liquid-glass');
       back.querySelector('.ed-back-label').textContent = compact || precision ? '返回画布' : '返回演进画布';
@@ -3898,7 +3898,7 @@ return { persistView, loadSavedViewState };
 
       if (isCsa) {
         const wheelQuery = deckSlide === 'p16' || deckSlide === 'p22' ? '&p22Deck=1' : '';
-        const buildCsaUrl = (viewKey) => `../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&embed=1&v=182${contextQuery}${wheelQuery}`;
+        const buildCsaUrl = (viewKey) => `../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=${viewKey}&embed=1&v=186${contextQuery}${wheelQuery}`;
         const reloadCsaIframe = (viewKey) => {
           delete iframe.dataset.csaLoaded;
           iframe.dataset.loadedCsaView = viewKey;
@@ -5896,7 +5896,7 @@ return { persistView, loadSavedViewState };
       card.innerHTML = `<header class="ev-head"><h3 class="ev-title">编译期 UB 越界拦截</h3><span class="ev-metric mono">#5 · +42 KB</span><button type="button" class="ads-close" data-ev-action="close" aria-label="关闭诊断证据卡"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header>
         <div class="ev-svg-wrap"><svg width="100%" height="56" viewBox="0 0 400 70" role="img" aria-label="Vec 需求 234 KB，超过 192 KB 预算 42 KB"><text x="10" y="13" fill="var(--ss-text-secondary)" font-size="10">Vec 需求 234 KB</text><text x="292" y="13" text-anchor="middle" fill="var(--ss-anomaly)" font-size="10">192 KB 预算上限</text><rect x="10" y="27" width="282" height="16" fill="var(--ss-text-secondary)" opacity=".5"/><rect x="292" y="27" width="62" height="16" fill="var(--ss-anomaly)"/><path d="M292 20V53" stroke="var(--ss-anomaly)" stroke-dasharray="3 3"/><text x="354" y="65" text-anchor="end" fill="var(--ss-anomaly)" font-size="10">+42 KB · 编译拦截</text></svg></div>
         <p class="ev-cause">三级预取需要 <strong>234 KB</strong>，P36 在分配内存时拦截了 #5。</p>
-        <footer class="ev-foot"><a class="ev-card-link" href="../../pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector">查看 P36 内存分配 ↗</a></footer>`;
+        <footer class="ev-foot"><a class="ev-card-link" href="../../Design/pass-object-inspector/pass-unified-optimized.html" data-ev-action="open-pass-inspector">查看 P36 内存分配 ↗</a></footer>`;
       card.hidden = false;
       return;
     }
@@ -5911,9 +5911,9 @@ return { persistView, loadSavedViewState };
 
     if (isAct3) {
       const footHtml = splitFooter
-        ? `<a class="ev-card-link" href="../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">Compute Explorer · Assignment ↗</a>
+        ? `<a class="ev-card-link" href="../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=assignment&v=186" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">Compute Explorer · Assignment ↗</a>
            <button type="button" class="ev-primary-cta" data-ev-action="commit-prune-dispatch" data-tip="剪枝当前停滞的 InCore 路径，转向 24 核 SPMD 错峰编排">剪枝并转核间调度 →</button>`
-        : `<a class="ev-card-link" href="../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=assignment" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">在 Compute Explorer 查看分核明细 ↗</a>`;
+        : `<a class="ev-card-link" href="../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=assignment&v=186" data-ev-action="open-compute-assignment" data-tip="直达 Compute Explorer 的核间 Assignment 视图">在 Compute Explorer 查看分核明细 ↗</a>`;
       card.innerHTML = `
         <header class="ev-head">
           <h3 class="ev-title">核间负载失衡</h3>
@@ -8514,7 +8514,7 @@ return { persistView, loadSavedViewState };
       $('toolModalTopbar').style.display = 'none';
       $('toolModalBackdrop').hidden = false;
       frame.hidden = false;
-      frame.src = `../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=${fullView}&v=182&storyUI=v2-redesign&storyContext=${encodeURIComponent(context)}`;
+      frame.src = `../../Design/PyPTO-Compute-Explorer-UI/csa.html?view=${fullView}&v=186&storyUI=v2-redesign&storyContext=${encodeURIComponent(context)}`;
     } else {
       openPrecision();
     }
