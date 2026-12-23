@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DeepSeek V4.1 · L0 SWA 计算图与执行泳道</title>
+
+  <!-- Extracted V4.1 Computation Graph & Liquid Glass Styles -->
+  <link rel="stylesheet" href="../inference-layer-stack/ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.css" />
+  <link rel="stylesheet" href="../inference-layer-stack/ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.css" />
+  <link rel="stylesheet" href="../critical-path-swimlane/liquid-glass/liquid-glass.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Floating Minimal Spatial Identity -->
+  <header class="spatial-identity">
+    <span class="spatial-eyebrow">DEEPSEEK V4.1 · WSE SIMULATOR · PR #3778</span>
+    <div class="spatial-title-row">
+      <h1>L0 · SWA</h1>
+      <span class="spatial-subtitle">单层计算图与 480 PE 执行泳道联动</span>
+    </div>
+  </header>
+
+  <!-- Top-Right Floating Controls (Liquid Glass) -->
+  <div class="top-tools">
+    <div class="gap-dropdown-wrap">
+      <div class="glass-pill" data-liquid-glass="control" role="group" aria-label="全层空白列表">
+        <button id="gap-menu-btn" class="is-gap-btn" type="button" aria-expanded="false" aria-haspopup="listbox" title="查看并定位全部全层空白">
+          <span>空白</span>
+          <span id="gap-count-badge" class="gap-count-badge">10</span>
+          <span class="gap-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+      <div id="gap-dropdown" class="gap-dropdown" data-liquid-glass="panel" hidden>
+        <div class="gap-dropdown-head">
+          <div>
+            <strong>全层空白</strong>
+            <span id="gap-dropdown-summary">—</span>
+          </div>
+          <button id="gap-clear-btn" type="button" hidden>清除定位</button>
+        </div>
+        <div id="gap-dropdown-list" class="gap-dropdown-list" role="listbox" aria-label="全层空白列表"></div>
+      </div>
+    </div>
+
+    <button id="inspect-btn" class="icon-btn" type="button" data-liquid-glass="icon" aria-expanded="false" aria-label="打开检查器" title="检查器">☷</button>
+    <button id="info-btn" class="icon-btn" type="button" data-liquid-glass="icon" aria-expanded="false" aria-label="数据口径与图例" title="数据口径与图例">ⓘ</button>
+  </div>
+
+  <!-- Dual-Stage Open Spatial Canvas -->
+  <main id="spatial-app" class="spatial-app">
+    <!-- Left Stage: Extracted V4.1 L0 Computation Graph -->
+    <section id="graph-stage" class="graph-stage is-report-architecture" aria-label="DeepSeek V4.1 L0 计算图">
+      <div id="graph-viewport" class="graph-viewport" tabindex="0" aria-label="L0 计算图画布，可上下滚动，点击节点保持选中并联动右侧泳道">
+        <div id="graph-canvas" class="graph-canvas"></div>
+      </div>
+
+      <nav class="graph-controls" aria-label="计算图层级">
+        <div class="glass-pill" data-liquid-glass="control">
+          <button id="graph-expand-toggle" type="button" aria-pressed="false">展开子模块</button>
+        </div>
+      </nav>
+      <span class="graph-stage-badge">点击算子保持选中</span>
+    </section>
+
+    <!-- Hairline Draggable Splitter -->
+    <div id="stage-splitter" class="stage-splitter" role="separator" aria-orientation="vertical" aria-label="调整计算图与泳道宽度"></div>
+
+    <!-- Right Stage: 4-Device × 30-Core × 4-PE Swimlane -->
+    <section class="swimlane-stage" aria-label="单层 PE 执行泳道">
+      <!-- Compact Editorial Reading Strip + Hardware Breadcrumb -->
+      <div class="swimlane-reading">
+        <nav id="hw-breadcrumb" class="hw-breadcrumb" aria-label="硬件层级导航"></nav>
+        <span class="reading-divider" aria-hidden="true"></span>
+        <div class="reading-metric"><span>首末跨度</span><strong id="metric-span">—</strong></div>
+        <div class="reading-metric"><span>最长空白</span><strong id="metric-gap" class="is-anomaly">—</strong></div>
+        <div class="reading-metric"><span>PE 区间</span><strong id="metric-events">—</strong></div>
+      </div>
+
+      <!-- Swimlane Workspace: Left Hardware Floor Elevator + Right Timeline -->
+      <div class="swimlane-workspace">
+        <!-- Machined Hardware Floor Switcher (3 Physical Levels: 4 Dev / 30 Core / 4 PE) -->
+        <aside id="hw-floor-rail" class="hw-floor-rail" aria-label="硬件层级楼层开关">
+          <div class="hw-chassis">
+            <div class="hw-chassis-head">
+              <span class="hw-screw" aria-hidden="true"></span>
+              <span class="hw-chassis-code">HW</span>
+              <span class="hw-screw" aria-hidden="true"></span>
+            </div>
+
+            <!-- Tactile Device Blade Switches First (D0 - D3) -->
+            <div class="hw-rack-section">
+              <span class="hw-mini-label">DEV</span>
+              <div id="hw-dev-switches" class="hw-dev-stack" role="group" aria-label="选择设备">
+                <button type="button" class="hw-mini-key" data-dev="0" aria-pressed="false"><i></i>D0</button>
+                <button type="button" class="hw-mini-key" data-dev="1" aria-pressed="false"><i></i>D1</button>
+                <button type="button" class="hw-mini-key" data-dev="2" aria-pressed="false"><i></i>D2</button>
+                <button type="button" class="hw-mini-key" data-dev="3" aria-pressed="false"><i></i>D3</button>
+              </div>
+            </div>
+
+            <div class="hw-chassis-sep" aria-hidden="true"></div>
+
+            <!-- 3 Compact Tactile Hardware Floor Buttons (4D / 30C / 4PE) -->
+            <div class="hw-elevator-group" role="group" aria-label="切换硬件层级">
+              <div class="hw-elevator-track" aria-hidden="true">
+                <i id="hw-elevator-thumb" class="hw-elevator-thumb"></i>
+              </div>
+
+              <button id="floor-dev-btn" class="hw-floor-btn" type="button" data-floor="0" aria-pressed="true" title="设备层：全机 4 个模拟设备">
+                <span class="hw-led" aria-hidden="true"></span>
+                <svg class="hw-mini-svg" viewBox="0 0 36 28" aria-hidden="true">
+                  <rect x="2" y="2" width="32" height="24" rx="2.5" class="hw-pcb"/>
+                  <rect x="6" y="5.5" width="10.5" height="7" rx="1" class="hw-die" data-mini-dev="0"/>
+                  <rect x="19.5" y="5.5" width="10.5" height="7" rx="1" class="hw-die" data-mini-dev="1"/>
+                  <rect x="6" y="15.5" width="10.5" height="7" rx="1" class="hw-die" data-mini-dev="2"/>
+                  <rect x="19.5" y="15.5" width="10.5" height="7" rx="1" class="hw-die" data-mini-dev="3"/>
+                </svg>
+                <span class="hw-floor-code">4 DEV</span>
+              </button>
+
+              <button id="floor-core-btn" class="hw-floor-btn" type="button" data-floor="1" aria-pressed="false" title="核阵列层：单设备 30 个 Core">
+                <span class="hw-led" aria-hidden="true"></span>
+                <svg id="hw-mini-cores" class="hw-mini-svg" viewBox="0 0 36 28" aria-hidden="true"></svg>
+                <span class="hw-floor-code">30 C</span>
+              </button>
+
+              <button id="floor-pe-btn" class="hw-floor-btn" type="button" data-floor="2" aria-pressed="false" title="执行轨层：单 Core 4 条 PE 细线">
+                <span class="hw-led" aria-hidden="true"></span>
+                <svg class="hw-mini-svg" viewBox="0 0 36 28" aria-hidden="true">
+                  <rect x="2" y="2" width="32" height="24" rx="2.5" class="hw-pcb"/>
+                  <line x1="6" y1="8" x2="30" y2="8" class="hw-rail-bg"/>
+                  <line x1="8" y1="8" x2="25" y2="8" class="hw-rail-bar"/>
+                  <line x1="6" y1="12" x2="30" y2="12" class="hw-rail-bg"/>
+                  <line x1="10" y1="12" x2="28" y2="12" class="hw-rail-bar"/>
+                  <line x1="6" y1="16" x2="30" y2="16" class="hw-rail-bg"/>
+                  <line x1="7" y1="16" x2="26" y2="16" class="hw-rail-bar"/>
+                  <line x1="6" y1="20" x2="30" y2="20" class="hw-rail-bg"/>
+                  <line x1="9" y1="20" x2="27" y2="20" class="hw-rail-bar"/>
+                </svg>
+                <span class="hw-floor-code">4 PE</span>
+              </button>
+            </div>
+
+            <div class="hw-chassis-sep" aria-hidden="true"></div>
+
+            <!-- Tactile Core Stepper + 6x5 Die Map Trigger -->
+            <div id="hw-core-section" class="hw-rack-section">
+              <span class="hw-mini-label">CORE</span>
+              <div class="hw-core-stepper">
+                <button id="hw-core-prev" type="button" class="hw-step-btn" aria-label="上一个 Core" title="上一个 Core">▲</button>
+                <button id="hw-core-pick" type="button" class="hw-core-readout" aria-expanded="false" title="展开 30 Core 芯片阵列选择">ALL</button>
+                <button id="hw-core-next" type="button" class="hw-step-btn" aria-label="下一个 Core" title="下一个 Core">▼</button>
+              </div>
+            </div>
+
+            <div class="hw-chassis-foot" aria-hidden="true">
+              <span class="hw-screw"></span>
+              <span class="hw-screw"></span>
+            </div>
+          </div>
+
+          <!-- Popover: 6×5 Physical Core Silicon Die Map -->
+          <div id="hw-die-popover" class="hw-die-popover" data-liquid-glass="panel" hidden>
+            <div class="hw-die-head">
+              <strong id="hw-die-title">Device 0 · 30 Core 阵列</strong>
+              <button id="hw-die-all" type="button">全部 Core</button>
+            </div>
+            <div id="hw-die-grid" class="hw-die-grid" role="grid" aria-label="30 Core 阵列选择"></div>
+            <p class="hw-die-caption">亮格表示当前关注阶段有执行记录的 Core；点击任一格直接进入该核 4 条 PE 细线。</p>
+          </div>
+        </aside>
+
+        <!-- Timeline Column: Synced Phase Ribbon + Swimlane Canvas -->
+        <div class="swimlane-main-col">
+          <!-- Synced Macro Phase Envelope -->
+          <div class="phase-ribbon-wrap">
+            <span class="phase-ribbon-label">阶段</span>
+            <div id="phase-ribbon" class="phase-ribbon" role="group" aria-label="按时间对齐的 7 个执行阶段"></div>
+          </div>
+
+          <!-- High-DPI PE Swimlane Canvas -->
+          <div class="swimlane-canvas-area">
+            <canvas id="swimlane-canvas" tabindex="0" aria-label="按设备、核与 PE 排列的仿真 Kernel 执行时间轴"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Active Selection Readout -->
+      <div id="selection-banner" class="selection-banner" hidden>
+        <div class="selection-banner-main">
+          <span id="banner-dot" class="selection-dot"></span>
+          <span id="banner-title" class="selection-banner-title"></span>
+          <span id="banner-meta" class="selection-banner-meta"></span>
+        </div>
+        <div class="selection-banner-actions">
+          <button id="banner-detail-btn" type="button">查看明细</button>
+          <button id="banner-clear-btn" type="button">清除</button>
+        </div>
+      </div>
+
+      <!-- Bottom Bar: Compact Zoom/Reset Under Left Rail + Pixel-Aligned Timeline Rail -->
+      <div class="swimlane-bottom-bar">
+        <nav class="glass-pill swimlane-zoom-dock" data-liquid-glass="control" aria-label="时间轴缩放与重置">
+          <button id="swim-zoom-out" type="button" aria-label="缩小时间轴" title="缩小">−</button>
+          <span id="swim-zoom-readout" class="swimlane-zoom-readout" data-liquid-readout>1.0×</span>
+          <button id="swim-zoom-in" type="button" aria-label="放大时间轴" title="放大">+</button>
+          <span class="glass-sep" aria-hidden="true"></span>
+          <button id="swim-fit" type="button" aria-label="重置为全层视图" title="重置为全层视图">
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13.2 8a5.2 5.2 0 1 1-1.45-3.6L13.5 6.1"/>
+              <path d="M13.5 2.7v3.4h-3.4"/>
+            </svg>
+          </button>
+        </nav>
+        <div class="sequence-rail" aria-label="单层时间轨道与阶段导航">
+          <div id="sequence-rail-track" class="sequence-rail-track"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- On-Demand Floating Inspector Panel -->
+  <aside id="inspect-panel" class="overlay-panel" data-liquid-glass="panel" hidden>
+    <button id="inspect-close" class="panel-close" type="button" aria-label="关闭检查器">×</button>
+    <div id="inspect-body"></div>
+  </aside>
+
+  <!-- On-Demand Floating Info & Legend Panel -->
+  <aside id="info-panel" class="overlay-panel" data-liquid-glass="panel" hidden>
+    <button id="info-close" class="panel-close" type="button" aria-label="关闭说明">×</button>
+    <div class="panel-eyebrow">PROVENANCE · LEGEND</div>
+    <h2>读懂这张联动视图</h2>
+    <p>左侧是 DeepSeek V4.1 L0（滑窗注意力层）的标准层计算图；右侧是同一层在 WSE Simulator（PR #3778）上采集的 4 设备 × 30 Core × 4 PE 共 480 条泳道的执行记录。</p>
+
+    <h3>双向关联点击</h3>
+    <p>点击左侧任意算子或模块，右侧泳道会自动高亮并定位对应的 Kernel 执行区间；反过来点击右侧任意执行色块或阶段条，左侧计算图会高亮对应模块。点击模块上的 <strong>+</strong> 可展开查看内部细粒度算子。</p>
+
+    <h3>颜色与图形语义</h3>
+    <div class="legend-list">
+      <div class="legend-item"><i class="legend-swatch is-neutral"></i><span>默认态：中性灰阶展示 7 个执行阶段，保持画面安静</span></div>
+      <div class="legend-item"><i class="legend-swatch is-selected"></i><span>选中 / 联动：近白色高亮当前聚焦模块或 Kernel</span></div>
+      <div class="legend-item"><i class="legend-swatch is-gap"></i><span>橙红色竖线：全层空白（480 条 PE 均无执行记录），悬停看详情、点击直接定位</span></div>
+      <div class="legend-item"><i class="legend-swatch is-op"></i><span>深灰胶囊：可联动计算算子 / 可展开子模块（已精简权重与首尾边界节点以放大可读性）</span></div>
+    </div>
+
+    <h3>采集口径与边界</h3>
+    <p>时间来自同机 CLOCK_MONOTONIC（4 设备共享单调时钟，含仿真调度开销），共 5,440 条 PE 区间、64 个 Task、1,360 个 Block，Golden 校验 110/110 通过。</p>
+    <p>在本次仿真采集中，MoE Experts 阶段（原始采集 ffn · K244）将路由专家、共享专家与汇聚合并记录为同一执行单元；界面已按真实采集粒度标注，未人工拆分内部耗时。</p>
+
+    <h3>快捷操作</h3>
+    <p><strong>硬件楼层</strong>：用泳道左侧的硬件楼层开关（4 DEV / 30 C / 4 PE）或直接点击设备名、核号逐层下钻；点 CORE 编号可展开 6×5 核阵列直选；Backspace 返回上一层。</p>
+    <p><strong>泳道</strong>：拖动平移 · Shift + 拖动框选放大 · 滚轮以光标为中心缩放 · 双击行下钻至单设备 / 单 Core 4 条细线 · Esc 返回全层。</p>
+    <p><strong>计算图</strong>：上下滚动浏览 · 点击算子保持选中并联动右侧泳道 · 再次点击或点空白取消 · 点击模块 <strong>+</strong> 展开内部算子。</p>
+  </aside>
+
+  <!-- Single Shared Floating Tooltip -->
+  <div id="floating-tip" class="floating-tip" role="tooltip" hidden></div>
+
+  <!-- Extracted V4.1 Graph Renderer & Glyphs (Reused Directly from inference-layer-stack) -->
+  <script src="../inference-layer-stack/ai-infra-research/reports/llm-compute/diagram-legend-library/op-icons.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/reports/llm-compute/diagram-legend-library/op-glyph.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/reports/llm-compute/diagram-legend-library/tensor-role-glyph.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/reports/llm-compute/diagram-legend-library/inference-value-glyph.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/offline-data.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/routing.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/model-bindings.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/adapter.js"></script>
+  <script src="../inference-layer-stack/ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/decorate.js"></script>
+  <script src="../critical-path-swimlane/liquid-glass/liquid-glass.js"></script>
+
+  <!-- Extracted L0 SWA Capture Data & Linked App -->
+  <script src="./l0-capture-data.js"></script>
+  <script src="./mapping.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

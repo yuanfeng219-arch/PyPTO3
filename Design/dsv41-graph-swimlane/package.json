@@ -1,0 +1,9 @@
+{
+  "name": "dsv41-graph-swimlane",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeepSeek V4.1 L0 SWA linked computation graph and PE swimlane prototype",
+  "scripts": {
+    "start": "python3 -m http.server 8741 --directory .."
+  }
+}

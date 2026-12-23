@@ -288,7 +288,8 @@
 <script src="serving-369-data.js"></script>
 <template id="v41-assets"><link rel="stylesheet" href="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.css"><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/offline-data.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-graphviz/pattern.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/routing.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/model-bindings.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/adapter.js"></script><script src="ai-infra-research/patterns/model-architecture-v41/vendor/patterns/model-architecture-v41/decorate.js"></script><script src="inference-layer-stack-v41.js?v=18e21595efdc"></script></template>
 <script>
-const DISABLED_ATLAS_MODELS=new Set(['v41','qwen']);const atlasV41Page=false;
+const requestedAtlasModel=new URLSearchParams(location.search).get('atlasModel');
+const atlasV41Page=requestedAtlasModel==='v41';
 if(atlasV41Page)document.write(document.getElementById('v41-assets').innerHTML);
 </script>
 <template id="flash-attention-assets"><script src="ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/mapping-registry.js"></script><script src="ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4-architecture-data.js"></script><script src="ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-training-sidecar/pattern.dv4.js"></script><script src="ai-infra-research/patterns/model-architecture-v4/vendor/patterns/model-architecture-v4/pattern.js"></script></template>
@@ -3580,7 +3581,7 @@ return opened=>window.PTO_SEMANTIC_COMPUTATION_GRAPH.materialize(window.PTO_CSA_
 })({});
 
 </script></head><body><div class="top-actions" aria-label="页面工具"><button type="button" class="icon-button" data-liquid-glass="icon" id="theme-mode" aria-label="切换浅色模式" aria-pressed="false"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button type="button" class="icon-button" data-liquid-glass="icon" id="help" aria-label="图例与说明" aria-expanded="false" aria-controls="info-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor" stroke="none"/></svg></button></div><aside id="info-panel" class="info-panel" role="dialog" aria-label="图例与说明" data-liquid-glass="panel" hidden><header><h2>图例与说明</h2><button id="info-close" class="icon-button" aria-label="关闭说明">×</button></header><h3>当前观察</h3><p>层栈看模型结构；Token 表检查位置；Rank / Worker 看执行资源与当前层缓存归属。</p><h3>颜色</h3><p>蓝色：当前执行位置与缓存切片。灰色：可读历史 KV。浅灰：临时检查的位置。激活 Tensor 和缓存保留各自图元颜色。</p><h3>运行数据</h3><p>Qwen 使用 TP2 采集；DeepSeek采集文件名标记TP1/DP16。配套源码config.py默认TP4/DP4/EP16，MoE可用--ep覆盖；本次运行EP未在trace直接记录；按DSpark源码EP=ranks推断为16。上层一个Serving Worker管理16个chip执行端；图中Rank为逻辑编号，不绑定物理设备ID。Lingqu面板沿用training-demo的硬件布局模板；槽位用于组织视图，不是本次采集的实测设备放置。立方体复用结构分区，不表示实测容量或字节占比。Worker ID 与物理 Rank 的对应关系尚未记录。层序播放用于架构浏览，调用时间不分摊为层耗时。</p><h3>架构与位置</h3><p id="model-source">43 层与 SWA 128 位置窗口来自本地 Flash 配置。DeepSeek 采集使用8192个Prompt位置；Decode请求归属与位置明细未记录。</p><a href="https://huggingface.co/Qwen/Qwen3-14B/blob/main/config.json" target="_blank" rel="noopener">Qwen3-14B 官方配置 ↗</a><h3>操作</h3><p>拖拽平移，滚轮缩放。右下角控制当前可见画布；打开浮层不重置视野。</p><a href="inference-layer-stack-before-ablation.html" target="_blank">查看消融前版本 ↗</a></aside><main>
-<header class="compact-header"><h1>Layer Atlas</h1><div class="model-control"><select id="model-select" aria-label="切换模型" data-tooltip="切换模型架构与 KV 缓存"><option value="deepseek" selected>DeepSeek V4 Flash · 43 层</option><option value="v41" disabled>DeepSeek V4.1-Flash · 40 层（已禁用）</option><option value="qwen" disabled>Qwen3-14B · 40 层（已禁用）</option></select><a id="v41-entry" hidden aria-disabled="true" tabindex="-1" data-preview-entry>V4.1</a></div></header>
+<header class="compact-header"><h1>Layer Atlas</h1><div class="model-control"><select id="model-select" aria-label="切换模型" data-tooltip="切换模型架构与 KV 缓存"><option value="deepseek" selected>DeepSeek V4 Flash · 43 层</option><option value="v41">DeepSeek V4.1-Flash · 40 层</option><option value="qwen">Qwen3-14B · 40 层</option></select><a id="v41-entry" hidden aria-disabled="true" tabindex="-1" data-preview-entry>V4.1</a></div></header>
 <div class="view-dial" aria-label="模型视角">
 <button type="button" id="cycle-view" aria-label="当前视角 2.5D，点击切换 Side" data-tooltip="点击轮切：2.5D → Front → Side">
 <svg viewBox="0 0 148 148" aria-hidden="true">
@@ -6856,8 +6857,13 @@ document.addEventListener('pointerover',showTip);document.addEventListener('focu
 document.addEventListener('pointerout',()=>tip.hidden=true);document.addEventListener('focusout',()=>tip.hidden=true);document.addEventListener('click',()=>tip.hidden=true);
 
 get('model-select').onchange=()=>{
- if(DISABLED_ATLAS_MODELS.has(get('model-select').value)){get('model-select').value='deepseek';return;}
- if(!atlasV41Page&&get('model-select').value==='v41'){get('model-select').value=modelId;return;}
+ const nextModel=get('model-select').value;
+ if((nextModel==='v41')!==atlasV41Page){
+  const url=new URL(location.href);
+  url.searchParams.set('atlasModel',nextModel);
+  location.assign(url.href);
+  return;
+ }
  const resume=playback!==null;pausePlayback();
  if(viewIndex===1){viewIndex=returnView;document.body.classList.remove('front-view','request-inspecting');syncFrontVisibility();}
  modelId=get('model-select').value;servingAtlas369?.syncModel();eplbAtlasOverlay?.syncModel();get('trace-mode').hidden=modelId==='qwen';if(modelId==='qwen')setTracePanel(false);traceStageKey=null;document.body.classList.toggle('ds-profile',modelId==='deepseek');model=modelSpecs[modelId];ratios=model.ratios;lastLayer=ratios.length-1;
@@ -6900,7 +6906,7 @@ function saveSceneState(force=false){
 }
 function scheduleSceneSave(){clearTimeout(sceneSaveTimer);sceneSaveTimer=setTimeout(saveSceneState,250);}
 function restoreSceneState(state){
- if(!state||state.version!==1||!Object.hasOwn(modelSpecs,state.model)||DISABLED_ATLAS_MODELS.has(state.model))return false;
+ if(!state||state.version!==1||!Object.hasOwn(modelSpecs,state.model))return false;
  restoringScene=true;pausePlayback();
  get('model-select').value=state.model;get('model-select').onchange();
  const integer=(v,max,fallback=0)=>Number.isInteger(v)?Math.max(0,Math.min(max,v)):fallback;
@@ -6957,7 +6963,7 @@ if(atlasV41Page){
  get('model-select').onchange();
  selectRequest(initialInvocation.request,initialInvocation.layer);
 }else if(!new URLSearchParams(location.search).has('experiment')||new URLSearchParams(location.search).has('atlasModel')){
- get('model-select').value='deepseek';
+ get('model-select').value=requestedAtlasModel==='qwen'?'qwen':'deepseek';
  get('model-select').onchange();
 }else{
  let storedScene=null;try{storedScene=JSON.parse(localStorage.getItem(sceneStateKey));}catch{}

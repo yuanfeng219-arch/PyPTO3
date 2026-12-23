@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSE 硬件层级与架构对照 · 120 核 / 480 PE</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #132c3c;
+  --dim: #526b7a;
+  --muted: #7b93a1;
+  --line: #d6e1e7;
+  --line-soft: #e8eff3;
+  --bg: #f3f6f8;
+  --card: #ffffff;
+  --teal: #006963;
+  --teal-soft: #e6f4f2;
+  --teal-mid: #7bc7be;
+  --blue: #2d5fa8;
+  --blue-soft: #eaf1fb;
+  --amber: #b4690e;
+  --amber-soft: #fdf4e7;
+  --purple: #6b4ea8;
+  --purple-soft: #f2eefb;
+  --coral: #c24b2c;
+  --coral-soft: #fdefeb;
+  --mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font: 13px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  max-width: 1580px;
+  margin: 0 auto;
+  padding: 18px 22px 24px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+}
+h1 span {
+  font: 600 14px/1 var(--mono);
+  color: var(--teal);
+  margin-left: 10px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seg {
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 500 12px/1.25 var(--sans);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.seg button:hover { color: var(--ink); background: #f0f5f7; }
+.seg button[aria-pressed="true"] { background: var(--teal); color: #fff; font-weight: 600; }
+
+/* 5-Level Ladder */
+.ladder {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 14px;
+}
+.lv-card {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.lv-card:hover { border-color: var(--teal-mid); }
+.lv-card[data-active="true"] {
+  border-color: var(--teal);
+  background: linear-gradient(180deg, #f3fbfa 0%, #fff 65%);
+  box-shadow: 0 3px 12px rgba(0, 105, 99, .10);
+}
+.lv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lv-badge {
+  font: 700 10px/1 var(--mono);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #edf3f6;
+  color: var(--dim);
+}
+.lv-card[data-active="true"] .lv-badge { background: var(--teal); color: #fff; }
+.lv-count { font: 700 17px/1 var(--mono); color: var(--teal); }
+.lv-title { font: 650 13.5px/1.25 var(--sans); color: var(--ink); }
+.lv-en { font: 500 11px/1.2 var(--mono); color: var(--dim); }
+.lv-abbr { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.tag {
+  font: 600 10.5px/1.15 var(--mono);
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #f2f6f8;
+  border: 1px solid #dde6eb;
+  color: #2b4a5c;
+}
+
+/* Workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(350px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+}
+.panel-head {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel-head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+.panel-head small { color: var(--muted); font-size: 11.5px; font-family: var(--mono); }
+.panel-body { padding: 12px 14px 14px; }
+
+/* Formula & Legend */
+.formula-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 7px 11px;
+  margin-bottom: 10px;
+  border-radius: 7px;
+  background: #f6f9fb;
+  border: 1px solid var(--line-soft);
+}
+.formula-eq { font: 600 12px/1.3 var(--mono); color: var(--ink); }
+.formula-eq em { font-style: normal; color: var(--teal); font-weight: 700; }
+.legend { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 11px; color: var(--dim); }
+.legend-item { display: inline-flex; align-items: center; gap: 4px; }
+.swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; border: 1px solid rgba(19, 44, 60, .18); }
+
+/* Die Grid */
+.wse-frame {
+  border: 2px solid #9ab2bf;
+  border-radius: 10px;
+  padding: 9px;
+  background: #f9fbfc;
+}
+.wse-frame.hl-wse { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0, 105, 99, .14); }
+.wse-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font: 600 11px/1.2 var(--mono);
+  color: var(--dim);
+}
+.wse-label strong { color: var(--ink); }
+
+.reticles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.reticle-box {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.reticle-box.selected-reticle { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(0, 105, 99, .10); }
+.reticle-box.hl-reticle { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(45, 95, 168, .15); }
+.reticle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.reticle-title { font: 700 12px/1 var(--mono); display: flex; align-items: center; gap: 5px; }
+.reticle-pill { font: 700 10px/1 var(--mono); padding: 2px 5px; border-radius: 4px; background: var(--teal-soft); color: var(--teal); }
+.reticle-meta { font: 500 10.5px/1 var(--mono); color: var(--muted); }
+
+.cores-matrix { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.core-cell {
+  border: 1px solid #cfdce3;
+  border-radius: 5px;
+  background: #fff;
+  padding: 3px 3px 4px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.core-cell:hover { border-color: var(--teal); }
+.core-cell.selected {
+  border: 2px solid var(--teal);
+  background: #ebfaf7;
+  box-shadow: 0 0 0 2px rgba(0, 105, 99, .2);
+}
+.core-cell.hl-core { border-color: var(--blue); }
+.core-top { display: flex; justify-content: space-between; font: 600 9.5px/1 var(--mono); color: #365263; }
+.core-owner { color: var(--muted); font-size: 8.5px; font-weight: 500; }
+.pe-mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; height: 10px; }
+.pe-dot { border-radius: 2px; background: #8cc2bd; }
+.core-cell.selected .pe-dot { background: #4ea89f; }
+.core-cell.selected .pe-dot.active-pe { background: #005852; outline: 1px solid #093532; }
+.hl-pe .pe-dot { background: var(--coral); }
+
+.core-cell[data-tint="r0"] { background: #eef7f6; border-color: #a9d5d0; }
+.core-cell[data-tint="r0"] .pe-dot { background: #1e877e; }
+.core-cell[data-tint="r1"] { background: #eef4fc; border-color: #acc6eb; }
+.core-cell[data-tint="r1"] .pe-dot { background: #366cc2; }
+.core-cell[data-tint="r2"] { background: #f4f0fc; border-color: #c5b4e8; }
+.core-cell[data-tint="r2"] .pe-dot { background: #7354b8; }
+.core-cell[data-tint="shared"] { background: #fdf6e9; border-color: #e4c188; }
+.core-cell[data-tint="shared"] .pe-dot { background: #c27816; }
+.core-cell[data-tint="idle"] { background: #f5f7f9; border-color: #dde4e8; opacity: .7; }
+.core-cell[data-tint="idle"] .pe-dot { background: #bac7cf; }
+.core-cell[data-tint="swa-root"] { background: #fdeee9; border-color: #e69d88; }
+.core-cell[data-tint="swa-root"] .pe-dot { background: #c24b2c; }
+.core-cell[data-tint="swa-worker"] { background: #eef6fb; border-color: #a5cce3; }
+.core-cell[data-tint="swa-worker"] .pe-dot { background: #2c7bb6; }
+
+/* Right Inspector */
+.addr-crumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #102a3a;
+  color: #eaf3f7;
+  font: 600 12px/1.3 var(--mono);
+  margin-bottom: 10px;
+}
+.addr-crumb .sep { color: #678799; margin: 0 3px; }
+.addr-crumb .hi { color: #7ce2d4; }
+.addr-meta { font-size: 11px; color: #a9c4d3; font-weight: 500; }
+
+.core-anatomy {
+  border: 2px solid var(--teal);
+  border-radius: 9px;
+  padding: 10px;
+  background: #f8fcfb;
+  margin-bottom: 10px;
+}
+.anat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.anat-head strong { font: 700 13px/1 var(--mono); }
+.anat-head span {
+  font: 600 10.5px/1 var(--mono);
+  color: var(--teal);
+  background: var(--teal-soft);
+  padding: 3px 7px;
+  border-radius: 99px;
+}
+
+.shared-strip { display: grid; grid-template-columns: 1.2fr 1fr; gap: 7px; margin-bottom: 8px; }
+.mem-box { background: #fff; border: 1px solid #bdd4d9; border-radius: 7px; padding: 7px 9px; }
+.mem-box .m-title { font: 700 11.5px/1.2 var(--mono); display: flex; justify-content: space-between; }
+.mem-box .m-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+.pe-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.pe-card {
+  background: #fff;
+  border: 1.5px solid #c8d8df;
+  border-radius: 7px;
+  padding: 7px 8px;
+  cursor: pointer;
+}
+.pe-card:hover { border-color: var(--teal); }
+.pe-card.active { border-color: var(--teal); background: #eef9f7; box-shadow: 0 2px 8px rgba(0, 105, 99, .14); }
+.pe-card.hl-micro { border-color: var(--purple); }
+.pe-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.pe-card-head strong { font: 700 12px/1 var(--mono); }
+.pe-card-head small { font: 600 10px/1 var(--mono); color: var(--muted); }
+.micro-units { display: grid; gap: 3px; }
+.u-chip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  border: 1px solid transparent;
+}
+.u-scalar { background: #edf3f7; border-color: #c6d5df; color: #2b4759; }
+.u-cube   { background: var(--blue-soft); border-color: #c5daf4; color: #1f4885; }
+.u-vec    { background: var(--amber-soft); border-color: #edd0a6; color: #8c4f07; }
+.u-reg    { background: var(--purple-soft); border-color: #d5c7f0; color: #51358a; }
+.u-chip b { font-family: var(--mono); font-size: 10px; }
+
+.swim-box {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: #fbfcfd;
+}
+.swim-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.swim-head strong { font-size: 12px; }
+.swim-head span { font: 500 10.5px/1 var(--mono); color: var(--muted); }
+.swim-rows { display: grid; gap: 3px; }
+.swim-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  font: 500 11px/1.2 var(--mono);
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #fff;
+  border: 1px solid var(--line-soft);
+  cursor: pointer;
+}
+.swim-row.active { border-color: var(--teal); background: var(--teal-soft); }
+.swim-bars { display: flex; gap: 3px; height: 12px; }
+.swim-bar { height: 100%; border-radius: 2px; background: #17706e; }
+.swim-bar.b2 { background: #3b67be; }
+.swim-bar.b3 { background: #ca4e2e; }
+.swim-bar.b4 { background: #187751; }
+.swim-idx { text-align: right; color: var(--muted); font-size: 10px; }
+
+/* DaVinci vs WSE Comparison */
+.compare-section { margin-top: 12px; }
+.compare-tabs {
+  display: inline-flex;
+  background: #f2f6f8;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 2px;
+  gap: 2px;
+}
+.compare-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font: 500 11.5px/1.2 var(--sans);
+  padding: 5px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.compare-tabs button:hover { color: var(--ink); background: #e7eff3; }
+.compare-tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+
+.arch-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.arch-card {
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fbfcfd;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.arch-card.wse-side { border-color: #9ecfc8; background: #f9fcfb; }
+.arch-card-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #fff;
+}
+.arch-card-head h3 { margin: 0; font-size: 13.5px; font-weight: 700; }
+.arch-badge { font: 700 10px/1 var(--mono); padding: 3px 7px; border-radius: 99px; }
+.badge-old { background: #fdefeb; color: #b54022; border: 1px solid #f0c2b4; }
+.badge-new { background: #e6f4f2; color: #006963; border: 1px solid #a7d6cf; }
+.arch-svg-wrap { padding: 10px; flex: 1; }
+.arch-svg { width: 100%; height: auto; display: block; }
+.arch-svg .dimmable { transition: opacity .18s ease; }
+.arch-card[data-focus="flow"] .dimmable:not(.f-flow) { opacity: .22; }
+.arch-card[data-focus="mem"]  .dimmable:not(.f-mem)  { opacity: .22; }
+.arch-card[data-focus="comm"] .dimmable:not(.f-comm) { opacity: .22; }
+
+.diff-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.diff-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+}
+.diff-card:hover { border-color: var(--teal-mid); }
+.diff-card[data-active="true"] { border-color: var(--teal); background: #f5fbfa; }
+.diff-title { font: 700 11.5px/1.2 var(--sans); display: flex; justify-content: space-between; }
+.diff-num { font: 700 10px/1 var(--mono); color: var(--muted); }
+.diff-row { padding: 4px 6px; border-radius: 5px; font-size: 11px; line-height: 1.35; }
+.diff-old { background: #fdf6f4; border: 1px solid #f2d7cf; color: #6e3528; }
+.diff-new { background: #eef8f6; border: 1px solid #bfe0da; color: #0e4a46; }
+.diff-row b { font-family: var(--mono); font-size: 10px; margin-right: 4px; }
+
+/* Collapsible Glossary */
+.glossary-fold {
+  margin-top: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 14px;
+}
+.glossary-fold summary {
+  cursor: pointer;
+  font: 650 13px/1.3 var(--sans);
+  color: var(--dim);
+  user-select: none;
+}
+.glossary-fold[open] summary { color: var(--ink); margin-bottom: 8px; }
+.glossary-fold table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.glossary-fold th, .glossary-fold td { padding: 6px 8px; border-top: 1px solid var(--line-soft); text-align: left; }
+.glossary-fold th { background: #f7fafb; color: var(--dim); font-size: 11px; border-top: 0; }
+.glossary-fold td.mono { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.glossary-fold tr.active-row td { background: #eef9f7; }
+
+@media (max-width: 1180px) {
+  .ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace, .arch-pair { grid-template-columns: 1fr; }
+  .diff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  main { padding: 12px 10px 20px; }
+  .ladder, .reticles-grid, .shared-strip, .diff-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <h1>WSE 硬件层级图 <span id="specSubtitle">DSv4.1 · 120 Core / 480 PE</span></h1>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="芯片规格">
+        <button type="button" data-spec="120" aria-pressed="true">120 核 (4×30)</button>
+        <button type="button" data-spec="144" aria-pressed="false">144 核 (4×36)</button>
+      </div>
+      <div class="seg" role="group" aria-label="业务分工叠加">
+        <button type="button" data-overlay="none" aria-pressed="true">纯硬件</button>
+        <button type="button" data-overlay="ffn" aria-pressed="false">FFN 专家</button>
+        <button type="button" data-overlay="swa" aria-pressed="false">SWA 注意力</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 5-Level Ladder -->
+  <section class="ladder" id="ladder" aria-label="五级硬件层级"></section>
+
+  <!-- Spatial Map + Single Core Micro-Zoom -->
+  <section class="workspace">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>真实数量空间全景（1:1 展开）</h2>
+        <small>大框 = Core · 核内 4 条 = PE0–PE3</small>
+      </div>
+      <div class="panel-body">
+        <div class="formula-bar">
+          <div class="formula-eq" id="formulaEq"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="wse-frame" id="wseFrame">
+          <div class="wse-label">
+            <strong id="wseTitle">WSE (wse_120)</strong>
+            <span id="wseRight">4 Reticles · 120 Cores · 480 PEs</span>
+          </div>
+          <div class="reticles-grid" id="reticlesGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>单核微观放大</h2>
+        <small>点击左侧任意 Core / PE</small>
+      </div>
+      <div class="panel-body">
+        <div class="addr-crumb" id="addrCrumb"></div>
+
+        <div class="core-anatomy">
+          <div class="anat-head">
+            <strong id="anatTitle">D0 / Core 00</strong>
+            <span id="anatRole">r0 · c0 · #0</span>
+          </div>
+
+          <div class="shared-strip">
+            <div class="mem-box">
+              <div class="m-title"><span>SRAM</span><span id="sramSize">128 MiB / 核</span></div>
+              <div class="m-sub">4 PE 共享片上主存</div>
+            </div>
+            <div class="mem-box">
+              <div class="m-title"><span>ShareTileReg</span><span>核内共享</span></div>
+              <div class="m-sub">4 PE 互传，不绕 SRAM</div>
+            </div>
+          </div>
+
+          <div class="pe-grid-4" id="peGrid4"></div>
+        </div>
+
+        <div class="swim-box">
+          <div class="swim-head">
+            <strong>对应泳道轨道（单核 = 4 行）</strong>
+            <span id="swimRange">#0–#3 / 480</span>
+          </div>
+          <div class="swim-rows" id="swimRows"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Comparison: DaVinci vs WSE -->
+  <section class="panel compare-section">
+    <div class="panel-head">
+      <h2>达芬奇架构（昇腾 / AscendC） vs WSE 架构</h2>
+      <div class="compare-tabs" role="group" aria-label="对比维度">
+        <button type="button" data-focus="all" aria-pressed="true">全部</button>
+        <button type="button" data-focus="flow" aria-pressed="false">矩阵→向量</button>
+        <button type="button" data-focus="mem" aria-pressed="false">内存层级</button>
+        <button type="button" data-focus="comm" aria-pressed="false">核间规模</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="arch-pair">
+        <!-- DaVinci SVG -->
+        <div class="arch-card" id="cardDavinci" data-focus="all">
+          <div class="arch-card-head">
+            <h3>以前：达芬奇架构（AI Core 分离）</h3>
+            <span class="arch-badge badge-old">AIC + AIV 分离 · 片外 HBM</span>
+          </div>
+          <div class="arch-svg-wrap">
+            <svg class="arch-svg" viewBox="0 0 640 330" role="img" aria-label="达芬奇架构原理图">
+              <defs>
+                <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#c24b2c"/>
+                </marker>
+                <marker id="arrGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b8291"/>
+                </marker>
+              </defs>
+
+              <rect x="8" y="6" width="624" height="236" rx="10" fill="#fff" stroke="#c8d6de" stroke-width="1.5"/>
+              <text x="20" y="24" font-size="11" font-weight="700" fill="#526b7a" font-family="ui-monospace,Consolas,monospace">单卡几十核（典型 1 AIC : 2 AIV）</text>
+
+              <!-- AIC -->
+              <g class="dimmable f-flow f-mem">
+                <rect x="20" y="34" width="278" height="196" rx="8" fill="#f4f8fe" stroke="#90b4e3" stroke-width="1.5"/>
+                <text x="32" y="53" font-size="12" font-weight="700" fill="#1f4885" font-family="ui-monospace,Consolas,monospace">AIC · 矩阵核</text>
+
+                <rect x="32" y="62" width="254" height="24" rx="4" fill="#edf3f7" stroke="#c0d1dc"/>
+                <text x="159" y="78" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2b4759">Scalar 标量控制</text>
+
+                <rect x="32" y="96" width="54" height="72" rx="5" fill="#fff" stroke="#9dbbe0"/>
+                <text x="59" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#1f4885" font-family="ui-monospace,Consolas,monospace">L1</text>
+
+                <path d="M 86 116 L 100 116" stroke="#6b8291" stroke-width="1.5" marker-end="url(#arrGray)"/>
+                <path d="M 86 148 L 100 148" stroke="#6b8291" stroke-width="1.5" marker-end="url(#arrGray)"/>
+
+                <rect x="102" y="98" width="44" height="30" rx="4" fill="#fff" stroke="#9dbbe0"/>
+                <text x="124" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f4885" font-family="ui-monospace,Consolas,monospace">L0A</text>
+                <rect x="102" y="136" width="44" height="30" rx="4" fill="#fff" stroke="#9dbbe0"/>
+                <text x="124" y="155" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f4885" font-family="ui-monospace,Consolas,monospace">L0B</text>
+
+                <path d="M 146 132 L 160 132" stroke="#6b8291" stroke-width="1.5" marker-end="url(#arrGray)"/>
+
+                <rect x="162" y="98" width="58" height="68" rx="6" fill="#2d5fa8"/>
+                <text x="191" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">Cube</text>
+
+                <path d="M 220 132 L 234 132" stroke="#6b8291" stroke-width="1.5" marker-end="url(#arrGray)"/>
+
+                <rect x="236" y="98" width="50" height="68" rx="5" fill="#fdeee9" stroke="#d9775b" stroke-width="1.5"/>
+                <text x="261" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a83b1e" font-family="ui-monospace,Consolas,monospace">L0C</text>
+
+                <text x="159" y="196" text-anchor="middle" font-size="11" font-weight="600" fill="#a83b1e">✗ L0C 无法直通 AIV</text>
+              </g>
+
+              <!-- Isolation -->
+              <g class="dimmable f-flow f-comm">
+                <line x1="316" y1="38" x2="316" y2="228" stroke="#d9775b" stroke-width="2" stroke-dasharray="5 4"/>
+                <rect x="297" y="114" width="38" height="32" rx="4" fill="#fff5f2" stroke="#e4a290"/>
+                <text x="316" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#b54022">隔离</text>
+              </g>
+
+              <!-- 2x AIV -->
+              <g class="dimmable f-flow f-mem">
+                <rect x="336" y="34" width="284" height="92" rx="8" fill="#fffaf2" stroke="#e3bc84" stroke-width="1.5"/>
+                <text x="348" y="52" font-size="11.5" font-weight="700" fill="#8c4f07" font-family="ui-monospace,Consolas,monospace">AIV 0 · 向量核</text>
+                <rect x="348" y="60" width="76" height="54" rx="5" fill="#edf3f7" stroke="#c0d1dc"/>
+                <text x="386" y="91" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b4759">Scalar</text>
+                <rect x="434" y="60" width="84" height="54" rx="5" fill="#fff" stroke="#e0b270" stroke-width="1.5"/>
+                <text x="476" y="85" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8c4f07" font-family="ui-monospace,Consolas,monospace">UB</text>
+                <text x="476" y="102" text-anchor="middle" font-size="9" fill="#8c7457">百 KB 级</text>
+                <path d="M 518 87 L 532 87" stroke="#6b8291" stroke-width="1.5" marker-end="url(#arrGray)"/>
+                <rect x="534" y="60" width="76" height="54" rx="6" fill="#b4690e"/>
+                <text x="572" y="91" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">Vector</text>
+
+                <rect x="336" y="138" width="284" height="92" rx="8" fill="#fffaf2" stroke="#e3bc84" stroke-width="1.5"/>
+                <text x="348" y="156" font-size="11.5" font-weight="700" fill="#8c4f07" font-family="ui-monospace,Consolas,monospace">AIV 1 · 向量核</text>
+                <rect x="348" y="164" width="76" height="54" rx="5" fill="#edf3f7" stroke="#c0d1dc"/>
+                <text x="386" y="195" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2b4759">Scalar</text>
+                <rect x="434" y="164" width="84" height="54" rx="5" fill="#fff" stroke="#e0b270" stroke-width="1.5"/>
+                <text x="476" y="189" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8c4f07" font-family="ui-monospace,Consolas,monospace">UB</text>
+                <text x="476" y="206" text-anchor="middle" font-size="9" fill="#8c7457">百 KB 级</text>
+                <path d="M 518 191 L 532 191" stroke="#6b8291" stroke-width="1.5" marker-end="url(#arrGray)"/>
+                <rect x="534" y="164" width="76" height="54" rx="6" fill="#b4690e"/>
+                <text x="572" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">Vector</text>
+              </g>
+
+              <!-- HBM -->
+              <g class="dimmable f-mem f-comm f-flow">
+                <rect x="8" y="268" width="624" height="54" rx="9" fill="#fdf2ef" stroke="#df9d8c" stroke-width="1.8"/>
+                <text x="320" y="294" text-anchor="middle" font-size="13" font-weight="700" fill="#9c3216">共享片外大内存 HBM + L2（全局内存 GM）</text>
+                <text x="320" y="312" text-anchor="middle" font-size="10.5" fill="#7a3e2e">权重常驻片外 · 核间通过 GM/L2 交换</text>
+              </g>
+
+              <!-- Red Round-trip -->
+              <g class="dimmable f-flow f-comm">
+                <path d="M 261 166 L 261 278 L 476 278 L 476 220" fill="none" stroke="#c24b2c" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrRed)"/>
+                <rect x="284" y="246" width="170" height="20" rx="4" fill="#c24b2c"/>
+                <text x="369" y="260" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">写回 GM/L2 → 同步 → 读入 UB</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- WSE SVG -->
+        <div class="arch-card wse-side" id="cardWse" data-focus="all">
+          <div class="arch-card-head">
+            <h3>现在：WSE 架构（Core + 4 PE 一体）</h3>
+            <span class="arch-badge badge-new">4 PE 一体 · 片上 SRAM 常驻</span>
+          </div>
+          <div class="arch-svg-wrap">
+            <svg class="arch-svg" viewBox="0 0 640 330" role="img" aria-label="WSE 架构原理图">
+              <defs>
+                <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#006963"/>
+                </marker>
+              </defs>
+
+              <rect x="8" y="6" width="624" height="248" rx="10" fill="#fff" stroke="#89c4bc" stroke-width="1.8"/>
+              <text x="20" y="24" font-size="11" font-weight="700" fill="#006963" font-family="ui-monospace,Consolas,monospace">单个 Core 内部（全机 4 Reticle × 30 = 120 Core / 480 PE）</text>
+
+              <!-- SRAM + ShareTileReg -->
+              <g class="dimmable f-mem f-comm">
+                <rect x="20" y="34" width="352" height="46" rx="7" fill="#e8f6f4" stroke="#5db2a8" stroke-width="1.5"/>
+                <text x="196" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#005651" font-family="ui-monospace,Consolas,monospace">片上 SRAM · 128 MiB / 核</text>
+                <text x="196" y="70" text-anchor="middle" font-size="10" fill="#29645f">120 核共 15 GiB · 权重与缓存常驻</text>
+
+                <rect x="382" y="34" width="238" height="46" rx="7" fill="#f3eefc" stroke="#a68ed9" stroke-width="1.5"/>
+                <text x="501" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#51358a" font-family="ui-monospace,Consolas,monospace">ShareTileReg</text>
+                <text x="501" y="70" text-anchor="middle" font-size="10" fill="#5c478a">4 PE 共享块寄存器 / GMOV 直传</text>
+              </g>
+
+              <!-- 4 PEs -->
+              <g class="dimmable f-flow f-mem">
+                <!-- PE0 -->
+                <rect x="20" y="92" width="294" height="74" rx="8" fill="#f6fbfa" stroke="#4ca89e" stroke-width="1.5"/>
+                <text x="30" y="108" font-size="11" font-weight="700" fill="#005651" font-family="ui-monospace,Consolas,monospace">PE 0</text>
+                <rect x="30" y="115" width="54" height="42" rx="4" fill="#edf3f7" stroke="#c0d1dc"/>
+                <text x="57" y="140" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2b4759">Scalar</text>
+                <rect x="90" y="115" width="54" height="42" rx="4" fill="#2d5fa8"/>
+                <text x="117" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">Cube</text>
+                <path d="M 144 136 L 156 136" stroke="#006963" stroke-width="2" marker-end="url(#arrTeal)"/>
+                <rect x="158" y="115" width="66" height="42" rx="4" fill="#f2eefb" stroke="#8f72ce" stroke-width="1.5"/>
+                <text x="191" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#51358a" font-family="ui-monospace,Consolas,monospace">TileReg</text>
+                <path d="M 224 136 L 236 136" stroke="#006963" stroke-width="2" marker-end="url(#arrTeal)"/>
+                <rect x="238" y="115" width="66" height="42" rx="4" fill="#006963"/>
+                <text x="271" y="135" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">Vector</text>
+                <text x="271" y="149" text-anchor="middle" font-size="8.5" fill="#cfefeb">128 B</text>
+
+                <!-- PE1 -->
+                <rect x="326" y="92" width="294" height="74" rx="8" fill="#f6fbfa" stroke="#4ca89e" stroke-width="1.5"/>
+                <text x="336" y="108" font-size="11" font-weight="700" fill="#005651" font-family="ui-monospace,Consolas,monospace">PE 1</text>
+                <rect x="336" y="115" width="54" height="42" rx="4" fill="#edf3f7" stroke="#c0d1dc"/>
+                <text x="363" y="140" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2b4759">Scalar</text>
+                <rect x="396" y="115" width="54" height="42" rx="4" fill="#2d5fa8"/>
+                <text x="423" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">Cube</text>
+                <path d="M 450 136 L 462 136" stroke="#006963" stroke-width="2" marker-end="url(#arrTeal)"/>
+                <rect x="464" y="115" width="66" height="42" rx="4" fill="#f2eefb" stroke="#8f72ce" stroke-width="1.5"/>
+                <text x="497" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="#51358a" font-family="ui-monospace,Consolas,monospace">TileReg</text>
+                <path d="M 530 136 L 542 136" stroke="#006963" stroke-width="2" marker-end="url(#arrTeal)"/>
+                <rect x="544" y="115" width="66" height="42" rx="4" fill="#006963"/>
+                <text x="577" y="135" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" font-family="ui-monospace,Consolas,monospace">Vector</text>
+                <text x="577" y="149" text-anchor="middle" font-size="8.5" fill="#cfefeb">128 B</text>
+
+                <!-- PE2 & PE3 -->
+                <rect x="20" y="174" width="294" height="46" rx="7" fill="#f6fbfa" stroke="#9acdc7" stroke-width="1.2"/>
+                <text x="167" y="201" text-anchor="middle" font-size="11" font-weight="600" fill="#005651" font-family="ui-monospace,Consolas,monospace">PE 2 · Scalar · Cube → TileReg → Vector</text>
+
+                <rect x="326" y="174" width="294" height="46" rx="7" fill="#f6fbfa" stroke="#9acdc7" stroke-width="1.2"/>
+                <text x="473" y="201" text-anchor="middle" font-size="11" font-weight="600" fill="#005651" font-family="ui-monospace,Consolas,monospace">PE 3 · Scalar · Cube → TileReg → Vector</text>
+              </g>
+
+              <g class="dimmable f-flow">
+                <rect x="172" y="229" width="296" height="20" rx="4" fill="#006963"/>
+                <text x="320" y="243" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">✓ Cube → Local TileReg → Vector 同 PE 直通</text>
+              </g>
+
+              <!-- On-Wafer Mesh -->
+              <g class="dimmable f-comm f-mem">
+                <rect x="8" y="268" width="624" height="54" rx="9" fill="#e9f5f3" stroke="#5db2a8" stroke-width="1.8"/>
+                <text x="320" y="294" text-anchor="middle" font-size="13" font-weight="700" fill="#005651">片上二维互连网格（120 核直连）</text>
+                <text x="320" y="312" text-anchor="middle" font-size="10.5" fill="#235c57">核间直接远端读 SRAM · 分段 gather · 分组归约</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Compact Diff Cards -->
+      <div class="diff-grid" id="diffGrid"></div>
+    </div>
+  </section>
+
+  <!-- Collapsible Glossary -->
+  <details class="glossary-fold">
+    <summary>展开五级术语中英文全称与坐标公式</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>层级</th>
+          <th>中文</th>
+          <th>英文全称</th>
+          <th>缩写 / 标识</th>
+          <th>真实数量</th>
+          <th>边界</th>
+        </tr>
+      </thead>
+      <tbody id="glossaryBody"></tbody>
+    </table>
+  </details>
+</main>
+
+<script>
+"use strict";
+
+const SPECS = {
+  120: { id: "wse_120", label: "DSv4.1 · 120 Core / 480 PE", reticles: 4, rows: 5, cols: 6, pesPerCore: 4, sram: "128 MiB / 核" },
+  144: { id: "wse_144", label: "MoE · 144 Core / 576 PE",   reticles: 4, rows: 6, cols: 6, pesPerCore: 4, sram: "100 MB / 核" }
+};
+
+const state = {
+  specKey: 120,
+  overlay: "none",
+  activeLevel: 0,
+  reticle: 0,
+  localCore: 0,
+  pe: 0,
+  compareFocus: "all"
+};
+
+const pad2 = n => String(n).padStart(2, "0");
+const getSpec = () => SPECS[state.specKey];
+
+function coreRole(spec, reticle, localCore, row, col) {
+  const owner = reticle * (spec.rows * spec.cols) + localCore;
+  if (state.overlay === "ffn" && state.specKey === 120) {
+    if (reticle === 0 && localCore < 24) return { tint: "r0", text: "路由专家 0 (24核)" };
+    if (reticle === 1 && localCore < 24) return { tint: "r1", text: "路由专家 1 (24核)" };
+    if (reticle === 2 && localCore < 24) return { tint: "r2", text: "路由专家 2 (24核)" };
+    if (reticle === 3 || localCore === 24 || localCore === 25) return { tint: "shared", text: "共享专家 (36核)" };
+    return { tint: "idle", text: "FFN 未参与 (12核)" };
+  }
+  if (state.overlay === "swa" && state.specKey === 120) {
+    if (col === 0 || col === 1 || col === 3 || col === 4) {
+      const t = reticle * 2 + (col >= 3 ? 1 : 0);
+      const h = (col % 3 === 0) ? "H0–31" : "H32–63";
+      return row === 0
+        ? { tint: "swa-root", text: `SWA 根核 · T${t} ${h}` }
+        : { tint: "swa-worker", text: `SWA 计算核 · T${t} ${h}` };
+    }
+    return { tint: "idle", text: "SWA 非计算列" };
+  }
+  return { tint: "", text: `owner #${owner} · r${row} c${col}` };
+}
+
+function buildLevels(spec) {
+  const cpr = spec.rows * spec.cols;
+  const cores = spec.reticles * cpr;
+  const pes = cores * spec.pesPerCore;
+  return [
+    { lv: 1, zh: "晶圆级芯片", en: "Wafer-Scale Engine", abbrs: ["WSE", spec.id], count: "1 套", duty: "整片物理计算域（Physical Die）" },
+    { lv: 2, zh: "光罩区 / 设备", en: "Reticle / Device", abbrs: ["R", "D0–D3"], count: `${spec.reticles} 个`, duty: `单次曝光区；每区 ${spec.rows}×${spec.cols}=${cpr} 核` },
+    { lv: 3, zh: "计算核", en: "Core", abbrs: ["C", `C00–C${pad2(cpr - 1)}`], count: `${cores} 个`, duty: `独立 SRAM（${spec.sram}）+ 共享块寄存器` },
+    { lv: 4, zh: "处理单元", en: "Processing Element", abbrs: ["PE", "PE0–PE3"], count: `${pes} 个`, duty: "最小并行线程，对应泳道图每一行" },
+    { lv: 5, zh: "PE 内部部件", en: "Scalar / Cube / Vec / Reg", abbrs: ["GPR", "Cube", "128B Vec"], count: "每 PE 4 类", duty: "标量控制 + 矩阵 + 128B 向量 + 局部寄存器" }
+  ];
+}
+
+function renderLadder(levels) {
+  const host = document.getElementById("ladder");
+  host.innerHTML = levels.map(item => `
+    <button type="button" class="lv-card" data-lv="${item.lv}" data-active="${state.activeLevel === item.lv}">
+      <div class="lv-top">
+        <span class="lv-badge">L${item.lv}</span>
+        <span class="lv-count">${item.count}</span>
+      </div>
+      <div class="lv-title">${item.zh}</div>
+      <div class="lv-en">${item.en}</div>
+      <div class="lv-abbr">${item.abbrs.map(a => `<span class="tag">${a}</span>`).join("")}</div>
+    </button>
+  `).join("");
+  host.querySelectorAll(".lv-card").forEach(btn => {
+    btn.onclick = () => {
+      const lv = Number(btn.dataset.lv);
+      state.activeLevel = (state.activeLevel === lv) ? 0 : lv;
+      renderAll();
+    };
+  });
+}
+
+function renderFormulaAndLegend(spec) {
+  const cpr = spec.rows * spec.cols;
+  const cores = spec.reticles * cpr;
+  const pes = cores * spec.pesPerCore;
+  document.getElementById("formulaEq").innerHTML =
+    `1 WSE = <em>${spec.reticles}</em> Reticle × <em>${cpr}</em> Core(${spec.rows}×${spec.cols}) × <em>4</em> PE = <em>${cores}</em> Core / <em>${pes}</em> PE`;
+
+  const legend = document.getElementById("legend");
+  if (state.overlay === "ffn" && state.specKey === 120) {
+    legend.innerHTML = `
+      <span class="legend-item"><i class="swatch" style="background:#1e877e"></i>路由0 (24)</span>
+      <span class="legend-item"><i class="swatch" style="background:#366cc2"></i>路由1 (24)</span>
+      <span class="legend-item"><i class="swatch" style="background:#7354b8"></i>路由2 (24)</span>
+      <span class="legend-item"><i class="swatch" style="background:#c27816"></i>共享 (36)</span>
+      <span class="legend-item"><i class="swatch" style="background:#bac7cf"></i>空闲 (12)</span>
+    `;
+  } else if (state.overlay === "swa" && state.specKey === 120) {
+    legend.innerHTML = `
+      <span class="legend-item"><i class="swatch" style="background:#c24b2c"></i>根核 r0 (16)</span>
+      <span class="legend-item"><i class="swatch" style="background:#2c7bb6"></i>计算核 r1–4 (64)</span>
+      <span class="legend-item"><i class="swatch" style="background:#bac7cf"></i>其他列 (40)</span>
+    `;
+  } else {
+    legend.innerHTML = `
+      <span class="legend-item"><i class="swatch" style="background:#fff;border-color:#006963"></i>Core</span>
+      <span class="legend-item"><i class="swatch" style="background:#8cc2bd"></i>PE0–3</span>
+    `;
+  }
+}
+
+function renderSpatialMap(spec) {
+  const cpr = spec.rows * spec.cols;
+  const cores = spec.reticles * cpr;
+  const pes = cores * spec.pesPerCore;
+
+  const wseFrame = document.getElementById("wseFrame");
+  wseFrame.classList.toggle("hl-wse", state.activeLevel === 1);
+  wseFrame.classList.toggle("hl-pe", state.activeLevel === 4);
+
+  document.getElementById("wseTitle").textContent = `WSE · ${spec.id}`;
+  document.getElementById("wseRight").textContent = `${spec.reticles} Reticles · ${cores} Cores · ${pes} PEs`;
+
+  const grid = document.getElementById("reticlesGrid");
+  const fragments = [];
+  for (let r = 0; r < spec.reticles; r++) {
+    const startOwner = r * cpr;
+    const endOwner = startOwner + cpr - 1;
+    const isSelReticle = (state.reticle === r);
+    const hlReticle = (state.activeLevel === 2);
+
+    const cells = [];
+    for (let idx = 0; idx < cpr; idx++) {
+      const row = Math.floor(idx / spec.cols);
+      const col = idx % spec.cols;
+      const owner = startOwner + idx;
+      const role = coreRole(spec, r, idx, row, col);
+      const isSelCore = (isSelReticle && state.localCore === idx);
+      const hlCore = (state.activeLevel === 3);
+
+      const peDots = [0, 1, 2, 3].map(pe => {
+        const activePe = isSelCore && state.pe === pe;
+        return `<span class="pe-dot${activePe ? " active-pe" : ""}" data-pe="${pe}" title="D${r}/C${pad2(idx)}/PE${pe} (#${owner * 4 + pe})"></span>`;
+      }).join("");
+
+      cells.push(`
+        <div class="core-cell${isSelCore ? " selected" : ""}${hlCore ? " hl-core" : ""}"
+             data-reticle="${r}" data-core="${idx}" data-tint="${role.tint}" title="${role.text}">
+          <div class="core-top"><span>C${pad2(idx)}</span><span class="core-owner">#${owner}</span></div>
+          <div class="pe-mini-grid">${peDots}</div>
+        </div>
+      `);
+    }
+
+    fragments.push(`
+      <div class="reticle-box${isSelReticle ? " selected-reticle" : ""}${hlReticle ? " hl-reticle" : ""}">
+        <div class="reticle-head" data-pick-reticle="${r}">
+          <div class="reticle-title"><span>DEVICE ${r}</span><span class="reticle-pill">R${r}</span></div>
+          <div class="reticle-meta">${cpr} Core (#${startOwner}–#${endOwner}) · ${cpr * 4} PE</div>
+        </div>
+        <div class="cores-matrix">${cells.join("")}</div>
+      </div>
+    `);
+  }
+
+  grid.innerHTML = fragments.join("");
+  grid.querySelectorAll(".core-cell").forEach(cell => {
+    cell.onclick = (e) => {
+      const peEl = e.target.closest(".pe-dot");
+      state.reticle = Number(cell.dataset.reticle);
+      state.localCore = Number(cell.dataset.core);
+      if (peEl) state.pe = Number(peEl.dataset.pe);
+      renderAll();
+    };
+  });
+  grid.querySelectorAll(".reticle-head").forEach(head => {
+    head.onclick = () => { state.reticle = Number(head.dataset.pickReticle); renderAll(); };
+  });
+}
+
+function renderInspector(spec) {
+  const cpr = spec.rows * spec.cols;
+  const totalPEs = spec.reticles * cpr * spec.pesPerCore;
+  const r = state.reticle;
+  const c = state.localCore;
+  const row = Math.floor(c / spec.cols);
+  const col = c % spec.cols;
+  const owner = r * cpr + c;
+  const laneStart = owner * 4;
+  const role = coreRole(spec, r, c, row, col);
+
+  document.getElementById("addrCrumb").innerHTML = `
+    <div><span>WSE</span><span class="sep">›</span><span class="hi">D${r}</span><span class="sep">›</span><span class="hi">Core ${pad2(c)}</span><span class="sep">›</span><span class="hi">PE ${state.pe}</span></div>
+    <span class="addr-meta">Owner #${owner} · Lane #${laneStart + state.pe}/${totalPEs}</span>
+  `;
+
+  document.getElementById("anatTitle").textContent = `D${r} / Core ${pad2(c)}（4 PE）`;
+  document.getElementById("anatRole").textContent = role.text;
+  document.getElementById("sramSize").textContent = spec.sram;
+
+  const peHost = document.getElementById("peGrid4");
+  peHost.innerHTML = [0, 1, 2, 3].map(pe => `
+    <div class="pe-card${state.pe === pe ? " active" : ""}${state.activeLevel === 5 ? " hl-micro" : ""}" data-select-pe="${pe}">
+      <div class="pe-card-head"><strong>PE ${pe}</strong><small>#${laneStart + pe}</small></div>
+      <div class="micro-units">
+        <div class="u-chip u-scalar"><span>标量</span><b>Scalar · GPR</b></div>
+        <div class="u-chip u-cube"><span>矩阵</span><b>Cube</b></div>
+        <div class="u-chip u-vec"><span>向量</span><b>Vector · 128B</b></div>
+        <div class="u-chip u-reg"><span>寄存器</span><b>Local TileReg</b></div>
+      </div>
+    </div>
+  `).join("");
+  peHost.querySelectorAll(".pe-card").forEach(card => {
+    card.onclick = () => { state.pe = Number(card.dataset.selectPe); renderAll(); };
+  });
+
+  document.getElementById("swimRange").textContent = `#${laneStart}–#${laneStart + 3} / ${totalPEs}`;
+  const barWidths = [[34, 24, 18, 20], [33, 25, 19, 19], [34, 24, 18, 20], [35, 23, 18, 20]];
+  const swimHost = document.getElementById("swimRows");
+  swimHost.innerHTML = [0, 1, 2, 3].map(pe => `
+    <div class="swim-row${state.pe === pe ? " active" : ""}" data-swim-pe="${pe}">
+      <span>C${pad2(c)} PE${pe}</span>
+      <div class="swim-bars">
+        <span class="swim-bar" style="width:${barWidths[pe][0]}%"></span>
+        <span class="swim-bar b2" style="width:${barWidths[pe][1]}%"></span>
+        <span class="swim-bar b3" style="width:${barWidths[pe][2]}%"></span>
+        <span class="swim-bar b4" style="width:${barWidths[pe][3]}%"></span>
+      </div>
+      <span class="swim-idx">#${laneStart + pe}</span>
+    </div>
+  `).join("");
+  swimHost.querySelectorAll(".swim-row").forEach(rowEl => {
+    rowEl.onclick = () => { state.pe = Number(rowEl.dataset.swimPe); renderAll(); };
+  });
+}
+
+const DIFF_ITEMS = [
+  { num: "01", title: "内存形态", focus: "mem",  oldText: "共享片外 HBM + 小缓存", newText: "每核 128 MiB SRAM（共 15 GiB）" },
+  { num: "02", title: "计算核拆法", focus: "flow", oldText: "AIC / AIV 物理分离（1:2）", newText: "1 Core = 4 对等 PE 一体" },
+  { num: "03", title: "矩阵→向量", focus: "flow", oldText: "L0C → 写回 GM/L2 → 读入 UB", newText: "Cube → TileReg → Vector 直通" },
+  { num: "04", title: "片内层级", focus: "mem",  oldText: "L1 / L0A / L0B / L0C / UB", newText: "SRAM ↔ ShareTileReg ↔ Local" },
+  { num: "05", title: "核间规模", focus: "comm", oldText: "单卡几十核 · 经 HBM/L2", newText: "120 核 / 480 PE · 网格直连" }
+];
+
+function renderCompare() {
+  document.getElementById("cardDavinci").setAttribute("data-focus", state.compareFocus);
+  document.getElementById("cardWse").setAttribute("data-focus", state.compareFocus);
+  document.querySelectorAll(".compare-tabs button").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.focus === state.compareFocus));
+  });
+
+  const host = document.getElementById("diffGrid");
+  host.innerHTML = DIFF_ITEMS.map(item => `
+    <div class="diff-card" data-card-focus="${item.focus}" data-active="${state.compareFocus === item.focus}">
+      <div class="diff-title"><span>${item.title}</span><span class="diff-num">${item.num}</span></div>
+      <div class="diff-row diff-old"><b>旧</b>${item.oldText}</div>
+      <div class="diff-row diff-new"><b>新</b>${item.newText}</div>
+    </div>
+  `).join("");
+  host.querySelectorAll(".diff-card").forEach(card => {
+    card.onclick = () => {
+      const f = card.dataset.cardFocus;
+      state.compareFocus = (state.compareFocus === f) ? "all" : f;
+      renderCompare();
+    };
+  });
+}
+
+function renderGlossary(levels) {
+  document.getElementById("glossaryBody").innerHTML = levels.map(item => `
+    <tr class="${state.activeLevel === item.lv ? "active-row" : ""}">
+      <td class="mono">L${item.lv}</td>
+      <td><strong>${item.zh}</strong></td>
+      <td class="mono">${item.en}</td>
+      <td class="mono">${item.abbrs.join(" / ")}</td>
+      <td class="mono" style="color:var(--teal);font-weight:700">${item.count}</td>
+      <td>${item.duty}</td>
+    </tr>
+  `).join("");
+}
+
+function renderAll() {
+  const spec = getSpec();
+  if (state.localCore >= spec.rows * spec.cols) state.localCore = 0;
+  document.getElementById("specSubtitle").textContent = spec.label;
+
+  document.querySelectorAll("[data-overlay]").forEach(btn => {
+    const ov = btn.dataset.overlay;
+    const disabled = (state.specKey === 144 && ov !== "none");
+    btn.disabled = disabled;
+    btn.style.opacity = disabled ? "0.45" : "1";
+    if (disabled && state.overlay === ov) state.overlay = "none";
+    btn.setAttribute("aria-pressed", String(state.overlay === ov));
+  });
+  document.querySelectorAll("[data-spec]").forEach(btn => {
+    btn.setAttribute("aria-pressed", String(Number(btn.dataset.spec) === state.specKey));
+  });
+
+  const levels = buildLevels(spec);
+  renderLadder(levels);
+  renderFormulaAndLegend(spec);
+  renderSpatialMap(spec);
+  renderInspector(spec);
+  renderCompare();
+  renderGlossary(levels);
+}
+
+document.querySelectorAll("[data-spec]").forEach(btn => {
+  btn.onclick = () => {
+    state.specKey = Number(btn.dataset.spec);
+    if (state.specKey === 144) state.overlay = "none";
+    renderAll();
+  };
+});
+document.querySelectorAll("[data-overlay]").forEach(btn => {
+  btn.onclick = () => {
+    if (btn.disabled) return;
+    state.overlay = btn.dataset.overlay;
+    renderAll();
+  };
+});
+document.querySelectorAll(".compare-tabs button").forEach(btn => {
+  btn.onclick = () => { state.compareFocus = btn.dataset.focus; renderCompare(); };
+});
+
+renderAll();
+</script>
+</body>
+</html>
