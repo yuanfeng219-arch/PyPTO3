@@ -77,6 +77,31 @@
         <div class="reading-metric"><span>PE 区间</span><strong id="metric-events">—</strong></div>
       </div>
 
+      <section class="investigation" aria-label="角色洞察和推理视角">
+        <div class="investigation-tools">
+          <div class="view-switch" role="group" aria-label="泳道视角">
+            <button type="button" data-perspective="execution" aria-pressed="true">算子执行</button>
+            <button type="button" data-perspective="inference" aria-pressed="false">推理视角</button>
+          </div>
+          <label class="role-label">调查角色
+            <select id="invest-role"><option value="model">算子开发</option><option value="runtime">运行时调度</option><option value="hardware">部署与性能</option><option value="serving">推理服务</option></select>
+          </label>
+        </div>
+        <div class="invest-question"><strong id="role-question"></strong><button id="role-jump" type="button"></button></div>
+        <div id="role-evidence" class="invest-evidence" aria-live="polite"></div>
+        <div id="inference-panel" hidden>
+          <div class="infer-heading"><strong>En–De 推理泳道</strong><span class="demo-tag">示意</span>
+            <div class="view-switch infer-switch" role="group" aria-label="推理泳道分组">
+              <button type="button" data-group="seq" aria-pressed="true">Seq 序列</button>
+              <button type="button" data-group="batch" aria-pressed="false">Batch 批次</button>
+            </div>
+          </div>
+          <div id="infer-timeline"></div>
+          <p class="infer-caption">En 编码 · De 解码。横轴为示例调度轮次；选中区块可查看下方仿真算子，跨图对应为示意。</p>
+          <p id="infer-detail" aria-live="polite"></p>
+        </div>
+      </section>
+
       <!-- Swimlane Workspace: Left Hardware Floor Elevator + Right Timeline -->
       <div class="swimlane-workspace">
         <!-- Machined Hardware Floor Switcher (3 Physical Levels: 4 Dev / 30 Core / 4 PE) -->
