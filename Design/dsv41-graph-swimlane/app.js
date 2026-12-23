@@ -1352,6 +1352,7 @@
       diePopoverEl.hidden = true;
       corePickBtn.setAttribute('aria-expanded', 'false');
     }
+    refreshInvestigation();
     renderHardwareControls();
     renderSwimlane();
   }
@@ -2327,7 +2328,146 @@
     inspectBody.querySelector('#insp-clear-btn')?.addEventListener('click', () => clearSelection());
   }
 
+  // Illustrative request membership only. Kernel IDs point to examples in the L0 capture.
+  const inferSteps = [
+    {seq:'A', round:1, stage:'En', kid:1, detail:'输入编码'},
+    {seq:'A', round:2, stage:'De', kid:134, detail:'第 1 个输出'},
+    {seq:'B', round:2, stage:'En', kid:1, detail:'输入编码'},
+    {seq:'A', round:3, stage:'De', kid:101, detail:'第 2 个输出 · 完成'},
+    {seq:'B', round:3, stage:'De', kid:134, detail:'第 1 个输出'},
+    {seq:'B', round:4, stage:'De', kid:244, detail:'第 2 个输出 · 完成'},
+  ];
+  const investigation = {view:'execution', group:'seq', step:null};
+  const roles = {
+    model:['这个算子落到了哪些任务？','定位稀疏注意力'],
+    runtime:['哪两个算子之间出现了全层空白？','定位最长空白'],
+    hardware:['哪些核参与了计算，哪颗核最后结束？','查看 FFN 分工'],
+    serving:['这个输出属于哪条序列、哪一轮批次？','追踪 A 的首个输出'],
+  };
+
+  function selectInferStep(index) {
+    if (state.dev >= 0) setHardwareLevel(-1, -1);
+    investigation.step = index;
+    investigation.view = 'inference';
+    selectKernel(inferSteps[index].kid);
+  }
+
+  function drawInference() {
+    const bySeq = investigation.group === 'seq';
+    const timeline = $('infer-timeline');
+    const focusedStep = timeline.contains(document.activeElement) ? document.activeElement.dataset.step : null;
+    timeline.replaceChildren();
+    const makeRow = label => {
+      const row = document.createElement('div');
+      row.className = 'infer-row';
+      const name = document.createElement('span');
+      name.textContent = label;
+      row.append(name);
+      timeline.append(row);
+      return row;
+    };
+    const header = makeRow('轮次');
+    for (let round = 1; round <= 4; round++) {
+      const tick = document.createElement('span');
+      tick.textContent = '第 ' + round + ' 轮';
+      header.append(tick);
+    }
+    const rows = bySeq ? ['A','B'] : [1,2,3,4];
+    for (const key of rows) {
+      const row = makeRow((bySeq ? 'Seq ' : 'Batch ') + key);
+      for (let round = 1; round <= 4; round++) {
+        const cell = document.createElement('div');
+        cell.className = 'infer-cell';
+        row.append(cell);
+        inferSteps.forEach((step,index) => {
+          if (step.round !== round || (bySeq ? step.seq : step.round) !== key) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.step = index;
+          btn.dataset.stage = step.stage;
+          btn.textContent = (bySeq ? '' : step.seq + ' ') + step.stage + (step.stage === 'De' ? (step.detail.includes('1') ? ' ①' : ' ②') : '');
+          btn.title = '示意 · Seq ' + step.seq + ' · ' + step.detail + ' → K' + step.kid;
+          btn.setAttribute('aria-label',btn.title);
+          btn.setAttribute('aria-pressed',String(investigation.step === index));
+          btn.classList.toggle('related', Boolean(state.selection?.kernelIds?.has(step.kid)));
+          cell.append(btn);
+        });
+      }
+    }
+    if (focusedStep != null) timeline.querySelector('[data-step="' + focusedStep + '"]')?.focus({preventScroll:true});
+  }
+
+  function refreshInvestigation() {
+    const role = $('invest-role').value;
+    const selection = state.selection;
+    const step = inferSteps[investigation.step];
+    if (step && !selection?.kernelIds?.has(step.kid)) investigation.step = null;
+    const activeStep = inferSteps[investigation.step];
+    const isInference = investigation.view === 'inference';
+    $('inference-panel').hidden = !isInference;
+    document.querySelectorAll('[data-perspective]').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.perspective === investigation.view)));
+    document.querySelectorAll('[data-group]').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.group === investigation.group)));
+    $('role-question').textContent = roles[role][0];
+    $('role-jump').textContent = roles[role][1];
+    const scopeEvents = selection?.source === 'gap' ? [] : layer.events.filter(e =>
+      (!selection || (selection.phaseIds.has(layer.names[e[7]]) && (!selection.kernelIds || selection.kernelIds.has(e[6])))) &&
+      (state.dev < 0 || Math.floor(e[2] / 120) === state.dev) &&
+      (state.core < 0 || Math.floor(e[2] % 120 / 4) === state.core));
+    const target = selection?.title || '全层';
+    let evidence;
+    if (role === 'runtime') {
+      const gap = gapEntries[state.activeGapIndex] || gapEntries[longestGapIndex];
+      evidence = '仿真采集 · ' + (state.activeGapIndex < 0 ? '全层最长空白 ' : '所选空白 ') + fmtMs3(gap.span) + ' · ' + gap.transition + '。等待原因未采集。';
+    } else if (role === 'serving') {
+      evidence = '示意 · 两条序列，四轮组批。第 2 轮同时包含 A 的解码和 B 的编码。';
+    } else if (!scopeEvents.length) {
+      evidence = '当前选择范围内没有对应的 PE 执行区间。';
+    } else if (role === 'hardware') {
+      const cores = new Set(scopeEvents.map(e => Math.floor(e[2] / 4)));
+      const last = scopeEvents.reduce((a,b) => a[0]+a[1] >= b[0]+b[1] ? a : b);
+      evidence = '仿真采集 · ' + target + ' · 当前范围 ' + cores.size + ' 个参与核；最晚结束记录在 D' + Math.floor(last[2]/120) + '/C' + pad2(Math.floor(last[2]%120/4)) + '/PE' + last[2]%4 + '，结束于 ' + fmtMs3(last[0]+last[1]) + '。';
+    } else {
+      const tasks = new Set(scopeEvents.map(e => e[3]+'-'+e[4]));
+      evidence = '仿真采集 · ' + target + ' · 当前范围 ' + tasks.size + ' 个任务，' + nm(scopeEvents.length) + ' 条 PE 区间。';
+      if (selection?.kernelIds?.has(244)) evidence += ' 专家与汇聚合并采集。';
+    }
+    $('role-evidence').textContent = evidence;
+    if (isInference) {
+      drawInference();
+      const hasRelated = inferSteps.some(s => selection?.kernelIds?.has(s.kid));
+      $('infer-detail').textContent = activeStep
+        ? '示意关联 · Seq ' + activeStep.seq + ' / Batch ' + activeStep.round + ' / ' + activeStep.detail + ' → 下方 L0 仿真样例 ' + kernelDisplayName(activeStep.kid) + '（K' + activeStep.kid + '）'
+        : hasRelated ? '下划线标出与所选算子关联的示例步骤。' : '选择编码或解码区块，联动计算图与下方执行泳道。';
+    }
+  }
+
+  document.querySelectorAll('[data-perspective]').forEach(btn => btn.addEventListener('click',() => {
+    investigation.view = btn.dataset.perspective;
+    refreshInvestigation();
+  }));
+  document.querySelectorAll('[data-group]').forEach(btn => btn.addEventListener('click',() => {
+    investigation.group = btn.dataset.group;
+    refreshInvestigation();
+  }));
+  $('infer-timeline').addEventListener('click',event => {
+    const btn = event.target.closest('button[data-step]');
+    if (btn) selectInferStep(Number(btn.dataset.step));
+  });
+  $('invest-role').addEventListener('change',() => {
+    if ($('invest-role').value === 'serving') investigation.view = 'inference';
+    refreshInvestigation();
+  });
+  $('role-jump').addEventListener('click',() => {
+    const role = $('invest-role').value;
+    if (role === 'serving') return selectInferStep(1);
+    if (state.dev >= 0) setHardwareLevel(-1,-1);
+    if (role === 'runtime') {
+      if (state.activeGapIndex !== longestGapIndex) selectGap(longestGapIndex);
+    } else selectKernel(role === 'model' ? 134 : 244);
+  });
+
   function refreshAllViews() {
+    refreshInvestigation();
     syncGraphHighlights();
     renderHardwareControls();
     renderPhaseRibbon();
@@ -2526,6 +2666,7 @@
   });
 
   // ==================== Boot ====================
+  refreshInvestigation();
   renderGraph(true);
   renderHardwareControls();
   renderPhaseRibbon();
