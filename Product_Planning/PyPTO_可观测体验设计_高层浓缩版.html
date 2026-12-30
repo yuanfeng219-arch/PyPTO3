@@ -1141,7 +1141,38 @@
       font-weight: 600;
       color: var(--v2-ink-2);
     }
-    .deck-v2 .p2-list { display: flex; flex-direction: column; gap: 22px; margin: auto 0; padding: 18px 0; }
+    .deck-v2 .p3-ds-status--done {
+      background: rgba(5, 150, 105, 0.08);
+      border-color: rgba(5, 150, 105, 0.24);
+    }
+    .deck-v2 .p3-ds-status--done .p3-ds-status-dot { background: var(--emerald); }
+    .deck-v2 .p3-ds-status--done b { color: #065f46; }
+    .deck-v2 .p3-ds-status--done span { color: #047857; }
+    .deck-v2 .p3-ds-status--prog {
+      background: rgba(29, 78, 216, 0.07);
+      border-color: rgba(29, 78, 216, 0.22);
+    }
+    .deck-v2 .p3-ds-status--prog .p3-ds-status-dot { background: var(--v2-accent); }
+    .deck-v2 .p3-ds-status--prog b { color: #1e3a8a; }
+    .deck-v2 .p3-ds-status--prog span { color: var(--v2-accent); }
+    .deck-v2 .p3-ds-status--asset {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+    .deck-v2 .p3-ds-status--asset .p3-ds-status-dot { background: #60a5fa; }
+    .deck-v2 .p3-ds-status--asset b { color: #ffffff; }
+    .deck-v2 .p3-ds-status--asset span { color: #cbd5e1; }
+    .deck-v2 .p3-ds-status--27 {
+      background: var(--v2-accent-27);
+      border-color: var(--v2-accent-27);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.22);
+    }
+    .deck-v2 .p3-ds-status--27 .p3-ds-status-dot { background: #c7d2fe; }
+    .deck-v2 .p3-ds-status--27 b { color: #ffffff; }
+    .deck-v2 .p3-ds-status--27 span { color: #e0e7ff; }
+    .deck-v2 .p2-list { display: flex; flex-direction: column; gap: 24px; margin: auto 0; padding: 18px 0; }
     .deck-v2 .p2-row { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
     .deck-v2 .p2-idx {
       font-family: var(--font-mono); font-size: 12px; font-weight: 800;
@@ -1158,7 +1189,7 @@
       padding: 2px 7px;
       border-radius: 4px;
     }
-    .deck-v2 .p2-row p { margin: 0; font-size: 12.5px; line-height: 1.56; color: var(--v2-ink-2); }
+    .deck-v2 .p2-row p { margin: 0; font-size: 13px; line-height: 1.56; color: var(--v2-ink-2); }
     .deck-v2 .p3-ds-bottom {
       display: flex;
       flex-direction: column;
@@ -1406,12 +1437,16 @@
       display: grid;
       grid-template-columns: 0.84fr 1.16fr;
       gap: 1px;
-      background: rgba(255, 255, 255, 0.12);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: #dce3ee;
+      border-top: 1px solid #cbd5e1;
+      border-left: 1px solid var(--v2-line);
+      box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.14);
+      position: relative;
+      z-index: 4;
       flex-shrink: 0;
     }
     .deck-v2 .p2-track {
-      background: #0e131e;
+      background: #f6f8fc;
       padding: 13px 18px 15px;
       display: flex;
       flex-direction: column;
@@ -1433,20 +1468,25 @@
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.04em;
-      color: #60a5fa;
+      color: var(--v2-accent);
+      background: rgba(29, 78, 216, 0.08);
+      padding: 2px 7px;
+      border-radius: 4px;
     }
     .deck-v2 .p2-track--rev .p2-track-tag {
-      color: #a5b4fc;
+      color: var(--v2-accent-27);
+      background: rgba(67, 56, 202, 0.08);
     }
     .deck-v2 .p2-track-head h2 {
       margin: 0;
       font-size: 13.5px;
-      font-weight: 700;
-      color: #f8fafc;
+      font-weight: 800;
+      color: var(--v2-ink);
     }
     .deck-v2 .p2-track-flow {
       font-size: 11px;
-      color: #64748b;
+      font-weight: 600;
+      color: var(--v2-muted);
       white-space: nowrap;
     }
     .deck-v2 .p2-steps {
@@ -1457,7 +1497,7 @@
     .deck-v2 .p2-step-arrow {
       display: flex;
       align-items: center;
-      color: #475569;
+      color: #94a3b8;
       font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
@@ -1475,26 +1515,26 @@
       justify-content: center;
       gap: 3px;
       padding: 9px 12px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px;
+      border: 1px solid #d9e1ee;
+      background: #ffffff;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.16s ease, border-color 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .deck-v2 .p2-steps .thumb-tab::after {
       content: "";
       position: absolute;
       left: 0;
       bottom: 0;
-      height: 2px;
+      height: 2.5px;
       width: 0;
-      background: #3b82f6;
+      background: var(--v2-accent);
       opacity: 0;
       pointer-events: none;
     }
     .deck-v2 .p2-track--rev .p2-steps .thumb-tab::after {
-      background: #818cf8;
+      background: var(--v2-accent-27);
     }
     .deck-v2 .p2-cap-stage.is-autoplaying .p2-steps .thumb-tab.is-active::after {
       opacity: 1;
@@ -1508,17 +1548,20 @@
       to { width: 100%; }
     }
     .deck-v2 .p2-steps .thumb-tab:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.18);
+      background: #ffffff;
+      border-color: #94a3b8;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
     .deck-v2 .p2-steps .thumb-tab.is-active {
-      background: rgba(59, 130, 246, 0.16);
-      border-color: #3b82f6;
+      background: rgba(29, 78, 216, 0.06);
+      border-color: var(--v2-accent);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.12);
       padding: 9px 12px;
     }
     .deck-v2 .p2-track--rev .p2-steps .thumb-tab.is-active {
-      background: rgba(129, 140, 248, 0.16);
-      border-color: #818cf8;
+      background: rgba(67, 56, 202, 0.06);
+      border-color: var(--v2-accent-27);
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.12);
     }
     .deck-v2 .p2-step-top {
       display: flex;
@@ -1531,24 +1574,25 @@
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 800;
-      color: #64748b;
+      color: #94a3b8;
     }
     .deck-v2 .p2-steps .thumb-tab.is-active .p2-step-num {
-      color: #60a5fa;
+      color: var(--v2-accent);
     }
     .deck-v2 .p2-track--rev .p2-steps .thumb-tab.is-active .p2-step-num {
-      color: #a5b4fc;
+      color: var(--v2-accent-27);
     }
     .deck-v2 .p2-step-top b {
       font-size: 13px;
       font-weight: 700;
-      color: #cbd5e1;
+      color: #334155;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .deck-v2 .p2-steps .thumb-tab.is-active b {
-      color: #ffffff;
+      color: var(--v2-ink);
+      font-weight: 800;
     }
     .deck-v2 .p2-steps .thumb-tab span.p2-step-sub {
       font-size: 11px;
@@ -1559,7 +1603,7 @@
       width: 100%;
     }
     .deck-v2 .p2-steps .thumb-tab.is-active span.p2-step-sub {
-      color: #cbd5e1;
+      color: #334155;
     }
     .deck-v2 .p2-cap-badge {
       font-size: 10.5px;
@@ -1798,12 +1842,19 @@
       color: #94a3b8;
     }
 
-    /* ── Floating Control Dock (with V1 / V2 Toggle) ── */
-    .dock {
+    /* ── Floating Control Dock (Auto-hide at bottom-right edge; never occludes slide content) ── */
+    .dock-zone {
       position: fixed;
-      bottom: 16px;
-      right: 20px;
+      bottom: 0;
+      right: 0;
+      width: 560px;
+      height: 20px;
       z-index: 90;
+    }
+    .dock {
+      position: absolute;
+      bottom: 12px;
+      right: 20px;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -1813,6 +1864,17 @@
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dock-zone:hover .dock,
+    .dock-zone:focus-within .dock {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
     .dock-ver {
       display: inline-flex;
@@ -1863,7 +1925,7 @@
     @media print {
       @page { size: 1440px 810px landscape; margin: 0; }
       html, body { background: #ffffff !important; overflow: visible !important; }
-      .dock { display: none !important; }
+      .dock-zone, .dock { display: none !important; }
       .stage { position: static !important; display: block !important; padding: 0 !important; background: #ffffff !important; }
       html[data-ver="v1"] .deck-v2,
       html[data-ver="v2"] .deck-v1 { display: none !important; }
@@ -1894,30 +1956,30 @@
          V2 DECK (Redesigned · Less Words, High Precision, Original P2 Wall)
          ================================================================ -->
     <div class="deck-layer deck-v2" id="deckV2">
-      <!-- V2 · PAGE 1 (2026 落地成果 · Full-Bleed Left-Right Split) -->
+      <!-- V2 · PAGE 1 (2026 进展 · 已落地成果) -->
       <section class="slide-wrap is-current" data-page="1">
         <article class="slide slide--p3-split">
           <!-- 左：通高信息栏 -->
           <aside class="p3-ds-side">
             <div>
               <header class="p3-ds-head">
-                <div class="s-eyebrow">01 <span class="s-eyebrow-sep">/</span> 业务成果 · 效率突破与商业验证</div>
-                <h1 class="s-title">算子精度定位提效 80%+，支撑内外部大模型商业落地</h1>
-                <div class="p3-ds-status">
+                <div class="s-eyebrow">01 <span class="s-eyebrow-sep">/</span> 2026 进展 · 落地成果</div>
+                <h1 class="s-title">精度定位提效 80%+，支撑内外部大模型落地</h1>
+                <div class="p3-ds-status p3-ds-status--done">
                   <span class="p3-ds-status-dot"></span>
-                  <b>2026</b>
-                  <span>已落地</span>
+                  <b>2026 进展</b>
+                  <span>已落地生产</span>
                 </div>
               </header>
 
               <div class="p1-split-kpis">
                 <div class="p1-split-kpi">
                   <b>80%+</b>
-                  <span>算子精度首错定位提效</span>
+                  <span>精度首错定位提效</span>
                 </div>
                 <div class="p1-split-kpi">
                   <b class="is-zh">天级 → 分钟级</b>
-                  <span>精度异常分析时长压缩</span>
+                  <span>异常分析时长压缩</span>
                 </div>
               </div>
             </div>
@@ -1926,22 +1988,22 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>执行过程透明可观测</strong><em>执行透明</em></div>
-                  <p>通过 <strong>OoO 模拟执行内存分配</strong> 与 <strong>精度调试全链路可视化</strong>，破解算子精度首错定位难、异常分析耗时长痛点。</p>
+                  <div class="p2-stat"><strong>执行过程透明化</strong><em>痛点破解</em></div>
+                  <p><strong>OoO 内存模拟</strong> + <strong>精度全链路可视化</strong>，破解首错定位难、排障耗时长。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>支撑 1+1 客户突破与交付</strong><em>商业落地</em></div>
-                  <p>外部支持<strong>蚂蚁百灵、混元推理模型 0-day 适配</strong>；内部完成<strong>盘古 7B 6 个 QAT 融合算子</strong> 2 周开发及千卡集群 1 周验证。</p>
+                  <div class="p2-stat"><strong>1+1 客户商业验证</strong><em>规模交付</em></div>
+                  <p>外支<strong>蚂蚁百灵、混元</strong> 0-day 适配；内完<strong>盘古 7B</strong> 6 融合算子 2 周开发、千卡 1 周验证。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>大会发布与组织认可</strong><em>生态亮相</em></div>
-                  <p>产品亮相 <strong>KADC 2026</strong> 正式发布，获得产品线及横向团队一致认可与嘉奖。</p>
+                  <div class="p2-stat"><strong>大会发布与嘉奖</strong><em>生态亮相</em></div>
+                  <p>正式亮相 <strong>KADC 2026</strong> 与 CANN Meetup，获产品线及横向团队嘉奖。</p>
                 </div>
               </div>
             </div>
@@ -1950,9 +2012,8 @@
               <div class="p2-cta-wrap">
                 <div class="p1-split-badge-row" style="width:100%;">
                   <span class="p1-split-badge">KADC 2026</span>
-                  <span>1+1 客户突破 · 内外部大模型规模验证</span>
+                  <span>核心能力上线生产 · 1+1 客户规模验证</span>
                 </div>
-                <span class="p2-cta-note">核心能力已落地生产 · 获产品线嘉奖</span>
               </div>
 
               <footer class="p3-ds-foot">
@@ -2010,18 +2071,18 @@
         </article>
       </section>
 
-      <!-- V2 · PAGE 2 (核心能力 · Full-Bleed Left-Right Split) -->
+      <!-- V2 · PAGE 2 (2026 进展 · 核心能力攻坚) -->
       <section class="slide-wrap" data-page="2">
         <article class="slide slide--p3-split">
           <!-- 左：通高信息栏 -->
           <aside class="p3-ds-side">
             <header class="p3-ds-head">
-              <div class="s-eyebrow">02 <span class="s-eyebrow-sep">/</span> 核心能力 · 全栈可见与人机协同</div>
-              <h1 class="s-title">打通「算子到模型」全流程观测，实现人机协同闭环</h1>
-              <div class="p3-ds-status">
+              <div class="s-eyebrow">02 <span class="s-eyebrow-sep">/</span> 2026 进展 · 核心能力</div>
+              <h1 class="s-title">打通「算子到模型」全链路<br>观测与人机协同</h1>
+              <div class="p3-ds-status p3-ds-status--prog">
                 <span class="p3-ds-status-dot"></span>
-                <b>2026</b>
-                <span>设计中</span>
+                <b>2026 进展</b>
+                <span>能力深化中</span>
               </div>
             </header>
 
@@ -2029,22 +2090,22 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>人机协同演进</strong><em>正向调优</em></div>
-                  <p>10+ 路 AI 调优轨迹透明可回溯，6 项质量门禁前置拦截过拟合，支撑有据签核。</p>
+                  <div class="p2-stat"><strong>人机协同调优</strong><em>正向可控</em></div>
+                  <p>10+ 路 AI 调优透明可回溯，6 项门禁拦截过拟合、有据签核。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
                   <div class="p2-stat"><strong>三层直达根因</strong><em>反向定界</em></div>
-                  <p>替代 11 套自研脚本，整网推理 → 运行态 → 编译源码无损下钻，开屏锁定首错与头号瓶颈。</p>
+                  <p>替代 11 套自研脚本，整网 → 运行 → 源码无损下钻锁定首错。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>编译期提前拦截</strong><em>故障左移</em></div>
-                  <p>内存越界、死锁等 5 类真机故障，上板前标红直达源码，大幅缩短排障周期。</p>
+                  <div class="p2-stat"><strong>编译期故障左移</strong><em>提前拦截</em></div>
+                  <p>内存越界、死锁等 5 类真机故障，上板前标红直达源码。</p>
                 </div>
               </div>
             </div>
@@ -2069,55 +2130,55 @@
             <!-- 上：1020×630 超大主预览区 -->
             <a class="p1-stage p2-hero-stage" href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html" target="_blank" rel="noopener noreferrer">
               <div class="p1-view is-active" data-key="evo">
-                <iframe src="https://yuanfeng219-arch.github.io/PyPTO3/Product_Planning/assets/story-panels.html?v=20261222-1&amp;deckScene=evolution&amp;act=5&amp;view=canvas&amp;deckSlide=p16" title="演进画布预览" tabindex="-1" loading="eager"></iframe>
+                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Product_Planning/assets/story-panels.html?v=20261222-1&amp;deckScene=evolution&amp;act=5&amp;view=canvas&amp;deckSlide=p16" title="演进画布预览" tabindex="-1"></iframe>
                 <div class="p2-hero-cap">
                   <div class="p2-hero-cap-l">
                     <span class="p2-cap-badge">正向调优 · 01</span>
-                    <span>多路 AI 调优轨迹透明可回溯，6 项质量门禁前置拦截过拟合，支撑有据签核。</span>
+                    <span>多路 AI 调优轨迹可回溯，6 项门禁前置拦截过拟合。</span>
                   </div>
                   <span class="p2-hero-open">打开演示 ↗</span>
                 </div>
               </div>
 
               <div class="p1-view" data-key="csa">
-                <iframe src="https://yuanfeng219-arch.github.io/PyPTO3/Product_Planning/assets/story-panels.html?v=20261222-1&amp;deckScene=assignment&amp;act=3&amp;view=canvas&amp;deckSlide=p22" title="核函数透视预览" tabindex="-1" loading="eager"></iframe>
+                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Product_Planning/assets/story-panels.html?v=20261222-1&amp;deckScene=assignment&amp;act=3&amp;view=canvas&amp;deckSlide=p22" title="核函数透视预览" tabindex="-1"></iframe>
                 <div class="p2-hero-cap">
                   <div class="p2-hero-cap-l">
                     <span class="p2-cap-badge">正向调优 · 02</span>
-                    <span>同一核函数联动分配、时序与数据比对，直观归因长尾瓶颈并下钻直达源码。</span>
+                    <span>分配、时序与数据三图联动，长尾瓶颈下钻直达源码。</span>
                   </div>
                   <span class="p2-hero-open">打开演示 ↗</span>
                 </div>
               </div>
 
               <div class="p1-view" data-key="layer">
-                <iframe src="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html" title="整网层栈 Layer Atlas 演示" tabindex="-1" loading="eager"></iframe>
+                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html" title="整网层栈 Layer Atlas 演示" tabindex="-1"></iframe>
                 <div class="p2-hero-cap">
                   <div class="p2-hero-cap-l">
                     <span class="p2-cap-badge p2-cap-badge--rev">反向定界 · 01</span>
-                    <span>43 层 × 16 卡空间化呈现，自动定位首个精度偏离层与物理慢卡。</span>
+                    <span>43 层 × 16 卡空间全景，自动锁定首错层与慢卡。</span>
                   </div>
                   <span class="p2-hero-open p2-hero-open--rev">打开演示 ↗</span>
                 </div>
               </div>
 
               <div class="p1-view" data-key="lane">
-                <iframe src="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html" title="运行泳道 Device Perf Lane 演示" tabindex="-1" loading="eager"></iframe>
+                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html" title="运行泳道 Device Perf Lane 演示" tabindex="-1"></iframe>
                 <div class="p2-hero-cap">
                   <div class="p2-hero-cap-l">
                     <span class="p2-cap-badge p2-cap-badge--rev">反向定界 · 02</span>
-                    <span>72 核降噪与结论前置，解决 450 MB 加载卡顿，开屏直出头号性能瓶颈。</span>
+                    <span>72 核降噪且解决 450 MB 卡顿，开屏直出头号瓶颈。</span>
                   </div>
                   <span class="p2-hero-open p2-hero-open--rev">打开演示 ↗</span>
                 </div>
               </div>
 
               <div class="p1-view" data-key="pass">
-                <iframe src="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html" title="编译诊断 Pass 透视演示" tabindex="-1" loading="eager"></iframe>
+                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html" title="编译诊断 Pass 透视演示" tabindex="-1"></iframe>
                 <div class="p2-hero-cap">
                   <div class="p2-hero-cap-l">
                     <span class="p2-cap-badge p2-cap-badge--rev">反向定界 · 03</span>
-                    <span>存储水位与跨核握手空间化，5 类真机故障上板前标红直达源码。</span>
+                    <span>存储水位与跨核握手空间化，5 类故障上板前标红。</span>
                   </div>
                   <span class="p2-hero-open p2-hero-open--rev">打开演示 ↗</span>
                 </div>
@@ -2177,18 +2238,18 @@
         </article>
       </section>
 
-      <!-- V2 · PAGE 3 (Design System · Full-Bleed Left-Right Split) -->
+      <!-- V2 · PAGE 3 (2026 沉淀 · 可观测设计体系) -->
       <section class="slide-wrap" data-page="3">
         <article class="slide slide--p3-split">
           <!-- 左：通高信息栏（眉标、标题、年份状态、三项资产、入口、页脚） -->
           <aside class="p3-ds-side">
             <header class="p3-ds-head">
-              <div class="s-eyebrow">03 <span class="s-eyebrow-sep">/</span> 体系沉淀 · 规范即代码与规模复用</div>
-              <h1 class="s-title">沉淀可观测设计体系，让规范变成 AI 可执行的代码资产</h1>
-              <div class="p3-ds-status">
+              <div class="s-eyebrow">03 <span class="s-eyebrow-sep">/</span> 2026 沉淀 · 体系与资产</div>
+              <h1 class="s-title">沉淀可观测设计体系，<br>规范直出 AI 可执行资产</h1>
+              <div class="p3-ds-status p3-ds-status--asset">
                 <span class="p3-ds-status-dot"></span>
-                <b>2026</b>
-                <span>已沉淀</span>
+                <b>2026 沉淀</b>
+                <span>代码级资产</span>
               </div>
             </header>
 
@@ -2197,21 +2258,21 @@
                 <div class="p2-idx">01</div>
                 <div>
                   <div class="p2-stat"><strong>6 场景 · 12 对象 · 3 模式</strong><em>统一口径</em></div>
-                  <p>覆盖模型、运行、编译与硬件全链路，统一对象身份与读图语法，消除跨工具割裂。</p>
+                  <p>覆盖模型到硬件全链路，统一对象身份与读图语法，消除跨工具割裂。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
                   <div class="p2-stat"><strong>19 类工程 Pattern</strong><em>积木复用</em></div>
-                  <p>交付三层设计令牌、代码级组件与质量审计门禁，新工具开箱拼装上线。</p>
+                  <p>三层设计令牌 + 代码组件 + 审计门禁，新工具开箱拼装上线。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
                   <div class="p2-stat"><strong>6 套 AI 技能规范</strong><em>自动交付</em></div>
-                  <p>封装为 AI 可直读校验的技能包，接入 Claude Code / Codex / Cursor 自动产出同口径页面。</p>
+                  <p>接入 Claude Code / Codex / Cursor，AI 自动生成同口径页面。</p>
                 </div>
               </div>
             </div>
@@ -2221,7 +2282,7 @@
                 <a class="p2-cta" href="https://yuanfeng219-arch.github.io/PyPTO3/vendor/pto-design-system/design-system-preview.html" target="_blank" rel="noopener noreferrer">
                   进入完整 PTO 设计系统 ↗
                 </a>
-                <span class="p2-cta-note">19 类 Pattern · 代码与规范同步</span>
+                <span class="p2-cta-note">19 类 Pattern · 规范与代码同步</span>
               </div>
 
               <footer class="p3-ds-foot">
@@ -2322,21 +2383,20 @@
         </article>
       </section>
 
-      <!-- V2 · PAGE 4 (2027 演进规划 · Full-Bleed Split + Live Workbench + Deliverable Skills) -->
+      <!-- V2 · PAGE 4 (2027 重点方向 · WSE Atlas 工作台与 Skill 交付) -->
       <section class="slide-wrap" data-page="4">
         <article class="slide slide--p3-split slide--27">
           <!-- 左：通高信息栏 -->
           <aside class="p3-ds-side">
             <header class="p3-ds-head">
-              <div class="s-eyebrow">04 <span class="s-eyebrow-sep">/</span> 演进规划 · WSE Atlas 工作台与 Skill 交付</div>
-              <h1 class="s-title">基于 WSE 架构，交付一体化工作台与可执行 Skill</h1>
+              <div class="s-eyebrow">04 <span class="s-eyebrow-sep">/</span> 2027 重点方向 · WSE 演进</div>
+              <h1 class="s-title">面向 WSE 架构：一体化工作台 + 可执行 Skill</h1>
               <div class="p4-status-row">
-                <div class="p3-ds-status">
+                <div class="p3-ds-status p3-ds-status--27">
                   <span class="p3-ds-status-dot"></span>
-                  <b>2027</b>
-                  <span>规划中</span>
+                  <b>2027 重点方向</b>
                 </div>
-                <span class="p4-scope-text">4 Reticle · 120 物理核 · 单核 4 PE</span>
+                <span class="p4-scope-text">4 Reticle · 120 核 · 4 PE/核</span>
               </div>
             </header>
 
@@ -2344,22 +2404,22 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>交付独立 Skill 引擎</strong><em>不止于设计</em></div>
-                  <p>将整套视觉与渲染引擎打包为 <strong>compute-graph</strong> 与 <strong>weight-placement</strong> 零依赖 Skill，并融合 4 类工程技能；AI 生成结构化数据即可直出 100% 同口径离线交互页。</p>
+                  <div class="p2-stat"><strong>交付零依赖 Skill 引擎</strong><em>不止于设计</em></div>
+                  <p>封装 <strong>compute-graph / weight-placement</strong> 等 4 类技能，AI 输数据即直出同口径离线交互页。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>双屏联动 + 14 项全维巡检</strong><em>分散 → 一体</em></div>
-                  <p>计算图、芯片部署、执行泳道任意两屏下钻；覆盖 6 维 14 项自动巡检，改配后一键出三视图回归增量（Δ）。</p>
+                  <div class="p2-stat"><strong>双屏联动 + 14 项巡检</strong><em>分散 → 一体</em></div>
+                  <p>图 / 芯 / 泳道任意双屏下钻；6 维 14 项自动巡检，改配一键出三视图增量（Δ）。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>AI 控画布与多端插件直连</strong><em>看图 → 协同</em></div>
-                  <p>开放 9 项画布操控能力并封装为助手插件，图形端内嵌实时告警工作台、命令行直出标注快照，迈向人机同屏闭环。</p>
+                  <div class="p2-stat"><strong>AI 控画布与多端直连</strong><em>看图 → 协同</em></div>
+                  <p>开放 9 项画布操控能力并封装助手插件，实现 GUI 告警联动与 CLI 标注快照。</p>
                 </div>
               </div>
             </div>
@@ -2367,9 +2427,9 @@
             <div class="p3-ds-bottom">
               <div class="p2-cta-wrap">
                 <a class="p2-cta" href="https://42.192.111.92/wse-atlas-ui/" target="_blank" rel="noopener noreferrer">
-                  全屏打开 WSE Atlas 实时工作台 ↗
+                  打开 WSE Atlas 实时工作台 ↗
                 </a>
-                <span class="p2-cta-note">含计算图 / 芯片 / 泳道双屏联动与 Skills 融合中心</span>
+                <span class="p2-cta-note">图 / 芯 / 泳道双屏联动 · Skills 融合中心</span>
               </div>
 
               <footer class="p3-ds-foot">
@@ -2389,26 +2449,26 @@
               <div class="p4-skill-cell">
                 <div class="p4-skill-head">
                   <span class="p4-skill-tag">SKILL 01</span>
-                  <span class="p4-skill-out">单文件离线交互页</span>
+                  <span class="p4-skill-out">单文件离线页</span>
                 </div>
                 <h3>wse-atlas-compute-graph</h3>
-                <p>输入模型规格或计算图 JSON，一键生成 2.5D 层栈、持久态导轨与双击公式推导视图。</p>
+                <p>输入计算图 JSON，一键生成 2.5D 层栈与公式推导视图。</p>
               </div>
               <div class="p4-skill-cell">
                 <div class="p4-skill-head">
                   <span class="p4-skill-tag">SKILL 02</span>
-                  <span class="p4-skill-out">双屏联动与偏移台账</span>
+                  <span class="p4-skill-out">双屏联动台账</span>
                 </div>
                 <h3>wse-atlas-weight-placement</h3>
-                <p>输入权重切分账本，一键生成「计算图 × 120 核 SRAM 热力」联动与基线方案对比。</p>
+                <p>输入权重账本，一键出「图 × 120 核 SRAM 热力」对比。</p>
               </div>
               <div class="p4-skill-cell">
                 <div class="p4-skill-head">
                   <span class="p4-skill-tag">PLUGIN &amp; HUB</span>
-                  <span class="p4-skill-out">图形端 + 命令行直连</span>
+                  <span class="p4-skill-out">GUI + CLI 直连</span>
                 </div>
                 <h3>Skills 融合中心 + AI 诊断插件</h3>
-                <p>打通部署、计算图、权重放置与仿真 4 类工程技能，一条命令接入主流 AI 助手。</p>
+                <p>融合部署、图、权重与仿真 4 类技能，一键接入主流 AI 助手。</p>
               </div>
             </div>
           </div>
@@ -2417,16 +2477,18 @@
     </div>
   </main>
 
-  <!-- 悬浮切换栏（含 V1 / V2 实时切换） -->
-  <nav class="dock" aria-label="版本与页面切换">
-    <button type="button" id="btnP1" class="is-active">P1 业务成果</button>
-    <button type="button" id="btnP2">P2 核心能力</button>
-    <button type="button" id="btnP3">P3 设计体系</button>
-    <button type="button" id="btnP4">P4 2027 规划</button>
-    <span class="dock-sep"></span>
-    <button type="button" id="btnView" title="切换幻灯片 / 滚动浏览模式">滚动浏览</button>
-    <button type="button" id="btnPrint" title="导出当前版本 4 页高清 PDF">导出 PDF</button>
-  </nav>
+  <!-- 悬浮切换栏（默认隐藏，鼠标移至右下角唤出） -->
+  <div class="dock-zone">
+    <nav class="dock" aria-label="页面切换">
+      <button type="button" id="btnP1" class="is-active">P1 26进展·落地</button>
+      <button type="button" id="btnP2">P2 26进展·能力</button>
+      <button type="button" id="btnP3">P3 26沉淀·体系</button>
+      <button type="button" id="btnP4">P4 27重点方向</button>
+      <span class="dock-sep"></span>
+      <button type="button" id="btnView" title="切换幻灯片 / 滚动浏览模式">滚动浏览</button>
+      <button type="button" id="btnPrint" title="导出当前版本 4 页高清 PDF">导出 PDF</button>
+    </nav>
+  </div>
 
   <script>
     (function () {
@@ -2627,16 +2689,33 @@
         }
       });
 
+      let p2IframesHydrated = false;
+      function hydrateP2Iframes() {
+        if (p2IframesHydrated) return;
+        const stage = document.querySelector('.p2-hero-stage');
+        if (!stage) return;
+        p2IframesHydrated = true;
+        void stage.offsetWidth;
+        stage.querySelectorAll('iframe[data-src]').forEach((frame) => {
+          if (!frame.getAttribute('src')) {
+            frame.setAttribute('src', frame.dataset.src);
+          }
+        });
+      }
+
       const origSyncAll = syncAllDecks;
       syncAllDecks = function () {
         origSyncAll();
+        const p2Visible = current === 1 || root.getAttribute('data-view') === 'scroll';
+        if (p2Visible) hydrateP2Iframes();
         if (p2AutoCtrl) {
-          if (current === 1 || root.getAttribute('data-view') === 'scroll') p2AutoCtrl.start();
+          if (p2Visible) p2AutoCtrl.start();
           else p2AutoCtrl.stop();
         }
       };
-      if (p2AutoCtrl && (current === 1 || root.getAttribute('data-view') === 'scroll')) {
-        p2AutoCtrl.start();
+      if (current === 1 || root.getAttribute('data-view') === 'scroll') {
+        hydrateP2Iframes();
+        if (p2AutoCtrl) p2AutoCtrl.start();
       }
 
       // Page 3 WSE Atlas 3-view switcher (V1)
