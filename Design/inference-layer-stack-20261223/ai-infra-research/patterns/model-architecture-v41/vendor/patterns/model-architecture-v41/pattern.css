@@ -1,0 +1,231 @@
+html,body{margin:0;height:100%;overflow:hidden;background:var(--background);color:var(--foreground)}
+#graph,#viewport{height:100%;width:100%}#viewport{position:relative;overflow:hidden;background-color:var(--background);background-image:radial-gradient(var(--border-default) 1px,transparent 1px);background-size:40px 40px;touch-action:none}#canvas{position:absolute;transform-origin:0 0;will-change:transform}#canvas svg.pto-model-graphviz-svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
+.pto-model-graphviz-node-label{font-size:16px;font-weight:500}.pto-model-graphviz-cluster-label{font-size:18px;fill:var(--foreground-secondary)}.pto-model-graphviz-node-type{display:none}.pto-model-graphviz-node{cursor:pointer}.pto-model-graphviz-cluster>rect:first-child{pointer-events:none}.pto-model-graphviz-toggle-control{cursor:pointer;pointer-events:all}#graph .pto-model-graphviz-toggle{fill:var(--foreground);fill-opacity:.12;stroke:none}.pto-model-graphviz-toggle-icon{stroke:var(--foreground);stroke-width:2}
+#inspector{position:absolute;top:var(--v41-safe-top);right:var(--v41-inset);bottom:var(--v41-safe-bottom);width:min(440px,calc(100% - 2 * var(--v41-inset)));z-index:3;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}#inspector[hidden]{display:none}#inspector header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border-default)}#details{padding:12px 16px;max-height:32%;overflow:auto;font:var(--type-body-sm);overflow-wrap:anywhere}#details p{margin:0 0 8px}#details dl{display:grid;grid-template-columns:125px 1fr;gap:6px}#details dt{color:var(--foreground-secondary)}#details dd{margin:0}#details button{display:block;text-align:left;margin:6px 0}#source-location{padding:0 16px;color:var(--foreground-secondary);font:var(--type-caption)}#source-code{flex:1;overflow:auto;font:12px/1.7 var(--font-family-mono,monospace);padding:12px 16px;tab-size:4;white-space:pre;margin:0;background:color-mix(in srgb,var(--background) 34%,transparent)}#source-code span{display:block}#source-code .source-active{background:color-mix(in srgb,var(--primary) 14%,transparent)}#loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:var(--type-body-sm);color:var(--foreground-secondary)}#loading[hidden]{display:none}
+
+#graph{min-height:0}
+
+.v41-formal-glyph {
+  --op-glyph-fill: var(--v4-report-compute);
+  --op-glyph-ink: var(--v4-report-ink);
+}
+.is-report-architecture .pto-model-graphviz-node.is-flow-hover > .v41-formal-glyph {
+  --op-glyph-fill: color-mix(in srgb, var(--v4-report-compute) 90%, white);
+}
+.is-report-architecture .pto-model-graphviz-node:is(.is-model-selected, :focus-visible) > .v41-formal-glyph {
+  --op-glyph-fill: #f5f5f5;
+  --op-glyph-ink: #161616;
+  --residual-fill: #f5f5f5;
+  --residual-ink: #161616;
+}
+.is-report-architecture .pto-model-graphviz-node:is(.is-model-selected, :focus-visible) .ai-role-outline {
+  fill-opacity: 1;
+}
+
+#legend a,#legend a:visited{color:var(--foreground);text-decoration:underline;text-underline-offset:3px}
+#legend a:hover{color:var(--foreground);text-decoration-thickness:2px}
+
+/* Information layers reuse the canonical graph and existing source inspector. */
+.v41-information-label{font-size:12px;fill:var(--foreground-secondary)}
+.v41-information-details{border-bottom:1px solid var(--border-default);padding-bottom:12px;margin-bottom:12px}
+.v41-information-details small,.v41-evidence-gap{color:var(--foreground-secondary);font-size:12px}
+
+
+.v41-execution-deck{fill:var(--surface-2);stroke:var(--foreground-secondary);stroke-width:1;opacity:.5}
+.v41-execution-count{font-size:13px;fill:var(--foreground);font-weight:600}
+.v41-control-object rect:first-child{stroke:var(--foreground-secondary)}
+
+.v41-sync-bridge{stroke:var(--foreground-secondary);stroke-width:2;stroke-dasharray:5 5}
+.v41-sync-marker{fill:var(--foreground-secondary);font-size:12px}
+
+
+/* The graph owns the viewport. UI groups overlay it without resizing it. */
+.v41-workspace {
+  --v41-inset: 20px;
+  --v41-safe-top: 80px;
+  --v41-safe-bottom: 80px;
+  position: relative;
+  display: block;
+}
+.v41-workspace > .v4-preview__stage { position: absolute; inset: 0; }
+
+.v41-identity,
+.v41-actions,
+.v41-status,
+.v41-zoom-dock { position: absolute; z-index: 4; }
+
+.v41-identity {
+  top: var(--v41-inset);
+  left: var(--v41-inset);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  pointer-events: none;
+}
+.v41-identity h1 { margin: 0; font: 600 21px/1.2 system-ui, sans-serif; letter-spacing: -.02em; }
+.v41-identity .version { color: var(--foreground-secondary); font: 12px/1.3 system-ui, sans-serif; }
+
+.v41-actions {
+  top: var(--v41-inset);
+  right: var(--v41-inset);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.v41-controls, .v41-zoom-dock {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  font: 13px/1.2 system-ui, sans-serif;
+}
+.v41-controls { position: relative; }
+.v41-control-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.v41-controls > :not(.v41-control-surface) { position: relative; }
+.v41-workspace :is(.v41-select select, .v41-toolbar-menu > summary, .v41-zoom-dock button, [id="theme"]) {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding-block: 7px;
+  padding-inline-start: 11px;
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.v41-workspace :is(.v41-toolbar-menu > summary, .v41-zoom-dock button) { padding-inline-end: 11px; }
+.v41-workspace select option { color: var(--foreground); background: var(--surface-2); }
+.v41-workspace :is(button,select,summary,a) { -webkit-tap-highlight-color: transparent; }
+.v41-workspace :is(.v41-controls select, .v41-toolbar-menu > summary, .v41-zoom-dock button, #info, #theme):hover {
+  background-color: var(--state-hover);
+}
+.v41-workspace :is(button,select,summary,a):focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background-color: var(--state-hover);
+}
+.v41-workspace #theme { display: grid; place-items: center; width: 34px; min-width: 34px; padding: 0; }
+#theme svg { display: block; width: 18px; height: 18px; }
+:root[data-theme='dark'] .v41-theme-moon,
+:root[data-theme='light'] .v41-theme-sun { display: none; }
+#info.v41-info {
+  position: relative;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: 21px/1 system-ui, sans-serif;
+}
+
+.v41-toolbar-menu > summary { list-style: none; white-space: nowrap; }
+.v41-toolbar-menu > summary::-webkit-details-marker { display: none; }
+.v41-toolbar-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 210px;
+  max-width: calc(100vw - 2 * var(--v41-inset));
+  max-height: calc(100dvh - var(--v41-safe-top) - 12px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 16px;
+}
+.v41-more { width: 216px; }
+.v41-more :is(button, a) { justify-content: flex-start; text-align: left; border-radius: 999px; }
+.v41-more button[aria-pressed=true] { background: #f5f5f5; color: #161616; }
+#info-layers label { display: flex; align-items: center; gap: 8px; padding: 8px; cursor: pointer; }
+#info-layers input { appearance: auto; margin: 0; accent-color: var(--foreground); }
+#info-layers label:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+
+#legend.v4-preview__legend {
+  left: auto;
+  right: var(--v41-inset);
+  top: var(--v41-safe-top);
+  z-index: 3;
+  max-width: min(330px, calc(100% - 2 * var(--v41-inset)));
+  max-height: calc(100% - var(--v41-safe-top) - var(--v41-safe-bottom));
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 0;
+  border-radius: 18px;
+}
+#inspector header { flex-shrink: 0; }
+#inspector .v41-select { align-self: flex-start; max-width: calc(100% - 32px); margin: 0 16px 8px; }
+
+.v41-zoom-dock {
+  right: var(--v41-inset);
+  bottom: var(--v41-inset);
+}
+#zoom-status { min-width: 40px; text-align: center; font: 12px var(--font-family-mono, monospace); }
+.v41-zoom-dock :is(#zoom-out, #zoom-in) { min-width: 34px; font-size: 19px; }
+.v41-zoom-separator { width: 1px; height: 16px; background: var(--border-default); }
+.v41-status {
+  left: var(--v41-inset);
+  bottom: var(--v41-inset);
+  max-width: calc(100% - 260px);
+  display: grid;
+  gap: 3px;
+  pointer-events: none;
+  color: var(--foreground-secondary);
+  font: 12px/1.3 system-ui, sans-serif;
+}
+.v41-status output { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+@media (max-width: 600px) {
+  .v41-workspace { --v41-inset: 12px; --v41-safe-top: 108px; --v41-safe-bottom: 64px; }
+  .v41-actions { top: 48px; }
+  .v41-identity h1 { font-size: 18px; }
+  .v41-status { max-width: 36%; font-size: 11px; }
+  .v41-status #summary { display: none; }
+}
+
+
+.v41-control-tooltip {
+  position: fixed;
+  z-index: 20;
+  padding: 5px 9px;
+  border-radius: 6px;
+  color: var(--v41-ink, #eee);
+  background: var(--v41-tooltip-surface, #272727);
+  font: 12px/1.4 system-ui, sans-serif;
+  pointer-events: none;
+}
+[data-theme="light"] .v41-control-tooltip {
+  --v41-tooltip-surface: #e5e5e5;
+  color: #1a1a1a;
+}
+
+/* Cached decode carryovers connect the same state slot across invocations. */
+.v41-workspace .pto-model-graphviz-edge[data-temporal-carry] {
+  stroke-width: 3px;
+  stroke-dasharray: 8 5;
+}
+
+.flash-native-guide.has-deepseek-guide .v41-controls > .v41-select { display: inline-flex; }
+
+.flash-native-guide { --guide-lime:#def101; --guide-cyan:#99e5ff; --guide-ink:#131635; }
+.flash-native-guide .pto-model-graphviz-edge[data-report-residual="true"] { stroke:var(--foreground-secondary); }
+
+.flash-native-guide #graph .pto-model-graphviz-edge.pto-dv4-mhc-bundle-line:not(.is-flow-hover) {
+  stroke: #565656 !important;
+  stroke-width: 1.35px !important;
+}
+:root[data-theme='light'] .flash-native-guide #graph .pto-model-graphviz-edge.pto-dv4-mhc-bundle-line:not(.is-flow-hover) {
+  stroke: #a0a3ab !important;
+}

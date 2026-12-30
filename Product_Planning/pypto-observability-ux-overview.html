@@ -1918,6 +1918,33 @@
     .deck-v2 .slide--27 .p2-idx { color: var(--v2-accent-27); border-top-color: var(--v2-accent-27); }
     .deck-v2 .slide--27 .p2-stat em { color: var(--v2-accent-27); background: var(--v2-accent-27-soft); }
     .deck-v2 .slide--27 .p2-cta:hover { background: var(--v2-accent-27); box-shadow: 0 8px 20px rgba(67, 56, 202, 0.26); }
+    .deck-v2 .p4-skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .deck-v2 .p4-skill-chips a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--v2-accent-27);
+      background: var(--v2-accent-27-soft);
+      border: 1px solid rgba(67, 56, 202, 0.22);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .deck-v2 .p4-skill-chips a:hover {
+      background: var(--v2-accent-27);
+      border-color: var(--v2-accent-27);
+      color: #ffffff;
+    }
     .deck-v2 .p4-status-row {
       display: flex;
       align-items: center;
@@ -2109,6 +2136,53 @@
       letter-spacing: 0.06em;
       color: var(--v2-muted);
       margin-bottom: -8px;
+    }
+    .deck-v2 .p5-groups {
+      display: flex;
+      flex-direction: column;
+      margin: auto 0;
+      padding: 12px 0;
+    }
+    .deck-v2 .p5-group {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .deck-v2 .p5-group + .p5-group {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px dashed var(--v2-line-strong);
+    }
+    .deck-v2 .p5-group-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--v2-accent-27);
+    }
+    .deck-v2 .p5-group-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--v2-accent-27);
+      flex-shrink: 0;
+    }
+    .deck-v2 .p5-group--next .p5-group-head {
+      color: var(--v2-ink-2);
+    }
+    .deck-v2 .p5-group--next .p5-group-dot {
+      background: transparent;
+      border: 1.5px solid var(--v2-accent-27);
+    }
+    .deck-v2 .p5-group--next .p2-idx {
+      color: var(--v2-muted);
+      border-top-color: var(--v2-line-strong);
+    }
+    .deck-v2 .p5-group--next .p2-stat em {
+      color: var(--v2-ink-2);
+      background: #f1f5f9;
     }
     .deck-v2 .p5-future-strip {
       flex-shrink: 0;
@@ -2336,7 +2410,7 @@
                 <span>2026 进展 · 落地成果</span>
                 <span class="pg">01 / 05</span>
               </div>
-              <h1 class="s-title">支撑 PyPTO Toolkit 开源，<br>与 1+1 客户突破与算子交付使用</h1>
+              <h1 class="s-title">支撑 PyPTO Toolkit 开源，<br>助力 1+1 客户突破与算子交付</h1>
               <div class="p3-ds-status p3-ds-status--done">
                 <span class="p3-ds-status-dot"></span>
                 <b>2026 进展</b>
@@ -2478,6 +2552,15 @@
                 </div>
               </div>
             </div>
+
+            <div class="p3-ds-bottom">
+              <div class="p2-cta-wrap">
+                <div class="p1-split-badge-row" style="width:100%;">
+                  <span class="p1-split-badge">5 类工具</span>
+                  <span>右侧可切换 2 段演示或直达在线原型</span>
+                </div>
+              </div>
+            </div>
           </aside>
 
           <!-- 右：双视频舞台 + 两块极简场景/设计卡片 -->
@@ -2489,8 +2572,8 @@
               </div>
 
               <div class="p1-view" data-key="rev-video">
-                <video id="p2RevVideo" muted loop playsinline controls style="display:none;"></video>
-                <div class="p2-video-placeholder" id="p2RevPlaceholder">
+                <video id="p2RevVideo" src="../Design/inference-layer-stack-20261223/perf-anomaly-drilldown.mp4" muted loop playsinline controls></video>
+                <div class="p2-video-placeholder" id="p2RevPlaceholder" style="display:none;">
                   <span class="p2-ph-badge">VIDEO 02 · 预留</span>
                   <b>异常排查演示视频（待上传）</b>
                   <p>后续替换 <code>#p2RevVideo</code> 的 <code>src</code> 后自动显示并播放</p>
@@ -2549,22 +2632,22 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>6 场景 · 12 对象 · 3 模式</strong><em>统一表达</em></div>
-                  <p>统一算子、内存、拓扑等图例与样式，跨工具看图一致。</p>
+                  <div class="p2-stat"><strong>跨层排障免切换</strong><em>规范定义</em></div>
+                  <p>定义 6 场景 12 对象图例，跨工具排障不用重认图。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>19 类可复用图元与组件</strong><em>开箱复用</em></div>
-                  <p>配色、图标和交互组件已代码化，新页面直接引用。</p>
+                  <div class="p2-stat"><strong>新工具直接复用</strong><em>组件代码化</em></div>
+                  <p>沉淀 19 类组件代码，新排查页直接拼装、聚焦根因。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>6 套 Agent Skill 规范</strong><em>AI 自动生成</em></div>
-                  <p>接入 Claude Code / Codex / Cursor，按规范直接生成页面。</p>
+                  <div class="p2-stat"><strong>临时排障自动出图</strong><em>Skill 封装</em></div>
+                  <p>封装 6 套 Skill，接入 AI 自动生成交互诊断页。</p>
                 </div>
               </div>
             </div>
@@ -2652,13 +2735,13 @@
 
               <a class="pat-card" href="https://yinyucheng0601.github.io/AI_Infra/ai-infra-research/patterns/npu-memory-atlas/variants/index_comm.html?v=c0052321bce5" target="_blank" rel="noopener noreferrer">
                 <div class="pat-visual pat-visual--15">
-                  <img data-img="pat_rank_single" alt="Rank 通讯 · 单 Rank 显存视图" />
+                  <img data-img="pat_rank_single" alt="Rank 通信 · 单 Rank 显存视图" />
                 </div>
                 <div class="pat-foot">
                   <div class="pat-foot-l">
                     <span class="pat-num">06</span>
-                    <h2>Rank 通讯</h2>
-                    <span class="pat-desc">多卡并行通讯拓扑</span>
+                    <h2>Rank 通信</h2>
+                    <span class="pat-desc">多卡并行通信拓扑</span>
                   </div>
                   <span class="pat-pill">查看 ↗</span>
                 </div>
@@ -2678,33 +2761,38 @@
                 <span>2027 重点方向 · WSE 演进</span>
                 <span class="pg">04 / 05</span>
               </div>
-              <h1 class="s-title">面向 WSE 架构：<br>一体化工作台 + 可执行 Skill</h1>
+              <h1 class="s-title">面向 WSE 架构：<br>可执行 Skill + 一体化工作台</h1>
               <div class="p3-ds-status p3-ds-status--27">
                 <span class="p3-ds-status-dot"></span>
                 <b>2027 重点方向</b>
+                <span>双形态交付</span>
               </div>
             </header>
 
-            <div class="p2-list">
+            <div class="p5-goal-box" style="margin-top: 12px; padding: 11px 14px;">
+              <span class="p5-goal-kicker">UX 建设思路 · 双形态交付</span>
+              <strong>轻量 Skill 嵌入 + 服务化平台协同</strong>
+              <p>贴合 WSE 开发者不同阶段习惯，以轻量 Skill 与在线平台双形态，将可观测能力融入日常开发流。</p>
+            </div>
+
+            <div class="p2-list" style="gap: 14px; padding: 10px 0;">
+              <div class="p5-sub-label">两种开发者使用形态</div>
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>研发可调用 Skill 渲染引擎</strong><em>离线产出</em></div>
-                  <p>提供 <strong>compute-graph / weight-placement</strong> 等 4 类技能，开发传入计算图、权重账本或仿真数据，直接生成同口径单文件交互页。</p>
+                  <div class="p2-stat"><strong>嵌入式 Skill 形态</strong><em>随写随看</em></div>
+                  <p>面向本地编码与快速验证，在对话或命令行按需出图。</p>
+                  <div class="p4-skill-chips">
+                    <a href="./assets/wse-skills/dsv41-atlas-skill-rendered.html" target="_blank" rel="noopener noreferrer">wse-atlas-compute-graph ↗</a>
+                    <a href="./assets/wse-skills/dsv41-weight-placement-skill.html" target="_blank" rel="noopener noreferrer">wse-atlas-weight-placement ↗</a>
+                  </div>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>多视图联查与 14 项自动巡检</strong><em>核心功能</em></div>
-                  <p>支持计算图、芯片部署（落核/搬运/SRAM/精度）与执行泳道任意双屏对照；内置 6 维 14 项巡检及改配三视图增量对比（Δ）。</p>
-                </div>
-              </div>
-              <div class="p2-row">
-                <div class="p2-idx">03</div>
-                <div>
-                  <div class="p2-stat"><strong>画布控制接口与多端插件接入</strong><em>工具集成</em></div>
-                  <p>提供 9 项画布控制与查询接口并封装插件，支持在对话窗口叠加告警层，或通过命令行导出带标注的诊断快照。</p>
+                  <div class="p2-stat"><strong>服务化平台 + 分析助手</strong><em>深度排障</em></div>
+                  <p>面向跨层调优与团队评审，建设在线工作台并内置分析助手，支持图、核部署与泳道联查及对话式辅助诊断。</p>
                 </div>
               </div>
             </div>
@@ -2714,7 +2802,7 @@
                 <a class="p2-cta" href="https://42.192.111.92/wse-atlas-ui/" target="_blank" rel="noopener noreferrer">
                   打开 WSE Atlas 实时工作台 ↗
                 </a>
-                <span class="p2-cta-note">点击右侧 Skill 卡片可直接打开开发调用生成的离线产物页</span>
+                <span class="p2-cta-note">支持点击进入实时工作台或查看 Skill 离线产物</span>
               </div>
             </div>
           </aside>
@@ -2758,40 +2846,61 @@
       <!-- V2 · PAGE 5 (2027 重点方向 · 典型探索方向) -->
       <section class="slide-wrap" data-page="5">
         <article class="slide slide--p3-split slide--27">
-          <!-- 左：通高信息栏（最终目标 + 围绕目标的两项前沿探索） -->
+          <!-- 左：通高信息栏（面向大规模计算的 4 项前沿设计方向） -->
           <aside class="p3-ds-side">
             <header class="p3-ds-head">
               <div class="s-eyebrow">
                 <span>2027 重点方向 · 典型探索</span>
                 <span class="pg">05 / 05</span>
               </div>
-              <h1 class="s-title">面向大规模计算：<br>全景观测目标与前沿探索</h1>
+              <h1 class="s-title">面向大规模计算：<br>可观测前沿方向探索</h1>
               <div class="p3-ds-status p3-ds-status--27">
                 <span class="p3-ds-status-dot"></span>
                 <b>2027 典型探索</b>
+                <span>前沿预研</span>
               </div>
             </header>
 
-            <div class="p5-goal-box">
-              <span class="p5-goal-kicker">最终目标 · 大规模计算</span>
-              <strong>构建超节点与万卡集群全景观测</strong>
-              <p>打通分层算力全景、跨节点通信拥塞与慢节点自动归因，支撑大规模计算任务的全局监控与根因定位。</p>
-            </div>
-
-            <div class="p2-list" style="gap: 18px; padding: 14px 0;">
-              <div class="p5-sub-label">围绕目标的典型探索</div>
-              <div class="p2-row">
-                <div class="p2-idx">01</div>
-                <div>
-                  <div class="p2-stat"><strong>长上下文推理状态推演</strong><em>探索中</em></div>
-                  <p>围绕 <strong>DeepSeek-V4-Flash</strong>，以两步 Decode 状态图呈现 <strong>CSA 4× / HCA 128× 压缩</strong>、KV 写回续算与稀疏选择。</p>
+            <div class="p5-groups">
+              <div class="p5-group">
+                <div class="p5-group-head">
+                  <span class="p5-group-dot"></span>
+                  <span>已有原型探索</span>
+                </div>
+                <div class="p2-row">
+                  <div class="p2-idx">01</div>
+                  <div>
+                    <div class="p2-stat"><strong>长上下文推理机制推演</strong><em>推理机制</em></div>
+                    <p>围绕稀疏计算、KV 压缩与 Decode 续算，直观验证新模型推理流。</p>
+                  </div>
+                </div>
+                <div class="p2-row">
+                  <div class="p2-idx">02</div>
+                  <div>
+                    <div class="p2-stat"><strong>集群计算 × 通信联合视图</strong><em>计算 × 通信</em></div>
+                    <p>穿透多卡并行、MoE 专家路由与流水等待，同屏关联计算与通信瓶颈。</p>
+                  </div>
                 </div>
               </div>
-              <div class="p2-row">
-                <div class="p2-idx">02</div>
-                <div>
-                  <div class="p2-stat"><strong>集群计算 × 通信联合视图</strong><em>探索中</em></div>
-                  <p>构建 2.5D 全 Rank 空间全景与计算通信图联动，穿透 <strong>MoE 专家路由（EP All-to-All）</strong> 与流水等待瓶颈。</p>
+
+              <div class="p5-group p5-group--next">
+                <div class="p5-group-head">
+                  <span class="p5-group-dot"></span>
+                  <span>后续延伸方向</span>
+                </div>
+                <div class="p2-row">
+                  <div class="p2-idx">03</div>
+                  <div>
+                    <div class="p2-stat"><strong>超节点与万卡全景观测</strong><em>集群全景</em></div>
+                    <p>打通分层算力全景、跨节点通信拥塞与慢节点自动归因。</p>
+                  </div>
+                </div>
+                <div class="p2-row">
+                  <div class="p2-idx">04</div>
+                  <div>
+                    <div class="p2-stat"><strong>异常主动推图与辅助决策</strong><em>智能诊断</em></div>
+                    <p>从“人找图查障”转向异常自动生成诊断视图与调优建议。</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2801,7 +2910,7 @@
                 <a class="p2-cta" href="https://yinyucheng0601.github.io/AI_Infra/ai-infra-research/index.html" target="_blank" rel="noopener noreferrer">
                   进入前沿探索合集 ↗
                 </a>
-                <span class="p2-cta-note">围绕大规模计算目标 · 推理与集群通信探索演示</span>
+                <span class="p2-cta-note">右侧为方向 01 / 02 交互原型，点击可直接体验</span>
               </div>
             </div>
           </aside>

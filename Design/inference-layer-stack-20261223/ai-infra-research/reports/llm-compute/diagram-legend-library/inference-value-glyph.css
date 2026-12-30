@@ -1,0 +1,9 @@
+[data-inference-value] .ai-role-outline { fill:color-mix(in srgb,var(--data-role) 65%,white); fill-opacity:1; stroke:none; }
+[data-inference-value] .data-tile { fill:var(--data-role); opacity:1; stroke:none; }
+[data-inference-value] .ai-role-tensor text { fill:#080b0b; stroke:none!important; paint-order:normal!important; font-weight:600; }
+[data-inference-value] .cache-body { fill:var(--cache-surface,#94aecc); stroke:none; }
+[data-inference-value] .cache-dot { fill:var(--cache-blue,#afd2f6); }
+[data-inference-value] .cache-label { fill:var(--cache-ink,#080a0d); font-weight:700; }
+:is(.is-model-selected [data-inference-value],[data-inference-value][aria-pressed="true"]) .cache-body { fill:#3187ec; stroke:none; }
+:is(.is-model-selected [data-inference-value],[data-inference-value][aria-pressed="true"]) .cache-dot { fill:white; opacity:.22; }
+:is(.is-model-selected [data-inference-value],[data-inference-value][aria-pressed="true"]) .cache-label { fill:white; }
