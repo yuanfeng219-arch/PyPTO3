@@ -185,24 +185,20 @@ const V41Atlas = (() => {
     }
 
   }
-  function memory(l,primary) {
-    const target=get('kv-memory-graphic'),g=window.RankMemoryView.geometry;
+  function drawKvCube(container, l, primary) {
+    const g=window.RankMemoryView.geometry;
     const ownerLayer=owner(cfg.kv_source_layers,l);
-    const status='L'+l+' 窗口'+(ownerLayer===undefined?'':' · 压缩 KV 源 L'+ownerLayer);
-    get('kv-memory-status').textContent=status;
-    let svg=target.querySelector('svg');
-    if(!svg || target.dataset.primary!==String(primary)){
-      target.dataset.primary=String(primary);
+    let svg=primary ? null : container.querySelector('.rank-overview > svg');
+    if(!svg){
       svg=el('svg',{viewBox:'335 220 505 610','aria-label':'KV 缓存结构'});
       if(primary){
         svg.id='parallel-rank-scene';
         svg.style.cssText='display:block;width:100%;height:min(50dvh,480px);margin:auto';
-        target.replaceChildren(svg);
-      }
-      else {
+        container.replaceChildren(svg);
+      }else{
         const button=document.createElement('button');button.className='rank-overview';button.type='button';
-        button.setAttribute('aria-label','展开 KV 内存');button.dataset.tooltip='切换到 KV 内存';button.onclick=()=>setRankPrimary(true);
-        button.append(svg);target.replaceChildren(button);
+        button.setAttribute('aria-label','展开单 Rank 下钻');button.dataset.tooltip='点击进入单 Rank 下钻（Platform / Reticle / Core / PE）';button.onclick=()=>setRankPrimary(true);
+        button.append(svg);container.replaceChildren(button);
       }
     }
     const blocks=cfg.kv_source_layers.map((source,i)=>g.block(32+i*69,46,source===ownerLayer?'#eeeeee':'#626972')).join('');
@@ -218,6 +214,25 @@ const V41Atlas = (() => {
     label(350,'窗口 · L'+l);
     cfg.kv_source_layers.forEach((source,i)=>label(47+i*69,'压缩 KV · L'+source));
     if(primary)svg.append(el('text',{x:575,y:751,'text-anchor':'middle',fill:'var(--muted)','font-size':15},'缓存归属 · 静态结构'));
+  }
+  function memory(l,primary) {
+    const target=get('kv-memory-graphic');
+    const ownerLayer=owner(cfg.kv_source_layers,l);
+    const kvStatus='L'+l+' 窗口'+(ownerLayer===undefined?'':' · 压缩 KV 源 L'+ownerLayer);
+    target.dataset.primary=String(primary);
+    if(primary && typeof WseRankDrilldown!=='undefined'){
+      WseRankDrilldown.render(target,{
+        layer:l,
+        onStatus:text=>{get('kv-memory-status').textContent=text;},
+        renderKvCube:wrap=>{
+          drawKvCube(wrap,l,true);
+          get('kv-memory-status').textContent=kvStatus;
+        }
+      });
+      return;
+    }
+    get('kv-memory-status').textContent=kvStatus;
+    drawKvCube(target,l,primary);
   }
   function tokens(l){
     for(const id of ['observation-modes','paged-context','profile-token-sequence','token-evidence','block-workspace'])get(id).hidden=true;
@@ -256,6 +271,12 @@ const V41Atlas = (() => {
     get('token-mode').querySelector('span').textContent='Token / 窗口';
     get('request-axis').setAttribute('aria-label','架构阶段与层');
     if(location.protocol!=='file:')history.replaceState(null,'','index.html?atlasModel=v41&layer='+initialLayer);
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&!event.defaultPrevented&&rankPrimary&&get('info-panel').hidden){
+        event.preventDefault();
+        if(!window.WseRankDrilldown?.stepUp())setRankPrimary(false);
+      }
+    });
   }
   return {initialLayer,model,steps,setup,identity,sources,relations,face,front,memory,tokens};
 })();

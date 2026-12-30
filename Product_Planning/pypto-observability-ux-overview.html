@@ -1649,6 +1649,139 @@
       color: #a5b4fc;
     }
 
+    /* V2 Page 2 · Simplified 2-Video Stage & 2-Card Rail */
+    .deck-v2 .p2-hero-stage .p1-view video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #090c12;
+      display: block;
+    }
+    .deck-v2 .p2-video-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(67, 56, 202, 0.16), transparent 58%),
+        #0b0f18;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .deck-v2 .p2-ph-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(165, 180, 252, 0.28);
+    }
+    .deck-v2 .p2-video-placeholder b {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    .deck-v2 .p2-video-placeholder p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+    .deck-v2 .p2-video-placeholder code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .deck-v2 .p2-duo-tracks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px 14px 12px;
+      background: #eef2f7;
+      border-top: 1px solid #cbd5e1;
+      border-left: 1px solid var(--v2-line);
+      flex-shrink: 0;
+    }
+    .deck-v2 .p2-duo-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #d5dce6;
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .deck-v2 .p2-duo-card:hover {
+      border-color: #94a3b8;
+    }
+    .deck-v2 .p2-duo-card.is-active {
+      border-color: var(--v2-accent);
+      box-shadow: 0 0 0 1px var(--v2-accent), 0 6px 14px rgba(29, 78, 216, 0.12);
+    }
+    .deck-v2 .p2-duo-card--rev.is-active {
+      border-color: var(--v2-accent-27);
+      box-shadow: 0 0 0 1px var(--v2-accent-27), 0 6px 14px rgba(67, 56, 202, 0.12);
+    }
+    .deck-v2 .p2-duo-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .deck-v2 .p2-duo-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--v2-accent);
+    }
+    .deck-v2 .p2-duo-card--rev .p2-duo-idx {
+      color: var(--v2-accent-27);
+    }
+    .deck-v2 .p2-duo-title h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--v2-ink);
+      white-space: nowrap;
+    }
+    .deck-v2 .p2-duo-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .deck-v2 .p2-duo-links a {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--v2-accent);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .deck-v2 .p2-duo-card--rev .p2-duo-links a {
+      color: var(--v2-accent-27);
+    }
+    .deck-v2 .p2-duo-links a:hover {
+      text-decoration: underline;
+    }
+
     .deck-v2 .p3-ds-stage {
       min-width: 0;
       min-height: 0;
@@ -2314,7 +2447,7 @@
                 <span>2026 进展 · 核心能力</span>
                 <span class="pg">02 / 05</span>
               </div>
-              <h1 class="s-title">打通「算子到模型」全链路<br>观测与人机协同</h1>
+              <h1 class="s-title">覆盖算子调优到整网排查，<br>探索 5 类可视化调试工具</h1>
               <div class="p3-ds-status p3-ds-status--prog">
                 <span class="p3-ds-status-dot"></span>
                 <b>2026 进展</b>
@@ -2326,98 +2459,67 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>人机协同调优</strong><em>正向可控</em></div>
-                  <p>10+ 路 AI 调优透明可回溯，6 项门禁拦截过拟合、有据签核。</p>
+                  <div class="p2-stat"><strong>Agent 生成算子过程观测</strong><em>演进 · 核函数</em></div>
+                  <p>对比 10+ 组方案指标，6 项检查拦截退化。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>三层直达根因</strong><em>反向定界</em></div>
-                  <p>替代 11 套自研脚本，整网 → 运行 → 源码无损下钻锁定首错。</p>
+                  <div class="p2-stat"><strong>整网到算子逐层排查</strong><em>异常定位</em></div>
+                  <p>替代 11 套脚本，从问题层/慢卡查到最慢核。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>编译期故障左移</strong><em>提前拦截</em></div>
-                  <p>内存越界、死锁等 5 类真机故障，上板前标红直达源码。</p>
+                  <div class="p2-stat"><strong>编译期问题提前暴露</strong><em>上板前拦截</em></div>
+                  <p>越界、对齐、死锁等 5 类问题直接标源码。</p>
                 </div>
               </div>
             </div>
           </aside>
 
-          <!-- 右：满高巨幕演示舞台 + 独立说明条 + 极简双轨切换栏 -->
-          <div class="p2-cap-stage" data-v2-thumbs="p2all">
-            <!-- 上：正向调优展示实录视频 / 反向定界展示交互演示 -->
+          <!-- 右：双视频舞台 + 两块极简场景/设计卡片 -->
+          <div class="p2-cap-stage" data-v2-duo="p2duo">
+            <!-- 上：2 段视频槽位（第 2 段已预留） -->
             <div class="p1-stage p2-hero-stage">
               <div class="p1-view is-active" data-key="fwd-video">
                 <video id="p2FwdVideo" src="../Design/full-stroy/v2-redesign/decode_sparse_attn_story_final.mp4" autoplay muted loop playsinline controls></video>
               </div>
 
-              <div class="p1-view" data-key="layer">
-                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html" title="整网层栈 Layer Atlas 演示" tabindex="-1"></iframe>
-              </div>
-
-              <div class="p1-view" data-key="lane">
-                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html" title="运行泳道 Device Perf Lane 演示" tabindex="-1"></iframe>
-              </div>
-
-              <div class="p1-view" data-key="pass">
-                <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html" title="编译诊断 Pass 透视演示" tabindex="-1"></iframe>
+              <div class="p1-view" data-key="rev-video">
+                <video id="p2RevVideo" muted loop playsinline controls style="display:none;"></video>
+                <div class="p2-video-placeholder" id="p2RevPlaceholder">
+                  <span class="p2-ph-badge">VIDEO 02 · 预留</span>
+                  <b>异常排查演示视频（待上传）</b>
+                  <p>后续替换 <code>#p2RevVideo</code> 的 <code>src</code> 后自动显示并播放</p>
+                </div>
               </div>
             </div>
 
-            <!-- 中：独立白底说明条（明确正向调优含 2 个独立演示可分别体验） -->
-            <div class="p2-meta-bar">
-              <div class="p2-meta-l">
-                <span class="p2-cap-badge" id="p2MetaBadge">正向调优 · 含 2 个演示</span>
-                <span class="p2-meta-text" id="p2MetaText">正向推演包含「演进画布」与「核函数透视」2 个独立演示，可分别点击体验。</span>
-              </div>
-              <div class="p2-meta-actions">
-                <a class="p2-meta-open" id="p2MetaFwd1" href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html" target="_blank" rel="noopener noreferrer">演进画布 ↗</a>
-                <a class="p2-meta-open" id="p2MetaFwd2" href="https://yuanfeng219-arch.github.io/PyPTO3/Design/PyPTO-Compute-Explorer-UI/csa.html" target="_blank" rel="noopener noreferrer">核函数透视 ↗</a>
-                <a class="p2-meta-open is-rev" id="p2MetaOpen" href="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html" target="_blank" rel="noopener noreferrer" style="display:none;">打开演示 ↗</a>
-              </div>
-            </div>
-
-            <!-- 下：极简双轨控制台（实心高亮区分当前项） -->
-            <div class="p2-tracks">
-              <div class="p2-track p2-track--fwd">
-                <div class="p2-track-head">
-                  <span class="p2-track-tag">正向调优</span>
-                  <span class="p2-track-flow">含 2 个演示 · 可分别体验</span>
+            <!-- 下：极简双视频切换条（内容统一放在左侧栏，此处不重复） -->
+            <div class="p2-duo-tracks">
+              <div class="p2-duo-card is-active" data-view-key="fwd-video" role="button" tabindex="0" aria-pressed="true">
+                <div class="p2-duo-title">
+                  <span class="p2-duo-idx">01</span>
+                  <h3>Agent 生成算子过程观测</h3>
                 </div>
-                <div class="p2-steps">
-                  <button type="button" class="thumb-tab is-active" data-key="evo" data-view-key="fwd-video" data-track="fwd" data-badge="正向调优 · 含 2 个演示" data-desc="正向推演包含「演进画布」与「核函数透视」2 个独立演示，可分别点击体验。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html">
-                    <div class="p2-step-top"><span class="p2-step-num">01</span><b>演进画布</b></div>
-                    <span class="p2-step-sub">6 项门禁签核</span>
-                  </button>
-                  <button type="button" class="thumb-tab" data-key="csa" data-view-key="fwd-video" data-track="fwd" data-badge="正向调优 · 含 2 个演示" data-desc="正向推演包含「演进画布」与「核函数透视」2 个独立演示，可分别点击体验。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/PyPTO-Compute-Explorer-UI/csa.html">
-                    <div class="p2-step-top"><span class="p2-step-num">02</span><b>核函数透视</b></div>
-                    <span class="p2-step-sub">三图联动源码</span>
-                  </button>
+                <div class="p2-duo-links">
+                  <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html" target="_blank" rel="noopener noreferrer">演进画布 ↗</a>
+                  <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/PyPTO-Compute-Explorer-UI/csa.html" target="_blank" rel="noopener noreferrer">核函数透视 ↗</a>
                 </div>
               </div>
 
-              <div class="p2-track p2-track--rev">
-                <div class="p2-track-head">
-                  <span class="p2-track-tag">反向定界</span>
-                  <span class="p2-track-flow">整网 → 运行 → 源码</span>
+              <div class="p2-duo-card p2-duo-card--rev" data-view-key="rev-video" role="button" tabindex="0" aria-pressed="false">
+                <div class="p2-duo-title">
+                  <span class="p2-duo-idx">02</span>
+                  <h3>异常排查</h3>
                 </div>
-                <div class="p2-steps">
-                  <button type="button" class="thumb-tab" data-key="layer" data-track="rev" data-badge="反向定界 · 01" data-desc="43 层 × 16 卡空间全景，自动锁定首错层与慢卡。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html">
-                    <div class="p2-step-top"><span class="p2-step-num">01</span><b>整网层栈</b></div>
-                    <span class="p2-step-sub">锁定首错慢卡</span>
-                  </button>
-                  <button type="button" class="thumb-tab" data-key="lane" data-track="rev" data-badge="反向定界 · 02" data-desc="72 核降噪且解决 450 MB 卡顿，开屏直出头号瓶颈。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html">
-                    <div class="p2-step-top"><span class="p2-step-num">02</span><b>运行泳道</b></div>
-                    <span class="p2-step-sub">直出头号瓶颈</span>
-                  </button>
-                  <button type="button" class="thumb-tab" data-key="pass" data-track="rev" data-badge="反向定界 · 03" data-desc="存储水位与跨核握手空间化，5 类故障上板前标红。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html">
-                    <div class="p2-step-top"><span class="p2-step-num">03</span><b>编译诊断</b></div>
-                    <span class="p2-step-sub">5 类故障拦截</span>
-                  </button>
+                <div class="p2-duo-links">
+                  <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html" target="_blank" rel="noopener noreferrer">整网层栈 ↗</a>
+                  <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html" target="_blank" rel="noopener noreferrer">运行泳道 ↗</a>
+                  <a href="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html" target="_blank" rel="noopener noreferrer">编译诊断 ↗</a>
                 </div>
               </div>
             </div>
@@ -2435,11 +2537,11 @@
                 <span>2026 沉淀 · 体系与资产</span>
                 <span class="pg">03 / 05</span>
               </div>
-              <h1 class="s-title">沉淀可观测设计体系，<br>规范直出 AI 可执行资产</h1>
+              <h1 class="s-title">沉淀可视化组件与规范，<br>支持直接复用与 AI 生成页面</h1>
               <div class="p3-ds-status p3-ds-status--asset">
                 <span class="p3-ds-status-dot"></span>
                 <b>2026 沉淀</b>
-                <span>代码级资产</span>
+                <span>规范 + 代码</span>
               </div>
             </header>
 
@@ -2447,22 +2549,22 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>6 场景 · 12 对象 · 3 模式</strong><em>统一口径</em></div>
-                  <p>覆盖模型到硬件全链路，统一对象身份与读图语法，消除跨工具割裂。</p>
+                  <div class="p2-stat"><strong>6 场景 · 12 对象 · 3 模式</strong><em>统一表达</em></div>
+                  <p>统一算子、内存、拓扑等图例与样式，跨工具看图一致。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>19 类工程 Pattern</strong><em>积木复用</em></div>
-                  <p>三层设计令牌 + 代码组件 + 审计门禁，新工具开箱拼装上线。</p>
+                  <div class="p2-stat"><strong>19 类可复用图元与组件</strong><em>开箱复用</em></div>
+                  <p>配色、图标和交互组件已代码化，新页面直接引用。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>6 套 AI 技能规范</strong><em>自动交付</em></div>
-                  <p>接入 Claude Code / Codex / Cursor，AI 自动生成同口径页面。</p>
+                  <div class="p2-stat"><strong>6 套 Agent Skill 规范</strong><em>AI 自动生成</em></div>
+                  <p>接入 Claude Code / Codex / Cursor，按规范直接生成页面。</p>
                 </div>
               </div>
             </div>
@@ -3012,6 +3114,61 @@
             frame.setAttribute('src', frame.dataset.src);
           }
         });
+      }
+
+      // V2 Page 2 · 2-Video + 2-Card Switcher
+      const p2Duo = document.querySelector('[data-v2-duo="p2duo"]');
+      if (p2Duo) {
+        const views = Array.from(p2Duo.querySelectorAll('.p1-view'));
+        const cards = Array.from(p2Duo.querySelectorAll('.p2-duo-card'));
+        const revVideo = p2Duo.querySelector('#p2RevVideo');
+        const revPlaceholder = p2Duo.querySelector('#p2RevPlaceholder');
+        const syncRevSource = () => {
+          if (!revVideo) return;
+          const hasSrc = Boolean(revVideo.getAttribute('src') || revVideo.querySelector('source[src]'));
+          revVideo.style.display = hasSrc ? 'block' : 'none';
+          if (revPlaceholder) revPlaceholder.style.display = hasSrc ? 'none' : 'flex';
+        };
+        const syncVideos = () => {
+          const p2Visible = current === 1 || root.getAttribute('data-view') === 'scroll';
+          views.forEach((v) => {
+            const vid = v.querySelector('video');
+            if (!vid) return;
+            const hasSrc = Boolean(vid.getAttribute('src') || vid.querySelector('source[src]'));
+            if (p2Visible && hasSrc && v.classList.contains('is-active')) {
+              vid.play?.().catch(() => {});
+            } else {
+              vid.pause?.();
+            }
+          });
+        };
+        const activateCard = (card) => {
+          const key = card.dataset.viewKey;
+          cards.forEach((c) => {
+            const active = c === card;
+            c.classList.toggle('is-active', active);
+            c.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          views.forEach((v) => v.classList.toggle('is-active', v.dataset.key === key));
+          syncVideos();
+        };
+        cards.forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('a')) return;
+            activateCard(card);
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              activateCard(card);
+            }
+          });
+        });
+        syncRevSource();
+        p2AutoCtrl = {
+          start: syncVideos,
+          stop: syncVideos,
+        };
       }
 
       const origSyncAll = syncAllDecks;
