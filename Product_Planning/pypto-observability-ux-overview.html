@@ -25,7 +25,7 @@
       --amber: #d97706;
       --rose: #dc2626;
       --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+      --font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
     }
 
     * { box-sizing: border-box; }
@@ -1131,10 +1131,11 @@
       background: var(--v2-accent);
     }
     .deck-v2 .p3-ds-status b {
-      font-family: var(--font-mono);
-      font-size: 13px;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.01em;
     }
     .deck-v2 .p3-ds-status span {
       font-size: 12px;
@@ -1401,126 +1402,136 @@
       pointer-events: none;
       background: #0f0f0f;
     }
-    .deck-v2 .p2-hero-cap {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 3;
-      padding: 18px 20px 11px;
-      background: linear-gradient(180deg, rgba(15, 15, 15, 0) 0%, rgba(15, 15, 15, 0.94) 65%);
+    /* Clean Solid Caption Strip BELOW the iframe (zero overlap with Demo toolbars) */
+    .deck-v2 .p2-meta-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      font-size: 12.5px;
-      color: #e2e8f0;
-      pointer-events: none;
+      height: 38px;
+      padding: 0 18px;
+      background: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #e2e8f0;
+      border-left: 1px solid var(--v2-line);
+      flex-shrink: 0;
     }
-    .deck-v2 .p2-hero-cap-l {
+    .deck-v2 .p2-meta-l {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
+      font-size: 12.5px;
+      color: #334155;
     }
-    .deck-v2 .p2-hero-open {
+    .deck-v2 .p2-meta-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .deck-v2 .p2-meta-bar .p2-cap-badge {
+      background: rgba(29, 78, 216, 0.1);
+      color: var(--v2-accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .deck-v2 .p2-meta-bar .p2-cap-badge--rev {
+      background: rgba(67, 56, 202, 0.1);
+      color: var(--v2-accent-27);
+    }
+    .deck-v2 .p2-meta-open {
       font-size: 12px;
       font-weight: 700;
-      color: #60a5fa;
+      color: var(--v2-accent);
+      text-decoration: none;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .deck-v2 .p2-hero-open--rev {
-      color: #a5b4fc;
+    .deck-v2 .p2-meta-open:hover {
+      text-decoration: underline;
+    }
+    .deck-v2 .p2-meta-open.is-rev {
+      color: var(--v2-accent-27);
     }
     .deck-v2 .p2-tracks {
       display: grid;
-      grid-template-columns: 0.84fr 1.16fr;
-      gap: 1px;
-      background: #dce3ee;
-      border-top: 1px solid #cbd5e1;
+      grid-template-columns: 2fr 3fr;
+      gap: 0;
+      background: #eef2f7;
       border-left: 1px solid var(--v2-line);
-      box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.14);
-      position: relative;
-      z-index: 4;
       flex-shrink: 0;
     }
     .deck-v2 .p2-track {
-      background: #f6f8fc;
-      padding: 13px 18px 15px;
+      padding: 10px 16px 13px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
       min-width: 0;
+    }
+    .deck-v2 .p2-track--rev {
+      border-left: 1px solid #d5dce6;
     }
     .deck-v2 .p2-track-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .deck-v2 .p2-track-title {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
     .deck-v2 .p2-track-tag {
-      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
       color: var(--v2-accent);
-      background: rgba(29, 78, 216, 0.08);
-      padding: 2px 7px;
-      border-radius: 4px;
+    }
+    .deck-v2 .p2-track-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--v2-accent);
     }
     .deck-v2 .p2-track--rev .p2-track-tag {
       color: var(--v2-accent-27);
-      background: rgba(67, 56, 202, 0.08);
     }
-    .deck-v2 .p2-track-head h2 {
-      margin: 0;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--v2-ink);
+    .deck-v2 .p2-track--rev .p2-track-tag::before {
+      background: var(--v2-accent-27);
     }
     .deck-v2 .p2-track-flow {
       font-size: 11px;
-      font-weight: 600;
-      color: var(--v2-muted);
+      font-weight: 500;
+      color: #64748b;
       white-space: nowrap;
     }
     .deck-v2 .p2-steps {
-      display: flex;
-      align-items: stretch;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
-    .deck-v2 .p2-step-arrow {
-      display: flex;
-      align-items: center;
-      color: #94a3b8;
-      font-size: 12px;
-      font-weight: 700;
-      flex-shrink: 0;
-      user-select: none;
+    .deck-v2 .p2-track--rev .p2-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .deck-v2 .p2-steps .thumb-tab {
       position: relative;
       overflow: hidden;
-      flex: 1;
       min-width: 0;
       min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       justify-content: center;
-      gap: 3px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid #d9e1ee;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid #d7dfec;
       background: #ffffff;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
     }
     .deck-v2 .p2-steps .thumb-tab::after {
       content: "";
@@ -1529,12 +1540,9 @@
       bottom: 0;
       height: 2.5px;
       width: 0;
-      background: var(--v2-accent);
+      background: rgba(255, 255, 255, 0.85);
       opacity: 0;
       pointer-events: none;
-    }
-    .deck-v2 .p2-track--rev .p2-steps .thumb-tab::after {
-      background: var(--v2-accent-27);
     }
     .deck-v2 .p2-cap-stage.is-autoplaying .p2-steps .thumb-tab.is-active::after {
       opacity: 1;
@@ -1548,20 +1556,18 @@
       to { width: 100%; }
     }
     .deck-v2 .p2-steps .thumb-tab:hover {
-      background: #ffffff;
       border-color: #94a3b8;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
     .deck-v2 .p2-steps .thumb-tab.is-active {
-      background: rgba(29, 78, 216, 0.06);
+      background: var(--v2-accent);
       border-color: var(--v2-accent);
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.12);
-      padding: 9px 12px;
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.24);
+      padding: 8px 12px;
     }
     .deck-v2 .p2-track--rev .p2-steps .thumb-tab.is-active {
-      background: rgba(67, 56, 202, 0.06);
+      background: var(--v2-accent-27);
       border-color: var(--v2-accent-27);
-      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.12);
+      box-shadow: 0 6px 14px rgba(67, 56, 202, 0.24);
     }
     .deck-v2 .p2-step-top {
       display: flex;
@@ -1577,10 +1583,7 @@
       color: #94a3b8;
     }
     .deck-v2 .p2-steps .thumb-tab.is-active .p2-step-num {
-      color: var(--v2-accent);
-    }
-    .deck-v2 .p2-track--rev .p2-steps .thumb-tab.is-active .p2-step-num {
-      color: var(--v2-accent-27);
+      color: rgba(255, 255, 255, 0.72);
     }
     .deck-v2 .p2-step-top b {
       font-size: 13px;
@@ -1591,7 +1594,7 @@
       text-overflow: ellipsis;
     }
     .deck-v2 .p2-steps .thumb-tab.is-active b {
-      color: var(--v2-ink);
+      color: #ffffff;
       font-weight: 800;
     }
     .deck-v2 .p2-steps .thumb-tab span.p2-step-sub {
@@ -1603,7 +1606,7 @@
       width: 100%;
     }
     .deck-v2 .p2-steps .thumb-tab.is-active span.p2-step-sub {
-      color: #334155;
+      color: rgba(255, 255, 255, 0.86);
     }
     .deck-v2 .p2-cap-badge {
       font-size: 10.5px;
@@ -1964,7 +1967,7 @@
             <div>
               <header class="p3-ds-head">
                 <div class="s-eyebrow">01 <span class="s-eyebrow-sep">/</span> 2026 进展 · 落地成果</div>
-                <h1 class="s-title">精度定位提效 80%+，支撑内外部大模型落地</h1>
+                <h1 class="s-title" style="font-size:21.5px;line-height:1.35;">支撑 PyPTO Toolkit 开源，<br>与 1+1 客户突破与算子交付使用</h1>
                 <div class="p3-ds-status p3-ds-status--done">
                   <span class="p3-ds-status-dot"></span>
                   <b>2026 进展</b>
@@ -1996,7 +1999,7 @@
                 <div class="p2-idx">02</div>
                 <div>
                   <div class="p2-stat"><strong>1+1 客户商业验证</strong><em>规模交付</em></div>
-                  <p>外支<strong>蚂蚁百灵、混元</strong> 0-day 适配；内完<strong>盘古 7B</strong> 6 融合算子 2 周开发、千卡 1 周验证。</p>
+                  <p>外部支持<strong>蚂蚁百灵、混元</strong> 0-day 适配；内部完成<strong>盘古 7B</strong> 6 个融合算子 2 周开发及千卡 1 周验证。</p>
                 </div>
               </div>
               <div class="p2-row">
@@ -2125,109 +2128,74 @@
             </div>
           </aside>
 
-          <!-- 右：满高巨幕演示舞台 + 底部「正向调优 | 反向定界」双轨路径导航 -->
+          <!-- 右：满高巨幕演示舞台 + 独立说明条 + 极简双轨切换栏 -->
           <div class="p2-cap-stage" data-v2-thumbs="p2all">
-            <!-- 上：1020×630 超大主预览区 -->
+            <!-- 上：纯净化超大主预览区（无文字遮挡 Demo 工具栏） -->
             <a class="p1-stage p2-hero-stage" href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html" target="_blank" rel="noopener noreferrer">
               <div class="p1-view is-active" data-key="evo">
                 <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Product_Planning/assets/story-panels.html?v=20261222-1&amp;deckScene=evolution&amp;act=5&amp;view=canvas&amp;deckSlide=p16" title="演进画布预览" tabindex="-1"></iframe>
-                <div class="p2-hero-cap">
-                  <div class="p2-hero-cap-l">
-                    <span class="p2-cap-badge">正向调优 · 01</span>
-                    <span>多路 AI 调优轨迹可回溯，6 项门禁前置拦截过拟合。</span>
-                  </div>
-                  <span class="p2-hero-open">打开演示 ↗</span>
-                </div>
               </div>
 
               <div class="p1-view" data-key="csa">
                 <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Product_Planning/assets/story-panels.html?v=20261222-1&amp;deckScene=assignment&amp;act=3&amp;view=canvas&amp;deckSlide=p22" title="核函数透视预览" tabindex="-1"></iframe>
-                <div class="p2-hero-cap">
-                  <div class="p2-hero-cap-l">
-                    <span class="p2-cap-badge">正向调优 · 02</span>
-                    <span>分配、时序与数据三图联动，长尾瓶颈下钻直达源码。</span>
-                  </div>
-                  <span class="p2-hero-open">打开演示 ↗</span>
-                </div>
               </div>
 
               <div class="p1-view" data-key="layer">
                 <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html" title="整网层栈 Layer Atlas 演示" tabindex="-1"></iframe>
-                <div class="p2-hero-cap">
-                  <div class="p2-hero-cap-l">
-                    <span class="p2-cap-badge p2-cap-badge--rev">反向定界 · 01</span>
-                    <span>43 层 × 16 卡空间全景，自动锁定首错层与慢卡。</span>
-                  </div>
-                  <span class="p2-hero-open p2-hero-open--rev">打开演示 ↗</span>
-                </div>
               </div>
 
               <div class="p1-view" data-key="lane">
                 <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html" title="运行泳道 Device Perf Lane 演示" tabindex="-1"></iframe>
-                <div class="p2-hero-cap">
-                  <div class="p2-hero-cap-l">
-                    <span class="p2-cap-badge p2-cap-badge--rev">反向定界 · 02</span>
-                    <span>72 核降噪且解决 450 MB 卡顿，开屏直出头号瓶颈。</span>
-                  </div>
-                  <span class="p2-hero-open p2-hero-open--rev">打开演示 ↗</span>
-                </div>
               </div>
 
               <div class="p1-view" data-key="pass">
                 <iframe data-src="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html" title="编译诊断 Pass 透视演示" tabindex="-1"></iframe>
-                <div class="p2-hero-cap">
-                  <div class="p2-hero-cap-l">
-                    <span class="p2-cap-badge p2-cap-badge--rev">反向定界 · 03</span>
-                    <span>存储水位与跨核握手空间化，5 类故障上板前标红。</span>
-                  </div>
-                  <span class="p2-hero-open p2-hero-open--rev">打开演示 ↗</span>
-                </div>
               </div>
             </a>
 
-            <!-- 下：正向调优 / 反向定界 两条独立路径导航 -->
+            <!-- 中：独立白底说明条（彻底与 Demo 内部工具栏分离） -->
+            <div class="p2-meta-bar">
+              <div class="p2-meta-l">
+                <span class="p2-cap-badge" id="p2MetaBadge">正向调优 · 01</span>
+                <span class="p2-meta-text" id="p2MetaText">多路 AI 调优轨迹可回溯，6 项门禁前置拦截过拟合。</span>
+              </div>
+              <a class="p2-meta-open" id="p2MetaOpen" href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html" target="_blank" rel="noopener noreferrer">打开演示 ↗</a>
+            </div>
+
+            <!-- 下：极简双轨控制台（实心高亮区分当前项） -->
             <div class="p2-tracks">
               <div class="p2-track p2-track--fwd">
                 <div class="p2-track-head">
-                  <div class="p2-track-title">
-                    <span class="p2-track-tag">路径 A · 正向调优</span>
-                    <h2>过程可控、上线可信</h2>
-                  </div>
-                  <span class="p2-track-flow">算子设计 → 调优验收</span>
+                  <span class="p2-track-tag">正向调优</span>
+                  <span class="p2-track-flow">算子设计 → 验收</span>
                 </div>
                 <div class="p2-steps">
-                  <button type="button" class="thumb-tab is-active" data-key="evo" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html">
+                  <button type="button" class="thumb-tab is-active" data-key="evo" data-track="fwd" data-badge="正向调优 · 01" data-desc="多路 AI 调优轨迹可回溯，6 项门禁前置拦截过拟合。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/full-stroy/v2-redesign/index.html">
                     <div class="p2-step-top"><span class="p2-step-num">01</span><b>演进画布</b></div>
-                    <span class="p2-step-sub">6 项门禁前置签核</span>
+                    <span class="p2-step-sub">6 项门禁签核</span>
                   </button>
-                  <span class="p2-step-arrow">→</span>
-                  <button type="button" class="thumb-tab" data-key="csa" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/PyPTO-Compute-Explorer-UI/csa.html">
+                  <button type="button" class="thumb-tab" data-key="csa" data-track="fwd" data-badge="正向调优 · 02" data-desc="分配、时序与数据三图联动，长尾瓶颈下钻直达源码。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/PyPTO-Compute-Explorer-UI/csa.html">
                     <div class="p2-step-top"><span class="p2-step-num">02</span><b>核函数透视</b></div>
-                    <span class="p2-step-sub">三图联动直达源码</span>
+                    <span class="p2-step-sub">三图联动源码</span>
                   </button>
                 </div>
               </div>
 
               <div class="p2-track p2-track--rev">
                 <div class="p2-track-head">
-                  <div class="p2-track-title">
-                    <span class="p2-track-tag">路径 B · 反向定界</span>
-                    <h2>三层穿透、故障左移</h2>
-                  </div>
-                  <span class="p2-track-flow">整网推理 → 运行态 → 编译源码</span>
+                  <span class="p2-track-tag">反向定界</span>
+                  <span class="p2-track-flow">整网 → 运行 → 源码</span>
                 </div>
                 <div class="p2-steps">
-                  <button type="button" class="thumb-tab" data-key="layer" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html">
+                  <button type="button" class="thumb-tab" data-key="layer" data-track="rev" data-badge="反向定界 · 01" data-desc="43 层 × 16 卡空间全景，自动锁定首错层与慢卡。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/inference-layer-stack/index.html">
                     <div class="p2-step-top"><span class="p2-step-num">01</span><b>整网层栈</b></div>
-                    <span class="p2-step-sub">锁定首错与慢卡</span>
+                    <span class="p2-step-sub">锁定首错慢卡</span>
                   </button>
-                  <span class="p2-step-arrow">→</span>
-                  <button type="button" class="thumb-tab" data-key="lane" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html">
+                  <button type="button" class="thumb-tab" data-key="lane" data-track="rev" data-badge="反向定界 · 02" data-desc="72 核降噪且解决 450 MB 卡顿，开屏直出头号瓶颈。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/performance-analysis/result.html">
                     <div class="p2-step-top"><span class="p2-step-num">02</span><b>运行泳道</b></div>
                     <span class="p2-step-sub">直出头号瓶颈</span>
                   </button>
-                  <span class="p2-step-arrow">→</span>
-                  <button type="button" class="thumb-tab" data-key="pass" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html">
+                  <button type="button" class="thumb-tab" data-key="pass" data-track="rev" data-badge="反向定界 · 03" data-desc="存储水位与跨核握手空间化，5 类故障上板前标红。" data-href="https://yuanfeng219-arch.github.io/PyPTO3/Design/pass-object-inspector-visual/pass-unified-ux3.html">
                     <div class="p2-step-top"><span class="p2-step-num">03</span><b>编译诊断</b></div>
                     <span class="p2-step-sub">5 类故障拦截</span>
                   </button>
@@ -2390,7 +2358,7 @@
           <aside class="p3-ds-side">
             <header class="p3-ds-head">
               <div class="s-eyebrow">04 <span class="s-eyebrow-sep">/</span> 2027 重点方向 · WSE 演进</div>
-              <h1 class="s-title">面向 WSE 架构：一体化工作台 + 可执行 Skill</h1>
+              <h1 class="s-title">面向 WSE 架构：<br>一体化工作台 + 可执行 Skill</h1>
               <div class="p4-status-row">
                 <div class="p3-ds-status p3-ds-status--27">
                   <span class="p3-ds-status-dot"></span>
@@ -2652,11 +2620,24 @@
             activate(nextTab, false);
           }, AUTO_MS);
         };
+        const metaBadge = col.querySelector('#p2MetaBadge');
+        const metaText = col.querySelector('#p2MetaText');
+        const metaOpen = col.querySelector('#p2MetaOpen');
         const activate = (tab, resetTimer = true) => {
           const key = tab.dataset.key;
+          const isRev = tab.dataset.track === 'rev';
           tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
           views.forEach((v) => v.classList.toggle('is-active', v.dataset.key === key));
           if (stage && tab.dataset.href) stage.href = tab.dataset.href;
+          if (metaBadge && tab.dataset.badge) {
+            metaBadge.textContent = tab.dataset.badge;
+            metaBadge.classList.toggle('p2-cap-badge--rev', isRev);
+          }
+          if (metaText && tab.dataset.desc) metaText.textContent = tab.dataset.desc;
+          if (metaOpen && tab.dataset.href) {
+            metaOpen.href = tab.dataset.href;
+            metaOpen.classList.toggle('is-rev', isRev);
+          }
           moveInk(tab);
           if (resetTimer) {
             startAuto();
