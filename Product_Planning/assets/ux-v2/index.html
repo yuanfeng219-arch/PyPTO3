@@ -2348,7 +2348,7 @@
       color: var(--v2-accent-27);
     }
     .deck-v2 .p5-goal-box strong {
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--v2-ink);
       letter-spacing: -0.01em;
@@ -3012,34 +3012,35 @@
                 <span>2026 沉淀 · 体系与资产</span>
                 <span class="pg">03 / 05</span>
               </div>
-              <h1 class="s-title">从模型到集群，<br>提炼面向问题定位的<br>可视化方法，让 AI<br> 按设计规范复用交互组件</h1>
+              <h1 class="s-title">可视化体系沉淀：<br>单点 Demo 到可复用的<br>计算视觉组件体系</h1>
               <div class="p3-ds-status p3-ds-status--asset">
                 <span class="p3-ds-status-dot"></span>
                 <b>2026 沉淀</b>
                 <span>规范 + 代码</span>
               </div>
+              <p class="agent-intro">围绕真实训推业务，已形成 19 类可复用 Pattern，配套设计规范与代码资产，初步建立贯穿模型、计算、内存与通信对象的可视化组件体系。</p>
             </header>
 
             <div class="p2-list">
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>对齐任务执行时序与资源占用</strong><em>时间轴</em></div>
-                  <p>在同一时间轴上对照任务与资源曲线，识别并发、等待和占用峰值。</p>
+                  <div class="p2-stat"><strong>时序观测</strong><em>时间轴</em></div>
+                  <p>关联训推任务逻辑、Rank 资源占用与多级执行流水，识别并发瓶颈和性能空泡。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>从全局异常逐层追溯问题来源</strong><em>层级导航</em></div>
-                  <p>展开异常对象时保留上下游关系，便于判断影响范围。</p>
+                  <div class="p2-stat"><strong>层级追踪</strong><em>层级导航</em></div>
+                  <p>可视化整网训推异常逐层定位至算子、核及上下游影响。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>将计算和通信映射到硬件拓扑</strong><em>软硬件映射</em></div>
-                  <p>对照任务分布和数据传输路径，识别负载不均与通信热点。</p>
+                  <div class="p2-stat"><strong>软硬映射</strong><em>硬件拓扑</em></div>
+                  <p>关联训推计算图、Rank 并行拓扑、权重/激活/优化器分片、数据搬运与通信路径，识别负载状态和通信热点。</p>
                 </div>
               </div>
             </div>
@@ -3153,7 +3154,7 @@
                 <span>2027 重点方向 · WSE 演进</span>
                 <span class="pg">04 / 05</span>
               </div>
-              <h1 class="s-title">WSE Atlas 已支持用 Skill<br> 在本地验证部署方案，<br>用 MCP 在线定位性能瓶颈</h1>
+              <h1 class="s-title">WSE 架构穿刺：<br>计算图和芯片拓扑 Skill<br>+ WSE Atlas 服务</h1>
               <div class="p3-ds-status p3-ds-status--27">
                 <span class="p3-ds-status-dot"></span>
                 <b>2027 重点方向</b>
@@ -3161,15 +3162,15 @@
               </div>
             </header>
 
-            <div class="p5-goal-box"><span class="p5-goal-kicker">关键进展</span><strong>已实现计算图和权重部署两项 Skill，WSE Atlas 已提供 MCP 接口。</strong></div>
+            <div class="p5-goal-box"><span class="p5-goal-kicker">关键进展</span><strong>实现计算图和芯片拓扑两项 Skill 和 WSE Atlas 服务化穿刺版本</strong></div>
 
             <div class="p2-list">
               <div class="p5-sub-label">开发者使用方式</div>
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>在本地核查权重部署与片上容量</strong><em>Skill</em></div>
-                  <p>在对话中生成计算图与 120 核 SRAM 热力图，提前发现超限风险。</p>
+                  <div class="p2-stat"><strong>计算图和芯片拓扑 Skill 直接调用</strong><em>Skill</em></div>
+                  <p>计算图 Skill 展示 2.5D 计算图、层级结构与公式推导；权重部署 Skill 联动 120 核 SRAM 热力图，提前检查容量与部署风险。</p>
                   <div class="p4-skill-rows">
                     <div class="p4-skill-row">
                       <div class="p4-skill-row-l">
@@ -3197,8 +3198,8 @@
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>在线定位慢核与跨设备搬运热点</strong><em>MCP</em></div>
-                  <p>AI 助手返回告警链接，团队可直达相关层和核，复核诊断结果。</p>
+                  <div class="p2-stat"><strong>WSE Atlas 服务版本</strong><em>在线服务</em></div>
+                  <p>实时联动计算图、芯片拓扑与运行泳道，辅助定位慢核、跨设备搬运及性能瓶颈。</p>
                   <div class="p4-skill-rows">
                     <div class="p4-skill-row">
                       <div class="p4-skill-row-l">
@@ -3227,25 +3228,45 @@
       <!-- V2 · PAGE 5 (2027 重点方向 · 典型探索方向) -->
       <section class="slide-wrap" data-page="6">
         <article class="slide slide--p3-split slide--27">
-          <!-- 左：通高信息栏（面向大规模计算的 4 项前沿设计方向） -->
+          <!-- 左：通高信息栏（面向大规模计算的 3 项前沿设计方向） -->
           <aside class="p3-ds-side">
             <header class="p3-ds-head">
               <div class="s-eyebrow">
                 <span>2027 重点方向 · 典型探索</span>
                 <span class="pg">05 / 05</span>
               </div>
-              <h1 class="s-title">用两项原型评估 WSE<br> 如何减少 KV 重复搬运、<br>缩短跨卡通信等待</h1>
+              <h1 class="s-title">WSE 大规模训推的<br>软硬协同设计与优化的<br>观测分析决策设计探索</h1>
               <div class="p3-ds-status p3-ds-status--27">
                 <span class="p3-ds-status-dot"></span>
                 <b>2027 典型探索</b>
                 <span>前沿预研</span>
               </div>
+              <p class="agent-intro">面向 WSE 大规模计算与存储架构，从单算子优化走向<br>大规模训推 WSE 系统级部署，探索计算、内存、通信协同优化。</p>
             </header>
 
-            <div class="p2-list"><div class="p2-row"><div class="p2-idx">01</div><div><div class="p2-stat"><strong>评估 KV 缓存常驻片上的收益</strong><em>长上下文推理</em></div>
-                  <p>对照两步 Decode 的压缩、写回与复用，识别重复搬运。</p></div></div><div class="p2-row"><div class="p2-idx">02</div><div><div class="p2-stat"><strong>结合跨卡通信开销优化专家部署</strong><em>集群并行</em></div>
-                  <p>在同一张拓扑图上对照专家路由与流水等待，排查通信瓶颈。</p></div></div><div class="p2-row"><div class="p2-idx">03</div><div><div class="p2-stat"><strong>对比部署方案的资源开销与时延</strong><em>下一步验证</em></div>
-                  <p>固定模型和输入，比较片上内存峰值、跨设备搬运量与端到端时延。</p></div></div></div>
+            <div class="p2-list">
+              <div class="p2-row">
+                <div class="p2-idx">01</div>
+                <div>
+                  <div class="p2-stat"><strong>WSE 推理可视</strong><em>推理观测</em></div>
+                  <p>探索关键算子上下游数据切分/通信关系与硬件层级映射，构建 Layer/算子的数据搬运与指令同步可观测平面。</p>
+                </div>
+              </div>
+              <div class="p2-row">
+                <div class="p2-idx">02</div>
+                <div>
+                  <div class="p2-stat"><strong>大规模集群训推</strong><em>集群并行</em></div>
+                  <p>结合大模型新架构 CSA2/Engram/DSpark 等，探索立体化 Attn/MoE 部署、跨卡通信拓扑与计算流水掩盖观测，分析负载不均和通信等待。</p>
+                </div>
+              </div>
+              <div class="p2-row">
+                <div class="p2-idx">03</div>
+                <div>
+                  <div class="p2-stat"><strong>整网部署系统级评估可视</strong><em>系统评估</em></div>
+                  <p>建立基于 WSE 的计算/通信逻辑、数据/内存层级、跨 Rank 搬运/同步与端到端时延的联合部署评估可视。</p>
+                </div>
+              </div>
+            </div>
             <div class="p3-ds-bottom">
               <div class="p2-cta-wrap">
                 <a class="p2-cta" href="https://yinyucheng0601.github.io/AI_Infra/ai-infra-research/index.html" target="_blank" rel="noopener noreferrer">
