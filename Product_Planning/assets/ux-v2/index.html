@@ -1136,7 +1136,13 @@
       letter-spacing: -.04em;
       text-wrap: balance;
     }
-    .deck-v2 [data-page="3"] .p3-ds-head .s-title { white-space: nowrap; }
+    .deck-v2 .agent-intro {
+      margin: 4px 0 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--v2-ink-2);
+      text-wrap: pretty;
+    }
     .deck-v2 [data-page="5"] .p3-ds-head .s-title {
       margin-right: -16px;
     }
@@ -2901,43 +2907,44 @@
                 <span>2026 进展 · 核心能力</span>
                 <span class="pg">02 / 05</span>
               </div>
-              <h1 class="s-title">让生态开发者<br>自主比选算子方案、<br>定位整网瓶颈，<br>减少上板试错</h1>
+              <h1 class="s-title">让 Agent 生成、编译<br>与寻优全过程<br>可观测、可比较、可干预</h1>
               <div class="p3-ds-status p3-ds-status--prog">
                 <span class="p3-ds-status-dot"></span>
                 <b>2026 进展</b>
                 <span>能力深化中</span>
               </div>
+            <p class="agent-intro">面向生态开发者，打通 Agent 算子生成与 PyPTO Pass 编译分析，支撑多轮迭代优化和问题前置发现。</p>
             </header>
 
             <div class="p2-list">
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>追踪 Agent 生成算子的演进过程</strong><em>方案对比</em></div>
-                  <p>对比 10 组以上的候选方案，通过 6 项检查评估性能收益与精度风险。</p>
+                  <div class="p2-stat"><strong>Agent 生成演进与多轮方案比选</strong><em>方案比选</em></div>
+                  <p>追踪每轮代码变更、优化意图与性能结果，支持多分支、多轮对照，识别有效优化路径与停滞方案。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>从整网到算子逐层定位性能瓶颈</strong><em>异常定位</em></div>
-                  <p>从异常层或慢卡追到算子和最慢核，省去跨脚本手工比对。</p>
+                  <div class="p2-stat"><strong>Pass 编译全过程透视</strong><em>编译分析</em></div>
+                  <p>打通 Python DSL、IR、PTO-ISA 与 Kernel，追踪数据流、内存生命周期、跨核流水及指令映射。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>编译时标出潜在错误的源码位置</strong><em>上板前拦截</em></div>
-                  <p>越界、对齐、死锁等 5 类问题可在上板前发现并修正。</p>
+                  <div class="p2-stat"><strong>关键问题定位与寻优决策</strong><em>关键路径</em></div>
+                  <p>定位内存越界、依赖导致的强制串行、流水空洞及核间负载不均，结合关键路径指导分块、流水、双缓冲与 Ring 复用等策略优化。</p>
                 </div>
               </div>
             </div>
 
-            <div class="p3-ds-bottom">
+<div class="p3-ds-bottom">
               <div class="p2-cta-wrap">
                 <div class="p1-split-badge-row" style="width:100%;">
-                  <span class="p1-split-badge">5 类工具</span>
-                  <span>右侧可切换 2 段演示或直达在线原型</span>
+                  <span class="p1-split-badge">核心价值</span>
+                  <span>让 Agent 具备算子生成、编译解释、问题诊断、方案比选与持续寻优能力。</span>
                 </div>
               </div>
             </div>
