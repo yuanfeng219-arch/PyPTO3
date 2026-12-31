@@ -2912,22 +2912,22 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>选方案</strong><em>方案对比</em></div>
-                  <p>对比 Agent 生成的 10 组以上算子方案，结合 6 项检查结果判断性能收益和精度风险。</p>
+                  <div class="p2-stat"><strong>追踪 Agent 生成算子的演进过程</strong><em>方案对比</em></div>
+                  <p>对比 10 组以上的候选方案，通过 6 项检查评估性能收益与精度风险。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>查瓶颈</strong><em>异常定位</em></div>
-                  <p>从异常层或慢卡追到具体算子和最慢的核，省去跨脚本手工比对的步骤。</p>
+                  <div class="p2-stat"><strong>从整网到算子逐层定位性能瓶颈</strong><em>异常定位</em></div>
+                  <p>从异常层或慢卡追到算子和最慢核，省去跨脚本手工比对。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>少返工</strong><em>上板前拦截</em></div>
-                  <p>编译时将越界、对齐、死锁等 5 类问题标到源码，开发者上板前即可修正。</p>
+                  <div class="p2-stat"><strong>编译时标出潜在错误的源码位置</strong><em>上板前拦截</em></div>
+                  <p>越界、对齐、死锁等 5 类问题可在上板前发现并修正。</p>
                 </div>
               </div>
             </div>
@@ -3024,22 +3024,22 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>时序对照</strong><em>时间轴</em></div>
-                  <p>将执行过程与资源占用按时间对齐，识别等待、并发与资源峰值。</p>
+                  <div class="p2-stat"><strong>对齐任务执行时序与资源占用</strong><em>时间轴</em></div>
+                  <p>在同一时间轴上对照任务与资源曲线，识别并发、等待和占用峰值。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>分层下钻</strong><em>层级导航</em></div>
-                  <p>从全局异常逐层定位到具体对象，保留其上下游关系，判断影响范围。</p>
+                  <div class="p2-stat"><strong>从全局异常逐层追溯问题来源</strong><em>层级导航</em></div>
+                  <p>展开异常对象时保留上下游关系，便于判断影响范围。</p>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">03</div>
                 <div>
-                  <div class="p2-stat"><strong>软硬件映射</strong><em>硬件拓扑</em></div>
-                  <p>将计算任务与数据流映射到硬件拓扑，识别负载不均与通信热点。</p>
+                  <div class="p2-stat"><strong>将计算和通信映射到硬件拓扑</strong><em>软硬件映射</em></div>
+                  <p>对照任务分布和数据传输路径，识别负载不均与通信热点。</p>
                 </div>
               </div>
             </div>
@@ -3168,8 +3168,8 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>本地验证</strong><em>Skill</em></div>
-                  <p>开发者在对话中调用 Skill 出图，对照模型结构与 120 个核的 SRAM 占用，提前识别容量风险。</p>
+                  <div class="p2-stat"><strong>在本地核查权重部署与片上容量</strong><em>Skill</em></div>
+                  <p>在对话中生成计算图与 120 核 SRAM 热力图，提前发现超限风险。</p>
                   <div class="p4-skill-rows">
                     <div class="p4-skill-row">
                       <div class="p4-skill-row-l">
@@ -3197,8 +3197,8 @@
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>在线诊断</strong><em>MCP</em></div>
-                  <p>AI 助手通过 MCP 查询搬运热点或慢核，返回直达相应层和核的告警链接，供团队复核。</p>
+                  <div class="p2-stat"><strong>在线定位慢核与跨设备搬运热点</strong><em>MCP</em></div>
+                  <p>AI 助手返回告警链接，团队可直达相关层和核，复核诊断结果。</p>
                   <div class="p4-skill-rows">
                     <div class="p4-skill-row">
                       <div class="p4-skill-row-l">
@@ -3242,10 +3242,10 @@
               </div>
             </header>
 
-            <div class="p2-list"><div class="p2-row"><div class="p2-idx">01</div><div><div class="p2-stat"><strong>长上下文推理</strong><em>KV 缓存</em></div>
-                  <p>两步 Decode 原型展示 KV 缓存的压缩、写回与复用，帮助识别反复搬运的数据，评估片上常驻的收益。</p></div></div><div class="p2-row"><div class="p2-idx">02</div><div><div class="p2-stat"><strong>集群并行</strong><em>计算与通信</em></div>
-                  <p>联合拓扑原型把专家路由、跨卡通信与流水等待放在同一张图上，辅助选择专家部署和通信路径。</p></div></div><div class="p2-row"><div class="p2-idx">03</div><div><div class="p2-stat"><strong>下一步</strong><em>方案验证</em></div>
-                  <p>用同一模型对比部署方案，跟踪片上内存峰值、跨设备搬运量和端到端时延。</p></div></div></div>
+            <div class="p2-list"><div class="p2-row"><div class="p2-idx">01</div><div><div class="p2-stat"><strong>评估 KV 缓存常驻片上的收益</strong><em>长上下文推理</em></div>
+                  <p>对照两步 Decode 的压缩、写回与复用，识别重复搬运。</p></div></div><div class="p2-row"><div class="p2-idx">02</div><div><div class="p2-stat"><strong>结合跨卡通信开销优化专家部署</strong><em>集群并行</em></div>
+                  <p>在同一张拓扑图上对照专家路由与流水等待，排查通信瓶颈。</p></div></div><div class="p2-row"><div class="p2-idx">03</div><div><div class="p2-stat"><strong>对比部署方案的资源开销与时延</strong><em>下一步验证</em></div>
+                  <p>固定模型和输入，比较片上内存峰值、跨设备搬运量与端到端时延。</p></div></div></div>
             <div class="p3-ds-bottom">
               <div class="p2-cta-wrap">
                 <a class="p2-cta" href="https://yinyucheng0601.github.io/AI_Infra/ai-infra-research/index.html" target="_blank" rel="noopener noreferrer">
