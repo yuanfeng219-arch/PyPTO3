@@ -1194,7 +1194,7 @@
     .deck-v2 .p3-ds-status--27 b { color: #ffffff; }
     .deck-v2 .p3-ds-status--27 span { color: #e0e7ff; }
     .deck-v2 .p2-list { display: flex; flex-direction: column; gap: 24px; margin: auto 0; padding: 18px 0; }
-    .deck-v2 .p2-row { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
+    .deck-v2 .p2-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
     .deck-v2 .p2-idx {
       font-family: var(--font-mono); font-size: 12px; font-weight: 800;
       color: var(--v2-accent); padding-top: 4px; border-top: 2px solid var(--v2-accent);
@@ -1334,14 +1334,17 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 1px;
-      background: rgba(255, 255, 255, 0.1);
+      gap: 12px;
+      padding: 14px;
+      background: #0a0e17;
     }
     .deck-v2 .land-split-cell {
       margin: 0;
       display: flex;
       flex-direction: column;
-      background: #0b0f18;
+      background: #111827;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       min-width: 0;
       min-height: 0;
       overflow: hidden;
@@ -1349,19 +1352,37 @@
     .deck-v2 .land-split-media {
       flex: 1;
       min-height: 0;
-      overflow: hidden;
-      background: #0c1018;
-      padding: 8px;
+      padding: 12px 12px 4px;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: transparent;
     }
-    .deck-v2 .land-split-media img {
+    .deck-v2 .land-split-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #090c12;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+    .deck-v2 .land-split-frame img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       object-position: center center;
       display: block;
+    }
+    .deck-v2 .land-split-frame--cover img {
+      object-fit: cover;
+      object-position: center 44%;
+    }
+    .deck-v2 .land-split-cell .pat-foot {
+      background: transparent;
+      border-top: 0;
+      padding: 10px 14px 12px;
     }
     .deck-v2 .land-split-tag {
       font-size: 11.5px;
@@ -2052,6 +2073,78 @@
       border-color: var(--v2-accent-27);
       color: #ffffff;
     }
+    .deck-v2 .p4-skill-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .deck-v2 .p4-skill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      min-width: 0;
+    }
+    .deck-v2 .p4-skill-row-l {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+    .deck-v2 .p4-skill-row-name {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--v2-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .deck-v2 .p4-skill-row-desc {
+      font-size: 10.5px;
+      color: var(--v2-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .deck-v2 .p4-skill-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .deck-v2 .p4-skill-row-actions a {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--v2-ink-2);
+      text-decoration: none;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #dbe2ee;
+      background: #ffffff;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .deck-v2 .p4-skill-row-actions a:hover {
+      border-color: var(--v2-accent-27);
+      color: var(--v2-accent-27);
+    }
+    .deck-v2 .p4-skill-row-actions a.is-preview {
+      color: var(--v2-accent-27);
+      background: var(--v2-accent-27-soft);
+      border-color: rgba(67, 56, 202, 0.22);
+    }
+    .deck-v2 .p4-skill-row-actions a.is-preview:hover {
+      background: var(--v2-accent-27);
+      border-color: var(--v2-accent-27);
+      color: #ffffff;
+    }
     .deck-v2 .p4-status-row {
       display: flex;
       align-items: center;
@@ -2120,6 +2213,33 @@
       color: #c7d2fe;
       border-color: rgba(165, 180, 252, 0.45);
       background: rgba(67, 56, 202, 0.28);
+    }
+    .deck-v2 .p4-skill-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .deck-v2 .p4-skill-links a {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+    .deck-v2 .p4-skill-links a:hover {
+      color: #c7d2fe;
+    }
+    .deck-v2 .p4-skill-links a.is-primary {
+      color: #a5b4fc;
+    }
+    .deck-v2 .p4-skill-links a.is-primary:hover {
+      color: #ffffff;
+    }
+    .deck-v2 .p4-skill-links .sep {
+      color: rgba(148, 163, 184, 0.35);
+      font-size: 10px;
     }
     .deck-v2 .p4-skill-head {
       display: flex;
@@ -2577,11 +2697,13 @@
             </div>
           </aside>
 
-          <!-- 右：通高深色细线展墙（2×2 均分） -->
+          <!-- 右：通高深色圆角卡片展墙（2×2 等尺寸 16:9 画框） -->
           <div class="p3-ds-stage">
             <div class="land-split-grid">
               <figure class="land-split-cell">
-                <div class="land-split-media"><img data-img="p1_01" alt="OoO 模拟执行内存分配" /></div>
+                <div class="land-split-media">
+                  <div class="land-split-frame"><img data-img="p1_01" alt="OoO 模拟执行内存分配" /></div>
+                </div>
                 <figcaption class="pat-foot">
                   <div class="pat-foot-l">
                     <span class="pat-num">01</span>
@@ -2591,7 +2713,9 @@
                 </figcaption>
               </figure>
               <figure class="land-split-cell">
-                <div class="land-split-media"><img data-img="p1_02" alt="精度调试全链路可视化" /></div>
+                <div class="land-split-media">
+                  <div class="land-split-frame"><img data-img="p1_02" alt="精度调试全链路可视化" /></div>
+                </div>
                 <figcaption class="pat-foot">
                   <div class="pat-foot-l">
                     <span class="pat-num">02</span>
@@ -2601,7 +2725,9 @@
                 </figcaption>
               </figure>
               <figure class="land-split-cell">
-                <div class="land-split-media"><img data-img="p1_03" alt="KADC PyPTO 展台" /></div>
+                <div class="land-split-media">
+                  <div class="land-split-frame land-split-frame--cover"><img data-img="p1_03" alt="KADC PyPTO 展台" /></div>
+                </div>
                 <figcaption class="pat-foot">
                   <div class="pat-foot-l">
                     <span class="pat-num">03</span>
@@ -2611,7 +2737,9 @@
                 </figcaption>
               </figure>
               <figure class="land-split-cell">
-                <div class="land-split-media"><img data-img="p1_04" alt="CANN Meetup 亮相" /></div>
+                <div class="land-split-media">
+                  <div class="land-split-frame land-split-frame--cover"><img data-img="p1_04" alt="CANN Meetup 亮相" /></div>
+                </div>
                 <figcaption class="pat-foot">
                   <div class="pat-foot-l">
                     <span class="pat-num">04</span>
@@ -2888,7 +3016,7 @@
                 <span>2027 重点方向 · WSE 演进</span>
                 <span class="pg">04 / 05</span>
               </div>
-              <h1 class="s-title">面向 WSE 架构：<br>可执行 Skill + 一体化工作台</h1>
+              <h1 class="s-title">面向 WSE 架构：<br>轻量 Skill + 一体化工作台</h1>
               <div class="p3-ds-status p3-ds-status--27">
                 <span class="p3-ds-status-dot"></span>
                 <b>2027 重点方向</b>
@@ -2897,9 +3025,9 @@
             </header>
 
             <div class="p5-goal-box" style="margin-top: 12px; padding: 11px 14px;">
-              <span class="p5-goal-kicker">UX 建设思路 · 双形态交付</span>
-              <strong>轻量 Skill 嵌入 + 服务化平台协同</strong>
-              <p>贴合 WSE 开发者不同阶段习惯，以轻量 Skill 与在线平台双形态，将可观测能力融入日常开发流。</p>
+              <span class="p5-goal-kicker">建设思路 · 双形态交付</span>
+              <strong>轻量 Skill 嵌入 + 一体化工作台协同</strong>
+              <p>贴合 WSE 开发者不同阶段习惯，以轻量 Skill 与一体化工作台双形态，将可观测能力融入日常开发流。</p>
             </div>
 
             <div class="p2-list" style="gap: 14px; padding: 10px 0;">
@@ -2907,65 +3035,58 @@
               <div class="p2-row">
                 <div class="p2-idx">01</div>
                 <div>
-                  <div class="p2-stat"><strong>嵌入式 Skill 形态</strong><em>随写随看</em></div>
+                  <div class="p2-stat"><strong>轻量 Skill 形态</strong><em>随写随看</em></div>
                   <p>面向本地编码与快速验证，在对话或命令行按需出图。</p>
-                  <div class="p4-skill-chips">
-                    <a href="./assets/wse-skills/dsv41-atlas-skill-rendered.html" target="_blank" rel="noopener noreferrer">wse-atlas-compute-graph ↗</a>
-                    <a href="./assets/wse-skills/dsv41-weight-placement-skill.html" target="_blank" rel="noopener noreferrer">wse-atlas-weight-placement ↗</a>
+                  <div class="p4-skill-rows">
+                    <div class="p4-skill-row">
+                      <div class="p4-skill-row-l">
+                        <span class="p4-skill-row-name">wse-atlas-compute-graph</span>
+                        <span class="p4-skill-row-desc">2.5D 层栈、单层下钻与公式推导</span>
+                      </div>
+                      <div class="p4-skill-row-actions">
+                        <a href="https://github.com/yuanfeng219-arch/wse-ide/blob/main/Design/wse-atlas-ui-v2/skills/wse-atlas-compute-graph/README.md" target="_blank" rel="noopener noreferrer" title="查看 GitHub README 说明">说明 ↗</a>
+                        <a class="is-preview" href="./assets/wse-skills/dsv41-atlas-skill-rendered.html" target="_blank" rel="noopener noreferrer" title="预览离线渲染产物">产物 ↗</a>
+                      </div>
+                    </div>
+                    <div class="p4-skill-row">
+                      <div class="p4-skill-row-l">
+                        <span class="p4-skill-row-name">wse-atlas-weight-placement</span>
+                        <span class="p4-skill-row-desc">计算图 × 120 核 SRAM 热力双屏</span>
+                      </div>
+                      <div class="p4-skill-row-actions">
+                        <a href="https://github.com/yuanfeng219-arch/wse-ide/blob/main/Design/wse-atlas-ui-v2/skills/wse-atlas-weight-placement/README.md" target="_blank" rel="noopener noreferrer" title="查看 GitHub README 说明">说明 ↗</a>
+                        <a class="is-preview" href="./assets/wse-skills/dsv41-weight-placement-skill.html" target="_blank" rel="noopener noreferrer" title="预览离线渲染产物">产物 ↗</a>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
               <div class="p2-row">
                 <div class="p2-idx">02</div>
                 <div>
-                  <div class="p2-stat"><strong>服务化平台 + 分析助手</strong><em>深度排障</em></div>
-                  <p>面向跨层调优与团队评审，建设在线工作台并内置分析助手，支持图、核部署与泳道联查及对话式辅助诊断。</p>
+                  <div class="p2-stat"><strong>一体化工作台 + 分析助手</strong><em>深度排障</em></div>
+                  <p>面向跨层调优与团队评审，建设在线一体化工作台并内置分析助手，支持图、核部署与泳道联查及对话式诊断。</p>
+                  <div class="p4-skill-rows">
+                    <div class="p4-skill-row">
+                      <div class="p4-skill-row-l">
+                        <span class="p4-skill-row-name">WSE Atlas 实时工作台</span>
+                        <span class="p4-skill-row-desc">图 / 芯 / 泳道双屏联动 · 内置 AI 诊断助手</span>
+                      </div>
+                      <div class="p4-skill-row-actions">
+                        <a class="is-preview" href="https://42.192.111.92/wse-atlas-ui/" target="_blank" rel="noopener noreferrer" title="打开 WSE Atlas 实时工作台">体验 ↗</a>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="p3-ds-bottom">
-              <div class="p2-cta-wrap">
-                <a class="p2-cta" href="https://42.192.111.92/wse-atlas-ui/" target="_blank" rel="noopener noreferrer">
-                  打开 WSE Atlas 实时工作台 ↗
-                </a>
-                <span class="p2-cta-note">支持点击进入实时工作台或查看 Skill 离线产物</span>
               </div>
             </div>
           </aside>
 
-          <!-- 右：满高深色舞台（上：工作台高清双屏主视觉 / 下：3 格细线 Skill 交付物栏） -->
+          <!-- 右：满高纯净化 WSE Atlas 实时工作台展示 -->
           <div class="p4-stage">
             <a class="p4-workbench" href="https://42.192.111.92/wse-atlas-ui/" target="_blank" rel="noopener noreferrer" title="新窗口打开 WSE Atlas 实时工作台">
               <img data-img="p4_workbench" alt="WSE Atlas 计算图与芯片双屏联动工作台" />
             </a>
-
-            <div class="p4-skill-strip">
-              <a class="p4-skill-cell" href="./assets/wse-skills/dsv41-atlas-skill-rendered.html" target="_blank" rel="noopener noreferrer" title="打开 wse-atlas-compute-graph Skill 生成产物示例">
-                <div class="p4-skill-head">
-                  <span class="p4-skill-tag">SKILL 01</span>
-                  <span class="p4-skill-out">查看产物 ↗</span>
-                </div>
-                <h3>wse-atlas-compute-graph</h3>
-                <p>输入计算图 JSON，生成 2.5D 层栈、算子编排与公式推导离线页。</p>
-              </a>
-              <a class="p4-skill-cell" href="./assets/wse-skills/dsv41-weight-placement-skill.html" target="_blank" rel="noopener noreferrer" title="打开 wse-atlas-weight-placement Skill 生成产物示例">
-                <div class="p4-skill-head">
-                  <span class="p4-skill-tag">SKILL 02</span>
-                  <span class="p4-skill-out">查看产物 ↗</span>
-                </div>
-                <h3>wse-atlas-weight-placement</h3>
-                <p>输入权重放置账本，生成「计算图 × 120 核片上内存热力」双屏对照页。</p>
-              </a>
-              <a class="p4-skill-cell" href="https://42.192.111.92/wse-atlas-ui/" target="_blank" rel="noopener noreferrer" title="打开 WSE Atlas 工作台与 Skills 融合中心">
-                <div class="p4-skill-head">
-                  <span class="p4-skill-tag">PLUGIN &amp; HUB</span>
-                  <span class="p4-skill-out">打开工作台 ↗</span>
-                </div>
-                <h3>Skills 融合中心 + 诊断插件</h3>
-                <p>集成部署、计算图、权重与仿真 4 类技能，支持产物上传校验与助手直连。</p>
-              </a>
-            </div>
           </div>
         </article>
       </section>
